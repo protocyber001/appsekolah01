@@ -1,0 +1,127 @@
+﻿.env
+vendor/
+.vscode/
+*.log
+storage/*.html
+storage/*.log
+storage/*.sql
+storage/*.sql.gz
+*.md
+*.txt
+docs/
+check*.php
+generate*.php
+*.ps1
+*.bat
+*.exe
+run*.*
+setup*.*
+*.sh
+test_*.php
+CHAT*.php
+alat_*.php
+fix_*.php
+backup_*.sql
+opcode*.php
+*reset*.php
+*.py
+
+# Database: HANYA ignore data dumps dan backups, BUKAN migrations
+*.sql           # Ignore semua .sql KECUALI di migrations/
+*.sql.gz
+database/QUERY-*.sql
+database/activity_log.sql
+database/activity_log_view.sql
+database/pengumuman.sql
+database/schema.sql
+database/seeder.sql
+database/backups/
+database/scripts/backups/
+
+# WAJIB MASUK REPO:
+# !database/migrations/  — Uncomment jika git ignore folder database/
+# !database/scripts/     — Uncomment jika git ignore folder database/
+
+*.pem
+debug*.*
+task.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tambahan untuk file temporer dan cache
+*.tmp
+*.temp
+tmp/
+temp/
+cache/
+*.cache
+
+# File backup dan dump database tambahan
+*.bak
+*.backup
+*.old
+database/backups/
+
+# File IDE tambahan (selain .vscode/)
+.idea/
+*.suo
+*.user
+*.sublime-project
+*.sublime-workspace
+
+# File OS tambahan (Windows/Mac/Linux)
+.Spotlight-V100
+.Trashes
+
+# File log tambahan
+logs/
+*.log.gz
+error_log
+access_log
+
+# File SSL dan sertifikat tambahan
+*.key
+*.crt
+*.csr
+ssl/
+certs/
+
+# File upload dan media (jika ada di public/)
+public/uploads/
+public/images/
+public/files/
+
+# File konfigurasi server lokal
+.htpasswd
+.htaccess.backup
+
+# File testing dan debugging tambahan
+phpunit.xml
+.phpunit.result.cache
+coverage/
+debug.log
+
+# File Composer (jika perlu di-ignore untuk repo publik)
+# composer.lock  # Uncomment jika ingin ignore lock file
+
+# File npm/node (meskipun tidak digunakan, untuk pencegahan)
+node_modules/
+package-lock.json
+yarn.lock
+
+# File Python (jika ada script Python di proyek)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+
+# File lainnya yang spesifik proyek
+storage/cache/
+storage/sessions/
+storage/views/
+public/assets/cache/

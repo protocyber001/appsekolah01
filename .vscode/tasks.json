@@ -1,0 +1,66 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run DB Migration",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\public\\migrate.php",
+			"problemMatcher": [],
+			"group": "none"
+		},
+		{
+			"label": "Run Migration 001 - QR Piket System",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\run_migration.php",
+			"group": "none"
+		},
+		{
+			"label": "Migration 001 Fresh Run",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\run_migration.php 2>&1",
+			"group": "none"
+		},
+		{
+			"label": "Migration 001 With Log",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\run_with_log.php",
+			"group": "none"
+		},
+		{
+			"label": "Migration 001 v3",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\run_migration.php",
+			"group": "none"
+		},
+		{
+			"label": "Verify Migration",
+			"type": "shell",
+			"command": "php -r \"$pdo=new PDO('mysql:host=localhost;port=3306;dbname=sekolah_db;charset=utf8mb4','root','Dvqfgjv9aWnkxxt');echo 'SISWA COLUMNS: ';$r=$pdo->query(\\\"SHOW COLUMNS FROM siswa LIKE 'qr%'\\\");foreach($r as $row)echo $row['Field'].' ';echo PHP_EOL;echo 'ABSENSI COLUMNS: ';$r=$pdo->query(\\\"SHOW COLUMNS FROM absensi_siswa LIKE 'waktu%'\\\");foreach($r as $row)echo $row['Field'].' ';$r=$pdo->query(\\\"SHOW COLUMNS FROM absensi_siswa LIKE 'scan%'\\\");foreach($r as $row)echo $row['Field'].' ';$r=$pdo->query(\\\"SHOW COLUMNS FROM absensi_siswa LIKE 'piket%'\\\");foreach($r as $row)echo $row['Field'].' ';echo PHP_EOL;echo 'TABLES: ';$r=$pdo->query(\\\"SHOW TABLES LIKE 'scan_%'\\\");foreach($r as $row)echo array_values($row)[0].' ';$r=$pdo->query(\\\"SHOW TABLES LIKE 'jadwal_piket'\\\");foreach($r as $row)echo array_values($row)[0].' ';echo PHP_EOL;\"",
+			"group": "none"
+		},
+		{
+			"label": "Verify Migration 001",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\verify_migration.php",
+			"group": "none"
+		},
+		{
+			"label": "Test QrTokenHelper",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\test_qr_helper.php",
+			"group": "none"
+		},
+		{
+			"label": "Test QrTokenHelper v2",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\test_qr_helper.php",
+			"group": "none"
+		},
+		{
+			"label": "Test QrTokenHelper v3",
+			"type": "shell",
+			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\test_qr_helper.php",
+			"group": "none"
+		}
+	]
+}

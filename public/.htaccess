@@ -1,0 +1,61 @@
+﻿# ================================================================
+# .htaccess — Sistem Manajemen Sekolah
+# ================================================================
+
+Options -Indexes
+Options +FollowSymLinks
+
+# Blok akses ke file sensitif
+<FilesMatch "(\.env|\.git|composer\.lock)">
+    Require all denied
+</FilesMatch>
+
+# Charset
+AddDefaultCharset UTF-8
+
+# MIME types untuk image files
+<IfModule mod_mime.c>
+    AddType image/jpeg .jpg .jpeg
+    AddType image/png .png
+    AddType image/webp .webp
+    AddEncoding gzip .jpg.gz
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # CORS headers untuk manifest.json dan PWA assets
+    # Allow all origins untuk development
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization, X-CSRF-Token"
+</IfModule>
+
+# URL Rewriting
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # EXPLICITLY allow assets folder - do NOT rewrite
+    RewriteRule ^assets/ - [L]
+    
+    # EXPLICITLY allow storage folder with uploads - do NOT rewrite
+    RewriteRule ^storage/ - [L]
+    RewriteRule ^uploads/ - [L]
+    
+    # Allow PWA files
+    RewriteRule ^manifest\.json$ - [L]
+    RewriteRule ^service-worker\.js$ - [L]
+    RewriteRule ^favicon\.(ico|svg)$ - [L]
+    RewriteRule ^offline\.html$ - [L]
+
+    # Jangan rewrite file/folder fisik yang ada
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Semua request lainnya → Front Controller
+    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>

@@ -1,0 +1,211 @@
+<?php
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * ScanDeviceController — Manajemen Perangkat Scan QR Absensi
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Hanya admin yang boleh mengelola perangkat.
+ *
+ * Routes:
+ *   GET  /absensi/perangkat-scan              → index()
+ *   POST /absensi/perangkat-scan/tambah       → store()
+ *   GET  /absensi/perangkat-scan/{id}         → show()   (QR pairing)
+ *   POST /absensi/perangkat-scan/{id}/hapus   → destroy()
+ *   POST /absensi/perangkat-scan/{id}/toggle  → toggleActive()
+ *   POST /absensi/perangkat-scan/{id}/refresh → regeneratePairing()
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+
+require_once APP_PATH . '/Models/ScanDeviceModel.php';
+
+class ScanDeviceController extends Controller
+{
+    private ScanDeviceModel $model;
+
+    public function __construct()
+    {
+        $this->applyMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
+        $this->model = new ScanDeviceModel();
+    }
+
+    // ── INDEX ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Daftar semua perangkat scan.
+     * GET /absensi/perangkat-scan
+     */
+    public function index(): void
+    {
+        $perangkat = $this->model->getAllWithRegistrar();
+
+        $this->view('absensi/perangkat-scan/index', [
+            'title'      => 'Manajemen Perangkat Scan',
+            'perangkat'  => $perangkat,
+            'breadcrumbs' => [
+                ['label' => 'Absensi', 'url' => url('/absensi')],
+                ['label' => 'Perangkat Scan', 'url' => null],
+            ],
+        ], ['perangkatScan']);
+    }
+
+    // ── STORE ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Daftarkan perangkat baru, generate pairing token.
+     * POST /absensi/perangkat-scan/tambah
+     */
+    public function store(): void
+    {
+        $this->validateCsrf();
+
+        $nama    = trim($this->getPost('nama_perangkat', ''));
+        $catatan = trim($this->getPost('catatan', ''));
+
+        if (!$nama) {
+            $this->json(['success' => false, 'message' => 'Nama perangkat wajib diisi'], 422);
+        }
+
+        $userId = (int)($_SESSION['user']['id'] ?? 0);
+        $result = $this->model->createDevice($nama, $userId, $catatan);
+
+        // Susun URL pairing yang akan di-encode ke QR
+        $pairingUrl = url('/scan-portal/pairing/' . $result['pairing_token']);
+
+        $this->json([
+            'success' => true,
+            'message' => 'Perangkat berhasil didaftarkan',
+            'data'    => [
+                'id'                 => $result['id'],
+                'pairing_token'      => $result['pairing_token'],
+                'pairing_expires_at' => $result['pairing_expires_at'],
+                'pairing_url'        => $pairingUrl,
+            ],
+        ]);
+    }
+
+    // ── SHOW ──────────────────────────────────────────────────────────────────
+
+    /**
+     * Detail perangkat + tampilkan QR pairing (jika masih berlaku atau generate ulang).
+     * GET /absensi/perangkat-scan/{id}
+     */
+    public function show(int $id): void
+    {
+        $perangkat = $this->model->findById($id);
+
+        if (!$perangkat) {
+            $_SESSION['flash_error'] = 'Perangkat tidak ditemukan.';
+            $this->redirect('/absensi/perangkat-scan');
+        }
+
+        // Cek apakah pairing sudah selesai (is_active=1 berarti sudah dipasang)
+        $isPaired   = (bool)$perangkat['is_active'];
+        $pairingUrl = null;
+
+        if (!$isPaired && !empty($perangkat['pairing_token'])) {
+            // Cek apakah pairing token masih berlaku
+            if (strtotime($perangkat['pairing_expires_at']) > time()) {
+                $pairingUrl = url('/scan-portal/pairing/' . $perangkat['pairing_token']);
+            }
+        }
+
+        $this->view('absensi/perangkat-scan/show', [
+            'title'      => 'Detail Perangkat: ' . htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES),
+            'perangkat'  => $perangkat,
+            'isPaired'   => $isPaired,
+            'pairingUrl' => $pairingUrl,
+            'breadcrumbs' => [
+                ['label' => 'Absensi', 'url' => url('/absensi')],
+                ['label' => 'Perangkat Scan', 'url' => url('/absensi/perangkat-scan')],
+                ['label' => htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES), 'url' => null],
+            ],
+        ], ['perangkatScan']);
+    }
+
+    // ── DESTROY ───────────────────────────────────────────────────────────────
+
+    /**
+     * Soft-delete perangkat.
+     * POST /absensi/perangkat-scan/{id}/hapus
+     */
+    public function destroy(int $id): void
+    {
+        $this->validateCsrf();
+
+        $userId = (int)($_SESSION['user']['id'] ?? 0);
+        $ok     = $this->model->softDelete($id, $userId);
+
+        $this->json([
+            'success' => $ok,
+            'message' => $ok ? 'Perangkat dihapus.' : 'Gagal menghapus perangkat.',
+        ], $ok ? 200 : 500);
+    }
+
+    // ── TOGGLE ACTIVE ─────────────────────────────────────────────────────────
+
+    /**
+     * Aktifkan / nonaktifkan perangkat.
+     * POST /absensi/perangkat-scan/{id}/toggle
+     */
+    public function toggleActive(int $id): void
+    {
+        $this->validateCsrf();
+
+        $ok = $this->model->toggleActive($id);
+
+        if (!$ok) {
+            $this->json(['success' => false, 'message' => 'Gagal mengubah status.'], 500);
+        }
+
+        // Baca status terbaru
+        $perangkat = $this->model->findById($id);
+        $aktif     = $perangkat ? (bool)$perangkat['is_active'] : false;
+
+        $this->json([
+            'success' => true,
+            'message' => $aktif ? 'Perangkat diaktifkan.' : 'Perangkat dinonaktifkan.',
+            'data'    => ['is_active' => $aktif],
+        ]);
+    }
+
+    // ── REGENERATE PAIRING ────────────────────────────────────────────────────
+
+    /**
+     * Buat ulang pairing token (berlaku 10 menit baru).
+     * Diperlukan saat token expired atau ingin pasang ulang HP.
+     * POST /absensi/perangkat-scan/{id}/refresh
+     */
+    public function regeneratePairing(int $id): void
+    {
+        $this->validateCsrf();
+
+        $perangkat = $this->model->findById($id);
+        if (!$perangkat) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak ditemukan.'], 404);
+        }
+
+        $result     = $this->model->regeneratePairingToken($id);
+        $pairingUrl = url('/scan-portal/pairing/' . $result['pairing_token']);
+
+        $this->json([
+            'success' => true,
+            'message' => 'Pairing token baru telah dibuat (berlaku 10 menit).',
+            'data'    => [
+                'pairing_token'      => $result['pairing_token'],
+                'pairing_expires_at' => $result['pairing_expires_at'],
+                'pairing_url'        => $pairingUrl,
+            ],
+        ]);
+    }
+
+    // ── API INDEX ─────────────────────────────────────────────────────────────
+
+    /**
+     * API: Daftar semua perangkat (untuk refresh tanpa reload).
+     * GET /api/perangkat-scan
+     */
+    public function apiIndex(): void
+    {
+        $perangkat = $this->model->getAllWithRegistrar();
+        $this->json(['success' => true, 'data' => $perangkat]);
+    }
+}

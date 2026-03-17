@@ -1,0 +1,7 @@
+{
+    "require": {
+        "dompdf/dompdf": "*",
+        "phpoffice/phpspreadsheet": "5.5",
+        "endroid/qr-code": "^6.0"
+    }
+}

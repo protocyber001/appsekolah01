@@ -1,0 +1,392 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   QR Login UI/UX Styles
+   Loading spinners, animations, transitions, responsive design
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Loading Spinner ────────────────────────────────────────────────────────── */
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.spinner-lg {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-top-color: #0056b3;
+}
+
+.spinner-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ── QR Login Toggle Animation ──────────────────────────────────────────────── */
+.qr-section {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, margin 0.4s ease-in-out;
+    margin-top: 0;
+}
+
+.qr-section.active {
+    max-height: 500px;
+    opacity: 1;
+    margin-top: 20px;
+}
+
+.toggle-qr-btn {
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-qr-btn::after {
+    content: '→';
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.toggle-qr-btn.active::after {
+    transform: rotate(180deg);
+    content: '←';
+}
+
+/* ── QR Display Container ──────────────────────────────────────────────────── */
+.qr-container {
+    background: #f8f9fa;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    animation: fadeInUp 0.4s ease-out;
+}
+
+.qr-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ── Timer Display ──────────────────────────────────────────────────────────── */
+.timer {
+    display: inline-block;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #fff3cd;
+    color: #856404;
+    margin-left: 8px;
+}
+
+.timer.expired {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* ── Status Messages ────────────────────────────────────────────────────────── */
+.status-message {
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.status-pending {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-left: 4px solid #0c5460;
+}
+
+.status-success {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid #155724;
+}
+
+.status-error {
+    background: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid #721c24;
+}
+
+.status-icon {
+    margin-right: 10px;
+    font-size: 18px;
+}
+
+/* ── Button Styles ──────────────────────────────────────────────────────────── */
+.btn {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn.btn-primary {
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+}
+
+.btn.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.3);
+}
+
+.btn.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.btn.btn-danger:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.btn-with-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* ── Modal Styles (HP Confirmation) ─────────────────────────────────────────── */
+.device-info {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.device-info-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.device-info-item:last-child {
+    border-bottom: none;
+}
+
+.device-info-label {
+    font-weight: 600;
+    color: #495057;
+    min-width: 120px;
+}
+
+.device-info-value {
+    color: #6c757d;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+}
+
+/* ── Toast Notifications ────────────────────────────────────────────────────── */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #323232;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+    animation: slideInUp 0.3s ease-out;
+    max-width: 300px;
+    word-wrap: break-word;
+    z-index: 9999;
+}
+
+.toast.success {
+    background: #28a745;
+}
+
+.toast.error {
+    background: #dc3545;
+}
+
+.toast.warning {
+    background: #ffc107;
+    color: #333;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Responsive Design ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .qr-container {
+        padding: 16px;
+    }
+
+    .device-info {
+        padding: 12px;
+    }
+
+    .device-info-label {
+        min-width: 100px;
+    }
+
+    .toast {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+
+    .status-message {
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+
+    .btn {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 8px;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .qr-section.active {
+        max-height: 600px;
+    }
+
+    .spinner-lg {
+        width: 30px;
+        height: 30px;
+        border-width: 3px;
+    }
+
+    .timer {
+        display: block;
+        margin-left: 0;
+        margin-top: 8px;
+    }
+}
+
+/* ── Pulse Animation for Active State ───────────────────────────────────────── */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.polling {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Error Highlight ────────────────────────────────────────────────────────── */
+.input-error {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5;
+}
+
+.error-text {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
+}
+
+/* ── Accessibility ──────────────────────────────────────────────────────────── */
+.btn:focus,
+.toggle-qr-btn:focus {
+    outline: 2px solid #0056b3;
+    outline-offset: 2px;
+}
+
+/* Dark Mode Support (optional) */
+@media (prefers-color-scheme: dark) {
+    .qr-container {
+        background: #2d3139;
+        border-color: #464d56;
+    }
+
+    .status-message {
+        background: #464d56;
+        color: #fff;
+    }
+
+    .device-info {
+        background: #464d56;
+        border-color: #3a414a;
+    }
+
+    .device-info-label {
+        color: #d4d5d6;
+    }
+
+    .device-info-value {
+        color: #b4b5b6;
+    }
+}
