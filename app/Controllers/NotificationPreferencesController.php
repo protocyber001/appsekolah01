@@ -85,6 +85,7 @@ class NotificationPreferencesController extends Controller
     {
         $this->requireAuth();
         $this->requireMethod('POST');
+        $this->validateCsrf();
 
         $userId = $_SESSION['user']['id'] ?? null;
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;

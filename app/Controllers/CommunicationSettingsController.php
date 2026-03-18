@@ -49,6 +49,7 @@ class CommunicationSettingsController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
         $this->requirePost();
+        $this->validateCsrf();
 
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $errors = [];

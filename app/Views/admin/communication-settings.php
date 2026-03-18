@@ -381,6 +381,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         e.preventDefault();
         const formData = new FormData(this);
         const data = Object.fromEntries(formData);
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        data['csrf_token'] = csrfToken;
 
         try {
             const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {
@@ -406,6 +408,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         e.preventDefault();
         const formData = new FormData(this);
         const data = Object.fromEntries(formData);
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        data['csrf_token'] = csrfToken;
 
         try {
             const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {

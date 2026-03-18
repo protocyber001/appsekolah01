@@ -216,6 +216,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
             const formData = new FormData(form);
             const data = Object.fromEntries(formData);
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            data['csrf_token'] = csrfToken;
 
             try {
                 const response = await fetch('<?= url('/api/pengaturan-notifikasi') ?>', {
