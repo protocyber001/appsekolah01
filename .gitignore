@@ -26,6 +26,11 @@ opcode*.php
 *reset*.php
 *.py
 
+# Code quality tools output
+.phpstan-baseline.neon
+vendor/symfony/cache/
+storage/phpstan/
+
 # Database: HANYA ignore data dumps dan backups, BUKAN migrations
 *.sql           # Ignore semua .sql KECUALI di migrations/
 *.sql.gz

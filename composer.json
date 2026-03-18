@@ -3,5 +3,17 @@
         "dompdf/dompdf": "*",
         "phpoffice/phpspreadsheet": "5.5",
         "endroid/qr-code": "^6.0"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.7",
+        "phpstan/phpstan": "^1.10",
+        "friendsofphp/php-cs-fixer": "^3.13"
+    },
+    "scripts": {
+        "lint": "phpcs --standard=phpcs.xml",
+        "lint-fix": "phpcbf --standard=phpcs.xml",
+        "analyze": "phpstan analyse",
+        "format": "php-cs-fixer fix --config=.php-cs-fixer.php",
+        "format-check": "php-cs-fixer fix --config=.php-cs-fixer.php --dry-run"
     }
 }

@@ -1,0 +1,58 @@
+includes:
+  - phar://phpstan.phar/conf/config.level5.neon
+
+parameters:
+  level: 5
+  
+  paths:
+    - app/
+    - public/index.php
+
+  excludePaths:
+    - vendor/
+    - storage/
+    - public/setup/
+
+  # Strict types
+  checkMissingIterableValueType: true
+  checkMissingCallableSignature: true
+  checkMissingTypehints: false
+
+  # Type checking
+  strictTypes: true
+  checkTooWideReturnTypesInProtectedAndPublicMethods: true
+  checkUninitializedProperties: true
+  treatPhpDocTypesAsCertain: true
+
+  # Rules
+  reportMaybeUndefinedVariables: true
+  reportPossiblyNonexistentGeneralArrayOffset: true
+  reportPossiblyNonexistentConstantArrayOffset: true
+
+  ignoreErrors:
+    # Allow dynamic properties for Models
+    - 
+      message: '#Cannot access offset of non-offable type#'
+      path: app/Core/Model.php
+
+    # Allow dynamic PDO usage
+    - 
+      message: '#Call to an undefined method#'
+      path: app/Models/*.php
+
+    # Allow extract() in Views
+    - 
+      message: '#Undefined variable#'
+      path: app/Views/**
+
+    # Session variables
+    - 
+      message: '#Undefined variable.*SESSION#'
+      paths:
+        - app/**
+
+  tmpDir: %currentWorkingDirectory%/storage/phpstan
+
+rules:
+  - Symplify\PHPStanRules\Rules\ForbiddenArrayDestructRuleRule
+  - Symplify\PHPStanRules\Rules\PreventDoubleQuoteRule
