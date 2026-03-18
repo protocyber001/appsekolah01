@@ -1,18 +1,19 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * LoginAttemptTracker — Track Failed Login Attempts
  * ═══════════════════════════════════════════════════════════════════════════
- * 
+ *
  * Class ini handle:
  * - Track failed login attempts per email/IP
  * - Lock account setelah 3x gagal
  * - Allow QR code login meski account locked
  * - Reset counter setelah successful login
  * - Auto-unlock after timeout (15 menit)
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class LoginAttemptTracker
 {
@@ -20,7 +21,6 @@ class LoginAttemptTracker
     private $maxAttempts = 3;
     private $lockoutMinutes = 15;
     private $table = 'login_attempts';
-
     public function __construct($pdo = null)
     {
         $this->pdo = $pdo ?? getDbConnection();
@@ -29,7 +29,7 @@ class LoginAttemptTracker
 
     /**
      * Create login_attempts table jika belum ada
-     */
+*/
     private function ensureTableExists(): void
     {
         $sql = "
@@ -48,7 +48,6 @@ class LoginAttemptTracker
                 INDEX idx_locked_until (locked_until)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ";
-        
         try {
             $this->pdo->exec($sql);
         } catch (Exception $e) {
@@ -58,29 +57,27 @@ class LoginAttemptTracker
 
     /**
      * Check apakah email/IP di-lock karena failed attempts
-     * 
-     * @param string $email Email user
-     * @param string $ipAddress IP address user
+     *
+     * @param  string $email Email user
+     * @param  string $ipAddress IP address user
      * @return array ['locked' => bool, 'reason' => string, 'unlock_at' => datetime]
-     */
+*/
     public function isLocked(string $email, string $ipAddress): array
     {
         try {
             $query = "SELECT * FROM {$this->table} 
                       WHERE email = :email AND ip_address = :ip 
                       LIMIT 1";
-            
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
             $record = $stmt->fetch(PDO::FETCH_ASSOC);
-
             if (!$record) {
                 return ['locked' => false];
             }
 
             // Check jika lock sudah expired
             if ($record['locked_until'] && strtotime($record['locked_until']) <= time()) {
-                // Unlock
+// Unlock
                 $this->resetAttempts($email, $ipAddress);
                 return ['locked' => false];
             }
@@ -99,15 +96,15 @@ class LoginAttemptTracker
 
     /**
      * Record failed login attempt
-     * 
-     * @param string $email Email yang gagal login
-     * @param string $ipAddress IP address user
+     *
+     * @param  string $email Email yang gagal login
+     * @param  string $ipAddress IP address user
      * @return array ['success' => bool, 'locked' => bool, 'attempts' => int]
-     */
+*/
     public function recordFailedAttempt(string $email, string $ipAddress): array
     {
         try {
-            // Increment attempts atau create baru
+// Increment attempts atau create baru
             $query = "
                 INSERT INTO {$this->table} (email, ip_address, attempts, last_attempt)
                 VALUES (:email, :ip, 1, NOW())
@@ -115,14 +112,11 @@ class LoginAttemptTracker
                     attempts = attempts + 1,
                     last_attempt = NOW()
             ";
-            
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
-
-            // Cek berapa attempts sekarang
+// Cek berapa attempts sekarang
             $attempt = $this->getAttempts($email, $ipAddress);
-
-            // Jika sudah 3x, lock account
+// Jika sudah 3x, lock account
             $locked = false;
             if ($attempt >= $this->maxAttempts) {
                 $lockUntil = date('Y-m-d H:i:s', time() + ($this->lockoutMinutes * 60));
@@ -144,16 +138,15 @@ class LoginAttemptTracker
 
     /**
      * Reset attempts setelah successful login
-     * 
+     *
      * @param string $email Email user
      * @param string $ipAddress IP address user
-     */
+*/
     public function resetAttempts(string $email, string $ipAddress): void
     {
         try {
             $query = "DELETE FROM {$this->table} 
                       WHERE email = :email AND ip_address = :ip";
-            
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
         } catch (Exception $e) {
@@ -163,18 +156,16 @@ class LoginAttemptTracker
 
     /**
      * Get jumlah current attempts
-     */
+*/
     private function getAttempts(string $email, string $ipAddress): int
     {
         try {
             $query = "SELECT attempts FROM {$this->table} 
                       WHERE email = :email AND ip_address = :ip 
                       LIMIT 1";
-            
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            
             return $result['attempts'] ?? 0;
         } catch (Exception $e) {
             return 0;
@@ -183,14 +174,13 @@ class LoginAttemptTracker
 
     /**
      * Lock account setelah failed attempts
-     */
+*/
     private function lockAccount(string $email, string $ipAddress, string $lockedUntil, string $reason): void
     {
         try {
             $query = "UPDATE {$this->table} 
                       SET locked_until = :locked_until, locked_reason = :reason
                       WHERE email = :email AND ip_address = :ip";
-            
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([
                 ':locked_until' => $lockedUntil,
@@ -205,7 +195,7 @@ class LoginAttemptTracker
 
     /**
      * Unlock account (admin action)
-     */
+*/
     public function unlockAccount(string $email, string $ipAddress = null): void
     {
         try {
@@ -215,7 +205,7 @@ class LoginAttemptTracker
                 $stmt = $this->pdo->prepare($query);
                 $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
             } else {
-                // Unlock all IPs for this email
+            // Unlock all IPs for this email
                 $query = "DELETE FROM {$this->table} WHERE email = :email";
                 $stmt = $this->pdo->prepare($query);
                 $stmt->execute([':email' => $email]);
@@ -227,7 +217,7 @@ class LoginAttemptTracker
 
     /**
      * Get all locked accounts
-     */
+*/
     public function getLockedAccounts(): array
     {
         try {
@@ -235,7 +225,6 @@ class LoginAttemptTracker
                       FROM {$this->table}
                       WHERE locked_until IS NOT NULL AND locked_until > NOW()
                       ORDER BY locked_until DESC";
-            
             $stmt = $this->pdo->query($query);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
         } catch (Exception $e) {

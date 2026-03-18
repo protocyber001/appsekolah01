@@ -45,7 +45,7 @@
                     <div class="row">
                         <div class="col-12">
                             <strong>Bobot Penilaian:</strong>
-                            <?php foreach ($bobot as $jenis => $persen): ?>
+                            <?php foreach ($bobot as $jenis => $persen) : ?>
                                 <span class="badge bg-secondary me-1"><?= $jenis ?>: <?= $persen ?>%</span>
                             <?php endforeach; ?>
                         </div>
@@ -86,25 +86,25 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($siswaList)): ?>
+                            <?php if (empty($siswaList)) : ?>
                                 <tr>
                                     <td colspan="10" class="text-center text-muted">
                                         Tidak ada siswa dalam kelas ini
                                     </td>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($siswaList as $idx => $siswa): ?>
+                            <?php else : ?>
+                                <?php foreach ($siswaList as $idx => $siswa) : ?>
                                     <tr data-siswa-id="<?= $siswa['siswa_id'] ?>">
                                         <td class="text-center"><?= $idx + 1 ?></td>
                                         <td class="text-center">
-                                            <?php if (!empty($siswa['foto'])): ?>
+                                            <?php if (!empty($siswa['foto'])) : ?>
                                                 <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'])) ?>" 
                                                      alt="Foto" 
                                                      class="rounded-circle" 
                                                      width="40" 
                                                      height="40"
                                                      style="object-fit: cover;">
-                                            <?php else: ?>
+                                            <?php else : ?>
                                                 <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
                                                      style="width:40px;height:40px;color:white;">
                                                     <?= strtoupper(substr($siswa['nama_lengkap'], 0, 1)) ?>

@@ -1,8 +1,10 @@
 <?php
+
 /**
  * spp/payment-pending.php — Pending Payment Page
  * Variables: $orderId, $message
  */
+
 ?>
 
 <div class="container mt-5">

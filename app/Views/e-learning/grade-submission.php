@@ -1,9 +1,11 @@
 <?php
+
 /**
  * E-Learning Grade Submission Form
  * Views: /app/Views/e-learning/grade-submission.php
  * Guru view: Form to grade student submission
  */
+
 ?>
 
 
@@ -30,7 +32,7 @@
                                     'revise_requested' => '🔄 Revisi Diminta'
                                 ];
                                 echo $status_map[$submission['status']] ?? $submission['status'];
-                            ?>
+                                ?>
                         </span><br>
                         <strong>Submitted:</strong> 
                         <?= $submission['submitted_at'] ? date('d M Y H:i', strtotime($submission['submitted_at'])) : 'Draft' ?>
@@ -44,8 +46,10 @@
                     <h5 class="mb-0"><i class="fas fa-file"></i> Konten Pengumpulan</h5>
                 </div>
                 <div class="card-body">
-                    <?php if ($materi['tipe'] === 'dokumen' || $materi['tipe'] === 'tugas'): ?>
-                        <?php if ($submission['file_path']): ?>
+                    <?php if ($materi['tipe'] === 'dokumen' || $materi['tipe'] === 'tugas') :
+                        ?>
+                        <?php if ($submission['file_path']) :
+                            ?>
                             <p class="mb-2">
                                 <strong>File Submitted:</strong>
                             </p>
@@ -53,51 +57,74 @@
                                class="btn btn-primary" target="_blank">
                                 <i class="fas fa-download"></i> Download Pengumpulan
                             </a>
-                        <?php else: ?>
+                            <?php
+                        else :
+                            ?>
                             <div class="alert alert-warning">Belum ada file yang di-upload</div>
-                        <?php endif; ?>
-                    <?php elseif ($materi['tipe'] === 'kuis'): ?>
-                        <p><strong>Jawaban Kuis:</strong></p>
-                        <?php 
-                            $answers = !empty($submission['jawaban_text']) ? json_decode($submission['jawaban_text'], true) : null;
-                            if ($answers && is_array($answers) && count($answers) > 0):
+                            <?php
+                        endif; ?>
+                        <?php
+                    elseif ($materi['tipe'] === 'kuis') :
                         ?>
+                        <p><strong>Jawaban Kuis:</strong></p>
+                        <?php
+                            $answers = !empty($submission['jawaban_text']) ? json_decode($submission['jawaban_text'], true) : null;
+                        if ($answers && is_array($answers) && count($answers) > 0) :
+                            ?>
                             <div class="bg-light p-3 rounded">
-                                <?php foreach ($answers as $q => $a): ?>
+                            <?php foreach ($answers as $q => $a) :
+                                ?>
                                     <div class="mb-3 pb-2 border-bottom">
                                         <small>
                                             <strong><?= htmlspecialchars($q ?? 'Soal') ?>:</strong><br>
-                                            <?php if (is_array($a)): ?>
+                                            <?php if (is_array($a)) :
+                                                ?>
                                                 <div class="ms-3">
                                                     <strong>Pertanyaan:</strong> <?= htmlspecialchars($a['question'] ?? '') ?><br>
                                                     <strong>Jawaban Siswa:</strong> Opsi <?= intval($a['answer'] ?? 0) + 1 ?>
-                                                    <?php if (isset($a['is_correct'])): ?>
+                                                    <?php if (isset($a['is_correct'])) :
+                                                        ?>
                                                         <span class="badge bg-<?= $a['is_correct'] ? 'success' : 'danger' ?>">
                                                             <?= $a['is_correct'] ? '✓ Benar' : '✗ Salah' ?>
                                                         </span>
-                                                    <?php endif; ?>
+                                                        <?php
+                                                    endif; ?>
                                                     <br><strong>Jawaban Benar:</strong> Opsi <?= intval($a['jawaban_benar'] ?? 0) + 1 ?>
                                                 </div>
-                                            <?php else: ?>
+                                                <?php
+                                            else :
+                                                ?>
                                                 <?= htmlspecialchars($a) ?>
-                                            <?php endif; ?>
+                                                <?php
+                                            endif; ?>
                                         </small>
                                     </div>
-                                <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                             </div>
-                        <?php else: ?>
+                            <?php
+                        else :
+                            ?>
                             <div class="alert alert-warning">Belum ada jawaban</div>
-                        <?php endif; ?>
-                    <?php elseif ($materi['tipe'] === 'video'): ?>
+                            <?php
+                        endif; ?>
+                        <?php
+                    elseif ($materi['tipe'] === 'video') :
+                        ?>
                         <p><strong>Catatan Siswa:</strong></p>
                         <div class="bg-light p-3 rounded">
-                            <?php if ($submission['jawaban_text']): ?>
+                            <?php if ($submission['jawaban_text']) :
+                                ?>
                                 <?= nl2br(htmlspecialchars($submission['jawaban_text'])) ?>
-                            <?php else: ?>
+                                <?php
+                            else :
+                                ?>
                                 <em class="text-muted">Siswa tidak memberikan catatan</em>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </div>
             </div>
 
@@ -162,14 +189,16 @@
                         </div>
 
                         <!-- Previous Feedback (if revision requested) -->
-                        <?php if ($submission['status'] === 'revise_requested' && $submission['feedback']): ?>
+                        <?php if ($submission['status'] === 'revise_requested' && $submission['feedback']) :
+                            ?>
                             <div class="alert alert-warning mb-4">
                                 <h6>Catatan Sebelumnya (Permintaan Revisi):</h6>
                                 <p class="mb-0">
                                     <?= nl2br(htmlspecialchars($submission['feedback'])) ?>
                                 </p>
                             </div>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
 
                         <!-- Action Buttons -->
                         <div class="d-flex gap-2">

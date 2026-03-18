@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * DashboardController — Halaman Dashboard
@@ -9,7 +10,7 @@
  * - Siswa: jadwal pelajaran, nilai, absensi sendiri
  * - Ortu: data anak, nilai anak, tagihan SPP
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class DashboardController extends Controller
 {
@@ -17,24 +18,21 @@ class DashboardController extends Controller
      * Tampilkan dashboard sesuai role user
      * Route: GET /dashboard
      * Middleware: auth
-     */
+*/
     public function index(): void
     {
         $user = $this->authUser();
-        
         if (!$user) {
             $this->redirect('/login');
         }
-        
+
         $role = $user['role'];
         $dashboardModel = new DashboardModel();
-        
         $data = [
             'title' => 'Dashboard',
             'user'  => $user,
         ];
-        
-        // Get unread messages count for all roles
+// Get unread messages count for all roles
         require_once APP_PATH . '/Models/ConversationModel.php';
         $conversationModel = new ConversationModel();
         $conversations = $conversationModel->getUserConversations((int)$user['id'], 1000, 0);
@@ -43,14 +41,13 @@ class DashboardController extends Controller
             $totalUnread += (int) ($conv['unread_count'] ?? 0);
         }
         $data['unread_messages'] = $totalUnread;
-        
         switch ($role) {
             case 'admin':
                 // Get basic statistics
-                $basicStats = $dashboardModel->getAdminDashboard();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             $basicStats = $dashboardModel->getAdminDashboard();
                 $data = array_merge($data, $basicStats);
-                
-                // Get analytics data
+        // Get analytics data
                 $analytics = $dashboardModel->getAdminAnalytics();
                 $data = array_merge($data, [
                     'nilaiPerKelas' => json_encode($analytics['nilaiPerKelas']),
@@ -65,24 +62,25 @@ class DashboardController extends Controller
                     'siswaWithHighestArrears' => $analytics['siswaWithHighestArrears'],
                     'siswaWithHighestAbsensi' => $analytics['siswaWithHighestAbsensi'],
                 ]);
+
                 break;
-                
             case 'guru':
-                $guruData = $dashboardModel->getGuruDashboard((int)$user['id']);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $guruData = $dashboardModel->getGuruDashboard((int)$user['id']);
                 $data = array_merge($data, $guruData);
+
                 break;
-                
             case 'siswa':
-                $siswaData = $dashboardModel->getSiswaDashboard((int)$user['id']);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $siswaData = $dashboardModel->getSiswaDashboard((int)$user['id']);
                 $data = array_merge($data, $siswaData);
+
                 break;
-                
             case 'ortu':
-                $ortuData = $dashboardModel->getOrtuDashboard((int)$user['id']);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $ortuData = $dashboardModel->getOrtuDashboard((int)$user['id']);
                 $data = array_merge($data, $ortuData);
+
                 break;
         }
-        
+
         // Load view sesuai role
         $this->view('dashboard/index', $data, ['dashboard']);
     }

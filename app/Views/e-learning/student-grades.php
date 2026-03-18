@@ -1,9 +1,11 @@
 <?php
+
 /**
  * E-Learning Student Grades
  * Views: /app/Views/e-learning/student-grades.php
  * Display student's grades across all subjects and materials
  */
+
 ?>
 
 
@@ -45,8 +47,8 @@
                             <h3 class="text-warning">
                                 <?php
                                     $graded = array_filter($submissions, fn($s) => $s['skor'] !== null);
-                                    $avg = count($graded) > 0 ? round(array_sum(array_column($graded, 'skor')) / count($graded), 2) : 0;
-                                    echo $avg;
+                                $avg = count($graded) > 0 ? round(array_sum(array_column($graded, 'skor')) / count($graded), 2) : 0;
+                                echo $avg;
                                 ?>
                             </h3>
                         </div>
@@ -60,11 +62,14 @@
                     <h5 class="mb-0"><i class="fas fa-book"></i> Nilai per Matapelajaran</h5>
                 </div>
                 <div class="card-body">
-                    <?php if (empty($gradebook)): ?>
+                    <?php if (empty($gradebook)) :
+                        ?>
                         <div class="alert alert-info">
                             Belum ada nilai untuk matapelajaran apapun.
                         </div>
-                    <?php else: ?>
+                        <?php
+                    else :
+                        ?>
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead class="table-light">
@@ -77,55 +82,74 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($gradebook as $grade): ?>
+                                    <?php foreach ($gradebook as $grade) :
+                                        ?>
                                         <tr>
                                             <td>
                                                 <strong><?= htmlspecialchars($grade['mapel_nama']) ?></strong>
                                             </td>
                                             <td>
-                                                <?php if ($grade['rata_rata_tugas'] !== null): ?>
+                                                <?php if ($grade['rata_rata_tugas'] !== null) :
+                                                    ?>
                                                     <span class="badge bg-info">
                                                         <?= round($grade['rata_rata_tugas'], 2) ?>
                                                     </span>
-                                                <?php else: ?>
+                                                    <?php
+                                                else :
+                                                    ?>
                                                     <span class="text-muted">-</span>
-                                                <?php endif; ?>
+                                                    <?php
+                                                endif; ?>
                                             </td>
                                             <td>
-                                                <?php if ($grade['rata_rata_kuis'] !== null): ?>
+                                                <?php if ($grade['rata_rata_kuis'] !== null) :
+                                                    ?>
                                                     <span class="badge bg-success">
                                                         <?= round($grade['rata_rata_kuis'], 2) ?>
                                                     </span>
-                                                <?php else: ?>
+                                                    <?php
+                                                else :
+                                                    ?>
                                                     <span class="text-muted">-</span>
-                                                <?php endif; ?>
+                                                    <?php
+                                                endif; ?>
                                             </td>
                                             <td>
-                                                <?php if ($grade['rata_rata_video'] !== null): ?>
+                                                <?php if ($grade['rata_rata_video'] !== null) :
+                                                    ?>
                                                     <span class="badge bg-warning text-dark">
                                                         <?= round($grade['rata_rata_video'], 2) ?>
                                                     </span>
-                                                <?php else: ?>
+                                                    <?php
+                                                else :
+                                                    ?>
                                                     <span class="text-muted">-</span>
-                                                <?php endif; ?>
+                                                    <?php
+                                                endif; ?>
                                             </td>
                                             <td>
-                                                <?php if ($grade['nilai_akhir'] !== null): ?>
+                                                <?php if ($grade['nilai_akhir'] !== null) :
+                                                    ?>
                                                     <h6 class="mb-0">
                                                         <strong class="text-primary">
                                                             <?= round($grade['nilai_akhir'], 2) ?>
                                                         </strong>
                                                     </h6>
-                                                <?php else: ?>
+                                                    <?php
+                                                else :
+                                                    ?>
                                                     <span class="text-muted">-</span>
-                                                <?php endif; ?>
+                                                    <?php
+                                                endif; ?>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
+                                        <?php
+                                    endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </div>
             </div>
 
@@ -135,21 +159,26 @@
                     <h5 class="mb-0"><i class="fas fa-history"></i> Pengumpulan Terbaru</h5>
                 </div>
                 <div class="card-body">
-                    <?php if (empty($submissions)): ?>
+                    <?php if (empty($submissions)) :
+                        ?>
                         <div class="alert alert-info">
                             Anda belum mengumpulkan apapun.
                         </div>
-                    <?php else: ?>
+                        <?php
+                    else :
+                        ?>
                         <div class="list-group">
-                            <?php 
+                            <?php
                                 // Sort by submitted_at descending
-                                usort($submissions, function($a, $b) {
+                                usort($submissions, function ($a, $b) {
+
                                     $aTime = strtotime($a['submitted_at'] ?? $a['created_at'] ?? '0');
                                     $bTime = strtotime($b['submitted_at'] ?? $b['created_at'] ?? '0');
                                     return $bTime <=> $aTime;
                                 });
                             ?>
-                            <?php foreach (array_slice($submissions, 0, 20) as $sub): ?>
+                            <?php foreach (array_slice($submissions, 0, 20) as $sub) :
+                                ?>
                                 <a href="<?= url("/submission/{$sub['id']}") ?>" 
                                    class="list-group-item list-group-item-action">
                                     <div class="d-flex w-100 justify-content-between">
@@ -157,10 +186,8 @@
                                             <?= htmlspecialchars($sub['materi_judul']) ?>
                                         </h6>
                                         <small>
-                                            <span class="badge bg-<?= 
-                                                $sub['status'] === 'graded' ? 'success' : 
-                                                ($sub['status'] === 'revise_requested' ? 'warning' : 
-                                                ($sub['status'] === 'submitted' ? 'info' : 'secondary'))
+                                            <span class="badge bg-<?=
+                                                $sub['status'] === 'graded' ? 'success' : ($sub['status'] === 'revise_requested' ? 'warning' : ($sub['status'] === 'submitted' ? 'info' : 'secondary'))
                                             ?>">
                                                 <?= ucfirst($sub['status']) ?>
                                             </span>
@@ -171,28 +198,38 @@
                                         <?= htmlspecialchars($sub['guru_nama']) ?>
                                     </p>
                                     <small class="text-muted">
-                                        <?php if ($sub['submitted_at']): ?>
+                                        <?php if ($sub['submitted_at']) :
+                                            ?>
                                             Submitted: <?= date('d M Y H:i', strtotime($sub['submitted_at'])) ?>
-                                        <?php else: ?>
+                                            <?php
+                                        else :
+                                            ?>
                                             Draft: <?= date('d M Y H:i', strtotime($sub['created_at'])) ?>
-                                        <?php endif; ?>
+                                            <?php
+                                        endif; ?>
                                         
-                                        <?php if ($sub['skor'] !== null): ?>
+                                        <?php if ($sub['skor'] !== null) :
+                                            ?>
                                             | <strong class="text-primary">Nilai: <?= $sub['skor'] ?></strong>
-                                        <?php endif; ?>
+                                            <?php
+                                        endif; ?>
                                     </small>
                                 </a>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </div>
 
-                        <?php if (count($submissions) > 20): ?>
+                        <?php if (count($submissions) > 20) :
+                            ?>
                             <div class="mt-3 text-center">
                                 <small class="text-muted">
                                     Menampilkan 20 dari <?= count($submissions) ?> pengumpulan
                                 </small>
                             </div>
-                        <?php endif; ?>
-                    <?php endif; ?>
+                            <?php
+                        endif; ?>
+                        <?php
+                    endif; ?>
                 </div>
             </div>
         </div>

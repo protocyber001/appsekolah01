@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Router — Core Routing System
@@ -7,7 +8,7 @@
  * - Dynamic parameter ({id}, {slug})
  * - Middleware (auth, role)
  * - REST methods (GET, POST, PUT, DELETE, PATCH)
- * 
+ *
  * ZERO QUERY di file ini — hanya routing logic.
  * ═══════════════════════════════════════════════════════════════════════════
  */
@@ -19,15 +20,15 @@ class Router
      * Format: ['method' => 'GET', 'path' => '/user/{id}', 'controller' => 'UserController', 'action' => 'show', 'middleware' => []]
      */
     private static array $routes = [];
-    
+
     /**
      * Register route baru
-     * 
-     * @param string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
-     * @param string $path URL path dengan optional dynamic parameter (/user/{id})
-     * @param string $controller Nama controller class (tanpa namespace)
-     * @param string $action Method di controller yang akan dipanggil
-     * @param array $middleware Array middleware yang akan dijalankan sebelum controller
+     *
+     * @param  string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
+     * @param  string $path URL path dengan optional dynamic parameter (/user/{id})
+     * @param  string $controller Nama controller class (tanpa namespace)
+     * @param  string $action Method di controller yang akan dipanggil
+     * @param  array $middleware Array middleware yang akan dijalankan sebelum controller
      * @return void
      */
     public static function add(string $method, string $path, string $controller, string $action, array $middleware = []): void
@@ -40,11 +41,11 @@ class Router
             'middleware' => $middleware,
         ];
     }
-    
+
     /**
      * Dispatch request ke controller yang sesuai
-     * 
-     * @param string $url URL dari query string ($_GET['url'])
+     *
+     * @param  string $url URL dari query string ($_GET['url'])
      * @return void
      */
     public static function dispatch(string $url): void
@@ -55,20 +56,20 @@ class Router
         if ($url !== '/') {
             $url = rtrim($url, '/');
         }
-        
+
         // Get HTTP method (support method override via _method field)
         $method = $_SERVER['REQUEST_METHOD'];
         if ($method === 'POST' && isset($_POST['_method'])) {
             $method = strtoupper($_POST['_method']);
         }
-        
+
         // Loop semua routes untuk menemukan yang cocok
         foreach (self::$routes as $route) {
             // Skip jika method tidak cocok
             if ($route['method'] !== $method) {
                 continue;
             }
-            
+
             // Convert route pattern ke regex
             // {id} → ([0-9]+)
             // {slug} → ([a-z0-9-]+)
@@ -84,47 +85,47 @@ class Router
                     return '([^/]+)';
                 }
             }, $route['path']);
-            
+
             // Escape forward slash untuk regex
             $pattern = '#^' . $pattern . '$#';
-            
+
             // Cek apakah URL cocok dengan pattern
             if (preg_match($pattern, $url, $matches)) {
                 // Ambil parameter dari URL (exclude full match di index 0)
                 $params = array_slice($matches, 1);
-                
+
                 // Jalankan middleware
                 self::runMiddleware($route['middleware']);
-                
+
                 // Instantiate controller
                 $controllerClass = $route['controller'];
                 if (!class_exists($controllerClass)) {
                     throw new Exception("Controller '{$controllerClass}' tidak ditemukan.");
                 }
-                
+
                 $controller = new $controllerClass();
                 $action = $route['action'];
-                
+
                 // Cek method exist
                 if (!method_exists($controller, $action)) {
                     throw new Exception("Method '{$action}' tidak ditemukan di controller '{$controllerClass}'.");
                 }
-                
+
                 // Panggil controller method dengan parameter
                 call_user_func_array([$controller, $action], $params);
-                
+
                 return; // Route found, stop
             }
         }
-        
+
         // Tidak ada route yang cocok
         self::notFound();
     }
-    
+
     /**
      * Jalankan middleware secara berurutan
-     * 
-     * @param array $middlewares Array middleware names
+     *
+     * @param  array $middlewares Array middleware names
      * @return void
      */
     private static function runMiddleware(array $middlewares): void
@@ -138,14 +139,14 @@ class Router
                 }
                 continue;
             }
-            
+
             // Auth middleware
             if ($middleware === 'auth') {
                 $authMiddleware = new AuthMiddleware();
                 $authMiddleware->handle();
                 continue;
             }
-            
+
             // Role middleware: role:admin, role:guru, role:admin,guru
             if (str_starts_with($middleware, 'role:')) {
                 $rolesString = substr($middleware, 5); // ambil setelah "role:"
@@ -154,7 +155,7 @@ class Router
                 $roleMiddleware->handle();
                 continue;
             }
-            
+
             // Custom middleware lain (jika ada)
             $middlewareClass = ucfirst($middleware) . 'Middleware';
             if (class_exists($middlewareClass)) {
@@ -165,16 +166,16 @@ class Router
             }
         }
     }
-    
+
     /**
      * Handle 404 Not Found
-     * 
+     *
      * @return void
      */
     private static function notFound(): void
     {
         http_response_code(404);
-        
+
         // Jika request ke API, return JSON
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         if (str_starts_with($requestUri, '/api/')) {
@@ -186,7 +187,7 @@ class Router
             ]);
             exit;
         }
-        
+
         // Tampilkan halaman 404
         $viewPath = APP_PATH . '/Views/errors/404.php';
         if (file_exists($viewPath)) {
@@ -214,10 +215,10 @@ class Router
         }
         exit;
     }
-    
+
     /**
      * Get all registered routes (untuk debugging)
-     * 
+     *
      * @return array
      */
     public static function getRoutes(): array
@@ -225,4 +226,3 @@ class Router
         return self::$routes;
     }
 }
-

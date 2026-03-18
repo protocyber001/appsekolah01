@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Layout Header — HTML Head + Navigation
@@ -56,7 +57,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     <link rel="alternate icon" href="<?= url('/favicon.ico') ?>" type="image/x-icon">
 </head>
 <body class="<?= $isImpersonating ? 'is-impersonating' : '' ?>">
-    <?php if ($isImpersonating): ?>
+    <?php if ($isImpersonating) : ?>
         <div class="impersonation-banner">
             <div class="container-fluid">
                 <i class="fas fa-user-secret"></i>
@@ -69,7 +70,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     <?php endif; ?>
 
     <div id="wrapper">
-        <?php if ($isLoggedIn): ?>
+        <?php if ($isLoggedIn) : ?>
             <!-- Mobile Toggle Button - FIXED position outside sidebar so it's always visible -->
             <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
                 <span></span>
@@ -82,28 +83,28 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
         
         <main id="content" class="<?= $isLoggedIn ? 'with-sidebar' : 'full-width' ?>">
             <!-- Flash Messages -->
-            <?php if (isset($_SESSION['flash_success'])): ?>
+            <?php if (isset($_SESSION['flash_success'])) : ?>
                 <div class="alert alert-success">
                     <?= htmlspecialchars($_SESSION['flash_success']) ?>
                     <?php unset($_SESSION['flash_success']); ?>
                 </div>
             <?php endif; ?>
             
-            <?php if (isset($_SESSION['flash_error'])): ?>
+            <?php if (isset($_SESSION['flash_error'])) : ?>
                 <div class="alert alert-error">
                     <?= htmlspecialchars($_SESSION['flash_error']) ?>
                     <?php unset($_SESSION['flash_error']); ?>
                 </div>
             <?php endif; ?>
             
-            <?php if (isset($_SESSION['flash_warning'])): ?>
+            <?php if (isset($_SESSION['flash_warning'])) : ?>
                 <div class="alert alert-warning">
                     <?= htmlspecialchars($_SESSION['flash_warning']) ?>
                     <?php unset($_SESSION['flash_warning']); ?>
                 </div>
             <?php endif; ?>
             
-            <?php if (isset($_SESSION['flash_info'])): ?>
+            <?php if (isset($_SESSION['flash_info'])) : ?>
                 <div class="alert alert-info">
                     <?= htmlspecialchars($_SESSION['flash_info']) ?>
                     <?php unset($_SESSION['flash_info']); ?>
@@ -111,7 +112,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
             <?php endif; ?>
 
             <!-- Breadcrumb Navigation -->
-            <?php if (!empty($breadcrumbs)): ?>
+            <?php if (!empty($breadcrumbs)) : ?>
                 <?php include APP_PATH . '/Views/partials/breadcrumb.php'; ?>
             <?php endif; ?>
 

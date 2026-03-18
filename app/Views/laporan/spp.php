@@ -15,7 +15,7 @@
                     <label class="form-label">Kelas</label>
                     <select name="kelas_id" class="form-select form-select-sm">
                         <option value="">Semua</option>
-                        <?php foreach ($kelasList as $kelas): ?>
+                        <?php foreach ($kelasList as $kelas) : ?>
                             <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>"
                                 <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
@@ -30,11 +30,11 @@
                         <option value="">Semua</option>
                         <?php
                             $bulan_names = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-                            foreach ($bulan_names as $idx => $nama_bulan):
-                        ?>
+                        foreach ($bulan_names as $idx => $nama_bulan) :
+                            ?>
                             <option value="<?= $idx + 1 ?>" 
-                                <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($nama_bulan, ENT_QUOTES) ?>
+                            <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($nama_bulan, ENT_QUOTES) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -134,7 +134,7 @@
            📋 CSV</a>
     </div>
     
-    <?php if (empty($filter['kelas_id']) || empty($filter['tahun'])): ?>
+    <?php if (empty($filter['kelas_id']) || empty($filter['tahun'])) : ?>
         <div class="alert alert-info alert-dismissible fade show" role="alert">
             <strong>ℹ️ Perhatian:</strong> Silakan pilih <strong>Kelas</strong> dan <strong>Tahun</strong> di filter untuk mengaktifkan fitur export.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -169,22 +169,22 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($laporan)): ?>
+                    <?php if (empty($laporan)) : ?>
                         <tr>
                             <td colspan="9" class="text-center text-muted py-4">Tidak ada data SPP.</td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($laporan as $idx => $item): ?>
+                    <?php else : ?>
+                        <?php foreach ($laporan as $idx => $item) : ?>
                             <tr>
                                 <td><?= $idx + 1 ?></td>
                                 <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
                                 <td><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></td>
                                 <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES) ?></td>
                                 <td><?php
-                                    if (!empty($item['bulan'])) {
-                                        $bulan_obj = date_create($item['bulan']);
-                                        echo $bulan_obj ? htmlspecialchars($bulan_obj->format('M Y'), ENT_QUOTES) : '';
-                                    }
+                                if (!empty($item['bulan'])) {
+                                    $bulan_obj = date_create($item['bulan']);
+                                    echo $bulan_obj ? htmlspecialchars($bulan_obj->format('M Y'), ENT_QUOTES) : '';
+                                }
                                 ?></td>
                                 <td class="text-end">Rp <?= number_format((int)($item['jumlah'] ?? 0), 0, ',', '.') ?></td>
                                 <td class="text-center">
@@ -195,15 +195,15 @@
                                             'belum' => 'danger',
                                             'cicilan' => 'warning'
                                         ][$status] ?? 'secondary';
-                                    ?>
+                                        ?>
                                     <span class="badge bg-<?= $badge_class ?>"><?= htmlspecialchars(ucfirst($status), ENT_QUOTES) ?></span>
                                 </td>
-                                <td><?php 
-                                    if (!empty($item['tgl_bayar'])) {
-                                        echo htmlspecialchars(date_create($item['tgl_bayar'])->format('d/m/Y'), ENT_QUOTES);
-                                    } else {
-                                        echo '-';
-                                    }
+                                <td><?php
+                                if (!empty($item['tgl_bayar'])) {
+                                    echo htmlspecialchars(date_create($item['tgl_bayar'])->format('d/m/Y'), ENT_QUOTES);
+                                } else {
+                                    echo '-';
+                                }
                                 ?></td>
                                 <td><?= htmlspecialchars($item['no_kwitansi'] ?? '-', ENT_QUOTES) ?></td>
                             </tr>
@@ -231,15 +231,17 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($rekap)): ?>
+                    <?php if (empty($rekap)) : ?>
                         <tr>
                             <td colspan="8" class="text-center text-muted py-4">Tidak ada data rekap SPP.</td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($rekap as $idx => $item): ?>
-                            <tr <?php 
+                    <?php else : ?>
+                        <?php foreach ($rekap as $idx => $item) : ?>
+                            <tr <?php
                                 $tunggakan = (int)($item['tunggakan'] ?? 0);
-                                if ($tunggakan > 0) echo 'class="table-danger"';
+                            if ($tunggakan > 0) {
+                                echo 'class="table-danger"';
+                            }
                             ?>>
                                 <td><?= $idx + 1 ?></td>
                                 <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>

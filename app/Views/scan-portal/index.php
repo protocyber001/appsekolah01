@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Portal Scan QR — Standalone View
  * ─────────────────────────────────────────────────────────────────────────
@@ -11,6 +12,7 @@
  *   3. Tampilkan kamera jika valid
  * ─────────────────────────────────────────────────────────────────────────
  */
+
 $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absensi', ENT_QUOTES);
 ?>
 <!DOCTYPE html>

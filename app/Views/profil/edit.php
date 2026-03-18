@@ -14,9 +14,9 @@
                 <div class="card-body text-center">
                     <div id="fotoProfil" 
                         style="width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 50%; overflow: hidden; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 3px solid #007bff;">
-                        <?php if (!empty($profile['foto_url']) || !empty($profile['foto'])): ?>
+                        <?php if (!empty($profile['foto_url']) || !empty($profile['foto'])) : ?>
                             <img src="<?= htmlspecialchars($profile['foto_url'] ?? $profile['foto']) ?>" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover;">
-                        <?php else: ?>
+                        <?php else : ?>
                             <div style="font-size: 60px;">
                                 <?php
                                 $roleEmoji = [

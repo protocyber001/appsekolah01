@@ -198,14 +198,14 @@
             </div>
             
             <!-- Flash Messages -->
-            <?php if (isset($_SESSION['flash_error'])): ?>
+            <?php if (isset($_SESSION['flash_error'])) : ?>
                 <div class="alert alert-error">
                     <?= htmlspecialchars($_SESSION['flash_error']) ?>
                     <?php unset($_SESSION['flash_error']); ?>
                 </div>
             <?php endif; ?>
             
-            <?php if (isset($_SESSION['flash_info'])): ?>
+            <?php if (isset($_SESSION['flash_info'])) : ?>
                 <div class="alert alert-info">
                     <?= htmlspecialchars($_SESSION['flash_info']) ?>
                     <?php unset($_SESSION['flash_info']); ?>

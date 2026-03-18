@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: jadwal/edit.php — Form Edit Jadwal
@@ -6,10 +7,9 @@
  * Hanya bisa diakses oleh Admin.
  * Form sama seperti create, tapi dengan data jadwal ter-populate
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once __DIR__ . '/../layouts/header.php';
-
 $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 ?>
 
@@ -48,12 +48,14 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                             </label>
                             <select class="form-select" id="kelas_id" name="kelas_id" required>
                                 <option value="">-- Pilih Kelas --</option>
-                                <?php foreach ($kelas as $k): ?>
+                                <?php foreach ($kelas as $k) :
+                                    ?>
                                     <option value="<?= $k['id'] ?>" <?= $jadwal['kelas_id'] == $k['id'] ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($k['nama_kelas']) ?> - Tingkat <?= htmlspecialchars($k['tingkat']) ?>
                                         <?= !empty($k['jurusan']) ? ' (' . htmlspecialchars($k['jurusan']) . ')' : '' ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>
@@ -65,11 +67,13 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                             </label>
                             <select class="form-select" id="mapel_id" name="mapel_id" required>
                                 <option value="">-- Pilih Mata Pelajaran --</option>
-                                <?php foreach ($mapel as $m): ?>
+                                <?php foreach ($mapel as $m) :
+                                    ?>
                                     <option value="<?= $m['id'] ?>" <?= $jadwal['mapel_id'] == $m['id'] ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($m['kode']) ?> - <?= htmlspecialchars($m['nama']) ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>
@@ -81,14 +85,16 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                             </label>
                             <select class="form-select" id="guru_id" name="guru_id" required>
                                 <option value="">-- Pilih Guru --</option>
-                                <?php foreach ($guru as $g): ?>
+                                <?php foreach ($guru as $g) :
+                                    ?>
                                     <option value="<?= $g['id'] ?>" <?= $jadwal['guru_id'] == $g['id'] ? 'selected' : '' ?>
                                             data-nama="<?= htmlspecialchars($g['nama_lengkap']) ?>"
                                             data-nip="<?= htmlspecialchars($g['nip']) ?>">
                                         <?= htmlspecialchars($g['nama_lengkap_gelar']) ?>
                                         <small>(NIP: <?= htmlspecialchars($g['nip']) ?>)</small>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>
@@ -100,12 +106,14 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                             </label>
                             <select class="form-select" id="tahun_ajaran_id" name="tahun_ajaran_id" required>
                                 <option value="">-- Pilih Tahun Ajaran --</option>
-                                <?php foreach ($tahunAjaran as $ta): ?>
+                                <?php foreach ($tahunAjaran as $ta) :
+                                    ?>
                                     <option value="<?= $ta['id'] ?>" <?= $jadwal['tahun_ajaran_id'] == $ta['id'] ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= $ta['semester'] ?>
                                         <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>
@@ -117,11 +125,13 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                             </label>
                             <select class="form-select" id="hari" name="hari" required>
                                 <option value="">-- Pilih Hari --</option>
-                                <?php foreach ($hariList as $hari): ?>
+                                <?php foreach ($hariList as $hari) :
+                                    ?>
                                     <option value="<?= $hari ?>" <?= $jadwal['hari'] === $hari ? 'selected' : '' ?>>
                                         <?= $hari ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <div class="invalid-feedback"></div>
                         </div>

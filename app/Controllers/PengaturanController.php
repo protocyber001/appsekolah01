@@ -36,12 +36,12 @@ class PengaturanController extends Controller
         $pengaturanModel = new PengaturanModel();
 
         $dataToUpdate = [
-            'nama_sekolah'    => trim($_POST['nama_sekolah']    ?? ''),
-            'alamat_sekolah'  => trim($_POST['alamat_sekolah']  ?? ''),
+            'nama_sekolah'    => trim($_POST['nama_sekolah'] ?? ''),
+            'alamat_sekolah'  => trim($_POST['alamat_sekolah'] ?? ''),
             'telepon_sekolah' => trim($_POST['telepon_sekolah'] ?? ''),
-            'email_sekolah'   => trim($_POST['email_sekolah']   ?? ''),
+            'email_sekolah'   => trim($_POST['email_sekolah'] ?? ''),
             'website_sekolah' => trim($_POST['website_sekolah'] ?? ''),
-            'peta_lokasi'     => $_POST['peta_lokasi']          ?? '',
+            'peta_lokasi'     => $_POST['peta_lokasi'] ?? '',
             'auto_purge_days' => (int)($_POST['auto_purge_days'] ?? 0),
         ];
 
@@ -105,8 +105,7 @@ class PengaturanController extends Controller
         $prefix = strtoupper(trim($_POST['qr_token_prefix'] ?? 'SKL'));
         $length = (int)($_POST['qr_token_length'] ?? 32);
         $expiry = max(0, (int)($_POST['qr_card_expiry'] ?? 0));
-        $mode   = in_array($_POST['qr_scan_mode'] ?? '', ['petugas', 'mandiri', 'keduanya'])
-                    ? $_POST['qr_scan_mode'] : 'petugas';
+        $mode   = in_array($_POST['qr_scan_mode'] ?? '', ['petugas', 'mandiri', 'keduanya']) ? $_POST['qr_scan_mode'] : 'petugas';
 
         if (!preg_match('/^[A-Z]{2,5}$/', $prefix)) {
             $_SESSION['flash_error'] = 'Prefix token harus 2–5 huruf kapital (A–Z).';

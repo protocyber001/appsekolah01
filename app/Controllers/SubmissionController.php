@@ -44,7 +44,7 @@ class SubmissionController extends Controller
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-        
+
         $data = [
             'page_title' => 'Daftar Pengumpulan Tugas',
             'materi' => $materi,
@@ -101,7 +101,7 @@ class SubmissionController extends Controller
             return Response::error('Data siswa tidak ditemukan', 400);
         }
         $siswaId = $siswa['id'];  // Use actual siswa_id from siswa table, not user_id
-        
+
         // Check if submission already exists
         $existing = $this->submissionModel->getByMateriSiswa($materiId, $siswaId);
         if ($existing && $materi['tipe'] !== 'kuis') {
@@ -109,7 +109,7 @@ class SubmissionController extends Controller
                 'submission' => 'Sudah ada'
             ]);
         }
-        
+
         // For quiz type, allow resubmission (update existing if present)
 
         // Handle file upload (if material type is dokumen/tugas)
@@ -119,9 +119,9 @@ class SubmissionController extends Controller
         if (in_array($materi['tipe'], ['dokumen', 'tugas'])) {
             if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['file'];
-                
+
                 // Validate file type
-                $allowedMimes = ['application/pdf', 'application/msword', 
+                $allowedMimes = ['application/pdf', 'application/msword',
                                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan. Hanya PDF dan Word yang diperbolehkan', 422);
@@ -336,7 +336,7 @@ class SubmissionController extends Controller
 
         // Get material
         $materi = $this->materiModel->getById($submission['materi_id']);
-        
+
         // Check deadline
         if ($materi['deadline'] && strtotime($materi['deadline']) < time()) {
             return Response::error('Waktu pengumpulan telah berakhir', 422);
@@ -349,9 +349,9 @@ class SubmissionController extends Controller
         if (in_array($materi['tipe'], ['dokumen', 'tugas']) && isset($_FILES['file'])) {
             if ($_FILES['file']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['file'];
-                
+
                 // Validate file
-                $allowedMimes = ['application/pdf', 'application/msword', 
+                $allowedMimes = ['application/pdf', 'application/msword',
                                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan', 422);
@@ -674,7 +674,7 @@ class SubmissionController extends Controller
                 'graded_at' => null,
                 'graded_by' => null
             ];
-            
+
             $this->submissionModel->update($submissionId, $resetData);
 
             // Log activity - menggunakan ActivityLogger::updated karena ini operasi update
@@ -719,7 +719,7 @@ class SubmissionController extends Controller
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-        
+
         return Response::json([
             'success' => true,
             'data' => $submissions,
@@ -728,4 +728,3 @@ class SubmissionController extends Controller
         ]);
     }
 }
-

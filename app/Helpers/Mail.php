@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Mail Helper — Send Email Notifications
@@ -6,38 +7,33 @@
  * Mengirim email ke user dengan berbagai tujuan (password change, notifications, dll)
  * Menggunakan PHP mail() function dengan setup simple headers.
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class Mail
 {
     /**
      * Send password change notification email
-     * 
-     * @param string $email Recipient email
-     * @param string $recipientName Full name of recipient
-     * @param string $newPassword New password (plain text)
+     *
+     * @param  string $email Recipient email
+     * @param  string $recipientName Full name of recipient
+     * @param  string $newPassword New password (plain text)
      * @return bool Success or failure
-     */
+*/
     public static function sendPasswordChangeNotification(string $email, string $recipientName, string $newPassword): bool
     {
         try {
             $schoolName = getenv('SCHOOL_NAME') ?: 'Sistem Manajemen Sekolah';
-            
-            // Prepare email headers
+// Prepare email headers
             $headers = "MIME-Version: 1.0\r\n";
             $headers .= "Content-type: text/html; charset=UTF-8\r\n";
             $headers .= "From: noreply@sekolah.test\r\n";
             $headers .= "Reply-To: admin@sekolah.test\r\n";
-            
-            // Email subject
+// Email subject
             $subject = "Pemberitahuan Perubahan Password - {$schoolName}";
-            
-            // Email body (HTML)
+// Email body (HTML)
             $body = self::generatePasswordChangeEmailBody($recipientName, $newPassword, $schoolName);
-            
-            // Send email
+// Send email
             $result = mail($email, $subject, $body, $headers);
-            
             if ($result) {
                 error_log("Email sent successfully to: $email");
                 return true;
@@ -50,20 +46,19 @@ class Mail
             return false;
         }
     }
-    
+
     /**
      * Generate HTML body for password change email
-     * 
-     * @param string $recipientName Full name of recipient
-     * @param string $newPassword New password
-     * @param string $schoolName School name
+     *
+     * @param  string $recipientName Full name of recipient
+     * @param  string $newPassword New password
+     * @param  string $schoolName School name
      * @return string HTML email body
-     */
+*/
     private static function generatePasswordChangeEmailBody(string $recipientName, string $newPassword, string $schoolName): string
     {
         $currentYear = date('Y');
         $timestamp = date('d F Y H:i:s');
-        
         return <<<HTML
 <!DOCTYPE html>
 <html>
@@ -137,25 +132,23 @@ class Mail
 </html>
 HTML;
     }
-    
+
     /**
      * Send generic notification email
-     * 
-     * @param string $email Recipient email
-     * @param string $subject Email subject
-     * @param string $body Email body (plain text or HTML)
-     * @param bool $isHtml Is body HTML or plain text
+     *
+     * @param  string $email Recipient email
+     * @param  string $subject Email subject
+     * @param  string $body Email body (plain text or HTML)
+     * @param  bool $isHtml Is body HTML or plain text
      * @return bool Success or failure
-     */
+*/
     public static function send(string $email, string $subject, string $body, bool $isHtml = true): bool
     {
         try {
             $headers = $isHtml ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n" : "";
             $headers .= "From: noreply@sekolah.test\r\n";
             $headers .= "Reply-To: admin@sekolah.test\r\n";
-            
             $result = mail($email, $subject, $body, $headers);
-            
             if ($result) {
                 error_log("Email sent to: $email");
                 return true;

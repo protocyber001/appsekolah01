@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * WaliKelasMiddleware — Validasi Assignment Wali Kelas Aktif
@@ -12,7 +13,7 @@
  * Role global tetap `guru`, sedangkan status wali kelas berasal dari
  * assignment pada tabel `wali_kelas`.
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class WaliKelasMiddleware
 {
@@ -20,11 +21,10 @@ class WaliKelasMiddleware
      * Handle validasi akses wali kelas.
      *
      * @return void
-     */
+*/
     public function handle(): void
     {
         $user = $_SESSION['user'] ?? null;
-
         if (!$user || !isset($_SESSION['user_id'])) {
             $this->handleForbidden('Silakan login terlebih dahulu.');
         }
@@ -36,7 +36,6 @@ class WaliKelasMiddleware
         $guruModel = new GuruModel();
         $tahunAjaranModel = new TahunAjaranModel();
         $waliKelasModel = new WaliKelasModel();
-
         $guru = $guruModel->getByUserId((int)$_SESSION['user_id']);
         if (!$guru) {
             $this->handleForbidden('Data guru tidak ditemukan untuk akun ini.');
@@ -56,9 +55,9 @@ class WaliKelasMiddleware
     /**
      * Handle forbidden access untuk web/API.
      *
-     * @param string $message
+     * @param  string $message
      * @return never
-     */
+*/
     private function handleForbidden(string $message): never
     {
         if ($this->isAjaxRequest() || $this->isApiRequest()) {
@@ -66,7 +65,6 @@ class WaliKelasMiddleware
         }
 
         http_response_code(403);
-
         $view403 = APP_PATH . '/Views/errors/403.php';
         if (file_exists($view403)) {
             $data = [
@@ -76,7 +74,6 @@ class WaliKelasMiddleware
                 'message' => $message,
             ];
             extract($data);
-
             require_once APP_PATH . '/Views/layouts/header.php';
             require_once $view403;
             require_once APP_PATH . '/Views/layouts/footer.php';
@@ -89,7 +86,7 @@ class WaliKelasMiddleware
 
     /**
      * Cek apakah request AJAX.
-     */
+*/
     private function isAjaxRequest(): bool
     {
         return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
@@ -98,12 +95,11 @@ class WaliKelasMiddleware
 
     /**
      * Cek apakah request API.
-     */
+*/
     private function isApiRequest(): bool
     {
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-
         return str_contains(strtolower($accept), 'application/json')
             || str_starts_with($requestUri, '/api/');
     }

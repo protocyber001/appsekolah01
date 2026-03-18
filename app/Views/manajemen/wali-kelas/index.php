@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: Daftar Wali Kelas (Admin Panel)
  * Path: app/Views/manajemen/wali-kelas/index.php
  * Route: GET /manajemen/wali-kelas
  */
+
 $title = $title ?? '📚 Kelola Wali Kelas';
 $waliKelasList = $waliKelasList ?? [];
 $tahunAjaranList = $tahunAjaranList ?? [];
@@ -22,12 +24,14 @@ $flash = $flash ?? null;
 </div>
 
 <!-- Flash Message -->
-<?php if ($flash): ?>
+<?php if ($flash) :
+    ?>
     <div class="alert alert-<?= strpos($flash, '✅') ? 'success' : 'danger' ?> alert-dismissible fade show">
         <?= htmlspecialchars($flash, ENT_QUOTES) ?>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 <!-- Filter Section -->
 <div class="card mb-4">
@@ -37,26 +41,30 @@ $flash = $flash ?? null;
                 <label class="form-label">Tahun Ajaran</label>
                 <select name="tahun_ajaran_id" class="form-select">
                     <option value="0">Semua Tahun</option>
-                    <?php foreach ($tahunAjaranList as $ta): ?>
+                    <?php foreach ($tahunAjaranList as $ta) :
+                        ?>
                         <?php $isTaActive = !empty($ta['is_active']); ?>
                         <option value="<?= (int)$ta['id'] ?>" 
                             <?= $filterTahunAjaranId === (int)$ta['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?>
                             <?= $isTaActive ? ' (⭐ Aktif)' : '' ?>
                         </option>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Kelas</label>
                 <select name="kelas_id" class="form-select">
                     <option value="0">Semua Kelas</option>
-                    <?php foreach ($kelasList as $k): ?>
+                    <?php foreach ($kelasList as $k) :
+                        ?>
                         <option value="<?= (int)$k['id'] ?>" 
                             <?= $filterKelasId === (int)$k['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?>
                         </option>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </select>
             </div>
             <div class="col-md-4">
@@ -85,21 +93,27 @@ $flash = $flash ?? null;
                 </tr>
             </thead>
             <tbody>
-                <?php if (empty($waliKelasList)): ?>
+                <?php if (empty($waliKelasList)) :
+                    ?>
                     <tr>
                         <td colspan="7" class="text-center text-muted py-4">
                             📭 Belum ada data Wali Kelas
                         </td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($waliKelasList as $idx => $wali): ?>
+                    <?php
+                else :
+                    ?>
+                    <?php foreach ($waliKelasList as $idx => $wali) :
+                        ?>
                         <tr class="<?= $wali['deleted_at'] ? 'table-secondary opacity-50' : '' ?>">
                             <td><?= $idx + 1 ?></td>
                             <td>
                                 <strong><?= htmlspecialchars($wali['tahun_ajaran'], ENT_QUOTES) ?></strong>
-                                <?php if ($wali['tahun_aktif']): ?>
+                                <?php if ($wali['tahun_aktif']) :
+                                    ?>
                                     <span class="badge bg-success ms-1">✓ Aktif</span>
-                                <?php endif; ?>
+                                    <?php
+                                endif; ?>
                             </td>
                             <td><?= htmlspecialchars($wali['nama_kelas'], ENT_QUOTES) ?></td>
                             <td>
@@ -108,12 +122,11 @@ $flash = $flash ?? null;
                             </td>
                             <td><?= date('d M Y', strtotime($wali['mulai_tgl'])) ?></td>
                             <td>
-                                <?= $wali['akhir_tgl'] 
-                                    ? date('d M Y', strtotime($wali['akhir_tgl'])) 
-                                    : '<span class="text-success">✓ Aktif</span>' ?>
+                                <?= $wali['akhir_tgl'] ? date('d M Y', strtotime($wali['akhir_tgl'])) : '<span class="text-success">✓ Aktif</span>' ?>
                             </td>
                             <td>
-                                <?php if (!$wali['deleted_at']): ?>
+                                <?php if (!$wali['deleted_at']) :
+                                    ?>
                                     <a href="<?= url("/manajemen/wali-kelas/{$wali['id']}/edit") ?>" 
                                        class="btn btn-sm btn-warning" title="Edit">
                                         ✏️
@@ -125,7 +138,9 @@ $flash = $flash ?? null;
                                             🗑️
                                         </button>
                                     </form>
-                                <?php else: ?>
+                                    <?php
+                                else :
+                                    ?>
                                     <form method="POST" action="<?= url("/manajemen/wali-kelas/{$wali['id']}/restore") ?>" 
                                           class="d-inline" onsubmit="return confirm('Kembalikan dari Gudang?');">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
@@ -133,11 +148,14 @@ $flash = $flash ?? null;
                                             ↩️ Restore
                                         </button>
                                     </form>
-                                <?php endif; ?>
+                                    <?php
+                                endif; ?>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                        <?php
+                    endforeach; ?>
+                    <?php
+                endif; ?>
             </tbody>
         </table>
     </div>

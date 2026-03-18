@@ -1,10 +1,11 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * PengumumanController — CRUD & Manajemen Pengumuman/Berita Sekolah
  * ═══════════════════════════════════════════════════════════════════════════
  * Menangani semua operasi terkait pengumuman untuk role admin, guru, siswa, ortu
- * 
+ *
  * ATURAN:
  * ✗ Tidak ada query SQL di file ini
  * ✗ Tidak ada HTML output langsung
@@ -12,13 +13,12 @@
  * ✓ Semua output via view() atau Response::*()
  * ✓ Soft delete untuk semua operasi hapus (DILARANG hard delete)
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class PengumumanController extends Controller
 {
     private PengumumanModel $model;
     private KelasModel $kelasModel;
-
     public function __construct()
     {
         $this->model = new PengumumanModel();
@@ -28,48 +28,48 @@ class PengumumanController extends Controller
     /**
      * Halaman daftar pengumuman
      * Route: GET /pengumuman
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
-
-        // Ambil filter dari query string
+// Ambil filter dari query string
         $status = trim($this->getQuery('status', ''));
         $targetRole = trim($this->getQuery('target_role', ''));
         $search = trim($this->getQuery('search', ''));
         $page = max(1, (int)$this->getQuery('page', 1));
-
-        // Build filter array
+// Build filter array
         $filter = [];
-        if (!empty($status)) $filter['status'] = $status;
-        if (!empty($targetRole)) $filter['target_role'] = $targetRole;
-        if (!empty($search)) $filter['search'] = $search;
+        if (!empty($status)) {
+            $filter['status'] = $status;
+        }
+        if (!empty($targetRole)) {
+            $filter['target_role'] = $targetRole;
+        }
+        if (!empty($search)) {
+            $filter['search'] = $search;
+        }
 
         // Pagination
         $limit = 10;
         $offset = ($page - 1) * $limit;
-
-        // Ambil data berdasarkan role
+// Ambil data berdasarkan role
         $userRole = $_SESSION['user']['role'] ?? null;
         $kelasId = $_SESSION['user']['kelas_id'] ?? null;
-
         if (in_array($userRole, ['admin', 'guru'])) {
-            // Admin/guru: pakai getAllWithFilter dengan filter
+        // Admin/guru: pakai getAllWithFilter dengan filter
             $pengumuman = $this->model->getAllWithFilter($filter, $limit, $offset);
             $totalData = $this->model->countAll($filter);
         } else {
-            // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement pagination)
+        // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement pagination)
             $pengumuman = $this->model->getForUser($userRole, $kelasId);
             $totalData = count($pengumuman);
-            // Slice untuk pagination
+        // Slice untuk pagination
             $pengumuman = array_slice($pengumuman, $offset, $limit);
         }
 
         $totalPage = ceil($totalData / $limit);
-
-        // Ambil daftar kelas untuk dropdown filter
+// Ambil daftar kelas untuk dropdown filter
         $kelasList = $this->kelasModel->getAll();
-
         $this->view('pengumuman/index', [
             'title'       => 'Pengumuman',
             'pengumuman'  => $pengumuman,
@@ -89,14 +89,12 @@ class PengumumanController extends Controller
     /**
      * Halaman form tambah pengumuman baru
      * Route: GET /pengumuman/tambah
-     */
+*/
     public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
-
         $kelasList = $this->kelasModel->getAll();
-
         $this->view('pengumuman/form', [
             'title'     => 'Tambah Pengumuman Baru',
             'mode'      => 'create',
@@ -112,14 +110,13 @@ class PengumumanController extends Controller
     /**
      * Proses simpan pengumuman baru
      * Route: POST /api/pengumuman
-     */
+*/
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
         $this->validateCsrf();
-
-        // Ambil data dari form
+// Ambil data dari form
         $judul = trim($this->getPost('judul', ''));
         $isi = trim($this->getPost('isi', ''));
         $ringkasan = trim($this->getPost('ringkasan', ''));
@@ -129,10 +126,8 @@ class PengumumanController extends Controller
         $tanggalPublish = trim($this->getPost('tanggal_publish', ''));
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
         $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
-
-        // Validasi input
+// Validasi input
         $errors = [];
-
         if (empty($judul) || strlen($judul) > 255) {
             $errors['judul'] = 'Judul wajib diisi, maksimal 255 karakter.';
         }
@@ -176,7 +171,8 @@ class PengumumanController extends Controller
         $fileLampiran = null;
         if (!empty($_FILES['file_lampiran']['name'])) {
             $allowedExt = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
-            $maxSize = 5 * 1024 * 1024; // 5MB
+            $maxSize = 5 * 1024 * 1024;
+        // 5MB
 
             // Validasi ekstensi
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
@@ -197,9 +193,9 @@ class PengumumanController extends Controller
 
             // Generate nama file unik with sanitization
             $baseName = basename($_FILES['file_lampiran']['name']);
-            $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName); // Sanitasi nama
+            $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
+// Sanitasi nama
             $fileLampiran = uniqid() . '_' . $baseName;
-
             if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
                 Response::error('Gagal upload file', 500);
             }
@@ -223,7 +219,6 @@ class PengumumanController extends Controller
             'file_lampiran'       => $fileLampiran,
             'dibuat_oleh'         => $_SESSION['user']['id']
         ];
-
         if ($targetKelasId !== null) {
             $data['target_kelas_id'] = $targetKelasId;
         }
@@ -240,13 +235,11 @@ class PengumumanController extends Controller
     /**
      * Halaman detail pengumuman
      * Route: GET /pengumuman/detail/{id}
-     */
+*/
     public function show(int $id): void
     {
         $this->requireAuth();
-
         $pengumuman = $this->model->findById($id);
-
         if (!$pengumuman) {
             http_response_code(404);
             $this->view('errors/404', ['message' => 'Pengumuman tidak ditemukan']);
@@ -256,7 +249,7 @@ class PengumumanController extends Controller
         // Cek akses
         $userRole = $_SESSION['user']['role'] ?? null;
         if (!in_array($userRole, ['admin', 'guru'])) {
-            // Siswa/ortu: hanya bisa lihat yang status 'publish'
+        // Siswa/ortu: hanya bisa lihat yang status 'publish'
             if ($pengumuman['status'] !== 'publish') {
                 http_response_code(403);
                 $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke pengumuman ini']);
@@ -278,13 +271,11 @@ class PengumumanController extends Controller
     /**
      * Halaman form edit pengumuman
      * Route: GET /pengumuman/edit/{id}
-     */
+*/
     public function edit(int $id): void
     {
         $this->requireAuth();
-
         $pengumuman = $this->model->findById($id);
-
         if (!$pengumuman) {
             http_response_code(404);
             $this->view('errors/404', ['message' => 'Pengumuman tidak ditemukan']);
@@ -298,7 +289,6 @@ class PengumumanController extends Controller
         }
 
         $kelasList = $this->kelasModel->getAll();
-
         $this->view('pengumuman/form', [
             'title'     => 'Edit Pengumuman',
             'mode'      => 'edit',
@@ -314,15 +304,13 @@ class PengumumanController extends Controller
     /**
      * Proses update pengumuman
      * Route: POST /api/pengumuman/{id}
-     */
+*/
     public function update(int $id): void
     {
         $this->requireAuth();
         $this->validateCsrf();
-
-        // Ambil data existing
+// Ambil data existing
         $pengumuman = $this->model->findById($id);
-
         if (!$pengumuman) {
             Response::error('Pengumuman tidak ditemukan', 404);
         }
@@ -343,10 +331,8 @@ class PengumumanController extends Controller
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
         $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
         $hapusLampiran = $this->getPost('hapus_lampiran', 0);
-
-        // Validasi input (sama dengan store)
+// Validasi input (sama dengan store)
         $errors = [];
-
         if (empty($judul) || strlen($judul) > 255) {
             $errors['judul'] = 'Judul wajib diisi, maksimal 255 karakter.';
         }
@@ -386,13 +372,13 @@ class PengumumanController extends Controller
         }
 
         // Handle file upload
-        $fileLampiran = $pengumuman['file_lampiran']; // Keep existing
+        $fileLampiran = $pengumuman['file_lampiran'];
+// Keep existing
 
         if (!empty($_FILES['file_lampiran']['name'])) {
-            // Validasi ekstensi
+// Validasi ekstensi
             $allowedExt = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
             $maxSize = 5 * 1024 * 1024;
-
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
                 Response::error('Tipe file tidak diizinkan. Ekstensi: ' . implode(', ', $allowedExt), 422);
@@ -419,12 +405,11 @@ class PengumumanController extends Controller
             $baseName = basename($_FILES['file_lampiran']['name']);
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
             $fileLampiran = uniqid() . '_' . $baseName;
-
             if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
                 Response::error('Gagal upload file', 500);
             }
         } elseif ($hapusLampiran == '1') {
-            // Hapus file lampiran yang ada
+        // Hapus file lampiran yang ada
             if (!empty($pengumuman['file_lampiran'])) {
                 $oldPath = STORAGE_PATH . '/pengumuman/' . $pengumuman['file_lampiran'];
                 if (file_exists($oldPath)) {
@@ -452,8 +437,7 @@ class PengumumanController extends Controller
             'file_lampiran'       => $fileLampiran,
             'target_kelas_id'     => $targetKelasId
         ];
-
-        // Update database
+// Update database
         if (!$this->model->update($id, $data)) {
             Response::error('Gagal memperbarui pengumuman', 500);
         }
@@ -464,15 +448,13 @@ class PengumumanController extends Controller
     /**
      * Proses hapus pengumuman (soft delete)
      * Route: POST /api/pengumuman/{id}/hapus
-     */
+*/
     public function destroy(int $id): void
     {
         $this->requireAuth();
         $this->validateCsrf();
-
-        // Ambil data existing
+// Ambil data existing
         $pengumuman = $this->model->findById($id);
-
         if (!$pengumuman) {
             Response::error('Pengumuman tidak ditemukan', 404);
         }
@@ -494,16 +476,14 @@ class PengumumanController extends Controller
     /**
      * Ubah status pengumuman
      * Route: POST /api/pengumuman/{id}/status
-     */
+*/
     public function changeStatus(int $id): void
     {
         $this->requireAuth();
         $this->validateCsrf();
         $this->requireRole('admin');
-
         $status = trim($this->getPost('status', ''));
-
-        // Validasi status
+// Validasi status
         if (!in_array($status, ['draft', 'publish', 'archive'])) {
             Response::error('Status tidak valid. Harus: draft, publish, atau archive', 422);
         }
@@ -519,36 +499,39 @@ class PengumumanController extends Controller
     /**
      * API endpoint: Daftar pengumuman (JSON)
      * Route: GET /api/pengumuman
-     */
+*/
     public function apiIndex(): void
     {
         $this->requireAuth();
-
-        // Ambil filter dari query string
+// Ambil filter dari query string
         $filter = [];
         $status = trim($this->getQuery('status', ''));
-        if (!empty($status)) $filter['status'] = $status;
+        if (!empty($status)) {
+            $filter['status'] = $status;
+        }
 
         $targetRole = trim($this->getQuery('target_role', ''));
-        if (!empty($targetRole)) $filter['target_role'] = $targetRole;
+        if (!empty($targetRole)) {
+            $filter['target_role'] = $targetRole;
+        }
 
         $search = trim($this->getQuery('search', ''));
-        if (!empty($search)) $filter['search'] = $search;
+        if (!empty($search)) {
+            $filter['search'] = $search;
+        }
 
         // Pagination
         $page = max(1, (int)$this->getQuery('page', 1));
         $limit = (int)$this->getQuery('limit', 10);
         $offset = ($page - 1) * $limit;
-
-        // Ambil data berdasarkan role
+// Ambil data berdasarkan role
         $userRole = $_SESSION['user']['role'] ?? null;
         $kelasId = $_SESSION['user']['kelas_id'] ?? null;
-
         if (in_array($userRole, ['admin', 'guru'])) {
             $pengumuman = $this->model->getAllWithFilter($filter, $limit, $offset);
             $totalData = $this->model->countAll($filter);
         } else {
-            // Siswa/ortu: hanya yang mereka bisa lihat
+        // Siswa/ortu: hanya yang mereka bisa lihat
             $pengumuman = $this->model->getForUser($userRole, $kelasId);
             $totalData = count($pengumuman);
             $pengumuman = array_slice($pengumuman, $offset, $limit);
@@ -559,25 +542,24 @@ class PengumumanController extends Controller
 
     /**
      * Helper: Cek apakah user adalah admin atau pemilik resource
-     * 
-     * @param int $dibuatOleh ID user pembuat
+     *
+     * @param  int $dibuatOleh ID user pembuat
      * @return bool
-     */
+*/
     private function isAdminOrOwner(int $dibuatOleh): bool
     {
         $userRole = $_SESSION['user']['role'] ?? null;
         $userId = $_SESSION['user']['id'] ?? null;
-
         return $userRole === 'admin' || ($userId === $dibuatOleh);
     }
 
     /**
      * Helper: Validasi format tanggal
-     * 
-     * @param string $date Tanggal dalam string
-     * @param string $format Format yang diharapkan (e.g., 'Y-m-d')
+     *
+     * @param  string $date Tanggal dalam string
+     * @param  string $format Format yang diharapkan (e.g., 'Y-m-d')
      * @return bool
-     */
+*/
     private function isValidDate(string $date, string $format = 'Y-m-d'): bool
     {
         $dateObj = \DateTime::createFromFormat($format, $date);

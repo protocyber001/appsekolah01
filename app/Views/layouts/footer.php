@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Layout Footer — JavaScript & Closing Tags
@@ -7,11 +8,12 @@
  * Load global JS dan module JS yang spesifik untuk halaman
  * ═══════════════════════════════════════════════════════════════════════════
  */
+
 ?>
         </main>
     </div>
     
-    <?php if ($isLoggedIn): ?>
+    <?php if ($isLoggedIn) : ?>
     <footer class="app-footer">
         <div class="container">
             <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($siteSettings['nama_sekolah'] ?? APP_NAME, ENT_QUOTES) ?>. All rights reserved.</p>
@@ -35,15 +37,15 @@
     <script src="<?= asset('js/global/utils.js') ?>"></script>
     
     <!-- Module JavaScript (dimuat HANYA jika Controller set $scripts) -->
-    <?php if (!empty($scripts)): ?>
-        <?php foreach ($scripts as $module): ?>
+    <?php if (!empty($scripts)) : ?>
+        <?php foreach ($scripts as $module) : ?>
             <script src="<?= asset('js/modules/' . htmlspecialchars($module, ENT_QUOTES, 'UTF-8') . '.js') ?>"></script>
         <?php endforeach; ?>
     <?php endif; ?>
 
     <!-- Extra Scripts (CDN libs per-halaman, di-set via $extraScripts di view atau controller) -->
-    <?php if (!empty($extraScripts)): ?>
-        <?php foreach ($extraScripts as $src): ?>
+    <?php if (!empty($extraScripts)) : ?>
+        <?php foreach ($extraScripts as $src) : ?>
             <script src="<?= htmlspecialchars($src, ENT_QUOTES) ?>"></script>
         <?php endforeach; ?>
     <?php endif; ?>

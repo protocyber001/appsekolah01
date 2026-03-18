@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Portal Scan QR — Halaman Aktivasi Perangkat (Pairing)
  * ─────────────────────────────────────────────────────────────────────────
@@ -14,6 +15,7 @@
  *   $baseUrl       string
  * ─────────────────────────────────────────────────────────────────────────
  */
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -97,7 +99,8 @@
 <body>
 <div class="card">
 
-    <?php if ($success): ?>
+    <?php if ($success) :
+        ?>
 
         <span class="icon">✅</span>
         <h1>Perangkat Berhasil Diaktifkan!</h1>
@@ -114,7 +117,9 @@
             Tidak perlu aktivasi lagi ke depannya.
         </p>
 
-    <?php else: ?>
+        <?php
+    else :
+        ?>
 
         <span class="icon">❌</span>
         <h1>Aktivasi Gagal</h1>
@@ -125,11 +130,13 @@
             <strong>Absensi → Manajemen Perangkat Scan</strong>.
         </p>
 
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
 </div>
 
-<?php if ($success): ?>
+<?php if ($success) :
+    ?>
 <script>
 (function () {
     'use strict';
@@ -163,7 +170,8 @@
     });
 }());
 </script>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 </body>
 </html>

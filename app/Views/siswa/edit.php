@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Form Edit Siswa
  * Data dari Controller: $siswa (array), $kelas (array)
  */
+
 ?>
 
 <div class="page-header">
@@ -123,12 +125,14 @@
                         <label for="kelas_id">Kelas <span class="required">*</span></label>
                         <select id="kelas_id" name="kelas_id" class="form-control" required>
                             <option value="">— Pilih Kelas —</option>
-                            <?php foreach ($kelas as $k): ?>
+                            <?php foreach ($kelas as $k) :
+                                ?>
                                 <option value="<?= (int)$k['id'] ?>"
                                     <?= (($siswa['kelas_id'] ?? 0) == $k['id']) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                         <span class="form-error" id="error-kelas_id"></span>
                     </div>
@@ -157,12 +161,13 @@
                             <option value="">— Pilih —</option>
                             <?php
                                 $agamaList = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
-                                foreach ($agamaList as $ag):
-                            ?>
+                            foreach ($agamaList as $ag) :
+                                ?>
                                 <option value="<?= $ag ?>" <?= ($siswa['agama'] ?? '') === $ag ? 'selected' : '' ?>>
-                                    <?= $ag ?>
+                                <?= $ag ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
@@ -224,13 +229,15 @@
             <!-- Tab 4: Foto Siswa -->
             <div class="tab-pane" data-tab="foto">
                 <div class="form-group">
-                    <?php if (!empty($siswa['foto'])): ?>
+                    <?php if (!empty($siswa['foto'])) :
+                        ?>
                         <div class="foto-current">
                             <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) ?>" 
                                  alt="Foto siswa" class="foto-thumbnail" id="current-foto">
                             <small>Foto saat ini</small>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     <label for="foto">Upload Foto Baru</label>
                     <input type="file" id="foto" name="foto" 
                            class="form-control" accept="image/jpeg,image/png,image/webp">
@@ -254,12 +261,13 @@
                         <select id="status" name="status" class="form-control">
                             <?php
                                 $statusList = ['aktif', 'alumni', 'pindah', 'keluar'];
-                                foreach ($statusList as $st):
-                            ?>
+                            foreach ($statusList as $st) :
+                                ?>
                                 <option value="<?= $st ?>" <?= ($siswa['status'] ?? '') === $st ? 'selected' : '' ?>>
-                                    <?= ucfirst($st) ?>
+                                <?= ucfirst($st) ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                     </div>
                 </div>

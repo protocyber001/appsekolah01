@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: Dashboard Wali Kelas
  * Path: app/Views/wali-kelas/dashboard.php
  * Route: GET /wali-kelas/dashboard
  */
+
 $title = $title ?? '🏠 Dashboard Wali Kelas';
 $waliKelas = $waliKelas ?? null;
 $siswaCount = $siswaCount ?? 0;
@@ -16,14 +18,16 @@ $siswaKelas = $siswaKelas ?? [];
         <h1 class="h3">
             🏠 Dashboard Wali Kelas
         </h1>
-        <?php if ($waliKelas): ?>
+        <?php if ($waliKelas) :
+            ?>
             <p class="text-muted">
                 Kelas: <strong><?= htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES) ?></strong>
                 | Tingkat: <?= htmlspecialchars($waliKelas['tingkat'], ENT_QUOTES) ?>
                 <?= $waliKelas['jurusan'] ? '| Jurusan: ' . htmlspecialchars($waliKelas['jurusan'], ENT_QUOTES) : '' ?>
                 | Tahun: <?= htmlspecialchars($waliKelas['tahun_ajaran'], ENT_QUOTES) ?>
             </p>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 </div>
 
@@ -104,14 +108,18 @@ $siswaKelas = $siswaKelas ?? [];
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($siswaKelas)): ?>
+                        <?php if (empty($siswaKelas)) :
+                            ?>
                             <tr>
                                 <td colspan="5" class="text-center text-muted py-3">
                                     📭 Belum ada siswa di kelas ini
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($siswaKelas as $idx => $siswa): ?>
+                            <?php
+                        else :
+                            ?>
+                            <?php foreach ($siswaKelas as $idx => $siswa) :
+                                ?>
                                 <?php $namaSiswa = (string)($siswa['nama_lengkap'] ?? $siswa['nama'] ?? ''); ?>
                                 <tr>
                                     <td><?= $idx + 1 ?></td>
@@ -124,8 +132,10 @@ $siswaKelas = $siswaKelas ?? [];
                                         </a>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                                <?php
+                            endforeach; ?>
+                            <?php
+                        endif; ?>
                     </tbody>
                 </table>
             </div>

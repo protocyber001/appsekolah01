@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * PaymentGatewayHelper — Midtrans Integration untuk SPP Online
@@ -9,7 +10,7 @@
  * - Callback/webhook processing
  * - Payment status verification
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class PaymentGatewayHelper
 {
@@ -20,16 +21,14 @@ class PaymentGatewayHelper
     private static $coreApiUrl = 'https://api.midtrans.com/v2/charge';
     private static $statusUrl = 'https://api.midtrans.com/v2/{order_id}/status';
     private static $isSandbox = true;
-
-    /**
+/**
      * Initialize dengan credentials dari .env
-     */
+*/
     public static function init(): void
     {
         self::$serverKey = getenv('MIDTRANS_SERVER_KEY') ?? '';
         self::$clientKey = getenv('MIDTRANS_CLIENT_KEY') ?? '';
         self::$isSandbox = (getenv('MIDTRANS_SANDBOX') ?? 'true') === 'true';
-
         if (self::$isSandbox) {
             self::$snapUrl = 'https://app.sandbox.midtrans.com/snap/v1/transactions';
             self::$coreApiUrl = 'https://api.sandbox.midtrans.com/v2/charge';
@@ -43,7 +42,8 @@ class PaymentGatewayHelper
 
     /**
      * Create Snap transaction & return token
-     * @param array $params {
+     *
+     * @param  array $params {
      *     'order_id': 'KWT-20260307-00001',  // Unique order ID
      *     'gross_amount': 500000,             // Amount in IDR
      *     'customer_name': 'Budi Santoso',
@@ -58,12 +58,11 @@ class PaymentGatewayHelper
      *     'snapToken': 'abc123...',
      *     'redirectUrl': '...'
      * }
-     */
+*/
     public static function createSnapTransaction(array $params): array
     {
         try {
             self::init();
-
             $payload = [
                 'transaction_details' => [
                     'order_id' => $params['order_id'],
@@ -81,14 +80,12 @@ class PaymentGatewayHelper
                     'pending' => url('/spp/payment-pending')
                 ],
                 'enabled_payments' => [
-                    'credit_card', 'bank_transfer', 'bank_transfer_mandate', 
+                    'credit_card', 'bank_transfer', 'bank_transfer_mandate',
                     'cimb_clicks', 'bca_clicks', 'bca_klikpay', 'bri_epay',
                     'gopay', 'ovo', 'dana', 'qris'
                 ]
             ];
-
             $response = self::curlRequest('POST', self::$snapUrl, $payload);
-
             if ($response['status_code'] == 201) {
                 return [
                     'success' => true,
@@ -112,7 +109,8 @@ class PaymentGatewayHelper
 
     /**
      * Verify payment status dari Midtrans
-     * @param string $orderId
+     *
+     * @param  string $orderId
      * @return array {
      *     'status': 'settlement|pending|cancel|deny|expire',
      *     'transactionStatus': '...',
@@ -120,15 +118,13 @@ class PaymentGatewayHelper
      *     'orderTime': '...',
      *     'paymentType': 'credit_card|bank_transfer|gopay|...'
      * }
-     */
+*/
     public static function checkPaymentStatus(string $orderId): array
     {
         try {
             self::init();
-
             $url = str_replace('{order_id}', $orderId, self::$statusUrl);
             $response = self::curlRequest('GET', $url, null);
-
             if ($response['status_code'] == 200) {
                 return [
                     'status' => self::mapTransactionStatus($response['transaction_status']),
@@ -149,24 +145,24 @@ class PaymentGatewayHelper
 
     /**
      * Verify webhook notification signature
-     * @param string $orderId
-     * @param string $signature
+     *
+     * @param  string $orderId
+     * @param  string $signature
      * @return bool
-     */
+*/
     public static function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signature): bool
     {
         self::init();
-
-        // Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
+// Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
         $signString = $orderId . $statusCode . $grossAmount . self::$serverKey;
         $calculatedSignature = hash('sha512', $signString);
-
         return hash_equals($calculatedSignature, $signature);
     }
 
     /**
      * Process webhook notification dari Midtrans
-     * @param array $notification {
+     *
+     * @param  array $notification {
      *     'order_id': '...',
      *     'transaction_status': 'settlement|pending|cancel|...',
      *     'fraud_status': 'accept|deny',
@@ -174,19 +170,16 @@ class PaymentGatewayHelper
      *     'signature_key': '...'
      * }
      * @return array
-     */
+*/
     public static function processNotification(array $notification): array
     {
         try {
             self::init();
 
             // Verify signature
-            if (!self::verifySignature(
-                $notification['order_id'],
-                $notification['status_code'],
-                $notification['gross_amount'],
-                $notification['signature_key']
-            )) {
+            if (
+                !self::verifySignature($notification['order_id'], $notification['status_code'], $notification['gross_amount'], $notification['signature_key'])
+            ) {
                 return [
                     'success' => false,
                     'message' => 'Invalid signature'
@@ -198,8 +191,10 @@ class PaymentGatewayHelper
             $fraudStatus = $notification['fraud_status'] ?? 'accept';
             $paymentStatus = 'belum';
 
-            if ($transactionStatus == 'settlement' || 
-                ($transactionStatus == 'capture' && $fraudStatus == 'accept')) {
+            if (
+                $transactionStatus == 'settlement' ||
+                ($transactionStatus == 'capture' && $fraudStatus == 'accept')
+            ) {
                 $paymentStatus = 'lunas';
             } elseif ($transactionStatus == 'pending') {
                 $paymentStatus = 'pending';
@@ -225,7 +220,7 @@ class PaymentGatewayHelper
 
     /**
      * Map Midtrans transaction status ke payment status lokal
-     */
+*/
     private static function mapTransactionStatus(string $status): string
     {
         $map = [
@@ -237,13 +232,12 @@ class PaymentGatewayHelper
             'expire' => 'gagal',
             'failure' => 'gagal'
         ];
-
         return $map[$status] ?? 'unknown';
     }
 
     /**
      * Get client key untuk Snap JS
-     */
+*/
     public static function getClientKey(): string
     {
         self::init();
@@ -252,13 +246,11 @@ class PaymentGatewayHelper
 
     /**
      * Curl request helper untuk Midtrans API
-     */
+*/
     private static function curlRequest(string $method, string $url, ?array $data = null): array
     {
         $ch = curl_init();
-
         $auth = base64_encode(self::$serverKey . ':');
-
         $options = [
             CURLOPT_URL => $url,
             CURLOPT_CUSTOMREQUEST => $method,
@@ -271,20 +263,16 @@ class PaymentGatewayHelper
                 'Accept: application/json'
             ]
         ];
-
         if ($data !== null) {
             $options[CURLOPT_POSTFIELDS] = json_encode($data);
         }
 
         curl_setopt_array($ch, $options);
-        
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-
         $decoded = json_decode($response, true) ?? [];
         $decoded['status_code'] = $httpCode;
-
         return $decoded;
     }
 }

@@ -1,22 +1,21 @@
 <?php
+
 /**
  * MessageModel
  * Model untuk tabel messages
- */
+*/
 
 class MessageModel extends Model
 {
     protected string $table = 'messages';
     protected string $pk = 'id';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Get messages dalam conversation dengan pagination
-     */
+*/
     public function getByConversation(int $conversationId, int $page = 1, int $limit = 30): array
     {
         $offset = ($page - 1) * $limit;
-
         $sql = "
             SELECT 
                 m.id,
@@ -43,17 +42,15 @@ class MessageModel extends Model
             AND m.deleted_at IS NULL
             ORDER BY m.created_at ASC
             LIMIT " . (int)$offset . ", " . (int)$limit;
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':conv_id', $conversationId, PDO::PARAM_INT);
         $stmt->execute();
-
         return $stmt->fetchAll();
     }
 
     /**
      * Get messages since timestamp (untuk polling)
-     */
+*/
     public function getNewerThan(int $conversationId, string $since): array
     {
         $stmt = $this->pdo->prepare("
@@ -83,27 +80,18 @@ class MessageModel extends Model
             AND m.deleted_at IS NULL
             ORDER BY m.created_at ASC
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':since' => $since
         ]);
-
         return $stmt->fetchAll();
     }
 
     /**
      * Create message baru
-     */
-    public function createMessage(
-        int $conversationId,
-        int $senderId,
-        string $messageText,
-        ?int $replyToId = null,
-        ?string $attachmentPath = null,
-        ?string $mimeType = null,
-        ?int $fileSize = null
-    ): ?int {
+*/
+    public function createMessage(int $conversationId, int $senderId, string $messageText, ?int $replyToId = null, ?string $attachmentPath = null, ?string $mimeType = null, ?int $fileSize = null): ?int
+    {
         $stmt = $this->pdo->prepare("
             INSERT INTO messages 
             (conversation_id, sender_id, message_text, reply_to_message_id, 
@@ -112,7 +100,8 @@ class MessageModel extends Model
             (:conv_id, :sender_id, :message, :reply_id, :attach, :mime, :size, NOW())
         ");
 
-        if ($stmt->execute([
+        if (
+            $stmt->execute([
             ':conv_id' => $conversationId,
             ':sender_id' => $senderId,
             ':message' => $messageText,
@@ -120,7 +109,8 @@ class MessageModel extends Model
             ':attach' => $attachmentPath,
             ':mime' => $mimeType,
             ':size' => $fileSize
-        ])) {
+            ])
+        ) {
             return $this->pdo->lastInsertId();
         }
 
@@ -129,11 +119,13 @@ class MessageModel extends Model
 
     /**
      * Get message dengan reply details
-     */
+*/
     public function getWithReply(int $messageId): ?array
     {
         $msg = $this->findById($messageId);
-        if (!$msg || $msg['deleted_at']) return null;
+        if (!$msg || $msg['deleted_at']) {
+            return null;
+        }
 
         if ($msg['reply_to_message_id']) {
             $reply = $this->findById($msg['reply_to_message_id']);
@@ -145,7 +137,7 @@ class MessageModel extends Model
 
     /**
      * Get unread message count untuk user di conversation
-     */
+*/
     public function getUnreadCount(int $conversationId, int $userId): int
     {
         $stmt = $this->pdo->prepare("
@@ -158,26 +150,23 @@ class MessageModel extends Model
                 WHERE mr.message_id = m.id AND mr.user_id = :user_id
             )
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':user_id' => $userId
         ]);
-
         $result = $stmt->fetch();
         return (int) ($result['total'] ?? 0);
     }
 
     /**
      * Mark message as read
-     */
+*/
     public function markAsRead(int $messageId, int $userId): bool
     {
         $stmt = $this->pdo->prepare("
             INSERT IGNORE INTO message_reads (message_id, user_id, read_at)
             VALUES (:msg_id, :user_id, NOW())
         ");
-
         return $stmt->execute([
             ':msg_id' => $messageId,
             ':user_id' => $userId
@@ -186,7 +175,7 @@ class MessageModel extends Model
 
     /**
      * Mark all messages in conversation as read
-     */
+*/
     public function markConversationAsRead(int $conversationId, int $userId): bool
     {
         // Get last message
@@ -197,12 +186,11 @@ class MessageModel extends Model
             ORDER BY created_at DESC
             LIMIT 1
         ");
-
         $stmt->execute([':conv_id' => $conversationId]);
         $lastMsg = $stmt->fetch();
-
         if (!$lastMsg) {
-            return true; // No messages to mark
+            return true;
+        // No messages to mark
         }
 
         // Update last_read
@@ -211,7 +199,6 @@ class MessageModel extends Model
             SET last_read_message_id = :msg_id, last_read_at = NOW()
             WHERE conversation_id = :conv_id AND user_id = :user_id
         ");
-
         return $stmt->execute([
             ':msg_id' => $lastMsg['id'],
             ':conv_id' => $conversationId,
@@ -221,11 +208,10 @@ class MessageModel extends Model
 
     /**
      * Search messages dalam conversation
-     */
+*/
     public function search(int $conversationId, string $query, int $limit = 20): array
     {
         $query = '%' . trim($query) . '%';
-
         $stmt = $this->pdo->prepare("
             SELECT 
                 m.id,
@@ -241,18 +227,16 @@ class MessageModel extends Model
             ORDER BY m.created_at DESC
             LIMIT :limit
         ");
-
         $stmt->bindValue(':conv_id', $conversationId, PDO::PARAM_INT);
         $stmt->bindValue(':query', $query);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
-
         return $stmt->fetchAll();
     }
 
     /**
      * Get message count dalam conversation
-     */
+*/
     public function getCount(int $conversationId): int
     {
         $stmt = $this->pdo->prepare("
@@ -260,7 +244,6 @@ class MessageModel extends Model
             WHERE conversation_id = :conv_id
             AND deleted_at IS NULL
         ");
-
         $stmt->execute([':conv_id' => $conversationId]);
         $result = $stmt->fetch();
         return (int) ($result['total'] ?? 0);
@@ -268,7 +251,7 @@ class MessageModel extends Model
 
     /**
      * Soft delete message
-     */
+*/
     public function softDelete(int $messageId, int $userId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -276,11 +259,9 @@ class MessageModel extends Model
             SET deleted_at = NOW(), deleted_by = :user_id
             WHERE id = :id AND deleted_at IS NULL
         ");
-
         return $stmt->execute([
             ':id' => $messageId,
             ':user_id' => $userId
         ]);
     }
 }
-?>

@@ -1,16 +1,20 @@
 <?php
+
 /**
  * View: Daftar Kelas
  * Data dari Controller: $kelas (array), $tahun_ajaran_aktif (array|false), $flash (string)
  */
+
 ?>
 
 <!-- Flash Message (jika ada) -->
-<?php if (!empty($flash)): ?>
+<?php if (!empty($flash)) :
+    ?>
     <div class="alert alert-success" data-auto-dismiss="5000">
         <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
     </div>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 <!-- Container utama -->
 <div id="kelas-app">
@@ -22,18 +26,22 @@
             <p>Kelola seluruh data kelas dan rombongan belajar</p>
             
             <!-- Badge: Tahun Ajaran Aktif -->
-            <?php if ($tahun_ajaran_aktif): ?>
+            <?php if ($tahun_ajaran_aktif) :
+                ?>
                 <div style="margin-top: 8px;">
                     <span class="badge badge-info">
                         📅 Tahun Ajaran Aktif: <?= htmlspecialchars($tahun_ajaran_aktif['tahun'], ENT_QUOTES, 'UTF-8') ?>
                         (Semester <?= htmlspecialchars($tahun_ajaran_aktif['semester'], ENT_QUOTES, 'UTF-8') ?>)
                     </span>
                 </div>
-            <?php else: ?>
+                <?php
+            else :
+                ?>
                 <div style="margin-top: 8px;">
                     <span class="badge badge-warning">⚠️ Tidak Ada Tahun Ajaran Aktif</span>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
         <div class="page-header-right">
             <a href="<?= url('/kelas/tambah') ?>" class="btn btn-primary">

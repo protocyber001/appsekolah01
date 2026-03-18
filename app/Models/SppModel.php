@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * SppModel — Kelola Pembayaran SPP
@@ -9,16 +10,15 @@
  * - Rekap pembayaran
  * - Soft delete untuk semua operasi hapus
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class SppModel extends Model
 {
     protected string $table = 'spp_payments';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Ambil SPP berdasarkan bulan, tahun, dengan filter kelas
-     */
+*/
     public function getByBulanTahun(int $bulan, int $tahun, int $tahunAjaranId, int $kelasId = 0): array
     {
         $sql = "
@@ -42,29 +42,25 @@ class SppModel extends Model
             AND sp.deleted_at IS NULL
             AND s.deleted_at IS NULL
         ";
-
         $params = [
             ':bulan'           => $bulan,
             ':tahun'           => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId
         ];
-
         if ($kelasId > 0) {
             $sql .= " AND k.id = :kelas_id";
             $params[':kelas_id'] = $kelasId;
         }
 
         $sql .= " ORDER BY u.nama_lengkap ASC";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil semua tagihan SPP untuk satu siswa di tahun ajaran tertentu
-     */
+*/
     public function getBySiswa(int $siswaId, int $tahunAjaranId): array
     {
         $sql = "
@@ -78,19 +74,17 @@ class SppModel extends Model
             AND s.deleted_at IS NULL
             ORDER BY sp.tahun ASC, sp.bulan ASC
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':siswa_id'        => $siswaId,
             ':tahun_ajaran_id' => $tahunAjaranId
         ]);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil data SPP lengkap dengan siswa + user untuk halaman bukti
-     */
+*/
     public function getBuktiById(int $id): array
     {
         $sql = "
@@ -109,16 +103,14 @@ class SppModel extends Model
             WHERE sp.id = :id
             AND sp.deleted_at IS NULL
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
-
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
      * Ambil data tunggakan (belum dan terlambat) per siswa
-     */
+*/
     public function getTunggakan(int $tahunAjaranId, int $kelasId = 0): array
     {
         $sql = "
@@ -137,11 +129,9 @@ class SppModel extends Model
             AND sp.deleted_at IS NULL
             AND s.deleted_at IS NULL
         ";
-
         $params = [
             ':tahun_ajaran_id' => $tahunAjaranId
         ];
-
         if ($kelasId > 0) {
             $sql .= " AND k.id = :kelas_id";
             $params[':kelas_id'] = $kelasId;
@@ -149,16 +139,14 @@ class SppModel extends Model
 
         $sql .= " GROUP BY sp.siswa_id, u.nama_lengkap, s.nisn, k.nama_kelas, k.tingkat
                    ORDER BY total_tunggakan DESC";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil rekap pembayaran per bulan
-     */
+*/
     public function getRekapBulanan(int $tahun, int $tahunAjaranId): array
     {
         $sql = "
@@ -175,19 +163,17 @@ class SppModel extends Model
             GROUP BY sp.bulan
             ORDER BY sp.bulan ASC
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tahun'           => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId
         ]);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil statistik dashboard untuk bulan ini
-     */
+*/
     public function getStatistikDashboard(int $tahunAjaranId, int $bulan = 0, int $tahun = 0, int $kelasId = 0): array
     {
         // Jika tidak ada parameter, gunakan bulan/tahun sekarang
@@ -200,8 +186,7 @@ class SppModel extends Model
 
         $bulanIni = $bulan;
         $tahunIni = $tahun;
-
-        // Statistik bulan yang dipilih
+// Statistik bulan yang dipilih
         $conditions = [
             "sp.bulan = :bulan",
             "sp.tahun = :tahun",
@@ -213,15 +198,13 @@ class SppModel extends Model
             ':tahun'           => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId,
         ];
-
-        // Tambahkan filter kelas jika ada
+// Tambahkan filter kelas jika ada
         if ($kelasId > 0) {
             $conditions[] = "sk.kelas_id = :kelas_id";
             $params[':kelas_id'] = $kelasId;
         }
 
         $where = implode(" AND ", $conditions);
-
         $sqlBulanIni = "
             SELECT COUNT(*) as total_tagihan,
                    COUNT(CASE WHEN sp.status IN ('lunas', 'terlambat') THEN 1 END) as lunas,
@@ -234,12 +217,10 @@ class SppModel extends Model
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
             WHERE {$where}
         ";
-
         $stmt = $this->pdo->prepare($sqlBulanIni);
         $stmt->execute($params);
         $bulanData = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-        // Total tunggakan (bulan yang sama, semua status belum/terlambat)
+// Total tunggakan (bulan yang sama, semua status belum/terlambat)
         $sqlTunggakan = "
             SELECT SUM(sp.nominal) as total_tunggakan
             FROM spp_payments sp
@@ -251,13 +232,11 @@ class SppModel extends Model
             AND sp.status IN ('belum', 'terlambat')
             AND sp.deleted_at IS NULL
         ";
-
         $paramsT = [
             ':bulan'           => $bulan,
             ':tahun'           => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId
         ];
-
         if ($kelasId > 0) {
             $sqlTunggakan .= " AND sk.kelas_id = :kelas_id";
             $paramsT[':kelas_id'] = $kelasId;
@@ -266,12 +245,10 @@ class SppModel extends Model
         $stmt = $this->pdo->prepare($sqlTunggakan);
         $stmt->execute($paramsT);
         $tunggakan = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-        // Hitung persentase
+// Hitung persentase
         $totalTagihan = $bulanData['total_tagihan'] ?? 0;
         $totalLunas = $bulanData['lunas'] ?? 0;
         $persentaseLunas = $totalTagihan > 0 ? ($totalLunas / $totalTagihan) * 100 : 0;
-
         return [
             'total_tagihan_bulan_ini'    => $totalTagihan,
             'total_lunas_bulan_ini'      => $totalLunas,
@@ -284,11 +261,10 @@ class SppModel extends Model
 
     /**
      * Hitung pemasukan hari ini (tanggal sekarang, status lunas/terlambat)
-     */
+*/
     public function getStatistikHariIni(): array
     {
         $tanggalIni = date('Y-m-d');
-        
         $sql = "
             SELECT 
                 COALESCE(SUM(nominal), 0) as total_pemasukan
@@ -297,11 +273,9 @@ class SppModel extends Model
             AND status IN ('lunas', 'terlambat')
             AND deleted_at IS NULL
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tanggal_bayar' => $tanggalIni]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-        
         return [
             'total_pemasukan_hari_ini' => (float)($result['total_pemasukan'] ?? 0)
         ];
@@ -309,22 +283,23 @@ class SppModel extends Model
 
     /**
      * Hitung pemasukan minggu ini (Senin - Sabtu minggu ini)
-     */
+*/
     public function getStatistikMingguIni(): array
     {
         // Tentukan hari Senin minggu ini
-        $hariIni = date('N'); // 1 = Senin, 7 = Minggu
+        $hariIni = date('N');
+// 1 = Senin, 7 = Minggu
         if ($hariIni == 7) {
-            // Jika hari ini Minggu, gunakan minggu lalu
+// Jika hari ini Minggu, gunakan minggu lalu
             $tanggalSenin = date('Y-m-d', strtotime('last monday'));
             $tanggalSabtu = date('Y-m-d', strtotime('last saturday'));
         } else {
-            // Senin minggu ini
+        // Senin minggu ini
             $tanggalSenin = date('Y-m-d', strtotime('this monday'));
-            // Sabtu minggu ini
+        // Sabtu minggu ini
             $tanggalSabtu = date('Y-m-d', strtotime('this saturday'));
         }
-        
+
         $sql = "
             SELECT 
                 COALESCE(SUM(nominal), 0) as total_pemasukan
@@ -334,14 +309,12 @@ class SppModel extends Model
             AND status IN ('lunas', 'terlambat')
             AND deleted_at IS NULL
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tanggal_mulai' => $tanggalSenin,
             ':tanggal_selesai' => $tanggalSabtu
         ]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-        
         return [
             'total_pemasukan_minggu_ini' => (float)($result['total_pemasukan'] ?? 0)
         ];
@@ -349,7 +322,7 @@ class SppModel extends Model
 
     /**
      * Cek apakah tagihan bulan ini sudah di-generate
-     */
+*/
     public function sudahGenerateTagihan(int $bulan, int $tahun, int $tahunAjaranId): bool
     {
         $sql = "
@@ -360,34 +333,31 @@ class SppModel extends Model
             AND tahun_ajaran_id = :tahun_ajaran_id
             AND deleted_at IS NULL
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':bulan'           => $bulan,
             ':tahun'           => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId
         ]);
-
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
         return ($result['cnt'] ?? 0) > 0;
     }
 
     /**
      * Generate tagihan SPP bulanan untuk semua siswa aktif
-     * 
-     * @param int $bulan Bulan 1-12
-     * @param int $tahun Tahun
-     * @param int $tahunAjaranId ID tahun ajaran
-     * @param float $nominal Nominal SPP
+     *
+     * @param  int $bulan Bulan 1-12
+     * @param  int $tahun Tahun
+     * @param  int $tahunAjaranId ID tahun ajaran
+     * @param  float $nominal Nominal SPP
      * @return int Jumlah tagihan yang dibuat
-     */
+*/
     public function generateTagihanBulanan(int $bulan, int $tahun, int $tahunAjaranId, float $nominal): int
     {
         try {
-            // Start transaction
+// Start transaction
             $this->pdo->beginTransaction();
-
-            // Ambil semua siswa aktif
+// Ambil semua siswa aktif
             // Note: SPP ditagihkan ke semua siswa aktif, tidak tergantung tahun ajaran
             // tahun_ajaran_id di spp_payments hanya untuk pengelompokan rekap
             $sqlSiswa = "
@@ -396,21 +366,17 @@ class SppModel extends Model
                 WHERE s.deleted_at IS NULL
                 AND s.status = 'aktif'
             ";
-
             $stmt = $this->pdo->prepare($sqlSiswa);
             $stmt->execute([]);
             $siswaList = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-            // Insert tagihan untuk setiap siswa yang belum ada
+// Insert tagihan untuk setiap siswa yang belum ada
             $sqlInsert = "
                 INSERT IGNORE INTO spp_payments
                 (siswa_id, tahun_ajaran_id, bulan, tahun, nominal, status, created_at, updated_at)
                 VALUES (:siswa_id, :tahun_ajaran_id, :bulan, :tahun, :nominal, 'belum', NOW(), NOW())
             ";
-
             $stmt = $this->pdo->prepare($sqlInsert);
             $jumlahDibuat = 0;
-
             foreach ($siswaList as $siswa) {
                 $stmt->execute([
                     ':siswa_id'        => $siswa['id'],
@@ -424,10 +390,9 @@ class SppModel extends Model
 
             // Commit transaction
             $this->pdo->commit();
-
             return $jumlahDibuat;
         } catch (\Exception $e) {
-            // Rollback jika terjadi error
+        // Rollback jika terjadi error
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
@@ -437,14 +402,13 @@ class SppModel extends Model
 
     /**
      * Catat pembayaran SPP
-     */
+*/
     public function bayarSpp(int $id, array $data): void
     {
         // Tentukan status berdasarkan tanggal bayar
         $tanggalBayar = $data['tanggal_bayar'];
         $hari = (int) date('d', strtotime($tanggalBayar));
         $status = $hari <= 10 ? 'lunas' : 'terlambat';
-
         $sql = "
             UPDATE spp_payments
             SET status = :status,
@@ -456,7 +420,6 @@ class SppModel extends Model
             WHERE id = :id
             AND deleted_at IS NULL
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':id'              => $id,
@@ -470,25 +433,23 @@ class SppModel extends Model
 
     /**
      * Ambil nominal SPP default dari settings
-     */
+*/
     public function getNominalDefault(): float
     {
         $sql = "SELECT value FROM settings WHERE key_name = 'nominal_spp' LIMIT 1";
         $stmt = $this->pdo->query($sql);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-
         return (float)($result['value'] ?? 0);
     }
 
     /**
      * Ambil tahun ajaran yang aktif
-     */
+*/
     public function getTahunAjaranAktif(): array
     {
         $sql = "SELECT * FROM tahun_ajaran WHERE is_active = 1 LIMIT 1";
         $stmt = $this->pdo->query($sql);
         $ta = $stmt->fetch(\PDO::FETCH_ASSOC);
-
         if (!$ta) {
             $sql = "SELECT * FROM tahun_ajaran ORDER BY tahun DESC, semester DESC LIMIT 1";
             $stmt = $this->pdo->query($sql);
@@ -500,7 +461,7 @@ class SppModel extends Model
 
     /**
      * Ambil semua tahun ajaran
-     */
+*/
     public function getAllTahunAjaran(): array
     {
         $sql = "SELECT * FROM tahun_ajaran ORDER BY tahun DESC, semester DESC";
@@ -510,21 +471,20 @@ class SppModel extends Model
 
     /**
      * Cek dan inisiliasi settings nominal_spp jika belum ada
-     */
+*/
     public function initNominalSppIfNotExists(): void
     {
         $sql = "
             INSERT IGNORE INTO settings (key_name, label, value, created_at, updated_at)
             VALUES ('nominal_spp', 'Nominal SPP Default', '150000', NOW(), NOW())
         ";
-
         $this->pdo->query($sql);
     }
 
     /**
      * Ambil riwayat pembayaran SPP per tahun ajaran
      * Menampilkan: total siswa, total tagihan, total bayar, tunggakan per tahun ajaran
-     */
+*/
     public function getRiwayatSppByTahunAjaran(): array
     {
         $sql = "
@@ -544,16 +504,16 @@ class SppModel extends Model
             GROUP BY ta.id, ta.tahun, ta.semester, ta.is_active
             ORDER BY ta.tahun DESC, ta.semester DESC
         ";
-
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil statistik SPP per kelas (jumlah lunas vs tunggakan)
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return array [['kelas_nama' => '...', 'lunas' => 20, 'belum' => 5, 'persentase_lunas' => 80], ...]
-     */
+*/
     public function getStatistikSppPerKelas(int $tahunAjaranId): array
     {
         $sql = "
@@ -575,7 +535,6 @@ class SppModel extends Model
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -583,9 +542,10 @@ class SppModel extends Model
 
     /**
      * Ambil jumlah siswa dengan tunggakan SPP
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return int
-     */
+*/
     public function countSiswaWithArrears(int $tahunAjaranId): int
     {
         $sql = "
@@ -595,7 +555,6 @@ class SppModel extends Model
             AND status = 'belum'
             AND deleted_at IS NULL
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -604,9 +563,10 @@ class SppModel extends Model
 
     /**
      * Ambil total tunggakan SPP
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return float
-     */
+*/
     public function getTotalArrears(int $tahunAjaranId): float
     {
         $sql = "
@@ -616,7 +576,6 @@ class SppModel extends Model
             AND status = 'belum'
             AND deleted_at IS NULL
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -625,10 +584,11 @@ class SppModel extends Model
 
     /**
      * Ambil siswa dengan tunggakan SPP tertinggi
-     * @param int $tahunAjaranId
-     * @param int $limit
+     *
+     * @param  int $tahunAjaranId
+     * @param  int $limit
      * @return array
-     */
+*/
     public function getSiswaWithHighestArrears(int $tahunAjaranId, int $limit = 10): array
     {
         $sql = "
@@ -653,7 +613,6 @@ class SppModel extends Model
             ORDER BY total_tunggakan DESC
             LIMIT ?
         ";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId, $limit]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -661,9 +620,10 @@ class SppModel extends Model
 
     /**
      * Ambil detail pembayaran SPP untuk kwitansi
-     * @param int $paymentId
+     *
+     * @param  int $paymentId
      * @return array|null
-     */
+*/
     public function getPaymentDetail(int $paymentId): ?array
     {
         $sql = "
@@ -688,7 +648,6 @@ class SppModel extends Model
             AND sp.deleted_at IS NULL
             AND s.deleted_at IS NULL
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $paymentId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -696,9 +655,10 @@ class SppModel extends Model
 
     /**
      * Cari pembayaran berdasarkan order ID dari payment gateway
-     * @param string $orderId
+     *
+     * @param  string $orderId
      * @return array|null
-     */
+*/
     public function findByOrderId(string $orderId): ?array
     {
         $sql = "
@@ -707,7 +667,6 @@ class SppModel extends Model
             AND sp.deleted_at IS NULL
             LIMIT 1
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':order_id' => $orderId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
@@ -715,16 +674,16 @@ class SppModel extends Model
 
     /**
      * Update status pembayaran SPP
-     * @param int $id
-     * @param string $status (lunas|belum|gagal|pending)
-     * @param array $data Additional fields to update
+     *
+     * @param  int $id
+     * @param  string $status (lunas|belum|gagal|pending)
+     * @param  array $data Additional fields to update
      * @return bool
-     */
+*/
     public function updatePaymentStatus(int $id, string $status, array $data = []): bool
     {
         $updates = ['status = :status', 'updated_at = NOW()'];
         $bindings = [':id' => $id, ':status' => $status];
-
         if (isset($data['tanggal_bayar'])) {
             $updates[] = 'tanggal_bayar = :tanggal_bayar';
             $bindings[':tanggal_bayar'] = $data['tanggal_bayar'];
@@ -741,16 +700,16 @@ class SppModel extends Model
         }
 
         $sql = "UPDATE spp_payments SET " . implode(', ', $updates) . " WHERE id = :id";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($bindings);
     }
 
     /**
      * Store payment order tracking info
-     * @param array $data
+     *
+     * @param  array $data
      * @return bool
-     */
+*/
     public function storePaymentOrder(array $data): bool
     {
         // Update spp_payments dengan order_id dan snap_token
@@ -761,7 +720,6 @@ class SppModel extends Model
                 updated_at = NOW()
             WHERE id = :payment_id
         ";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':payment_id' => $data['payment_id'],
@@ -770,4 +728,3 @@ class SppModel extends Model
         ]);
     }
 }
-

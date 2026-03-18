@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: Detail Data Kelas
  * Data dari Controller: $kelas (array), $siswa (array), $jumlah_siswa (int),
  *                       $tahun_ajaran_aktif (array|false)
  */
+
 ?>
 
 <div class="page-header">
@@ -12,18 +14,22 @@
         <p>Informasi lengkap kelas <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES, 'UTF-8') ?></p>
         
         <!-- Badge: Tahun Ajaran Aktif -->
-        <?php if ($tahun_ajaran_aktif): ?>
+        <?php if ($tahun_ajaran_aktif) :
+            ?>
             <div style="margin-top: 8px;">
                 <span class="badge badge-info">
                     📅 Tahun Ajaran: <?= htmlspecialchars($tahun_ajaran_aktif['tahun'], ENT_QUOTES, 'UTF-8') ?>
                     (Semester <?= htmlspecialchars($tahun_ajaran_aktif['semester'], ENT_QUOTES, 'UTF-8') ?>)
                 </span>
             </div>
-        <?php else: ?>
+            <?php
+        else :
+            ?>
             <div style="margin-top: 8px;">
                 <span class="badge badge-warning">⚠️ Tidak Ada Tahun Ajaran Aktif</span>
             </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
     <div class="page-header-right">
         <a href="<?= url('/kelas/' . $kelas['id'] . '/edit') ?>" class="btn btn-primary">
@@ -57,13 +63,19 @@
                 <th>Kapasitas</th>
                 <td>
                     <?= (int)$jumlah_siswa ?> / <?= (int)$kelas['kapasitas'] ?> siswa
-                    <?php if ($jumlah_siswa >= $kelas['kapasitas']): ?>
+                    <?php if ($jumlah_siswa >= $kelas['kapasitas']) :
+                        ?>
                         <span class="badge badge-danger">Penuh</span>
-                    <?php elseif ($jumlah_siswa >= $kelas['kapasitas'] * 0.8): ?>
+                        <?php
+                    elseif ($jumlah_siswa >= $kelas['kapasitas'] * 0.8) :
+                        ?>
                         <span class="badge badge-warning">Hampir Penuh</span>
-                    <?php else: ?>
+                        <?php
+                    else :
+                        ?>
                         <span class="badge badge-success">Tersedia</span>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </td>
             </tr>
         </table>
@@ -79,18 +91,21 @@
                 <th>Dibuat Pada</th>
                 <td><?= date('d F Y, H:i', strtotime($kelas['created_at'])) ?></td>
             </tr>
-            <?php if (!empty($kelas['updated_at'])): ?>
+            <?php if (!empty($kelas['updated_at'])) :
+                ?>
             <tr>
                 <th>Terakhir Diperbarui</th>
                 <td><?= date('d F Y, H:i', strtotime($kelas['updated_at'])) ?></td>
             </tr>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </table>        </div>    </div>
 
     <!-- Section: Daftar Siswa -->
     <div class="detail-section">
         <h3 class="detail-section-title">Daftar Siswa (<?= (int)$jumlah_siswa ?>)</h3>
-        <?php if (!empty($siswa)): ?>
+        <?php if (!empty($siswa)) :
+            ?>
             <div class="table-responsive">
                 <table class="data-table">
                     <thead>
@@ -103,7 +118,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($siswa as $i => $s): ?>
+                        <?php foreach ($siswa as $i => $s) :
+                            ?>
                             <tr>
                                 <td><?= $i + 1 ?></td>
                                 <td><?= htmlspecialchars($s['nis'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
@@ -117,12 +133,16 @@
                                     </a>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </tbody>
                 </table>
             </div>
-        <?php else: ?>
+            <?php
+        else :
+            ?>
             <p class="text-muted">Belum ada siswa yang terdaftar di kelas ini.</p>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 </div>

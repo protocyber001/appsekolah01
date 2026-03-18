@@ -18,7 +18,7 @@
                         <label for="filter-kelas" class="form-label">Kelas <span class="text-danger">*</span></label>
                         <select class="form-select" id="filter-kelas" name="kelas_id" required>
                             <option value="">-- Pilih Kelas --</option>
-                            <?php foreach ($kelas as $k): ?>
+                            <?php foreach ($kelas as $k) : ?>
                                 <option value="<?= $k['id'] ?>" <?= $kelasId == $k['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($k['nama_kelas']) ?> - Kelas <?= htmlspecialchars($k['tingkat']) ?>
                                 </option>
@@ -28,7 +28,7 @@
                     <div class="col-md-4">
                         <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
                         <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id">
-                            <?php foreach ($tahunAjaran as $ta): ?>
+                            <?php foreach ($tahunAjaran as $ta) : ?>
                                 <option value="<?= $ta['id'] ?>" <?= $tahunAjaranId == $ta['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= htmlspecialchars($ta['semester']) ?>
                                     <?= $ta['is_active'] ? '(Aktif)' : '' ?>
@@ -50,7 +50,7 @@
         </div>
     </div>
 
-    <?php if ($rekapData): ?>
+    <?php if ($rekapData) : ?>
         <!-- Rekap Table -->
         <div class="card mb-4">
             <div class="card-body">
@@ -63,13 +63,13 @@
                                 <th rowspan="2" class="text-center">Peringkat</th>
                                 <th rowspan="2">Nama Siswa</th>
                                 <th rowspan="2">NISN</th>
-                                <?php foreach ($rekapData['mapel'] as $m): ?>
+                                <?php foreach ($rekapData['mapel'] as $m) : ?>
                                     <th class="text-center"><?= htmlspecialchars($m['kode']) ?></th>
                                 <?php endforeach; ?>
                                 <th rowspan="2" class="text-center">Rata-rata</th>
                             </tr>
                             <tr>
-                                <?php foreach ($rekapData['mapel'] as $m): ?>
+                                <?php foreach ($rekapData['mapel'] as $m) : ?>
                                     <th class="text-center" style="font-size: 11px;">
                                         <?= htmlspecialchars($m['nama_mapel']) ?>
                                     </th>
@@ -77,7 +77,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($rekapData['siswa'] as $siswa): ?>
+                            <?php foreach ($rekapData['siswa'] as $siswa) : ?>
                                 <tr>
                                     <td class="text-center">
                                         <strong><?= $siswa['peringkat'] ?></strong>
@@ -85,9 +85,9 @@
                                     <td><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
                                     <td><?= htmlspecialchars($siswa['nisn']) ?></td>
                                     
-                                    <?php foreach ($rekapData['mapel'] as $m): ?>
+                                    <?php foreach ($rekapData['mapel'] as $m) : ?>
                                         <td class="text-center">
-                                            <?php 
+                                            <?php
                                             $nilai = $siswa['mapel'][$m['kode']] ?? 0;
                                             if ($nilai > 0) {
                                                 $badgeClass = $nilai >= 70 ? 'bg-success' : 'bg-danger';
@@ -100,9 +100,9 @@
                                     <?php endforeach; ?>
                                     
                                     <td class="text-center">
-                                        <?php if ($siswa['rata_rata'] > 0): ?>
+                                        <?php if ($siswa['rata_rata'] > 0) : ?>
                                             <strong class="text-primary"><?= number_format($siswa['rata_rata'], 2) ?></strong>
-                                        <?php else: ?>
+                                        <?php else : ?>
                                             -
                                         <?php endif; ?>
                                     </td>
@@ -122,7 +122,7 @@
             </div>
         </div>
 
-    <?php else: ?>
+    <?php else : ?>
         <div class="alert alert-info">
             <strong>ℹï¸ Info:</strong> Pilih kelas untuk menampilkan rekap nilai.
         </div>
@@ -133,7 +133,7 @@
 <!-- Chart.js CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 
-<?php if ($rekapData): ?>
+<?php if ($rekapData) : ?>
 <script>
 // Data untuk Chart.js - pass dari PHP
 const rekapChartData = <?= json_encode($rekapData) ?>;

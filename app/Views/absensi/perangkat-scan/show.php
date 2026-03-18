@@ -53,16 +53,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <tr>
                             <td class="text-muted">Terakhir dipakai</td>
                             <td>
-                                <?= $perangkat['last_used_at']
-                                    ? date('d/m/Y H:i', strtotime($perangkat['last_used_at']))
-                                    : '—' ?>
+                                <?= $perangkat['last_used_at'] ? date('d/m/Y H:i', strtotime($perangkat['last_used_at'])) : '—' ?>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-muted">IP terakhir</td>
                             <td><?= htmlspecialchars($perangkat['last_ip'] ?? '—', ENT_QUOTES) ?></td>
                         </tr>
-                        <?php if ($perangkat['catatan']): ?>
+                        <?php if ($perangkat['catatan']) : ?>
                         <tr>
                             <td class="text-muted">Catatan</td>
                             <td><?= htmlspecialchars($perangkat['catatan'], ENT_QUOTES) ?></td>
@@ -103,7 +101,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         <div class="col-md-7">
 
             <div class="card shadow" id="card-qr">
-                <?php if ($isPaired): ?>
+                <?php if ($isPaired) : ?>
                     <!-- Sudah terpasang -->
                     <div class="card-header bg-success text-white"><h6 class="mb-0">✅ Perangkat Sudah Terpasang</h6></div>
                     <div class="card-body text-center py-5">
@@ -113,7 +111,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                            klik <strong>Buat QR Pairing Baru</strong>.</p>
                     </div>
 
-                <?php elseif ($pairingUrl): ?>
+                <?php elseif ($pairingUrl) : ?>
                     <!-- Belum dipasang, token masih valid -->
                     <div class="card-header bg-warning text-dark"><h6 class="mb-0">⏳ Menunggu Pairing</h6></div>
                     <div class="card-body text-center">
@@ -130,7 +128,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         </div>
                     </div>
 
-                <?php else: ?>
+                <?php else : ?>
                     <!-- Token expired -->
                     <div class="card-header bg-danger text-white"><h6 class="mb-0">⚠️ Token Kedaluwarsa</h6></div>
                     <div class="card-body text-center py-5">

@@ -1,10 +1,11 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Auth Middleware — Validasi User Authentication
  * ═══════════════════════════════════════════════════════════════════════════
  * Middleware ini memastikan user sudah login sebelum mengakses route terproteksi.
- * 
+ *
  * Fitur:
  * - Cek keberadaan session user
  * - Auto logout jika idle > 30 menit
@@ -20,10 +21,10 @@ class AuthMiddleware
      * Default: 30 menit = 1800 detik
      */
     private const SESSION_TIMEOUT = 1800;
-    
+
     /**
      * Handle authentication check
-     * 
+     *
      * @return void
      */
     public function handle(): void
@@ -33,31 +34,31 @@ class AuthMiddleware
             $this->handleUnauthenticated();
             return;
         }
-        
+
         // Cek session timeout (idle time)
         if ($this->isSessionExpired()) {
             $this->logout();
             $this->handleUnauthenticated('Session Anda telah berakhir. Silakan login kembali.');
             return;
         }
-        
+
         // Update last activity timestamp
         $_SESSION['last_activity'] = time();
     }
-    
+
     /**
      * Cek apakah user sudah terautentikasi
-     * 
+     *
      * @return bool
      */
     private function isAuthenticated(): bool
     {
         return isset($_SESSION['user_id']) && isset($_SESSION['user']);
     }
-    
+
     /**
      * Cek apakah session sudah expired (idle > timeout duration)
-     * 
+     *
      * @return bool
      */
     private function isSessionExpired(): bool
@@ -67,15 +68,15 @@ class AuthMiddleware
             $_SESSION['last_activity'] = time();
             return false;
         }
-        
+
         $idleTime = time() - $_SESSION['last_activity'];
         return $idleTime > self::SESSION_TIMEOUT;
     }
-    
+
     /**
      * Handle request yang tidak terautentikasi
-     * 
-     * @param string $message Custom error message
+     *
+     * @param  string $message Custom error message
      * @return never
      */
     private function handleUnauthenticated(string $message = 'Silakan login terlebih dahulu.'): never
@@ -85,18 +86,18 @@ class AuthMiddleware
             // Return JSON response
             Response::unauthorized($message);
         }
-        
+
         // Web request: redirect ke login
         $_SESSION['flash_error'] = $message;
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '/dashboard';
-        
+
         header('Location: ' . url('/login'));
         exit;
     }
-    
+
     /**
      * Logout user (hapus semua session data)
-     * 
+     *
      * @return void
      */
     private function logout(): void
@@ -105,25 +106,25 @@ class AuthMiddleware
         unset($_SESSION['user_id']);
         unset($_SESSION['user']);
         unset($_SESSION['last_activity']);
-        
+
         // Regenerate session ID untuk keamanan
         session_regenerate_id(true);
     }
-    
+
     /**
      * Cek apakah request adalah AJAX
-     * 
+     *
      * @return bool
      */
     private function isAjaxRequest(): bool
     {
-        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) 
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
     }
-    
+
     /**
      * Cek apakah request adalah API (berdasarkan Accept header atau URL path)
-     * 
+     *
      * @return bool
      */
     private function isApiRequest(): bool
@@ -133,13 +134,13 @@ class AuthMiddleware
         if (str_contains($accept, 'application/json')) {
             return true;
         }
-        
+
         // Cek URL path dimulai dengan /api/
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         if (str_starts_with($requestUri, '/api/')) {
             return true;
         }
-        
+
         return false;
     }
 }

@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: Form Tambah/Edit Wali Kelas
  * Path: app/Views/manajemen/wali-kelas/form.php
  * Route: GET /manajemen/wali-kelas/tambah, GET /manajemen/wali-kelas/{id}/edit
  */
+
 $title = $title ?? '📝 Wali Kelas Form';
 $mode = $mode ?? 'create';
 $wali = $wali ?? null;
@@ -21,11 +23,9 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
         <h5 class="mb-0"><?= $title ?></h5>
     </div>
     <div class="card-body">
-        <?php 
-            $actionUrl = $mode === 'create' 
-                ? url('/manajemen/wali-kelas') 
-                : url("/manajemen/wali-kelas/{$wali['id']}/update");
-            $actionMethod = 'POST';
+        <?php
+            $actionUrl = $mode === 'create' ? url('/manajemen/wali-kelas') : url("/manajemen/wali-kelas/{$wali['id']}/update");
+        $actionMethod = 'POST';
         ?>
 
           <form method="<?= $actionMethod ?>" action="<?= $actionUrl ?>" id="formWaliKelas"
@@ -44,18 +44,22 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                     <select name="tahun_ajaran_id" id="tahunAjaranSelect" class="form-select" 
                             <?= $mode === 'edit' ? 'disabled' : 'required' ?>>
                         <option value="">-- Pilih Tahun Ajaran --</option>
-                        <?php foreach ($tahunAjaranList as $ta): ?>
+                        <?php foreach ($tahunAjaranList as $ta) :
+                            ?>
                             <?php $isTaActive = !empty($ta['is_active']); ?>
                             <option value="<?= (int)$ta['id'] ?>" 
                                 <?= (($mode === 'create' && $isTaActive) || ($mode === 'edit' && $ta['id'] == $wali['tahun_ajaran_id'])) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?>
                                 <?= $isTaActive ? ' (⭐ Aktif)' : '' ?>
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
-                    <?php if ($mode === 'edit'): ?>
+                    <?php if ($mode === 'edit') :
+                        ?>
                         <input type="hidden" name="tahun_ajaran_id" value="<?= (int)$wali['tahun_ajaran_id'] ?>">
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     <small class="text-muted d-block mt-1">Tahun ajaran tempat guru menjadi wali kelas</small>
                 </div>
 
@@ -67,20 +71,26 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                     <select name="kelas_id" id="kelasSelect" class="form-select" 
                             <?= $mode === 'edit' ? 'disabled' : 'required' ?>>
                         <option value="">-- Pilih Kelas --</option>
-                        <?php foreach ($kelasList as $k): ?>
+                        <?php foreach ($kelasList as $k) :
+                            ?>
                             <option value="<?= (int)$k['id'] ?>" 
                                 <?= ($mode === 'edit' && $k['id'] == $wali['kelas_id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?>
                                 (<?= (int)$k['kapasitas'] ?> siswa)
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
-                    <?php if ($mode === 'create' && empty($kelasList)): ?>
+                    <?php if ($mode === 'create' && empty($kelasList)) :
+                        ?>
                         <small class="text-warning d-block mt-1">Semua kelas pada tahun ajaran terpilih sudah memiliki wali kelas aktif.</small>
-                    <?php endif; ?>
-                    <?php if ($mode === 'edit'): ?>
+                        <?php
+                    endif; ?>
+                    <?php if ($mode === 'edit') :
+                        ?>
                         <input type="hidden" name="kelas_id" value="<?= (int)$wali['kelas_id'] ?>">
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     <small class="text-muted d-block mt-1">Kelas yang akan dipimpin guru</small>
                 </div>
             </div>
@@ -93,21 +103,27 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                     </label>
                     <select name="guru_id" class="form-select" required id="guruSelect">
                         <option value="">-- Pilih Guru --</option>
-                        <?php foreach ($guruList as $g): ?>
+                        <?php foreach ($guruList as $g) :
+                            ?>
                             <?php $guruNama = (string)($g['nama_lengkap'] ?? $g['nama'] ?? '-'); ?>
                             <option value="<?= (int)$g['id'] ?>" 
                                 <?= ($mode === 'edit' && $g['id'] == $wali['guru_id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($guruNama, ENT_QUOTES) ?>
                                 (NIP: <?= htmlspecialchars($g['nip'] ?? '-', ENT_QUOTES) ?>)
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
                     <small class="text-muted d-block mt-1">
-                        <?php if ($mode === 'edit'): ?>
+                        <?php if ($mode === 'edit') :
+                            ?>
                             ⚠️ Mengganti guru akan membuat record lama menjadi serah
-                        <?php else: ?>
+                            <?php
+                        else :
+                            ?>
                             Guru yang akan menjadi wali (1 guru = 1 wali per tahun)
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
                     </small>
                 </div>
 
@@ -125,15 +141,19 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
             <!-- Info Box -->
             <div class="alert alert-info mb-4">
                 <strong>ℹ️ Catatan:</strong><br>
-                <?php if ($mode === 'create'): ?>
+                <?php if ($mode === 'create') :
+                    ?>
                     • Satu guru hanya bisa menjadi wali untuk satu kelas per tahun ajaran<br>
                     • Jika guru sudah menjadi wali kelas lain, akan ditampilkan error<br>
                     • Guru dapat mengajar mapel lain sambil menjadi wali kelas
-                <?php else: ?>
+                    <?php
+                else :
+                    ?>
                     • Anda mengubah guru wali untuk kelas ini<br>
                     • Guru lama akan ditandai selesai dengan akhir_tgl = hari ini<br>
                     • Record lama tetap tersimpan di database (soft delete concept)
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
 
             <!-- Buttons -->

@@ -29,7 +29,7 @@
                 </div>
                 <div class="col-md-4">
                     <strong>Bulan/Tahun:</strong><br>
-                    <?php 
+                    <?php
                         $bulanNama = date('F', mktime(0, 0, 0, $spp['bulan'], 1));
                         echo htmlspecialchars($bulanNama) . ' ' . $spp['tahun'];
                     ?>
@@ -44,17 +44,17 @@
                 <div class="col-md-4">
                     <strong>Status Saat Ini:</strong><br>
                     <?php
-                        $statusClass = match($spp['status']) {
+                        $statusClass = match ($spp['status']) {
                             'lunas' => 'bg-success',
                             'terlambat' => 'bg-danger',
                             default => 'bg-warning'
                         };
-                        $statusText = match($spp['status']) {
+                        $statusText = match ($spp['status']) {
                             'lunas' => 'Lunas',
                             'terlambat' => 'Terlambat',
                             default => 'Belum Bayar'
                         };
-                    ?>
+                        ?>
                     <span class="badge <?= $statusClass ?>"><?= $statusText ?></span>
                 </div>
             </div>

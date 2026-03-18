@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Detail Siswa (Read-Only)
  * Data dari Controller: $siswa (array dengan data lengkap)
  */
+
 ?>
 
 <div class="page-header">
@@ -77,13 +79,17 @@
                     <tr>
                         <th>Kelas</th>
                         <td>
-                            <?php if (!empty($siswa['nama_kelas'])): ?>
+                            <?php if (!empty($siswa['nama_kelas'])) :
+                                ?>
                                 <span class="badge badge-primary">
                                     <?= htmlspecialchars($siswa['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
-                            <?php else: ?>
+                                <?php
+                            else :
+                                ?>
                                 <span class="text-muted">Belum ditentukan</span>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </td>
                     </tr>
                     <tr>
@@ -141,19 +147,23 @@
         <!-- Tab 4: Foto Siswa -->
         <div class="tab-pane" data-tab="foto">
             <div class="detail-foto-display">
-                <?php if (!empty($siswa['foto'])): ?>
+                <?php if (!empty($siswa['foto'])) :
+                    ?>
                     <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) ?>" 
                          alt="Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>" 
                          class="foto-detail" style="max-width: 300px; margin: 0 auto; display: block;">
                     <p style="text-align: center; margin-top: 10px; color: #666; font-size: 14px;">
                         Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
-                <?php else: ?>
+                    <?php
+                else :
+                    ?>
                     <div class="foto-placeholder" style="width: 200px; height: 200px; margin: 0 auto;">
                         <span style="font-size: 48px;"><?= strtoupper(substr($siswa['nama_lengkap'], 0, 2)) ?></span>
                     </div>
                     <p style="text-align: center; margin-top: 10px; color: #999;">Foto belum diunggah</p>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
         </div>
 

@@ -1,16 +1,20 @@
 <?php
+
 /**
  * View: Daftar Siswa
  * Data dari Controller: $siswa (array), $kelas (array), $flash (string)
  */
+
 ?>
 
 <!-- Flash Message (jika ada) -->
-<?php if (!empty($flash)): ?>
+<?php if (!empty($flash)) :
+    ?>
     <div class="alert alert-success" data-auto-dismiss="5000">
         <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
     </div>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 <!-- Container utama dengan data kelas dalam data attribute -->
 <div id="siswa-app" 
@@ -42,22 +46,26 @@
         <div class="filter-group">
             <select id="filter-kelas" class="form-control">
                 <option value="">— Semua Kelas —</option>
-                <?php foreach ($kelas as $k): ?>
+                <?php foreach ($kelas as $k) :
+                    ?>
                     <option value="<?= (int)$k['id'] ?>">
                         <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
                     </option>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </select>
         </div>
         <div class="filter-group">
             <select id="filter-tahun-ajaran" class="form-control">
                 <option value="">— Semua Tahun Ajaran —</option>
-                <?php foreach ($tahunAjaran as $ta): ?>
+                <?php foreach ($tahunAjaran as $ta) :
+                    ?>
                     <option value="<?= (int)$ta['id'] ?>" <?= ($tahunAjaranAktif['id'] ?? null) == $ta['id'] ? 'selected' : '' ?>>
                         <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8') ?> - Semester <?= (int)$ta['semester'] ?>
                         <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
                     </option>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </select>
         </div>
         <div class="filter-group">
@@ -151,12 +159,14 @@
                 <label for="modal-tahun-ajaran-select">Pilih Tahun Ajaran:</label>
                 <select id="modal-tahun-ajaran-select" class="form-control">
                     <option value="">— Pilih Tahun Ajaran —</option>
-                    <?php foreach ($tahunAjaran as $ta): ?>
+                    <?php foreach ($tahunAjaran as $ta) :
+                        ?>
                         <option value="<?= (int)$ta['id'] ?>">
                             <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8') ?> - Semester <?= (int)$ta['semester'] ?>
                             <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
                         </option>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </select>
             </div>
         </div>

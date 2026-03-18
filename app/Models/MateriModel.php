@@ -1,20 +1,20 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * MateriModel — Learning Material Management
  * ═══════════════════════════════════════════════════════════════════════════
  * CRUD operations for learning materials (documents, videos, quizzes, assignments)
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class MateriModel extends Model
 {
     protected string $table = 'materi';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Get all materials by mapel and kelas
-     */
+*/
     public function getByMapelKelas(int $mapelId, int $kelasId, ?string $tipe = null): array
     {
         $sql = "SELECT m.*, 
@@ -30,16 +30,13 @@ class MateriModel extends Model
                 AND m.kelas_id = :kelas_id
                 AND m.is_published = 1
                 AND m.deleted_at IS NULL";
-        
         $params = [':mapel_id' => $mapelId, ':kelas_id' => $kelasId];
-
         if ($tipe) {
             $sql .= " AND m.tipe = :tipe";
             $params[':tipe'] = $tipe;
         }
 
         $sql .= " GROUP BY m.id ORDER BY m.created_at DESC";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -47,7 +44,7 @@ class MateriModel extends Model
 
     /**
      * Get material by ID with full details
-     */
+*/
     public function getById(int $id): ?array
     {
         $stmt = $this->pdo->prepare("
@@ -71,7 +68,7 @@ class MateriModel extends Model
 
     /**
      * Get materials by guru
-     */
+*/
     public function getByGuru(int $guruId): array
     {
         $stmt = $this->pdo->prepare("
@@ -94,7 +91,7 @@ class MateriModel extends Model
     /**
      * Check if material with same title already exists in target class
      * Prevent duplicating same material to same kelas
-     */
+*/
     public function isDuplicateInKelas(string $judul, int $kelasId, int $excludeMateriId = 0): bool
     {
         $sql = "
@@ -104,14 +101,12 @@ class MateriModel extends Model
             AND kelas_id = :kelas_id
             AND deleted_at IS NULL
         ";
-        
         $params = [':judul' => $judul, ':kelas_id' => $kelasId];
-        
         if ($excludeMateriId > 0) {
             $sql .= " AND id != :exclude_id";
             $params[':exclude_id'] = $excludeMateriId;
         }
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -120,7 +115,7 @@ class MateriModel extends Model
 
     /**
      * Create new material
-     */
+*/
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare("
@@ -134,7 +129,6 @@ class MateriModel extends Model
                 :scheduled_publish_date, :is_published, :created_by
             )
         ");
-
         $result = $stmt->execute([
             ':guru_id' => $data['guru_id'],
             ':mapel_id' => $data['mapel_id'],
@@ -151,18 +145,16 @@ class MateriModel extends Model
             ':is_published' => $data['is_published'] ?? 0,
             ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0
         ]);
-
         return $result ? (int)$this->pdo->lastInsertId() : 0;
     }
 
     /**
      * Update material
-     */
+*/
     public function update(int $id, array $data): bool
     {
         $updates = [];
         $params = [':id' => $id];
-
         foreach ($data as $key => $value) {
             if (in_array($key, ['mapel_id', 'kelas_id', 'judul', 'deskripsi', 'tipe', 'konten', 'file_path', 'video_url', 'durasi_menit', 'deadline', 'scheduled_publish_date', 'is_published'])) {
                 $updates[] = "$key = :$key";
@@ -175,14 +167,13 @@ class MateriModel extends Model
         }
 
         $sql = "UPDATE materi SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE id = :id AND deleted_at IS NULL";
-        
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
 
     /**
      * Delete material (soft delete)
-     */
+*/
     public function softDelete(int $id, int $userId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -195,7 +186,7 @@ class MateriModel extends Model
 
     /**
      * Get pending submissions for material
-     */
+*/
     public function getPendingSubmissions(int $materiId): array
     {
         $stmt = $this->pdo->prepare("
@@ -214,7 +205,7 @@ class MateriModel extends Model
 
     /**
      * Get statistics for material
-     */
+*/
     public function getStatistics(int $materiId): array
     {
         $stmt = $this->pdo->prepare("
@@ -233,7 +224,7 @@ class MateriModel extends Model
 
     /**
      * Search materials by keyword
-     */
+*/
     public function search(string $keyword, int $kelasId): array
     {
         $stmt = $this->pdo->prepare("
@@ -258,7 +249,7 @@ class MateriModel extends Model
 
     /**
      * Get all published materials (for admin view)
-     */
+*/
     public function getAllPublished(int $limit = 50): array
     {
         $stmt = $this->pdo->prepare("
@@ -282,7 +273,7 @@ class MateriModel extends Model
 
     /**
      * Get all published materials for a class (for student view)
-     */
+*/
     public function getByKelas(int $kelasId, int $limit = 20): array
     {
         $stmt = $this->pdo->prepare("
@@ -309,7 +300,7 @@ class MateriModel extends Model
 
     /**
      * Get upcoming assignments/quizzes with deadlines
-     */
+*/
     public function getUpcoming(int $kelasId, int $limit = 10): array
     {
         $stmt = $this->pdo->prepare("

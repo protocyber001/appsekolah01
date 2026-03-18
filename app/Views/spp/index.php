@@ -7,7 +7,7 @@
             <h1>💰 Pembayaran SPP</h1>
             <p class="text-muted">Kelola pembayaran SPP siswa</p>
         </div>
-        <?php if (!($isSiswa ?? false)): ?>
+        <?php if (!($isSiswa ?? false)) : ?>
             <a href="<?= url('/spp/tagihan') ?>" class="btn btn-primary">
                 💳 Generate Tagihan
             </a>
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Statistics Cards -->
-    <?php if (!($isSiswa ?? false)): ?>
+    <?php if (!($isSiswa ?? false)) : ?>
     <div class="row mb-4">
         <div class="col-md-3">
             <div class="stat-card bg-primary text-white">
@@ -78,7 +78,7 @@
     <?php endif; ?>
 
     <!-- Filter Card -->
-    <?php if (!($isSiswa ?? false)): ?>
+    <?php if (!($isSiswa ?? false)) : ?>
     <div class="card mb-4">
         <div class="card-body">
             <h5 class="card-title mb-3">Filter Pencarian</h5>
@@ -87,7 +87,7 @@
                     <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
                     <select class="form-select" id="filter-tahun-ajaran">
                         <option value="">-- Semua --</option>
-                        <?php foreach ($tahunAjaran ?? [] as $ta): ?>
+                        <?php foreach ($tahunAjaran ?? [] as $ta) : ?>
                             <option value="<?= (int)$ta['id'] ?>" <?= ($tahunAjaranId ?? 0) == $ta['id'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8') ?> - Sem <?= (int)$ta['semester'] ?>
                                 <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
@@ -98,7 +98,7 @@
                 <div class="col-md-2">
                     <label for="filter-bulan" class="form-label">Bulan</label>
                     <select class="form-select" id="filter-bulan">
-                        <?php for ($b = 1; $b <= 12; $b++): ?>
+                        <?php for ($b = 1; $b <= 12; $b++) : ?>
                             <option value="<?= $b ?>" <?= $b == ($bulan ?? 1) ? 'selected' : '' ?>>
                                 <?= date('F', mktime(0, 0, 0, $b, 1)) ?>
                             </option>
@@ -113,7 +113,7 @@
                     <label for="filter-kelas" class="form-label">Kelas</label>
                     <select class="form-select" id="filter-kelas">
                         <option value="">-- Semua Kelas --</option>
-                        <?php foreach ($kelas ?? [] as $k): ?>
+                        <?php foreach ($kelas ?? [] as $k) : ?>
                             <option value="<?= $k['id'] ?>" <?= $k['id'] == ($kelasId ?? 0) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($k['nama_kelas']) ?>
                             </option>
@@ -141,7 +141,7 @@
                         <tr>
                             <th width="50">No</th>
                             <th>Nama Siswa</th>
-                            <?php if (!($isSiswa ?? false)): ?>
+                            <?php if (!($isSiswa ?? false)) : ?>
                                 <th>Kelas</th>
                                 <th>Bulan/Tahun</th>
                             <?php endif; ?>
@@ -155,9 +155,9 @@
                     <tbody id="tbody-spp">
                         <tr>
                             <td colspan="<?= ($isSiswa ?? false) ? '7' : '9' ?>" class="text-center text-muted">
-                                <?php if ($isSiswa ?? false): ?>
+                                <?php if ($isSiswa ?? false) : ?>
                                     Tidak ada data SPP
-                                <?php else: ?>
+                                <?php else : ?>
                                     Pilih filter bulan dan tahun untuk melihat data
                                 <?php endif; ?>
                             </td>
@@ -169,7 +169,7 @@
     </div>
 
     <!-- Riwayat SPP per Tahun Ajaran (untuk lihat tunggakan dari tahun sebelumnya) -->
-    <?php if (!($isSiswa ?? false)): ?>
+    <?php if (!($isSiswa ?? false)) : ?>
     <div class="card mt-4">
         <div class="card-body">
             <h5 class="card-title mb-3">📊 Riwayat SPP per Tahun Ajaran</h5>

@@ -1,7 +1,9 @@
 <?php
+
 /**
  * app/Views/gudang/tabel.php — List Data Terhapus Per Tabel
  */
+
 ?>
 
 <div class="container-fluid py-4">
@@ -57,9 +59,11 @@
     <!-- Info -->
     <div class="alert alert-warning mb-3">
         <strong>Total Data Terhapus:</strong> <?= number_format($total) ?> item
-        <?php if ($total > 0): ?>
+        <?php if ($total > 0) :
+            ?>
             | <strong>Halaman:</strong> <?= $page ?> dari <?= $total_pages ?>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 
     <!-- Data Table -->
@@ -76,14 +80,18 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($items)): ?>
+                    <?php if (empty($items)) :
+                        ?>
                         <tr>
                             <td colspan="5" class="text-center text-muted py-4">
                                 ✨ Tidak ada data terhapus di tabel ini.
                             </td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($items as $item): ?>
+                        <?php
+                    else :
+                        ?>
+                        <?php foreach ($items as $item) :
+                            ?>
                             <tr>
                                 <td class="text-muted text-center">
                                     <?= $item['id'] ?>
@@ -115,42 +123,46 @@
                                     </form>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                            <?php
+                        endforeach; ?>
+                        <?php
+                    endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 
     <!-- Pagination -->
-    <?php if ($total_pages > 1): ?>
+    <?php if ($total_pages > 1) :
+        ?>
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
                 <?php
                 $start = max(1, $page - 2);
                 $end = min($total_pages, $page + 2);
-
-                if ($page > 1):
+                if ($page > 1) :
                     echo '<li class="page-item"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a></li>';
                 endif;
 
-                for ($i = $start; $i <= $end; $i++):
+                for ($i = $start; $i <= $end; $i++) :
                     $activeClass = $i === $page ? 'active' : '';
                     echo '<li class="page-item ' . $activeClass . '"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a></li>';
                 endfor;
-
-                if ($page < $total_pages):
+                if ($page < $total_pages) :
                     echo '<li class="page-item"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a></li>';
                 endif;
                 ?>
             </ul>
         </nav>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
 </div>
 
 <?php
-function getItemName($item, $tabel) {
+function getItemName($item, $tabel)
+{
+
     $nameFields = ['nama_lengkap', 'nama_kelas', 'nama_mapel', 'nama_spp', 'judul', 'email'];
     foreach ($nameFields as $field) {
         if (isset($item[$field]) && !empty($item[$field])) {

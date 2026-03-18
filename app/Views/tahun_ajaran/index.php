@@ -35,19 +35,19 @@
                         </tr>
                     </thead>
                     <tbody id="tbody-tahun-ajaran">
-                        <?php if (empty($tahunAjaran)): ?>
+                        <?php if (empty($tahunAjaran)) : ?>
                             <tr>
                                 <td colspan="8" class="text-center text-muted py-4">
                                     Tidak ada data tahun ajaran
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($tahunAjaran as $idx => $ta): ?>
+                        <?php else : ?>
+                            <?php foreach ($tahunAjaran as $idx => $ta) : ?>
                                 <tr>
                                     <td><?= $idx + 1 ?></td>
                                     <td><strong><?= htmlspecialchars($ta['tahun']) ?></strong></td>
                                     <td>
-                                        <?php 
+                                        <?php
                                             $semesterText = $ta['semester'] == '1' ? 'Ganjil' : 'Genap';
                                             echo htmlspecialchars($semesterText);
                                         ?>
@@ -55,25 +55,33 @@
                                     <td><?= !empty($ta['tanggal_mulai']) ? date('d-m-Y', strtotime($ta['tanggal_mulai'])) : '-' ?></td>
                                     <td><?= !empty($ta['tanggal_selesai']) ? date('d-m-Y', strtotime($ta['tanggal_selesai'])) : '-' ?></td>
                                     <td>
-                                        <?php if ($ta['is_active'] == 1): ?>
+                                        <?php if ($ta['is_active'] == 1) : ?>
                                             <span class="badge bg-success">🟢 Aktif</span>
-                                        <?php else: ?>
+                                        <?php else : ?>
                                             <span class="badge bg-secondary">⚪ Nonaktif</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <?php 
+                                        <?php
                                             $parts = [];
-                                            if ($ta['usage']['spp'] > 0) $parts[] = "💳 SPP: {$ta['usage']['spp']}";
-                                            if ($ta['usage']['nilai'] > 0) $parts[] = "📊 Nilai: {$ta['usage']['nilai']}";
-                                            if ($ta['usage']['absensi'] > 0) $parts[] = "📅 Absensi: {$ta['usage']['absensi']}";
-                                            if ($ta['usage']['jadwal'] > 0) $parts[] = "🕐 Jadwal: {$ta['usage']['jadwal']}";
-                                            
-                                            if (empty($parts)) {
-                                                echo '<span class="text-muted">Belum dipakai</span>';
-                                            } else {
-                                                echo implode(' | ', $parts);
-                                            }
+                                        if ($ta['usage']['spp'] > 0) {
+                                            $parts[] = "💳 SPP: {$ta['usage']['spp']}";
+                                        }
+                                        if ($ta['usage']['nilai'] > 0) {
+                                            $parts[] = "📊 Nilai: {$ta['usage']['nilai']}";
+                                        }
+                                        if ($ta['usage']['absensi'] > 0) {
+                                            $parts[] = "📅 Absensi: {$ta['usage']['absensi']}";
+                                        }
+                                        if ($ta['usage']['jadwal'] > 0) {
+                                            $parts[] = "🕐 Jadwal: {$ta['usage']['jadwal']}";
+                                        }
+
+                                        if (empty($parts)) {
+                                            echo '<span class="text-muted">Belum dipakai</span>';
+                                        } else {
+                                            echo implode(' | ', $parts);
+                                        }
                                         ?>
                                     </td>
                                     <td>
@@ -84,7 +92,7 @@
                                             </a>
 
                                             <!-- Hapus (hanya jika belum aktif dan belum dipakai) -->
-                                            <?php if ($ta['is_active'] != 1 && $ta['usage']['total'] == 0): ?>
+                                            <?php if ($ta['is_active'] != 1 && $ta['usage']['total'] == 0) : ?>
                                                 <button type="button"
                                                         class="btn btn-outline-danger btn-hapus" 
                                                         data-id="<?= (int)$ta['id'] ?>"

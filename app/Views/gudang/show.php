@@ -1,7 +1,9 @@
 <?php
+
 /**
  * app/Views/gudang/show.php — Detail Data Terhapus
  */
+
 ?>
 
 <div class="container-fluid py-4">
@@ -50,7 +52,8 @@
         </div>
         <div class="card-body">
             <div class="row">
-                <?php foreach ($item as $key => $value): ?>
+                <?php foreach ($item as $key => $value) :
+                    ?>
                     <?php
                     // Skip internal fields
                     if (in_array($key, ['deleted_at', 'deleted_by'])) {
@@ -71,7 +74,8 @@
                         <label class="form-label text-muted"><strong><?= htmlspecialchars($key) ?></strong></label>
                         <p><code><?= $displayValue ?></code></p>
                     </div>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </div>
         </div>
     </div>

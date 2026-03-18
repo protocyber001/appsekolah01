@@ -1,23 +1,23 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * GuruController — CRUD Data Guru
  * ═════════════════════════════════════════════════════════════════════════
  * Menangani semua operasi terkait data guru untuk role admin.
- * 
+ *
  * ATURAN:
  * ✗ Tidak ada query SQL di file ini
  * ✗ Tidak ada HTML output langsung
  * ✓ Semua query via GuruModel
  * ✓ Semua output via view() atau Response::json()
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class GuruController extends Controller
 {
     private GuruModel $model;
     private MapelModel $mapelModel;
-
     public function __construct()
     {
         $this->model = new GuruModel();
@@ -27,14 +27,12 @@ class GuruController extends Controller
     /**
      * Halaman daftar guru
      * Route: GET /guru
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $guruList = $this->model->getAllWithMapel();
-
         $this->view('guru/index', [
             'title' => 'Data Guru',
             'guru'  => $guruList,
@@ -48,14 +46,12 @@ class GuruController extends Controller
     /**
      * Halaman form tambah guru
      * Route: GET /guru/tambah
-     */
+*/
     public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $mapelList = $this->mapelModel->getAktif();
-
         $this->view('guru/create', [
             'title' => 'Tambah Guru Baru',
             'mapel' => $mapelList,
@@ -69,14 +65,13 @@ class GuruController extends Controller
     /**
      * Proses simpan guru baru
      * Route: POST /guru/tambah
-     */
+*/
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
-        // Ambil data dari form
+// Ambil data dari form
         $namaLengkap    = trim($this->getPost('nama_lengkap', ''));
         $email          = trim($this->getPost('email', ''));
         $password       = $this->getPost('password', '');
@@ -89,10 +84,8 @@ class GuruController extends Controller
         $alamat         = trim($this->getPost('alamat', ''));
         $status         = $this->getPost('status', 'aktif');
         $mapelIds       = $this->getPost('mapel_ids', []);
-
-        // Validasi server-side
+// Validasi server-side
         $errors = [];
-
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
             $errors['nama_lengkap'] = 'Nama lengkap minimal 3 karakter.';
         }
@@ -154,14 +147,12 @@ class GuruController extends Controller
 
         // Hash password
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
-
-        // Siapkan data
+// Siapkan data
         $userData = [
             'email'        => $email,
             'password'     => $passwordHash,
             'nama_lengkap' => $namaLengkap
         ];
-
         $guruData = [
             'nip'            => $nip,
             'jenis_kelamin'  => $jenisKelamin,
@@ -172,16 +163,12 @@ class GuruController extends Controller
             'foto'           => $fotoFilename,
             'status'         => $status
         ];
-
         try {
             $guruId = $this->model->createGuru($userData, $guruData, $mapelIds);
-            
-            // Log guru creation
+        // Log guru creation
             ActivityLogger::created('guru', $guruId, array_merge($userData, $guruData));
-            
-            // SEND EMAIL NOTIFICATION with initial password
+        // SEND EMAIL NOTIFICATION with initial password
             Mail::sendPasswordChangeNotification($email, $namaLengkap, $password);
-
             if ($this->isAjaxRequest()) {
                 Response::success('Guru berhasil ditambahkan.', ['id' => $guruId], 201);
                 return;
@@ -190,10 +177,8 @@ class GuruController extends Controller
                 $this->redirect('/guru');
                 return;
             }
-
         } catch (Exception $e) {
             error_log("GuruController::store error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan data guru.', 500);
                 return;
@@ -208,14 +193,12 @@ class GuruController extends Controller
     /**
      * Halaman detail guru
      * Route: GET /guru/{id}
-     */
+*/
     public function show(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $guru = $this->model->findByIdWithDetail($id);
-
         if (!$guru) {
             $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
             $this->redirect('/guru');
@@ -224,7 +207,6 @@ class GuruController extends Controller
 
         // Ambil semua mapel (aktif + di gudang) untuk tampilan lengkap
         $mapelGuru = $this->model->getMapelByGuru($id);
-
         $this->view('guru/show', [
             'title' => 'Detail Guru — ' . htmlspecialchars($guru['nama_lengkap']),
             'guru'  => $guru,
@@ -239,14 +221,12 @@ class GuruController extends Controller
     /**
      * Halaman form edit guru
      * Route: GET /guru/{id}/edit
-     */
+*/
     public function edit(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $guru = $this->model->findByIdWithDetail($id);
-
         if (!$guru) {
             $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
             $this->redirect('/guru');
@@ -254,7 +234,6 @@ class GuruController extends Controller
         }
 
         $mapelList = $this->mapelModel->getAktif();
-
         $this->view('guru/edit', [
             'title' => 'Edit Guru — ' . htmlspecialchars($guru['nama_lengkap']),
             'guru'  => $guru,
@@ -269,13 +248,12 @@ class GuruController extends Controller
     /**
      * Proses update data guru
      * Route: POST /guru/{id}/edit
-     */
+*/
     public function update(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
         $guru = $this->model->findByIdWithDetail($id);
         if (!$guru) {
             if ($this->isAjaxRequest()) {
@@ -301,10 +279,8 @@ class GuruController extends Controller
         $alamat         = trim($this->getPost('alamat', ''));
         $status         = $this->getPost('status', $guru['status']);
         $mapelIds       = $this->getPost('mapel_ids', []);
-
-        // Validasi
+// Validasi
         $errors = [];
-
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
             $errors['nama_lengkap'] = 'Nama lengkap minimal 3 karakter.';
         }
@@ -355,8 +331,7 @@ class GuruController extends Controller
                 $errors['foto'] = $fotoUpload['error'];
             } else {
                 $fotoFilename = $fotoUpload;
-                
-                // Hapus foto lama jika ada
+    // Hapus foto lama jika ada
                 if (!empty($guru['foto'])) {
                     $fotoLama = UPLOAD_PATH . '/foto_guru/' . $guru['foto'];
                     if (file_exists($fotoLama)) {
@@ -382,7 +357,6 @@ class GuruController extends Controller
             'email'        => $email,
             'nama_lengkap' => $namaLengkap
         ];
-
         if (!empty($password)) {
             $userData['password'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         }
@@ -396,28 +370,24 @@ class GuruController extends Controller
             'alamat'         => $alamat,
             'status'         => $status
         ];
-
         if ($fotoFilename !== null) {
             $guruData['foto'] = $fotoFilename;
         }
 
         try {
-            // Get old data for audit trail
+// Get old data for audit trail
             $oldGuru = $this->model->findByIdWithDetail($id);
-            
             $result = $this->model->updateGuru($id, $userData, $guruData, $mapelIds);
-            
             if ($result) {
-                // Combine all update data for logging
+            // Combine all update data for logging
                 $allUpdateData = array_merge($userData, $guruData);
                 $allOldData = $oldGuru;
                 ActivityLogger::updated('guru', $id, $allOldData, $allUpdateData);
-                
-                // SEND EMAIL NOTIFICATION if password was changed
+            // SEND EMAIL NOTIFICATION if password was changed
                 if (!empty($password)) {
                     Mail::sendPasswordChangeNotification($email, $namaLengkap, $password);
                 }
-                
+
                 if ($this->isAjaxRequest()) {
                     Response::success('Data guru berhasil diperbarui.');
                     return;
@@ -427,10 +397,8 @@ class GuruController extends Controller
                     return;
                 }
             }
-
         } catch (Exception $e) {
             error_log("GuruController::update error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui data guru.', 500);
                 return;
@@ -445,17 +413,15 @@ class GuruController extends Controller
     /**
      * Soft delete guru (pindah ke Gudang)
      * Route: POST /guru/{id}/hapus
-     */
+*/
     public function destroy(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
         try {
-            // Ambil data guru dulu untuk nama di response
+        // Ambil data guru dulu untuk nama di response
             $guru = $this->model->findByIdWithDetail($id);
-            
             if (!$guru) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Guru tidak ditemukan.');
@@ -466,16 +432,13 @@ class GuruController extends Controller
                     return;
                 }
             }
-            
-            $namaGuru = $guru['nama_lengkap'] ?? 'Guru';
-            
-            // Soft delete guru (foto TIDAK dihapus dari storage)
-            $result = $this->model->deleteGuru($id);
 
+            $namaGuru = $guru['nama_lengkap'] ?? 'Guru';
+        // Soft delete guru (foto TIDAK dihapus dari storage)
+            $result = $this->model->deleteGuru($id);
             if ($result) {
-                // Log soft delete to gudang
+    // Log soft delete to gudang
                 ActivityLogger::deleted('guru', $id, $namaGuru);
-                
                 if ($this->isAjaxRequest()) {
                     Response::success("Guru {$namaGuru} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
                     return;
@@ -486,18 +449,16 @@ class GuruController extends Controller
                 }
             } else {
                 if ($this->isAjaxRequest()) {
-                    Response::error('Gagal memindahkan guru ke Gudang.', 500);
-                    return;
+                            Response::error('Gagal memindahkan guru ke Gudang.', 500);
+                            return;
                 } else {
-                    $_SESSION['flash_error'] = 'Gagal memindahkan guru ke Gudang.';
-                    $this->redirect('/guru');
-                    return;
+                        $_SESSION['flash_error'] = 'Gagal memindahkan guru ke Gudang.';
+                        $this->redirect('/guru');
+                        return;
                 }
             }
-
         } catch (Exception $e) {
             error_log("GuruController::destroy error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan guru ke Gudang.', 500);
                 return;
@@ -508,20 +469,18 @@ class GuruController extends Controller
             }
         }
     }
-    
+
     /**
      * Restore guru dari Gudang
      * Route: POST /guru/{id}/restore
-     */
+*/
     public function restore(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
         try {
             $result = $this->model->restoreGuru($id);
-
             if ($result) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Guru berhasil dikembalikan dari Gudang.');
@@ -541,10 +500,8 @@ class GuruController extends Controller
                     return;
                 }
             }
-
         } catch (Exception $e) {
             error_log("GuruController::restore error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan guru.', 500);
                 return;
@@ -559,22 +516,19 @@ class GuruController extends Controller
     /**
      * API: Daftar guru (JSON untuk AJAX)
      * Route: GET /api/guru
-     */
+*/
     public function apiIndex(): void
     {
         $this->requireAuth();
-
         try {
             $search = $this->getQuery('search', '');
             $page = (int) $this->getQuery('page', 1);
             $perPage = (int) $this->getQuery('per_page', 20);
-
-            // Search atau ambil semua
+        // Search atau ambil semua
             if (!empty($search)) {
                 $data = $this->model->search($search);
                 $total = count($data);
-                
-                // Manual pagination untuk hasil search
+// Manual pagination untuk hasil search
                 $offset = ($page - 1) * $perPage;
                 $data = array_slice($data, $offset, $perPage);
             } else {
@@ -584,24 +538,23 @@ class GuruController extends Controller
             }
 
             // Construct full foto URL for each guru
-            $data = array_map(function($guru) {
+            $data = array_map(function ($guru) {
+
                 if (!empty($guru['foto'])) {
                     $guru['foto_url'] = fotoUrl($guru['foto'], 'guru');
                 }
                 return $guru;
             }, $data);
-
             Response::json([
-                'success' => true,
-                'data'    => $data,
-                'pagination' => [
+                        'success' => true,
+                        'data'    => $data,
+                        'pagination' => [
                     'current_page' => $page,
                     'per_page'     => $perPage,
                     'total'        => $total,
                     'total_pages'  => (int) ceil($total / $perPage)
-                ]
+                        ]
             ]);
-
         } catch (Exception $e) {
             error_log("GuruController::apiIndex error: " . $e->getMessage());
             Response::error('Gagal memuat data guru.', 500);
@@ -610,10 +563,10 @@ class GuruController extends Controller
 
     /**
      * Handle upload foto guru
-     * 
-     * @param array $file $_FILES['foto']
+     *
+     * @param  array $file $_FILES['foto']
      * @return string|array String filename jika sukses, array error jika gagal
-     */
+*/
     private function handleFotoUpload(array $file): string|array
     {
         if ($file['error'] !== UPLOAD_ERR_OK) {
@@ -624,7 +577,6 @@ class GuruController extends Controller
         $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->file($file['tmp_name']);
-
         if (!in_array($mimeType, $allowedTypes)) {
             return ['error' => 'Format foto harus JPG, PNG, atau WEBP.'];
         }
@@ -638,8 +590,7 @@ class GuruController extends Controller
         // Generate nama file unik
         $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = 'guru_' . time() . '_' . uniqid() . '.' . $ext;
-
-        // Pastikan folder ada
+// Pastikan folder ada
         $uploadDir = UPLOAD_PATH . '/foto_guru';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);

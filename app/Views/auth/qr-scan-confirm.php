@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: QR Scan Confirm Page
  * Ditampilkan di HP ketika user scan QR code dari PC
  * User dapat confirm atau cancel login
  */
+
 ?>
 <!DOCTYPE html>
 <html lang="id">

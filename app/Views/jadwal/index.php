@@ -1,22 +1,21 @@
 ﻿<?php
+
 /**
  * View: jadwal/index.php — Halaman Daftar Jadwal Pelajaran
  * ═══════════════════════════════════════════════════════════════════════════
  * Menampilkan jadwal dalam 2 mode:
  * 1. TABEL   → List semua jadwal dengan filter
  * 2. GRID    → Grid per hari (Senin-Sabtu) × jam
- * 
+ *
  * Role akses:
  * - Admin: lihat semua jadwal + CRUD
  * - Guru:  lihat jadwal sendiri (read-only)
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once __DIR__ . '/../layouts/header.php';
-
 $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
 $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-
 // Prepare data untuk JavaScript
 $appData = [
     'role' => $_SESSION['user']['role'] ?? 'guest',
@@ -44,9 +43,11 @@ $appData = [
     <div class="d-flex justify-content-between align-items-center">
         <div>
             <h1 class="page-title">📅 <?= htmlspecialchars($title) ?></h1>
-            <?php if (!$isAdmin): ?>
+            <?php if (!$isAdmin) :
+                ?>
                 <p class="text-muted">Jadwal mengajar Anda</p>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
         
         <div class="d-flex align-items-center gap-2">
@@ -60,11 +61,13 @@ $appData = [
                 </button>
             </div>
 
-            <?php if ($isAdmin): ?>
+            <?php if ($isAdmin) :
+                ?>
                 <button type="button" class="btn btn-primary" id="btn-tambah-jadwal">
                     ➕ Tambah Jadwal
                 </button>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
     </div>
 </div>
@@ -77,18 +80,24 @@ $appData = [
             <!-- Filter Kelas -->
             <div class="col-md-3">
                 <label for="filter-kelas" class="form-label">Kelas</label>
-                <?php if ($isAdmin): ?>
+                <?php if ($isAdmin) :
+                    ?>
                     <select class="form-select" id="filter-kelas" name="kelas_id">
                         <option value="">-- Semua Kelas --</option>
-                        <?php foreach ($kelas as $k): ?>
+                        <?php foreach ($kelas as $k) :
+                            ?>
                             <option value="<?= $k['id'] ?>" <?= ($filter['kelas_id'] ?? 0) == $k['id'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($k['nama_kelas']) ?>
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
-                <?php else: ?>
+                    <?php
+                else :
+                    ?>
                     <input type="text" class="form-control" value="Jadwal Saya" readonly>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
 
             <!-- Filter Hari -->
@@ -96,11 +105,13 @@ $appData = [
                 <label for="filter-hari" class="form-label">Hari</label>
                 <select class="form-select" id="filter-hari" name="hari">
                     <option value="">-- Semua Hari --</option>
-                    <?php foreach ($hariList as $hari): ?>
+                    <?php foreach ($hariList as $hari) :
+                        ?>
                         <option value="<?= $hari ?>" <?= ($filter['hari'] ?? '') === $hari ? 'selected' : '' ?>>
                             <?= $hari ?>
                         </option>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </select>
             </div>
 
@@ -108,12 +119,14 @@ $appData = [
             <div class="col-md-3">
                 <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
                 <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id">
-                    <?php foreach ($tahunAjaran as $ta): ?>
+                    <?php foreach ($tahunAjaran as $ta) :
+                        ?>
                         <option value="<?= $ta['id'] ?>" <?= ($filter['tahun_ajaran_id'] ?? $tahunAjaranAktif['id'] ?? 0) == $ta['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= $ta['semester'] ?>
                             <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
                         </option>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </select>
             </div>
 

@@ -1,9 +1,11 @@
 <?php
+
 /**
  * View: Formulir Edit Data Kelas
  * Data dari Controller: $kelas (array), $jumlah_siswa (int),
  *                       $tahun_ajaran_aktif (array|false)
  */
+
 ?>
 
 <div class="page-header">
@@ -12,18 +14,22 @@
         <p>Perbarui informasi kelas <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES, 'UTF-8') ?></p>
         
         <!-- Badge: Tahun Ajaran Aktif -->
-        <?php if ($tahun_ajaran_aktif): ?>
+        <?php if ($tahun_ajaran_aktif) :
+            ?>
             <div style="margin-top: 8px;">
                 <span class="badge badge-info">
                     📅 Tahun Ajaran: <?= htmlspecialchars($tahun_ajaran_aktif['tahun'], ENT_QUOTES, 'UTF-8') ?>
                     (Semester <?= htmlspecialchars($tahun_ajaran_aktif['semester'], ENT_QUOTES, 'UTF-8') ?>)
                 </span>
             </div>
-        <?php else: ?>
+            <?php
+        else :
+            ?>
             <div style="margin-top: 8px;">
                 <span class="badge badge-warning">⚠️ Tidak Ada Tahun Ajaran Aktif</span>
             </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
     <div class="page-header-right">
         <a href="<?= url('/kelas') ?>" class="btn btn-outline">
@@ -41,11 +47,13 @@
         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
 
         <!-- Info jumlah siswa aktif (jika ada) -->
-        <?php if ($jumlah_siswa > 0): ?>
+        <?php if ($jumlah_siswa > 0) :
+            ?>
             <div class="alert alert-info">
                 Kelas ini memiliki <strong><?= $jumlah_siswa ?></strong> siswa aktif.
             </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
 
         <!-- Section: Data Kelas -->
         <div class="form-section">

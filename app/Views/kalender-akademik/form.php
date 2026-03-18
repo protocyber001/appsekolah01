@@ -1,8 +1,10 @@
 <?php
+
 /**
  * kalender-akademik/form.php — Form tambah/edit event kalender
  * Variables: $action (add/edit), $event, $tahunAjaranAktif, $daftarTahunAjaran
  */
+
 $isEdit = $action === 'edit' && $event;
 $pageTitle = $isEdit ? 'Edit Event' : 'Event Baru';
 ?>
@@ -22,13 +24,15 @@ $pageTitle = $isEdit ? 'Edit Event' : 'Event Baru';
                             <label class="form-label">Tahun Ajaran</label>
                             <select name="tahun_ajaran_id" class="form-control" required>
                                 <option value="">-- Pilih --</option>
-                                <?php foreach ($daftarTahunAjaran as $ta): ?>
+                                <?php foreach ($daftarTahunAjaran as $ta) :
+                                    ?>
                                 <option value="<?= $ta['id'] ?>" 
                                     <?= ($event['tahun_ajaran_id'] ?? $tahunAjaranAktif['id']) == $ta['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> 
                                     (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>)
                                 </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                         </div>
 
@@ -105,11 +109,13 @@ $pageTitle = $isEdit ? 'Edit Event' : 'Event Baru';
                                 <?= $isEdit ? '💾 Simpan Perubahan' : '➕ Buat Event' ?>
                             </button>
                             <a href="/kalender-akademik" class="btn btn-secondary">Batal</a>
-                            <?php if ($isEdit): ?>
+                            <?php if ($isEdit) :
+                                ?>
                             <button type="button" class="btn btn-danger ms-auto" onclick="deleteEvent(<?= $event['id'] ?>)">
                                 🗑️ Hapus
                             </button>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </div>
                     </form>
                 </div>

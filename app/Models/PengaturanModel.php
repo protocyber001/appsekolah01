@@ -7,7 +7,9 @@ class PengaturanModel extends Model
     protected string $table = 'pengaturan';
     protected bool $softDelete = false;
 
-    /** Static cache — satu kali query per PHP process/request */
+    /**
+ * Static cache — satu kali query per PHP process/request
+*/
     private static ?array $cache = null;
 
     public function __construct()
@@ -92,7 +94,9 @@ class PengaturanModel extends Model
         return self::$cache;
     }
 
-    /** Paksa refresh cache setelah update */
+    /**
+ * Paksa refresh cache setelah update
+*/
     public static function clearCache(): void
     {
         self::$cache = null;

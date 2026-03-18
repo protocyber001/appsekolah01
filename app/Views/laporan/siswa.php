@@ -15,8 +15,8 @@
                     <label class="form-label">Tahun Ajaran</label>
                     <select name="tahun_ajaran_id" class="form-select form-select-sm">
                         <option value="">Semua</option>
-                        <?php foreach ($tahunAjaranList as $ta): ?>
-                            <?php 
+                        <?php foreach ($tahunAjaranList as $ta) : ?>
+                            <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
                                 $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
@@ -32,7 +32,7 @@
                     <label class="form-label">Kelas</label>
                     <select name="kelas_id" class="form-select form-select-sm">
                         <option value="">Semua</option>
-                        <?php foreach ($kelasList as $kelas): ?>
+                        <?php foreach ($kelasList as $kelas) : ?>
                             <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>"
                                 <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
@@ -112,7 +112,7 @@
            📋 CSV</a>
     </div>
     
-    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])): ?>
+    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) : ?>
         <div class="alert alert-info alert-dismissible fade show" role="alert">
             <strong>ℹ️ Perhatian:</strong> Silakan pilih <strong>Tahun Ajaran</strong> dan <strong>Kelas</strong> di filter untuk mengaktifkan fitur export.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -135,14 +135,14 @@
                 </tr>
             </thead>
             <tbody>
-                <?php if (empty($laporan)): ?>
+                <?php if (empty($laporan)) : ?>
                     <tr>
                         <td colspan="8" class="text-center text-muted py-4">
                             Tidak ada data siswa.
                         </td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($laporan as $idx => $item): ?>
+                <?php else : ?>
+                    <?php foreach ($laporan as $idx => $item) : ?>
                         <tr>
                             <td><?= (($pagination['page'] - 1) * $pagination['limit']) + $idx + 1 ?></td>
                             <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
@@ -156,9 +156,9 @@
                             </td>
                             <td>
                                 <?php
-                                    if (!empty($item['tanggal_lahir'])) {
-                                        echo date_create($item['tanggal_lahir'])->format('d/m/Y');
-                                    }
+                                if (!empty($item['tanggal_lahir'])) {
+                                    echo date_create($item['tanggal_lahir'])->format('d/m/Y');
+                                }
                                 ?>
                             </td>
                             <td><?= htmlspecialchars($item['alamat'] ?? '', ENT_QUOTES) ?></td>
@@ -171,11 +171,11 @@
     </div>
 
     <!-- Pagination -->
-    <?php if (!empty($pagination) && $pagination['pages'] > 1): ?>
+    <?php if (!empty($pagination) && $pagination['pages'] > 1) : ?>
         <nav class="mt-4" aria-label="Page navigation">
             <ul class="pagination justify-content-center">
                 <!-- Previous Button -->
-                <?php if ($pagination['page'] > 1): ?>
+                <?php if ($pagination['page'] > 1) : ?>
                     <li class="page-item">
                         <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => 1]))) ?>">
                             ⏮ First
@@ -186,7 +186,7 @@
                             ◀ Prev
                         </a>
                     </li>
-                <?php else: ?>
+                <?php else : ?>
                     <li class="page-item disabled">
                         <span class="page-link">⏮ First</span>
                     </li>
@@ -199,26 +199,26 @@
                 <?php
                     $startPage = max(1, $pagination['page'] - 2);
                     $endPage = min($pagination['pages'], $pagination['page'] + 2);
-                    
-                    if ($startPage > 1):
-                        echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
-                    endif;
-                    
-                    for ($i = $startPage; $i <= $endPage; $i++):
-                        if ($i === $pagination['page']):
-                            echo '<li class="page-item active"><span class="page-link">' . $i . '</span></li>';
-                        else:
+
+                if ($startPage > 1) :
+                    echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                endif;
+
+                for ($i = $startPage; $i <= $endPage; $i++) :
+                    if ($i === $pagination['page']) :
+                        echo '<li class="page-item active"><span class="page-link">' . $i . '</span></li>';
+                    else :
                             echo '<li class="page-item"><a class="page-link" href="' . url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $i]))) . '">' . $i . '</a></li>';
-                        endif;
-                    endfor;
-                    
-                    if ($endPage < $pagination['pages']):
-                        echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
                     endif;
+                endfor;
+
+                if ($endPage < $pagination['pages']) :
+                    echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                endif;
                 ?>
 
                 <!-- Next Button -->
-                <?php if ($pagination['page'] < $pagination['pages']): ?>
+                <?php if ($pagination['page'] < $pagination['pages']) : ?>
                     <li class="page-item">
                         <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $pagination['page'] + 1]))) ?>">
                             Next ▶
@@ -229,7 +229,7 @@
                             Last ⏭
                         </a>
                     </li>
-                <?php else: ?>
+                <?php else : ?>
                     <li class="page-item disabled">
                         <span class="page-link">Next ▶</span>
                     </li>

@@ -49,7 +49,7 @@
         </div>
 
         <!-- Card 4: Laporan SPP (Admin only) -->
-        <?php if ($authUser['role'] === 'admin'): ?>
+        <?php if ($authUser['role'] === 'admin') : ?>
         <div class="col-md-6 col-lg-3">
             <div class="card border-info h-100 shadow-sm">
                 <div class="card-body text-center">
@@ -76,8 +76,8 @@
                     <label class="form-label">Tahun Ajaran <span class="text-danger required-flag">*</span></label>
                     <select name="tahun_ajaran_id" id="tahun-ajaran-select" class="form-select form-select-sm">
                         <option value="">-- Pilih Tahun Ajaran --</option>
-                        <?php foreach ($tahunAjaranList as $ta): ?>
-                            <?php 
+                        <?php foreach ($tahunAjaranList as $ta) : ?>
+                            <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
                                 $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
@@ -93,7 +93,7 @@
                     <label class="form-label">Kelas <span class="text-danger required-flag">*</span></label>
                     <select name="kelas_id" id="kelas-select" class="form-select form-select-sm">
                         <option value="">-- Pilih Kelas --</option>
-                        <?php foreach ($kelasList as $kelas): ?>
+                        <?php foreach ($kelasList as $kelas) : ?>
                             <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>">
                                 <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
                             </option>
@@ -129,7 +129,7 @@
                     </button>
                 </div>
 
-                <?php if ($authUser['role'] === 'admin'): ?>
+                <?php if ($authUser['role'] === 'admin') : ?>
                 <div class="col-md-3">
                     <label class="form-label">&nbsp;</label>
                     <button type="submit" name="redirect_to" value="spp" class="btn btn-sm btn-info w-100">

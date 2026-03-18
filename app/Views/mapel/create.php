@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: mapel/create.php — Form Tambah Mata Pelajaran
@@ -6,7 +7,7 @@
  * Hanya admin yang boleh akses.
  * Kode otomatis uppercase, status default aktif.
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once __DIR__ . '/../layouts/header.php';
 ?>
@@ -98,12 +99,16 @@ require_once __DIR__ . '/../layouts/header.php';
                                 👨‍🏫 Guru Pengampu
                             </label>
                             <div class="border rounded p-3">
-                                <?php if (empty($guru)): ?>
+                                <?php if (empty($guru)) :
+                                    ?>
                                     <small class="text-muted">
                                         Belum ada guru terdaftar
                                     </small>
-                                <?php else: ?>
-                                    <?php foreach ($guru as $g): ?>
+                                    <?php
+                                else :
+                                    ?>
+                                    <?php foreach ($guru as $g) :
+                                        ?>
                                     <div class="form-check mb-2">
                                         <input class="form-check-input"
                                                type="checkbox"
@@ -113,22 +118,30 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <label class="form-check-label d-flex align-items-center gap-2"
                                                for="guru_<?= (int)$g['id'] ?>">
                                             <span><?= htmlspecialchars($g['nama_lengkap']) ?></span>
-                                            <?php if (!empty($g['mapel_lain'])): ?>
+                                            <?php if (!empty($g['mapel_lain'])) :
+                                                ?>
                                             <div class="d-flex gap-1 flex-wrap">
-                                                <?php foreach ($g['mapel_lain'] as $m): ?>
+                                                <?php foreach ($g['mapel_lain'] as $m) :
+                                                    ?>
                                                 <span class="badge bg-light text-dark border"
                                                       title="<?= htmlspecialchars($m['nama']) ?>">
                                                     <?= htmlspecialchars($m['kode']) ?>
                                                 </span>
-                                                <?php endforeach; ?>
+                                                    <?php
+                                                endforeach; ?>
                                             </div>
-                                            <?php else: ?>
+                                                <?php
+                                            else :
+                                                ?>
                                             <small class="text-muted">belum mengampu mapel</small>
-                                            <?php endif; ?>
+                                                <?php
+                                            endif; ?>
                                         </label>
                                     </div>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                        <?php
+                                    endforeach; ?>
+                                    <?php
+                                endif; ?>
                             </div>
                             <small class="text-muted">
                                 Opsional — bisa diatur nanti via Data Guru

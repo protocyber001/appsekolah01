@@ -1,8 +1,9 @@
 <?php
+
 /**
  * View: Detail Siswa (Guru Wali)
  * Path: /wali-kelas/siswa/{siswa_id}
- * 
+ *
  * Data passed from controller:
  * - $siswa: object { id, nis, nisn, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, ... }
  * - $waliKelas: object { kelas_id, guru_id, tahun_ajaran_id, ... }
@@ -10,6 +11,7 @@
  * - $absensiStats: array { hadir, izin, sakit, alfa }
  * - $nilaiStats: array { rata_nilai, nilai_tertinggi, nilai_terendah }
  */
+
 ?>
 
 <div class="container-fluid mt-4">
@@ -74,9 +76,9 @@
                     <div class="row mb-3">
                         <div class="col-sm-4 text-muted">TTL</div>
                         <div class="col-sm-8">
-                            <?php 
+                            <?php
                             $ttl = (isset($siswa['tempat_lahir']) ? htmlspecialchars($siswa['tempat_lahir']) : '-')
-                                 . ', ' 
+                                 . ', '
                                  . (isset($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-');
                             echo $ttl;
                             ?>

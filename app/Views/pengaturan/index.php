@@ -1,9 +1,10 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: Pengaturan Website
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
@@ -117,14 +118,16 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <div class="form-text">Salin kode embed dari Google Maps (klik Bagikan → Sematkan peta).</div>
             </div>
 
-            <?php if (!empty($pengaturan['peta_lokasi'])): ?>
+            <?php if (!empty($pengaturan['peta_lokasi'])) :
+                ?>
             <div class="mb-3">
                 <p class="text-muted small mb-1">Pratinjau peta:</p>
                 <div class="ratio ratio-16x9" style="max-height:300px;">
                     <?= $pengaturan['peta_lokasi'] ?>
                 </div>
             </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
 
             <!-- ── Pengaturan Sistem ───────────────────────────────────────── -->
             <hr class="my-4">
@@ -143,11 +146,13 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 60 => 'Hapus otomatis setelah 60 hari',
                                 90 => 'Hapus otomatis setelah 90 hari',
                             ];
-                            foreach ($options as $val => $label): ?>
+                            foreach ($options as $val => $label) :
+                                ?>
                                 <option value="<?= $val ?>" <?= $currentPurge === $val ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                         <div class="form-text">
                             Data di Gudang (Recycle Bin) yang lebih lama dari batas ini akan dihapus permanen secara otomatis.
@@ -207,11 +212,13 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <div class="col-md-3">
                     <label for="qr_scan_mode" class="form-label fw-semibold">Mode Scan</label>
                     <select class="form-select" id="qr_scan_mode" name="qr_scan_mode">
-                        <?php foreach (['petugas' => 'Petugas piket saja', 'mandiri' => 'Siswa mandiri', 'keduanya' => 'Keduanya'] as $v => $l): ?>
+                        <?php foreach (['petugas' => 'Petugas piket saja', 'mandiri' => 'Siswa mandiri', 'keduanya' => 'Keduanya'] as $v => $l) :
+                            ?>
                         <option value="<?= $v ?>" <?= ($pengaturan['qr_scan_mode'] ?? 'petugas') === $v ? 'selected' : '' ?>>
                             <?= htmlspecialchars($l, ENT_QUOTES, 'UTF-8') ?>
                         </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
                     <div class="form-text">Siapa yang boleh membuka portal scan.</div>
                 </div>

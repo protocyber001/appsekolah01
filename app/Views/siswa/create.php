@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Form Tambah Siswa
  * Data dari Controller: $kelas (array)
  */
+
 ?>
 
 <div class="page-header">
@@ -118,11 +120,13 @@
                             <label for="kelas_id">Kelas <span class="required">*</span></label>
                             <select id="kelas_id" name="kelas_id" class="form-control" required>
                                 <option value="">— Pilih Kelas —</option>
-                                <?php foreach ($kelas as $k): ?>
+                                <?php foreach ($kelas as $k) :
+                                    ?>
                                     <option value="<?= (int)$k['id'] ?>">
                                         <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                             <span class="form-error" id="error-kelas_id"></span>
                         </div>

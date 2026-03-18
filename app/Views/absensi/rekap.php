@@ -18,7 +18,7 @@
                     <div class="col-md-3">
                         <label class="form-label">Tahun Ajaran <span class="text-danger">*</span></label>
                         <select name="tahun_ajaran_id" class="form-select" required>
-                            <?php foreach ($tahunAjaranList as $ta): ?>
+                            <?php foreach ($tahunAjaranList as $ta) : ?>
                                 <option value="<?= (int)$ta['id'] ?>" 
                                         <?= $filter['tahun_ajaran_id'] == $ta['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>
@@ -32,7 +32,7 @@
                         <label class="form-label">Kelas <span class="text-danger">*</span></label>
                         <select name="kelas_id" class="form-select" id="filter-kelas" required>
                             <option value="">– Pilih Kelas –</option>
-                            <?php foreach ($kelas as $k): ?>
+                            <?php foreach ($kelas as $k) : ?>
                                 <option value="<?= (int)$k['id'] ?>" 
                                         <?= $filter['kelas_id'] == $k['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?> (Tingkat <?= htmlspecialchars($k['tingkat'], ENT_QUOTES) ?>)
@@ -52,11 +52,11 @@
                     <div class="col-md-2" id="filter-bulan">
                         <label class="form-label">Bulan</label>
                         <select name="bulan" class="form-select">
-                            <?php 
-                            $bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                            <?php
+                            $bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                            foreach ($bulanList as $idx => $namaBulan): 
-                            ?>
+                            foreach ($bulanList as $idx => $namaBulan) :
+                                ?>
                                 <option value="<?= $idx + 1 ?>" <?= $filter['bulan'] == ($idx + 1) ? 'selected' : '' ?>>
                                     <?= $namaBulan ?>
                                 </option>
@@ -67,7 +67,7 @@
                     <div class="col-md-2" id="filter-tahun">
                         <label class="form-label">Tahun</label>
                         <select name="tahun" class="form-select">
-                            <?php for ($y = date('Y'); $y >= date('Y') - 3; $y--): ?>
+                            <?php for ($y = date('Y'); $y >= date('Y') - 3; $y--) : ?>
                                 <option value="<?= $y ?>" <?= $filter['tahun'] == $y ? 'selected' : '' ?>>
                                     <?= $y ?>
                                 </option>
@@ -84,17 +84,15 @@
         </div>
         
         <!-- Statistik Rekap -->
-        <?php if (!empty($rekap)): ?>
+        <?php if (!empty($rekap)) : ?>
         <div class="card-footer bg-light border-top">
             <h6 class="mb-3 fw-bold">📊 Statistik</h6>
             <div class="row text-center">
                 <div class="col-md-3">
                     <div class="stat-box p-3 rounded" style="background: #d4edda; border: 1px solid #c3e6cb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #155724;">
-                            <?= 
-                            $filter['kelas_id'] === 0 
-                                ? array_sum(array_column($rekap, 'hadir'))
-                                : array_sum(array_column($rekap, 'hadir'))
+                            <?=
+                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'hadir')) : array_sum(array_column($rekap, 'hadir'))
                             ?>
                         </div>
                         <div class="stat-label" style="color: #155724; font-size: 0.9rem;">✅ Hadir</div>
@@ -103,10 +101,8 @@
                 <div class="col-md-3">
                     <div class="stat-box p-3 rounded" style="background: #fff3cd; border: 1px solid #ffeeba;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #856404;">
-                            <?= 
-                            $filter['kelas_id'] === 0 
-                                ? array_sum(array_column($rekap, 'sakit'))
-                                : array_sum(array_column($rekap, 'sakit'))
+                            <?=
+                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'sakit')) : array_sum(array_column($rekap, 'sakit'))
                             ?>
                         </div>
                         <div class="stat-label" style="color: #856404; font-size: 0.9rem;">🤒 Sakit</div>
@@ -115,10 +111,8 @@
                 <div class="col-md-3">
                     <div class="stat-box p-3 rounded" style="background: #d1ecf1; border: 1px solid #bee5eb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #0c5460;">
-                            <?= 
-                            $filter['kelas_id'] === 0 
-                                ? array_sum(array_column($rekap, 'izin'))
-                                : array_sum(array_column($rekap, 'izin'))
+                            <?=
+                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'izin')) : array_sum(array_column($rekap, 'izin'))
                             ?>
                         </div>
                         <div class="stat-label" style="color: #0c5460; font-size: 0.9rem;">📋 Izin</div>
@@ -127,10 +121,8 @@
                 <div class="col-md-3">
                     <div class="stat-box p-3 rounded" style="background: #f8d7da; border: 1px solid #f5c6cb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #721c24;">
-                            <?= 
-                            $filter['kelas_id'] === 0 
-                                ? array_sum(array_column($rekap, 'alpa'))
-                                : array_sum(array_column($rekap, 'alpa'))
+                            <?=
+                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'alpa')) : array_sum(array_column($rekap, 'alpa'))
                             ?>
                         </div>
                         <div class="stat-label" style="color: #721c24; font-size: 0.9rem;">❌ Alpa</div>
@@ -141,23 +133,23 @@
         <?php endif; ?>
     </div>
 
-    <?php if (!empty($rekap)): ?>
+    <?php if (!empty($rekap)) : ?>
         <div class="card shadow">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
                     Rekap <?= ucfirst($filter['tipe']) ?>
-                    <?php if ($filter['tipe'] === 'bulanan'): ?>
+                    <?php if ($filter['tipe'] === 'bulanan') : ?>
                         - <?= $bulanList[$filter['bulan'] - 1] ?> <?= $filter['tahun'] ?>
-                    <?php else: ?>
+                    <?php else : ?>
                         - <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES) : 'Semester' ?> (Semester <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES) : '' ?>)
                     <?php endif; ?>
-                    <?php if ($tahunAjaranSelected && $filter['kelas_id'] > 0): ?>
+                    <?php if ($tahunAjaranSelected && $filter['kelas_id'] > 0) : ?>
                         <br><small class="text-muted">
                             📅 <?= htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES) ?> (Semester <?= htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES) ?>) 
                             | 📚 Kelas <?= $kelasSelected ? htmlspecialchars($kelasSelected['nama_kelas'], ENT_QUOTES) : 'N/A' ?>
                         </small>
                     <?php endif; ?>
-                    <?php if ($filter['kelas_id'] === 0): ?>
+                    <?php if ($filter['kelas_id'] === 0) : ?>
                         <small class="text-muted">(Semua Kelas)</small>
                     <?php endif; ?>
                 </h5>
@@ -167,7 +159,7 @@
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <?php if ($filter['kelas_id'] === 0): ?>
+                    <?php if ($filter['kelas_id'] === 0) : ?>
                         <!-- Tabel Ringkasan Per Kelas -->
                         <table class="table table-hover table-bordered mb-0">
                             <thead class="table-light">
@@ -192,7 +184,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($rekap as $idx => $r): ?>
+                                <?php foreach ($rekap as $idx => $r) : ?>
                                     <tr>
                                         <td><?= $idx + 1 ?></td>
                                         <td>
@@ -233,7 +225,7 @@
                                 </tr>
                             </tfoot>
                         </table>
-                    <?php else: ?>
+                    <?php else : ?>
                         <!-- Tabel Detail Per Siswa -->
                         <table class="table table-hover table-bordered mb-0">
                             <thead class="table-light">
@@ -257,8 +249,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($rekap as $idx => $r): ?>
-                                    <?php 
+                                <?php foreach ($rekap as $idx => $r) : ?>
+                                    <?php
                                     $totalHari = (int)$r['total_hari'];
                                     $persenHadir = $totalHari > 0 ? round(($r['hadir'] / $totalHari) * 100, 1) : 0;
                                     $badgeClass = $persenHadir >= 75 ? 'bg-success' : ($persenHadir >= 50 ? 'bg-warning' : 'bg-danger');
@@ -305,7 +297,7 @@
                 </div>
             </div>
         </div>
-    <?php else: ?>
+    <?php else : ?>
         <div class="alert alert-secondary">
             ℹ️ Pilih periode untuk menampilkan rekap absensi.
         </div>

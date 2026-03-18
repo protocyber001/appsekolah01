@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * QrLoginModel — Model untuk QR Code Login Sessions
@@ -10,38 +11,36 @@
  * - Process login di PC
  * - Cleanup token expired
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class QrLoginModel extends Model
 {
     protected string $table = 'qr_login_sessions';
-    protected bool $softDelete = false; // Tabel ini tidak pakai soft delete
+    protected bool $softDelete = false;
+// Tabel ini tidak pakai soft delete
 
     /**
      * Generate token baru untuk QR code
-     * 
+     *
      * @return array ['token' => 'abc123...', 'hash' => 'sha256...', 'expires_at' => 'Y-m-d H:i:s']
-     */
+*/
     public function generateToken(): array
     {
         // Generate random token (64 char hex = 32 bytes)
         $token = bin2hex(random_bytes(32));
         $hash = hash('sha256', $token);
-        
-        // Calculate expires_at (5 menit dari sekarang)
-        $ttl = getenv('QR_LOGIN_TTL') ?: 300; // default 5 menit
+// Calculate expires_at (5 menit dari sekarang)
+        $ttl = getenv('QR_LOGIN_TTL') ?: 300;
+// default 5 menit
         $expiresAt = date('Y-m-d H:i:s', time() + $ttl);
-        
-        // Insert ke database
+// Insert ke database
         $sql = "INSERT INTO {$this->table} (token_hash, status, expires_at) 
                 VALUES (:hash, 'pending', :expires_at)";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':hash' => $hash,
             ':expires_at' => $expiresAt
         ]);
-        
         return [
             'token' => $token,
             'hash' => $hash,
@@ -51,30 +50,27 @@ class QrLoginModel extends Model
 
     /**
      * Generate QR code untuk token (offline version menggunakan QrCodeGenerator)
-     * 
-     * @param string $token Token dari generateToken()
-     * @param int $size Size QR code dalam pixel
+     *
+     * @param  string $token Token dari generateToken()
+     * @param  int $size Size QR code dalam pixel
      * @return array QR code data dari QrCodeGenerator::generate()
      * @throws Exception Jika QrCodeGenerator gagal
-     */
+*/
     public function generateQrForToken(string $token, int $size = 250): array
     {
         if (empty($token)) {
             throw new Exception('Invalid token for QR generation');
         }
-        
+
         // Build full QR URL - prioritas: LAN IP > localhost
         // Gunakan LAN URL agar smartphone bisa scan tanpa error "situs tidak dapat dijangkau"
         $baseUrl = getenv('APP_URL_LAN') ?: getenv('APP_URL') ?: 'https://192.168.0.100:8902';
         $qrUrl = $baseUrl . '/qr-scan?token=' . urlencode($token);
-        
-        // Generate QR code locally (offline, no external API)
+// Generate QR code locally (offline, no external API)
         // Filename: qr_login_{token_short}.png untuk tracking
         $tokenShort = substr($token, 0, 16);
         $filename = 'qr_login_' . $tokenShort;
-        
         $result = QrCodeGenerator::generate($qrUrl, $filename, $size);
-        
         return [
             'success' => $result['success'] ?? true,
             'token' => $token,
@@ -88,56 +84,52 @@ class QrLoginModel extends Model
 
     /**
      * Ambil data QR session berdasarkan token
-     * 
-     * @param string $token Token dari QR code (bukan hash)
+     *
+     * @param  string $token Token dari QR code (bukan hash)
      * @return array|false Session data atau false
-     */
+*/
     public function getByToken(string $token): array|false
     {
         $hash = hash('sha256', $token);
-        
         $sql = "SELECT * FROM {$this->table} 
                 WHERE token_hash = :hash 
                 LIMIT 1";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':hash' => $hash]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        
         if (!$result) {
             return false;
         }
-        
+
         // Cek apakah sudah expired
         if ($result['status'] !== 'cancelled' && strtotime($result['expires_at']) < time()) {
-            // Expire token jika sudah melewati waktu TTL
+// Expire token jika sudah melewati waktu TTL
             $this->expireToken($hash);
             return false;
         }
-        
+
         return $result;
     }
 
     /**
      * Confirm login dari HP
      * Set user_id yang scan dan update status ke 'confirmed'
-     * 
-     * @param string $token Token dari QR code
-     * @param int $userId User ID yang scan (dari HP session)
-     * @param string|null $userAgent User-Agent HP
-     * @param string|null $ipAddress IP address HP
+     *
+     * @param  string $token Token dari QR code
+     * @param  int $userId User ID yang scan (dari HP session)
+     * @param  string|null $userAgent User-Agent HP
+     * @param  string|null $ipAddress IP address HP
      * @return bool Success status
-     */
+*/
     public function confirmLogin(string $token, int $userId, ?string $userAgent = null, ?string $ipAddress = null): bool
     {
         $hash = hash('sha256', $token);
-        
-        // Validasi: token harus exist, pending, dan belum expired
+// Validasi: token harus exist, pending, dan belum expired
         $session = $this->getByToken($token);
         if (!$session || $session['status'] !== 'pending') {
             return false;
         }
-        
+
         // Update status ke 'confirmed'
         $sql = "UPDATE {$this->table} 
                 SET status = 'confirmed',
@@ -146,7 +138,6 @@ class QrLoginModel extends Model
                     ip_address = :ip_address,
                     confirmed_at = NOW()
                 WHERE token_hash = :hash AND status = 'pending'";
-        
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':hash' => $hash,
@@ -159,19 +150,17 @@ class QrLoginModel extends Model
     /**
      * Mark token sebagai sudah digunakan / expired
      * Dipanggil setelah PC berhasil create session
-     * 
-     * @param string $token Token dari QR code
+     *
+     * @param  string $token Token dari QR code
      * @return bool Success status
-     */
+*/
     public function expireToken(string $token): bool
     {
         $hash = hash('sha256', $token);
-        
         $sql = "UPDATE {$this->table} 
                 SET status = 'expired'
                 WHERE token_hash = :hash 
                 AND status IN ('pending', 'confirmed')";
-        
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':hash' => $hash]);
     }
@@ -179,20 +168,18 @@ class QrLoginModel extends Model
     /**
      * Cancel QR login session
      * User klik cancel di PC atau HP
-     * 
-     * @param string $token Token dari QR code
+     *
+     * @param  string $token Token dari QR code
      * @return bool Success status
-     */
+*/
     public function cancelLogin(string $token): bool
     {
         $hash = hash('sha256', $token);
-        
         $sql = "UPDATE {$this->table} 
                 SET status = 'cancelled',
                     cancelled_at = NOW()
                 WHERE token_hash = :hash 
                 AND status IN ('pending', 'confirmed')";
-        
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':hash' => $hash]);
     }
@@ -200,30 +187,28 @@ class QrLoginModel extends Model
     /**
      * Cleanup: Hapus token yang sudah expired
      * Jalankan secara berkala (cron job)
-     * 
-     * @param int $hoursOld Hapus token lebih lama dari N jam (default 24 jam)
+     *
+     * @param  int $hoursOld Hapus token lebih lama dari N jam (default 24 jam)
      * @return int Jumlah rows yang dihapus
-     */
+*/
     public function cleanupExpired(int $hoursOld = 24): int
     {
         $sql = "DELETE FROM {$this->table} 
                 WHERE status IN ('expired', 'cancelled')
                 AND created_at < DATE_SUB(NOW(), INTERVAL :hours HOUR)";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':hours', $hoursOld, PDO::PARAM_INT);
         $stmt->execute();
-        
         return $stmt->rowCount();
     }
 
     /**
      * Get token yang masih pending (belum confirmed / expired)
      * Untuk debug & monitoring
-     * 
-     * @param int $limit Jumlah limit
+     *
+     * @param  int $limit Jumlah limit
      * @return array
-     */
+*/
     public function getPendingTokens(int $limit = 50): array
     {
         $sql = "SELECT id, status, created_at, expires_at 
@@ -231,19 +216,17 @@ class QrLoginModel extends Model
                 WHERE status = 'pending' 
                 ORDER BY created_at DESC 
                 LIMIT :limit";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
-        
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
      * Get statistics untuk monitoring
-     * 
+     *
      * @return array ['total' => int, 'pending' => int, 'confirmed' => int, 'expired' => int, 'cancelled' => int]
-     */
+*/
     public function getStats(): array
     {
         $sql = "SELECT 
@@ -254,10 +237,8 @@ class QrLoginModel extends Model
                     SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled
                 FROM {$this->table}
                 WHERE created_at > DATE_SUB(NOW(), INTERVAL 24 HOUR)";
-        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
-        
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: [
             'total' => 0,
             'pending' => 0,

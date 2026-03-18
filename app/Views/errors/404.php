@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: 404 Not Found Error Page
  * Ditampilkan ketika URL tidak ditemukan
  */
+
 http_response_code(404);
 ?>
 <!DOCTYPE html>

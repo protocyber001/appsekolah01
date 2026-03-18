@@ -1,0 +1,83 @@
+name: Code Quality Check
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - '**.php'
+      - 'phpcs.xml'
+      - '.php-cs-fixer.php'
+      - 'phpstan.neon'
+      - '.github/workflows/code-quality.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - '**.php'
+      - 'phpcs.xml'
+      - '.php-cs-fixer.php'
+      - 'phpstan.neon'
+
+jobs:
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-version: ['8.3']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, intl, pdo, pdo_mysql
+          coverage: none
+          tools: composer:latest
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer packages
+        uses: actions/cache@v3
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest
+
+      - name: Run PHP CodeSniffer (phpcs)
+        run: ./vendor/bin/phpcs --standard=phpcs.xml --colors
+
+      - name: Run PHPStan (Static Analysis)
+        run: ./vendor/bin/phpstan analyse --level=5
+
+      - name: Check PHP-CS-Fixer formatting
+        run: ./vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: Summary
+        if: success()
+        run: |
+          echo "✅ All code quality checks passed!"
+          echo "- phpcs (PSR-12): OK"
+          echo "- phpstan (Type checking): OK"
+          echo "- php-cs-fixer (Formatting): OK"
+
+      - name: Failure Summary
+        if: failure()
+        run: |
+          echo "❌ Code quality checks failed!"
+          echo ""
+          echo "Please fix violations:"
+          echo "1. composer run lint-fix   # Auto-fix PSR-12 and formatting"
+          echo "2. composer run analyze    # Check type safety"
+          echo ""
+          echo "Or fix manually and run:"
+          echo "  composer run lint        # Check violations"
+          exit 1

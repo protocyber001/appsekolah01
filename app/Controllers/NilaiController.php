@@ -18,7 +18,8 @@ class NilaiController extends Controller
     private $mapelModel;
     private $guruModel;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->model       = new NilaiModel();
         $this->bobotModel  = new BobotModel();
         $this->kkmModel    = new KkmModel();
@@ -77,7 +78,7 @@ class NilaiController extends Controller
      * Halaman input nilai untuk kelas-mapel tertentu
      * Admin: bypass semua validasi
      * Guru: hanya mapel yang diampu
-     * 
+     *
      * @param int $kelas Kelas ID dari route parameter
      * @param int $mapel Mapel ID dari route parameter
      * @param int|null $siswa Siswa ID dari route parameter (optional)
@@ -171,7 +172,7 @@ class NilaiController extends Controller
      * Simpan nilai batch dari form input
      * Admin: bypass semua validasi
      * Guru: hanya mapel yang diampu
-     * 
+     *
      * @param int $kelas Kelas ID dari route parameter
      * @param int $mapel Mapel ID dari route parameter
      */
@@ -328,9 +329,7 @@ class NilaiController extends Controller
         // ── Akumulasi nilai semua mapel ──────────────────────────────────
         $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
         $jumlahAda       = count($nilaiAktif);
-        $rataRataAll     = $jumlahAda > 0
-            ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda
-            : 0.0;
+        $rataRataAll     = $jumlahAda > 0 ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda : 0.0;
         $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
 
         $akumulasi = [
@@ -346,9 +345,7 @@ class NilaiController extends Controller
         ];
 
         // ── Peringkat kelas & setingkat ──────────────────────────────────
-        $peringkat = !empty($nilai)
-            ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId)
-            : null;
+        $peringkat = !empty($nilai) ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId) : null;
 
         $this->view('nilai/siswa', [
             'activePage'       => 'nilai',
@@ -422,7 +419,7 @@ class NilaiController extends Controller
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             // GET: Guru & Admin can read bobot settings
             $this->requireRole('admin', 'guru');
-            
+
             // Return bobot saat ini
             $bobot = $this->bobotModel->getByTahunAjaran($tahunAjaranId);
             $total = $this->bobotModel->getTotalBobot($tahunAjaranId);
@@ -431,7 +428,6 @@ class NilaiController extends Controller
                 'bobot' => $bobot,
                 'total' => $total
             ]);
-
         } else {
             // POST: Admin only can update bobot
             $this->requireRole('admin');
@@ -471,11 +467,10 @@ class NilaiController extends Controller
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             // GET: Guru & Admin can read KKM settings
             $this->requireRole('admin', 'guru');
-            
+
             // Return KKM semua mapel
             $kkm = $this->kkmModel->getByTahunAjaran($tahunAjaranId);
             Response::success('Data KKM berhasil diambil.', $kkm);
-
         } else {
             // POST: Admin only can update KKM
             $this->requireRole('admin');
@@ -509,7 +504,7 @@ class NilaiController extends Controller
         $this->validateCsrf();
 
         $targetTahunAjaranId = (int) ($_POST['target_tahun_ajaran_id'] ?? 0);
-        
+
         if (!$targetTahunAjaranId) {
             Response::error('Target tahun ajaran tidak ditemukan.', 400);
             return;
@@ -518,7 +513,7 @@ class NilaiController extends Controller
         try {
             // Cari tahun ajaran sebelumnya yang memiliki KKM
             $sourceTahunAjaranId = $this->kkmModel->findPreviousTahunAjaranWithKkm($targetTahunAjaranId);
-            
+
             if (!$sourceTahunAjaranId) {
                 Response::error('Tidak ada tahun ajaran sebelumnya dengan data KKM.', 404);
                 return;
@@ -526,7 +521,7 @@ class NilaiController extends Controller
 
             // Duplikasi KKM dari source ke target
             $count = $this->kkmModel->duplicateKkmFromTahunAjaran($sourceTahunAjaranId, $targetTahunAjaranId);
-            
+
             Response::success("KKM berhasil diduplikasi. {$count} mapel ditambahkan.", [
                 'source_tahun_ajaran_id' => $sourceTahunAjaranId,
                 'target_tahun_ajaran_id' => $targetTahunAjaranId,
@@ -540,7 +535,7 @@ class NilaiController extends Controller
     /**
      * Download raport PDF untuk siswa
      * Route: GET /nilai/raport/{siswa_id}
-     * 
+     *
      * Menampilkan nilai semua mata pelajaran dalam format raport
      * - Siswa: akses raport sendiri
      * - Guru: view only
@@ -549,10 +544,10 @@ class NilaiController extends Controller
     public function downloadRaport(int $siswaId): void
     {
         $this->requireAuth();
-        
+
         $userRole = $_SESSION['user']['role'];
         $userId = $_SESSION['user']['id'];
-        
+
         // Validasi akses
         if ($userRole === 'siswa') {
             $currentSiswaId = $this->model->getSiswaIdFromUser($userId, 'siswa');
@@ -565,10 +560,10 @@ class NilaiController extends Controller
             // Ortu hanya bisa akses anak mereka
             // TODO: implement parent-child relationship check
         }
-        
+
         // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
-        
+
         // Ambil data siswa dengan tahun ajaran ID
         $siswa = $this->model->getSiswaDetail($siswaId, $tahunAjaranAktif['id']);
         if (!$siswa) {
@@ -576,20 +571,20 @@ class NilaiController extends Controller
             echo "Siswa tidak ditemukan.";
             exit;
         }
-        
+
         // Ambil nilai siswa
         $nilai = $this->model->getNilaiBySiswa($siswaId, $tahunAjaranAktif['id']);
-        
+
         // Ambil info kelas
         $kelas = $this->model->getKelasInfoBySiswa($siswaId, $tahunAjaranAktif['id']);
-        
+
         // Hitung rata-rata nilai
         $nilaiList = array_map(fn($n) => $n['nilai_akhir'], $nilai);
         $rataRataNilai = count($nilaiList) > 0 ? array_sum($nilaiList) / count($nilaiList) : 0;
-        
+
         // Build HTML untuk PDF
         $html = $this->buildRaportHtml($siswa, $kelas, $tahunAjaranAktif, $nilai, $rataRataNilai);
-        
+
         // Download PDF
         require_once APP_PATH . '/Helpers/PdfHelper.php';
         $filename = "Raport_{$siswa['nama_lengkap']}_{$tahunAjaranAktif['tahun']}";
@@ -609,7 +604,7 @@ class NilaiController extends Controller
         $sekolahNama = getenv('SEKOLAH_NAMA') ?? 'SMK/SMA Negeri';
         $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?? '';
         $tglCetak = date('d F Y');
-        
+
         // Ambil logo sekolah — cari file terbaru
         $logoBase64 = '';
         $logoPath = dirname(dirname(__DIR__)) . '/public/assets/uploads';
@@ -640,7 +635,7 @@ class NilaiController extends Controller
             'D' => '#e07000',
             'E' => '#dc3545',
         ];
-        
+
         // Build logo HTML if exists
         $logoHtml = '';
         if ($logoBase64) {
