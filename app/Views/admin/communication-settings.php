@@ -135,8 +135,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
                         <hr class="my-4">
 
-                        <button type="submit" class="btn btn-primary">
-                            💾 Simpan Pengaturan SMS
+                        <button type="button" class="btn btn-primary" onclick="submitCommunicationSettings()">
+                            💾 Simpan Semua Pengaturan
                         </button>
                     </form>
                 </div>
@@ -264,8 +264,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
                         <div class="row">
                             <div class="col-md-6">
-                                <button type="submit" class="btn btn-primary">
-                                    💾 Simpan Pengaturan Email
+                                <button type="button" class="btn btn-primary" onclick="submitCommunicationSettings()">
+                                    💾 Simpan Semua Pengaturan
                                 </button>
                             </div>
                             <div class="col-md-6">
@@ -376,7 +376,48 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         }
     }
 
-    // Form submissions
+    // Form submissions - unified handler that collects both SMS and Email forms
+    async function submitCommunicationSettings() {
+        const smsFormData = new FormData(document.getElementById('smsForm'));
+        const emailFormData = new FormData(document.getElementById('emailForm'));
+        
+        // Combine both form data
+        const data = {};
+        for (let [key, value] of smsFormData.entries()) {
+            data[key] = value;
+        }
+        for (let [key, value] of emailFormData.entries()) {
+            data[key] = value;
+        }
+        
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        data['csrf_token'] = csrfToken;
+
+        try {
+            const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                UI.toast('✅ ' + result.message, 'success');
+            } else {
+                UI.toast('❌ ' + result.message, 'error');
+                if (result.errors) {
+                    console.error('Validation errors:', result.errors);
+                }
+            }
+        } catch (error) {
+            UI.toast('❌ Terjadi kesalahan: ' + error.message, 'error');
+        }
+    }
+
+    // Old form submissions - for reference (disabled)
+    /*
     document.getElementById('smsForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const formData = new FormData(this);
@@ -430,6 +471,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             UI.toast('❌ Terjadi kesalahan: ' + error.message, 'error');
         }
     });
+    */
 
     // Initialize on load
     window.addEventListener('load', function() {
