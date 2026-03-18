@@ -179,8 +179,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
     .notification-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
         padding: 8px 0;
     }
 
@@ -206,6 +206,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         user-select: none;
         font-size: 0.9rem;
         line-height: 1.4;
+        word-wrap: break-word;
+        word-break: break-word;
     }
 
     .section {
@@ -224,6 +226,18 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
     #quietHoursSettings.d-flex {
         display: flex !important;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 576px) {
+        .notification-grid {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+        
+        .section {
+            padding: 12px 0;
+        }
     }
 </style>
 
