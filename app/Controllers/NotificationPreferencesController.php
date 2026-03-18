@@ -84,7 +84,7 @@ class NotificationPreferencesController extends Controller
     public function store(): void
     {
         $this->requireAuth();
-        $this->requireMethod('POST');
+        $this->requirePost();
         $this->validateCsrf();
 
         $userId = $_SESSION['user']['id'] ?? null;

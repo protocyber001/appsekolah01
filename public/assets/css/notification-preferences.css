@@ -23,6 +23,7 @@
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
     padding: 8px 0;
+    margin-left: 50px;
 }
 
 .form-check {
