@@ -19,10 +19,17 @@ class PengumumanController extends Controller
 {
     private PengumumanModel $model;
     private KelasModel $kelasModel;
+    private $notificationService;
+    private $emailBlastService;
+    private $userModel;
+
     public function __construct()
     {
         $this->model = new PengumumanModel();
         $this->kelasModel = new KelasModel();
+        $this->notificationService = new NotificationService();
+        $this->emailBlastService = new EmailBlastService();
+        $this->userModel = new UserModel();
     }
 
     /**
@@ -226,6 +233,12 @@ class PengumumanController extends Controller
         // Simpan ke database
         try {
             $id = $this->model->create($data);
+
+            // Broadcast notifications if status is 'publish'
+            if ($status === 'publish') {
+                $this->broadcastPengumumanNotification($id, $data);
+            }
+
             Response::success('Pengumuman berhasil disimpan', ['id' => $id]);
         } catch (Exception $e) {
             Response::error('Gagal menyimpan pengumuman: ' . $e->getMessage(), 500);
@@ -559,10 +572,90 @@ class PengumumanController extends Controller
      * @param  string $date Tanggal dalam string
      * @param  string $format Format yang diharapkan (e.g., 'Y-m-d')
      * @return bool
-*/
+     */
     private function isValidDate(string $date, string $format = 'Y-m-d'): bool
     {
         $dateObj = \DateTime::createFromFormat($format, $date);
         return $dateObj && $dateObj->format($format) === $date;
+    }
+
+    /**
+     * Broadcast pengumuman notifications to target users
+     * Respects user notification preferences
+     *
+     * @param  int $pengumumanId
+     * @param  array $data Pengumuman data
+     * @return void
+     */
+    private function broadcastPengumumanNotification(int $pengumumanId, array $data): void
+    {
+        $judul = $data['judul'] ?? '';
+        $ringkasan = $data['ringkasan'] ?? '';
+        $targetRole = $data['target_role'] ?? 'semua';
+        $targetKelasId = $data['target_kelas_id'] ?? null;
+
+        // Determine target users based on target_role
+        $roles = ($targetRole === 'semua') ? ['siswa', 'guru', 'ortu'] : [$targetRole];
+
+        // Get all users in target roles (and optionally target kelas)
+        $pdo = $this->model->getPdo();
+        $query = "SELECT id, email, role FROM users WHERE role IN ("
+            . implode(',', array_map(fn($r) => $pdo->quote($r), $roles))
+            . ") AND deleted_at IS NULL";
+
+        if ($targetKelasId) {
+            $query .= " AND kelas_id = " . (int)$targetKelasId;
+        }
+
+        $stmt = $pdo->query($query);
+        $users = $stmt->fetchAll();
+
+        // Send notification to each user respecting their preferences
+        foreach ($users as $user) {
+            $userId = (int)$user['id'];
+            $userEmail = $user['email'] ?? '';
+
+            // Get user notification preferences
+            $preferences = $this->notificationService->getPreferences($userId);
+
+            if (!empty($preferences)) {
+                // Send push notification if enabled
+                if (!empty($preferences['push_pengumuman'])) {
+                    $this->notificationService->notify(
+                        $userId,
+                        "📢 {$judul}",
+                        $ringkasan,
+                        'pengumuman',
+                        $pengumumanId,
+                        ['priority' => 'high', 'icon' => '📢']
+                    );
+                }
+
+                // Queue email notification if enabled
+                if (!empty($preferences['email_pengumuman']) && !empty($userEmail)) {
+                    $this->emailBlastService->queue(
+                        $userEmail,
+                        "Pengumuman Terbaru: {$judul}",
+                        "<p><strong>{$judul}</strong></p>
+                        <p>{$ringkasan}</p>
+                        <p><a href='" . url("/pengumuman/detail/{$pengumumanId}") . "'>Baca Selengkapnya</a></p>"
+                    );
+                }
+
+                // Queue SMS notification if enabled
+                if (!empty($preferences['sms_pengumuman'])) {
+                    $user = $this->userModel->findById($userId);
+                    $userPhone = $user['no_hp'] ?? null;
+
+                    if (!empty($userPhone)) {
+                        $smsHelper = new SMSGatewayHelper();
+                        $smsHelper->queue(
+                            $userPhone,
+                            "📢 Pengumuman: {$judul}"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

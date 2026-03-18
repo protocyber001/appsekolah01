@@ -19,13 +19,16 @@ class ChatController extends Controller
     private $messageModel;
     private $permissionService;
     private $userModel;
+    private $notificationService;
+
     public function __construct()
     {
         $this->conversationModel = new ConversationModel();
         $this->messageModel = new MessageModel();
         $this->permissionService = new ChatPermissionService();
         $this->userModel = new UserModel();
-    // Require auth
+        $this->notificationService = new NotificationService();
+        // Require auth
         if (!isset($_SESSION['user'])) {
             http_response_code(401);
             die(json_encode(['success' => false, 'message' => 'Unauthorized']));
@@ -612,6 +615,14 @@ class ChatController extends Controller
 
     private function notifyNewMessage(int $conversationId, int $senderId, int $messageId)
     {
+        // Get sender info
+        $sender = $this->userModel->findById($senderId);
+        $senderName = $sender['nama_lengkap'] ?? 'Unknown';
+
+        // Get message info
+        $message = $this->messageModel->findById($messageId);
+        $messagePreview = substr((string) ($message['message_text'] ?? ''), 0, 100);
+
         // Get all members
         $pdo = $this->conversationModel->getPdo();
         $stmt = $pdo->prepare("
@@ -626,9 +637,59 @@ class ChatController extends Controller
             ':sender_id' => $senderId
         ]);
         $members = $stmt->fetchAll();
+
+        // Send notifications to each member respecting their preferences
         foreach ($members as $member) {
-        // TODO: Trigger push notification service
-            // NotificationService::notify($member['user_id'], ...);
+            $recipientId = (int) $member['user_id'];
+
+            // Get recipient notification preferences
+            $preferences = $this->notificationService->getPreferences($recipientId);
+
+            // Check if user has chat notifications enabled
+            if (!empty($preferences)) {
+                // Send push notification if enabled
+                if (!empty($preferences['push_chat'])) {
+                    $this->notificationService->notify(
+                        $recipientId,
+                        "📧 Pesan dari {$senderName}",
+                        $messagePreview,
+                        'chat',
+                        $messageId,
+                        ['priority' => 'high', 'icon' => '💬']
+                    );
+                }
+
+                // Queue email notification if enabled
+                if (!empty($preferences['email_chat'])) {
+                    $emailService = new EmailBlastService();
+                    $recipient = $this->userModel->findById($recipientId);
+                    $recipientEmail = $recipient['email'] ?? null;
+
+                    if (!empty($recipientEmail)) {
+                        $emailService->queue(
+                            $recipientEmail,
+                            "Pesan baru dari {$senderName}",
+                            "<p>Anda menerima pesan baru dari <strong>{$senderName}</strong></p>
+                            <blockquote>{$messagePreview}</blockquote>
+                            <p><a href='" . url('/pesan') . "'>Buka Pesan</a></p>"
+                        );
+                    }
+                }
+
+                // Queue SMS notification if enabled (requires SMSGatewayHelper)
+                if (!empty($preferences['sms_chat'])) {
+                    $recipient = $this->userModel->findById($recipientId);
+                    $recipientPhone = $recipient['no_hp'] ?? null;
+
+                    if (!empty($recipientPhone)) {
+                        $smsHelper = new SMSGatewayHelper();
+                        $smsHelper->queue(
+                            $recipientPhone,
+                            "Pesan dari {$senderName}: {$messagePreview}"
+                        );
+                    }
+                }
+            }
         }
     }
 

@@ -201,6 +201,13 @@ function isActive($path)
                         <span>Pengaturan Website</span>
                     </a>
                 </li>
+
+                <li class="<?= isActive('/admin/pengaturan-komunikasi') ?>">
+                    <a href="<?= url('/admin/pengaturan-komunikasi') ?>">
+                        <span class="nav-icon">📡</span>
+                        <span>Pengaturan Komunikasi</span>
+                    </a>
+                </li>
                 
             <?php elseif ($userRole === 'guru') : ?>
                 <!-- Menu Guru -->
@@ -377,6 +384,13 @@ function isActive($path)
                 <a href="<?= url('/profil/ubah-password') ?>">
                     <span class="nav-icon">🔐</span>
                     <span>Ubah Password</span>
+                </a>
+            </li>
+
+            <li class="<?= isActive('/pengaturan-notifikasi') ?>">
+                <a href="<?= url('/pengaturan-notifikasi') ?>">
+                    <span class="nav-icon">🔔</span>
+                    <span>Pengaturan Notifikasi</span>
                 </a>
             </li>
         </ul>

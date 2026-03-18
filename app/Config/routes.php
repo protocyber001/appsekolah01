@@ -307,3 +307,12 @@ Router::add('GET', '/gudang/{tabel}', 'GudangController', 'byTabel', ['auth', 'r
 Router::add('GET', '/gudang/{tabel}/{id}', 'GudangController', 'show', ['auth', 'role:admin']);
 Router::add('POST', '/gudang/{tabel}/{id}/restore', 'GudangController', 'restore', ['auth', 'role:admin']);
 Router::add('POST', '/gudang/{tabel}/{id}/purge', 'GudangController', 'purge', ['auth', 'role:admin']);
+// ── NOTIFICATION PREFERENCES — All authenticated users ───────────────────────
+Router::add('GET', '/pengaturan-notifikasi', 'NotificationPreferencesController', 'index', ['auth']);
+Router::add('POST', '/api/pengaturan-notifikasi', 'NotificationPreferencesController', 'store', ['auth']);
+
+// ── COMMUNICATION SETTINGS — Admin Only ──────────────────────────────────────
+Router::add('GET', '/admin/pengaturan-komunikasi', 'CommunicationSettingsController', 'index', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/pengaturan-komunikasi', 'CommunicationSettingsController', 'store', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/test-sms', 'CommunicationSettingsController', 'testSms', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/test-email', 'CommunicationSettingsController', 'testEmail', ['auth', 'role:admin']);

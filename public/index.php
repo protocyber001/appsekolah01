@@ -1,11 +1,12 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Front Controller — Sistem Manajemen Sekolah
  * ═══════════════════════════════════════════════════════════════════════════
  * Entry point untuk seluruh aplikasi.
  * Semua request dari Apache direwrite ke file ini via .htaccess
- * 
+ *
  * ATURAN KETAT:
  * ✗ DILARANG ada query SQL di file ini
  * ✗ DILARANG ada logika bisnis
@@ -38,7 +39,7 @@ require_once APP_PATH . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . '
 spl_autoload_register(function ($className) {
     // Namespace separator → directory separator
     $className = str_replace('\\', DIRECTORY_SEPARATOR, $className);
-    
+
     $paths = [
         APP_PATH . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . $className . '.php',
         APP_PATH . DIRECTORY_SEPARATOR . 'Models' . DIRECTORY_SEPARATOR . $className . '.php',
@@ -47,7 +48,7 @@ spl_autoload_register(function ($className) {
         APP_PATH . DIRECTORY_SEPARATOR . 'Helpers' . DIRECTORY_SEPARATOR . $className . '.php',
         APP_PATH . DIRECTORY_SEPARATOR . 'Services' . DIRECTORY_SEPARATOR . $className . '.php',
     ];
-    
+
     foreach ($paths as $path) {
         if (file_exists($path)) {
             require_once $path;

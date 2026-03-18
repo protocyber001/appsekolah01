@@ -44,26 +44,18 @@ foreach ($pengumuman as $item) {
     
     <!-- PAGE HEADER -->
     <div class="page-header mb-4">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h1 class="page-title">📢 Pengumuman</h1>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="<?= url('/dashboard') ?>">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Pengumuman</li>
-                    </ol>
-                </nav>
-            </div>
-            
-            <!-- Tombol Tambah (hanya admin/guru) -->
-            <?php if ($isAdminOrGuru) :
-                ?>
-                <a href="<?= url('/pengumuman/tambah') ?>" class="btn btn-primary">
-                    + Tambah Pengumuman
-                </a>
-                <?php
-            endif; ?>
+        <div class="flex-grow-1">
+            <h1 class="page-title">📢 Pengumuman</h1>
         </div>
+        
+        <!-- Tombol Tambah (hanya admin/guru) -->
+        <?php if ($isAdminOrGuru) :
+            ?>
+            <a href="<?= url('/pengumuman/tambah') ?>" class="btn btn-primary" style="margin-left: auto;">
+                + Tambah Pengumuman
+            </a>
+            <?php
+        endif; ?>
     </div>
     
     <!-- STATISTIK CEPAT (hanya admin/guru) -->

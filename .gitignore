@@ -12,6 +12,7 @@ storage/*.sql.gz
 !GIT-HOOKS-SETUP.md
 !GITHUB-ACTIONS-SETUP.md
 !FEATURE-DEVELOPMENT-GUIDE.md
+!PRIORITY-1-COMMUNICATION.md
 *.txt
 !README.txt
 docs/
@@ -27,7 +28,9 @@ generate*.php
 run*.*
 setup*.*
 *.sh
+!check-quality.sh
 test_*.php
+!test_priority_1_communication.php
 CHAT*.php
 alat_*.php
 fix_*.php
@@ -54,7 +57,9 @@ database/backups/
 database/scripts/backups/
 
 # WAJIB MASUK REPO:
-# !database/migrations/  — Uncomment jika git ignore folder database/
+!database/migrations/     # Keep all migration files
+!database/migrations/**   # Include migration folders
+!database/migrations/*.php
 # !database/scripts/     — Uncomment jika git ignore folder database/
 
 *.pem
