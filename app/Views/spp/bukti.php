@@ -38,7 +38,7 @@
                 <tr style="background: #f5f5f5;">
                     <td style="padding: 10px; border: 1px solid #ddd;"><strong>Bulan/Tahun</strong></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">
-                        <?php 
+                        <?php
                             $bulanNama = date('F', mktime(0, 0, 0, $spp['bulan'], 1));
                             echo htmlspecialchars($bulanNama) . ' ' . $spp['tahun'];
                         ?>
@@ -51,9 +51,9 @@
                 <tr style="background: #f5f5f5;">
                     <td style="padding: 10px; border: 1px solid #ddd;"><strong>Tanggal Bayar</strong></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">
-                        <?php if ($spp['tanggal_bayar']): ?>
+                        <?php if ($spp['tanggal_bayar']) : ?>
                             <?= date('d-m-Y', strtotime($spp['tanggal_bayar'])) ?>
-                        <?php else: ?>
+                        <?php else : ?>
                             -
                         <?php endif; ?>
                     </td>
@@ -62,33 +62,33 @@
                     <td style="padding: 10px; border: 1px solid #ddd;"><strong>Metode Bayar</strong></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">
                         <?php
-                            $metode = match($spp['metode_bayar'] ?? '') {
+                            $metode = match ($spp['metode_bayar'] ?? '') {
                                 'tunai' => '💵 Tunai (Cash)',
                                 'transfer' => '🏦 Transfer Bank',
                                 default => '-'
                             };
                             echo $metode;
-                        ?>
+                            ?>
                     </td>
                 </tr>
                 <tr style="background: #f5f5f5;">
                     <td style="padding: 10px; border: 1px solid #ddd;"><strong>Status</strong></td>
                     <td style="padding: 10px; border: 1px solid #ddd;">
                         <?php
-                            $status = match($spp['status'] ?? '') {
+                            $status = match ($spp['status'] ?? '') {
                                 'lunas' => '✅ LUNAS',
                                 'terlambat' => '⚠️ TERLAMBAT',
                                 default => '❌ BELUM BAYAR'
                             };
                             echo $status;
-                        ?>
+                            ?>
                     </td>
                 </tr>
             </table>
         </div>
 
         <!-- Keterangan -->
-        <?php if (!empty($spp['keterangan'])): ?>
+        <?php if (!empty($spp['keterangan'])) : ?>
         <div style="margin-bottom: 30px;">
             <strong>Keterangan:</strong><br>
             <p style="margin: 10px 0; color: #666; font-size: 14px;">

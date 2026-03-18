@@ -1,12 +1,12 @@
 ﻿<?php
+
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: pengumuman/portal.php – Portal Pengumuman (Siswa/Ortu)
  * ───────────────────────────────────────────────────────────────────────────
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 $activePage = 'pengumuman';
 ?>
 
@@ -19,11 +19,13 @@ $activePage = 'pengumuman';
     </div>
 
     <!-- Pengumuman Penting (Pinned) -->
-    <?php if (!empty($pinned)): ?>
+    <?php if (!empty($pinned)) :
+        ?>
         <div class="row mb-4">
             <div class="col-12">
                 <h5 class="mb-3">📌 Pengumuman Penting</h5>
-                <?php foreach ($pinned as $p): ?>
+                <?php foreach ($pinned as $p) :
+                    ?>
                     <div class="card mb-3 border-warning">
                         <div class="card-body">
                             <h6 class="card-title">
@@ -41,31 +43,39 @@ $activePage = 'pengumuman';
                             </a>
                         </div>
                     </div>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </div>
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
     <!-- Daftar Pengumuman -->
     <div class="row">
         <div class="col-12">
             <h5 class="mb-3">📋 Semua Pengumuman</h5>
 
-            <?php if (empty($pengumuman)): ?>
+            <?php if (empty($pengumuman)) :
+                ?>
                 <div class="alert alert-info" role="alert">
                     Belum ada pengumuman untuk Anda.
                 </div>
-            <?php else: ?>
+                <?php
+            else :
+                ?>
                 <div class="list-group">
-                    <?php foreach ($pengumuman as $p): ?>
+                    <?php foreach ($pengumuman as $p) :
+                        ?>
                         <a href="<?= url('/pengumuman/' . $p['id']) ?>" 
                            class="list-group-item list-group-item-action <?= !$p['is_read'] ? 'bg-light' : '' ?>">
                             <div class="row align-items-center">
                                 <div class="col">
                                     <h6 class="mb-1">
-                                        <?php if (!$p['is_read']): ?>
+                                        <?php if (!$p['is_read']) :
+                                            ?>
                                             🔵 
-                                        <?php endif; ?>
+                                            <?php
+                                        endif; ?>
                                         <?= htmlspecialchars($p['judul']) ?>
                                     </h6>
                                     <p class="text-muted small mb-0">
@@ -74,15 +84,19 @@ $activePage = 'pengumuman';
                                     </p>
                                 </div>
                                 <div class="col-auto">
-                                    <?php if (!$p['is_read']): ?>
+                                    <?php if (!$p['is_read']) :
+                                        ?>
                                         <span class="badge bg-primary">Baru</span>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </div>
                             </div>
                         </a>
-                    <?php endforeach; ?>
+                        <?php
+                    endforeach; ?>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
     </div>
 </div>

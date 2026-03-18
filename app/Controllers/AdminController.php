@@ -94,7 +94,7 @@ class AdminController
 
         // Regenerasi session ID untuk keamanan
         session_regenerate_id(true);
-        
+
         // TODO: Tambahkan logging di sini
         // ActivityLogger::log('Impersonation ended for admin ' . $originalUser['id']);
 

@@ -1,8 +1,10 @@
 <?php
+
 /**
  * kalender-akademik/daftar-libur.php — Manajemen hari libur
  * Variables: $tahunAjaranAktif, $tahunAjaranId, $daftarTahunAjaran, $daftarLibur, $liburByJenis
  */
+
 ?>
 
 <div class="container-fluid mt-4">
@@ -23,12 +25,14 @@
     <div class="row mb-3">
         <div class="col-md-3">
             <select id="tahunAjaranFilter" class="form-control" onchange="filterByTahunAjaran()">
-                <?php foreach ($daftarTahunAjaran as $ta): ?>
+                <?php foreach ($daftarTahunAjaran as $ta) :
+                    ?>
                 <option value="<?= $ta['id'] ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : '' ?>>
                     <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> 
                     (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>)
                 </option>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </select>
         </div>
     </div>
@@ -67,17 +71,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
+                        <?php
                         $libursNasional = $liburByJenis['nasional'] ?? [];
-                        if (empty($libursNasional)): 
-                        ?>
+                        if (empty($libursNasional)) :
+                            ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada hari libur nasional
                             </td>
                         </tr>
-                        <?php else: ?>
-                            <?php foreach ($libursNasional as $libur): ?>
+                            <?php
+                        else :
+                            ?>
+                            <?php foreach ($libursNasional as $libur) :
+                                ?>
                             <tr>
                                 <td>
                                     <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
@@ -98,8 +105,10 @@
                                     </button>
                                 </td>
                             </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                                <?php
+                            endforeach; ?>
+                            <?php
+                        endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -118,17 +127,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
+                        <?php
                         $libursLokal = $liburByJenis['lokal'] ?? [];
-                        if (empty($libursLokal)): 
-                        ?>
+                        if (empty($libursLokal)) :
+                            ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada hari libur lokal
                             </td>
                         </tr>
-                        <?php else: ?>
-                            <?php foreach ($libursLokal as $libur): ?>
+                            <?php
+                        else :
+                            ?>
+                            <?php foreach ($libursLokal as $libur) :
+                                ?>
                             <tr>
                                 <td>
                                     <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
@@ -149,8 +161,10 @@
                                     </button>
                                 </td>
                             </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                                <?php
+                            endforeach; ?>
+                            <?php
+                        endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -169,17 +183,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
+                        <?php
                         $liburSekolah = $liburByJenis['sekolah'] ?? [];
-                        if (empty($liburSekolah)): 
-                        ?>
+                        if (empty($liburSekolah)) :
+                            ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada cuti sekolah
                             </td>
                         </tr>
-                        <?php else: ?>
-                            <?php foreach ($liburSekolah as $libur): ?>
+                            <?php
+                        else :
+                            ?>
+                            <?php foreach ($liburSekolah as $libur) :
+                                ?>
                             <tr>
                                 <td>
                                     <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
@@ -200,8 +217,10 @@
                                     </button>
                                 </td>
                             </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                                <?php
+                            endforeach; ?>
+                            <?php
+                        endif; ?>
                     </tbody>
                 </table>
             </div>

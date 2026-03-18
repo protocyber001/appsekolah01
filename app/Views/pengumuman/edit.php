@@ -1,12 +1,12 @@
 ﻿<?php
+
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: pengumuman/edit.php – Form Edit Pengumuman
  * ───────────────────────────────────────────────────────────────────────────
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 $activePage = 'pengumuman';
 $p = $pengumuman;
 ?>
@@ -86,11 +86,13 @@ $p = $pengumuman;
                                 name="kelas_id" 
                                 class="form-select">
                             <option value="">-- Pilih Kelas --</option>
-                            <?php foreach ($kelas as $k): ?>
+                            <?php foreach ($kelas as $k) :
+                                ?>
                                 <option value="<?= $k['id'] ?>" <?= ($p['kelas_id'] == $k['id']) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($k['nama_kelas']) ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                         <small class="form-text text-muted" id="err-kelas_id"></small>
                     </div>
@@ -126,11 +128,13 @@ $p = $pengumuman;
                 <div class="mb-3">
                     <label for="lampiran" class="form-label">Lampiran</label>
                     
-                    <?php if (!empty($p['lampiran'])): ?>
+                    <?php if (!empty($p['lampiran'])) :
+                        ?>
                         <div class="alert alert-info mb-2">
                             Ÿ“Ž File saat ini: <strong><?= htmlspecialchars($p['lampiran']) ?></strong>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
 
                     <input type="file" 
                            id="lampiran" 
@@ -145,7 +149,8 @@ $p = $pengumuman;
                 </div>
 
                 <!-- Hapus Lampiran -->
-                <?php if (!empty($p['lampiran'])): ?>
+                <?php if (!empty($p['lampiran'])) :
+                    ?>
                     <div class="mb-3">
                         <div class="form-check">
                             <input type="checkbox" 
@@ -158,7 +163,8 @@ $p = $pengumuman;
                             </label>
                         </div>
                     </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
 
                 <!-- Pin Checkbox -->
                 <div class="mb-3">
@@ -188,4 +194,3 @@ $p = $pengumuman;
         </div>
     </div>
 </div>
-

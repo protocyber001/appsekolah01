@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ConversationModel
  * Model untuk tabel conversations
@@ -101,11 +102,13 @@ class ConversationModel extends Model
             VALUES ('group', :title, :description, :creator_id, NOW())
         ");
 
-        if ($stmt->execute([
+        if (
+            $stmt->execute([
             ':title' => $title,
             ':description' => $description,
             ':creator_id' => $creatorId
-        ])) {
+            ])
+        ) {
             return $this->pdo->lastInsertId();
         }
 
@@ -118,7 +121,9 @@ class ConversationModel extends Model
     public function getWithMembers(int $conversationId): ?array
     {
         $conv = $this->find($conversationId);
-        if (!$conv) return null;
+        if (!$conv) {
+            return null;
+        }
 
         $memberStmt = $this->pdo->prepare("
             SELECT 
@@ -195,4 +200,3 @@ class ConversationModel extends Model
         return (int) ($result['total'] ?? 0);
     }
 }
-?>

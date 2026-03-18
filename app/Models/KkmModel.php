@@ -14,8 +14,8 @@ class KkmModel extends Model
 
     /**
      * Ambil semua KKM untuk tahun ajaran tertentu
-     * 
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getByTahunAjaran(int $tahunAjaranId): array
@@ -41,9 +41,9 @@ class KkmModel extends Model
     /**
      * Ambil KKM untuk mapel tertentu di tahun ajaran tertentu
      * Jika tidak ada, return nilai default dari settings
-     * 
-     * @param int $mapelId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
      * @return float
      */
     public function getKkmMapel(int $mapelId, int $tahunAjaranId): float
@@ -74,7 +74,7 @@ class KkmModel extends Model
 
     /**
      * Ambil nilai KKM default dari tabel settings
-     * 
+     *
      * @return float
      */
     private function getKkmDefault(): float
@@ -94,11 +94,11 @@ class KkmModel extends Model
 
     /**
      * Update atau insert KKM untuk mapel tertentu
-     * 
-     * @param int $mapelId
-     * @param int $tahunAjaranId
-     * @param float $nilaiKkm
-     * @param string|null $keterangan
+     *
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
+     * @param  float $nilaiKkm
+     * @param  string|null $keterangan
      * @return bool
      */
     public function updateKkm(int $mapelId, int $tahunAjaranId, float $nilaiKkm, ?string $keterangan = null): bool
@@ -119,7 +119,7 @@ class KkmModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        
+
         return $stmt->execute([
             ':mapel_id'        => $mapelId,
             ':tahun_ajaran_id' => $tahunAjaranId,
@@ -130,8 +130,8 @@ class KkmModel extends Model
 
     /**
      * Inisialisasi KKM untuk semua mapel aktif di tahun ajaran tertentu
-     * 
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return bool
      */
     public function initKkmTahunAjaran(int $tahunAjaranId): bool
@@ -148,7 +148,7 @@ class KkmModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        
+
         return $stmt->execute([
             ':tahun_ajaran_id' => $tahunAjaranId,
             ':nilai_kkm'       => $defaultKkm
@@ -157,9 +157,9 @@ class KkmModel extends Model
 
     /**
      * Batch update KKM untuk multiple mapel
-     * 
-     * @param int $tahunAjaranId
-     * @param array $kkmData [mapel_id => nilai_kkm, ...]
+     *
+     * @param  int $tahunAjaranId
+     * @param  array $kkmData [mapel_id => nilai_kkm, ...]
      * @return bool
      */
     public function updateKkmBatch(int $tahunAjaranId, array $kkmData): bool
@@ -173,7 +173,6 @@ class KkmModel extends Model
 
             $this->pdo->commit();
             return true;
-
         } catch (\Exception $e) {
             $this->pdo->rollBack();
             throw $e;
@@ -182,8 +181,8 @@ class KkmModel extends Model
 
     /**
      * Cari tahun ajaran sebelumnya yang memiliki data KKM
-     * 
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return int|null Tahun ajaran ID sebelumnya yang punya KKM, atau null jika tidak ada
      */
     public function findPreviousTahunAjaranWithKkm(int $tahunAjaranId): ?int
@@ -206,9 +205,9 @@ class KkmModel extends Model
     /**
      * Duplikat KKM dari tahun ajaran sumber ke tahun ajaran target
      * Hanya duplikat mapel yang ada di sumber dan tidak ada di target
-     * 
-     * @param int $sourceTahunAjaranId
-     * @param int $targetTahunAjaranId
+     *
+     * @param  int $sourceTahunAjaranId
+     * @param  int $targetTahunAjaranId
      * @return int Jumlah record yang ditambahkan
      */
     public function duplicateKkmFromTahunAjaran(int $sourceTahunAjaranId, int $targetTahunAjaranId): int
@@ -230,5 +229,3 @@ class KkmModel extends Model
         return $stmt->rowCount();
     }
 }
-
-

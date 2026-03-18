@@ -1,14 +1,14 @@
 <?php
+
 /**
  * ChatPermissionService
  * Service untuk mengecek permission akses chat berdasar RBAC
- */
+*/
 
 class ChatPermissionService
 {
     private $userModel;
     private $pdo;
-
     public function __construct()
     {
         // Load database connection (singleton dari database.php)
@@ -19,52 +19,64 @@ class ChatPermissionService
 
     /**
      * Cek apakah user A bisa initiate chat dengan user B
-     * 
+     *
      * Rules:
      * - Guru bisa chat dengan guru, siswa (yang diajar), orang tua (siswa yang diajar)
      * - Siswa bisa chat dengan guru (guru mereka), orang tua sendiri
      * - Orang tua bisa chat dengan guru (guru anak), kepala sekolah
      * - Admin bisa chat dengan siapa aja
-     */
+*/
     public function canInitiateChat(int $userId, int $targetUserId): bool
     {
         // Jangan chat dengan diri sendiri
-        if ($userId === $targetUserId) return false;
+        if ($userId === $targetUserId) {
+            return false;
+        }
 
         $user = $this->userModel->findById($userId);
         $target = $this->userModel->findById($targetUserId);
-
-        if (!$user || !$target) return false;
+        if (!$user || !$target) {
+            return false;
+        }
 
         // Cek apakah di-block
-        if ($this->isBlocked($userId, $targetUserId)) return false;
+        if ($this->isBlocked($userId, $targetUserId)) {
+            return false;
+        }
 
         $userRole = $user['role'];
         $targetRole = $target['role'];
-
-        // Guru bisa chat siapa aja (dalam wilayah ajar)
+// Guru bisa chat siapa aja (dalam wilayah ajar)
         if ($userRole === 'guru') {
-            if ($targetRole === 'guru') return true; // guru ↔ guru
-            if ($targetRole === 'admin') return true; // guru ↔ admin
-            
+            if ($targetRole === 'guru') {
+                return true;
+            } // guru ↔ guru
+            if ($targetRole === 'admin') {
+                return true;
+            } // guru ↔ admin
+
             if ($targetRole === 'siswa') {
-                return $this->isSiswaAjar($userId, $targetUserId); // hanya siswa yang diajar
+                return $this->isSiswaAjar($userId, $targetUserId);
+// hanya siswa yang diajar
             }
-            
+
             if ($targetRole === 'ortu') {
-                return $this->isOrangTuaSiswaAjar($userId, $targetUserId); // ortu siswa yang diajar
+                return $this->isOrangTuaSiswaAjar($userId, $targetUserId);
+// ortu siswa yang diajar
             }
-            
+
             return false;
         }
 
         // Siswa hanya bisa chat guru & orang tua sendiri
         if ($userRole === 'siswa') {
             if ($targetRole === 'guru') {
-                return $this->isSiswaAjar($targetUserId, $userId); // target adalah guru saya
+                return $this->isSiswaAjar($targetUserId, $userId);
+            // target adalah guru saya
             }
             if ($targetRole === 'ortu') {
-                return $this->isOrangTuaSaya($userId, $targetUserId); // target adalah ortu saya
+                return $this->isOrangTuaSaya($userId, $targetUserId);
+// target adalah ortu saya
             }
             return false;
         }
@@ -72,9 +84,12 @@ class ChatPermissionService
         // Orang tua bisa chat guru & admin
         if ($userRole === 'ortu') {
             if ($targetRole === 'guru') {
-                return $this->isGuruAnakSaya($userId, $targetUserId); // target adalah guru anak
+                return $this->isGuruAnakSaya($userId, $targetUserId);
+            // target adalah guru anak
             }
-            if ($targetRole === 'admin') return true; // ortu ↔ admin
+            if ($targetRole === 'admin') {
+                return true;
+            } // ortu ↔ admin
             return false;
         }
 
@@ -88,7 +103,7 @@ class ChatPermissionService
 
     /**
      * Cek apakah user bisa baca conversation
-     */
+*/
     public function canReadConversation(int $userId, int $conversationId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -97,18 +112,16 @@ class ChatPermissionService
             AND user_id = :user_id
             AND deleted_at IS NULL
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':user_id' => $userId
         ]);
-
         return (bool) $stmt->fetch();
     }
 
     /**
      * Cek apakah user bisa kirim pesan
-     */
+*/
     public function canSendMessage(int $userId, int $conversationId): bool
     {
         // Harus member yang tidak di-mute dan tidak left
@@ -119,12 +132,10 @@ class ChatPermissionService
             AND left_at IS NULL
             AND deleted_at IS NULL
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':user_id' => $userId
         ]);
-
         $member = $stmt->fetch();
         return $member && !$member['is_muted'];
     }
@@ -133,54 +144,53 @@ class ChatPermissionService
      * Cek apakah user bisa delete message
      * - Owner pesan bisa delete sendiri
      * - Owner/moderator conversation bisa delete pesan user lain
-     */
+*/
     public function canDeleteMessage(int $userId, int $messageId, int $conversationId): bool
     {
         $messageModel = new MessageModel();
         $message = $messageModel->findById($messageId);
-
-        if (!$message) return false;
+        if (!$message) {
+            return false;
+        }
 
         // Owner pesan bisa delete
-        if ($message['sender_id'] === $userId) return true;
+        if ($message['sender_id'] === $userId) {
+            return true;
+        }
 
         // Cek apakah user adalah owner/moderator conversation
         $stmt = $this->pdo->prepare("
             SELECT role FROM conversation_members
             WHERE conversation_id = :conv_id AND user_id = :user_id
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':user_id' => $userId
         ]);
-
         $role = $stmt->fetch();
         return $role && in_array($role['role'], ['owner', 'moderator']);
     }
 
     /**
      * Cek apakah user bisa add/remove member (hanya owner/moderator)
-     */
+*/
     public function canManageMembers(int $userId, int $conversationId): bool
     {
         $stmt = $this->pdo->prepare("
             SELECT role FROM conversation_members
             WHERE conversation_id = :conv_id AND user_id = :user_id
         ");
-
         $stmt->execute([
             ':conv_id' => $conversationId,
             ':user_id' => $userId
         ]);
-
         $role = $stmt->fetch();
         return $role && in_array($role['role'], ['owner', 'moderator']);
     }
 
     /**
      * Cek apakah user bisa mute/unmute conversation
-     */
+*/
     public function canMuteConversation(int $userId, int $conversationId): bool
     {
         return $this->canReadConversation($userId, $conversationId);
@@ -188,7 +198,7 @@ class ChatPermissionService
 
     /**
      * Cek apakah siswa adalah siswa ajar guru
-     */
+*/
     private function isSiswaAjar(int $guruId, int $siswaId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -204,18 +214,16 @@ class ChatPermissionService
             AND s.deleted_at IS NULL
             LIMIT 1
         ");
-
         $stmt->execute([
             ':guru_user_id' => $guruId,
             ':siswa_user_id' => $siswaId
         ]);
-
         return (bool) $stmt->fetch();
     }
 
     /**
      * Cek apakah orang tua adalah orang tua saya
-     */
+*/
     private function isOrangTuaSaya(int $siswaUserId, int $ortuUserId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -225,18 +233,16 @@ class ChatPermissionService
             AND deleted_at IS NULL
             LIMIT 1
         ");
-
         $stmt->execute([
             ':siswa_id' => $siswaUserId,
             ':ortu_id' => $ortuUserId
         ]);
-
         return (bool) $stmt->fetch();
     }
 
     /**
      * Cek apakah orang tua adalah orang tua siswa yang guru ajar
-     */
+*/
     private function isOrangTuaSiswaAjar(int $guruId, int $ortuUserId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -252,18 +258,16 @@ class ChatPermissionService
             AND g.deleted_at IS NULL
             LIMIT 1
         ");
-
         $stmt->execute([
             ':ortu_id' => $ortuUserId,
             ':guru_user_id' => $guruId
         ]);
-
         return (bool) $stmt->fetch();
     }
 
     /**
      * Cek apakah guru adalah guru anak
-     */
+*/
     private function isGuruAnakSaya(int $ortuUserId, int $guruId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -279,18 +283,16 @@ class ChatPermissionService
             AND g.deleted_at IS NULL
             LIMIT 1
         ");
-
         $stmt->execute([
             ':ortu_id' => $ortuUserId,
             ':guru_user_id' => $guruId
         ]);
-
         return (bool) $stmt->fetch();
     }
 
     /**
      * Cek apakah user di-block oleh target
-     */
+*/
     private function isBlocked(int $userId, int $targetUserId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -298,13 +300,10 @@ class ChatPermissionService
             WHERE blocker_id = :blocker AND blocked_id = :blocked
             LIMIT 1
         ");
-
         $stmt->execute([
             ':blocker' => $targetUserId,
             ':blocked' => $userId
         ]);
-
         return (bool) $stmt->fetch();
     }
 }
-?>

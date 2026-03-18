@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Formulir Tambah Guru Baru
  * Data dari Controller: $mapel (array)
  */
+
 ?>
 
 <div class="page-header">
@@ -188,14 +190,16 @@
                     <div class="form-group">
                         <label class="form-label required">Pilih Mapel (minimal 1)</label>
                         <div class="checkbox-group">
-                            <?php foreach ($mapel as $m): ?>
+                            <?php foreach ($mapel as $m) :
+                                ?>
                                 <label class="checkbox-label">
                                     <input type="checkbox" 
                                            name="mapel_ids[]" 
                                            value="<?= (int)$m['id'] ?>">
                                     <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8') ?></span>
                                 </label>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </div>
                         <span id="error-mapel_ids" class="form-error"></span>
                     </div>

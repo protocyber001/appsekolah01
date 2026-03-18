@@ -30,9 +30,7 @@
                 <div class="col-md-6">
                     <p class="mb-2">
                         <strong>Tanggal Lahir:</strong> 
-                        <?= !empty($siswa['tanggal_lahir']) 
-                            ? date('d M Y', strtotime($siswa['tanggal_lahir'])) 
-                            : '-' ?>
+                        <?= !empty($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-' ?>
                     </p>
                     <p class="mb-0">
                         <strong>Kelas:</strong> <?= htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES) ?>
@@ -79,7 +77,7 @@
     </div>
 
     <!-- Riwayat Nilai per Semester -->
-    <?php if (empty($nilaiHistory)): ?>
+    <?php if (empty($nilaiHistory)) : ?>
         <div class="card border-warning shadow-sm">
             <div class="card-body text-center py-5 text-muted">
                 <div style="font-size:3rem">📭</div>
@@ -87,8 +85,8 @@
                 <p class="mb-0">Siswa ini belum memiliki data nilai di kelas ini.</p>
             </div>
         </div>
-    <?php else: ?>
-        <?php foreach ($semesterList as $tahunKey): ?>
+    <?php else : ?>
+        <?php foreach ($semesterList as $tahunKey) : ?>
             <?php $tahunData = $historyByTahun[$tahunKey]; ?>
             <?php $tahunStats = $stats[$tahunKey]; ?>
             
@@ -121,7 +119,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($tahunData['nilaiList'] as $idx => $nilai): ?>
+                            <?php foreach ($tahunData['nilaiList'] as $idx => $nilai) : ?>
                                 <tr>
                                     <td><?= $idx + 1 ?></td>
                                     <td>
@@ -152,16 +150,18 @@
                                         <?php
                                             $rata = (float)($nilai['nilai_rata'] ?? 0);
                                             $class = '';
-                                            if ($rata >= 85) $class = 'text-success';
-                                            elseif ($rata >= 70) $class = 'text-warning';
-                                            elseif ($rata > 0) $class = 'text-danger';
+                                        if ($rata >= 85) {
+                                            $class = 'text-success';
+                                        } elseif ($rata >= 70) {
+                                            $class = 'text-warning';
+                                        } elseif ($rata > 0) {
+                                            $class = 'text-danger';
+                                        }
                                         ?>
                                         <span class="<?= $class ?>"><?= number_format($rata, 1, ',', '.') ?></span>
                                     </td>
                                     <td class="text-center">
-                                        <?= (int)($nilai['kkm'] ?? 0) > 0 
-                                            ? (int)$nilai['kkm']
-                                            : '<span class="text-muted">-</span>' ?>
+                                        <?= (int)($nilai['kkm'] ?? 0) > 0 ? (int)$nilai['kkm'] : '<span class="text-muted">-</span>' ?>
                                     </td>
                                     <td class="text-center">
                                         <span class="badge <?= ($nilai['lulus'] ?? false) ? 'bg-success' : 'bg-danger' ?>">
@@ -169,7 +169,7 @@
                                         </span>
                                     </td>
                                 </tr>
-                                <?php if (!empty($nilai['catatan'])): ?>
+                                <?php if (!empty($nilai['catatan'])) : ?>
                                     <tr class="table-secondary">
                                         <td colspan="10">
                                             <small>📝 <em><?= htmlspecialchars($nilai['catatan'], ENT_QUOTES) ?></em></small>

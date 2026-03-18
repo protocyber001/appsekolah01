@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Detail User
  * Data dari Controller: $user (array)
  */
+
 $selfId = (int)($_SESSION['user']['id'] ?? 0);
 $isSelf = (int)$user['id'] === $selfId;
 $roleLabel = ['admin' => '🛡️ Admin', 'guru' => '👨‍🏫 Guru', 'siswa' => '🎒 Siswa', 'ortu' => '👪 Orang Tua'];
@@ -33,9 +35,11 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
                 <span style="background:<?= $roleColor[$user['role']] ?? '#666' ?>;color:#fff;padding:.2rem .75rem;border-radius:4px;font-size:.85rem;">
                     <?= $roleLabel[$user['role']] ?? $user['role'] ?>
                 </span>
-                <?php if ($isSelf): ?>
+                <?php if ($isSelf) :
+                    ?>
                     <span style="background:#3498db;color:#fff;padding:.2rem .6rem;border-radius:4px;font-size:.75rem;margin-left:.4rem;">Anda</span>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
         </div>
 
@@ -78,7 +82,8 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
         </div>
 
         <!-- Action buttons -->
-        <?php if (!$isSelf): ?>
+        <?php if (!$isSelf) :
+            ?>
             <div style="margin-top:1.5rem;display:flex;gap:.75rem;flex-wrap:wrap;">
                 <button type="button"
                         class="btn <?= $user['is_active'] ? 'btn-warning' : 'btn-success' ?>"
@@ -96,16 +101,19 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
                     🗑️ Pindah ke Gudang
                 </button>
             </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 </div>
 
 <!-- Form hapus (hidden, submit via JS) -->
-<?php if (!$isSelf): ?>
+<?php if (!$isSelf) :
+    ?>
 <form id="form-hapus-show" method="POST" action="<?= url('/manajemen-user/' . (int)$user['id'] . '/hapus') ?>" style="display:none;">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
 </form>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 <style>
 .badge-success { background:#27ae60;color:#fff; }

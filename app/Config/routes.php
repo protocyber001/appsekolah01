@@ -1,10 +1,11 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Route Configuration — Definisi Routing Aplikasi
  * ═══════════════════════════════════════════════════════════════════════════
  * Format: Router::add('METHOD', '/path', 'Controller', 'method', [middlewares])
- * 
+ *
  * Middleware yang tersedia:
  * - 'auth'       → AuthMiddleware::handle() — cek user sudah login
  * - 'guest'      → Redirect ke dashboard jika sudah login
@@ -12,332 +13,297 @@
  * - 'role:guru'  → RoleMiddleware::handle('guru')
  * - 'role:siswa' → RoleMiddleware::handle('siswa')
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 // ── AUTHENTICATION ROUTES ────────────────────────────────────────────────────
-Router::add('GET',  '/',           'AuthController', 'loginPage', ['guest']);
-Router::add('GET',  '/login',      'AuthController', 'loginPage', ['guest']);
-Router::add('POST', '/login',      'AuthController', 'login',     ['guest']);
-Router::add('GET',  '/logout',     'AuthController', 'logout',    ['auth']);
-
+Router::add('GET', '/', 'AuthController', 'loginPage', ['guest']);
+Router::add('GET', '/login', 'AuthController', 'loginPage', ['guest']);
+Router::add('POST', '/login', 'AuthController', 'login', ['guest']);
+Router::add('GET', '/logout', 'AuthController', 'logout', ['auth']);
 // ── QR CODE LOGIN ROUTES ─────────────────────────────────────────────────────
 Router::add('POST', '/api/qr-login/generate', 'QrLoginController', 'generate', ['guest']);
-Router::add('GET',  '/api/qr-login/check/{token}', 'QrLoginController', 'check', ['guest']);
-Router::add('GET',  '/qr-scan',                'QrLoginController', 'showScanConfirm', ['auth']);
-Router::add('POST', '/api/qr-login/confirm',  'QrLoginController', 'confirmLogin',    ['auth']);
+Router::add('GET', '/api/qr-login/check/{token}', 'QrLoginController', 'check', ['guest']);
+Router::add('GET', '/qr-scan', 'QrLoginController', 'showScanConfirm', ['auth']);
+Router::add('POST', '/api/qr-login/confirm', 'QrLoginController', 'confirmLogin', ['auth']);
 Router::add('POST', '/api/qr-login/cancel/{token}', 'QrLoginController', 'cancelLogin', ['guest']);
-Router::add('POST', '/login/process-qr',      'AuthController',    'processQr',       ['guest']);
-
+Router::add('POST', '/login/process-qr', 'AuthController', 'processQr', ['guest']);
 // ── QR CODE GENERATION & SERVING (Offline) ───────────────────────────────────
-Router::add('GET',  '/qr-codes/{filename}',   'QrController', 'serveQr',       []);
-Router::add('POST', '/api/qr/generate',       'QrController', 'generateQr',    []);
-Router::add('GET',  '/api/qr/storage-info',   'QrController', 'getStorageInfo', ['auth', 'role:admin']);
-Router::add('POST', '/api/qr/clean-old',      'QrController', 'cleanOld',      ['auth', 'role:admin']);
-
+Router::add('GET', '/qr-codes/{filename}', 'QrController', 'serveQr', []);
+Router::add('POST', '/api/qr/generate', 'QrController', 'generateQr', []);
+Router::add('GET', '/api/qr/storage-info', 'QrController', 'getStorageInfo', ['auth', 'role:admin']);
+Router::add('POST', '/api/qr/clean-old', 'QrController', 'cleanOld', ['auth', 'role:admin']);
 // ── PORTAL SCAN QR ABSENSI (Tanpa auth session — pakai device_token) ─────────
-Router::add('GET',  '/scan-portal',                       'ScanPortalController', 'index',              []);
-Router::add('GET',  '/scan-portal/pairing/{token}',       'ScanPortalController', 'pairing',          []);
-Router::add('GET',  '/api/scan-portal/status',            'ScanPortalController', 'apiStatus',        []);
-Router::add('POST', '/api/scan-portal/check-in',          'ScanPortalController', 'apiCheckIn',       []);
-Router::add('POST', '/api/scan-portal/pairing-manual',    'ScanPortalController', 'apiPairingManual', []);
-
+Router::add('GET', '/scan-portal', 'ScanPortalController', 'index', []);
+Router::add('GET', '/scan-portal/pairing/{token}', 'ScanPortalController', 'pairing', []);
+Router::add('GET', '/api/scan-portal/status', 'ScanPortalController', 'apiStatus', []);
+Router::add('POST', '/api/scan-portal/check-in', 'ScanPortalController', 'apiCheckIn', []);
+Router::add('POST', '/api/scan-portal/pairing-manual', 'ScanPortalController', 'apiPairingManual', []);
 // ── MANAJEMEN PERANGKAT SCAN (Admin Only) ─────────────────────────────────────
-Router::add('GET',  '/absensi/perangkat-scan',                   'ScanDeviceController', 'index',             ['auth', 'role:admin']);
-Router::add('POST', '/absensi/perangkat-scan/tambah',            'ScanDeviceController', 'store',             ['auth', 'role:admin']);
-Router::add('GET',  '/absensi/perangkat-scan/{id}',              'ScanDeviceController', 'show',              ['auth', 'role:admin']);
-Router::add('POST', '/absensi/perangkat-scan/{id}/hapus',        'ScanDeviceController', 'destroy',           ['auth', 'role:admin']);
-Router::add('POST', '/absensi/perangkat-scan/{id}/toggle',       'ScanDeviceController', 'toggleActive',      ['auth', 'role:admin']);
-Router::add('POST', '/absensi/perangkat-scan/{id}/refresh',      'ScanDeviceController', 'regeneratePairing', ['auth', 'role:admin']);
-Router::add('GET',  '/api/perangkat-scan',                       'ScanDeviceController', 'apiIndex',          ['auth', 'role:admin']);
-
+Router::add('GET', '/absensi/perangkat-scan', 'ScanDeviceController', 'index', ['auth', 'role:admin']);
+Router::add('POST', '/absensi/perangkat-scan/tambah', 'ScanDeviceController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/absensi/perangkat-scan/{id}', 'ScanDeviceController', 'show', ['auth', 'role:admin']);
+Router::add('POST', '/absensi/perangkat-scan/{id}/hapus', 'ScanDeviceController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/absensi/perangkat-scan/{id}/toggle', 'ScanDeviceController', 'toggleActive', ['auth', 'role:admin']);
+Router::add('POST', '/absensi/perangkat-scan/{id}/refresh', 'ScanDeviceController', 'regeneratePairing', ['auth', 'role:admin']);
+Router::add('GET', '/api/perangkat-scan', 'ScanDeviceController', 'apiIndex', ['auth', 'role:admin']);
 // ── JADWAL PIKET GURU (Admin Only) ───────────────────────────────────────────
-Router::add('GET',  '/absensi/jadwal-piket',             'JadwalPiketController', 'index',   ['auth', 'role:admin']);
-Router::add('POST', '/api/jadwal-piket',                 'JadwalPiketController', 'store',   ['auth', 'role:admin']);
-Router::add('POST', '/api/jadwal-piket/{id}',            'JadwalPiketController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/api/jadwal-piket/{id}/hapus',      'JadwalPiketController', 'destroy', ['auth', 'role:admin']);
-Router::add('GET',  '/api/jadwal-piket',                 'JadwalPiketController', 'apiIndex',['auth', 'role:admin']);
-
+Router::add('GET', '/absensi/jadwal-piket', 'JadwalPiketController', 'index', ['auth', 'role:admin']);
+Router::add('POST', '/api/jadwal-piket', 'JadwalPiketController', 'store', ['auth', 'role:admin']);
+Router::add('POST', '/api/jadwal-piket/{id}', 'JadwalPiketController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/api/jadwal-piket/{id}/hapus', 'JadwalPiketController', 'destroy', ['auth', 'role:admin']);
+Router::add('GET', '/api/jadwal-piket', 'JadwalPiketController', 'apiIndex', ['auth', 'role:admin']);
 // ── DASHBOARD ────────────────────────────────────────────────────────────────
-Router::add('GET',  '/dashboard',  'DashboardController', 'index', ['auth']);
-
+Router::add('GET', '/dashboard', 'DashboardController', 'index', ['auth']);
 // ── MANAJEMEN USER (Admin Only) ───────────────────────────────────────────────
-Router::add('GET',  '/manajemen-user',                        'UserController', 'index',         ['auth', 'role:admin']);
-Router::add('GET',  '/manajemen-user/tambah',                 'UserController', 'create',        ['auth', 'role:admin']);
-Router::add('POST', '/manajemen-user/tambah',                 'UserController', 'store',         ['auth', 'role:admin']);
-Router::add('GET',  '/manajemen-user/{id}',                   'UserController', 'show',          ['auth', 'role:admin']);
-Router::add('GET',  '/manajemen-user/{id}/edit',              'UserController', 'edit',          ['auth', 'role:admin']);
-Router::add('POST', '/manajemen-user/{id}/edit',              'UserController', 'update',        ['auth', 'role:admin']);
-Router::add('POST', '/manajemen-user/{id}/hapus',             'UserController', 'destroy',       ['auth', 'role:admin']);
-Router::add('POST', '/api/manajemen-user/{id}/toggle-status', 'UserController', 'toggleStatus',  ['auth', 'role:admin']);
-Router::add('POST', '/api/manajemen-user/{id}/reset-password','UserController', 'resetPassword', ['auth', 'role:admin']);
-
+Router::add('GET', '/manajemen-user', 'UserController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/manajemen-user/tambah', 'UserController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen-user/tambah', 'UserController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/manajemen-user/{id}', 'UserController', 'show', ['auth', 'role:admin']);
+Router::add('GET', '/manajemen-user/{id}/edit', 'UserController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen-user/{id}/edit', 'UserController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen-user/{id}/hapus', 'UserController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/api/manajemen-user/{id}/toggle-status', 'UserController', 'toggleStatus', ['auth', 'role:admin']);
+Router::add('POST', '/api/manajemen-user/{id}/reset-password', 'UserController', 'resetPassword', ['auth', 'role:admin']);
 // ── ADMIN SPECIAL ACTIONS ────────────────────────────────────────────────────
-Router::add('POST', '/api/admin/login-as', 'AdminController', 'loginAs',       ['auth', 'role:admin']);
-Router::add('GET',  '/admin/return',       'AdminController', 'returnToAdmin', ['auth']);
-
+Router::add('POST', '/api/admin/login-as', 'AdminController', 'loginAs', ['auth', 'role:admin']);
+Router::add('GET', '/admin/return', 'AdminController', 'returnToAdmin', ['auth']);
 // ── PROFIL — All authenticated users ──────────────────────────────────────────
-Router::add('GET',  '/profil',           'ProfilController', 'index',      ['auth']);
-Router::add('GET',  '/profil/edit',      'ProfilController', 'edit',       ['auth']);
-Router::add('POST', '/profil/update',    'ProfilController', 'update',     ['auth']);
+Router::add('GET', '/profil', 'ProfilController', 'index', ['auth']);
+Router::add('GET', '/profil/edit', 'ProfilController', 'edit', ['auth']);
+Router::add('POST', '/profil/update', 'ProfilController', 'update', ['auth']);
 Router::add('POST', '/profil/upload-foto', 'ProfilController', 'uploadFoto', ['auth']);
-Router::add('GET',  '/profil/ubah-email',  'ProfilController', 'ubahEmailForm', ['auth']);
-Router::add('POST', '/profil/ubah-email',  'ProfilController', 'ubahEmail',     ['auth']);
-Router::add('GET',  '/profil/ubah-password', 'ProfilController', 'ubahPasswordForm', ['auth']);
-Router::add('POST', '/profil/ubah-password', 'ProfilController', 'ubahPassword',     ['auth']);
-
+Router::add('GET', '/profil/ubah-email', 'ProfilController', 'ubahEmailForm', ['auth']);
+Router::add('POST', '/profil/ubah-email', 'ProfilController', 'ubahEmail', ['auth']);
+Router::add('GET', '/profil/ubah-password', 'ProfilController', 'ubahPasswordForm', ['auth']);
+Router::add('POST', '/profil/ubah-password', 'ProfilController', 'ubahPassword', ['auth']);
 // ── SISWA (CRUD) — Admin & TU Only ───────────────────────────────────────────
-Router::add('GET',  '/siswa',              'SiswaController', 'index',   ['auth', 'role:admin']);
-Router::add('GET',  '/siswa/tambah',       'SiswaController', 'create',  ['auth', 'role:admin']);
-Router::add('POST', '/siswa/tambah',       'SiswaController', 'store',   ['auth', 'role:admin']);
-Router::add('GET',  '/siswa/{id}',         'SiswaController', 'show',    ['auth', 'role:admin']);
-Router::add('GET',  '/siswa/{id}/edit',    'SiswaController', 'edit',    ['auth', 'role:admin']);
-Router::add('POST', '/siswa/{id}/edit',    'SiswaController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/siswa/{id}/hapus',   'SiswaController', 'destroy', ['auth', 'role:admin']);
+Router::add('GET', '/siswa', 'SiswaController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/siswa/tambah', 'SiswaController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/siswa/tambah', 'SiswaController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/siswa/{id}', 'SiswaController', 'show', ['auth', 'role:admin']);
+Router::add('GET', '/siswa/{id}/edit', 'SiswaController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/siswa/{id}/edit', 'SiswaController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/siswa/{id}/hapus', 'SiswaController', 'destroy', ['auth', 'role:admin']);
 Router::add('POST', '/siswa/{id}/restore', 'SiswaController', 'restore', ['auth', 'role:admin']);
-
 // ── GURU (CRUD) — Admin & TU Only ────────────────────────────────────────────
-Router::add('GET',  '/guru',               'GuruController', 'index',   ['auth', 'role:admin']);
-Router::add('GET',  '/guru/tambah',        'GuruController', 'create',  ['auth', 'role:admin']);
-Router::add('POST', '/guru/tambah',        'GuruController', 'store',   ['auth', 'role:admin']);
-Router::add('GET',  '/guru/{id}',          'GuruController', 'show',    ['auth', 'role:admin']);
-Router::add('GET',  '/guru/{id}/edit',     'GuruController', 'edit',    ['auth', 'role:admin']);
-Router::add('POST', '/guru/{id}/edit',     'GuruController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/guru/{id}/hapus',    'GuruController', 'destroy', ['auth', 'role:admin']);
-Router::add('POST', '/guru/{id}/restore',  'GuruController', 'restore', ['auth', 'role:admin']);
-
+Router::add('GET', '/guru', 'GuruController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/guru/tambah', 'GuruController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/guru/tambah', 'GuruController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/guru/{id}', 'GuruController', 'show', ['auth', 'role:admin']);
+Router::add('GET', '/guru/{id}/edit', 'GuruController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/guru/{id}/edit', 'GuruController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/guru/{id}/hapus', 'GuruController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/guru/{id}/restore', 'GuruController', 'restore', ['auth', 'role:admin']);
 // ── KELAS (CRUD) — Admin & TU Only ───────────────────────────────────────────
-Router::add('GET',  '/kelas',              'KelasController', 'index',   ['auth', 'role:admin']);
-Router::add('GET',  '/kelas/tambah',       'KelasController', 'create',  ['auth', 'role:admin']);
-Router::add('POST', '/kelas/tambah',       'KelasController', 'store',   ['auth', 'role:admin']);
-Router::add('GET',  '/kelas/{id}',         'KelasController', 'show',    ['auth', 'role:admin']);
-Router::add('GET',  '/kelas/{id}/edit',    'KelasController', 'edit',    ['auth', 'role:admin']);
-Router::add('POST', '/kelas/{id}/edit',    'KelasController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/kelas/{id}/hapus',   'KelasController', 'destroy', ['auth', 'role:admin']);
+Router::add('GET', '/kelas', 'KelasController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/kelas/tambah', 'KelasController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/kelas/tambah', 'KelasController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/kelas/{id}', 'KelasController', 'show', ['auth', 'role:admin']);
+Router::add('GET', '/kelas/{id}/edit', 'KelasController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/kelas/{id}/edit', 'KelasController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/kelas/{id}/hapus', 'KelasController', 'destroy', ['auth', 'role:admin']);
 Router::add('POST', '/kelas/{id}/restore', 'KelasController', 'restore', ['auth', 'role:admin']);
-
 // ── WALI KELAS (Admin Management) — Admin & TU Only ──────────────────────────
-Router::add('GET',  '/manajemen/wali-kelas',              'ManajemenWaliKelasController', 'index',    ['auth', 'role:admin']);
-Router::add('GET',  '/manajemen/wali-kelas/tambah',       'ManajemenWaliKelasController', 'create',   ['auth', 'role:admin']);
-Router::add('POST', '/manajemen/wali-kelas',              'ManajemenWaliKelasController', 'store',    ['auth', 'role:admin']);
-Router::add('GET',  '/manajemen/wali-kelas/{id}/edit',    'ManajemenWaliKelasController', 'edit',     ['auth', 'role:admin']);
-Router::add('POST', '/manajemen/wali-kelas/{id}/update',  'ManajemenWaliKelasController', 'update',   ['auth', 'role:admin']);
-Router::add('POST', '/manajemen/wali-kelas/{id}/delete',  'ManajemenWaliKelasController', 'delete',   ['auth', 'role:admin']);
-Router::add('POST', '/manajemen/wali-kelas/{id}/restore', 'ManajemenWaliKelasController', 'restore',  ['auth', 'role:admin']);
-
+Router::add('GET', '/manajemen/wali-kelas', 'ManajemenWaliKelasController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/manajemen/wali-kelas/tambah', 'ManajemenWaliKelasController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen/wali-kelas', 'ManajemenWaliKelasController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/manajemen/wali-kelas/{id}/edit', 'ManajemenWaliKelasController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen/wali-kelas/{id}/update', 'ManajemenWaliKelasController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen/wali-kelas/{id}/delete', 'ManajemenWaliKelasController', 'delete', ['auth', 'role:admin']);
+Router::add('POST', '/manajemen/wali-kelas/{id}/restore', 'ManajemenWaliKelasController', 'restore', ['auth', 'role:admin']);
 // ── WALI KELAS (Guru Dashboard) — Guru Only ──────────────────────────────────
-Router::add('GET',  '/wali-kelas/dashboard',         'WaliKelasController', 'dashboard',    ['auth', 'role:guru']);
-Router::add('GET',  '/wali-kelas/siswa',             'WaliKelasController', 'siswa',        ['auth', 'role:guru']);
-Router::add('GET',  '/wali-kelas/siswa/{id}',        'WaliKelasController', 'siswaDetail',  ['auth', 'role:guru']);
-Router::add('GET',  '/wali-kelas/absensi',           'WaliKelasController', 'absensi',      ['auth', 'role:guru']);
-Router::add('GET',  '/wali-kelas/nilai',             'WaliKelasController', 'nilai',        ['auth', 'role:guru']);
-
+Router::add('GET', '/wali-kelas/dashboard', 'WaliKelasController', 'dashboard', ['auth', 'role:guru']);
+Router::add('GET', '/wali-kelas/siswa', 'WaliKelasController', 'siswa', ['auth', 'role:guru']);
+Router::add('GET', '/wali-kelas/siswa/{id}', 'WaliKelasController', 'siswaDetail', ['auth', 'role:guru']);
+Router::add('GET', '/wali-kelas/absensi', 'WaliKelasController', 'absensi', ['auth', 'role:guru']);
+Router::add('GET', '/wali-kelas/nilai', 'WaliKelasController', 'nilai', ['auth', 'role:guru']);
 // ── MAPEL (CRUD) — Admin & TU Only ───────────────────────────────────────────
-Router::add('GET',  '/mapel',              'MapelController', 'index',            ['auth', 'role:admin']);
-Router::add('GET',  '/mapel/tambah',       'MapelController', 'create',           ['auth', 'role:admin']);
-Router::add('POST', '/mapel/tambah',       'MapelController', 'store',            ['auth', 'role:admin']);
-Router::add('GET',  '/mapel/{id}/edit',    'MapelController', 'edit',             ['auth', 'role:admin']);
-Router::add('POST', '/mapel/{id}/edit',    'MapelController', 'update',           ['auth', 'role:admin']);
-Router::add('POST', '/mapel/{id}/hapus',   'MapelController', 'destroy',          ['auth', 'role:admin']);
-Router::add('POST', '/mapel/{id}/restore', 'MapelController', 'restore',          ['auth', 'role:admin']);
-Router::add('POST', '/mapel/{id}/toggle',  'MapelController', 'toggleAktif',      ['auth', 'role:admin']);
-Router::add('POST', '/mapel/{id}/guru',    'MapelController', 'saveGuruPengampu', ['auth', 'role:admin']);
-
+Router::add('GET', '/mapel', 'MapelController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/mapel/tambah', 'MapelController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/tambah', 'MapelController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/mapel/{id}/edit', 'MapelController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/{id}/edit', 'MapelController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/{id}/hapus', 'MapelController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/{id}/restore', 'MapelController', 'restore', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/{id}/toggle', 'MapelController', 'toggleAktif', ['auth', 'role:admin']);
+Router::add('POST', '/mapel/{id}/guru', 'MapelController', 'saveGuruPengampu', ['auth', 'role:admin']);
 // ── JADWAL — Admin & Guru ────────────────────────────────────────────────────
-Router::add('GET',  '/jadwal',               'JadwalController', 'index',   ['auth']);
-Router::add('GET',  '/jadwal/tambah',        'JadwalController', 'create',  ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/tambah',        'JadwalController', 'store',   ['auth', 'role:admin']);
-Router::add('GET',  '/jadwal/{id}/edit',     'JadwalController', 'edit',    ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/{id}/edit',     'JadwalController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/{id}/hapus',    'JadwalController', 'destroy', ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/{id}/pindah',   'JadwalController', 'moveToSlot', ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/{id}/restore',  'JadwalController', 'restore', ['auth', 'role:admin']);
-Router::add('POST', '/jadwal/duplikat',      'JadwalController', 'duplikat', ['auth', 'role:admin']);
-
+Router::add('GET', '/jadwal', 'JadwalController', 'index', ['auth']);
+Router::add('GET', '/jadwal/tambah', 'JadwalController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/tambah', 'JadwalController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/jadwal/{id}/edit', 'JadwalController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/{id}/edit', 'JadwalController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/{id}/hapus', 'JadwalController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/{id}/pindah', 'JadwalController', 'moveToSlot', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/{id}/restore', 'JadwalController', 'restore', ['auth', 'role:admin']);
+Router::add('POST', '/jadwal/duplikat', 'JadwalController', 'duplikat', ['auth', 'role:admin']);
 // ── ABSENSI — Admin, Guru, Siswa/Ortu ───────────────────────────────────────
-Router::add('GET',  '/absensi',                    'AbsensiController', 'index',      ['auth']);
-Router::add('GET',  '/absensi/kelas/{id}',         'AbsensiController', 'input',      ['auth', 'role:admin,guru']);
-Router::add('POST', '/absensi/kelas/{id}/simpan',  'AbsensiController', 'store',      ['auth', 'role:admin,guru']);
-Router::add('GET',  '/absensi/rekap',              'AbsensiController', 'rekap',      ['auth']);
-Router::add('GET',  '/absensi/saya',               'AbsensiController', 'saya',       ['auth', 'role:siswa,ortu']);
-
+Router::add('GET', '/absensi', 'AbsensiController', 'index', ['auth']);
+Router::add('GET', '/absensi/kelas/{id}', 'AbsensiController', 'input', ['auth', 'role:admin,guru']);
+Router::add('POST', '/absensi/kelas/{id}/simpan', 'AbsensiController', 'store', ['auth', 'role:admin,guru']);
+Router::add('GET', '/absensi/rekap', 'AbsensiController', 'rekap', ['auth']);
+Router::add('GET', '/absensi/saya', 'AbsensiController', 'saya', ['auth', 'role:siswa,ortu']);
 // ── ABSENSI QR CHECK-IN ────────────────────────────────────────────────────────
-Router::add('GET',  '/absensi/qr-scanner',                'AbsensiQrController', 'scanner',            ['auth']);
-Router::add('POST', '/api/absensi/qr-check-in',           'AbsensiQrController', 'apiCheckIn',         ['auth']);
-Router::add('GET',  '/api/absensi/qr-generate/{siswa_id}', 'AbsensiQrController', 'apiGenerateQr',    ['auth', 'role:admin,guru']);
-Router::add('GET',  '/api/absensi/qr-generate-bulk',       'AbsensiQrController', 'apiGenerateQrBulk', ['auth', 'role:admin,guru']);
-Router::add('GET',  '/absensi/qr-print/{kelas_id}',       'AbsensiQrController', 'printQrCodes',      ['auth', 'role:admin,guru']);
-
+Router::add('GET', '/absensi/qr-scanner', 'AbsensiQrController', 'scanner', ['auth']);
+Router::add('POST', '/api/absensi/qr-check-in', 'AbsensiQrController', 'apiCheckIn', ['auth']);
+Router::add('GET', '/api/absensi/qr-generate/{siswa_id}', 'AbsensiQrController', 'apiGenerateQr', ['auth', 'role:admin,guru']);
+Router::add('GET', '/api/absensi/qr-generate-bulk', 'AbsensiQrController', 'apiGenerateQrBulk', ['auth', 'role:admin,guru']);
+Router::add('GET', '/absensi/qr-print/{kelas_id}', 'AbsensiQrController', 'printQrCodes', ['auth', 'role:admin,guru']);
 // ── NILAI — Admin, Guru, Siswa ──────────────────────────────────────────────
-Router::add('GET',  '/nilai',                                       'NilaiController', 'index',              ['auth', 'role:admin,guru']);
-Router::add('GET',  '/nilai/kelas/{kelas}/mapel/{mapel}/siswa/{siswa}', 'NilaiController', 'input',      ['auth', 'role:admin,guru']);
-Router::add('GET',  '/nilai/kelas/{kelas}/mapel/{mapel}',           'NilaiController', 'input',              ['auth', 'role:admin,guru']);
-Router::add('POST', '/nilai/kelas/{kelas}/mapel/{mapel}/simpan',    'NilaiController', 'store',              ['auth', 'role:admin,guru']);
-Router::add('GET',  '/nilai/rekap',                                 'NilaiController', 'rekap',              ['auth']);
-Router::add('GET',  '/nilai/saya',                                  'NilaiController', 'saya',               ['auth', 'role:siswa,ortu']);
-Router::add('GET',  '/nilai/raport/{siswa_id}',                     'NilaiController', 'downloadRaport',     ['auth']);
-Router::add('GET',  '/api/nilai',                                   'NilaiController', 'apiNilai',           ['auth']);
-Router::add('GET',  '/api/nilai/bobot',                             'NilaiController', 'apiPengaturanBobot', ['auth', 'role:admin,guru']);
-Router::add('POST', '/api/nilai/bobot',                             'NilaiController', 'apiPengaturanBobot', ['auth', 'role:admin']);
-Router::add('GET',  '/api/nilai/kkm',                               'NilaiController', 'apiPengaturanKkm',   ['auth', 'role:admin,guru']);
-Router::add('POST', '/api/nilai/kkm',                               'NilaiController', 'apiPengaturanKkm',   ['auth', 'role:admin']);
-Router::add('POST', '/api/nilai/kkm-duplikat',                      'NilaiController', 'apiDuplikatKkm',     ['auth', 'role:admin']);
-
+Router::add('GET', '/nilai', 'NilaiController', 'index', ['auth', 'role:admin,guru']);
+Router::add('GET', '/nilai/kelas/{kelas}/mapel/{mapel}/siswa/{siswa}', 'NilaiController', 'input', ['auth', 'role:admin,guru']);
+Router::add('GET', '/nilai/kelas/{kelas}/mapel/{mapel}', 'NilaiController', 'input', ['auth', 'role:admin,guru']);
+Router::add('POST', '/nilai/kelas/{kelas}/mapel/{mapel}/simpan', 'NilaiController', 'store', ['auth', 'role:admin,guru']);
+Router::add('GET', '/nilai/rekap', 'NilaiController', 'rekap', ['auth']);
+Router::add('GET', '/nilai/saya', 'NilaiController', 'saya', ['auth', 'role:siswa,ortu']);
+Router::add('GET', '/nilai/raport/{siswa_id}', 'NilaiController', 'downloadRaport', ['auth']);
+Router::add('GET', '/api/nilai', 'NilaiController', 'apiNilai', ['auth']);
+Router::add('GET', '/api/nilai/bobot', 'NilaiController', 'apiPengaturanBobot', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/nilai/bobot', 'NilaiController', 'apiPengaturanBobot', ['auth', 'role:admin']);
+Router::add('GET', '/api/nilai/kkm', 'NilaiController', 'apiPengaturanKkm', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/nilai/kkm', 'NilaiController', 'apiPengaturanKkm', ['auth', 'role:admin']);
+Router::add('POST', '/api/nilai/kkm-duplikat', 'NilaiController', 'apiDuplikatKkm', ['auth', 'role:admin']);
 // ── SPP (Pembayaran) — Admin/Guru (full), Siswa/Ortu (personal) ──────────────
-Router::add('GET',  '/spp',                          'SppController', 'index',              ['auth', 'role:admin,siswa,ortu']);
-Router::add('GET',  '/spp/tagihan',                  'SppController', 'tagihan',            ['auth', 'role:admin']);
-Router::add('POST', '/spp/generate',                 'SppController', 'generateTagihan',    ['auth', 'role:admin']);
-Router::add('GET',  '/spp/rekap',                    'SppController', 'rekap',              ['auth', 'role:admin']);
-Router::add('GET',  '/spp/saya',                     'SppController', 'saya',               ['auth', 'role:siswa,ortu']);
-Router::add('GET',  '/spp/{id}/bayar',              'SppController', 'bayar',              ['auth', 'role:admin']);
-Router::add('POST', '/spp/{id}/bayar',              'SppController', 'prosesBayar',        ['auth', 'role:admin']);
-Router::add('GET',  '/spp/{id}/bayar-online',       'SppController', 'bayarOnline',        ['auth', 'role:admin,siswa,ortu']);
-Router::add('GET',  '/spp/{id}/bukti',              'SppController', 'bukti',              ['auth', 'role:admin,siswa,ortu']);
-Router::add('GET',  '/spp/{id}/kwitansi',          'SppController', 'downloadKwitansi',   ['auth', 'role:admin,siswa,ortu']);
-Router::add('POST', '/spp/webhook/midtrans',        'SppController', 'webhook',            []);  // No auth for webhook
-Router::add('GET',  '/spp/payment-success',         'SppController', 'paymentSuccess',     ['auth']);
-Router::add('GET',  '/spp/payment-error',           'SppController', 'paymentError',       ['auth']);
-Router::add('GET',  '/spp/payment-pending',         'SppController', 'paymentPending',     ['auth']);
-Router::add('GET',  '/api/spp',                      'SppController', 'apiIndex',           ['auth', 'role:admin']);
-Router::add('GET',  '/api/spp/statistik',            'SppController', 'apiStatistik',      ['auth', 'role:admin']);
-Router::add('GET',  '/api/spp/riwayat',             'SppController', 'apiRiwayatSpp',     ['auth', 'role:admin']);
-
+Router::add('GET', '/spp', 'SppController', 'index', ['auth', 'role:admin,siswa,ortu']);
+Router::add('GET', '/spp/tagihan', 'SppController', 'tagihan', ['auth', 'role:admin']);
+Router::add('POST', '/spp/generate', 'SppController', 'generateTagihan', ['auth', 'role:admin']);
+Router::add('GET', '/spp/rekap', 'SppController', 'rekap', ['auth', 'role:admin']);
+Router::add('GET', '/spp/saya', 'SppController', 'saya', ['auth', 'role:siswa,ortu']);
+Router::add('GET', '/spp/{id}/bayar', 'SppController', 'bayar', ['auth', 'role:admin']);
+Router::add('POST', '/spp/{id}/bayar', 'SppController', 'prosesBayar', ['auth', 'role:admin']);
+Router::add('GET', '/spp/{id}/bayar-online', 'SppController', 'bayarOnline', ['auth', 'role:admin,siswa,ortu']);
+Router::add('GET', '/spp/{id}/bukti', 'SppController', 'bukti', ['auth', 'role:admin,siswa,ortu']);
+Router::add('GET', '/spp/{id}/kwitansi', 'SppController', 'downloadKwitansi', ['auth', 'role:admin,siswa,ortu']);
+Router::add('POST', '/spp/webhook/midtrans', 'SppController', 'webhook', []);
+// No auth for webhook
+Router::add('GET', '/spp/payment-success', 'SppController', 'paymentSuccess', ['auth']);
+Router::add('GET', '/spp/payment-error', 'SppController', 'paymentError', ['auth']);
+Router::add('GET', '/spp/payment-pending', 'SppController', 'paymentPending', ['auth']);
+Router::add('GET', '/api/spp', 'SppController', 'apiIndex', ['auth', 'role:admin']);
+Router::add('GET', '/api/spp/statistik', 'SppController', 'apiStatistik', ['auth', 'role:admin']);
+Router::add('GET', '/api/spp/riwayat', 'SppController', 'apiRiwayatSpp', ['auth', 'role:admin']);
 // ── KALENDER AKADEMIK — Admin Only ──────────────────────────────────────────
-Router::add('GET',  '/kalender-akademik',           'KalendarAkademikController', 'index',        ['auth', 'role:admin']);
-Router::add('GET',  '/kalender-akademik/tambah',    'KalendarAkademikController', 'tambah',       ['auth', 'role:admin']);
-Router::add('POST', '/kalender-akademik/simpan',    'KalendarAkademikController', 'simpan',       ['auth', 'role:admin']);
-Router::add('GET',  '/kalender-akademik/{id}/edit', 'KalendarAkademikController', 'edit',         ['auth', 'role:admin']);
-Router::add('POST', '/kalender-akademik/{id}/edit', 'KalendarAkademikController', 'update',       ['auth', 'role:admin']);
-Router::add('POST', '/kalender-akademik/{id}/hapus','KalendarAkademikController', 'hapus',        ['auth', 'role:admin']);
-Router::add('GET',  '/kalender-akademik/libur',     'KalendarAkademikController', 'daftarLibur',  ['auth', 'role:admin']);
-Router::add('POST', '/kalender-akademik/libur/tambah',  'KalendarAkademikController', 'tambahLibur', ['auth', 'role:admin']);
+Router::add('GET', '/kalender-akademik', 'KalendarAkademikController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/kalender-akademik/tambah', 'KalendarAkademikController', 'tambah', ['auth', 'role:admin']);
+Router::add('POST', '/kalender-akademik/simpan', 'KalendarAkademikController', 'simpan', ['auth', 'role:admin']);
+Router::add('GET', '/kalender-akademik/{id}/edit', 'KalendarAkademikController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/kalender-akademik/{id}/edit', 'KalendarAkademikController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/kalender-akademik/{id}/hapus', 'KalendarAkademikController', 'hapus', ['auth', 'role:admin']);
+Router::add('GET', '/kalender-akademik/libur', 'KalendarAkademikController', 'daftarLibur', ['auth', 'role:admin']);
+Router::add('POST', '/kalender-akademik/libur/tambah', 'KalendarAkademikController', 'tambahLibur', ['auth', 'role:admin']);
 Router::add('POST', '/kalender-akademik/libur/{id}/edit', 'KalendarAkademikController', 'updateLibur', ['auth', 'role:admin']);
 Router::add('POST', '/kalender-akademik/libur/{id}/hapus', 'KalendarAkademikController', 'hapusLibur', ['auth', 'role:admin']);
-Router::add('GET',  '/api/kalender-akademik/events', 'KalendarAkademikController', 'apiEvents',   ['auth']);
-
+Router::add('GET', '/api/kalender-akademik/events', 'KalendarAkademikController', 'apiEvents', ['auth']);
 // ── TAHUN AJARAN (CRUD) — Admin & TU Only ───────────────────────────────────
-Router::add('GET',  '/tahun-ajaran',              'TahunAjaranController', 'index',   ['auth', 'role:admin']);
-Router::add('GET',  '/tahun-ajaran/tambah',       'TahunAjaranController', 'create',  ['auth', 'role:admin']);
-Router::add('POST', '/tahun-ajaran/tambah',       'TahunAjaranController', 'store',   ['auth', 'role:admin']);
-Router::add('GET',  '/tahun-ajaran/{id}/edit',    'TahunAjaranController', 'edit',    ['auth', 'role:admin']);
-Router::add('POST', '/tahun-ajaran/{id}/edit',    'TahunAjaranController', 'update',  ['auth', 'role:admin']);
-Router::add('POST', '/tahun-ajaran/{id}/hapus',   'TahunAjaranController', 'destroy', ['auth', 'role:admin']);
-
+Router::add('GET', '/tahun-ajaran', 'TahunAjaranController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/tahun-ajaran/tambah', 'TahunAjaranController', 'create', ['auth', 'role:admin']);
+Router::add('POST', '/tahun-ajaran/tambah', 'TahunAjaranController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/tahun-ajaran/{id}/edit', 'TahunAjaranController', 'edit', ['auth', 'role:admin']);
+Router::add('POST', '/tahun-ajaran/{id}/edit', 'TahunAjaranController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/tahun-ajaran/{id}/hapus', 'TahunAjaranController', 'destroy', ['auth', 'role:admin']);
 // ── LAPORAN — Admin & Guru ──────────────────────────────────────────────────────
-Router::add('GET',  '/laporan',              'LaporanController', 'index',       ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/siswa',        'LaporanController', 'siswa',       ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/absensi',      'LaporanController', 'absensi',     ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/nilai',        'LaporanController', 'nilai',       ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/spp',          'LaporanController', 'spp',         ['auth', 'role:admin']);
-Router::add('GET',  '/laporan/siswa/print',  'LaporanController', 'printSiswa',  ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/absensi/print','LaporanController', 'printAbsensi',['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan', 'LaporanController', 'index', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/siswa', 'LaporanController', 'siswa', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/absensi', 'LaporanController', 'absensi', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/nilai', 'LaporanController', 'nilai', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/spp', 'LaporanController', 'spp', ['auth', 'role:admin']);
+Router::add('GET', '/laporan/siswa/print', 'LaporanController', 'printSiswa', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/absensi/print', 'LaporanController', 'printAbsensi', ['auth', 'role:admin,guru']);
 // Specific paths before generic {param} patterns
-Router::add('GET',  '/laporan/nilai/print',  'LaporanController', 'printNilai',  ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/nilai/detail-siswa/{siswa_id}', 'LaporanController', 'nilaiDetailSiswa', ['auth', 'role:guru']);
-Router::add('GET',  '/laporan/nilai/raport/{siswa_id}', 'LaporanController', 'nilaiRaport', ['auth', 'role:admin,guru']);
-Router::add('GET',  '/laporan/spp/print',    'LaporanController', 'printSpp',    ['auth', 'role:admin']);
-
+Router::add('GET', '/laporan/nilai/print', 'LaporanController', 'printNilai', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/nilai/detail-siswa/{siswa_id}', 'LaporanController', 'nilaiDetailSiswa', ['auth', 'role:guru']);
+Router::add('GET', '/laporan/nilai/raport/{siswa_id}', 'LaporanController', 'nilaiRaport', ['auth', 'role:admin,guru']);
+Router::add('GET', '/laporan/spp/print', 'LaporanController', 'printSpp', ['auth', 'role:admin']);
 // ── PENGUMUMAN — Admin & Guru ────────────────────────────────────────────────
-Router::add('GET',  '/pengumuman',              'PengumumanController', 'index',      ['auth']);
-Router::add('GET',  '/pengumuman/tambah',       'PengumumanController', 'create',     ['auth', 'role:admin,guru']);
-Router::add('GET',  '/pengumuman/detail/{id}',  'PengumumanController', 'show',       ['auth']);
-Router::add('GET',  '/pengumuman/edit/{id}',    'PengumumanController', 'edit',       ['auth', 'role:admin,guru']);
-
+Router::add('GET', '/pengumuman', 'PengumumanController', 'index', ['auth']);
+Router::add('GET', '/pengumuman/tambah', 'PengumumanController', 'create', ['auth', 'role:admin,guru']);
+Router::add('GET', '/pengumuman/detail/{id}', 'PengumumanController', 'show', ['auth']);
+Router::add('GET', '/pengumuman/edit/{id}', 'PengumumanController', 'edit', ['auth', 'role:admin,guru']);
 // ── PENGATURAN WEBSITE (Admin Only) ──────────────────────────────────────────
-Router::add('GET',  '/pengaturan',             'PengaturanController', 'index',            ['auth', 'role:admin']);
-Router::add('POST', '/pengaturan/update',        'PengaturanController', 'update',           ['auth', 'role:admin']);
-Router::add('POST', '/pengaturan/update-qr',     'PengaturanController', 'updateQr',         ['auth', 'role:admin']);
+Router::add('GET', '/pengaturan', 'PengaturanController', 'index', ['auth', 'role:admin']);
+Router::add('POST', '/pengaturan/update', 'PengaturanController', 'update', ['auth', 'role:admin']);
+Router::add('POST', '/pengaturan/update-qr', 'PengaturanController', 'updateQr', ['auth', 'role:admin']);
 Router::add('POST', '/api/pengaturan/regenerate-tokens', 'PengaturanController', 'regenerateTokens', ['auth', 'role:admin']);
-
 // ── KARTU QR SISWA (Admin Only) ────────────────────────────────────────────────
-Router::add('GET',  '/absensi/kartu-qr',         'KartuQrController',    'index',            ['auth', 'role:admin']);
-
+Router::add('GET', '/absensi/kartu-qr', 'KartuQrController', 'index', ['auth', 'role:admin']);
 // ══════════════════════════════════════════════════════════════════════════════
 // API ENDPOINTS — JSON Response Only
 // ══════════════════════════════════════════════════════════════════════════════
 
 // ── API: Siswa ───────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/siswa',        'SiswaController', 'apiIndex',   ['auth']);
-Router::add('POST',   '/api/siswa',        'SiswaController', 'store',      ['auth', 'role:admin']);
-Router::add('POST',   '/api/siswa/tahun-ajaran', 'SiswaController', 'apiUpdateTahunAjaran', ['auth', 'role:admin']);
-
+Router::add('GET', '/api/siswa', 'SiswaController', 'apiIndex', ['auth']);
+Router::add('POST', '/api/siswa', 'SiswaController', 'store', ['auth', 'role:admin']);
+Router::add('POST', '/api/siswa/tahun-ajaran', 'SiswaController', 'apiUpdateTahunAjaran', ['auth', 'role:admin']);
 // ── API: Guru ────────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/guru',         'GuruController', 'apiIndex',   ['auth']);
-
+Router::add('GET', '/api/guru', 'GuruController', 'apiIndex', ['auth']);
 // ── API: Kelas ───────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/kelas',        'KelasController', 'apiIndex',   ['auth']);
-Router::add('GET',    '/api/kelas/{id}',   'KelasController', 'show',       ['auth']);
-
+Router::add('GET', '/api/kelas', 'KelasController', 'apiIndex', ['auth']);
+Router::add('GET', '/api/kelas/{id}', 'KelasController', 'show', ['auth']);
 // ── API: Mapel ───────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/mapel',        'MapelController', 'apiIndex',   ['auth']);
-Router::add('GET',    '/api/mapel/{id}/guru', 'MapelController', 'apiGuruByMapel', ['auth']);
-
+Router::add('GET', '/api/mapel', 'MapelController', 'apiIndex', ['auth']);
+Router::add('GET', '/api/mapel/{id}/guru', 'MapelController', 'apiGuruByMapel', ['auth']);
 // ── API: Absensi ─────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/absensi/kelas',    'AbsensiController', 'apiByKelas',  ['auth']);
-Router::add('GET',    '/api/absensi/rekap',    'AbsensiController', 'apiRekap',    ['auth']);
-
+Router::add('GET', '/api/absensi/kelas', 'AbsensiController', 'apiByKelas', ['auth']);
+Router::add('GET', '/api/absensi/rekap', 'AbsensiController', 'apiRekap', ['auth']);
 // ── API: Nilai ───────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/nilai',        'ApiNilaiController', 'index',  ['auth']);
-Router::add('POST',   '/api/nilai',        'ApiNilaiController', 'store',  ['auth', 'role:guru']);
-
+Router::add('GET', '/api/nilai', 'ApiNilaiController', 'index', ['auth']);
+Router::add('POST', '/api/nilai', 'ApiNilaiController', 'store', ['auth', 'role:guru']);
 // ── API: SPP ─────────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/spp',          'ApiSppController', 'index',   ['auth']);
-Router::add('GET',    '/api/spp/{id}',     'ApiSppController', 'show',    ['auth']);
-
+Router::add('GET', '/api/spp', 'ApiSppController', 'index', ['auth']);
+Router::add('GET', '/api/spp/{id}', 'ApiSppController', 'show', ['auth']);
 // ── API: Laporan ─────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/laporan/siswa-by-kelas', 'LaporanController', 'apiSiswaByKelas', ['auth']);
-
+Router::add('GET', '/api/laporan/siswa-by-kelas', 'LaporanController', 'apiSiswaByKelas', ['auth']);
 // ── API: Pengumuman ──────────────────────────────────────────────────────────
-Router::add('GET',    '/api/pengumuman',              'PengumumanController', 'apiIndex',     ['auth']);
-Router::add('POST',   '/api/pengumuman',              'PengumumanController', 'store',        ['auth', 'role:admin,guru']);
-Router::add('POST',   '/api/pengumuman/{id}',         'PengumumanController', 'update',       ['auth', 'role:admin,guru']);
-Router::add('POST',   '/api/pengumuman/{id}/hapus',   'PengumumanController', 'destroy',      ['auth', 'role:admin,guru']);
-Router::add('POST',   '/api/pengumuman/{id}/status',  'PengumumanController', 'changeStatus', ['auth', 'role:admin']);
-
+Router::add('GET', '/api/pengumuman', 'PengumumanController', 'apiIndex', ['auth']);
+Router::add('POST', '/api/pengumuman', 'PengumumanController', 'store', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/pengumuman/{id}', 'PengumumanController', 'update', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/pengumuman/{id}/hapus', 'PengumumanController', 'destroy', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/pengumuman/{id}/status', 'PengumumanController', 'changeStatus', ['auth', 'role:admin']);
 // ── API: Jadwal ──────────────────────────────────────────────────────────────
-Router::add('GET',    '/api/jadwal',           'JadwalController', 'apiIndex',['auth']);
-Router::add('GET',    '/api/jadwal/{id}',      'JadwalController', 'apiShow', ['auth']);
-Router::add('POST',   '/api/jadwal/check-benturan', 'JadwalController', 'apiBenturan', ['auth']);
+Router::add('GET', '/api/jadwal', 'JadwalController', 'apiIndex', ['auth']);
+Router::add('GET', '/api/jadwal/{id}', 'JadwalController', 'apiShow', ['auth']);
+Router::add('POST', '/api/jadwal/check-benturan', 'JadwalController', 'apiBenturan', ['auth']);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
-Router::add('GET',    '/activity-log',               'ActivityLogController', 'index',    ['auth', 'role:admin']);
-Router::add('GET',    '/activity-log/{id}',          'ActivityLogController', 'show',     ['auth', 'role:admin']);
-Router::add('GET',    '/activity-log/user/{userId}', 'ActivityLogController', 'byUser',   ['auth', 'role:admin']);
-Router::add('GET',    '/activity-log/modul/{modul}', 'ActivityLogController', 'byModul',  ['auth', 'role:admin']);
-Router::add('GET',    '/activity-log/export',        'ActivityLogController', 'export',   ['auth', 'role:admin']);
+Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/activity-log/{id}', 'ActivityLogController', 'show', ['auth', 'role:admin']);
+Router::add('GET', '/activity-log/user/{userId}', 'ActivityLogController', 'byUser', ['auth', 'role:admin']);
+Router::add('GET', '/activity-log/modul/{modul}', 'ActivityLogController', 'byModul', ['auth', 'role:admin']);
+Router::add('GET', '/activity-log/export', 'ActivityLogController', 'export', ['auth', 'role:admin']);
 // ── E-LEARNING (Materi & Submission) — Guru & Siswa & Admin ─────────────────────────
-Router::add('GET',    '/e-learning',                       'MateriController', 'index',          ['auth', 'role:admin,guru,siswa']);
-Router::add('GET',    '/e-learning/{id}',                  'MateriController', 'showMateri',     ['auth', 'role:admin,guru,siswa']);
-Router::add('GET',    '/e-learning/create',                'MateriController', 'create',         ['auth', 'role:admin,guru']);
-Router::add('POST',   '/e-learning/create',                'MateriController', 'store',          ['auth', 'role:admin,guru']);
-Router::add('GET',    '/e-learning/{id}/edit',             'MateriController', 'edit',           ['auth', 'role:admin,guru']);
-Router::add('POST',   '/e-learning/{id}/update',           'MateriController', 'update',         ['auth', 'role:admin,guru']);
-Router::add('POST',   '/e-learning/{id}/delete',           'MateriController', 'delete',         ['auth', 'role:admin,guru']);
-Router::add('GET',    '/api/e-learning/{id}/check-duplicate', 'MateriController', 'checkDuplicate',  ['auth', 'role:admin,guru']);
-Router::add('POST',   '/api/e-learning/{id}/duplicate',    'MateriController', 'duplicate',      ['auth', 'role:admin,guru']);
-Router::add('GET',    '/e-learning/{id}/submissions',      'SubmissionController', 'indexByMateri', ['auth', 'role:admin,guru']);
-Router::add('POST',   '/e-learning/{id}/submit',           'SubmissionController', 'submitWork',  ['auth', 'role:admin,siswa']);
-Router::add('GET',    '/submission/{id}',                  'SubmissionController', 'viewSubmission', ['auth']);
-Router::add('GET',    '/submission/{id}/edit',             'SubmissionController', 'editSubmission', ['auth', 'role:admin,siswa']);
-Router::add('POST',   '/submission/{id}/resubmit',         'SubmissionController', 'resubmitWork', ['auth', 'role:admin,siswa']);
-Router::add('GET',    '/submission/{id}/grade',            'SubmissionController', 'gradeForm',   ['auth', 'role:admin,guru']);
-Router::add('POST',   '/submission/{id}/grade',            'SubmissionController', 'gradeSubmission', ['auth', 'role:admin,guru']);
-Router::add('POST',   '/submission/{id}/revise-request',   'SubmissionController', 'requestRevision', ['auth', 'role:admin,guru']);
-Router::add('POST',   '/submission/{id}/reset',            'SubmissionController', 'resetSubmission', ['auth', 'role:admin,guru']);
-Router::add('GET',    '/e-learning/grades',                'SubmissionController', 'viewStudentGrades', ['auth', 'role:admin,siswa']);
-Router::add('GET',    '/api/e-learning',                   'MateriController', 'apiIndex',      ['auth']);
-Router::add('GET',    '/api/e-learning/{id}/submissions',  'MateriController', 'apiSubmissions', ['auth', 'role:admin,guru']);
+Router::add('GET', '/e-learning', 'MateriController', 'index', ['auth', 'role:admin,guru,siswa']);
+Router::add('GET', '/e-learning/{id}', 'MateriController', 'showMateri', ['auth', 'role:admin,guru,siswa']);
+Router::add('GET', '/e-learning/create', 'MateriController', 'create', ['auth', 'role:admin,guru']);
+Router::add('POST', '/e-learning/create', 'MateriController', 'store', ['auth', 'role:admin,guru']);
+Router::add('GET', '/e-learning/{id}/edit', 'MateriController', 'edit', ['auth', 'role:admin,guru']);
+Router::add('POST', '/e-learning/{id}/update', 'MateriController', 'update', ['auth', 'role:admin,guru']);
+Router::add('POST', '/e-learning/{id}/delete', 'MateriController', 'delete', ['auth', 'role:admin,guru']);
+Router::add('GET', '/api/e-learning/{id}/check-duplicate', 'MateriController', 'checkDuplicate', ['auth', 'role:admin,guru']);
+Router::add('POST', '/api/e-learning/{id}/duplicate', 'MateriController', 'duplicate', ['auth', 'role:admin,guru']);
+Router::add('GET', '/e-learning/{id}/submissions', 'SubmissionController', 'indexByMateri', ['auth', 'role:admin,guru']);
+Router::add('POST', '/e-learning/{id}/submit', 'SubmissionController', 'submitWork', ['auth', 'role:admin,siswa']);
+Router::add('GET', '/submission/{id}', 'SubmissionController', 'viewSubmission', ['auth']);
+Router::add('GET', '/submission/{id}/edit', 'SubmissionController', 'editSubmission', ['auth', 'role:admin,siswa']);
+Router::add('POST', '/submission/{id}/resubmit', 'SubmissionController', 'resubmitWork', ['auth', 'role:admin,siswa']);
+Router::add('GET', '/submission/{id}/grade', 'SubmissionController', 'gradeForm', ['auth', 'role:admin,guru']);
+Router::add('POST', '/submission/{id}/grade', 'SubmissionController', 'gradeSubmission', ['auth', 'role:admin,guru']);
+Router::add('POST', '/submission/{id}/revise-request', 'SubmissionController', 'requestRevision', ['auth', 'role:admin,guru']);
+Router::add('POST', '/submission/{id}/reset', 'SubmissionController', 'resetSubmission', ['auth', 'role:admin,guru']);
+Router::add('GET', '/e-learning/grades', 'SubmissionController', 'viewStudentGrades', ['auth', 'role:admin,siswa']);
+Router::add('GET', '/api/e-learning', 'MateriController', 'apiIndex', ['auth']);
+Router::add('GET', '/api/e-learning/{id}/submissions', 'MateriController', 'apiSubmissions', ['auth', 'role:admin,guru']);
 // ── CHAT & MESSAGING (All authenticated users) ───────────────────────────────
-Router::add('GET',    '/pesan',                            'ChatController', 'showChatPage',      ['auth']);
-Router::add('GET',    '/api/users/search',                 'ChatController', 'searchUsers',       ['auth']);
-Router::add('GET',    '/api/conversations',                'ChatController', 'getConversations',  ['auth']);
-Router::add('POST',   '/api/conversations',                'ChatController', 'createConversation', ['auth']);
-Router::add('GET',    '/api/conversations/{id}/messages',  'ChatController', 'getMessages',       ['auth']);
-Router::add('POST',   '/api/conversations/{id}/messages',  'ChatController', 'sendMessage',       ['auth']);
-Router::add('DELETE', '/api/messages/{id}',                'ChatController', 'deleteMessage',     ['auth']);
-Router::add('POST',   '/api/messages/{id}/read',           'ChatController', 'markAsRead',        ['auth']);
-Router::add('GET',    '/api/messages/unread-count',        'ChatController', 'getUnreadCount',    ['auth']);
+Router::add('GET', '/pesan', 'ChatController', 'showChatPage', ['auth']);
+Router::add('GET', '/api/users/search', 'ChatController', 'searchUsers', ['auth']);
+Router::add('GET', '/api/conversations', 'ChatController', 'getConversations', ['auth']);
+Router::add('POST', '/api/conversations', 'ChatController', 'createConversation', ['auth']);
+Router::add('GET', '/api/conversations/{id}/messages', 'ChatController', 'getMessages', ['auth']);
+Router::add('POST', '/api/conversations/{id}/messages', 'ChatController', 'sendMessage', ['auth']);
+Router::add('DELETE', '/api/messages/{id}', 'ChatController', 'deleteMessage', ['auth']);
+Router::add('POST', '/api/messages/{id}/read', 'ChatController', 'markAsRead', ['auth']);
+Router::add('GET', '/api/messages/unread-count', 'ChatController', 'getUnreadCount', ['auth']);
 // -- GUDANG (Recycle Bin) � Admin Only ---------------------------------------
-Router::add('GET',    '/gudang',                     'GudangController', 'index',    ['auth', 'role:admin']);
-Router::add('GET',    '/gudang/{tabel}',             'GudangController', 'byTabel',  ['auth', 'role:admin']);
-Router::add('GET',    '/gudang/{tabel}/{id}',        'GudangController', 'show',     ['auth', 'role:admin']);
-Router::add('POST',   '/gudang/{tabel}/{id}/restore', 'GudangController', 'restore', ['auth', 'role:admin']);
-Router::add('POST',   '/gudang/{tabel}/{id}/purge',   'GudangController', 'purge',    ['auth', 'role:admin']);
+Router::add('GET', '/gudang', 'GudangController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/gudang/{tabel}', 'GudangController', 'byTabel', ['auth', 'role:admin']);
+Router::add('GET', '/gudang/{tabel}/{id}', 'GudangController', 'show', ['auth', 'role:admin']);
+Router::add('POST', '/gudang/{tabel}/{id}/restore', 'GudangController', 'restore', ['auth', 'role:admin']);
+Router::add('POST', '/gudang/{tabel}/{id}/purge', 'GudangController', 'purge', ['auth', 'role:admin']);

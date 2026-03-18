@@ -15,8 +15,8 @@
                     <label class="form-label">Tahun Ajaran <span class="text-danger">*</span></label>
                     <select name="tahun_ajaran_id" class="form-select form-select-sm" required>
                         <option value="">-- Pilih Tahun Ajaran --</option>
-                        <?php foreach ($tahunAjaranList as $ta): ?>
-                            <?php 
+                        <?php foreach ($tahunAjaranList as $ta) : ?>
+                            <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
                                 $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
@@ -32,7 +32,7 @@
                     <label class="form-label">Kelas <span class="text-danger">*</span></label>
                     <select name="kelas_id" class="form-select form-select-sm" required>
                         <option value="">-- Pilih Kelas --</option>
-                        <?php foreach ($kelasList as $kelas): ?>
+                        <?php foreach ($kelasList as $kelas) : ?>
                             <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>"
                                 <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
@@ -47,11 +47,11 @@
                         <option value="">Semua</option>
                         <?php
                             $bulan_names = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-                            foreach ($bulan_names as $idx => $nama_bulan):
-                        ?>
+                        foreach ($bulan_names as $idx => $nama_bulan) :
+                            ?>
                             <option value="<?= $idx + 1 ?>" 
-                                <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($nama_bulan, ENT_QUOTES) ?>
+                            <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($nama_bulan, ENT_QUOTES) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -83,7 +83,7 @@
     </div>
 
     <!-- Alert: Pilih Filter Terlebih Dahulu -->
-    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])): ?>
+    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) : ?>
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
             <strong>⚠️ Perhatian:</strong> Silakan pilih <strong>Tahun Ajaran</strong> dan <strong>Kelas</strong> di filter untuk menampilkan data absensi.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -91,7 +91,7 @@
     <?php endif; ?>
 
     <!-- Statistics Cards -->
-    <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])): ?>
+    <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) : ?>
     <div class="row g-2 mb-3">
         <div class="col-md">
             <div class="card bg-success text-white text-center shadow-sm">
@@ -137,7 +137,7 @@
     <?php endif; ?>
 
     <!-- Export Buttons -->
-    <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])): ?>
+    <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) : ?>
     <div class="mb-3">
         <span class="text-muted me-2">📥 Export:</span>
         <a href="<?= url('/laporan/absensi/print?' . http_build_query($filter)) ?>"
@@ -161,53 +161,52 @@
     <?php endif; ?>
 
     <!-- Data Empty State -->
-    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])): ?>
+    <?php if (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) : ?>
         <div class="alert alert-info text-center py-5" style="border: 2px dashed #0c63e4; background-color: #e7f3ff;">
             <h5 class="mb-2">📋 Laporan Absensi</h5>
             <p class="mb-0 text-muted">Pilih <strong>Tahun Ajaran</strong> dan <strong>Kelas</strong> di filter untuk menampilkan data absensi siswa</p>
         </div>
-    <?php else: ?>
-
+    <?php else : ?>
     <!-- Dynamic Title -->
     <div class="mb-3">
         <h5 class="mb-0">
             <?php
                 $title_parts = ['📋 Laporan Absensi'];
-                
-                if (!empty($filter['tahun_ajaran_id'])) {
-                    $ta_info = '';
-                    foreach ($tahunAjaranList as $ta) {
-                        if ($ta['id'] == $filter['tahun_ajaran_id']) {
-                            $ta_info = $ta['tahun'];
-                            break;
-                        }
-                    }
-                    if (!empty($ta_info)) {
-                        $title_parts[] = htmlspecialchars($ta_info, ENT_QUOTES);
+
+            if (!empty($filter['tahun_ajaran_id'])) {
+                $ta_info = '';
+                foreach ($tahunAjaranList as $ta) {
+                    if ($ta['id'] == $filter['tahun_ajaran_id']) {
+                        $ta_info = $ta['tahun'];
+                        break;
                     }
                 }
-                
-                if (!empty($filter['kelas_id'])) {
-                    $kelas_name = '';
-                    foreach ($kelasList as $kelas) {
-                        if ($kelas['id'] == $filter['kelas_id']) {
-                            $kelas_name = $kelas['nama_kelas'];
-                            break;
-                        }
-                    }
-                    if (!empty($kelas_name)) {
-                        $title_parts[] = htmlspecialchars($kelas_name, ENT_QUOTES);
+                if (!empty($ta_info)) {
+                    $title_parts[] = htmlspecialchars($ta_info, ENT_QUOTES);
+                }
+            }
+
+            if (!empty($filter['kelas_id'])) {
+                $kelas_name = '';
+                foreach ($kelasList as $kelas) {
+                    if ($kelas['id'] == $filter['kelas_id']) {
+                        $kelas_name = $kelas['nama_kelas'];
+                        break;
                     }
                 }
-                
-                if (!empty($filter['bulan'])) {
-                    $bulan_names = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                    $bulan_name = $bulan_names[$filter['bulan']] ?? '';
-                    if (!empty($bulan_name)) {
-                        $title_parts[] = $bulan_name;
-                    }
+                if (!empty($kelas_name)) {
+                    $title_parts[] = htmlspecialchars($kelas_name, ENT_QUOTES);
                 }
-                
+            }
+
+            if (!empty($filter['bulan'])) {
+                $bulan_names = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                $bulan_name = $bulan_names[$filter['bulan']] ?? '';
+                if (!empty($bulan_name)) {
+                    $title_parts[] = $bulan_name;
+                }
+            }
+
                 echo implode(' - ', $title_parts);
             ?>
         </h5>
@@ -232,12 +231,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($rekap)): ?>
+                    <?php if (empty($rekap)) : ?>
                         <tr>
                             <td colspan="10" class="text-center text-muted py-4">Tidak ada data rekap absensi.</td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($rekap as $idx => $item): ?>
+                    <?php else : ?>
+                        <?php foreach ($rekap as $idx => $item) : ?>
                             <tr>
                                 <td><?= $idx + 1 ?></td>
                                 <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>

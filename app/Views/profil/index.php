@@ -38,14 +38,14 @@
             <!-- Avatar & Status -->
             <div class="card shadow-sm mb-3">
                 <div class="card-body text-center">
-                    <?php if (!empty($profile['foto_url']) || !empty($profile['foto'])): ?>
+                    <?php if (!empty($profile['foto_url']) || !empty($profile['foto'])) : ?>
                         <div style="width: 120px; height: 120px; margin: 0 auto 1rem; border-radius: 50%; overflow: hidden; border: 3px solid #007bff;">
                             <img src="<?= htmlspecialchars($profile['foto_url'] ?? $profile['foto']) ?>" 
                                  alt="Foto Profil" 
                                  style="width: 100%; height: 100%; object-fit: cover;"
                                  onerror="this.style.display='none'">
                         </div>
-                    <?php else: ?>
+                    <?php else : ?>
                         <div style="font-size: 80px; margin-bottom: 1rem;">
                             <?php
                             $roleEmoji = [
@@ -84,13 +84,13 @@
                         <div class="col-6 text-muted small fw-bold">Role:</div>
                         <div class="col-6 small"><?= ucfirst($profile['role']) ?></div>
                     </div>
-                    <?php if (!empty($profile['created_at'])): ?>
+                    <?php if (!empty($profile['created_at'])) : ?>
                         <div class="row mb-3">
                             <div class="col-6 text-muted small fw-bold">Bergabung:</div>
                             <div class="col-6 small"><?= date('d M Y', strtotime($profile['created_at'])) ?></div>
                         </div>
                     <?php endif; ?>
-                    <?php if (!empty($profile['last_login'])): ?>
+                    <?php if (!empty($profile['last_login'])) : ?>
                         <div class="row">
                             <div class="col-6 text-muted small fw-bold">Login Terakhir:</div>
                             <div class="col-6 small"><?= date('d M Y H:i', strtotime($profile['last_login'])) ?></div>
@@ -132,7 +132,7 @@
                         </div>
                     </div>
 
-                    <?php if ($activeRole === 'siswa'): ?>
+                    <?php if ($activeRole === 'siswa') : ?>
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -182,7 +182,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php if ($activeRole === 'guru'): ?>
+                    <?php if ($activeRole === 'guru') : ?>
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -221,15 +221,15 @@
                                 <div class="mb-3">
                                     <label class="form-label text-muted small fw-bold">📚 Mata Pelajaran yang Diajar</label>
                                     <p class="mb-0">
-                                        <?php if (!empty($profile['mapel'])): ?>
+                                        <?php if (!empty($profile['mapel'])) : ?>
                                             <div class="mt-2">
-                                                <?php foreach ($profile['mapel'] as $m): ?>
+                                                <?php foreach ($profile['mapel'] as $m) : ?>
                                                     <span class="badge bg-info me-2 mb-2">
                                                         <?= htmlspecialchars($m['nama'] ?? $m['kode'] ?? '-') ?>
                                                     </span>
                                                 <?php endforeach; ?>
                                             </div>
-                                        <?php else: ?>
+                                        <?php else : ?>
                                             <span class="text-muted">-</span>
                                         <?php endif; ?>
                                     </p>
@@ -239,7 +239,7 @@
                     <?php endif; ?>
 
                     <!-- Detail Pribadi (jika ada) -->
-                    <?php if (!empty($profile['tempat_lahir']) || !empty($profile['tanggal_lahir']) || !empty($profile['agama'])): ?>
+                    <?php if (!empty($profile['tempat_lahir']) || !empty($profile['tanggal_lahir']) || !empty($profile['agama'])) : ?>
                         <hr class="my-4">
 
                         <h5 class="mb-3">👤 Detail Pribadi</h5>

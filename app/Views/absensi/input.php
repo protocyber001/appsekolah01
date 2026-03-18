@@ -8,7 +8,7 @@
         <a href="<?= url('/absensi') ?>" class="btn btn-secondary">← Kembali</a>
     </div>
 
-    <?php if (isset($_SESSION['flash_error'])): ?>
+    <?php if (isset($_SESSION['flash_error'])) : ?>
         <div class="alert alert-danger alert-dismissible fade show">
             <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -62,11 +62,11 @@
         </div>
     </div>
 
-    <?php if (empty($siswa)): ?>
+    <?php if (empty($siswa)) : ?>
         <div class="alert alert-warning">
             ⚠️ Tidak ada siswa terdaftar di kelas ini untuk tahun ajaran aktif.
         </div>
-    <?php else: ?>
+    <?php else : ?>
         <form id="form-absensi" 
               data-action="<?= url('/absensi/kelas/' . $kelas['id'] . '/simpan') ?>" 
               data-method="POST">
@@ -100,16 +100,16 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($siswa as $index => $s): ?>
+                                <?php foreach ($siswa as $index => $s) : ?>
                                     <tr>
                                         <td><?= $index + 1 ?></td>
                                         <td>
-                                            <?php if (!empty($s['foto'])): ?>
+                                            <?php if (!empty($s['foto'])) : ?>
                                                 <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($s['foto'], ENT_QUOTES)) ?>" 
                                                      alt="Foto" 
                                                      class="rounded-circle"
                                                      style="width:40px;height:40px;object-fit:cover;">
-                                            <?php else: ?>
+                                            <?php else : ?>
                                                 <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white" 
                                                      style="width:40px;height:40px;">
                                                     <?= strtoupper(substr($s['nama_lengkap'], 0, 1)) ?>

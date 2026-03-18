@@ -1,21 +1,22 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * KalendarAkademikModel — Kelola kalender akademik, libur, dan kegiatan sekolah
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class KalendarAkademikModel extends Model
 {
     protected string $table = 'kalender_akademik';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Ambil semua event kalender per tahun ajaran
-     * @param int $tahunAjaranId
-     * @param string $tipe Filter by tipe (null = semua)
+ *
+     * @param  int $tahunAjaranId
+     * @param  string $tipe Filter by tipe (null = semua)
      * @return array
-     */
+*/
     public function getByTahunAjaran(int $tahunAjaranId, ?string $tipe = null): array
     {
         $sql = "
@@ -25,13 +26,11 @@ class KalendarAkademikModel extends Model
             WHERE ka.tahun_ajaran_id = :tahun_ajaran_id
             AND ka.deleted_at IS NULL
         ";
-
         if ($tipe) {
             $sql .= " AND ka.tipe = :tipe";
         }
 
         $sql .= " ORDER BY ka.tanggal_mulai ASC";
-
         $stmt = $this->pdo->prepare($sql);
         $bindings = [':tahun_ajaran_id' => $tahunAjaranId];
         if ($tipe) {
@@ -44,11 +43,12 @@ class KalendarAkademikModel extends Model
 
     /**
      * Ambil event antara 2 tanggal (untuk calendar view)
-     * @param int $tahunAjaranId
-     * @param string $dateStart (format: YYYY-MM-DD)
-     * @param string $dateEnd
+     *
+     * @param  int $tahunAjaranId
+     * @param  string $dateStart (format: YYYY-MM-DD)
+     * @param  string $dateEnd
      * @return array
-     */
+*/
     public function getEventsByDateRange(int $tahunAjaranId, string $dateStart, string $dateEnd): array
     {
         $sql = "
@@ -80,7 +80,6 @@ class KalendarAkademikModel extends Model
             
             ORDER BY start_date ASC
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             $tahunAjaranId,
@@ -94,13 +93,13 @@ class KalendarAkademikModel extends Model
             $dateStart,
             $dateEnd
         ]);
-
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Create event kalender
-     * @param array $data {
+     *
+     * @param  array $data {
      *     'tahun_ajaran_id': 1,
      *     'judul': 'Ujian Akhir Semester',
      *     'tanggal_mulai': '2026-05-01',
@@ -109,9 +108,9 @@ class KalendarAkademikModel extends Model
      *     'deskripsi': '...',
      *     'warna': '#ffc107'
      * }
-     * @param int $userId
+     * @param  int $userId
      * @return int Event ID
-     */
+*/
     public function createEvent(array $data, int $userId): int
     {
         $sql = "
@@ -120,7 +119,6 @@ class KalendarAkademikModel extends Model
             VALUES
             (:tahun_ajaran_id, :judul, :deskripsi, :tanggal_mulai, :tanggal_selesai, :tipe, :warna, :created_by)
         ";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tahun_ajaran_id' => $data['tahun_ajaran_id'],
@@ -132,21 +130,20 @@ class KalendarAkademikModel extends Model
             ':warna' => $data['warna'] ?? '#007bff',
             ':created_by' => $userId
         ]);
-
         return (int) $this->pdo->lastInsertId();
     }
 
     /**
      * Update event kalender
-     * @param int $id
-     * @param array $data
+     *
+     * @param  int $id
+     * @param  array $data
      * @return bool
-     */
+*/
     public function updateEvent(int $id, array $data): bool
     {
         $updates = [];
         $bindings = [':id' => $id];
-
         $fields = ['judul', 'deskripsi', 'tanggal_mulai', 'tanggal_selesai', 'tipe', 'warna'];
         foreach ($fields as $field) {
             if (isset($data[$field])) {
@@ -161,17 +158,17 @@ class KalendarAkademikModel extends Model
 
         $updates[] = "updated_at = NOW()";
         $sql = "UPDATE kalender_akademik SET " . implode(', ', $updates) . " WHERE id = :id";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($bindings);
     }
 
     /**
      * Delete event (soft delete)
-     * @param int $id
-     * @param int $userId
+     *
+     * @param  int $id
+     * @param  int $userId
      * @return bool
-     */
+*/
     public function deleteEvent(int $id, int $userId): bool
     {
         $sql = "
@@ -179,16 +176,16 @@ class KalendarAkademikModel extends Model
             SET deleted_at = NOW(), deleted_by = :user_id
             WHERE id = :id AND deleted_at IS NULL
         ";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id, ':user_id' => $userId]);
     }
 
     /**
      * Restore event (dari soft delete)
-     * @param int $id
+     *
+     * @param  int $id
      * @return bool
-     */
+*/
     public function restoreEvent(int $id): bool
     {
         $sql = "
@@ -196,7 +193,6 @@ class KalendarAkademikModel extends Model
             SET deleted_at = NULL, deleted_by = NULL
             WHERE id = :id
         ";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id]);
     }

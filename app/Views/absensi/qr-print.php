@@ -30,7 +30,7 @@
 
         <!-- Grid of QR Codes (6 per row for A4) -->
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; padding: 1rem;">
-            <?php foreach ($siswa_list as $index => $siswa): ?>
+            <?php foreach ($siswa_list as $index => $siswa) : ?>
                 <div style="text-align: center; page-break-inside: avoid;">
                     <img src="<?= htmlspecialchars($siswa['qr_url']) ?>" 
                          alt="QR <?= htmlspecialchars($siswa['nama']) ?>"

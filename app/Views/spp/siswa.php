@@ -1,24 +1,32 @@
 <?php
+
 /**
  * View: Pembayaran SPP Siswa/Ortu — Personal Dashboard
- */
+*/
 
 // Helper format rupiah
-$formatRupiah = function($nilai) {
+$formatRupiah = function ($nilai) {
+
     return 'Rp ' . number_format((float)$nilai, 0, ',', '.');
 };
-
 // Helper format tanggal
-$formatTanggal = function($date) {
-    if (!$date) return '—';
+$formatTanggal = function ($date) {
+
+    if (!$date) {
+        return '—';
+    }
     $bulan = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $d = new DateTime($date);
     return $d->format('d') . ' ' . $bulan[(int)$d->format('m')] . ' ' . $d->format('Y');
 };
+$isTerlambat = function ($tanggalJatuhTempo, $statusBayar) {
 
-$isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
-    if ($statusBayar === 'sudah_bayar') return false;
-    if (!$tanggalJatuhTempo) return false;
+    if ($statusBayar === 'sudah_bayar') {
+        return false;
+    }
+    if (!$tanggalJatuhTempo) {
+        return false;
+    }
     return strtotime($tanggalJatuhTempo) < time();
 };
 ?>
@@ -37,22 +45,26 @@ $isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
     </div>
 
     <!-- ALERT: WARNING TERLAMBAT -->
-    <?php if ($statistik['terlambat'] > 0): ?>
+    <?php if ($statistik['terlambat'] > 0) :
+        ?>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <strong>⚠️ PERHATIAN!</strong>
             <p class="mb-0">Anda memiliki <strong><?= $statistik['terlambat'] ?> bulan</strong> pembayaran SPP yang <strong>TERLAMBAT</strong>. Harap segera melakukan pembayaran untuk menghindari denda.</p>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
     <!-- ALERT: WARNING MENUNGGAK -->
-    <?php if ($statistik['belumBayar'] >= 3): ?>
+    <?php if ($statistik['belumBayar'] >= 3) :
+        ?>
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
             <strong>⚠️ PENTING!</strong>
             <p class="mb-0">Anda memiliki <strong><?= $statistik['belumBayar'] ?> bulan</strong> pembayaran SPP yang belum diselesaikan. Segera hubungi bendahara sekolah untuk info lebih lanjut.</p>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
     <!-- STATISTIK CARDS -->
     <div class="row mb-4">
@@ -122,7 +134,8 @@ $isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
     </div>
 
     <!-- TAGIHAN BERIKUTNYA (HIGHLIGHT) -->
-    <?php if ($tagihanBerikutnya): ?>
+    <?php if ($tagihanBerikutnya) :
+        ?>
         <div class="card border-warning mb-4 shadow-sm">
             <div class="card-header bg-warning text-dark">
                 <h6 class="mb-0">📌 Tagihan Berikutnya</h6>
@@ -152,11 +165,14 @@ $isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
                 </div>
             </div>
         </div>
-    <?php else: ?>
+        <?php
+    else :
+        ?>
         <div class="alert alert-success mb-4">
             <strong>✅ Selamat!</strong> Tidak ada tagihan yang belum dibayarkan.
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 
     <!-- RIWAYAT PEMBAYARAN (TABEL) -->
     <div class="card shadow-sm">
@@ -175,14 +191,18 @@ $isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($spp)): ?>
+                    <?php if (empty($spp)) :
+                        ?>
                         <tr>
                             <td colspan="5" class="text-center text-muted py-4">
                                 Tidak ada data pembayaran SPP.
                             </td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($spp as $item): ?>
+                        <?php
+                    else :
+                        ?>
+                        <?php foreach ($spp as $item) :
+                            ?>
                             <tr class="<?= $isTerlambat($item['tanggal_jatuh_tempo'], $item['status_bayar']) ? 'table-danger' : '' ?>">
                                 <td>
                                     <strong>
@@ -195,32 +215,44 @@ $isTerlambat = function($tanggalJatuhTempo, $statusBayar) {
                                 </td>
                                 <td>
                                     <?= $formatTanggal($item['tanggal_jatuh_tempo']) ?>
-                                    <?php if ($isTerlambat($item['tanggal_jatuh_tempo'], $item['status_bayar'])): ?>
+                                    <?php if ($isTerlambat($item['tanggal_jatuh_tempo'], $item['status_bayar'])) :
+                                        ?>
                                         <br><span class="badge bg-danger">Terlambat</span>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </td>
                                 <td>
-                                    <?php if ($item['status_bayar'] === 'sudah_bayar'): ?>
+                                    <?php if ($item['status_bayar'] === 'sudah_bayar') :
+                                        ?>
                                         <span class="badge bg-success">✅ Sudah Bayar</span>
-                                        <?php if (!empty($item['tanggal_bayar'])): ?>
+                                        <?php if (!empty($item['tanggal_bayar'])) :
+                                            ?>
                                             <br><small class="text-muted"><?= $formatTanggal($item['tanggal_bayar']) ?></small>
-                                        <?php endif; ?>
-                                    <?php else: ?>
+                                            <?php
+                                        endif; ?>
+                                        <?php
+                                    else :
+                                        ?>
                                         <span class="badge bg-warning">⏳ Menunggu Pembayaran</span>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </td>
                                 <td>
-                                    <?php if ($item['status_bayar'] === 'sudah_bayar' && !empty($item['id'])): ?>
+                                    <?php if ($item['status_bayar'] === 'sudah_bayar' && !empty($item['id'])) :
+                                        ?>
                                         <a href="<?= url('/spp/' . (int)$item['id'] . '/bukti') ?>" 
                                            class="btn btn-sm btn-outline-primary"
                                            title="Lihat Bukti Pembayaran">
                                             📄 Bukti
                                         </a>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                            <?php
+                        endforeach; ?>
+                        <?php
+                    endif; ?>
                 </tbody>
             </table>
         </div>

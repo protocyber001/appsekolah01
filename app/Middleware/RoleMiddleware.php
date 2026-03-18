@@ -1,16 +1,17 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Role Middleware — Validasi User Role/Permission
  * ═══════════════════════════════════════════════════════════════════════════
  * Middleware ini memastikan user memiliki role yang tepat untuk mengakses resource.
- * 
+ *
  * Roles yang didukung:
  * - admin : Admin/TU (full access)
  * - guru  : Guru (input nilai, absensi, lihat jadwal)
  * - siswa : Siswa (lihat data sendiri)
  * - ortu  : Orang Tua (lihat data anak)
- * 
+ *
  * Cara pakai di routes.php:
  * Router::add('GET', '/siswa', 'SiswaController', 'index', ['auth', 'role:admin'])
  * Router::add('GET', '/nilai', 'NilaiController', 'index', ['auth', 'role:admin,guru'])
@@ -23,46 +24,46 @@ class RoleMiddleware
      * Daftar role yang diizinkan untuk mengakses resource
      */
     private array $allowedRoles = [];
-    
+
     /**
      * Constructor - terima daftar role yang diizinkan
-     * 
+     *
      * @param string ...$roles Daftar role yang diizinkan (variadic)
      */
     public function __construct(string ...$roles)
     {
         $this->allowedRoles = $roles;
     }
-    
+
     /**
      * Handle role validation
-     * 
+     *
      * @return void
      */
     public function handle(): void
     {
         $allowedRoles = $this->allowedRoles;
-        
+
         // Ambil role user dari session
         $userRole = $_SESSION['user']['role'] ?? null;
-        
+
         // Jika user tidak punya role atau role tidak sesuai
         if (!$userRole || !in_array($userRole, $allowedRoles)) {
             $this->handleForbidden($allowedRoles);
         }
     }
-    
+
     /**
      * Handle forbidden access (role tidak sesuai)
-     * 
-     * @param array $allowedRoles List role yang diizinkan
+     *
+     * @param  array $allowedRoles List role yang diizinkan
      * @return never
      */
     private function handleForbidden(array $allowedRoles): never
     {
         $userRole = $_SESSION['user']['role'] ?? 'guest';
         $userName = $_SESSION['user']['nama'] ?? 'User';
-        
+
         // Cek apakah ini request AJAX/API
         if ($this->isAjaxRequest() || $this->isApiRequest()) {
             // Return JSON response
@@ -71,10 +72,10 @@ class RoleMiddleware
                 "Role yang diizinkan: " . implode(', ', $allowedRoles)
             );
         }
-        
+
         // Web request: tampilkan halaman 403
         http_response_code(403);
-        
+
         // Cek apakah view 403 ada
         $view403 = APP_PATH . '/Views/errors/403.php';
         if (file_exists($view403)) {
@@ -86,7 +87,7 @@ class RoleMiddleware
                 'message'       => 'Anda tidak memiliki akses ke halaman ini.',
             ];
             extract($data);
-            
+
             require_once APP_PATH . '/Views/layouts/header.php';
             require_once $view403;
             require_once APP_PATH . '/Views/layouts/footer.php';
@@ -94,24 +95,24 @@ class RoleMiddleware
             // Fallback 403 HTML
             echo $this->fallback403Html($userName, $userRole, $allowedRoles);
         }
-        
+
         exit;
     }
-    
+
     /**
      * Cek apakah request adalah AJAX
-     * 
+     *
      * @return bool
      */
     private function isAjaxRequest(): bool
     {
-        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) 
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
     }
-    
+
     /**
      * Cek apakah request adalah API
-     * 
+     *
      * @return bool
      */
     private function isApiRequest(): bool
@@ -121,29 +122,29 @@ class RoleMiddleware
         if (str_contains($accept, 'application/json')) {
             return true;
         }
-        
+
         // Cek URL path dimulai dengan /api/
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         if (str_starts_with($requestUri, '/api/')) {
             return true;
         }
-        
+
         return false;
     }
-    
+
     /**
      * Fallback HTML untuk 403 error (jika view file tidak ada)
-     * 
-     * @param string $userName Nama user
-     * @param string $userRole Role user saat ini
-     * @param array $allowedRoles List role yang diizinkan
+     *
+     * @param  string $userName Nama user
+     * @param  string $userRole Role user saat ini
+     * @param  array $allowedRoles List role yang diizinkan
      * @return string HTML content
      */
     private function fallback403Html(string $userName, string $userRole, array $allowedRoles): string
     {
         $baseUrl = url('/dashboard');
         $rolesText = implode(', ', $allowedRoles);
-        
+
         return '<!DOCTYPE html>
 <html lang="id">
 <head>

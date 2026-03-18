@@ -1,16 +1,13 @@
 <?php
+
 /**
  * View: Detail Data Guru
  * Data dari Controller: $guru (array dengan relasi mapel)
- */
+*/
 
-$fotoUrl = !empty($guru['foto']) 
-    ? url('/uploads/foto_guru/' . $guru['foto']) 
-    : url('/assets/img/avatar-placeholder.png');
-
-
+$fotoUrl = !empty($guru['foto']) ? url('/uploads/foto_guru/' . $guru['foto']) : url('/assets/img/avatar-placeholder.png');
 $status = isset($guru['status']) && $guru['status'] !== null ? (string)$guru['status'] : 'aktif';
-$statusBadge = match($status) {
+$statusBadge = match ($status) {
     'aktif' => '<span class="badge badge-success">Aktif</span>',
     'cuti' => '<span class="badge badge-warning">Cuti</span>',
     'pensiun' => '<span class="badge badge-secondary">Pensiun</span>',
@@ -49,11 +46,15 @@ $statusBadge = match($status) {
             </p>
             <div class="detail-badges">
                 <?= $statusBadge ?>
-                <?php if ($guru['is_active']): ?>
+                <?php if ($guru['is_active']) :
+                    ?>
                     <span class="badge badge-info">Akun Aktif</span>
-                <?php else: ?>
+                    <?php
+                else :
+                    ?>
                     <span class="badge badge-danger">Akun Nonaktif</span>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
         </div>
     </div>
@@ -87,11 +88,15 @@ $statusBadge = match($status) {
                     <tr>
                         <th>Status Akun</th>
                         <td>
-                            <?php if ($guru['is_active']): ?>
+                            <?php if ($guru['is_active']) :
+                                ?>
                                 <span class="badge badge-success">Aktif</span>
-                            <?php else: ?>
+                                <?php
+                            else :
+                                ?>
                                 <span class="badge badge-danger">Nonaktif</span>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </td>
                     </tr>
                 </table>
@@ -140,42 +145,52 @@ $statusBadge = match($status) {
         <!-- Tab 3: Mata Pelajaran yang Diampu -->
         <div class="tab-pane" data-tab="mapel">
             <div class="detail-section">
-                <?php 
+                <?php
                 // Pisahkan mapel aktif dan di gudang
                 $mapelAktif = array_filter($mapel_guru ?? [], fn($m) => $m['status_mapel'] === 'aktif');
                 $mapelGudang = array_filter($mapel_guru ?? [], fn($m) => $m['status_mapel'] === 'gudang');
                 ?>
                 
-                <?php if (!empty($mapelAktif)): ?>
+                <?php if (!empty($mapelAktif)) :
+                    ?>
                     <div class="mapel-section">
                         <h4 class="mapel-section-title">Mapel Aktif:</h4>
                         <div class="mapel-badges">
-                            <?php foreach ($mapelAktif as $m): ?>
+                            <?php foreach ($mapelAktif as $m) :
+                                ?>
                                 <span class="badge badge-mapel aktif">
                                     <?= htmlspecialchars($m['kode'] ?? '—') ?> — <?= htmlspecialchars($m['nama'] ?? '—') ?>
                                 </span>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </div>
                     </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
-                <?php if (!empty($mapelGudang)): ?>
+                <?php if (!empty($mapelGudang)) :
+                    ?>
                     <div class="mapel-section" style="margin-top: 1rem;">
                         <h4 class="mapel-section-title">Riwayat (Di Gudang):</h4>
                         <div class="mapel-badges">
-                            <?php foreach ($mapelGudang as $m): ?>
+                            <?php foreach ($mapelGudang as $m) :
+                                ?>
                                 <span class="badge badge-mapel gudang" 
                                       title="Mapel ini sedang di Gudang (soft deleted)">
                                     🗑️ <?= htmlspecialchars($m['kode'] ?? '—') ?> — <?= htmlspecialchars($m['nama'] ?? '—') ?>
                                 </span>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </div>
                     </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
-                <?php if (empty($mapelAktif) && empty($mapelGudang)): ?>
+                <?php if (empty($mapelAktif) && empty($mapelGudang)) :
+                    ?>
                     <p class="text-muted">Belum ada mata pelajaran yang diampu.</p>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
         </div>
 
@@ -188,12 +203,14 @@ $statusBadge = match($status) {
                         <th>Terdaftar Sejak</th>
                         <td><?= date('d F Y, H:i', strtotime($guru['created_at'])) ?></td>
                     </tr>
-                    <?php if (!empty($guru['updated_at'])): ?>
+                    <?php if (!empty($guru['updated_at'])) :
+                        ?>
                     <tr>
                         <th>Terakhir Diperbarui</th>
                         <td><?= date('d F Y, H:i', strtotime($guru['updated_at'])) ?></td>
                     </tr>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </table>
                 </div>
             </div>

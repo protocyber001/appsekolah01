@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: mapel/index.php — Halaman Daftar Mata Pelajaran
@@ -6,7 +7,7 @@
  * Hanya admin yang boleh akses.
  * Fitur: search, toggle aktif, edit, hapus (soft delete).
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once __DIR__ . '/../layouts/header.php';
 ?>

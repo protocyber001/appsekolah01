@@ -23,7 +23,7 @@
                     <div class="col-md-4">
                         <label for="bulan-generate" class="form-label">Bulan <span class="text-danger">*</span></label>
                         <select class="form-select" id="bulan-generate" name="bulan" required>
-                            <?php for ($b = 1; $b <= 12; $b++): ?>
+                            <?php for ($b = 1; $b <= 12; $b++) : ?>
                                 <option value="<?= $b ?>" <?= $b == date('n') ? 'selected' : '' ?>>
                                     <?= date('F', mktime(0, 0, 0, $b, 1)) ?>
                                 </option>

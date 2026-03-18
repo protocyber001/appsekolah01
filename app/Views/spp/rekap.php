@@ -21,7 +21,7 @@
                     <label for="filter-kelas-rekap" class="form-label">Kelas</label>
                     <select class="form-select" id="filter-kelas-rekap">
                         <option value="">-- Semua Kelas --</option>
-                        <?php foreach ($kelas ?? [] as $k): ?>
+                        <?php foreach ($kelas ?? [] as $k) : ?>
                             <option value="<?= $k['id'] ?>" <?= $k['id'] == ($kelasId ?? 0) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($k['nama_kelas']) ?>
                             </option>
@@ -55,12 +55,12 @@
                         </tr>
                     </thead>
                     <tbody id="tbody-rekap">
-                        <?php if (empty($rekap)): ?>
+                        <?php if (empty($rekap)) : ?>
                             <tr>
                                 <td colspan="6" class="text-center text-muted">Tidak ada data rekap</td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($rekap as $r): ?>
+                        <?php else : ?>
+                            <?php foreach ($rekap as $r) : ?>
                                 <tr>
                                     <td>
                                         <strong>
@@ -114,12 +114,12 @@
                         </tr>
                     </thead>
                     <tbody id="tbody-tunggakan">
-                        <?php if (empty($tunggakan)): ?>
+                        <?php if (empty($tunggakan)) : ?>
                             <tr>
                                 <td colspan="6" class="text-center text-muted">Tidak ada tunggakan</td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($tunggakan as $idx => $t): ?>
+                        <?php else : ?>
+                            <?php foreach ($tunggakan as $idx => $t) : ?>
                                 <tr>
                                     <td><?= $idx + 1 ?></td>
                                     <td><?= htmlspecialchars($t['nama_lengkap']) ?></td>

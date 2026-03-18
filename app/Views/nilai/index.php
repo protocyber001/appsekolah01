@@ -18,7 +18,7 @@
                 📋 Daftar Kelas & Mapel
             </button>
         </li>
-        <?php if ($isAdmin): ?>
+        <?php if ($isAdmin) : ?>
             <li class="nav-item">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-bobot">
                     ⚖️ Pengaturan Bobot
@@ -46,7 +46,7 @@
                             <label for="filter-kelas" class="form-label">Kelas</label>
                             <select class="form-select" id="filter-kelas">
                                 <option value="">-- Semua Kelas --</option>
-                                <?php foreach ($kelas as $k): ?>
+                                <?php foreach ($kelas as $k) : ?>
                                     <option value="<?= $k['id'] ?>">
                                         <?= htmlspecialchars($k['nama_kelas']) ?> - Kelas <?= htmlspecialchars($k['tingkat']) ?>
                                     </option>
@@ -57,7 +57,7 @@
                             <label for="filter-mapel" class="form-label">Mata Pelajaran</label>
                             <select class="form-select" id="filter-mapel">
                                 <option value="">-- Semua Mapel --</option>
-                                <?php foreach ($mapel as $m): ?>
+                                <?php foreach ($mapel as $m) : ?>
                                     <option value="<?= $m['id'] ?>">
                                         [<?= htmlspecialchars($m['kode']) ?>] <?= htmlspecialchars($m['nama']) ?>
                                     </option>
@@ -109,7 +109,7 @@
         </div>
 
         <!-- Tab: Pengaturan Bobot -->
-        <?php if ($isAdmin): ?>
+        <?php if ($isAdmin) : ?>
         <div class="tab-pane fade" id="tab-bobot">
             <div class="card">
                 <div class="card-body">

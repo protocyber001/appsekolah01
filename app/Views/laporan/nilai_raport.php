@@ -96,7 +96,7 @@
 
     <!-- Tab 1: Per Mata Pelajaran -->
     <div class="tab-content active" id="content-mapel">
-        <?php if (empty($raport)): ?>
+        <?php if (empty($raport)) : ?>
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <h5 class="alert-heading">⚠️ Data Raport Kosong</h5>
                 <p class="mb-0">
@@ -106,7 +106,7 @@
                 <hr>
                 <a href="<?= url('/nilai') ?>" class="btn btn-sm btn-primary">📝 Input Nilai</a>
             </div>
-        <?php else: ?>
+        <?php else : ?>
         <div class="table-responsive card shadow-sm">
             <table class="table table-hover mb-0">
                 <thead class="table-dark sticky-top">
@@ -123,14 +123,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($raport)): ?>
+                    <?php if (empty($raport)) : ?>
                         <tr>
                             <td colspan="9" class="text-center text-muted py-4">
                                 Tidak ada data raport untuk siswa ini.
                             </td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($raportByMapel as $mapelNama => $nilai): ?>
+                    <?php else : ?>
+                        <?php foreach ($raportByMapel as $mapelNama => $nilai) : ?>
                             <?php $nilaiFirst = $nilai[0]; ?>
                             <tr <?= !$nilaiFirst['lulus'] ? 'class="table-danger"' : '' ?>>
                                 <td>
@@ -161,9 +161,13 @@
                                     <?php
                                         $rata = (float)($nilaiFirst['nilai_rata'] ?? 0);
                                         $class = '';
-                                        if ($rata >= 85) $class = 'text-success';
-                                        elseif ($rata >= 70) $class = 'text-warning';
-                                        elseif ($rata > 0) $class = 'text-danger';
+                                    if ($rata >= 85) {
+                                        $class = 'text-success';
+                                    } elseif ($rata >= 70) {
+                                        $class = 'text-warning';
+                                    } elseif ($rata > 0) {
+                                        $class = 'text-danger';
+                                    }
                                     ?>
                                     <span class="<?= $class ?>"><?= number_format($rata, 1, ',', '.') ?></span>
                                 </td>
@@ -186,7 +190,7 @@
 
     <!-- Tab 2: Per Tahun Ajaran -->
     <div class="tab-content" id="content-tahun">
-        <?php if (empty($raport)): ?>
+        <?php if (empty($raport)) : ?>
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <h5 class="alert-heading">⚠️ Data Raport Kosong</h5>
                 <p class="mb-0">
@@ -196,7 +200,7 @@
                 <hr>
                 <a href="<?= url('/nilai') ?>" class="btn btn-sm btn-primary">📝 Input Nilai</a>
             </div>
-        <?php else: ?>
+        <?php else : ?>
         <div class="table-responsive card shadow-sm">
             <table class="table table-hover mb-0">
                 <thead class="table-dark sticky-top">
@@ -213,21 +217,21 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($raportByTahun)): ?>
+                    <?php if (empty($raportByTahun)) : ?>
                         <tr>
                             <td colspan="9" class="text-center text-muted py-4">
                                 Tidak ada data raport untuk tahun ajaran ini.
                             </td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($raportByTahun as $tahunKey => $nilaiList): ?>
+                    <?php else : ?>
+                        <?php foreach ($raportByTahun as $tahunKey => $nilaiList) : ?>
                             <?php $firstItem = $nilaiList[0]; ?>
                             <tr class="table-primary fw-bold">
                                 <td colspan="9">
                                     📅 <?= htmlspecialchars($firstItem['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($firstItem['semester'], ENT_QUOTES) ?>
                                 </td>
                             </tr>
-                            <?php foreach ($nilaiList as $item): ?>
+                            <?php foreach ($nilaiList as $item) : ?>
                                 <tr <?= !$item['lulus'] ? 'class="table-warning"' : '' ?>>
                                     <td></td>
                                     <td><?= htmlspecialchars($item['nama_mapel'], ENT_QUOTES) ?></td>

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * ScanPortalController — Portal Scan QR Absensi untuk HP Petugas Piket
@@ -21,7 +22,7 @@
  *   Admin buat device → QR berisi URL /scan-portal/pairing/{pairing_token}
  *   HP scan → completePairing() → device_token disimpan ke localStorage
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once APP_PATH . '/Models/ScanDeviceModel.php';
 require_once APP_PATH . '/Models/JadwalPiketModel.php';
@@ -30,15 +31,13 @@ require_once APP_PATH . '/Models/SiswaModel.php';
 require_once APP_PATH . '/Models/TahunAjaranModel.php';
 require_once APP_PATH . '/Models/PengaturanModel.php';
 require_once APP_PATH . '/Helpers/QrTokenHelper.php';
-
 class ScanPortalController extends Controller
 {
-    private ScanDeviceModel  $deviceModel;
+    private ScanDeviceModel $deviceModel;
     private JadwalPiketModel $piketModel;
-    private AbsensiModel     $absensiModel;
-    private SiswaModel       $siswaModel;
+    private AbsensiModel $absensiModel;
+    private SiswaModel $siswaModel;
     private TahunAjaranModel $taModel;
-
     public function __construct()
     {
         $this->deviceModel  = new ScanDeviceModel();
@@ -54,12 +53,11 @@ class ScanPortalController extends Controller
      * Halaman utama portal scan.
      * Tidak ada auth middleware — otorisasi via device_token di JS localStorage.
      * JS fetch /api/scan-portal/status untuk memvalidasi perangkat.
-     */
+*/
     public function index(): void
     {
         $baseUrl  = defined('BASE_URL') ? BASE_URL : '';
         $settings = PengaturanModel::getCached();
-
         require_once APP_PATH . '/Views/scan-portal/index.php';
         exit;
     }
@@ -70,7 +68,7 @@ class ScanPortalController extends Controller
      *
      * Jika token valid   → aktifkan device, pass device_token ke view (→ simpan ke localStorage)
      * Jika token expired → tampilkan halaman error
-     */
+*/
     public function pairing(string $pairingToken): void
     {
         $device        = null;
@@ -79,16 +77,13 @@ class ScanPortalController extends Controller
         $success       = false;
         $error         = null;
         $baseUrl       = defined('BASE_URL') ? BASE_URL : '';
-
         $device = $this->deviceModel->findByPairingToken($pairingToken);
-
         if (!$device) {
             $error = 'Token pairing tidak valid atau sudah kedaluwarsa (berlaku 10 menit). '
                    . 'Minta admin untuk membuat pairing token baru.';
         } else {
             $ip        = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
             $completed = $this->deviceModel->completePairing((int)$device['id'], $ip);
-
             if ($completed) {
                 $deviceToken   = $device['device_token'];
                 $namaPerangkat = $device['nama_perangkat'];
@@ -109,18 +104,15 @@ class ScanPortalController extends Controller
      * GET /api/scan-portal/status
      * Header: X-Device-Token: {token}
      * Fallback query: ?device_token={token}
-     */
+*/
     public function apiStatus(): void
     {
-        $deviceToken = $_SERVER['HTTP_X_DEVICE_TOKEN']
-                    ?? $this->getQuery('device_token', '');
-
+        $deviceToken = $_SERVER['HTTP_X_DEVICE_TOKEN'] ?? $this->getQuery('device_token', '');
         if (!$deviceToken) {
             $this->json(['success' => false, 'message' => 'Device token diperlukan'], 401);
         }
 
         $device = $this->deviceModel->findByDeviceToken($deviceToken);
-
         if (!$device) {
             $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali. Lakukan pairing ulang.'], 403);
         }
@@ -136,16 +128,12 @@ class ScanPortalController extends Controller
         }
 
         $tahunAjaranId = (int)$tahunAjaran['id'];
-
-        // Info piket hari ini
+// Info piket hari ini
         $piketHariIni = $this->piketModel->getPiketHariIni($tahunAjaranId);
-
-        // Statistik device hari ini
+// Statistik device hari ini
         $totalScanHariIni = $this->deviceModel->getCountScanHariIni((int)$device['id']);
-
-        // Catat akses terakhir
+// Catat akses terakhir
         $this->deviceModel->recordUsage((int)$device['id'], $_SERVER['REMOTE_ADDR'] ?? '');
-
         $this->json([
             'success' => true,
             'data'    => [
@@ -173,17 +161,15 @@ class ScanPortalController extends Controller
      *
      * Untuk non-mobile device (laptop/PC) yang tidak bisa scan QR.
      * User copy token dari admin panel → paste di form portal.
-     */
+*/
     public function apiPairingManual(): void
     {
         $pairingToken = trim($this->getPost('pairing_token', ''));
-
         if (!$pairingToken) {
             $this->json(['success' => false, 'message' => 'Token pairing wajib diisi'], 422);
         }
 
         $device = $this->deviceModel->findByPairingToken($pairingToken);
-
         if (!$device) {
             $this->json([
                 'success' => false,
@@ -194,7 +180,6 @@ class ScanPortalController extends Controller
         // Lakukan pairing
         $ip        = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         $completed = $this->deviceModel->completePairing((int)$device['id'], $ip);
-
         if (!$completed) {
             $this->json(['success' => false, 'message' => 'Gagal mengaktifkan perangkat. Silakan coba lagi.'], 500);
         }
@@ -212,20 +197,18 @@ class ScanPortalController extends Controller
      * API: Check-in siswa via scan QR.
      * POST /api/scan-portal/check-in
      * Body JSON: { device_token, qr_token }
-     */
+*/
     public function apiCheckIn(): void
     {
         // ── Ambil input ────────────────────────────────────────────────────────
         $deviceToken = trim($this->getPost('device_token', ''));
         $qrToken     = trim($this->getPost('qr_token', ''));
-
         if (!$deviceToken || !$qrToken) {
             $this->json(['success' => false, 'message' => 'device_token dan qr_token wajib diisi'], 422);
         }
 
         // ── Validasi perangkat ─────────────────────────────────────────────────
         $device = $this->deviceModel->findByDeviceToken($deviceToken);
-
         if (!$device) {
             $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali.'], 403);
         }
@@ -236,7 +219,6 @@ class ScanPortalController extends Controller
 
         // ── Lookup siswa by QR token ───────────────────────────────────────────
         $siswa = $this->siswaModel->findByQrToken($qrToken);
-
         if (!$siswa) {
             $this->json([
                 'success' => false,
@@ -262,10 +244,8 @@ class ScanPortalController extends Controller
         $tahunAjaranId = (int)$tahunAjaran['id'];
         $siswaId       = (int)$siswa['id'];
         $tanggal       = date('Y-m-d');
-
-        // ── Ambil kelas siswa untuk tahun ajaran ini ───────────────────────────
+// ── Ambil kelas siswa untuk tahun ajaran ini ───────────────────────────
         $kelas = $this->siswaModel->getKelasAktif($siswaId, $tahunAjaranId);
-
         if (!$kelas) {
             $this->json([
                 'success' => false,
@@ -275,16 +255,11 @@ class ScanPortalController extends Controller
         }
 
         $kelasId = (int)$kelas['kelas_id'];
-
-        // ── Cek expiry kartu QR (jika aktif) ──────────────────────────────────
+// ── Cek expiry kartu QR (jika aktif) ──────────────────────────────────
         $settings   = PengaturanModel::getCached();
         $expiryDays = (int)($settings['qr_card_expiry'] ?? 0);
-
         if ($expiryDays > 0) {
-            $isValid = QrTokenHelper::isTokenValid(
-                $siswa['qr_token_generated_at'] ?? null,
-                $expiryDays
-            );
+            $isValid = QrTokenHelper::isTokenValid($siswa['qr_token_generated_at'] ?? null, $expiryDays);
             if (!$isValid) {
                 $this->json([
                     'success' => false,
@@ -297,14 +272,13 @@ class ScanPortalController extends Controller
 
         // ── Cek duplikat check-in hari ini ─────────────────────────────────────
         $existing = $this->absensiModel->getCheckInHariIni(
-            $siswaId, $tanggal, $kelasId, $tahunAjaranId
+            $siswaId,
+            $tanggal,
+            $kelasId,
+            $tahunAjaranId
         );
-
         if ($existing) {
-            $waktuLama = isset($existing['waktu_check_in'])
-                ? substr($existing['waktu_check_in'], 0, 5)
-                : '??:??';
-
+            $waktuLama = isset($existing['waktu_check_in']) ? substr($existing['waktu_check_in'], 0, 5) : '??:??';
             $this->json([
                 'success' => false,
                 'code'    => 'DUPLICATE',
@@ -328,8 +302,7 @@ class ScanPortalController extends Controller
         // ── Ambil guru piket hari ini ──────────────────────────────────────────
         $piketHariIni = $this->piketModel->getPiketHariIni($tahunAjaranId);
         $piketGuruId  = !empty($piketHariIni) ? (int)$piketHariIni[0]['guru_id'] : null;
-
-        // ── Simpan check-in ────────────────────────────────────────────────────
+// ── Simpan check-in ────────────────────────────────────────────────────
         $checkInId = $this->absensiModel->checkInByQr([
             'siswa_id'        => $siswaId,
             'kelas_id'        => $kelasId,
@@ -338,15 +311,13 @@ class ScanPortalController extends Controller
             'scan_device_id'  => (int)$device['id'],
             'piket_guru_id'   => $piketGuruId,
         ]);
-
         if (!$checkInId) {
             $this->json(['success' => false, 'message' => 'Gagal menyimpan absensi. Silakan coba lagi.'], 500);
         }
 
         // ── Catat penggunaan device ────────────────────────────────────────────
         $this->deviceModel->recordUsage((int)$device['id'], $_SERVER['REMOTE_ADDR'] ?? '');
-
-        // ── Response sukses ────────────────────────────────────────────────────
+// ── Response sukses ────────────────────────────────────────────────────
         $this->json([
             'success' => true,
             'message' => 'Check-in berhasil',

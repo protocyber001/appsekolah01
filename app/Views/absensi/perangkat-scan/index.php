@@ -36,13 +36,13 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             <h5 class="mb-0">Daftar Perangkat Terdaftar</h5>
         </div>
         <div class="card-body p-0">
-            <?php if (empty($perangkat)): ?>
+            <?php if (empty($perangkat)) : ?>
                 <div class="text-center text-muted py-5">
                     <div style="font-size:3rem">📱</div>
                     <p class="mt-2">Belum ada perangkat terdaftar.<br>
                        Klik <strong>Tambah Perangkat</strong> untuk mendaftarkan HP pertama.</p>
                 </div>
-            <?php else: ?>
+            <?php else : ?>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0" id="tbl-perangkat">
                         <thead class="table-light">
@@ -57,15 +57,15 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($perangkat as $i => $p): ?>
+                            <?php foreach ($perangkat as $i => $p) : ?>
                             <tr id="row-<?= (int)$p['id'] ?>">
                                 <td><?= $i + 1 ?></td>
                                 <td>
                                     <strong><?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES) ?></strong>
-                                    <?php if (!(bool)$p['is_active'] && !empty($p['pairing_token'])): ?>
-                                        <?php if (strtotime($p['pairing_expires_at']) > time()): ?>
+                                    <?php if (!(bool)$p['is_active'] && !empty($p['pairing_token'])) : ?>
+                                        <?php if (strtotime($p['pairing_expires_at']) > time()) : ?>
                                             <br><small class="text-warning">⏳ Menunggu pairing</small>
-                                        <?php else: ?>
+                                        <?php else : ?>
                                             <br><small class="text-danger">⚠️ Token kadaluarsa</small>
                                         <?php endif; ?>
                                     <?php endif; ?>
@@ -77,9 +77,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                     </span>
                                 </td>
                                 <td class="text-muted small">
-                                    <?= $p['last_used_at']
-                                        ? date('d/m/Y H:i', strtotime($p['last_used_at']))
-                                        : '—' ?>
+                                    <?= $p['last_used_at'] ? date('d/m/Y H:i', strtotime($p['last_used_at'])) : '—' ?>
                                 </td>
                                 <td class="small"><?= htmlspecialchars($p['registered_by_name'] ?? '—', ENT_QUOTES) ?></td>
                                 <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES) ?></td>

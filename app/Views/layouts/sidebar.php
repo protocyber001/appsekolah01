@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Layout Sidebar — Navigation Menu
@@ -17,7 +18,8 @@ $userName = $user['nama'] ?? 'User';
 $currentUri = $_SERVER['REQUEST_URI'] ?? '';
 
 // Helper function untuk active menu
-function isActive($path) {
+function isActive($path)
+{
     global $currentUri;
     // Handle null/empty string properly for PHP 8.1+ strict typing
     if (empty($currentUri) || empty($path)) {
@@ -30,11 +32,11 @@ function isActive($path) {
 <aside id="sidebar" class="sidebar">
     <div class="sidebar-header">
         <div class="logo">
-            <?php if (!empty($siteSettings['logo_sekolah'] ?? '')): ?>
+            <?php if (!empty($siteSettings['logo_sekolah'] ?? '')) : ?>
                 <img src="<?= htmlspecialchars(url($siteSettings['logo_sekolah']), ENT_QUOTES) ?>"
                      alt="Logo Sekolah" class="logo-img"
                      style="max-height:48px;max-width:48px;object-fit:contain;border-radius:4px;">
-            <?php else: ?>
+            <?php else : ?>
                 <div class="logo-icon">🏫</div>
             <?php endif; ?>
             <h2 title="<?= htmlspecialchars($siteSettings['nama_sekolah'] ?? APP_NAME, ENT_QUOTES) ?>">
@@ -53,7 +55,7 @@ function isActive($path) {
                 </a>
             </li>
             
-            <?php if ($userRole === 'admin'): ?>
+            <?php if ($userRole === 'admin') : ?>
                 <!-- Menu Admin -->
                 <li class="nav-divider">Master Data</li>
                 
@@ -200,7 +202,7 @@ function isActive($path) {
                     </a>
                 </li>
                 
-            <?php elseif ($userRole === 'guru'): ?>
+            <?php elseif ($userRole === 'guru') : ?>
                 <!-- Menu Guru -->
                 <li class="nav-divider">Wali Kelas</li>
                 
@@ -257,7 +259,7 @@ function isActive($path) {
                     </a>
                 </li>
                 
-            <?php elseif ($userRole === 'siswa'): ?>
+            <?php elseif ($userRole === 'siswa') : ?>
                 <!-- Menu Siswa -->
                 <li class="nav-divider">Data Saya</li>
                 
@@ -305,7 +307,7 @@ function isActive($path) {
                     </a>
                 </li>
                 
-            <?php elseif ($userRole === 'ortu'): ?>
+            <?php elseif ($userRole === 'ortu') : ?>
                 <!-- Menu Orang Tua -->
                 <li class="nav-divider">Data Anak</li>
                 

@@ -1,9 +1,11 @@
 <?php
+
 /**
  * E-Learning Submission Edit
  * Views: /app/Views/e-learning/submission-edit.php
  * Allow student to edit/resubmit work
  */
+
 ?>
 
 
@@ -22,21 +24,23 @@
                     <!-- Status Alert -->
                     <div class="alert alert-info mb-4">
                         <strong>Status Saat Ini:</strong> 
-                        <span class="badge bg-<?= 
+                        <span class="badge bg-<?=
                             $submission['status'] === 'revise_requested' ? 'warning' : 'secondary'
                         ?>">
                             <?= ucfirst($submission['status']) ?>
                         </span>
                     </div>
 
-                    <?php if ($submission['status'] === 'revise_requested' && $submission['feedback']): ?>
+                    <?php if ($submission['status'] === 'revise_requested' && $submission['feedback']) :
+                        ?>
                         <div class="alert alert-warning mb-4">
                             <h6><i class="fas fa-comment"></i> Catatan dari Guru</h6>
                             <p class="mb-0">
                                 <?= nl2br(htmlspecialchars($submission['feedback'])) ?>
                             </p>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
 
                     <!-- Edit Form -->
                     <form action="<?= url("/submission/{$submission['id']}/resubmit") ?>" 
@@ -51,40 +55,53 @@
                         </div>
 
                         <!-- Content by Type -->
-                        <?php if (in_array($materi['tipe'], ['dokumen', 'tugas'])): ?>
+                        <?php if (in_array($materi['tipe'], ['dokumen', 'tugas'])) :
+                            ?>
                             <div class="mb-4">
-                                <?php if ($submission['file_path']): ?>
+                                <?php if ($submission['file_path']) :
+                                    ?>
                                     <div class="alert alert-info mb-3">
                                         <strong>File Saat Ini:</strong><br>
                                         <small><?= htmlspecialchars(basename($submission['file_path'])) ?></small>
                                     </div>
-                                <?php endif; ?>
+                                    <?php
+                                endif; ?>
 
                                 <label for="file" class="form-label">
                                     <strong>Upload File Baru</strong>
-                                    <?php if (!$submission['file_path']): ?> 
+                                    <?php if (!$submission['file_path']) :
+                                        ?> 
                                         <span class="text-danger">*</span>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </label>
                                 <input type="file" class="form-control" id="file" name="file" 
                                        accept=".pdf,.doc,.docx"
                                        <?= !$submission['file_path'] ? 'required' : '' ?>>
                                 <small class="form-text text-muted d-block mt-1">
-                                    <?php if ($submission['file_path']): ?>
+                                    <?php if ($submission['file_path']) :
+                                        ?>
                                         Kosongkan jika tidak ingin mengganti file. Format: PDF atau Word | Maks: 50MB
-                                    <?php else: ?>
+                                        <?php
+                                    else :
+                                        ?>
                                         Format: PDF atau Word | Maks: 50MB
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </small>
                             </div>
-                        <?php elseif ($materi['tipe'] === 'kuis'): ?>
+                            <?php
+                        elseif ($materi['tipe'] === 'kuis') :
+                            ?>
                             <div class="mb-4">
                                 <label for="answers" class="form-label"><strong>Jawaban Kuis</strong></label>
                                 <div id="quiz-container" class="mb-3">
                                     <!-- Quiz questions loaded dynamically -->
                                 </div>
                             </div>
-                        <?php elseif ($materi['tipe'] === 'video'): ?>
+                            <?php
+                        elseif ($materi['tipe'] === 'video') :
+                            ?>
                             <div class="mb-4">
                                 <label for="catatan" class="form-label">
                                     <strong>Catatan Video</strong> 
@@ -94,15 +111,18 @@
                                           placeholder="Tuliskan catatan atau ringkasan dari video yang telah Anda tonton..."
                                           required><?= htmlspecialchars($submission['jawaban_text'] ?? '') ?></textarea>
                             </div>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
 
                         <!-- Deadline Warning -->
-                        <?php if ($materi['deadline'] && strtotime($materi['deadline']) < time()): ?>
+                        <?php if ($materi['deadline'] && strtotime($materi['deadline']) < time()) :
+                            ?>
                             <div class="alert alert-danger mb-4">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 <strong>Perhatian:</strong> Waktu pengumpulan sudah berakhir!
                             </div>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
 
                         <!-- Buttons -->
                         <div class="d-flex gap-2">

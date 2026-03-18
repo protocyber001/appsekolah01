@@ -1,8 +1,9 @@
 <?php
+
 /**
  * View: Formulir Edit Data Guru
  * Data dari Controller: $guru (array), $mapel (array)
- */
+*/
 
 // ID mapel yang sudah diampu (untuk centang checkbox)
 $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
@@ -195,7 +196,8 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                     <div class="form-group">
                         <label class="form-label required">Pilih Mapel (minimal 1)</label>
                         <div class="checkbox-group">
-                            <?php foreach ($mapel as $m): ?>
+                            <?php foreach ($mapel as $m) :
+                                ?>
                                 <label class="checkbox-label">
                                     <input type="checkbox" 
                                            name="mapel_ids[]" 
@@ -203,7 +205,8 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                            <?= in_array($m['id'], $mapelDiampuIds) ? 'checked' : '' ?>>
                                     <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8') ?></span>
                                 </label>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </div>
                         <span id="error-mapel_ids" class="form-error"></span>
                     </div>
@@ -215,14 +218,16 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                 <div class="form-section">
                     <h3 class="form-section-title">Foto Profil</h3>
                     
-                    <?php if (!empty($guru['foto'])): ?>
+                    <?php if (!empty($guru['foto'])) :
+                        ?>
                         <div class="current-foto">
                             <label class="form-label">Foto Saat Ini:</label><br>
                             <img src="<?= url('/uploads/foto_guru/' . $guru['foto']) ?>" 
                                  alt="Foto Guru" 
                                  class="foto-preview-img">
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     
                     <div class="form-group">
                         <label for="foto" class="form-label">Upload Foto Baru</label>

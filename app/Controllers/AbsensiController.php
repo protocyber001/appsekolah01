@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * AbsensiController — CRUD Absensi Siswa
@@ -6,13 +7,13 @@
  * Role admin: full akses
  * Role guru: input absensi kelas yang diajar (jadwal pertama hari itu)
  * Role siswa/ortu: view absensi sendiri
- * 
+ *
  * ATURAN:
  * ✗ Tidak ada query SQL di file ini
  * ✓ Semua query via Model
  * ✓ Gunakan getQuery() bukan getGet()
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class AbsensiController extends Controller
 {
@@ -20,7 +21,6 @@ class AbsensiController extends Controller
     private KelasModel $kelasModel;
     private SiswaModel $siswaModel;
     private JadwalModel $jadwalModel;
-
     public function __construct()
     {
         $this->model = new AbsensiModel();
@@ -32,14 +32,12 @@ class AbsensiController extends Controller
     /**
      * Halaman index absensi
      * Route: GET /absensi
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
-
         $role = $_SESSION['user']['role'];
-
-        // Siswa/ortu redirect ke halaman sendiri
+// Siswa/ortu redirect ke halaman sendiri
         if (in_array($role, ['siswa', 'ortu'])) {
             $this->redirect('/absensi/saya');
             return;
@@ -51,20 +49,17 @@ class AbsensiController extends Controller
         $today = date('Y-m-d');
         $hari = $this->getNamaHari(date('N'));
         $tahunAjaran = $this->jadwalModel->getTahunAjaranAktif();
-
         if ($role === 'admin') {
             $kelasList = $this->kelasModel->getAll();
         } elseif ($role === 'guru') {
             $guruId = $this->jadwalModel->getGuruIdByUserId((int)$_SESSION['user']['id']);
-
             if ($guruId && !empty($tahunAjaran['id'])) {
                 $jadwalHariIni = $this->jadwalModel->getByGuruDanHari($guruId, $hari, (int)$tahunAjaran['id']);
                 $kelasList = $this->extractUniqueKelasFromJadwal($jadwalHariIni);
-
-                    // Hitung jumlah siswa untuk setiap kelas
-                    foreach ($kelasList as &$kelas) {
-                        $kelas['kapasitas'] = $this->siswaModel->countSiswaByKelas((int)$kelas['id']);
-                    }
+        // Hitung jumlah siswa untuk setiap kelas
+                foreach ($kelasList as &$kelas) {
+                    $kelas['kapasitas'] = $this->siswaModel->countSiswaByKelas((int)$kelas['id']);
+                }
             }
         }
 
@@ -94,13 +89,12 @@ class AbsensiController extends Controller
     /**
      * Ambil daftar kelas unik dari jadwal guru hari ini.
      *
-     * @param array $jadwalHariIni
+     * @param  array $jadwalHariIni
      * @return array
-     */
+*/
     private function extractUniqueKelasFromJadwal(array $jadwalHariIni): array
     {
         $kelasMap = [];
-
         foreach ($jadwalHariIni as $jadwal) {
             $kelasId = (int)($jadwal['kelas_id'] ?? 0);
             if ($kelasId <= 0 || isset($kelasMap[$kelasId])) {
@@ -122,17 +116,15 @@ class AbsensiController extends Controller
     /**
      * Form input absensi
      * Route: GET /absensi/kelas/{id}
-     */
+*/
     public function input(int $kelasId): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
-
         $role = $_SESSION['user']['role'];
         $tanggal = $this->getQuery('tanggal') ?? date('Y-m-d');
         $hari = $this->getNamaHari(date('N', strtotime($tanggal)));
-
-        // Ambil data kelas
+// Ambil data kelas
         $kelas = $this->kelasModel->findById($kelasId);
         if (!$kelas) {
             $_SESSION['flash_error'] = 'Kelas tidak ditemukan';
@@ -153,7 +145,6 @@ class AbsensiController extends Controller
         if ($role === 'guru') {
             $guruModel = new GuruModel();
             $guru = $guruModel->getByUserId($_SESSION['user']['id']);
-            
             if (!$guru) {
                 $_SESSION['flash_error'] = 'Data guru tidak ditemukan';
                 $this->redirect('/absensi');
@@ -161,7 +152,6 @@ class AbsensiController extends Controller
             }
 
             $guruJadwalPertama = $this->model->getGuruJadwalPertama($kelasId, $hari, $tahunAjaran['id']);
-            
             if (!$guruJadwalPertama || $guruJadwalPertama['guru_id'] != $guru['id']) {
                 $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari ' . $hari;
                 $this->redirect('/absensi');
@@ -172,10 +162,8 @@ class AbsensiController extends Controller
         // Ambil daftar siswa dengan status absensi
         $siswaList = $this->model->getByKelasAndTanggal($kelasId, $tanggal, $tahunAjaran['id']);
         $sudahAbsen = $this->model->sudahAbsenHariIni($kelasId, $tanggal, $tahunAjaran['id']);
-
-        // Ambil statistik absensi kelas hari ini
+// Ambil statistik absensi kelas hari ini
         $statistik = $this->model->getStatistikByKelasAndTanggal($kelasId, $tanggal, $tahunAjaran['id']);
-
         $this->view('absensi/input', [
             'title' => 'Input Absensi - ' . $kelas['nama_kelas'],
             'kelas' => $kelas,
@@ -195,17 +183,15 @@ class AbsensiController extends Controller
     /**
      * Simpan absensi batch
      * Route: POST /absensi/kelas/{id}/simpan
-     */
+*/
     public function store(int $kelasId): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
         $this->validateCsrf();
-
         try {
             $tanggal = $this->getPost('tanggal', date('Y-m-d'));
-            
-            // Validasi tanggal tidak boleh masa depan
+        // Validasi tanggal tidak boleh masa depan
             if (strtotime($tanggal) > strtotime(date('Y-m-d'))) {
                 if ($this->isAjaxRequest()) {
                     Response::error('Tanggal absensi tidak boleh di masa depan', 422);
@@ -220,7 +206,6 @@ class AbsensiController extends Controller
             $siswaIds = $this->getPost('siswa_id', []);
             $statuses = $this->getPost('status', []);
             $keterangans = $this->getPost('keterangan', []);
-
             if (empty($siswaIds) || !is_array($siswaIds)) {
                 if ($this->isAjaxRequest()) {
                     Response::error('Data absensi tidak valid', 422);
@@ -235,25 +220,17 @@ class AbsensiController extends Controller
             $absensiList = [];
             foreach ($siswaIds as $index => $siswaId) {
                 $absensiList[] = [
-                    'siswa_id' => (int) $siswaId,
-                    'status' => $statuses[$index] ?? 'Hadir',
-                    'keterangan' => $keterangans[$index] ?? ''
+                'siswa_id' => (int) $siswaId,
+                'status' => $statuses[$index] ?? 'Hadir',
+                'keterangan' => $keterangans[$index] ?? ''
                 ];
             }
 
             // Ambil tahun ajaran aktif
             $tahunAjaranModel = new KelasModel();
             $tahunAjaran = $tahunAjaranModel->getTahunAjaranAktif();
-
-            // Simpan batch
-            $success = $this->model->simpanAbsensiBatch(
-                $absensiList,
-                $kelasId,
-                $tanggal,
-                $tahunAjaran['id'],
-                $_SESSION['user']['id']
-            );
-
+// Simpan batch
+            $success = $this->model->simpanAbsensiBatch($absensiList, $kelasId, $tanggal, $tahunAjaran['id'], $_SESSION['user']['id']);
             if ($success) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Absensi berhasil disimpan');
@@ -269,10 +246,8 @@ class AbsensiController extends Controller
                 $_SESSION['flash_error'] = 'Gagal menyimpan absensi';
                 $this->redirect("/absensi/kelas/{$kelasId}");
             }
-
         } catch (Exception $e) {
             error_log('Error store absensi: ' . $e->getMessage());
-            
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan absensi. Silakan coba lagi.');
                 return;
@@ -285,14 +260,12 @@ class AbsensiController extends Controller
     /**
      * Halaman rekap absensi
      * Route: GET /absensi/rekap
-     */
+*/
     public function rekap(): void
     {
         $this->requireAuth();
-
         $role = $_SESSION['user']['role'];
-
-        // Siswa/ortu tidak boleh akses rekap umum
+// Siswa/ortu tidak boleh akses rekap umum
         if (in_array($role, ['siswa', 'ortu'])) {
             $this->redirect('/absensi/saya');
             return;
@@ -301,19 +274,19 @@ class AbsensiController extends Controller
         // Ambil tahun ajaran aktif
         $kelasModel = new KelasModel();
         $tahunAjaranAktif = $kelasModel->getTahunAjaranAktif();
-        
-        // Ambil semua tahun ajaran untuk dropdown
+// Ambil semua tahun ajaran untuk dropdown
         $tahunAjaranList = $kelasModel->getTahunAjaranList();
-
-        // Filter dengan default
+// Filter dengan default
         $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', $tahunAjaranAktif['id'] ?? 0);
-        
-        // Model untuk fetch detail tahun ajaran by ID
+// Model untuk fetch detail tahun ajaran by ID
         $tahunAjaranModel = new TahunAjaranModel();
         $kelasId = (int) $this->getQuery('kelas_id', 0);
-        $bulan = (int) $this->getQuery('bulan', (int)date('n')); // Otomatis ke bulan saat ini (Maret = 3)
-        $tahun = (int) $this->getQuery('tahun', (int)date('Y')); // Otomatis ke tahun saat ini (2026)
-        $tipe = $this->getQuery('tipe', 'bulanan'); // harian, bulanan, semester
+        $bulan = (int) $this->getQuery('bulan', (int)date('n'));
+// Otomatis ke bulan saat ini (Maret = 3)
+        $tahun = (int) $this->getQuery('tahun', (int)date('Y'));
+// Otomatis ke tahun saat ini (2026)
+        $tipe = $this->getQuery('tipe', 'bulanan');
+// harian, bulanan, semester
 
         // Ambil daftar kelas
         $kelasList = [];
@@ -332,15 +305,12 @@ class AbsensiController extends Controller
         $rekapData = [];
         $tahunAjaranSelected = null;
         $kelasSelected = null;
-        
         if ($tahunAjaranId > 0 && $kelasId > 0) {
-            // Ambil info tahun ajaran yang dipilih
+        // Ambil info tahun ajaran yang dipilih
             $tahunAjaranSelected = $tahunAjaranModel->findById($tahunAjaranId);
-            
-            // Ambil info kelas yang dipilih
+        // Ambil info kelas yang dipilih
             $kelasSelected = $this->kelasModel->findById($kelasId);
-            
-            // Kelas tertentu: tampilkan detail per siswa
+        // Kelas tertentu: tampilkan detail per siswa
             if ($tipe === 'bulanan') {
                 $rekapData = $this->model->getRekapBulanan($kelasId, $bulan, $tahun, $tahunAjaranId);
             } elseif ($tipe === 'semester') {
@@ -373,22 +343,20 @@ class AbsensiController extends Controller
     /**
      * Halaman absensi siswa/ortu (view sendiri)
      * Route: GET /absensi/saya
-     */
+*/
     public function saya(): void
     {
         $this->requireAuth();
         $this->requireRole('siswa', 'ortu');
-
         $role = $_SESSION['user']['role'];
         $userId = $_SESSION['user']['id'];
-
-        // Ambil siswa_id
+// Ambil siswa_id
         $siswaId = null;
         if ($role === 'siswa') {
             $siswa = $this->siswaModel->getByUserId($userId);
             $siswaId = $siswa['id'] ?? null;
         } elseif ($role === 'ortu') {
-            // TODO: implementasi relasi ortu-siswa
+        // TODO: implementasi relasi ortu-siswa
             // Untuk sementara ambil dari query parameter
             $siswaId = (int) $this->getQuery('siswa_id', 0);
         }
@@ -402,7 +370,6 @@ class AbsensiController extends Controller
         // Ambil tahun ajaran aktif
         $tahunAjaranModel = new KelasModel();
         $tahunAjaran = $tahunAjaranModel->getTahunAjaranAktif();
-
         if (!$tahunAjaran) {
             $_SESSION['flash_error'] = 'Tidak ada tahun ajaran aktif';
             $this->redirect('/dashboard');
@@ -411,11 +378,9 @@ class AbsensiController extends Controller
 
         // Ambil statistik
         $statistik = $this->model->getSiswaStatistik($siswaId, $tahunAjaran['id']);
-
-        // Hitung persentase kehadiran
+// Hitung persentase kehadiran
         $totalHari = $statistik['total_hari'];
         $persenKehadiran = $totalHari > 0 ? round(($statistik['hadir'] / $totalHari) * 100, 1) : 0;
-
         $this->view('absensi/saya', [
             'title' => 'Absensi Saya',
             'statistik' => $statistik,
@@ -431,16 +396,14 @@ class AbsensiController extends Controller
     /**
      * API: Ambil data absensi kelas
      * Route: GET /api/absensi/kelas
-     */
+*/
     public function apiByKelas(): void
     {
         $this->requireAuth();
-
         try {
             $kelasId = (int) $this->getQuery('kelas_id', 0);
             $tanggal = $this->getQuery('tanggal', date('Y-m-d'));
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
-
             if (!$kelasId || !$tahunAjaranId) {
                 Response::error('Parameter tidak lengkap', 400);
                 return;
@@ -448,7 +411,6 @@ class AbsensiController extends Controller
 
             $data = $this->model->getByKelasAndTanggal($kelasId, $tanggal, $tahunAjaranId);
             Response::success('Data absensi berhasil diambil', $data);
-
         } catch (Exception $e) {
             error_log('Error get absensi API: ' . $e->getMessage());
             Response::error('Gagal mengambil data absensi');
@@ -458,16 +420,14 @@ class AbsensiController extends Controller
     /**
      * API: Ambil rekap absensi
      * Route: GET /api/absensi/rekap
-     */
+*/
     public function apiRekap(): void
     {
         $this->requireAuth();
-
         try {
             $kelasId = (int) $this->getQuery('kelas_id', 0);
             $tipe = $this->getQuery('tipe', 'bulanan');
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
-
             if (!$kelasId || !$tahunAjaranId) {
                 Response::error('Parameter tidak lengkap', 400);
                 return;
@@ -483,7 +443,6 @@ class AbsensiController extends Controller
             }
 
             Response::success('Data rekap berhasil diambil', $data);
-
         } catch (Exception $e) {
             error_log('Error get rekap API: ' . $e->getMessage());
             Response::error('Gagal mengambil data rekap');
@@ -492,7 +451,7 @@ class AbsensiController extends Controller
 
     /**
      * Helper: Get nama hari dari nomor hari (1-7)
-     */
+*/
     private function getNamaHari(int $dayNumber): string
     {
         $hari = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];

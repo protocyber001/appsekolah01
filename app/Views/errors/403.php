@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: 403 Forbidden Error Page
  * Ditampilkan ketika user tidak punya akses
  */
+
 http_response_code(403);
 ?>
 <!DOCTYPE html>

@@ -1,18 +1,18 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * KalendarAkademikController — Kelola kalender akademik & hari libur
  * ═══════════════════════════════════════════════════════════════════════════
  * Access: Admin only
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class KalendarAkademikController extends Controller
 {
     private $kalendarModel;
     private $hariLiburModel;
     private $tahunAjaranModel;
-
     public function __construct()
     {
         $this->kalendarModel = new KalendarAkademikModel();
@@ -22,22 +22,18 @@ class KalendarAkademikController extends Controller
 
     /**
      * Tampilkan kalender akademik
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'] ?? 0;
-
-        // Ambil tahun ajaran list
+// Ambil tahun ajaran list
         $daftarTahunAjaran = $this->tahunAjaranModel->getAllTahunAjaran();
-
-        // Ambil events
+// Ambil events
         $events = $this->kalendarModel->getByTahunAjaran($tahunAjaranId);
         $daftarLibur = $this->hariLiburModel->getByTahunAjaran($tahunAjaranId);
-
         $this->view('kalender-akademik/index', [
             'tahunAjaranAktif' => $tahunAjaranAktif,
             'tahunAjaranId' => $tahunAjaranId,
@@ -52,15 +48,13 @@ class KalendarAkademikController extends Controller
 
     /**
      * Form tambah event
-     */
+*/
     public function tambah(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
         $daftarTahunAjaran = $this->tahunAjaranModel->getAllTahunAjaran();
-
         $this->view('kalender-akademik/form', [
             'action' => 'add',
             'tahunAjaranAktif' => $tahunAjaranAktif,
@@ -75,7 +69,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Simpan event baru
-     */
+*/
     public function simpan(): void
     {
         // Clear output buffer to ensure clean JSON
@@ -83,12 +77,10 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $tahunAjaranId = (int) $this->getPost('tahun_ajaran_id', 0);
             $judul = trim($this->getPost('judul', ''));
             $tanggalMulai = $this->getPost('tanggal_mulai', '');
@@ -96,8 +88,7 @@ class KalendarAkademikController extends Controller
             $tipe = $this->getPost('tipe', 'kegiatan');
             $warna = $this->getPost('warna', '#007bff');
             $deskripsi = trim($this->getPost('deskripsi', ''));
-
-            // Validasi
+        // Validasi
             if (!$tahunAjaranId || !$judul || !$tanggalMulai || !$tanggalSelesai) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
@@ -119,11 +110,10 @@ class KalendarAkademikController extends Controller
                 'warna' => $warna,
                 'deskripsi' => $deskripsi
             ], $_SESSION['user']['id']);
-
             echo json_encode([
-                'success' => true,
-                'message' => 'Event berhasil ditambahkan',
-                'id' => $eventId
+                        'success' => true,
+                        'message' => 'Event berhasil ditambahkan',
+                        'id' => $eventId
             ]);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -148,12 +138,11 @@ class KalendarAkademikController extends Controller
 
     /**
      * Form edit event
-     */
+*/
     public function edit(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $event = $this->kalendarModel->findById($id);
         if (!$event) {
             http_response_code(404);
@@ -162,7 +151,6 @@ class KalendarAkademikController extends Controller
 
         $tahunAjaranAktif = $this->tahunAjaranModel->findById($event['tahun_ajaran_id']);
         $daftarTahunAjaran = $this->tahunAjaranModel->getAll();
-
         $this->view('kalender-akademik/form', [
             'action' => 'edit',
             'tahunAjaranAktif' => $tahunAjaranAktif,
@@ -177,7 +165,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Update event
-     */
+*/
     public function update(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -185,12 +173,10 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $event = $this->kalendarModel->findById($id);
             if (!$event) {
                 http_response_code(404);
@@ -204,7 +190,6 @@ class KalendarAkademikController extends Controller
             $tipe = $this->getPost('tipe', 'kegiatan');
             $warna = $this->getPost('warna', '#007bff');
             $deskripsi = trim($this->getPost('deskripsi', ''));
-
             if (!$judul || !$tanggalMulai || !$tanggalSelesai) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
@@ -225,7 +210,6 @@ class KalendarAkademikController extends Controller
                 'warna' => $warna,
                 'deskripsi' => $deskripsi
             ]);
-
             echo json_encode(['success' => true, 'message' => 'Event berhasil diupdate']);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -250,7 +234,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Hapus event
-     */
+*/
     public function hapus(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -258,12 +242,10 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $event = $this->kalendarModel->findById($id);
             if (!$event) {
                 http_response_code(404);
@@ -284,18 +266,16 @@ class KalendarAkademikController extends Controller
 
     /**
      * API: Get events JSON (untuk fullcalendar)
-     */
+*/
     public function apiEvents(): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
             $start = $this->getQuery('start', date('Y-01-01'));
             $end = $this->getQuery('end', date('Y-12-31'));
-
-            // Jika tahun ajaran belum dipilih, kembalikan array kosong
+        // Jika tahun ajaran belum dipilih, kembalikan array kosong
             if ($tahunAjaranId <= 0) {
                 echo json_encode([]);
                 exit;
@@ -303,17 +283,15 @@ class KalendarAkademikController extends Controller
 
             // Parse ISO format datetime ke YYYY-MM-DD
             // Input: 2026-03-01T00:00:00+07:00 atau 2026-03-01
-            $startDate = substr($start, 0, 10); // Ambil first 10 chars (YYYY-MM-DD)
+            $startDate = substr($start, 0, 10);
+        // Ambil first 10 chars (YYYY-MM-DD)
             $endDate = substr($end, 0, 10);
-
             error_log("DEBUG: apiEvents called with tahunAjaranId=$tahunAjaranId, startDate=$startDate, endDate=$endDate");
-            
             $events = $this->kalendarModel->getEventsByDateRange($tahunAjaranId, $startDate, $endDate);
-            
             error_log("DEBUG: getEventsByDateRange returned " . count($events) . " events");
-
-            // Format untuk fullcalendar
+        // Format untuk fullcalendar
             $formatted = array_map(function ($event) {
+
                 return [
                     'id' => (int)$event['id'],
                     'title' => htmlspecialchars($event['title'], ENT_QUOTES, 'UTF-8'),
@@ -328,7 +306,6 @@ class KalendarAkademikController extends Controller
                     ]
                 ];
             }, $events);
-
             echo json_encode($formatted);
         } catch (\Exception $e) {
             http_response_code(500);
@@ -342,19 +319,16 @@ class KalendarAkademikController extends Controller
 
     /**
      * Halaman hari libur
-     */
+*/
     public function daftarLibur(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'] ?? 0;
         $daftarTahunAjaran = $this->tahunAjaranModel->getAllTahunAjaran();
-
         $daftarLibur = $this->hariLiburModel->getByTahunAjaran($tahunAjaranId);
-
-        // Group by jenis
+// Group by jenis
         $liburByJenis = [];
         foreach ($daftarLibur as $libur) {
             $jenis = $libur['jenis'];
@@ -379,7 +353,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Tambah hari libur
-     */
+*/
     public function tambahLibur(): void
     {
         // Clear output buffer to ensure clean JSON
@@ -387,18 +361,15 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $tahunAjaranId = (int) $this->getPost('tahun_ajaran_id', 0);
             $nama = trim($this->getPost('nama', ''));
             $tanggal = $this->getPost('tanggal', '');
             $jenis = $this->getPost('jenis', 'nasional');
             $keterangan = trim($this->getPost('keterangan', ''));
-
             if (!$tahunAjaranId || !$nama || !$tanggal) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
@@ -412,11 +383,10 @@ class KalendarAkademikController extends Controller
                 'jenis' => $jenis,
                 'keterangan' => $keterangan
             ], $_SESSION['user']['id']);
-
             echo json_encode([
-                'success' => true,
-                'message' => 'Hari libur berhasil ditambahkan',
-                'id' => $liburId
+                        'success' => true,
+                        'message' => 'Hari libur berhasil ditambahkan',
+                        'id' => $liburId
             ]);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -441,7 +411,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Update hari libur
-     */
+*/
     public function updateLibur(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -449,17 +419,14 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $nama = trim($this->getPost('nama', ''));
             $tanggal = $this->getPost('tanggal', '');
             $jenis = $this->getPost('jenis', 'nasional');
             $keterangan = trim($this->getPost('keterangan', ''));
-
             if (!$nama || !$tanggal) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
@@ -472,7 +439,6 @@ class KalendarAkademikController extends Controller
                 'jenis' => $jenis,
                 'keterangan' => $keterangan
             ]);
-
             echo json_encode(['success' => true, 'message' => 'Hari libur berhasil diupdate']);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -497,7 +463,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Hapus hari libur
-     */
+*/
     public function hapusLibur(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -505,12 +471,10 @@ class KalendarAkademikController extends Controller
             ob_clean();
         }
         header('Content-Type: application/json; charset=utf-8');
-        
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->requirePost();
-
             $this->hariLiburModel->deleteLibur($id, $_SESSION['user']['id']);
             echo json_encode(['success' => true, 'message' => 'Hari libur berhasil dihapus']);
         } catch (\Exception $e) {

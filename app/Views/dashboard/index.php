@@ -4,7 +4,7 @@
     <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
 </div>
 
-<?php if (($unread_messages ?? 0) > 0): ?>
+<?php if (($unread_messages ?? 0) > 0) : ?>
 <!-- Unread Messages Notification -->
 <div class="alert alert-info alert-dismissible fade show" role="alert" style="margin-bottom: 2rem;">
     <i class="fas fa-envelope"></i>
@@ -14,7 +14,7 @@
 </div>
 <?php endif; ?>
 
-<?php if ($user['role'] === 'admin'): ?>
+<?php if ($user['role'] === 'admin') : ?>
     <!-- Admin Dashboard -->
     <div class="dashboard-cards">
         <div class="card">
@@ -149,8 +149,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (!empty($topPerformers)): ?>
-                            <?php foreach ($topPerformers as $performer): ?>
+                        <?php if (!empty($topPerformers)) : ?>
+                            <?php foreach ($topPerformers as $performer) : ?>
                                 <tr>
                                     <td><?= htmlspecialchars($performer['nama_lengkap']) ?></td>
                                     <td><?= htmlspecialchars($performer['nisn']) ?></td>
@@ -158,7 +158,7 @@
                                     <td><strong><?= number_format($performer['rata_rata'], 2) ?></strong></td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php else: ?>
+                        <?php else : ?>
                             <tr><td colspan="4" style="text-align: center; color: #999;">Data tidak tersedia</td></tr>
                         <?php endif; ?>
                     </tbody>
@@ -179,8 +179,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (!empty($bottomPerformers)): ?>
-                            <?php foreach ($bottomPerformers as $performer): ?>
+                        <?php if (!empty($bottomPerformers)) : ?>
+                            <?php foreach ($bottomPerformers as $performer) : ?>
                                 <tr>
                                     <td><?= htmlspecialchars($performer['nama_lengkap']) ?></td>
                                     <td><?= htmlspecialchars($performer['nisn']) ?></td>
@@ -188,7 +188,7 @@
                                     <td><strong style="color: #dc3545;"><?= number_format($performer['rata_rata'], 2) ?></strong></td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php else: ?>
+                        <?php else : ?>
                             <tr><td colspan="4" style="text-align: center; color: #999;">Data tidak tersedia</td></tr>
                         <?php endif; ?>
                     </tbody>
@@ -198,7 +198,7 @@
     </div>
 
     <!-- High Absence Alert -->
-    <?php if (!empty($siswaWithHighestAbsensi)): ?>
+    <?php if (!empty($siswaWithHighestAbsensi)) : ?>
     <div style="margtable-responsivem;">
         <h3 style="color: #dc3545; margin-bottom: 1rem;">⚠️ Siswa dengan Absensi Tertinggi</h3>
         <div class="alert-table">
@@ -214,7 +214,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($siswaWithHighestAbsensi as $siswa): ?>
+                    <?php foreach ($siswaWithHighestAbsensi as $siswa) : ?>
                         <tr>
                             <td><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
                             <td><?= htmlspecialchars($siswa['nisn']) ?></td>
@@ -248,11 +248,11 @@
         </div>
     </div>
 
-<?php elseif ($user['role'] === 'guru'): ?>
+<?php elseif ($user['role'] === 'guru') : ?>
     <!-- Guru Dashboard -->
     
     <!-- Kelas Saya (Wali Kelas) Card -->
-    <?php if (!empty($waliKelas ?? null)): ?>
+    <?php if (!empty($waliKelas ?? null)) : ?>
     <div style="margin-bottom: 2rem;">
         <h3 style="margin-bottom: 1rem; font-weight: bold;">
             <i class="fas fa-chalkboard-user"></i> Kelas Saya (Wali Kelas)
@@ -285,11 +285,11 @@
                 📅 Jadwal Mengajar Hari Ini
                 <small style="font-weight: normal; color: #666;">(<?= date('l, d M Y') ?>)</small>
             </h4>
-            <?php if (empty($jadwal_hari_ini ?? [])): ?>
+            <?php if (empty($jadwal_hari_ini ?? [])) : ?>
                 <p style="color: #888; font-style: italic; margin: 0;">Tidak ada jadwal mengajar hari ini.</p>
-            <?php else: ?>
+            <?php else : ?>
                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                    <?php foreach ($jadwal_hari_ini as $j): ?>
+                    <?php foreach ($jadwal_hari_ini as $j) : ?>
                     <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #007bff;">
                         <span style="font-size: 0.8rem; color: #555; min-width: 90px; font-weight: 600;">
                             <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)) ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)) ?>
@@ -331,7 +331,7 @@
          PANEL 1 — Siswa Kelas Wali yang Nilai Masih Kosong
          Hanya tampil jika guru adalah wali kelas
          ═══════════════════════════════════════════════════════════ -->
-    <?php if (!empty($waliKelas ?? null) && !empty($nilaiKosongWaliKelas ?? [])): ?>
+    <?php if (!empty($waliKelas ?? null) && !empty($nilaiKosongWaliKelas ?? [])) : ?>
     <div style="margin-bottom: 2rem;">
         <div class="card" style="display: block; padding: 0; overflow: hidden; border-left: 4px solid #e67e22;">
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: #fff8f0; border-bottom: 1px solid #fde8cc;">
@@ -358,7 +358,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($nilaiKosongWaliKelas as $i => $row): ?>
+                        <?php foreach ($nilaiKosongWaliKelas as $i => $row) : ?>
                         <tr style="border-bottom: 1px solid #fef3e8; <?= ($i % 2 === 1) ? 'background: #fffaf5;' : '' ?>">
                             <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1 ?></td>
                             <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']) ?></td>
@@ -384,7 +384,7 @@
             </div>
         </div>
     </div>
-    <?php elseif (!empty($waliKelas ?? null) && empty($nilaiKosongWaliKelas ?? [])): ?>
+    <?php elseif (!empty($waliKelas ?? null) && empty($nilaiKosongWaliKelas ?? [])) : ?>
     <div style="margin-bottom: 2rem;">
         <div class="card" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; border-left: 4px solid #28a745; background: #f0fff4;">
             <span style="font-size: 1.2rem;">✅</span>
@@ -399,7 +399,7 @@
          PANEL 2 — Siswa yang Nilai Mapel Diampu Masih Kosong
          Tampil untuk semua guru (ada/tidaknya wali kelas)
          ═══════════════════════════════════════════════════════════ -->
-    <?php if (!empty($nilaiKosongMapelGuru ?? [])): ?>
+    <?php if (!empty($nilaiKosongMapelGuru ?? [])) : ?>
     <div style="margin-bottom: 2rem;">
         <div class="card" style="display: block; padding: 0; overflow: hidden; border-left: 4px solid #c0392b;">
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: #fff5f5; border-bottom: 1px solid #fad0d0;">
@@ -427,7 +427,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($nilaiKosongMapelGuru as $i => $row): ?>
+                        <?php foreach ($nilaiKosongMapelGuru as $i => $row) : ?>
                         <tr style="border-bottom: 1px solid #fef5f5; <?= ($i % 2 === 1) ? 'background: #fffafa;' : '' ?>">
                             <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1 ?></td>
                             <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']) ?></td>
@@ -457,7 +457,7 @@
             </div>
         </div>
     </div>
-    <?php else: ?>
+    <?php else : ?>
     <div style="margin-bottom: 2rem;">
         <div class="card" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; border-left: 4px solid #28a745; background: #f0fff4;">
             <span style="font-size: 1.2rem;">✅</span>
@@ -468,7 +468,7 @@
     </div>
     <?php endif; ?>
 
-<?php elseif ($user['role'] === 'siswa'): ?>
+<?php elseif ($user['role'] === 'siswa') : ?>
     <!-- Siswa Dashboard -->
     <div class="dashboard-info">
         <div class="info-box">
@@ -476,9 +476,9 @@
             <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
             
             <h3>Jadwal Pelajaran Hari Ini:</h3>
-            <?php if (empty($jadwal_hari_ini ?? [])): ?>
+            <?php if (empty($jadwal_hari_ini ?? [])) : ?>
                 <p style="color: #666; font-style: italic;">Tidak ada jadwal pelajaran hari ini.</p>
-            <?php else: ?>
+            <?php else : ?>
                 <!-- TODO: Loop jadwal_hari_ini -->
                 <p>Data jadwal akan ditampilkan di sini.</p>
             <?php endif; ?>
@@ -495,7 +495,7 @@
         </div>
     </div>
 
-<?php elseif ($user['role'] === 'ortu'): ?>
+<?php elseif ($user['role'] === 'ortu') : ?>
     <!-- Orang Tua Dashboard -->
     <div class="dashboard-info">
         <div class="info-box">
@@ -503,9 +503,9 @@
             <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
             
             <h3>Data Anak:</h3>
-            <?php if (empty($data_anak ?? [])): ?>
+            <?php if (empty($data_anak ?? [])) : ?>
                 <p style="color: #666; font-style: italic;">Data anak belum terdaftar.</p>
-            <?php else: ?>
+            <?php else : ?>
                 <!-- TODO: Loop data_anak -->
                 <p>Data anak akan ditampilkan di sini.</p>
             <?php endif; ?>

@@ -1,66 +1,63 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Gudang Controller — Recycle Bin untuk Soft-Deleted Data
  * ═══════════════════════════════════════════════════════════════════════════
- * 
+ *
  * Controller ini menampilkan semua data yang sudah di-soft-delete
  * (pindah ke gudang) dan memungkinkan admin untuk:
  * - Lihat data terhapus per tabel
  * - Filter & search data terhapus
  * - Restore data kembali ke status aktif
  * - Purge (hapus permanen) data tertentu
- * 
+ *
  * Soft Delete Konsep:
  * - Data tidak pernah dihapus permanen dari DB
  * - Hanya ditandai dengan deleted_at = NOW(), deleted_by = user_id
  * - Data tersembunyi dari view normal (query filter deleted_at IS NULL)
  * - Bisa dikembalikan (restore) kapan saja oleh admin
- * 
+ *
  * Routes:
  *   GET  /gudang                    → list data terhapus semua tabel
  *   GET  /gudang/{tabel}            → data terhapus per tabel
  *   GET  /gudang/{tabel}/{id}       → detail data terhapus
  *   POST /gudang/{tabel}/{id}/restore → restore data
  *   POST /gudang/{tabel}/{id}/purge    → hapus permanen
- * 
+ *
  * Middleware: auth, role:admin — hanya admin yang boleh akses
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once APP_PATH . '/Core/Controller.php';
 require_once APP_PATH . '/Helpers/ActivityLogger.php';
-
 class GudangController extends Controller
 {
     /**
      * List semua data terhapus dari semua tabel
      * Route: GET /gudang
-     * 
+     *
      * Query params:
      *   - tabel: filter by tabel
      *   - search: search di nama field
      *   - date_from: deleted_at >= ?
      *   - date_to: deleted_at <= ?
      *   - page: halaman (pagination)
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $tabel = $this->getQuery('tabel', '');
         $search = trim($this->getQuery('search', ''));
         $dateFrom = $this->getQuery('date_from', '');
         $dateTo = $this->getQuery('date_to', date('Y-m-d'));
         $page = max(1, (int)($this->getQuery('page', 1)));
         $perPage = 50;
-
-        // Daftar tabel yang punya soft delete
+// Daftar tabel yang punya soft delete
         $tabelList = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
-
-        // Ambil data terhapus dari semua tabel
+// Ambil data terhapus dari semua tabel
         $allDeletedItems = [];
         foreach ($tabelList as $t) {
             $items = $this->getDeletedItems($t, $search, $dateFrom, $dateTo);
@@ -72,10 +69,10 @@ class GudangController extends Controller
 
         // Sort by deleted_at DESC
         usort($allDeletedItems, function ($a, $b) {
+
             return strtotime($b['deleted_at'] ?? '') - strtotime($a['deleted_at'] ?? '');
         });
-
-        // Paginate
+// Paginate
         $total = count($allDeletedItems);
         $totalPages = ceil($total / $perPage);
         if ($page > $totalPages && $totalPages > 0) {
@@ -84,8 +81,7 @@ class GudangController extends Controller
 
         $offset = ($page - 1) * $perPage;
         $items = array_slice($allDeletedItems, $offset, $perPage);
-
-        // Ambil info user yang delete
+// Ambil info user yang delete
         foreach ($items as &$item) {
             if ($item['deleted_by']) {
                 $userInfo = $this->getUserInfo($item['deleted_by']);
@@ -111,13 +107,12 @@ class GudangController extends Controller
     /**
      * List data terhapus per tabel
      * Route: GET /gudang/{tabel}
-     */
+*/
     public function byTabel(string $tabel): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
-        // Validasi tabel
+// Validasi tabel
         $tabelList = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
         if (!in_array($tabel, $tabelList)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
@@ -130,19 +125,16 @@ class GudangController extends Controller
         $dateTo = $this->getQuery('date_to', date('Y-m-d'));
         $page = max(1, (int)($this->getQuery('page', 1)));
         $perPage = 50;
-
-        // Ambil data terhapus
+// Ambil data terhapus
         $items = $this->getDeletedItems($tabel, $search, $dateFrom, $dateTo);
-        
-        // Log for debugging
+// Log for debugging
         error_log("GudangController::byTabel({$tabel}) - found " . count($items) . " items");
-
-        // Sort by deleted_at DESC
+// Sort by deleted_at DESC
         usort($items, function ($a, $b) {
+
             return strtotime($b['deleted_at'] ?? '') - strtotime($a['deleted_at'] ?? '');
         });
-
-        // Paginate
+// Paginate
         $total = count($items);
         $totalPages = ceil($total / $perPage);
         if ($page > $totalPages && $totalPages > 0) {
@@ -151,8 +143,7 @@ class GudangController extends Controller
 
         $offset = ($page - 1) * $perPage;
         $pageItems = array_slice($items, $offset, $perPage);
-
-        // Ambil info user yang delete
+// Ambil info user yang delete
         foreach ($pageItems as &$item) {
             if ($item['deleted_by']) {
                 $userInfo = $this->getUserInfo($item['deleted_by']);
@@ -179,13 +170,12 @@ class GudangController extends Controller
     /**
      * Detail data terhapus
      * Route: GET /gudang/{tabel}/{id}
-     */
+*/
     public function show(string $tabel, int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
-        // Validasi tabel
+// Validasi tabel
         $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
         if (!in_array($tabel, $validTables)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
@@ -198,9 +188,7 @@ class GudangController extends Controller
         $stmt = getDbConnection()->prepare($query);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
-
         $item = $stmt->fetch(PDO::FETCH_ASSOC);
-
         if (!$item) {
             $_SESSION['flash_error'] = 'Data tidak ditemukan di Gudang.';
             $this->redirect('/gudang');
@@ -230,14 +218,13 @@ class GudangController extends Controller
     /**
      * Restore data dari gudang
      * Route: POST /gudang/{tabel}/{id}/restore
-     */
+*/
     public function restore(string $tabel, int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
-        // Validasi tabel
+// Validasi tabel
         $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
         if (!in_array($tabel, $validTables)) {
             if ($this->isAjaxRequest()) {
@@ -250,14 +237,12 @@ class GudangController extends Controller
         }
 
         try {
-            // Ambil data dulu (untuk activity log & nama)
+// Ambil data dulu (untuk activity log & nama)
             $query = "SELECT * FROM {$tabel} WHERE id = :id AND deleted_at IS NOT NULL LIMIT 1";
             $stmt = getDbConnection()->prepare($query);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
-
             $item = $stmt->fetch(PDO::FETCH_ASSOC);
-
             if (!$item) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound("Data tidak ditemukan di Gudang.");
@@ -274,27 +259,21 @@ class GudangController extends Controller
                 SET deleted_at = NULL, deleted_by = NULL
                 WHERE id = :id
             ";
-
             $updateStmt = getDbConnection()->prepare($updateQuery);
             $updateStmt->bindValue(':id', $id, PDO::PARAM_INT);
             $updateStmt->execute();
-
-            // Get nama untuk log
+// Get nama untuk log
             $nama = $this->getItemName($item, $tabel);
-
-            // Log restore activity
+// Log restore activity
             ActivityLogger::restored($tabel, $id, $nama);
-
             if ($this->isAjaxRequest()) {
                 Response::success("Data {$nama} berhasil di-restore dari Gudang.");
             } else {
                 $_SESSION['flash_success'] = "Data {$nama} berhasil di-restore dari Gudang.";
                 $this->redirect('/gudang/' . $tabel);
             }
-
         } catch (Exception $e) {
             error_log("GudangController::restore error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal me-restore data.', 500);
             } else {
@@ -307,17 +286,16 @@ class GudangController extends Controller
     /**
      * Purge (hapus permanen) data dari gudang
      * Route: POST /gudang/{tabel}/{id}/purge
-     * 
+     *
      * ⚠️ PERMANENT DELETE — tidak bisa dikembalikan!
      * Hanya admin yang super yakin yang boleh jalankan ini.
-     */
+*/
     public function purge(string $tabel, int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
-        // Validasi tabel
+// Validasi tabel
         $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
         if (!in_array($tabel, $validTables)) {
             if ($this->isAjaxRequest()) {
@@ -330,14 +308,12 @@ class GudangController extends Controller
         }
 
         try {
-            // Ambil data dulu (untuk activity log & nama)
+// Ambil data dulu (untuk activity log & nama)
             $query = "SELECT * FROM {$tabel} WHERE id = :id AND deleted_at IS NOT NULL LIMIT 1";
             $stmt = getDbConnection()->prepare($query);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
-
             $item = $stmt->fetch(PDO::FETCH_ASSOC);
-
             if (!$item) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound("Data tidak ditemukan di Gudang.");
@@ -350,12 +326,11 @@ class GudangController extends Controller
 
             // Get nama sebelum delete
             $nama = $this->getItemName($item, $tabel);
-
-            // PERMANENT DELETE via database user: sekolah_purge
+// PERMANENT DELETE via database user: sekolah_purge
             // Untuk implementasi sederhana, cukup gunakan normal user dengan HARD DELETE
             // Catatan: User sekolah_user TIDAK punya hak DELETE
             // Jadi perlu koneksi terpisah dengan user sekolah_purge
-            
+
             // Untuk sekarang, gunakan metode: set deleted_by = -1 sebagai marker "purged"
             // Bukan permanent delete (karena user sekolah_user tidak punya DELETE)
             $updateQuery = "
@@ -364,24 +339,19 @@ class GudangController extends Controller
                     deleted_at = DATE_SUB(NOW(), INTERVAL 1 YEAR)
                 WHERE id = :id
             ";
-
             $updateStmt = getDbConnection()->prepare($updateQuery);
             $updateStmt->bindValue(':id', $id, PDO::PARAM_INT);
             $updateStmt->execute();
-
-            // Log purge activity
+// Log purge activity
             ActivityLogger::purged($tabel, 1);
-
             if ($this->isAjaxRequest()) {
                 Response::success("⚠️ Data {$nama} telah di-purge (hard delete). Tidak bisa dikembalikan!");
             } else {
                 $_SESSION['flash_success'] = "⚠️ Data {$nama} telah di-purge (hard delete). Tidak bisa dikembalikan!";
                 $this->redirect('/gudang/' . $tabel);
             }
-
         } catch (Exception $e) {
             error_log("GudangController::purge error: " . $e->getMessage());
-
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal me-purge data.', 500);
             } else {
@@ -395,11 +365,11 @@ class GudangController extends Controller
      * ═══════════════════════════════════════════════════════════════════════════
      * PRIVATE HELPER METHODS
      * ═══════════════════════════════════════════════════════════════════════════
-     */
+*/
 
     /**
      * Get deleted items dari tabel tertentu
-     */
+*/
     private function getDeletedItems(string $tabel, string $search = '', string $dateFrom = '', string $dateTo = ''): array
     {
         // Skip if table doesn't exist
@@ -410,9 +380,8 @@ class GudangController extends Controller
 
         $where = ['deleted_at IS NOT NULL'];
         $params = [];
-
         if ($search) {
-            // Search di berbagai field sesuai tabel
+        // Search di berbagai field sesuai tabel
             $searchFields = $this->getSearchFields($tabel);
             $searchConditions = array_map(fn($f) => "{$f} LIKE :search", $searchFields);
             $where[] = '(' . implode(' OR ', $searchConditions) . ')';
@@ -432,13 +401,10 @@ class GudangController extends Controller
 
         // Skip purged items (deleted_by = -1)
         $where[] = 'deleted_by != -1';
-
         $whereClause = implode(' AND ', $where);
         $query = "SELECT * FROM {$tabel} WHERE {$whereClause}";
-        
         error_log("GudangController::getDeletedItems query: {$query}");
         error_log("GudangController::getDeletedItems params: " . json_encode($params));
-        
         try {
             $stmt = getDbConnection()->prepare($query);
             foreach ($params as $key => $value) {
@@ -456,7 +422,7 @@ class GudangController extends Controller
 
     /**
      * Check if table exists in database
-     */
+*/
     private function tableExists(string $tabel): bool
     {
         try {
@@ -472,7 +438,7 @@ class GudangController extends Controller
 
     /**
      * Get search fields per tabel
-     */
+*/
     private function getSearchFields(string $tabel): array
     {
         $fields = [
@@ -487,13 +453,12 @@ class GudangController extends Controller
             'pengumuman' => ['judul'],
             'users' => ['nama_lengkap', 'email'],
         ];
-
         return $fields[$tabel] ?? ['id'];
     }
 
     /**
      * Get item name untuk activity log dan display
-     */
+*/
     public function getItemName(array $item, string $tabel): string
     {
         // Coba berbagai field yang mungkin ada
@@ -509,20 +474,19 @@ class GudangController extends Controller
 
     /**
      * Get user info
-     */
+*/
     private function getUserInfo(int $userId): array
     {
         $query = "SELECT id, nama_lengkap, email FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1";
         $stmt = getDbConnection()->prepare($query);
         $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
         $stmt->execute();
-
         return $stmt->fetch(PDO::FETCH_ASSOC) ?? [];
     }
 
     /**
      * Validasi format tanggal YYYY-MM-DD
-     */
+*/
     private function isValidDate(string $date): bool
     {
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false;

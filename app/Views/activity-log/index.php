@@ -1,7 +1,9 @@
 <?php
+
 /**
  * app/Views/activity-log/index.php — List Activity Log dengan Filter
  */
+
 ?>
 
 <div class="container-fluid py-4">
@@ -31,11 +33,13 @@
                     <label class="form-label">Aksi</label>
                     <select name="aksi" class="form-select">
                         <option value="">— Semua —</option>
-                        <?php foreach ($aksiList as $a): ?>
+                        <?php foreach ($aksiList as $a) :
+                            ?>
                             <option value="<?= htmlspecialchars($a) ?>" <?= $filters['aksi'] === $a ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($a) ?>
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
                 </div>
 
@@ -44,11 +48,13 @@
                     <label class="form-label">Modul</label>
                     <select name="modul" class="form-select">
                         <option value="">— Semua —</option>
-                        <?php foreach ($modulList as $m): ?>
+                        <?php foreach ($modulList as $m) :
+                            ?>
                             <option value="<?= htmlspecialchars($m) ?>" <?= $filters['modul'] === $m ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($m) ?>
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
                 </div>
 
@@ -86,9 +92,11 @@
     <!-- Info -->
     <div class="alert alert-info mb-3">
         <strong>Total:</strong> <?= number_format($total) ?> aktivitas
-        <?php if ($total > 0): ?>
+        <?php if ($total > 0) :
+            ?>
             | <strong>Halaman:</strong> <?= $page ?> dari <?= $total_pages ?>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 
     <!-- Activity Log Table -->
@@ -108,14 +116,18 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (empty($logs)): ?>
+                    <?php if (empty($logs)) :
+                        ?>
                         <tr>
                             <td colspan="8" class="text-center text-muted py-4">
                                 Tidak ada aktivitas yang ditemukan.
                             </td>
                         </tr>
-                    <?php else: ?>
-                        <?php foreach ($logs as $log): ?>
+                        <?php
+                    else :
+                        ?>
+                        <?php foreach ($logs as $log) :
+                            ?>
                             <tr>
                                 <td class="text-muted"><?= $log['id'] ?></td>
                                 <td>
@@ -148,38 +160,39 @@
                                     </a>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                            <?php
+                        endforeach; ?>
+                        <?php
+                    endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 
     <!-- Pagination -->
-    <?php if ($total_pages > 1): ?>
+    <?php if ($total_pages > 1) :
+        ?>
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
                 <?php
                 $start = max(1, $page - 2);
                 $end = min($total_pages, $page + 2);
-
-                // Previous
-                if ($page > 1):
+// Previous
+                if ($page > 1) :
                     echo '<li class="page-item">';
                     echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a>';
                     echo '</li>';
                 endif;
 
                 // Pages
-                for ($i = $start; $i <= $end; $i++):
+                for ($i = $start; $i <= $end; $i++) :
                     $activeClass = $i === $page ? 'active' : '';
                     echo '<li class="page-item ' . $activeClass . '">';
                     echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a>';
                     echo '</li>';
                 endfor;
-
-                // Next
-                if ($page < $total_pages):
+// Next
+                if ($page < $total_pages) :
                     echo '<li class="page-item">';
                     echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a>';
                     echo '</li>';
@@ -187,14 +200,17 @@
                 ?>
             </ul>
         </nav>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 </div>
 
 <?php
 /**
  * Helper function untuk badge aksi
- */
-function getAksiBadge($aksi) {
+*/
+function getAksiBadge($aksi)
+{
+
     $colors = [
         'login' => 'success',
         'logout' => 'secondary',
@@ -205,7 +221,6 @@ function getAksiBadge($aksi) {
         'export' => 'secondary',
         'purge' => 'dark',
     ];
-
     $icons = [
         'login' => '🔓',
         'logout' => '🔐',
@@ -216,10 +231,8 @@ function getAksiBadge($aksi) {
         'export' => '📥',
         'purge' => '⚠️',
     ];
-
     $color = $colors[$aksi] ?? 'secondary';
     $icon = $icons[$aksi] ?? '•';
-
     return '<span class="badge bg-' . $color . '">' . $icon . ' ' . htmlspecialchars($aksi) . '</span>';
 }
 ?>

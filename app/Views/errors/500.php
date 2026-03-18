@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: 500 Internal Server Error Page
  * Ditampilkan ketika terjadi kesalahan server
  */
+
 http_response_code(500);
 $isDevelopment = (getenv('APP_ENV') === 'development');
 $errorMessage = $errorMessage ?? null;
@@ -83,25 +85,30 @@ $errorMessage = $errorMessage ?? null;
             <div class="error-code">HTTP 500</div>
             <p class="error-message"><?= htmlspecialchars('Terjadi kesalahan. Tim kami sudah diberitahu.') ?></p>
 
-            <?php if ($isDevelopment && $errorMessage): ?>
+            <?php if ($isDevelopment && $errorMessage) :
+                ?>
             <div class="error-details show">
                 <h4>🔍 Detail Error (Development Mode):</h4>
                 <pre><?= htmlspecialchars($errorMessage) ?></pre>
             </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
 
             <div>
                 <a href="<?= url('/dashboard') ?>" class="btn-back">🏠 Dashboard</a>
-                <?php if ($isDevelopment): ?>
+                <?php if ($isDevelopment) :
+                    ?>
                 <button type="button" class="btn-details show" id="toggleDetails" style="background: #edf2f7; color: #4a5568; border: 1px solid #cbd5e0; padding: 0.875rem 2rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
                     📋 Show Details
                 </button>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </div>
         </div>
     </div>
 
-    <?php if ($isDevelopment): ?>
+    <?php if ($isDevelopment) :
+        ?>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('toggleDetails');
@@ -115,6 +122,7 @@ $errorMessage = $errorMessage ?? null;
             }
         });
     </script>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 </body>
 </html>

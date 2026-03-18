@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: mapel/edit.php – Form Edit Mata Pelajaran
@@ -6,10 +7,9 @@
  * Hanya admin yang boleh akses.
  * Tampilkan warning jika mapel digunakan di jadwal.
  * ───────────────────────────────────────────────────────────────────────────
- */
+*/
 
 require_once __DIR__ . '/../layouts/header.php';
-
 $isUsed = ($usageCount ?? 0) > 0;
 ?>
 
@@ -29,7 +29,8 @@ $isUsed = ($usageCount ?? 0) > 0;
         <div class="card">
             <div class="card-body">
                 <!-- Warnings -->
-                <?php if ($isUsed): ?>
+                <?php if ($isUsed) :
+                    ?>
                 <div class="alert alert-info d-flex align-items-start" role="alert">
                     <i class="bi bi-info-circle-fill me-2 mt-1"></i>
                     <div>
@@ -38,7 +39,8 @@ $isUsed = ($usageCount ?? 0) > 0;
                         Perubahan data akan mempengaruhi jadwal yang ada.
                     </div>
                 </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
                 <form data-action="<?= url('/mapel/' . $mapel['id'] . '/edit') ?>" 
                       id="form-mapel">
@@ -103,12 +105,14 @@ $isUsed = ($usageCount ?? 0) > 0;
                                     Aktif (mata pelajaran dapat digunakan di jadwal)
                                 </label>
                             </div>
-                            <?php if ($isUsed && $mapel['is_active']): ?>
+                            <?php if ($isUsed && $mapel['is_active']) :
+                                ?>
                             <small class="form-text text-warning">
                                 ⚠️ Menonaktifkan mata pelajaran ini akan menyembunyikannya dari dropdown jadwal baru, 
                                 tetapi tidak akan menghapus jadwal yang sudah ada.
                             </small>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </div>
                         
                         <!-- Guru Pengampu -->
@@ -117,12 +121,16 @@ $isUsed = ($usageCount ?? 0) > 0;
                                 👨‍🏫 Guru Pengampu
                             </label>
                             <div class="border rounded p-3">
-                                <?php if (empty($allGuru)): ?>
+                                <?php if (empty($allGuru)) :
+                                    ?>
                                     <small class="text-muted">
                                         Belum ada guru terdaftar
                                     </small>
-                                <?php else: ?>
-                                    <?php foreach ($allGuru as $g): ?>
+                                    <?php
+                                else :
+                                    ?>
+                                    <?php foreach ($allGuru as $g) :
+                                        ?>
                                     <div class="form-check mb-2">
                                         <input class="form-check-input"
                                                type="checkbox"
@@ -133,22 +141,30 @@ $isUsed = ($usageCount ?? 0) > 0;
                                         <label class="form-check-label d-flex align-items-center gap-2"
                                                for="guru_<?= (int)$g['id'] ?>">
                                             <span><?= htmlspecialchars($g['nama_lengkap']) ?></span>
-                                            <?php if (!empty($g['mapel_lain'])): ?>
+                                            <?php if (!empty($g['mapel_lain'])) :
+                                                ?>
                                             <div class="d-flex gap-1 flex-wrap">
-                                                <?php foreach ($g['mapel_lain'] as $m): ?>
+                                                <?php foreach ($g['mapel_lain'] as $m) :
+                                                    ?>
                                                 <span class="badge bg-light text-dark border"
                                                       title="<?= htmlspecialchars($m['nama']) ?>">
                                                     <?= htmlspecialchars($m['kode']) ?>
                                                 </span>
-                                                <?php endforeach; ?>
+                                                    <?php
+                                                endforeach; ?>
                                             </div>
-                                            <?php else: ?>
+                                                <?php
+                                            else :
+                                                ?>
                                             <small class="text-muted">belum mengampu mapel</small>
-                                            <?php endif; ?>
+                                                <?php
+                                            endif; ?>
                                         </label>
                                     </div>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                                        <?php
+                                    endforeach; ?>
+                                    <?php
+                                endif; ?>
                             </div>
                             <small class="text-muted">
                                 Opsional –” bisa diatur nanti via Data Guru
@@ -181,33 +197,42 @@ $isUsed = ($usageCount ?? 0) > 0;
                     </li>
                     <li class="mb-2">
                         <strong>Status:</strong> 
-                        <?php if ($mapel['is_active']): ?>
+                        <?php if ($mapel['is_active']) :
+                            ?>
                             <span class="badge bg-success">Aktif</span>
-                        <?php else: ?>
+                            <?php
+                        else :
+                            ?>
                             <span class="badge bg-secondary">Nonaktif</span>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
                     </li>
-                    <?php if ($isUsed): ?>
+                    <?php if ($isUsed) :
+                        ?>
                     <li class="mb-2">
                         <strong>Digunakan di:</strong> 
                         <span class="badge bg-info"><?= $usageCount ?> jadwal</span>
                     </li>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     <li class="mb-2">
                         <strong>Dibuat:</strong> 
                         <?= date('d/m/Y H:i', strtotime($mapel['created_at'])) ?>
                     </li>
-                    <?php if (!empty($mapel['updated_at'])): ?>
+                    <?php if (!empty($mapel['updated_at'])) :
+                        ?>
                     <li>
                         <strong>Update Terakhir:</strong> 
                         <?= date('d/m/Y H:i', strtotime($mapel['updated_at'])) ?>
                     </li>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </ul>
             </div>
         </div>
         
-        <?php if ($isUsed): ?>
+        <?php if ($isUsed) :
+            ?>
         <div class="card bg-warning bg-opacity-10 border-warning mt-3">
             <div class="card-body">
                 <h6 class="card-title text-warning">⚠️ Peringatan</h6>
@@ -217,10 +242,10 @@ $isUsed = ($usageCount ?? 0) > 0;
                 </p>
             </div>
         </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 </div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
-
 

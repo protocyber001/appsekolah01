@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * QrTokenHelper — Generate & Validate Token QR Absensi Siswa
@@ -22,76 +23,76 @@
  *   - Validasi di server dengan lookup ke tabel siswa.qr_token
  *   - Token tidak mengandung tanggal — expiry dikontrol server
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class QrTokenHelper
 {
-    /** Panjang minimum dan maksimum yang diizinkan admin */
+    /**
+ * Panjang minimum dan maksimum yang diizinkan admin
+*/
     private const MIN_LENGTH = 16;
     private const MAX_LENGTH = 128;
 
-    /** Panjang bagian siswa_id (selalu 6 digit, di-pad kiri dengan 0) */
-    private const ID_PAD_LENGTH = 6;
-
     /**
+ * Panjang bagian siswa_id (selalu 6 digit, di-pad kiri dengan 0)
+*/
+    private const ID_PAD_LENGTH = 6;
+/**
      * Generate token QR baru untuk satu siswa.
      *
-     * @param int    $siswaId  ID dari tabel siswa
-     * @param string $prefix   Prefix dari setting (default 'SKL')
-     * @param int    $length   Total panjang token dari setting (default 32)
+     * @param  int    $siswaId  ID dari tabel siswa
+     * @param  string $prefix   Prefix dari setting (default 'SKL')
+     * @param  int    $length   Total panjang token dari setting (default 32)
      * @return string Token siap disimpan ke siswa.qr_token
-     */
+*/
     public static function generate(int $siswaId, string $prefix = 'SKL', int $length = 32): string
     {
         // Sanitasi & clamp nilai setting
         $prefix = strtoupper(preg_replace('/[^A-Z]/', '', $prefix));
         $prefix = substr($prefix ?: 'SKL', 0, 5);
-
         $length = max(self::MIN_LENGTH, min(self::MAX_LENGTH, $length));
-
-        // Bagian ID — selalu 6 karakter
+// Bagian ID — selalu 6 karakter
         $idPart = str_pad((string)$siswaId, self::ID_PAD_LENGTH, '0', STR_PAD_LEFT);
-
-        // Hitung panjang bagian random
+// Hitung panjang bagian random
         $fixedLength = strlen($prefix) + self::ID_PAD_LENGTH;
-        $randomLength = max(4, $length - $fixedLength); // minimal 4 karakter random
+        $randomLength = max(4, $length - $fixedLength);
+// minimal 4 karakter random
 
         // Generate random hex (2 hex char = 1 byte)
         $randomBytes = (int)ceil($randomLength / 2);
         $randomPart  = strtoupper(substr(bin2hex(random_bytes($randomBytes)), 0, $randomLength));
-
         return $prefix . $idPart . $randomPart;
     }
 
     /**
      * Baca pengaturan QR dari PengaturanModel (cached) dan generate token.
      *
-     * @param int $siswaId
+     * @param  int $siswaId
      * @return string
-     */
+*/
     public static function generateFromSettings(int $siswaId): string
     {
         $settings = self::getQrSettings();
-        return self::generate(
-            $siswaId,
-            $settings['qr_token_prefix'],
-            $settings['qr_token_length']
-        );
+        return self::generate($siswaId, $settings['qr_token_prefix'], $settings['qr_token_length']);
     }
 
     /**
      * Validasi format token (bukan validasi ke database).
      * Gunakan SiswaModel::findByQrToken() untuk validasi ke DB.
      *
-     * @param string $token
+     * @param  string $token
      * @return bool
-     */
+*/
     public static function isValidFormat(string $token): bool
     {
-        if (empty($token)) return false;
+        if (empty($token)) {
+            return false;
+        }
 
         $len = strlen($token);
-        if ($len < self::MIN_LENGTH || $len > self::MAX_LENGTH) return false;
+        if ($len < self::MIN_LENGTH || $len > self::MAX_LENGTH) {
+            return false;
+        }
 
         // Token hanya boleh berisi huruf kapital dan angka
         return (bool)preg_match('/^[A-Z0-9]+$/', $token);
@@ -101,17 +102,21 @@ class QrTokenHelper
      * Ekstrak siswa_id dari token (berdasarkan panjang prefix dan ID_PAD_LENGTH).
      * Hanya digunakan sebagai hint — validasi tetap harus via DB lookup.
      *
-     * @param string $token
-     * @param string $prefix Prefix yang dikonfigurasi
+     * @param  string $token
+     * @param  string $prefix Prefix yang dikonfigurasi
      * @return int|null siswa_id atau null jika tidak bisa diekstrak
-     */
+*/
     public static function extractSiswaId(string $token, string $prefix = 'SKL'): ?int
     {
         $prefix = strtoupper(preg_replace('/[^A-Z]/', '', $prefix));
-        if (!str_starts_with($token, $prefix)) return null;
+        if (!str_starts_with($token, $prefix)) {
+            return null;
+        }
 
         $idPart = substr($token, strlen($prefix), self::ID_PAD_LENGTH);
-        if (!ctype_digit($idPart)) return null;
+        if (!ctype_digit($idPart)) {
+            return null;
+        }
 
         return (int)$idPart ?: null;
     }
@@ -121,7 +126,7 @@ class QrTokenHelper
      * Berbeda dari QR token siswa — ini untuk otorisasi HP petugas.
      *
      * @return string 64-karakter hex string
-     */
+*/
     public static function generateDeviceToken(): string
     {
         return hash('sha256', random_bytes(32) . microtime(true) . uniqid('dev_', true));
@@ -132,7 +137,7 @@ class QrTokenHelper
      * Berlaku 10 menit, 64-karakter hex.
      *
      * @return string 64-karakter hex string
-     */
+*/
     public static function generatePairingToken(): string
     {
         return hash('sha256', random_bytes(32) . microtime(true) . uniqid('pair_', true));
@@ -142,21 +147,20 @@ class QrTokenHelper
      * Ambil pengaturan QR dari PengaturanModel (dengan cache).
      *
      * @return array ['qr_token_prefix' => 'SKL', 'qr_token_length' => 32, ...]
-     */
+*/
     public static function getQrSettings(): array
     {
         // PengaturanModel::getCached() sudah ada dan di-cache per request
         $all = PengaturanModel::getCached();
-
         $prefix = strtoupper(trim($all['qr_token_prefix'] ?? 'SKL'));
         $prefix = substr(preg_replace('/[^A-Z]/', '', $prefix) ?: 'SKL', 0, 5);
-
         $length = (int)($all['qr_token_length'] ?? 32);
         $length = max(self::MIN_LENGTH, min(self::MAX_LENGTH, $length));
+        $expiry = (int)($all['qr_card_expiry'] ?? 0);
+// 0 = tidak pernah expired
 
-        $expiry = (int)($all['qr_card_expiry'] ?? 0); // 0 = tidak pernah expired
-
-        $mode = $all['qr_scan_mode'] ?? 'petugas'; // petugas | mandiri | keduanya
+        $mode = $all['qr_scan_mode'] ?? 'petugas';
+// petugas | mandiri | keduanya
 
         return [
             'qr_token_prefix' => $prefix,
@@ -169,17 +173,23 @@ class QrTokenHelper
     /**
      * Cek apakah QR token masih berlaku berdasarkan setting qr_card_expiry.
      *
-     * @param string|null $generatedAt Nilai dari siswa.qr_token_generated_at (format datetime)
-     * @param int         $expiryDays  Dari setting qr_card_expiry (0 = tidak expired)
+     * @param  string|null $generatedAt Nilai dari siswa.qr_token_generated_at (format datetime)
+     * @param  int         $expiryDays  Dari setting qr_card_expiry (0 = tidak expired)
      * @return bool true = masih berlaku
-     */
+*/
     public static function isTokenValid(?string $generatedAt, int $expiryDays = 0): bool
     {
-        if ($expiryDays === 0) return true; // tidak pernah expired
-        if (empty($generatedAt)) return false;
+        if ($expiryDays === 0) {
+            return true;
+        } // tidak pernah expired
+        if (empty($generatedAt)) {
+            return false;
+        }
 
         $generatedTs = strtotime($generatedAt);
-        if ($generatedTs === false) return false;
+        if ($generatedTs === false) {
+            return false;
+        }
 
         $expiryTs = $generatedTs + ($expiryDays * 86400);
         return time() <= $expiryTs;

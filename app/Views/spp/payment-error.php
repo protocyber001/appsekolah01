@@ -1,8 +1,10 @@
 <?php
+
 /**
  * spp/payment-error.php — Error Page
  * Variables: $orderId, $message, $paymentId
  */
+
 ?>
 
 <div class="container mt-5">
@@ -23,14 +25,16 @@
                     </p>
 
                     <!-- Order ID (if available) -->
-                    <?php if (!empty($orderId)): ?>
+                    <?php if (!empty($orderId)) :
+                        ?>
                     <div class="alert alert-light border p-3 mb-4">
                         <p class="small text-muted mb-2">Nomor Pesanan</p>
                         <p style="font-family: monospace; color: #dc3545; font-weight: bold;">
                             <?= htmlspecialchars($orderId, ENT_QUOTES) ?>
                         </p>
                     </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
 
                     <!-- Troubleshooting Tips -->
                     <div class="alert alert-light border-left border-warning">
@@ -45,15 +49,19 @@
 
                     <!-- Action Buttons -->
                     <div class="d-grid gap-2 mt-4">
-                        <?php if (!empty($paymentId)): ?>
+                        <?php if (!empty($paymentId)) :
+                            ?>
                         <a href="/spp/<?= htmlspecialchars($paymentId, ENT_QUOTES) ?>/bayar-online" class="btn btn-primary btn-lg">
                             🔄 Coba Lagi
                         </a>
-                        <?php else: ?>
+                            <?php
+                        else :
+                            ?>
                         <a href="/spp/saya" class="btn btn-primary btn-lg">
                             🔄 Kembali ke SPP Saya
                         </a>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
                         <a href="/spp" class="btn btn-outline-secondary">
                             📋 Lihat Daftar SPP
                         </a>

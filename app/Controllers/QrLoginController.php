@@ -1,10 +1,11 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * QrLoginController — QR Code Authentication Flow
  * ═══════════════════════════════════════════════════════════════════════════
  * Handle QR code generation, validation, dan polling status.
- * 
+ *
  * FLOW:
  * 1. PC: generate() → POST /api/qr-login/generate → return token + QR image
  * 2. PC: startPolling() → GET /api/qr-login/check/:token (setiap 1 detik)
@@ -12,13 +13,12 @@
  * 4. HP: confirmLogin() → POST /api/qr-login/confirm → set status confirmed
  * 5. PC: Polling detect 'confirmed' → processQr() → create session
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class QrLoginController extends Controller
 {
     private QrLoginModel $qrModel;
     private QrCodeHelper $qrHelper;
-
     public function __construct()
     {
         $this->qrModel = new QrLoginModel();
@@ -29,17 +29,16 @@ class QrLoginController extends Controller
      * Generate QR code token baru
      * Route: POST /api/qr-login/generate
      * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in: 300 }
-     * 
+     *
      * Security:
      * - Rate limiting: max 10 attempts per 60 seconds
      * - CSRF validation
-     */
+*/
     public function generate(): void
     {
         // Validasi CSRF
         $this->validateCsrf();
-
-        // Validasi QR login enabled
+// Validasi QR login enabled
         if (!getenv('QR_LOGIN_ENABLED')) {
             $this->json([
                 'success' => false,
@@ -51,26 +50,23 @@ class QrLoginController extends Controller
         // Rate limiting check
         $maxAttempts = (int) (getenv('QR_LOGIN_MAX_ATTEMPTS') ?: 10);
         $windowSeconds = (int) (getenv('RATE_LIMIT_WINDOW') ?: 60);
-        
         $rateLimitResult = RateLimitHelper::checkRateLimit('qr_generate', $maxAttempts, $windowSeconds);
-        
         if (!$rateLimitResult['allowed']) {
             $this->json([
                 'success' => false,
                 'message' => "Terlalu banyak percobaan. Coba lagi dalam {$rateLimitResult['reset_in_seconds']} detik.",
                 'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000
-            ], 429); // Too Many Requests
-            return;
+            ], 429);
+        // Too Many Requests
+                    return;
         }
 
         // Generate token dari model
         $result = $this->qrModel->generateToken();
         $token = $result['token'];
-        
-        // Generate QR code OFFLINE (menggunakan QrCodeGenerator, bukan external API)
+// Generate QR code OFFLINE (menggunakan QrCodeGenerator, bukan external API)
         $qrData = $this->qrModel->generateQrForToken($token, 250);
-        
-        // Return response dengan QR code URL (local file) dan data URI
+// Return response dengan QR code URL (local file) dan data URI
         $this->json([
             'success' => true,
             'token' => $token,
@@ -85,7 +81,7 @@ class QrLoginController extends Controller
      * Check status token (polling dari PC)
      * Route: GET /api/qr-login/check/:token
      * Response: { success: true, status: "pending|confirmed|expired|cancelled", message: "..." }
-     */
+*/
     public function check(string $token): void
     {
         // Validasi token
@@ -99,7 +95,6 @@ class QrLoginController extends Controller
 
         // Cek token di database
         $session = $this->qrModel->getByToken($token);
-
         if (!$session) {
             $this->json([
                 'success' => false,
@@ -112,14 +107,13 @@ class QrLoginController extends Controller
 
         // Return status
         $status = $session['status'];
-        $message = match($status) {
+        $message = match ($status) {
             'pending' => 'Menunggu konfirmasi dari HP...',
             'confirmed' => 'Login dikonfirmasi! Silakan tunggu...',
             'expired' => 'QR Code sudah kadaluarsa',
             'cancelled' => 'QR Code dibatalkan',
             default => 'Status tidak diketahui'
         };
-
         $this->json([
             'success' => true,
             'status' => $status,
@@ -131,12 +125,11 @@ class QrLoginController extends Controller
     /**
      * Show halaman confirm di HP
      * Route: GET /qr-scan?token=...
-     */
+*/
     public function showScanConfirm(): void
     {
         // Get token dari query string
         $token = $this->getQuery('token');
-
         if (empty($token)) {
             $this->view('errors/404', ['message' => 'Token tidak ditemukan']);
             return;
@@ -160,8 +153,7 @@ class QrLoginController extends Controller
         // Get device info dari HP
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $ipAddress = $this->getClientIp();
-
-        // Render confirm page
+// Render confirm page
         $this->view('auth/qr-scan-confirm', [
             'title' => 'Konfirmasi Login',
             'token' => $token,
@@ -176,15 +168,13 @@ class QrLoginController extends Controller
      * Route: POST /api/qr-login/confirm
      * Body: { token: "...", csrf_token: "..." }
      * Response: { success: true, redirect: "..." }
-     */
+*/
     public function confirmLogin(): void
     {
         // Validasi CSRF
         $this->validateCsrf();
-
-        // Get data
+// Get data
         $token = $this->getPost('token');
-
         if (empty($token)) {
             $this->json([
                 'success' => false,
@@ -225,9 +215,7 @@ class QrLoginController extends Controller
         $userId = $this->authUser()['id'];
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? null;
         $ipAddress = $this->getClientIp();
-
         $confirmed = $this->qrModel->confirmLogin($token, $userId, $userAgent, $ipAddress);
-
         if (!$confirmed) {
             $this->json([
                 'success' => false,
@@ -247,11 +235,10 @@ class QrLoginController extends Controller
     /**
      * Cancel QR login
      * Route: POST /api/qr-login/cancel/:token
-     */
+*/
     public function cancelLogin(string $token): void
     {
         $this->validateCsrf();
-
         if (empty($token)) {
             $this->json([
                 'success' => false,
@@ -261,7 +248,6 @@ class QrLoginController extends Controller
         }
 
         $cancelled = $this->qrModel->cancelLogin($token);
-
         $this->json([
             'success' => $cancelled,
             'message' => $cancelled ? 'Login dibatalkan' : 'Gagal membatalkan login'
@@ -270,7 +256,7 @@ class QrLoginController extends Controller
 
     /**
      * Helper: Get client IP address
-     */
+*/
     private function getClientIp(): string
     {
         if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
@@ -284,7 +270,7 @@ class QrLoginController extends Controller
 
     /**
      * Helper: Parse device info dari User-Agent
-     */
+*/
     private function getDeviceInfo(string $userAgent): array
     {
         $info = [
@@ -292,8 +278,7 @@ class QrLoginController extends Controller
             'os' => 'Unknown',
             'device_type' => 'Unknown'
         ];
-
-        // Detect browser
+// Detect browser
         if (strpos($userAgent, 'Chrome') !== false) {
             $info['browser'] = 'Chrome';
         } elseif (strpos($userAgent, 'Safari') !== false) {

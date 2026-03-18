@@ -1,17 +1,18 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════════
  * ManajemenWaliKelasController – Kelola Wali Kelas (Homeroom Teacher)
  * ═══════════════════════════════════════════════════════════════════════════════
  * Menangani CRUD operasi wali kelas untuk role admin.
- * 
+ *
  * ATURAN:
  * ✗ Tidak ada query SQL di file ini
  * ✗ Tidak ada HTML output langsung
  * ✓ Semua query via WaliKelasModel
  * ✓ Semua output via view() atau Response::json()
  * ═══════════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class ManajemenWaliKelasController extends Controller
 {
@@ -19,7 +20,6 @@ class ManajemenWaliKelasController extends Controller
     private GuruModel $guruModel;
     private KelasModel $kelasModel;
     private TahunAjaranModel $tahunAjaranModel;
-
     public function __construct()
     {
         $this->model = new WaliKelasModel();
@@ -53,17 +53,15 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Halaman daftar wali kelas
      * Route: GET /manajemen/wali-kelas
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
-        // Get filter params
+// Get filter params
         $tahunAjaranId = (int)$this->getQuery('tahun_ajaran_id', 0);
         $kelasId = (int)$this->getQuery('kelas_id', 0);
-
-        // Get data
+// Get data
         $filter = [];
         if ($tahunAjaranId > 0) {
             $filter['tahun_ajaran_id'] = $tahunAjaranId;
@@ -76,7 +74,6 @@ class ManajemenWaliKelasController extends Controller
         $tahunAjaranList = $this->tahunAjaranModel->getAll();
         $kelasList = $this->kelasModel->getAll();
         $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-
         $this->view('manajemen/wali-kelas/index', [
             'title' => '📚 Kelola Wali Kelas',
             'waliKelasList' => $waliKelasList,
@@ -95,12 +92,11 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Halaman form tambah wali kelas
      * Route: GET /manajemen/wali-kelas/tambah
-     */
+*/
     public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $guruList = $this->guruModel->getAllWithMapel();
         $allKelasList = $this->kelasModel->getAll();
         $tahunAjaranList = $this->tahunAjaranModel->getAll();
@@ -108,11 +104,7 @@ class ManajemenWaliKelasController extends Controller
         $assignedClassIdsByTahunAjaran = $this->model->getAssignedClassIdsByTahunAjaran();
         $selectedTahunAjaranId = (int)($tahunAjaranAktif['id'] ?? 0);
         $assignedClassIds = $assignedClassIdsByTahunAjaran[$selectedTahunAjaranId] ?? [];
-        $kelasList = array_values(array_filter(
-            $allKelasList,
-            static fn(array $kelas): bool => !in_array((int)$kelas['id'], $assignedClassIds, true)
-        ));
-
+        $kelasList = array_values(array_filter($allKelasList, static fn(array $kelas): bool => !in_array((int)$kelas['id'], $assignedClassIds, true)));
         $this->view('manajemen/wali-kelas/form', [
             'title' => '📝 Tambah Wali Kelas',
             'mode' => 'create',
@@ -133,20 +125,18 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Proses simpan wali kelas baru
      * Route: POST /manajemen/wali-kelas
-     */
+*/
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
-        // Get form data
+// Get form data
         $guruId = (int)($this->getPost('guru_id') ?? 0);
         $kelasId = (int)($this->getPost('kelas_id') ?? 0);
         $tahunAjaranId = (int)($this->getPost('tahun_ajaran_id') ?? 0);
         $mulaiTgl = trim($this->getPost('mulai_tgl', ''));
-
-        // Validasi
+// Validasi
         $errors = [];
         if ($guruId <= 0) {
             $errors['guru_id'] = 'Guru wajib dipilih';
@@ -194,7 +184,6 @@ class ManajemenWaliKelasController extends Controller
             'tahun_ajaran_id' => $tahunAjaranId,
             'mulai_tgl' => $mulaiTgl
         ]);
-
         if ($id) {
             $guru = $this->guruModel->findById($guruId);
             $kelas = $this->kelasModel->findById($kelasId);
@@ -214,12 +203,11 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Halaman form edit wali kelas
      * Route: GET /manajemen/wali-kelas/{id}/edit
-     */
+*/
     public function edit(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-
         $wali = $this->model->findById($id);
         if (!$wali) {
             http_response_code(404);
@@ -230,7 +218,6 @@ class ManajemenWaliKelasController extends Controller
         $guruList = $this->guruModel->getAllWithMapel();
         $kelasList = $this->kelasModel->getAll();
         $tahunAjaranList = $this->tahunAjaranModel->getAll();
-
         $this->view('manajemen/wali-kelas/form', [
             'title' => '✏️ Edit Wali Kelas',
             'mode' => 'edit',
@@ -251,13 +238,12 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Proses update wali kelas (ganti guru)
      * Route: POST /manajemen/wali-kelas/{id}/update
-     */
+*/
     public function update(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
         $wali = $this->model->findById($id);
         if (!$wali) {
             http_response_code(404);
@@ -265,8 +251,7 @@ class ManajemenWaliKelasController extends Controller
         }
 
         $guruIdBaru = (int)($this->getPost('guru_id') ?? 0);
-
-        // Validasi
+// Validasi
         if ($guruIdBaru <= 0) {
             http_response_code(422);
             $this->view('errors/validation', [
@@ -292,7 +277,6 @@ class ManajemenWaliKelasController extends Controller
 
         // Update
         $success = $this->model->update($id, ['guru_id' => $guruIdBaru]);
-        
         if ($success) {
             $guru = $this->guruModel->findById($guruIdBaru);
             $this->setFlash('success', "✅ Wali Kelas berhasil diganti menjadi {$this->getGuruDisplayName($guru, $guruIdBaru)}");
@@ -309,13 +293,12 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Proses hapus (soft delete) wali kelas
      * Route: POST /manajemen/wali-kelas/{id}/delete
-     */
+*/
     public function delete(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
         $wali = $this->model->findById($id);
         if (!$wali) {
             http_response_code(404);
@@ -323,7 +306,6 @@ class ManajemenWaliKelasController extends Controller
         }
 
         $success = $this->model->delete($id);
-
         if ($success) {
             $this->setFlash('success', "✅ Wali Kelas {$wali['guru_nama']} berhasil dihapus dan disimpan di Gudang");
             $this->redirect('/manajemen/wali-kelas');
@@ -339,14 +321,13 @@ class ManajemenWaliKelasController extends Controller
     /**
      * Restore wali kelas dari gudang (recycle bin)
      * Route: POST /manajemen/wali-kelas/{id}/restore
-     */
+*/
     public function restore(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-
-        // Get from deleted records
+// Get from deleted records
         $wali = $this->model->findById($id);
         if (!$wali || $wali['deleted_at'] === null) {
             http_response_code(404);
@@ -354,7 +335,6 @@ class ManajemenWaliKelasController extends Controller
         }
 
         $success = $this->model->restore($id);
-
         if ($success) {
             $this->setFlash('success', "✅ Wali Kelas {$wali['guru_nama']} berhasil dikembalikan");
             $this->redirect('/manajemen/wali-kelas');

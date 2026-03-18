@@ -7,14 +7,14 @@
     </div>
 
     <!-- Warnings -->
-    <?php if (!empty($tahunAjaran)): ?>
-        <?php if ($tahunAjaran['is_active'] == 1): ?>
+    <?php if (!empty($tahunAjaran)) : ?>
+        <?php if ($tahunAjaran['is_active'] == 1) : ?>
             <div class="alert alert-warning" role="alert">
                 <strong>⚠️ Perhatian:</strong> Ini adalah tahun ajaran yang sedang aktif. Perubahan di sini akan mempengaruhi semua modul.
             </div>
         <?php endif; ?>
         
-        <?php if (!empty($tahunAjaran['usage']) && $tahunAjaran['usage']['total'] > 0): ?>
+        <?php if (!empty($tahunAjaran['usage']) && $tahunAjaran['usage']['total'] > 0) : ?>
             <div class="alert alert-info" role="alert">
                 <strong>ℹ️ Info:</strong> Tahun ajaran ini sudah memiliki data terkait. Beberapa field mungkin tidak bisa diubah.
             </div>
@@ -84,14 +84,14 @@
                         </div>
 
                         <!-- Status Aktif -->
-                        <?php if ($tahunAjaran['is_active'] == 1): ?>
+                        <?php if ($tahunAjaran['is_active'] == 1) : ?>
                             <div class="mb-3">
                                 <div class="alert alert-success" role="alert">
                                     <strong>🟢 Sedang Aktif</strong>
                                     <p class="mb-0 mt-2 small">Tahun ajaran aktif tidak bisa dinonaktifkan langsung. Aktifkan tahun ajaran lain untuk menggantinya.</p>
                                 </div>
                             </div>
-                        <?php else: ?>
+                        <?php else : ?>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" 
                                        type="checkbox"

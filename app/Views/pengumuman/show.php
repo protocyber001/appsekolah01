@@ -1,12 +1,12 @@
 ﻿<?php
+
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: pengumuman/show.php – Detail Pengumuman
  * ───────────────────────────────────────────────────────────────────────────
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 $activePage = 'pengumuman';
 $p = $pengumuman;
 $user = $_SESSION['user'];
@@ -31,9 +31,11 @@ $isPembuat = ($p['created_by'] == $user['id']);
             <div class="row align-items-center">
                 <div class="col">
                     <h2 class="card-title mb-0">
-                        <?php if ($p['is_pinned']): ?>
+                        <?php if ($p['is_pinned']) :
+                            ?>
                             <span class="pengumuman-icon">📢</span>
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
                         <?= htmlspecialchars($p['judul']) ?>
                     </h2>
                 </div>
@@ -43,7 +45,6 @@ $isPembuat = ($p['created_by'] == $user['id']);
                     $now = new DateTime();
                     $publishDate = new DateTime($p['tanggal_publish']);
                     $expiredDate = $p['tanggal_expired'] ? new DateTime($p['tanggal_expired']) : null;
-                    
                     if ($now < $publishDate) {
                         echo '<span class="badge bg-secondary">📋 Draft</span>';
                     } elseif ($expiredDate && $now > $expiredDate) {
@@ -63,11 +64,13 @@ $isPembuat = ($p['created_by'] == $user['id']);
                 <div class="col-auto">
                     📅 Publish: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_publish'])) ?></strong>
                 </div>
-                <?php if ($p['tanggal_expired']): ?>
+                <?php if ($p['tanggal_expired']) :
+                    ?>
                     <div class="col-auto">
                         ⏰ Expired: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_expired'])) ?></strong>
                     </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 <div class="col-auto">
                     🎯 Target: <strong><?= [
                         'semua' => 'Semua',
@@ -88,7 +91,8 @@ $isPembuat = ($p['created_by'] == $user['id']);
             </div>
 
             <!-- Lampiran -->
-            <?php if (!empty($p['lampiran'])): ?>
+            <?php if (!empty($p['lampiran'])) :
+                ?>
                 <div class="mt-4 pt-4 border-top">
                     <h6 class="mb-3">📎 Lampiran</h6>
                     <a href="<?= url('/uploads/lampiran/' . htmlspecialchars($p['lampiran'])) ?>" 
@@ -98,11 +102,13 @@ $isPembuat = ($p['created_by'] == $user['id']);
                         📥 Download <?= htmlspecialchars($p['lampiran']) ?>
                     </a>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
 
         <!-- Card Footer - Tombol Aksi (hanya untuk pembuat/admin) -->
-        <?php if ($isAdmin || $isPembuat): ?>
+        <?php if ($isAdmin || $isPembuat) :
+            ?>
             <div class="card-footer bg-light">
                 <a href="<?= url('/pengumuman/' . $p['id'] . '/edit') ?>" 
                    class="btn btn-sm btn-warning">
@@ -114,7 +120,8 @@ $isPembuat = ($p['created_by'] == $user['id']);
                     🗑️ Hapus
                 </button>
             </div>
-        <?php endif; ?>
+            <?php
+        endif; ?>
     </div>
 
     <!-- Pindah ke atas untuk button kembali -->

@@ -1,20 +1,20 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * SubmissionModel — Student Submission & Grading Management
  * ═══════════════════════════════════════════════════════════════════════════
  * Handle student submissions, grading, feedback, and grade calculation
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class SubmissionModel extends Model
 {
     protected string $table = 'submissions';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Get submission by ID with full details
-     */
+*/
     public function getById(int $id): ?array
     {
         $stmt = $this->pdo->prepare("
@@ -38,7 +38,7 @@ class SubmissionModel extends Model
 
     /**
      * Get submission by materi_id and siswa_id
-     */
+*/
     public function getByMateriSiswa(int $materiId, int $siswaId): ?array
     {
         $stmt = $this->pdo->prepare("
@@ -59,7 +59,7 @@ class SubmissionModel extends Model
 
     /**
      * Get all submissions for material
-     */
+*/
     public function getByMateri(int $materiId, ?string $status = null): array
     {
         $sql = "
@@ -69,16 +69,13 @@ class SubmissionModel extends Model
             JOIN users u ON si.user_id = u.id
             WHERE s.materi_id = :materi_id AND s.deleted_at IS NULL
         ";
-        
         $params = [':materi_id' => $materiId];
-
         if ($status) {
             $sql .= " AND s.status = :status";
             $params[':status'] = $status;
         }
 
         $sql .= " ORDER BY s.status DESC, s.submitted_at ASC";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -86,7 +83,7 @@ class SubmissionModel extends Model
 
     /**
      * Get submissions by student
-     */
+*/
     public function getBySiswa(int $siswaId): array
     {
         $stmt = $this->pdo->prepare("
@@ -102,12 +99,11 @@ class SubmissionModel extends Model
 
     /**
      * Create submission (draft or graded for auto-scoring)
-     */
+*/
     public function create(array $data): int
     {
         // Determine if this is an auto-graded submission (e.g., quiz)
         $isAutoGraded = isset($data['skor']) && $data['status'] === 'graded';
-        
         if ($isAutoGraded) {
             $stmt = $this->pdo->prepare("
                 INSERT INTO submissions (
@@ -116,15 +112,14 @@ class SubmissionModel extends Model
                     :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(), NOW()
                 )
             ");
-
             $result = $stmt->execute([
-                ':materi_id' => $data['materi_id'],
-                ':siswa_id' => $data['siswa_id'],
-                ':file_path' => $data['file_path'] ?? '',
-                ':jawaban_text' => $data['jawaban_text'] ?? null,
-                ':status' => $data['status'],
-                ':skor' => $data['skor'],
-                ':feedback' => $data['feedback'] ?? ''
+                        ':materi_id' => $data['materi_id'],
+                        ':siswa_id' => $data['siswa_id'],
+                        ':file_path' => $data['file_path'] ?? '',
+                        ':jawaban_text' => $data['jawaban_text'] ?? null,
+                        ':status' => $data['status'],
+                        ':skor' => $data['skor'],
+                        ':feedback' => $data['feedback'] ?? ''
             ]);
         } else {
             $stmt = $this->pdo->prepare("
@@ -134,7 +129,6 @@ class SubmissionModel extends Model
                     :materi_id, :siswa_id, :file_path, :jawaban_text, :status
                 )
             ");
-
             $result = $stmt->execute([
                 ':materi_id' => $data['materi_id'],
                 ':siswa_id' => $data['siswa_id'],
@@ -149,21 +143,19 @@ class SubmissionModel extends Model
 
     /**
      * Update submission (for resubmission/modifications)
-     */
+*/
     public function update(int $id, array $data): bool
     {
         // Build UPDATE query dynamically
         $updates = [];
         $params = [':id' => $id];
-
-        // List of fields yang boleh di-update (including null values)
+// List of fields yang boleh di-update (including null values)
         $allowedFields = [
             'materi_id', 'siswa_id', 'file_path', 'jawaban_text', 'status',
             'skor', 'feedback', 'graded_at', 'submitted_at', 'graded_by'
         ];
-
         foreach ($allowedFields as $field) {
-            // Gunakan array_key_exists untuk support null values
+        // Gunakan array_key_exists untuk support null values
             if (array_key_exists($field, $data)) {
                 $updates[] = "{$field} = :{$field}";
                 $params[":{$field}"] = $data[$field];
@@ -176,14 +168,13 @@ class SubmissionModel extends Model
 
         $updates[] = 'updated_at = NOW()';
         $sql = "UPDATE submissions SET " . implode(', ', $updates) . " WHERE id = :id AND deleted_at IS NULL";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
 
     /**
      * Submit work (change from draft to submitted)
-     */
+*/
     public function submit(int $id, int $siswaId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -196,7 +187,7 @@ class SubmissionModel extends Model
 
     /**
      * Grade submission
-     */
+*/
     public function grade(int $id, int $skor, string $feedback, int $guruId): bool
     {
         if ($skor < 0 || $skor > 100) {
@@ -209,15 +200,13 @@ class SubmissionModel extends Model
                 graded_by = :graded_by, graded_at = NOW(), updated_at = NOW()
             WHERE id = :id AND deleted_at IS NULL
         ");
-
         $result = $stmt->execute([
             ':id' => $id,
             ':skor' => $skor,
             ':feedback' => $feedback,
             ':graded_by' => $guruId
         ]);
-
-        // Update gradebook if successful
+// Update gradebook if successful
         if ($result) {
             $submission = $this->getById($id);
             if ($submission) {
@@ -230,7 +219,7 @@ class SubmissionModel extends Model
 
     /**
      * Request revision
-     */
+*/
     public function requestRevision(int $id, string $feedback, int $guruId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -239,7 +228,6 @@ class SubmissionModel extends Model
                 graded_by = :graded_by, graded_at = NOW(), updated_at = NOW()
             WHERE id = :id AND deleted_at IS NULL
         ");
-
         return $stmt->execute([
             ':id' => $id,
             ':feedback' => $feedback,
@@ -249,15 +237,16 @@ class SubmissionModel extends Model
 
     /**
      * Update gradebook after grading
-     */
+*/
     private function updateGradebook(int $materiId): void
     {
         $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id")->execute([':id' => $materiId]);
         $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id");
         $materi->execute([':id' => $materiId]);
         $materiData = $materi->fetch(PDO::FETCH_ASSOC);
-
-        if (!$materiData) return;
+        if (!$materiData) {
+            return;
+        }
 
         // Calculate all students' grades for this material
         $stmt = $this->pdo->prepare("
@@ -268,8 +257,7 @@ class SubmissionModel extends Model
         ");
         $stmt->execute([':materi_id' => $materiId]);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        // Update gradebook for each student
+// Update gradebook for each student
         foreach ($results as $result) {
             $this->pdo->prepare("
                 INSERT INTO gradebook (mapel_id, siswa_id, kelas_id, rata_rata_tugas, updated_at)
@@ -288,7 +276,7 @@ class SubmissionModel extends Model
 
     /**
      * Get overdue submissions
-     */
+*/
     public function getOverdue(): array
     {
         $stmt = $this->pdo->prepare("
@@ -308,7 +296,7 @@ class SubmissionModel extends Model
 
     /**
      * Delete submission (soft delete)
-     */
+*/
     public function softDelete(int $id, int $userId): bool
     {
         $stmt = $this->pdo->prepare("

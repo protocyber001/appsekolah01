@@ -1,4 +1,5 @@
 ﻿<?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: Pengumuman Detail — Detail Satu Pengumuman
@@ -8,18 +9,15 @@
  * - Tidak ada onclick= attribute
  * - Semua output: htmlspecialchars($var, ENT_QUOTES, 'UTF-8')
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 // Prepare variables
 $authUser = $authUser ?? [];
 $userRole = $authUser['role'] ?? null;
 $userId = $authUser['id'] ?? null;
-
 // Check access: admin or owner only for edit/delete
 $isAdminOrOwner = ($userRole === 'admin') || ((int)($pengumuman['dibuat_oleh'] ?? 0) === (int)$userId);
-
 // Extract data
 $id = (int)($pengumuman['id'] ?? 0);
 $judul = $pengumuman['judul'] ?? '';
@@ -35,47 +33,33 @@ $tanggalKadaluarsa = $pengumuman['tanggal_kadaluarsa'] ?? null;
 $createdAt = $pengumuman['created_at'] ?? null;
 $fileLampiran = $pengumuman['file_lampiran'] ?? null;
 $namaPembuat = $pengumuman['nama_pembuat'] ?? 'Unknown';
-
 // Format dates
-$tglPublishDisplay = $tanggalPublish 
-    ? date('d F Y', strtotime($tanggalPublish))
-    : 'Belum dipublikasikan';
-
-$tglKadaluarsaDisplay = $tanggalKadaluarsa
-    ? date('d F Y', strtotime($tanggalKadaluarsa))
-    : 'Tidak ada batas waktu';
-
-$createdAtDisplay = $createdAt
-    ? date('d F Y H:i', strtotime($createdAt))
-    : 'Unknown';
-
+$tglPublishDisplay = $tanggalPublish ? date('d F Y', strtotime($tanggalPublish)) : 'Belum dipublikasikan';
+$tglKadaluarsaDisplay = $tanggalKadaluarsa ? date('d F Y', strtotime($tanggalKadaluarsa)) : 'Tidak ada batas waktu';
+$createdAtDisplay = $createdAt ? date('d F Y H:i', strtotime($createdAt)) : 'Unknown';
 // Badge classes
-$prioritasBadgeClass = match($prioritas) {
+$prioritasBadgeClass = match ($prioritas) {
     'urgent' => 'badge-danger',
     'penting' => 'badge-warning',
     default => 'badge-secondary'
 };
-
-$prioritasDisplay = match($prioritas) {
+$prioritasDisplay = match ($prioritas) {
     'urgent' => 'Urgent',
     'penting' => 'Penting',
     default => 'Normal'
 };
-
-$statusBadgeClass = match($status) {
+$statusBadgeClass = match ($status) {
     'publish' => 'badge-success',
     'archive' => 'badge-warning',
     default => 'badge-secondary'
 };
-
-$statusDisplay = match($status) {
+$statusDisplay = match ($status) {
     'publish' => 'Publish',
     'archive' => 'Arsip',
     default => 'Draft'
 };
-
 // Target display
-$targetDisplay = match($targetRole) {
+$targetDisplay = match ($targetRole) {
     'siswa' => 'Siswa',
     'guru' => 'Guru',
     'ortu' => 'Orang Tua',
@@ -155,11 +139,15 @@ $targetDisplay = match($targetRole) {
                         <span class="meta-label">Target:</span>
                         <span class="meta-value">
                             <?= htmlspecialchars($targetDisplay, ENT_QUOTES, 'UTF-8') ?>
-                            <?php if (!empty($namaKelas) && $targetRole !== 'semua'): ?>
+                            <?php if (!empty($namaKelas) && $targetRole !== 'semua') :
+                                ?>
                                 — Kelas: <?= htmlspecialchars($namaKelas, ENT_QUOTES, 'UTF-8') ?>
-                            <?php elseif ($targetRole === 'semua'): ?>
+                                <?php
+                            elseif ($targetRole === 'semua') :
+                                ?>
                                 — Semua Kelas
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </span>
                     </div>
                     
@@ -176,14 +164,16 @@ $targetDisplay = match($targetRole) {
                 <hr class="divider">
                 
                 <!-- Ringkasan (jika ada) -->
-                <?php if (!empty($ringkasan)): ?>
+                <?php if (!empty($ringkasan)) :
+                    ?>
                     <div class="ringkasan-section">
                         <p class="ringkasan-text">
                             <em><?= htmlspecialchars($ringkasan, ENT_QUOTES, 'UTF-8') ?></em>
                         </p>
                     </div>
                     <hr class="divider">
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
                 <!-- Isi Pengumuman -->
                 <div class="isi-pengumuman">
@@ -191,7 +181,8 @@ $targetDisplay = match($targetRole) {
                 </div>
                 
                 <!-- File Lampiran -->
-                <?php if (!empty($fileLampiran)): ?>
+                <?php if (!empty($fileLampiran)) :
+                    ?>
                     <hr class="divider">
                     <div class="lampiran-section">
                         <div class="lampiran-label">📎 File Lampiran:</div>
@@ -203,12 +194,14 @@ $targetDisplay = match($targetRole) {
                             <?= htmlspecialchars(basename($fileLampiran), ENT_QUOTES, 'UTF-8') ?>
                         </a>
                     </div>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
             </div>
             
             <!-- CARD FOOTER dengan aksi (hanya admin atau pembuat) -->
-            <?php if ($isAdminOrOwner): ?>
+            <?php if ($isAdminOrOwner) :
+                ?>
                 <div class="card-footer-detail">
                     <div class="action-buttons-detail">
                         <a href="<?= url('/pengumuman/edit/' . $id) ?>" 
@@ -223,7 +216,8 @@ $targetDisplay = match($targetRole) {
                         </button>
                     </div>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
             
         </div>
     </div>
@@ -606,4 +600,3 @@ $targetDisplay = match($targetRole) {
         }
     }
 </style>
-

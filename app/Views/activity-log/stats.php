@@ -1,7 +1,9 @@
 <?php
+
 /**
  * app/Views/activity-log/stats.php — Activity Statistics Dashboard
  */
+
 ?>
 
 <div class="container-fluid py-4">
@@ -72,7 +74,7 @@
                             <tbody>
                                 <?php
                                 $total_aksi = array_sum(array_column($aksi_stats, 'total'));
-                                foreach ($aksi_stats as $stat):
+                                foreach ($aksi_stats as $stat) :
                                     $percent = $total_aksi > 0 ? ($stat['total'] / $total_aksi) * 100 : 0;
                                     ?>
                                     <tr>
@@ -85,7 +87,8 @@
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
+                                                                <?php
+                                endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -111,7 +114,7 @@
                             <tbody>
                                 <?php
                                 $total_modul = array_sum(array_column($modul_stats, 'total'));
-                                foreach ($modul_stats as $stat):
+                                foreach ($modul_stats as $stat) :
                                     $percent = $total_modul > 0 ? ($stat['total'] / $total_modul) * 100 : 0;
                                     ?>
                                     <tr>
@@ -124,7 +127,8 @@
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
+                                                                <?php
+                                endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -151,7 +155,7 @@
                     </thead>
                     <tbody>
                         <?php
-                        foreach ($top_users as $idx => $user):
+                        foreach ($top_users as $idx => $user) :
                             $total_top = array_sum(array_column($top_users, 'total'));
                             $percent = $total_top > 0 ? ($user['total'] / $total_top) * 100 : 0;
                             ?>
@@ -173,7 +177,8 @@
                                     </div>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </tbody>
                 </table>
             </div>
@@ -197,7 +202,7 @@
                     <tbody>
                         <?php
                         $max_timeline = max(array_column($timeline, 'total')) ?: 1;
-                        foreach ($timeline as $t):
+                        foreach ($timeline as $t) :
                             $percent = ($t['total'] / $max_timeline) * 100;
                             ?>
                             <tr>
@@ -212,7 +217,8 @@
                                     </div>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                                                <?php
+                        endforeach; ?>
                     </tbody>
                 </table>
             </div>

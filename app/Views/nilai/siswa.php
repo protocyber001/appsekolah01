@@ -8,7 +8,7 @@
             <h1>🎓 Nilai Saya</h1>
             <p class="text-muted">
                 Tahun Ajaran: <?= htmlspecialchars($tahunAjaran['tahun']) ?> - Semester <?= htmlspecialchars($tahunAjaran['semester']) ?>
-                <?php if ($kelasInfo): ?>
+                <?php if ($kelasInfo) : ?>
                     | Kelas: <?= htmlspecialchars($kelasInfo['nama_kelas']) ?>
                 <?php endif; ?>
             </p>
@@ -20,22 +20,21 @@
         </div>
     </div>
 
-    <?php if (empty($nilai)): ?>
+    <?php if (empty($nilai)) : ?>
         <div class="alert alert-info">
             <strong>ℹï¸ Info:</strong> Belum ada nilai untuk tahun ajaran ini.
         </div>
-    <?php else: ?>
-
+    <?php else : ?>
         <!-- Warning: Mapel Tidak Lulus -->
-        <?php 
+        <?php
         $tidakLulus = array_filter($nilai, fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0);
-        if (!empty($tidakLulus)): 
-        ?>
+        if (!empty($tidakLulus)) :
+            ?>
             <div class="alert alert-danger">
                 <h5>⚠️ Perhatian!</h5>
                 <p class="mb-0">Anda memiliki <strong><?= count($tidakLulus) ?></strong> mata pelajaran yang belum mencapai KKM:</p>
                 <ul class="mb-0 mt-2">
-                    <?php foreach ($tidakLulus as $n): ?>
+                    <?php foreach ($tidakLulus as $n) : ?>
                         <li>
                             <?= htmlspecialchars($n['nama_mapel']) ?>: 
                             <strong><?= number_format($n['nilai_akhir'], 2) ?></strong> 
@@ -56,7 +55,7 @@
 
         <!-- List Card Per Mapel -->
         <div class="row">
-            <?php foreach ($nilai as $n): ?>
+            <?php foreach ($nilai as $n) : ?>
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="card h-100 <?= $n['lulus'] ? 'border-success' : 'border-danger' ?>">
                         <div class="card-header <?= $n['lulus'] ? 'bg-success' : 'bg-danger' ?> text-white">
@@ -71,8 +70,8 @@
                             <div class="table-responsive">
                                 <table class="table table-sm table-borderless">
                                 <tbody>
-                                    <?php if (!empty($n['detail'])): ?>
-                                        <?php foreach ($n['detail'] as $d): ?>
+                                    <?php if (!empty($n['detail'])) : ?>
+                                        <?php foreach ($n['detail'] as $d) : ?>
                                             <tr>
                                                 <td width="120"><strong><?= htmlspecialchars($d['jenis_nilai']) ?></strong></td>
                                                 <td class="text-end">
@@ -82,7 +81,7 @@
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
-                                    <?php else: ?>
+                                    <?php else : ?>
                                         <tr>
                                             <td colspan="2" class="text-center text-muted">
                                                 <em>Belum ada nilai</em>
@@ -127,17 +126,17 @@
 
                             <!-- Status -->
                             <div class="text-center">
-                                <?php if ($n['nilai_akhir'] > 0): ?>
-                                    <?php if ($n['lulus']): ?>
+                                <?php if ($n['nilai_akhir'] > 0) : ?>
+                                    <?php if ($n['lulus']) : ?>
                                         <span class="badge bg-success" style="font-size: 14px;">
                                             ✅ LULUS
                                         </span>
-                                    <?php else: ?>
+                                    <?php else : ?>
                                         <span class="badge bg-danger" style="font-size: 14px;">
                                             ❌ TIDAK LULUS
                                         </span>
                                     <?php endif; ?>
-                                <?php else: ?>
+                                <?php else : ?>
                                     <span class="badge bg-secondary" style="font-size: 14px;">
                                         ⏳ Belum Ada Nilai
                                     </span>
@@ -152,18 +151,16 @@
         <!-- ═══════════════════════════════════════════════════════════
              SECTION 1: Akumulasi Nilai Semua Mata Pelajaran
         ═══════════════════════════════════════════════════════════ -->
-        <?php if (!empty($akumulasi)): ?>
-        <?php
+        <?php if (!empty($akumulasi)) : ?>
+            <?php
             $gradeBgMap  = ['A' => 'success', 'B' => 'primary', 'C' => 'warning', 'D' => 'warning', 'E' => 'danger'];
             $gradeTxtMap = ['A' => '', 'B' => '', 'C' => 'text-dark', 'D' => 'text-dark', 'E' => ''];
             $g = $akumulasi['grade'];
-            $gradeBg  = $gradeBgMap[$g]  ?? 'secondary';
+            $gradeBg  = $gradeBgMap[$g] ?? 'secondary';
             $gradeTxt = $gradeTxtMap[$g] ?? '';
-            $pctLulus      = $akumulasi['total_mapel'] > 0
-                ? ($akumulasi['jumlah_lulus'] / $akumulasi['total_mapel']) * 100 : 0;
-            $pctTidakLulus = $akumulasi['total_mapel'] > 0
-                ? ($akumulasi['jumlah_tidak_lulus'] / $akumulasi['total_mapel']) * 100 : 0;
-        ?>
+            $pctLulus      = $akumulasi['total_mapel'] > 0 ? ($akumulasi['jumlah_lulus'] / $akumulasi['total_mapel']) * 100 : 0;
+            $pctTidakLulus = $akumulasi['total_mapel'] > 0 ? ($akumulasi['jumlah_tidak_lulus'] / $akumulasi['total_mapel']) * 100 : 0;
+            ?>
         <div class="card shadow-sm border-0 mt-4 mb-4">
             <div class="card-header bg-dark text-white d-flex align-items-center gap-2">
                 <span style="font-size:1.3rem;">📊</span>
@@ -218,16 +215,20 @@
                                 <span><strong><?= $akumulasi['jumlah_lulus'] ?></strong> / <?= $akumulasi['total_mapel'] ?> mapel</span>
                             </div>
                             <div class="progress rounded-pill" style="height:22px;">
-                                <?php if ($pctLulus > 0): ?>
+                                <?php if ($pctLulus > 0) : ?>
                                 <div class="progress-bar bg-success fw-semibold" role="progressbar"
                                      style="width:<?= round($pctLulus, 1) ?>%">
-                                    <?php if ($pctLulus >= 12): ?><?= round($pctLulus) ?>%<?php endif; ?>
+                                    <?php if ($pctLulus >= 12) :
+                                        ?><?= round($pctLulus) ?>%<?php
+                                    endif; ?>
                                 </div>
                                 <?php endif; ?>
-                                <?php if ($pctTidakLulus > 0): ?>
+                                <?php if ($pctTidakLulus > 0) : ?>
                                 <div class="progress-bar bg-danger fw-semibold" role="progressbar"
                                      style="width:<?= round($pctTidakLulus, 1) ?>%">
-                                    <?php if ($pctTidakLulus >= 12): ?><?= round($pctTidakLulus) ?>%<?php endif; ?>
+                                    <?php if ($pctTidakLulus >= 12) :
+                                        ?><?= round($pctTidakLulus) ?>%<?php
+                                    endif; ?>
                                 </div>
                                 <?php endif; ?>
                             </div>
@@ -247,26 +248,39 @@
         <!-- ═══════════════════════════════════════════════════════════
              SECTION 2 & 3: Peringkat Kelas & Kelas Paralel
         ═══════════════════════════════════════════════════════════ -->
-        <?php if (!empty($peringkat)): ?>
-        <?php
+        <?php if (!empty($peringkat)) : ?>
+            <?php
             // Badge medal helper
             $medalKelas = '';
             $rk = $peringkat['peringkat_kelas'];
-            if ($rk === 1)       $medalKelas = '🥇';
-            elseif ($rk === 2)   $medalKelas = '🥈';
-            elseif ($rk === 3)   $medalKelas = '🥉';
-            elseif ($rk <= 5)    $medalKelas = '⭐';
-            elseif ($rk <= 10)   $medalKelas = '🌟';
+            if ($rk === 1) {
+                $medalKelas = '🥇';
+            } elseif ($rk === 2) {
+                $medalKelas = '🥈';
+            } elseif ($rk === 3) {
+                $medalKelas = '🥉';
+            } elseif ($rk <= 5) {
+                $medalKelas = '⭐';
+            } elseif ($rk <= 10) {
+                $medalKelas = '🌟';
+            }
 
             $medalParalel = '';
             $rp = $peringkat['peringkat_paralel'];
-            if ($rp === 1)       $medalParalel = '🥇';
-            elseif ($rp === 2)   $medalParalel = '🥈';
-            elseif ($rp === 3)   $medalParalel = '🥉';
-            elseif ($rp <= 5)    $medalParalel = '⭐';
-            elseif ($rp <= 10)   $medalParalel = '🌟';
-            elseif ($rp <= 20)   $medalParalel = '👍';
-        ?>
+            if ($rp === 1) {
+                $medalParalel = '🥇';
+            } elseif ($rp === 2) {
+                $medalParalel = '🥈';
+            } elseif ($rp === 3) {
+                $medalParalel = '🥉';
+            } elseif ($rp <= 5) {
+                $medalParalel = '⭐';
+            } elseif ($rp <= 10) {
+                $medalParalel = '🌟';
+            } elseif ($rp <= 20) {
+                $medalParalel = '👍';
+            }
+            ?>
         <div class="row g-4 mb-4">
 
             <!-- Peringkat di kelas sendiri -->
@@ -280,8 +294,8 @@
                         </h5>
                     </div>
                     <div class="card-body text-center py-4">
-                        <?php if ($peringkat['peringkat_kelas'] !== null): ?>
-                            <?php if ($medalKelas): ?>
+                        <?php if ($peringkat['peringkat_kelas'] !== null) : ?>
+                            <?php if ($medalKelas) : ?>
                                 <div style="font-size:3rem; line-height:1;"><?= $medalKelas ?></div>
                             <?php endif; ?>
                             <div class="display-1 fw-bold text-primary lh-1 mt-1">
@@ -293,7 +307,7 @@
                             <p class="text-muted small mb-0">
                                 Kelas <strong><?= htmlspecialchars($peringkat['nama_kelas']) ?></strong>
                             </p>
-                        <?php else: ?>
+                        <?php else : ?>
                             <p class="text-muted mt-3">Belum ada data peringkat</p>
                             <small class="text-muted">Nilai mapel diperlukan untuk menghitung peringkat</small>
                         <?php endif; ?>
@@ -312,8 +326,8 @@
                         </h5>
                     </div>
                     <div class="card-body text-center py-4">
-                        <?php if ($peringkat['peringkat_paralel'] !== null): ?>
-                            <?php if ($medalParalel): ?>
+                        <?php if ($peringkat['peringkat_paralel'] !== null) : ?>
+                            <?php if ($medalParalel) : ?>
                                 <div style="font-size:3rem; line-height:1;"><?= $medalParalel ?></div>
                             <?php endif; ?>
                             <div class="display-1 fw-bold text-success lh-1 mt-1">
@@ -325,7 +339,7 @@
                             <p class="text-muted small mb-0">
                                 Seluruh kelas tingkat <strong><?= htmlspecialchars($peringkat['tingkat']) ?></strong>
                             </p>
-                        <?php else: ?>
+                        <?php else : ?>
                             <p class="text-muted mt-3">Belum ada data peringkat</p>
                             <small class="text-muted">Nilai mapel diperlukan untuk menghitung peringkat</small>
                         <?php endif; ?>
@@ -343,7 +357,7 @@
 <!-- Chart.js CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 
-<?php if (!empty($nilai)): ?>
+<?php if (!empty($nilai)) : ?>
 <script>
 // Data untuk Chart.js - pass dari PHP
 const nilaiSiswaData = <?= json_encode($nilai) ?>;

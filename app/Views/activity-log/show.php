@@ -1,7 +1,9 @@
 <?php
+
 /**
  * app/Views/activity-log/show.php — Detail Activity Log
  */
+
 ?>
 
 <div class="container-fluid py-4">
@@ -76,9 +78,11 @@
     </div>
 
     <!-- Data Changes (Before/After) -->
-    <?php if (!empty($log['data_lama_arr']) || !empty($log['data_baru_arr'])): ?>
+    <?php if (!empty($log['data_lama_arr']) || !empty($log['data_baru_arr'])) :
+        ?>
         <div class="row">
-            <?php if (!empty($log['data_lama_arr'])): ?>
+            <?php if (!empty($log['data_lama_arr'])) :
+                ?>
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-header bg-danger bg-opacity-10">
@@ -88,7 +92,8 @@
                             <div class="table-responsive">
                                 <table class="table table-sm table-borderless">
                                     <tbody>
-                                        <?php foreach ($log['data_lama_arr'] as $key => $value): ?>
+                                        <?php foreach ($log['data_lama_arr'] as $key => $value) :
+                                            ?>
                                             <tr>
                                                 <td class="text-muted" style="width: 40%;">
                                                     <small><code><?= htmlspecialchars($key) ?></code></small>
@@ -99,16 +104,19 @@
                                                     </small>
                                                 </td>
                                             </tr>
-                                        <?php endforeach; ?>
+                                            <?php
+                                        endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
 
-            <?php if (!empty($log['data_baru_arr'])): ?>
+            <?php if (!empty($log['data_baru_arr'])) :
+                ?>
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-header bg-success bg-opacity-10">
@@ -118,7 +126,8 @@
                             <div class="table-responsive">
                                 <table class="table table-sm table-borderless">
                                     <tbody>
-                                        <?php foreach ($log['data_baru_arr'] as $key => $value): ?>
+                                        <?php foreach ($log['data_baru_arr'] as $key => $value) :
+                                            ?>
                                             <tr>
                                                 <td class="text-muted" style="width: 40%;">
                                                     <small><code><?= htmlspecialchars($key) ?></code></small>
@@ -129,27 +138,34 @@
                                                     </small>
                                                 </td>
                                             </tr>
-                                        <?php endforeach; ?>
+                                            <?php
+                                        endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
-    <?php else: ?>
+        <?php
+    else :
+        ?>
         <div class="alert alert-info">
             💡 Tidak ada data before/after untuk aktivitas ini.
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
 </div>
 
 <?php
 /**
  * Helper function untuk format value display
- */
-function formatValue($value) {
+*/
+function formatValue($value)
+{
+
     if (is_null($value)) {
         return '<em class="text-muted">NULL</em>';
     } elseif (is_bool($value)) {

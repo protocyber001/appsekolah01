@@ -1,18 +1,18 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * MateriController — E-Learning Material Management
  * ═══════════════════════════════════════════════════════════════════════════
  * Display, create, edit, and manage learning materials (docs, videos, quizzes, tasks)
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class MateriController extends Controller
 {
     private MateriModel $materiModel;
     private SubmissionModel $submissionModel;
     private SiswaModel $siswaModel;
-
     public function __construct()
     {
         $this->materiModel = new MateriModel();
@@ -24,24 +24,21 @@ class MateriController extends Controller
      * List materials for current user
      * Route: GET /e-learning
      * Middleware: auth
-     */
+*/
     public function index(): void
     {
         $this->requireAuth();
-        
         $user = $this->authUser();
         $role = $user['role'] ?? '';
         $kelasList = [];
-
         if ($role === 'guru') {
-            // Show materials created by this guru
+        // Show materials created by this guru
             $guru = (new GuruModel())->getByUserId($user['id']);
             $materi = $guru ? $this->materiModel->getByGuru($guru['id']) : [];
-            
-            // Get all kelas for duplication modal
+        // Get all kelas for duplication modal
             $kelasList = (new KelasModel())->getAll();
         } elseif ($role === 'siswa') {
-            // Show materials for student's class
+        // Show materials for student's class
             $siswa = $this->siswaModel->getByUserId($user['id']);
             if (!$siswa || empty($siswa['kelas_id'])) {
                 $materi = [];
@@ -49,10 +46,9 @@ class MateriController extends Controller
                 $materi = $this->materiModel->getByKelas($siswa['kelas_id'], 20);
             }
         } elseif ($role === 'admin') {
-            // Show all materials from all classes
+        // Show all materials from all classes
             $materi = $this->materiModel->getAllPublished(50);
-            
-            // Admin bisa duplikasi ke semua kelas
+        // Admin bisa duplikasi ke semua kelas
             $kelasList = (new KelasModel())->getAll();
         } else {
             $materi = [];
@@ -74,11 +70,10 @@ class MateriController extends Controller
      * View material detail
      * Route: GET /e-learning/:id
      * Middleware: auth
-     */
+*/
     public function showMateri(int $id): void
     {
         $this->requireAuth();
-        
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             $this->view('errors/404', ['message' => 'Materi tidak ditemukan']);
@@ -88,20 +83,16 @@ class MateriController extends Controller
         $user = $this->authUser();
         $submission = null;
         $kelasSederajat = [];
-
         if ($user['role'] === 'siswa') {
-            // Get student's submission if exists
+        // Get student's submission if exists
             $siswa = $this->siswaModel->getByUserId($user['id']);
             if ($siswa) {
                 $submission = $this->submissionModel->getByMateriSiswa($id, $siswa['id']);
             }
         } elseif ($user['role'] === 'guru' && !empty($materi['tingkat'])) {
-            // Get parallel classes for duplication (guru only)
+        // Get parallel classes for duplication (guru only)
             // Only if materi has tingkat set (via kelas relationship)
-            $kelasSederajat = (new KelasModel())->getKelasSederajat(
-                $materi['tingkat'],
-                $materi['kelas_id']
-            );
+            $kelasSederajat = (new KelasModel())->getKelasSederajat($materi['tingkat'], $materi['kelas_id']);
         }
 
         $this->view('e-learning/detail-materi', [
@@ -123,18 +114,15 @@ class MateriController extends Controller
      * Create material form (guru only)
      * Route: GET /e-learning/create
      * Middleware: auth, role:guru
-     */
+*/
     public function create(): void
     {
         $this->requireRole('guru');
-        
         $user = $this->authUser();
         $guruModel = new GuruModel();
         $kelasModel = new KelasModel();
-        
-        // Get only mapel yang diampu oleh guru ini
+// Get only mapel yang diampu oleh guru ini
         $mapel_list = $guruModel->getMapelByGuruUserId($user['id']);
-        
         $this->view('e-learning/form-materi', [
             'page_title' => 'Tambah Materi',
             'materi' => null,
@@ -153,29 +141,34 @@ class MateriController extends Controller
      * Store material (guru only)
      * Route: POST /e-learning/create
      * Middleware: auth, role:guru
-     */
+*/
     public function store(): void
     {
         try {
             $this->requireRole('guru');
             $this->validateCsrf();
-
             $user = $this->authUser();
             $guru = (new GuruModel())->getByUserId($user['id']);
-
             if (!$guru) {
                 Response::json(['success' => false, 'message' => 'Guru record not found'], 400);
                 return;
             }
 
             $data = $this->getAllPost();
-            
-            // Validate
+// Validate
             $errors = [];
-            if (empty($data['judul'])) $errors['judul'] = 'Judul wajib diisi';
-            if (empty($data['mapel_id'])) $errors['mapel_id'] = 'Mata pelajaran wajib dipilih';
-            if (empty($data['kelas_id'])) $errors['kelas_id'] = 'Kelas wajib dipilih';
-            if (empty($data['tipe'])) $errors['tipe'] = 'Tipe materi wajib dipilih';
+            if (empty($data['judul'])) {
+                $errors['judul'] = 'Judul wajib diisi';
+            }
+            if (empty($data['mapel_id'])) {
+                $errors['mapel_id'] = 'Mata pelajaran wajib dipilih';
+            }
+            if (empty($data['kelas_id'])) {
+                $errors['kelas_id'] = 'Kelas wajib dipilih';
+            }
+            if (empty($data['tipe'])) {
+                $errors['tipe'] = 'Tipe materi wajib dipilih';
+            }
 
             if (!empty($errors)) {
                 Response::json(['success' => false, 'message' => 'Validasi gagal', 'errors' => $errors], 422);
@@ -197,10 +190,9 @@ class MateriController extends Controller
                 'is_published' => (bool)($data['is_published'] ?? 0),
                 'created_by' => $user['id']
             ];
-
-            // Handle konten based on tipe
+// Handle konten based on tipe
             if ($data['tipe'] === 'kuis' && !empty($data['quiz_json'])) {
-                // Validate and store quiz JSON
+// Validate and store quiz JSON
                 try {
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
@@ -213,7 +205,7 @@ class MateriController extends Controller
                     return;
                 }
             } else {
-                // Default konten untuk non-kuis
+            // Default konten untuk non-kuis
                 $materiData['konten'] = $data['konten'] ?? '';
             }
 
@@ -221,17 +213,16 @@ class MateriController extends Controller
             if (!empty($_FILES['file']['name'])) {
                 $file = $_FILES['file'];
                 $allowedMimes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-                
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
-
                 if (!in_array($mimeType, $allowedMimes)) {
                     Response::json(['success' => false, 'message' => 'Hanya file PDF dan Word yang diizinkan'], 400);
                     return;
                 }
 
-                if ($file['size'] > 50 * 1024 * 1024) { // 50MB
+                if ($file['size'] > 50 * 1024 * 1024) {
+// 50MB
                     Response::json(['success' => false, 'message' => 'Ukuran file maksimal 50MB'], 400);
                     return;
                 }
@@ -239,7 +230,6 @@ class MateriController extends Controller
                 $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
                 $filename = 'materi_' . time() . '.' . $ext;
                 $uploadDir = __DIR__ . '/../../public/uploads/materi/';
-                
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0755, true);
                 }
@@ -251,7 +241,6 @@ class MateriController extends Controller
             }
 
             $id = $this->materiModel->create($materiData);
-
             if ($id) {
                 Response::json([
                     'success' => true,
@@ -279,11 +268,10 @@ class MateriController extends Controller
     /**
      * Edit material (guru only)
      * Route: GET /e-learning/:id/edit
-     */
+*/
     public function edit(int $id): void
     {
         $this->requireRole('guru');
-        
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             $this->view('errors/404');
@@ -292,19 +280,16 @@ class MateriController extends Controller
 
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
-
         if ($materi['guru_id'] !== $guru['id']) {
             http_response_code(403);
             echo 'Forbidden';
             exit;
         }
-        
+
         $guruModel = new GuruModel();
         $kelasModel = new KelasModel();
-
-        // Get only mapel yang diampu oleh guru ini
+// Get only mapel yang diampu oleh guru ini
         $mapel_list = $guruModel->getMapelByGuruUserId($user['id']);
-
         $this->view('e-learning/form-materi', [
             'page_title' => 'Edit Materi',
             'materi' => $materi,
@@ -323,13 +308,12 @@ class MateriController extends Controller
     /**
      * Update material (guru only)
      * Route: POST /e-learning/:id/edit
-     */
+*/
     public function update(int $id): void
     {
         try {
             $this->requireRole('guru');
             $this->validateCsrf();
-
             $materi = $this->materiModel->getById($id);
             if (!$materi) {
                 Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
@@ -338,7 +322,6 @@ class MateriController extends Controller
 
             $user = $this->authUser();
             $guru = (new GuruModel())->getByUserId($user['id']);
-
             if ($materi['guru_id'] !== $guru['id']) {
                 Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
                 return;
@@ -346,15 +329,22 @@ class MateriController extends Controller
 
             $data = $this->getAllPost();
             $updateData = [];
+            if (!empty($data['mapel_id'])) {
+                $updateData['mapel_id'] = (int)$data['mapel_id'];
+            }
+            if (!empty($data['kelas_id'])) {
+                $updateData['kelas_id'] = (int)$data['kelas_id'];
+            }
+            if (!empty($data['judul'])) {
+                $updateData['judul'] = trim($data['judul']);
+            }
+            if (isset($data['deskripsi'])) {
+                $updateData['deskripsi'] = trim($data['deskripsi']);
+            }
 
-            if (!empty($data['mapel_id'])) $updateData['mapel_id'] = (int)$data['mapel_id'];
-            if (!empty($data['kelas_id'])) $updateData['kelas_id'] = (int)$data['kelas_id'];
-            if (!empty($data['judul'])) $updateData['judul'] = trim($data['judul']);
-            if (isset($data['deskripsi'])) $updateData['deskripsi'] = trim($data['deskripsi']);
-            
             // Handle konten based on tipe
             if ($materi['tipe'] === 'kuis' && !empty($data['quiz_json'])) {
-                // Validate and store quiz JSON
+// Validate and store quiz JSON
                 try {
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
@@ -367,31 +357,40 @@ class MateriController extends Controller
                     return;
                 }
             } elseif (!empty($data['konten'])) {
-                // Default konten untuk non-kuis
+            // Default konten untuk non-kuis
                 $updateData['konten'] = $data['konten'];
             }
-            
-            if (!empty($data['video_url'])) $updateData['video_url'] = $data['video_url'];
-            if (!empty($data['durasi_menit'])) $updateData['durasi_menit'] = (int)$data['durasi_menit'];
-            if (isset($data['deadline'])) $updateData['deadline'] = !empty($data['deadline']) ? $data['deadline'] : null;
-            if (isset($data['scheduled_publish_date'])) $updateData['scheduled_publish_date'] = !empty($data['scheduled_publish_date']) ? $data['scheduled_publish_date'] : null;
-            if (isset($data['is_published'])) $updateData['is_published'] = (bool)$data['is_published'];
+
+            if (!empty($data['video_url'])) {
+                $updateData['video_url'] = $data['video_url'];
+            }
+            if (!empty($data['durasi_menit'])) {
+                $updateData['durasi_menit'] = (int)$data['durasi_menit'];
+            }
+            if (isset($data['deadline'])) {
+                $updateData['deadline'] = !empty($data['deadline']) ? $data['deadline'] : null;
+            }
+            if (isset($data['scheduled_publish_date'])) {
+                $updateData['scheduled_publish_date'] = !empty($data['scheduled_publish_date']) ? $data['scheduled_publish_date'] : null;
+            }
+            if (isset($data['is_published'])) {
+                $updateData['is_published'] = (bool)$data['is_published'];
+            }
 
             // Handle file upload if exists (for dokumen type)
             if (!empty($_FILES['file']['name'])) {
                 $file = $_FILES['file'];
                 $allowedMimes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-                
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
-
                 if (!in_array($mimeType, $allowedMimes)) {
                     Response::json(['success' => false, 'message' => 'Hanya file PDF dan Word yang diizinkan'], 400);
                     return;
                 }
 
-                if ($file['size'] > 50 * 1024 * 1024) { // 50MB
+                if ($file['size'] > 50 * 1024 * 1024) {
+// 50MB
                     Response::json(['success' => false, 'message' => 'Ukuran file maksimal 50MB'], 400);
                     return;
                 }
@@ -408,7 +407,6 @@ class MateriController extends Controller
                 $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
                 $filename = 'materi_' . time() . '.' . $ext;
                 $uploadDir = __DIR__ . '/../../public/uploads/materi/';
-                
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0755, true);
                 }
@@ -445,12 +443,11 @@ class MateriController extends Controller
     /**
      * Delete material (guru only)
      * Route: POST /e-learning/:id/delete
-     */
+*/
     public function delete(int $id): void
     {
         $this->requireRole('guru');
         $this->validateCsrf();
-
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
@@ -459,7 +456,6 @@ class MateriController extends Controller
 
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
-
         if ($materi['guru_id'] !== $guru['id']) {
             Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
             return;
@@ -479,12 +475,11 @@ class MateriController extends Controller
      * Get duplicate info - check which classes already have this material
      * Route: GET /api/e-learning/{id}/check-duplicate
      * Middleware: auth, role:guru
-     */
+*/
     public function checkDuplicate(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('guru');
-
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
@@ -493,7 +488,6 @@ class MateriController extends Controller
 
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
-
         if ($materi['guru_id'] !== $guru['id']) {
             Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
             return;
@@ -506,8 +500,7 @@ class MateriController extends Controller
         }
 
         $kelasSederajat = (new KelasModel())->getKelasSederajat($materi['tingkat'], $materi['kelas_id']);
-        
-        // Check which ones have the same material
+// Check which ones have the same material
         $conflictingClasses = [];
         foreach ($kelasSederajat as $kelas) {
             if ($this->materiModel->isDuplicateInKelas($materi['judul'], $kelas['id'], $materi['id'])) {
@@ -526,17 +519,15 @@ class MateriController extends Controller
      * Duplicate material to another class
      * Route: POST /api/e-learning/{id}/duplicate
      * Middleware: auth, role:guru
-     */
+*/
     public function duplicate(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('guru');
         $this->validateCsrf();
-
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
-
-        // Check if material exists and belongs to this guru
+// Check if material exists and belongs to this guru
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
@@ -552,7 +543,6 @@ class MateriController extends Controller
         $data = json_decode(file_get_contents('php://input'), true);
         $targetKelasId = (int) ($data['target_kelas_id'] ?? 0);
         $includeDeadline = (int) ($data['include_deadline'] ?? 0);
-
         if (!$targetKelasId) {
             Response::json(['success' => false, 'message' => 'Kelas tujuan harus dipilih'], 400);
             return;
@@ -561,7 +551,7 @@ class MateriController extends Controller
         // Check if material with same title already exists in target class
         if ($this->materiModel->isDuplicateInKelas($materi['judul'], $targetKelasId, $materi['id'])) {
             Response::json([
-                'success' => false, 
+                'success' => false,
                 'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus materi lama terlebih dahulu jika ingin menduplikasi.'
             ], 409);
             return;
@@ -575,9 +565,9 @@ class MateriController extends Controller
         }
 
         try {
-            // Check if target class is taught by this guru (optional - allow cross-class duplication)
+// Check if target class is taught by this guru (optional - allow cross-class duplication)
             // For now, allow any class to be targeted
-            
+
             // Prepare duplicate data
             $duplicateData = [
                 'guru_id' => $guru['id'],
@@ -594,25 +584,13 @@ class MateriController extends Controller
                 'is_published' => 1,
                 'created_by' => $user['id']
             ];
-
             error_log("Duplicate data: " . json_encode($duplicateData));
-
-            // Insert duplicate materi
+// Insert duplicate materi
             $newMateriId = $this->materiModel->create($duplicateData);
-
             error_log("New materi ID: " . $newMateriId);
-
             if ($newMateriId) {
-                // Log activity - 'create' action for new duplicated material
-                ActivityLogger::log(
-                    'create',
-                    'materi',
-                    $newMateriId,
-                    null,
-                    null,
-                    'Duplikasi dari materi ID ' . $id . ' ke kelas ' . $targetKelasId
-                );
-
+            // Log activity - 'create' action for new duplicated material
+                ActivityLogger::log('create', 'materi', $newMateriId, null, null, 'Duplikasi dari materi ID ' . $id . ' ke kelas ' . $targetKelasId);
                 Response::json([
                     'success' => true,
                     'message' => 'Materi berhasil diduplikasi ke kelas tujuan',
@@ -621,7 +599,6 @@ class MateriController extends Controller
             } else {
                 Response::json(['success' => false, 'message' => 'Gagal membuat duplikat materi'], 500);
             }
-
         } catch (Exception $e) {
             error_log("MateriController::duplicate error: " . $e->getMessage());
             error_log("Exception trace: " . $e->getTraceAsString());

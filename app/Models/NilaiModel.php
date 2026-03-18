@@ -16,10 +16,10 @@ class NilaiModel extends Model
     /**
      * Ambil semua nilai siswa di kelas untuk mapel tertentu
      * Include LEFT JOIN ke nilai_siswa untuk semua jenis nilai
-     * 
-     * @param int $kelasId
-     * @param int $mapelId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $kelasId
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getNilaiSiswaByKelasMapel(int $kelasId, int $mapelId, int $tahunAjaranId): array
@@ -137,10 +137,10 @@ class NilaiModel extends Model
 
     /**
      * Hitung nilai akhir berbobot per siswa di kelas untuk mapel tertentu
-     * 
-     * @param int $kelasId
-     * @param int $mapelId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $kelasId
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getNilaiAkhirByKelas(int $kelasId, int $mapelId, int $tahunAjaranId): array
@@ -183,9 +183,9 @@ class NilaiModel extends Model
     /**
      * Ambil rekap nilai SEMUA mapel untuk semua siswa di kelas
      * Return: nama_siswa, [mapel1], [mapel2], ..., rata_rata, peringkat_kelas
-     * 
-     * @param int $kelasId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $kelasId
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getRekapNilaiKelas(int $kelasId, int $tahunAjaranId): array
@@ -247,8 +247,8 @@ class NilaiModel extends Model
 
             foreach ($mapelList as $mapel) {
                 $nilaiAkhir = $this->getNilaiAkhirSiswaMapel(
-                    $siswa['siswa_id'], 
-                    $mapel['mapel_id'], 
+                    $siswa['siswa_id'],
+                    $mapel['mapel_id'],
                     $tahunAjaranId
                 );
 
@@ -268,7 +268,7 @@ class NilaiModel extends Model
         }
 
         // Sort by rata-rata DESC untuk peringkat
-        usort($rekap, function($a, $b) {
+        usort($rekap, function ($a, $b) {
             return $b['rata_rata'] <=> $a['rata_rata'];
         });
 
@@ -286,10 +286,10 @@ class NilaiModel extends Model
 
     /**
      * Helper: Hitung nilai akhir untuk 1 siswa 1 mapel
-     * 
-     * @param int $siswaId
-     * @param int $mapelId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $siswaId
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
      * @return float
      */
     private function getNilaiAkhirSiswaMapel(int $siswaId, int $mapelId, int $tahunAjaranId): float
@@ -317,9 +317,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil peringkat siswa di kelas
-     * 
-     * @param int $kelasId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $kelasId
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getPeringkatKelas(int $kelasId, int $tahunAjaranId): array
@@ -330,9 +330,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil peringkat siswa setingkat (semua kelas dengan tingkat sama)
-     * 
-     * @param int $tingkat
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tingkat
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getPeringkatSetingkat(int $tingkat, int $tahunAjaranId): array
@@ -362,7 +362,7 @@ class NilaiModel extends Model
         }
 
         // Sort ulang by rata-rata DESC
-        usort($allSiswa, function($a, $b) {
+        usort($allSiswa, function ($a, $b) {
             return $b['rata_rata'] <=> $a['rata_rata'];
         });
 
@@ -378,8 +378,8 @@ class NilaiModel extends Model
     /**
      * Ambil peringkat siswa — di kelas sendiri dan di seluruh kelas setingkat (paralel)
      *
-     * @param int $siswaId
-     * @param int $tahunAjaranId
+     * @param  int $siswaId
+     * @param  int $tahunAjaranId
      * @return array|null null jika siswa tidak memiliki kelas
      */
     public function getPeringkatSiswaById(int $siswaId, int $tahunAjaranId): ?array
@@ -444,9 +444,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil semua nilai untuk 1 siswa
-     * 
-     * @param int $siswaId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $siswaId
+     * @param  int $tahunAjaranId
      * @return array
      */
     public function getNilaiBySiswa(int $siswaId, int $tahunAjaranId): array
@@ -538,11 +538,11 @@ class NilaiModel extends Model
 
     /**
      * Simpan nilai batch untuk kelas-mapel tertentu
-     * 
-     * @param array $nilaiList [['siswa_id'=>1,'jenis_nilai'=>'UH','nilai'=>85],...]
-     * @param int $mapelId
-     * @param int $tahunAjaranId
-     * @param int $inputBy User ID yang input
+     *
+     * @param  array $nilaiList [['siswa_id'=>1,'jenis_nilai'=>'UH','nilai'=>85],...]
+     * @param  int $mapelId
+     * @param  int $tahunAjaranId
+     * @param  int $inputBy User ID yang input
      * @return bool
      */
     public function simpanNilaiBatch(array $nilaiList, int $mapelId, int $tahunAjaranId, int $inputBy): bool
@@ -569,7 +569,7 @@ class NilaiModel extends Model
                 }
 
                 $nilai = (float) $item['nilai'];
-                
+
                 // Skip jika nilai kosong/null (tidak input)
                 if ($nilai < 0) {
                     continue;
@@ -592,7 +592,6 @@ class NilaiModel extends Model
 
             $this->pdo->commit();
             return true;
-
         } catch (\Exception $e) {
             $this->pdo->rollBack();
             throw $e;
@@ -601,7 +600,7 @@ class NilaiModel extends Model
 
     /**
      * Ambil tahun ajaran aktif dengan fallback
-     * 
+     *
      * @return array|false
      */
     public function getTahunAjaranAktif()
@@ -620,7 +619,7 @@ class NilaiModel extends Model
 
     /**
      * Ambil semua tahun ajaran
-     * 
+     *
      * @return array
      */
     public function getTahunAjaranList(): array
@@ -631,9 +630,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil siswa_id dari user_id berdasarkan role
-     * 
-     * @param int $userId
-     * @param string $userRole
+     *
+     * @param  int $userId
+     * @param  string $userRole
      * @return int
      */
     public function getSiswaIdFromUser(int $userId, string $userRole): int
@@ -660,9 +659,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil info kelas siswa berdasarkan siswa_id dan tahun ajaran
-     * 
-     * @param int $siswaId
-     * @param int $tahunAjaranId
+     *
+     * @param  int $siswaId
+     * @param  int $tahunAjaranId
      * @return array|false
      */
     public function getKelasInfoBySiswa(int $siswaId, int $tahunAjaranId)
@@ -688,8 +687,8 @@ class NilaiModel extends Model
      * - C: 65 - 74
      * - D: 55 - 64
      * - E: < 55
-     * 
-     * @param float $nilai Nilai numerik
+     *
+     * @param  float $nilai Nilai numerik
      * @return string Grade letter
      */
     public function getNilaiGrade(float $nilai): string
@@ -709,8 +708,8 @@ class NilaiModel extends Model
 
     /**
      * Get deskripsi predikat dari grade letter
-     * 
-     * @param string $grade Grade letter (A, B, C, D, E)
+     *
+     * @param  string $grade Grade letter (A, B, C, D, E)
      * @return string Predikat deskripsi
      */
     public function getPredikat(string $grade): string
@@ -727,8 +726,8 @@ class NilaiModel extends Model
 
     /**
      * Get CSS class untuk styling grade badge
-     * 
-     * @param string $grade Grade letter
+     *
+     * @param  string $grade Grade letter
      * @return string CSS class name
      */
     public function getGradeClass(string $grade): string
@@ -744,8 +743,8 @@ class NilaiModel extends Model
     }
     /**
      * Get detail siswa untuk raport PDF
-     * 
-     * @param int $siswaId
+     *
+     * @param  int $siswaId
      * @return array|null
      */
     public function getSiswaDetail(int $siswaId, int $tahunAjaranId = 0): ?array
@@ -784,7 +783,8 @@ class NilaiModel extends Model
 
     /**
      * Ambil rata-rata nilai per kelas (untuk chart)
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return array [['kelas_nama' => '...', 'rata_rata' => 75.5], ...]
      */
     public function getRataRataNilaiPerKelas(int $tahunAjaranId): array
@@ -802,7 +802,7 @@ class NilaiModel extends Model
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
         ";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -810,7 +810,8 @@ class NilaiModel extends Model
 
     /**
      * Ambil distribusi grade per kelas
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return array [['kelas_nama' => '...', 'A' => 5, 'B' => 8, ...], ...]
      */
     public function getDistribusiGradePerKelas(int $tahunAjaranId): array
@@ -832,7 +833,7 @@ class NilaiModel extends Model
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
         ";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -840,8 +841,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil top performers (siswa dengan rata-rata nilai tertinggi)
-     * @param int $tahunAjaranId
-     * @param int $limit
+     *
+     * @param  int $tahunAjaranId
+     * @param  int $limit
      * @return array
      */
     public function getTopPerformers(int $tahunAjaranId, int $limit = 5): array
@@ -865,7 +867,7 @@ class NilaiModel extends Model
             ORDER BY rata_rata DESC
             LIMIT ?
         ";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId, $limit]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -873,8 +875,9 @@ class NilaiModel extends Model
 
     /**
      * Ambil bottom performers (siswa dengan rata-rata nilai terendah)
-     * @param int $tahunAjaranId
-     * @param int $limit
+     *
+     * @param  int $tahunAjaranId
+     * @param  int $limit
      * @return array
      */
     public function getBottomPerformers(int $tahunAjaranId, int $limit = 5): array
@@ -898,7 +901,7 @@ class NilaiModel extends Model
             ORDER BY rata_rata ASC
             LIMIT ?
         ";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$tahunAjaranId, $tahunAjaranId, $limit]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -906,7 +909,8 @@ class NilaiModel extends Model
 
     /**
      * Ambil statistik ketuntasan KKM per kelas
-     * @param int $tahunAjaranId
+     *
+     * @param  int $tahunAjaranId
      * @return array [['kelas_nama' => '...', 'lulus' => 25, 'tidak_lulus' => 5, 'persentase_lulus' => 83.33], ...]
      */
     public function getStatistikKetuntasanPerKelas(int $tahunAjaranId): array
@@ -927,7 +931,7 @@ class NilaiModel extends Model
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
         ";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -940,9 +944,9 @@ class NilaiModel extends Model
      * Logika: setiap (siswa × mapel) seharusnya punya 5 jenis nilai.
      * Siswa yang total terisi < (jumlah_mapel × 5) dianggap belum lengkap.
      *
-     * @param int $kelasId       ID kelas yang diwalii
-     * @param int $tahunAjaranId ID tahun ajaran aktif
-     * @param int $limit         Maks baris dikembalikan (default 25)
+     * @param  int $kelasId       ID kelas yang diwalii
+     * @param  int $tahunAjaranId ID tahun ajaran aktif
+     * @param  int $limit         Maks baris dikembalikan (default 25)
      * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn',
      *                            'total_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
      */
@@ -983,12 +987,12 @@ class NilaiModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':kelas_id',         $kelasId,        \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_sk',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':kelas_id2',        $kelasId,        \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_jp',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_ns',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':limit',            $limit,          \PDO::PARAM_INT);
+        $stmt->bindValue(':kelas_id', $kelasId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_sk', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':kelas_id2', $kelasId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_jp', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_ns', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -1002,9 +1006,9 @@ class NilaiModel extends Model
      * Logika: setiap (siswa × mapel yang diajarkan guru di kelas itu)
      * seharusnya punya tepat 5 jenis nilai. Baris dengan < 5 dikembalikan.
      *
-     * @param int $guruId        ID guru (tabel guru.id)
-     * @param int $tahunAjaranId ID tahun ajaran aktif
-     * @param int $limit         Maks baris dikembalikan (default 25)
+     * @param  int $guruId        ID guru (tabel guru.id)
+     * @param  int $tahunAjaranId ID tahun ajaran aktif
+     * @param  int $limit         Maks baris dikembalikan (default 25)
      * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn',
      *                            'nama_kelas', 'mapel_id', 'nama_mapel',
      *                            'total_expected', 'total_terisi', 'jumlah_kosong']
@@ -1048,11 +1052,11 @@ class NilaiModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':guru_id',          $guruId,         \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_sk',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_jp',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':tahun_ajaran_ns',  $tahunAjaranId,  \PDO::PARAM_INT);
-        $stmt->bindValue(':limit',            $limit,          \PDO::PARAM_INT);
+        $stmt->bindValue(':guru_id', $guruId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_sk', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_jp', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':tahun_ajaran_ns', $tahunAjaranId, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);

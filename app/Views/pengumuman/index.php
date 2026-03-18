@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: Pengumuman Index — Daftar Pengumuman/Berita Sekolah
@@ -9,24 +10,26 @@
  * - Data ke JS HANYA via data-* attribute
  * - Semua output: htmlspecialchars($var, ENT_QUOTES, 'UTF-8')
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 // Prepare variables
 $userRole = $authUser['role'] ?? null;
 $userId = $authUser['id'] ?? null;
 $isAdminOrGuru = in_array($userRole, ['admin', 'guru']);
 $offset = ($page - 1) * 10;
-
 // Count by status jika ada data
 $countDraft = 0;
 $countPublish = 0;
 $countArchive = 0;
 foreach ($pengumuman as $item) {
-    if ($item['status'] === 'draft') $countDraft++;
-    elseif ($item['status'] === 'publish') $countPublish++;
-    elseif ($item['status'] === 'archive') $countArchive++;
+    if ($item['status'] === 'draft') {
+        $countDraft++;
+    } elseif ($item['status'] === 'publish') {
+        $countPublish++;
+    } elseif ($item['status'] === 'archive') {
+        $countArchive++;
+    }
 }
 ?>
 
@@ -53,16 +56,19 @@ foreach ($pengumuman as $item) {
             </div>
             
             <!-- Tombol Tambah (hanya admin/guru) -->
-            <?php if ($isAdminOrGuru): ?>
+            <?php if ($isAdminOrGuru) :
+                ?>
                 <a href="<?= url('/pengumuman/tambah') ?>" class="btn btn-primary">
                     + Tambah Pengumuman
                 </a>
-            <?php endif; ?>
+                <?php
+            endif; ?>
         </div>
     </div>
     
     <!-- STATISTIK CEPAT (hanya admin/guru) -->
-    <?php if ($isAdminOrGuru): ?>
+    <?php if ($isAdminOrGuru) :
+        ?>
         <div class="stats-grid mb-4">
             <div class="stat-card">
                 <div class="stat-icon">📋</div>
@@ -86,10 +92,12 @@ foreach ($pengumuman as $item) {
                 </div>
             </div>
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
     
     <!-- FILTER BAR (hanya admin/guru) -->
-    <?php if ($isAdminOrGuru): ?>
+    <?php if ($isAdminOrGuru) :
+        ?>
         <div class="filter-section mb-4">
             <form method="GET" action="<?= url('/pengumuman') ?>" class="filter-form">
                 <div class="filter-row">
@@ -135,7 +143,8 @@ foreach ($pengumuman as $item) {
                 </div>
             </form>
         </div>
-    <?php endif; ?>
+        <?php
+    endif; ?>
     
     <!-- TABEL DAFTAR PENGUMUMAN -->
     <div class="table-responsive">
@@ -153,28 +162,29 @@ foreach ($pengumuman as $item) {
                 </tr>
             </thead>
             <tbody>
-                <?php if (empty($pengumuman)): ?>
+                <?php if (empty($pengumuman)) :
+                    ?>
                     <tr>
                         <td colspan="8" class="text-center text-muted py-4">
                             Tidak ada pengumuman ditemukan.
                         </td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($pengumuman as $index => $item): ?>
+                    <?php
+                else :
+                    ?>
+                    <?php foreach ($pengumuman as $index => $item) :
+                        ?>
                         <?php
                         // Hitung nomor urut
                         $no = $offset + $index + 1;
-                        
-                        // Potong judul jika terlalu panjang
+// Potong judul jika terlalu panjang
                         $judul = $item['judul'] ?? '';
                         $judulDisplay = strlen($judul) > 60 ? substr($judul, 0, 60) . '...' : $judul;
-                        
-                        // Cek akses edit (admin atau pemilik)
+// Cek akses edit (admin atau pemilik)
                         $canEdit = ($userRole === 'admin') || ((int)$item['dibuat_oleh'] === (int)$userId);
                         $canDelete = ($userRole === 'admin') || ((int)$item['dibuat_oleh'] === (int)$userId);
                         $canChangeStatus = ($userRole === 'admin');
-                        
-                        // Format tanggal
+// Format tanggal
                         $tglPublish = $item['tanggal_publish'];
                         $tglPublishDisplay = !empty($tglPublish) ? date('d/m/Y', strtotime($tglPublish)) : '—';
                         ?>
@@ -183,29 +193,31 @@ foreach ($pengumuman as $item) {
                             <td>
                                 <div class="judul-cell">
                                     <strong><?= htmlspecialchars($judulDisplay, ENT_QUOTES, 'UTF-8') ?></strong>
-                                    <?php if (!empty($item['ringkasan'])): ?>
+                                    <?php if (!empty($item['ringkasan'])) :
+                                        ?>
                                         <div class="ringkasan-text">
                                             <?= htmlspecialchars(substr($item['ringkasan'], 0, 100), ENT_QUOTES, 'UTF-8') ?>
                                         </div>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </div>
                             </td>
                             <td>
                                 <?php
                                 $targetRole = $item['target_role'] ?? 'semua';
-                                $badgeClass = match($targetRole) {
+                                $badgeClass = match ($targetRole) {
                                     'siswa' => 'badge-success',
                                     'guru' => 'badge-warning',
                                     'ortu' => 'badge-info',
                                     default => 'badge-primary'
                                 };
-                                $targetDisplay = match($targetRole) {
-                                    'siswa' => 'Siswa',
+    $targetDisplay = match ($targetRole) {
+        'siswa' => 'Siswa',
                                     'guru' => 'Guru',
                                     'ortu' => 'Orang Tua',
                                     default => 'Semua'
-                                };
-                                ?>
+    };
+    ?>
                                 <span class="badge <?= $badgeClass ?>">
                                     <?= htmlspecialchars($targetDisplay, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
@@ -213,17 +225,17 @@ foreach ($pengumuman as $item) {
                             <td>
                                 <?php
                                 $prioritas = $item['prioritas'] ?? 'normal';
-                                $prioritasBadgeClass = match($prioritas) {
+                                $prioritasBadgeClass = match ($prioritas) {
                                     'penting' => 'badge-warning',
                                     'urgent' => 'badge-danger',
                                     default => 'badge-secondary'
                                 };
-                                $prioritasDisplay = match($prioritas) {
-                                    'penting' => 'Penting',
+    $prioritasDisplay = match ($prioritas) {
+        'penting' => 'Penting',
                                     'urgent' => 'Urgent',
                                     default => 'Normal'
-                                };
-                                ?>
+    };
+    ?>
                                 <span class="badge <?= $prioritasBadgeClass ?>">
                                     <?= htmlspecialchars($prioritasDisplay, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
@@ -231,17 +243,17 @@ foreach ($pengumuman as $item) {
                             <td>
                                 <?php
                                 $status = $item['status'] ?? 'draft';
-                                $statusBadgeClass = match($status) {
+                                $statusBadgeClass = match ($status) {
                                     'publish' => 'badge-success',
                                     'archive' => 'badge-warning',
                                     default => 'badge-secondary'
                                 };
-                                $statusDisplay = match($status) {
-                                    'publish' => 'Publish',
+    $statusDisplay = match ($status) {
+        'publish' => 'Publish',
                                     'archive' => 'Arsip',
                                     default => 'Draft'
-                                };
-                                ?>
+    };
+    ?>
                                 <span class="badge <?= $statusBadgeClass ?>">
                                     <?= htmlspecialchars($statusDisplay, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
@@ -259,15 +271,18 @@ foreach ($pengumuman as $item) {
                                     </a>
                                     
                                     <!-- Edit (hanya admin atau pemilik) -->
-                                    <?php if ($canEdit): ?>
+                                    <?php if ($canEdit) :
+                                        ?>
                                         <a href="<?= url('/pengumuman/edit/' . (int)$item['id']) ?>" 
                                            class="btn btn-sm btn-warning" title="Edit">
                                             ✏️
                                         </a>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                     
                                     <!-- Ubah Status (hanya admin) -->
-                                    <?php if ($canChangeStatus): ?>
+                                    <?php if ($canChangeStatus) :
+                                        ?>
                                         <select class="btn btn-sm btn-outline-secondary select-status" 
                                                 data-id="<?= (int)$item['id'] ?>"
                                                 title="Ubah Status">
@@ -276,28 +291,34 @@ foreach ($pengumuman as $item) {
                                             <option value="publish" <?= $status === 'publish' ? 'selected' : '' ?>>Publish</option>
                                             <option value="archive" <?= $status === 'archive' ? 'selected' : '' ?>>Arsip</option>
                                         </select>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                     
                                     <!-- Hapus (admin atau pemilik) -->
-                                    <?php if ($canDelete): ?>
+                                    <?php if ($canDelete) :
+                                        ?>
                                         <button class="btn btn-sm btn-danger btn-hapus" 
                                                 data-id="<?= (int)$item['id'] ?>"
                                                 data-nama="<?= htmlspecialchars($item['judul'], ENT_QUOTES, 'UTF-8') ?>"
                                                 title="Pindah ke Gudang">
                                             🗑️
                                         </button>
-                                    <?php endif; ?>
+                                        <?php
+                                    endif; ?>
                                 </div>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                        <?php
+                    endforeach; ?>
+                    <?php
+                endif; ?>
             </tbody>
         </table>
     </div>
     
     <!-- PAGINATION -->
-    <?php if ($totalPage > 1): ?>
+    <?php if ($totalPage > 1) :
+        ?>
         <nav aria-label="pagination" class="d-flex justify-content-center mt-4">
             <ul class="pagination">
                 <!-- Previous -->
@@ -312,19 +333,22 @@ foreach ($pengumuman as $item) {
                 <?php
                 $startPage = max(1, $page - 2);
                 $endPage = min($totalPage, $page + 2);
-                
-                if ($startPage > 1): ?>
+
+                if ($startPage > 1) :
+                    ?>
                     <li class="page-item">
                         <a class="page-link" href="<?= url('/pengumuman?page=1' . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) ?>">
                             1
                         </a>
                     </li>
-                    <?php if ($startPage > 2): ?>
+                    <?php if ($startPage > 2) :
+                        ?>
                         <li class="page-item disabled"><span class="page-link">...</span></li>
-                    <?php endif;
+                        <?php
+                    endif;
                 endif;
-                
-                for ($i = $startPage; $i <= $endPage; $i++):
+
+                for ($i = $startPage; $i <= $endPage; $i++) :
                     $isActive = ($i === $page);
                     ?>
                     <li class="page-item <?= $isActive ? 'active' : '' ?>">
@@ -332,18 +356,23 @@ foreach ($pengumuman as $item) {
                             <?= $i ?>
                         </a>
                     </li>
-                <?php endfor;
-                
-                if ($endPage < $totalPage): ?>
-                    <?php if ($endPage < $totalPage - 1): ?>
+                    <?php
+                endfor;
+
+                if ($endPage < $totalPage) :
+                    ?>
+                    <?php if ($endPage < $totalPage - 1) :
+                        ?>
                         <li class="page-item disabled"><span class="page-link">...</span></li>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     <li class="page-item">
                         <a class="page-link" href="<?= url('/pengumuman?page=' . $totalPage . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) ?>">
                             <?= $totalPage ?>
                         </a>
                     </li>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
                 
                 <!-- Next -->
                 <li class="page-item <?= $page >= $totalPage ? 'disabled' : '' ?>">
@@ -354,7 +383,8 @@ foreach ($pengumuman as $item) {
                 </li>
             </ul>
         </nav>
-    <?php endif; ?>
+        <?php
+    endif; ?>
     
 </div>
 

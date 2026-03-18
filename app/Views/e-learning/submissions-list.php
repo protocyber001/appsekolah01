@@ -1,9 +1,11 @@
 <?php
+
 /**
  * E-Learning Submissions List
  * Views: /app/Views/e-learning/submissions-list.php
  * Guru view: List student submissions for grading
  */
+
 ?>
 
 
@@ -37,12 +39,15 @@
                 </div>
 
                 <div class="card-body">
-                    <?php if (empty($submissions)): ?>
+                    <?php if (empty($submissions)) :
+                        ?>
                         <div class="alert alert-info">
                             <i class="fas fa-info-circle"></i> 
                             Belum ada siswa yang mengumpulkan tugas ini.
                         </div>
-                    <?php else: ?>
+                        <?php
+                    else :
+                        ?>
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead class="table-light">
@@ -56,7 +61,8 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php $no = 1; foreach ($submissions as $sub): ?>
+                                    <?php $no = 1; foreach ($submissions as $sub) :
+                                        ?>
                                         <tr class="<?= $sub['status'] === 'submitted' ? 'table-warning' : '' ?>">
                                             <td><?= $no++ ?></td>
                                             <td>
@@ -65,10 +71,8 @@
                                                 <small class="text-muted">NIS: <?= htmlspecialchars($sub['nisn']) ?></small>
                                             </td>
                                             <td>
-                                                <span class="badge bg-<?= 
-                                                    $sub['status'] === 'graded' ? 'success' : 
-                                                    ($sub['status'] === 'revise_requested' ? 'warning' : 
-                                                    ($sub['status'] === 'submitted' ? 'info' : 'secondary'))
+                                                <span class="badge bg-<?=
+                                                    $sub['status'] === 'graded' ? 'success' : ($sub['status'] === 'revise_requested' ? 'warning' : ($sub['status'] === 'submitted' ? 'info' : 'secondary'))
                                                 ?>">
                                                     <?php
                                                         $status_text = [
@@ -78,25 +82,35 @@
                                                             'revise_requested' => '🔄 Revisi'
                                                         ];
                                                         echo $status_text[$sub['status']] ?? $sub['status'];
-                                                    ?>
+                                                        ?>
                                                 </span>
                                             </td>
                                             <td>
-                                                <?php if ($sub['skor'] !== null): ?>
+                                                <?php if ($sub['skor'] !== null) :
+                                                    ?>
                                                     <span class="h6 mb-0"><?= $sub['skor'] ?>/100</span>
-                                                <?php else: ?>
+                                                    <?php
+                                                else :
+                                                    ?>
                                                     <span class="text-muted">-</span>
-                                                <?php endif; ?>
+                                                    <?php
+                                                endif; ?>
                                             </td>
                                             <td>
                                                 <small class="text-muted">
-                                                    <?php if ($sub['submitted_at']): ?>
+                                                    <?php if ($sub['submitted_at']) :
+                                                        ?>
                                                         <?= date('d M Y H:i', strtotime($sub['submitted_at'])) ?>
-                                                    <?php elseif ($sub['status'] === 'draft'): ?>
+                                                        <?php
+                                                    elseif ($sub['status'] === 'draft') :
+                                                        ?>
                                                         <em>Belum Disubmit</em>
-                                                    <?php else: ?>
+                                                        <?php
+                                                    else :
+                                                        ?>
                                                         -
-                                                    <?php endif; ?>
+                                                        <?php
+                                                    endif; ?>
                                                 </small>
                                             </td>
                                             <td>
@@ -105,12 +119,14 @@
                                                        class="btn btn-info" title="Lihat">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                    <?php if ($sub['status'] === 'submitted'): ?>
+                                                    <?php if ($sub['status'] === 'submitted') :
+                                                        ?>
                                                         <a href="<?= url("/submission/{$sub['id']}/grade") ?>" 
                                                            class="btn btn-warning" title="Beri Nilai">
                                                             <i class="fas fa-star"></i>
                                                         </a>
-                                                    <?php endif; ?>
+                                                        <?php
+                                                    endif; ?>
                                                     
                                                     <!-- Reset button for guru -->
                                                     <button type="button" 
@@ -124,7 +140,8 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
+                                        <?php
+                                    endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
@@ -149,15 +166,16 @@
                             <div class="col-md-3">
                                 <h6 class="text-muted">Nilai Rata-rata</h6>
                                 <h4>
-                                    <?php 
+                                    <?php
                                         $graded = array_filter($submissions, fn($s) => $s['skor'] !== null);
-                                        $avg = count($graded) > 0 ? round(array_sum(array_column($graded, 'skor')) / count($graded), 2) : 0;
-                                        echo $avg;
+                                    $avg = count($graded) > 0 ? round(array_sum(array_column($graded, 'skor')) / count($graded), 2) : 0;
+                                    echo $avg;
                                     ?>
                                 </h4>
                             </div>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </div>
             </div>
 

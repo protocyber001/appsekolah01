@@ -1,16 +1,20 @@
 <?php
+
 /**
  * View: Daftar Guru
  * Data dari Controller: $guru (array), $flash (string)
  */
+
 ?>
 
 <!-- Flash Message (jika ada) -->
-<?php if (!empty($flash)): ?>
+<?php if (!empty($flash)) :
+    ?>
     <div class="alert alert-success" data-auto-dismiss="5000">
         <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
     </div>
-<?php endif; ?>
+    <?php
+endif; ?>
 
 <!-- Container utama -->
 <div id="guru-app">

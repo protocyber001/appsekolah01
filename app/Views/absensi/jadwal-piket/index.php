@@ -26,7 +26,7 @@
                 <label class="fw-semibold mb-0">Tahun Ajaran:</label>
                 <select name="tahun_ajaran_id" class="form-select form-select-sm" style="width:auto"
                         onchange="this.form.submit()">
-                    <?php foreach ($tahunAjaranList as $ta): ?>
+                    <?php foreach ($tahunAjaranList as $ta) : ?>
                         <option value="<?= (int)$ta['id'] ?>"
                             <?= (int)$ta['id'] === $tahunAjaranId ? 'selected' : '' ?>>
                             <?= htmlspecialchars($ta['tahun'] . ' Sem ' . $ta['semester'], ENT_QUOTES) ?>
@@ -48,13 +48,13 @@
             <span class="badge bg-light text-dark" id="badge-jumlah"><?= count($jadwal) ?> jadwal</span>
         </div>
         <div class="card-body p-0">
-            <?php if (empty($jadwal)): ?>
+            <?php if (empty($jadwal)) : ?>
                 <div class="text-center text-muted py-5">
                     <div style="font-size:3rem">📋</div>
                     <p class="mt-2">Belum ada jadwal piket untuk tahun ajaran ini.<br>
                        Klik <strong>Tambah Jadwal</strong> untuk mulai mengatur.</p>
                 </div>
-            <?php else: ?>
+            <?php else : ?>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0" id="tbl-jadwal">
                         <thead class="table-light">
@@ -71,11 +71,11 @@
                         </thead>
                         <tbody id="tbody-jadwal">
                             <?php
-                            $hariOrder = ['Senin'=>1,'Selasa'=>2,'Rabu'=>3,'Kamis'=>4,'Jumat'=>5,'Sabtu'=>6];
+                            $hariOrder = ['Senin' => 1,'Selasa' => 2,'Rabu' => 3,'Kamis' => 4,'Jumat' => 5,'Sabtu' => 6];
                             $hariAktif = JadwalPiketModel::getHariIndonesia();
-                            foreach ($jadwal as $i => $j):
+                            foreach ($jadwal as $i => $j) :
                                 $isToday = ($j['hari'] === $hariAktif);
-                            ?>
+                                ?>
                             <tr id="row-<?= (int)$j['id'] ?>" class="<?= $isToday ? 'table-success' : '' ?>">
                                 <td><?= $i + 1 ?></td>
                                 <td>
@@ -145,7 +145,7 @@
                     <label class="form-label fw-semibold">Guru <span class="text-danger">*</span></label>
                     <select class="form-select" id="sel-guru">
                         <option value="">— Pilih Guru —</option>
-                        <?php foreach ($guruList as $g): ?>
+                        <?php foreach ($guruList as $g) : ?>
                             <option value="<?= (int)$g['id'] ?>">
                                 <?= htmlspecialchars($g['nama_lengkap_gelar'] ?? $g['nama_lengkap'], ENT_QUOTES) ?>
                             </option>
@@ -158,7 +158,7 @@
                         <label class="form-label fw-semibold">Hari <span class="text-danger">*</span></label>
                         <select class="form-select" id="sel-hari">
                             <option value="">— Hari —</option>
-                            <?php foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $h): ?>
+                            <?php foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $h) : ?>
                                 <option value="<?= $h ?>"><?= $h ?></option>
                             <?php endforeach; ?>
                         </select>

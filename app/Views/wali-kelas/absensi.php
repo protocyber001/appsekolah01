@@ -1,8 +1,9 @@
 <?php
+
 /**
  * View: Absensi Kelas (Guru Wali)
  * Path: /wali-kelas/absensi
- * 
+ *
  * Data passed from controller:
  * - $waliKelas: object { kelas_id, guru_id, tahun_ajaran_id, ... }
  * - $absensiData: array of absensi records
@@ -10,6 +11,7 @@
  * - $tahun: int year
  * - $bulanNama: string month name
  */
+
 ?>
 
 <?php
@@ -44,13 +46,14 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                 <div class="col-md-3">
                     <label class="form-label small text-muted">Bulan</label>
                     <select name="bulan" class="form-select">
-                        <?php for ($i = 1; $i <= 12; $i++):
+                        <?php for ($i = 1; $i <= 12; $i++) :
                             $selected = ($bulanTerpilih == $i) ? 'selected' : '';
-                        ?>
+                            ?>
                             <option value="<?php echo $i; ?>" <?php echo $selected; ?>>
                                 <?php echo $bulanList[$i - 1]; ?>
                             </option>
-                        <?php endfor; ?>
+                            <?php
+                        endfor; ?>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -143,8 +146,10 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (!empty($absensiList)): ?>
-                        <?php $no = 1; foreach ($absensiList as $record): ?>
+                    <?php if (!empty($absensiList)) :
+                        ?>
+                        <?php $no = 1; foreach ($absensiList as $record) :
+                            ?>
                             <tr>
                                 <td><?php echo $no++; ?></td>
                                 <td>
@@ -166,14 +171,18 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                                     <span class="badge bg-secondary"><?php echo (int)($record['alpa'] ?? 0); ?></span>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
+                            <?php
+                        endforeach; ?>
+                        <?php
+                    else :
+                        ?>
                         <tr>
                             <td colspan="7" class="text-center py-4 text-muted">
                                 <i class="fas fa-inbox"></i> Tidak ada data absensi
                             </td>
                         </tr>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </tbody>
             </table>
         </div>

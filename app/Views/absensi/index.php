@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <?php if (isset($_SESSION['flash_success'])): ?>
+        <?php if (isset($_SESSION['flash_success'])) : ?>
             <div class="alert alert-success alert-dismissible fade show">
                 <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -22,7 +22,7 @@
             <?php unset($_SESSION['flash_success']); ?>
         <?php endif; ?>
 
-        <?php if (isset($_SESSION['flash_error'])): ?>
+        <?php if (isset($_SESSION['flash_error'])) : ?>
             <div class="alert alert-danger alert-dismissible fade show">
                 <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -37,14 +37,14 @@
                         <h5 class="mb-0">Daftar Kelas - <?= htmlspecialchars($hari, ENT_QUOTES) ?>, <?= date('d M Y', strtotime($today)) ?></h5>
                     </div>
                     <div class="card-body">
-                        <?php if (empty($kelas)): ?>
+                        <?php if (empty($kelas)) : ?>
                             <div class="alert alert-info">
                                 🔭 Tidak ada kelas yang ditampilkan.
-                                <?php if ($_SESSION['user']['role'] === 'guru'): ?>
+                                <?php if ($_SESSION['user']['role'] === 'guru') : ?>
                                     <br>Anda belum memiliki jadwal mengajar atau bukan guru jadwal pertama hari ini.
                                 <?php endif; ?>
                             </div>
-                        <?php else: ?>
+                        <?php else : ?>
                             <div class="table-responsive">
                             <div class="table-responsive">
                                 <table class="table table-hover">
@@ -52,7 +52,7 @@
                                         <tr>
                                             <th>Kelas</th>
                                             <th>Tingkat</th>
-                                            <?php if ($_SESSION['user']['role'] === 'admin'): ?>
+                                            <?php if ($_SESSION['user']['role'] === 'admin') : ?>
                                                 <th>Jurusan</th>
                                             <?php endif; ?>
                                             <th>Kapasitas</th>
@@ -61,35 +61,35 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($kelas as $k): ?>
+                                        <?php foreach ($kelas as $k) : ?>
                                             <tr>
                                                 <td>
                                                     <strong><?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?></strong>
                                                 </td>
                                                 <td><?= htmlspecialchars($k['tingkat'], ENT_QUOTES) ?></td>
-                                                <?php if ($_SESSION['user']['role'] === 'admin'): ?>
+                                                <?php if ($_SESSION['user']['role'] === 'admin') : ?>
                                                     <td><?= htmlspecialchars($k['jurusan'] ?? '-', ENT_QUOTES) ?></td>
                                                 <?php endif; ?>
                                                 <td><?= (int)$k['kapasitas'] ?> siswa</td>
                                                 <td class="text-center">
-                                                    <?php if ($k['sudah_absen'] && isset($statistik[$k['id']])): ?>
+                                                    <?php if ($k['sudah_absen'] && isset($statistik[$k['id']])) : ?>
                                                         <?php $stat = $statistik[$k['id']]; ?>
                                                         <div>
                                                             <span class="badge bg-success mb-1">✅ Sudah Absen</span>
                                                         </div>
                                                         <div class="absensi-stat d-flex gap-2 justify-content-center flex-wrap" style="font-size: 0.85rem;">
                                                             <span class="stat-hadir text-success fw-bold">✅ <?= (int)$stat['hadir'] ?></span>
-                                                            <?php if ($stat['sakit'] > 0): ?>
+                                                            <?php if ($stat['sakit'] > 0) : ?>
                                                                 <span class="stat-sakit text-warning fw-bold">🤒 <?= (int)$stat['sakit'] ?></span>
                                                             <?php endif; ?>
-                                                            <?php if ($stat['izin'] > 0): ?>
+                                                            <?php if ($stat['izin'] > 0) : ?>
                                                                 <span class="stat-izin text-info fw-bold">📋 <?= (int)$stat['izin'] ?></span>
                                                             <?php endif; ?>
-                                                            <?php if ($stat['alpa'] > 0): ?>
+                                                            <?php if ($stat['alpa'] > 0) : ?>
                                                                 <span class="stat-alpa text-danger fw-bold">❌ <?= (int)$stat['alpa'] ?></span>
                                                             <?php endif; ?>
                                                         </div>
-                                                    <?php else: ?>
+                                                    <?php else : ?>
                                                         <span class="badge bg-secondary">⬜ Belum Absen</span>
                                                     <?php endif; ?>
                                                 </td>

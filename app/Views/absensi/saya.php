@@ -6,7 +6,7 @@
         <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">← Kembali ke Dashboard</a>
     </div>
 
-    <?php if (isset($_SESSION['flash_error'])): ?>
+    <?php if (isset($_SESSION['flash_error'])) : ?>
         <div class="alert alert-danger alert-dismissible fade show">
             <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -21,7 +21,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <h5><?= htmlspecialchars($nama_lengkap ?? $_SESSION['user']['nama_lengkap'] ?? 'Siswa', ENT_QUOTES) ?></h5>
-                            <?php if ($tahunAjaran): ?>
+                            <?php if ($tahunAjaran) : ?>
                                 <p class="text-muted mb-0">
                                     Tahun Ajaran: <strong><?= htmlspecialchars($tahunAjaran['tahun'], ENT_QUOTES) ?></strong> 
                                     - Semester <?= htmlspecialchars($tahunAjaran['semester'], ENT_QUOTES) ?>
@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <?php if ($persenKehadiran < 75): ?>
+    <?php if ($persenKehadiran < 75) : ?>
         <div class="alert alert-warning">
             ⚠️ <strong>Peringatan:</strong> Persentase kehadiran Anda di bawah standar minimal (75%).
             Harap tingkatkan kehadiran untuk memenuhi syarat kelulusan.
@@ -95,11 +95,11 @@
             <h5 class="mb-0">Statistik Kehadiran Semester Ini</h5>
         </div>
         <div class="card-body">
-            <?php if ((int)$statistik['total_hari'] === 0): ?>
+            <?php if ((int)$statistik['total_hari'] === 0) : ?>
                 <div class="alert alert-info mb-0">
                     🔭 Belum ada data absensi tercatat untuk semester ini.
                 </div>
-            <?php else: ?>
+            <?php else : ?>
                 <div class="mb-4">
                     <label class="form-label"><strong>Progress Kehadiran</strong></label>
                     <div class="progress" style="height: 30px;">
@@ -156,11 +156,11 @@
                                         <?= $persenKehadiran ?>%
                                     </strong>
                                 </li>
-                                <?php if ($persenKehadiran < 75): ?>
+                                <?php if ($persenKehadiran < 75) : ?>
                                     <li class="text-danger">
                                         <strong>⚠️ Anda perlu meningkatkan kehadiran!</strong>
                                     </li>
-                                <?php else: ?>
+                                <?php else : ?>
                                     <li class="text-success">
                                         <strong>✅ Kehadiran Anda sudah memenuhi standar</strong>
                                     </li>

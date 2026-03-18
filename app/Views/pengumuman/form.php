@@ -1,10 +1,11 @@
 ﻿<?php
+
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: Pengumuman Form – Tambah/Edit Pengumuman
  * ───────────────────────────────────────────────────────────────────────────
  * Mode: create (POST /api/pengumuman) atau edit (POST /api/pengumuman/{id})
- * 
+ *
  * ATURAN:
  * - Tidak ada <script> inline
  * - Tidak ada onclick= attribute
@@ -12,17 +13,13 @@
  * - Semua output: htmlspecialchars($var, ENT_QUOTES, 'UTF-8')
  * - CSRF token WAJIB di form
  * ───────────────────────────────────────────────────────────────────────────
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 // Prepare variables
 $isEditMode = ($mode ?? 'create') === 'edit';
 $pageTitle = $isEditMode ? 'Edit Pengumuman' : 'Tambah Pengumuman Baru';
-$formAction = $isEditMode 
-    ? url('/api/pengumuman/' . (int)($pengumuman['id'] ?? 0))
-    : url('/api/pengumuman');
-
+$formAction = $isEditMode ? url('/api/pengumuman/' . (int)($pengumuman['id'] ?? 0)) : url('/api/pengumuman');
 // Default values
 $judul = $pengumuman['judul'] ?? '';
 $isi = $pengumuman['isi'] ?? '';
@@ -34,7 +31,6 @@ $prioritas = $pengumuman['prioritas'] ?? 'normal';
 $tanggalPublish = $pengumuman['tanggal_publish'] ?? '';
 $tanggalKadaluarsa = $pengumuman['tanggal_kadaluarsa'] ?? '';
 $fileLampiran = $pengumuman['file_lampiran'] ?? null;
-
 // CSRF token
 $csrfToken = $_SESSION['csrf_token'] ?? '';
 ?>
@@ -141,12 +137,14 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     </label>
                     <select id="input-target-kelas" name="target_kelas_id" class="form-select">
                         <option value="">— Semua Kelas —</option>
-                        <?php foreach ($kelasList as $kelas): ?>
+                        <?php foreach ($kelasList as $kelas) :
+                            ?>
                             <option value="<?= (int)$kelas['id'] ?>"
                                     <?= ((int)$targetKelasId === (int)$kelas['id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($kelas['nama_kelas'] ?? $kelas['kelas'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
-                        <?php endforeach; ?>
+                            <?php
+                        endforeach; ?>
                     </select>
                     <small class="form-text text-muted">Kosongkan untuk semua kelas di target role ini</small>
                 </div>
@@ -194,7 +192,8 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     </label>
                     
                     <!-- Tampilkan file yang sudah ada jika edit mode -->
-                    <?php if ($isEditMode && !empty($fileLampiran)): ?>
+                    <?php if ($isEditMode && !empty($fileLampiran)) :
+                        ?>
                         <div class="alert alert-info mb-3">
                             📄 <strong>File saat ini:</strong>
                             <a href="<?= url('/storage/pengumuman/' . htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')) ?>"
@@ -210,16 +209,19 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                                 Hapus file lampiran saat ini
                             </label>
                         </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                     
                     <input type="file" id="input-file-lampiran" name="file_lampiran"
                            class="form-control"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
                     <small class="form-text text-muted">
                         Format: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG | Maksimal: 5MB
-                        <?php if ($isEditMode && !empty($fileLampiran)): ?>
+                        <?php if ($isEditMode && !empty($fileLampiran)) :
+                            ?>
                             <br>Upload file baru untuk mengganti file saat ini
-                        <?php endif; ?>
+                            <?php
+                        endif; ?>
                     </small>
                 </div>
                 
@@ -448,4 +450,3 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
         }
     }
 </style>
-

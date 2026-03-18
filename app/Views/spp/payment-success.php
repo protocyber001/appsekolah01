@@ -1,8 +1,10 @@
 <?php
+
 /**
  * spp/payment-success.php — Success Page setelah pembayaran
  * Variables: $orderId, $status
  */
+
 ?>
 
 <div class="container mt-5">
@@ -31,7 +33,8 @@
                     </div>
 
                     <!-- Status Info -->
-                    <?php if ($status && isset($status['status'])): ?>
+                    <?php if ($status && isset($status['status'])) :
+                        ?>
                     <div class="alert alert-info">
                         <p class="small mb-0">
                             <strong>Status:</strong> 
@@ -45,10 +48,11 @@
                                 ];
                                 $displayStatus = $statusMap[$status['status']] ?? 'Sedang Diproses';
                                 echo htmlspecialchars($displayStatus, ENT_QUOTES);
-                            ?>
+                                ?>
                         </p>
                     </div>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
 
                     <!-- Next Steps -->
                     <div class="alert alert-light border-left border-success">

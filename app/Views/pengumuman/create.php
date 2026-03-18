@@ -1,12 +1,12 @@
 ﻿<?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: pengumuman/create.php — Form Buat Pengumuman Baru
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
-
 $activePage = 'pengumuman';
 ?>
 
@@ -84,11 +84,13 @@ $activePage = 'pengumuman';
                                 name="kelas_id" 
                                 class="form-select">
                             <option value="">-- Pilih Kelas --</option>
-                            <?php foreach ($kelas as $k): ?>
+                            <?php foreach ($kelas as $k) :
+                                ?>
                                 <option value="<?= $k['id'] ?>">
                                     <?= htmlspecialchars($k['nama_kelas']) ?>
                                 </option>
-                            <?php endforeach; ?>
+                                <?php
+                            endforeach; ?>
                         </select>
                         <small class="form-text text-muted" id="err-kelas_id"></small>
                     </div>

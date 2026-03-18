@@ -1,8 +1,10 @@
 <?php
+
 /**
  * kalender-akademik/index.php — Kalender akademik dengan FullCalendar
  * Variables: $tahunAjaranAktif, $tahunAjaranId, $daftarTahunAjaran, $events, $daftarLibur
  */
+
 ?>
 
 <div class="container-fluid mt-4">
@@ -26,12 +28,14 @@
     <div class="row mb-3">
         <div class="col-md-3">
             <select id="tahunAjaranFilter" class="form-control" onchange="filterByTahunAjaran()">
-                <?php foreach ($daftarTahunAjaran as $ta): ?>
+                <?php foreach ($daftarTahunAjaran as $ta) :
+                    ?>
                 <option value="<?= $ta['id'] ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : '' ?>>
                     <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> 
                     (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>)
                 </option>
-                <?php endforeach; ?>
+                    <?php
+                endforeach; ?>
             </select>
         </div>
     </div>

@@ -1,8 +1,10 @@
 <?php
+
 /**
  * View: Edit User
  * Data dari Controller: $user (array)
  */
+
 ?>
 <div class="page-header">
     <div class="page-header-left">
@@ -45,9 +47,9 @@
                     <label for="role">Role <span style="color:red;">*</span></label>
                     <select id="role" name="role" class="form-control" required>
                         <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : '' ?>>🛡️ Admin</option>
-                        <option value="guru"  <?= $user['role'] === 'guru'  ? 'selected' : '' ?>>👨‍🏫 Guru</option>
+                        <option value="guru"  <?= $user['role'] === 'guru' ? 'selected' : '' ?>>👨‍🏫 Guru</option>
                         <option value="siswa" <?= $user['role'] === 'siswa' ? 'selected' : '' ?>>🎒 Siswa</option>
-                        <option value="ortu"  <?= $user['role'] === 'ortu'  ? 'selected' : '' ?>>👪 Orang Tua</option>
+                        <option value="ortu"  <?= $user['role'] === 'ortu' ? 'selected' : '' ?>>👪 Orang Tua</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -60,10 +62,12 @@
                         <option value="1" <?= $user['is_active'] ? 'selected' : '' ?>>✅ Aktif</option>
                         <option value="0" <?= !$user['is_active'] ? 'selected' : '' ?>>🚫 Nonaktif</option>
                     </select>
-                    <?php if ($isSelf): ?>
+                    <?php if ($isSelf) :
+                        ?>
                         <input type="hidden" name="is_active" value="1">
                         <small style="color:#888;">Anda tidak dapat menonaktifkan akun Anda sendiri.</small>
-                    <?php endif; ?>
+                        <?php
+                    endif; ?>
                 </div>
             </div>
 

@@ -1,7 +1,9 @@
 <?php
+
 /**
  * View: Tambah User Baru
  */
+
 ?>
 <div class="page-header">
     <div class="page-header-left">
@@ -46,9 +48,9 @@
                     <select id="role" name="role" class="form-control" required>
                         <option value="">— Pilih Role —</option>
                         <option value="admin" <?= ($_POST['role'] ?? '') === 'admin' ? 'selected' : '' ?>>🛡️ Admin</option>
-                        <option value="guru"  <?= ($_POST['role'] ?? '') === 'guru'  ? 'selected' : '' ?>>👨‍🏫 Guru</option>
+                        <option value="guru"  <?= ($_POST['role'] ?? '') === 'guru' ? 'selected' : '' ?>>👨‍🏫 Guru</option>
                         <option value="siswa" <?= ($_POST['role'] ?? '') === 'siswa' ? 'selected' : '' ?>>🎒 Siswa</option>
-                        <option value="ortu"  <?= ($_POST['role'] ?? '') === 'ortu'  ? 'selected' : '' ?>>👪 Orang Tua</option>
+                        <option value="ortu"  <?= ($_POST['role'] ?? '') === 'ortu' ? 'selected' : '' ?>>👪 Orang Tua</option>
                     </select>
                 </div>
                 <div class="form-group">

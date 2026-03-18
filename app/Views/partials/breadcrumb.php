@@ -1,10 +1,11 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * Breadcrumb Navigation Component
  * ═══════════════════════════════════════════════════════════════════════════
  * Menampilkan breadcrumb trail (E-Learning > Materi > Detail > Edit, dll)
- * 
+ *
  * Usage di view:
  * $breadcrumbs = [
  *     ['label' => 'E-Learning', 'url' => url('/e-learning')],
@@ -12,13 +13,14 @@
  * ];
  * include APP_PATH . '/Views/partials/breadcrumb.php';
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 // Siapkan breadcrumbs dengan default
 $breadcrumbs = $breadcrumbs ?? [];
 
 // Jika ada breadcrumbs, render
-if (!empty($breadcrumbs)): ?>
+if (!empty($breadcrumbs)) :
+    ?>
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb" style="font-size: 0.95rem; background-color: #f8f9fa; border-radius: 0.375rem;">
         <!-- Home link -->
@@ -29,17 +31,24 @@ if (!empty($breadcrumbs)): ?>
         </li>
 
         <!-- Dynamic breadcrumbs -->
-        <?php foreach ($breadcrumbs as $index => $crumb): ?>
+        <?php foreach ($breadcrumbs as $index => $crumb) :
+            ?>
             <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
-                <?php if ($crumb['url'] !== null): ?>
+                <?php if ($crumb['url'] !== null) :
+                    ?>
                     <a href="<?= htmlspecialchars($crumb['url']) ?>" class="text-decoration-none">
                         <?= htmlspecialchars($crumb['label']) ?>
                     </a>
-                <?php else: ?>
+                    <?php
+                else :
+                    ?>
                     <span><?= htmlspecialchars($crumb['label']) ?></span>
-                <?php endif; ?>
+                    <?php
+                endif; ?>
             </li>
-        <?php endforeach; ?>
+            <?php
+        endforeach; ?>
     </ol>
 </nav>
-<?php endif; ?>
+    <?php
+endif; ?>

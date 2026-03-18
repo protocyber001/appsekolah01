@@ -1,23 +1,23 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * UserModel — Model untuk tabel users
  * ═══════════════════════════════════════════════════════════════════════════
  * Menangani semua query terkait users.
  * ═══════════════════════════════════════════════════════════════════════════
- */
+*/
 
 class UserModel extends Model
 {
     protected string $table = 'users';
     protected bool $softDelete = true;
-
-    /**
+/**
      * Ambil user dengan detail kelas jika siswa
-     * 
-     * @param int $id User ID
+     *
+     * @param  int $id User ID
      * @return array|false User data dengan kelas_id, atau false jika tidak ditemukan
-     */
+*/
     public function findById(int $id): array|false
     {
         $sql = "SELECT u.*,
@@ -31,13 +31,11 @@ class UserModel extends Model
                 LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id
                 WHERE u.id = :id AND u.deleted_at IS NULL
                 LIMIT 1";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
         if ($user) {
-            // Prioritaskan alamat dari tabel role-specific
+        // Prioritaskan alamat dari tabel role-specific
             $user['alamat_lengkap'] = $user['alamat_siswa'] ?? $user['alamat_guru'] ?? $user['alamat_lengkap'] ?? null;
         }
 
@@ -46,10 +44,10 @@ class UserModel extends Model
 
     /**
      * Find user by email
-     * 
-     * @param string $email Email user
+     *
+     * @param  string $email Email user
      * @return array|false User data atau false
-     */
+*/
     public function findByEmail(string $email): array|false
     {
         $sql = "SELECT * FROM users WHERE email = :email AND deleted_at IS NULL LIMIT 1";
@@ -60,16 +58,15 @@ class UserModel extends Model
 
     /**
      * Ambil semua users dengan role tertentu
-     * 
-     * @param string $role Role yang dicari
+     *
+     * @param  string $role Role yang dicari
      * @return array Array of users
-     */
+*/
     public function findByRole(string $role): array
     {
         $sql = "SELECT * FROM users 
                 WHERE role = :role AND deleted_at IS NULL
                 ORDER BY nama_lengkap ASC";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':role' => $role]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -78,23 +75,17 @@ class UserModel extends Model
     /**
      * Ambil semua users (untuk admin) dengan filter + search + pagination
      *
-     * @param string $search Kata kunci pencarian nama/email
-     * @param string $role   Filter role ('admin','guru','siswa','ortu','') - kosong = semua
-     * @param string $status Filter status ('aktif','nonaktif','') - kosong = semua
-     * @param int    $page   Halaman (mulai dari 1)
-     * @param int    $perPage Jumlah per halaman
+     * @param  string $search Kata kunci pencarian nama/email
+     * @param  string $role   Filter role ('admin','guru','siswa','ortu','') - kosong = semua
+     * @param  string $status Filter status ('aktif','nonaktif','') - kosong = semua
+     * @param  int    $page   Halaman (mulai dari 1)
+     * @param  int    $perPage Jumlah per halaman
      * @return array ['data' => [], 'total' => int, 'page' => int, 'perPage' => int, 'totalPages' => int]
-     */
-    public function getAllWithFilter(
-        string $search  = '',
-        string $role    = '',
-        string $status  = '',
-        int    $page    = 1,
-        int    $perPage = 20
-    ): array {
+*/
+    public function getAllWithFilter(string $search = '', string $role = '', string $status = '', int $page = 1, int $perPage = 20): array
+    {
         $where  = ['u.deleted_at IS NULL'];
         $params = [];
-
         if (!empty($search)) {
             $where[]           = '(u.nama_lengkap LIKE :search OR u.email LIKE :search)';
             $params[':search'] = '%' . $search . '%';
@@ -110,18 +101,15 @@ class UserModel extends Model
         }
 
         $whereClause = implode(' AND ', $where);
-
-        // Total count
+// Total count
         $countSql  = "SELECT COUNT(*) AS total FROM users u WHERE {$whereClause}";
         $countStmt = $this->pdo->prepare($countSql);
         $countStmt->execute($params);
         $total = (int) ($countStmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
-
-        // Data dengan pagination
+// Data dengan pagination
         $offset          = ($page - 1) * $perPage;
         $params[':limit']  = $perPage;
         $params[':offset'] = $offset;
-
         $sql = "SELECT u.id, u.email, u.nama_lengkap, u.role, u.is_active,
                        u.nomor_telp, u.last_login, u.created_at,
                        u.updated_at
@@ -129,9 +117,8 @@ class UserModel extends Model
                 WHERE {$whereClause}
                 ORDER BY u.nama_lengkap ASC
                 LIMIT :limit OFFSET :offset";
-
         $stmt = $this->pdo->prepare($sql);
-        // bind INT params agar LIMIT/OFFSET benar
+// bind INT params agar LIMIT/OFFSET benar
         foreach ($params as $key => $val) {
             if ($key === ':limit' || $key === ':offset') {
                 $stmt->bindValue($key, $val, PDO::PARAM_INT);
@@ -140,7 +127,6 @@ class UserModel extends Model
             }
         }
         $stmt->execute();
-
         return [
             'data'       => $stmt->fetchAll(PDO::FETCH_ASSOC),
             'total'      => $total,
@@ -153,10 +139,10 @@ class UserModel extends Model
     /**
      * Ambil semua users (untuk admin) — alias lama, tanpa filter
      *
-     * @param int $page    Halaman (untuk pagination)
-     * @param int $perPage Jumlah per halaman
+     * @param  int $page    Halaman (untuk pagination)
+     * @param  int $perPage Jumlah per halaman
      * @return array ['data' => [], 'total' => int]
-     */
+*/
     public function getAllPaginated(int $page = 1, int $perPage = 20): array
     {
         return $this->getAllWithFilter('', '', '', $page, $perPage);
@@ -165,16 +151,15 @@ class UserModel extends Model
     /**
      * Buat akun user baru (oleh admin)
      *
-     * @param array $data ['email','password','nama_lengkap','role','is_active','nomor_telp']
+     * @param  array $data ['email','password','nama_lengkap','role','is_active','nomor_telp']
      * @return int Last inserted ID
-     */
+*/
     public function createUser(array $data): int
     {
         $sql = "INSERT INTO users
                     (email, password, nama_lengkap, role, is_active, nomor_telp, created_at, updated_at)
                 VALUES
                     (:email, :password, :nama_lengkap, :role, :is_active, :nomor_telp, NOW(), NOW())";
-
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':email'        => $data['email'],
@@ -184,7 +169,6 @@ class UserModel extends Model
             ':is_active'    => $data['is_active'] ?? 1,
             ':nomor_telp'   => $data['nomor_telp'] ?? null,
         ]);
-
         return (int) $this->pdo->lastInsertId();
     }
 
@@ -192,10 +176,10 @@ class UserModel extends Model
      * Update data user (oleh admin)
      * Tidak mengubah password — gunakan resetPassword() untuk itu.
      *
-     * @param int   $id   User ID
-     * @param array $data ['nama_lengkap','role','is_active','nomor_telp']
+     * @param  int   $id   User ID
+     * @param  array $data ['nama_lengkap','role','is_active','nomor_telp']
      * @return bool
-     */
+*/
     public function updateUser(int $id, array $data): bool
     {
         $sql = "UPDATE users
@@ -205,7 +189,6 @@ class UserModel extends Model
                     nomor_telp   = :nomor_telp,
                     updated_at   = NOW()
                 WHERE id = :id AND deleted_at IS NULL";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':nama_lengkap' => $data['nama_lengkap'],
@@ -219,17 +202,16 @@ class UserModel extends Model
     /**
      * Soft delete user (oleh admin)
      *
-     * @param int $id        User ID yang akan dihapus
-     * @param int $deletedBy User ID yang melakukan penghapusan
+     * @param  int $id        User ID yang akan dihapus
+     * @param  int $deletedBy User ID yang melakukan penghapusan
      * @return bool
-     */
+*/
     public function softDelete(int $id, int $deletedBy): bool
     {
         $sql = "UPDATE users
                 SET deleted_at = NOW(),
                     deleted_by = :deleted_by
                 WHERE id = :id AND deleted_at IS NULL";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
     }
@@ -237,16 +219,15 @@ class UserModel extends Model
     /**
      * Toggle status aktif/nonaktif user
      *
-     * @param int $id User ID
+     * @param  int $id User ID
      * @return bool
-     */
+*/
     public function toggleStatus(int $id): bool
     {
         $sql = "UPDATE users
                 SET is_active  = IF(is_active = 1, 0, 1),
                     updated_at = NOW()
                 WHERE id = :id AND deleted_at IS NULL";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id]);
     }
@@ -254,17 +235,16 @@ class UserModel extends Model
     /**
      * Reset password user (oleh admin)
      *
-     * @param int    $id             User ID
-     * @param string $hashedPassword Password baru (sudah di-hash bcrypt)
+     * @param  int    $id             User ID
+     * @param  string $hashedPassword Password baru (sudah di-hash bcrypt)
      * @return bool
-     */
+*/
     public function resetPassword(int $id, string $hashedPassword): bool
     {
         $sql = "UPDATE users
                 SET password   = :password,
                     updated_at = NOW()
                 WHERE id = :id AND deleted_at IS NULL";
-
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':password' => $hashedPassword, ':id' => $id]);
     }
@@ -272,10 +252,10 @@ class UserModel extends Model
     /**
      * Cek apakah email sudah digunakan (untuk validasi unik)
      *
-     * @param string   $email     Email yang dicek
-     * @param int|null $excludeId User ID yang dikecualikan (untuk edit)
+     * @param  string   $email     Email yang dicek
+     * @param  int|null $excludeId User ID yang dikecualikan (untuk edit)
      * @return bool
-     */
+*/
     public function isEmailExists(string $email, ?int $excludeId = null): bool
     {
         if ($excludeId) {
@@ -295,7 +275,7 @@ class UserModel extends Model
      * Hitung jumlah user per role (untuk statistik di index)
      *
      * @return array ['admin' => int, 'guru' => int, 'siswa' => int, 'ortu' => int, 'total' => int]
-     */
+*/
     public function countByRole(): array
     {
         $sql  = "SELECT role, COUNT(*) AS jumlah
@@ -305,7 +285,6 @@ class UserModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
         $result = ['admin' => 0, 'guru' => 0, 'siswa' => 0, 'ortu' => 0, 'total' => 0];
         foreach ($rows as $row) {
             $result[$row['role']] = (int) $row['jumlah'];

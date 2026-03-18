@@ -1,9 +1,11 @@
 <?php
+
 /**
  * E-Learning Material Form
  * Views: /app/Views/e-learning/form-materi.php
  * For adding and editing materials (Guru only)
  */
+
 ?>
 
 
@@ -41,23 +43,29 @@
                         <div class="mb-3">
                             <label class="form-label">Mata Pelajaran <span class="text-danger">*</span></label>
                             
-                            <?php if (empty($mapel_list)): ?>
+                            <?php if (empty($mapel_list)) :
+                                ?>
                                 <div class="alert alert-warning">
                                     📌 Anda belum memiliki mata pelajaran yang diampu. Hubungi admin untuk mengatur mata pelajaran Anda.
                                 </div>
                                 <input type="hidden" name="mapel_id" value="">
                             
-                            <?php elseif (count($mapel_list) === 1): ?>
+                                <?php
+                            elseif (count($mapel_list) === 1) :
+                                ?>
                                 <!-- Jika hanya 1 mapel, langsung tampilkan (tidak ada dropdown) -->
                                 <div class="alert alert-info">
                                     <strong><?= htmlspecialchars($mapel_list[0]['nama']) ?></strong>
                                 </div>
                                 <input type="hidden" name="mapel_id" value="<?= $mapel_list[0]['id'] ?>">
                             
-                            <?php else: ?>
+                                <?php
+                            else :
+                                ?>
                                 <!-- Jika > 1 mapel, tampilkan sebagai radio buttons (bukan dropdown) -->
                                 <div class="border rounded p-3 bg-light">
-                                    <?php foreach ($mapel_list as $m): ?>
+                                    <?php foreach ($mapel_list as $m) :
+                                        ?>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="mapel_id" id="mapel_<?= $m['id'] ?>" 
                                                    value="<?= $m['id'] ?>"
@@ -66,9 +74,11 @@
                                                 <?= htmlspecialchars($m['nama']) ?>
                                             </label>
                                         </div>
-                                    <?php endforeach; ?>
+                                        <?php
+                                    endforeach; ?>
                                 </div>
-                            <?php endif; ?>
+                                <?php
+                            endif; ?>
                         </div>
 
                         <!-- Kelas -->
@@ -76,12 +86,14 @@
                             <label for="kelas_id" class="form-label">Kelas <span class="text-danger">*</span></label>
                             <select class="form-control" id="kelas_id" name="kelas_id" required>
                                 <option value="">-- Pilih Kelas --</option>
-                                <?php foreach ($kelas_list ?? [] as $k): ?>
+                                <?php foreach ($kelas_list ?? [] as $k) :
+                                    ?>
                                     <option value="<?= $k['id'] ?>" 
                                             <?= (isset($materi['kelas_id']) && $materi['kelas_id'] == $k['id']) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($k['nama_kelas']) ?>
                                     </option>
-                                <?php endforeach; ?>
+                                    <?php
+                                endforeach; ?>
                             </select>
                         </div>
 
@@ -361,4 +373,3 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
