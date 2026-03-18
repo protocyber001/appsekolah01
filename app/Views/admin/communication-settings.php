@@ -74,7 +74,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-group mb-3">
                                 <label for="twilio_account_sid" class="form-label">Twilio Account SID: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="twilio_account_sid"
-                                       name="twilio_account_sid"
+                                       name="twilio_account_sid" required
                                        value="<?= htmlspecialchars($settings['twilio_account_sid'] ?? '', ENT_QUOTES) ?>">
                                 <small class="form-text text-muted">
                                     Dapatkan dari <a href="https://www.twilio.com/console" target="_blank">Twilio Console</a>
@@ -85,7 +85,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <label for="twilio_auth_token" class="form-label">Twilio Auth Token: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="twilio_auth_token"
-                                           name="twilio_auth_token"
+                                           name="twilio_auth_token" required
                                            value="<?= htmlspecialchars($settings['twilio_auth_token'] ?? '', ENT_QUOTES) ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
@@ -96,7 +96,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-group mb-3">
                                 <label for="twilio_phone" class="form-label">Twilio Phone Number: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="twilio_phone"
-                                       name="twilio_phone"
+                                       name="twilio_phone" required
                                        placeholder="+1234567890"
                                        value="<?= htmlspecialchars($settings['twilio_phone'] ?? '', ENT_QUOTES) ?>">
                                 <small class="form-text text-muted">Nomor telepon Twilio yang terdaftar (format: +country code + number)</small>
@@ -113,7 +113,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <label for="whatsapp_api_key" class="form-label">WhatsApp API Key: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="whatsapp_api_key"
-                                           name="whatsapp_api_key"
+                                           name="whatsapp_api_key" required
                                            value="<?= htmlspecialchars($settings['whatsapp_api_key'] ?? '', ENT_QUOTES) ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
@@ -124,7 +124,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-group mb-3">
                                 <label for="whatsapp_phone" class="form-label">WhatsApp Phone ID: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="whatsapp_phone"
-                                       name="whatsapp_phone"
+                                       name="whatsapp_phone" required
                                        placeholder="120363123456789"
                                        value="<?= htmlspecialchars($settings['whatsapp_phone'] ?? '', ENT_QUOTES) ?>">
                             </div>
@@ -163,7 +163,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
                         <div class="form-group mb-3">
                             <label for="email_provider" class="form-label">Email Provider: <span class="text-danger">*</span></label>
-                            <select class="form-select" id="email_provider" name="email_provider"
+                            <select class="form-select" id="email_provider" name="email_provider" required
                                     onchange="toggleEmailProvider()">
                                 <option value="smtp" <?= ($settings['email_provider'] ?? 'smtp') === 'smtp' ? 'selected' : '' ?>>
                                     SMTP (Gmail, Office 365, dll)
@@ -181,14 +181,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <div class="form-group mb-3">
                             <label for="email_from" class="form-label">Email Pengirim: <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" id="email_from"
-                                   name="email_from"
+                                   name="email_from" required
                                    value="<?= htmlspecialchars($settings['email_from'] ?? '', ENT_QUOTES) ?>">
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="email_from_name" class="form-label">Nama Pengirim: <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="email_from_name"
-                                   name="email_from_name"
+                                   name="email_from_name" required
                                    value="<?= htmlspecialchars($settings['email_from_name'] ?? '', ENT_QUOTES) ?>">
                         </div>
 
@@ -199,7 +199,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-group mb-3">
                                 <label for="smtp_host" class="form-label">SMTP Host: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="smtp_host"
-                                       name="smtp_host"
+                                       name="smtp_host" required
                                        placeholder="smtp.gmail.com"
                                        value="<?= htmlspecialchars($settings['smtp_host'] ?? '', ENT_QUOTES) ?>">
                             </div>
@@ -209,7 +209,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                     <div class="form-group mb-3">
                                         <label for="smtp_port" class="form-label">SMTP Port: <span class="text-danger">*</span></label>
                                         <input type="number" class="form-control" id="smtp_port"
-                                               name="smtp_port"
+                                               name="smtp_port" required
                                                value="<?= htmlspecialchars($settings['smtp_port'] ?? 587, ENT_QUOTES) ?>">
                                     </div>
                                 </div>
@@ -231,7 +231,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-group mb-3">
                                 <label for="smtp_username" class="form-label">SMTP Username: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="smtp_username"
-                                       name="smtp_username"
+                                       name="smtp_username" required
                                        value="<?= htmlspecialchars($settings['smtp_username'] ?? '', ENT_QUOTES) ?>">
                             </div>
 
@@ -239,7 +239,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <label for="smtp_password" class="form-label">SMTP Password: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="smtp_password"
-                                           name="smtp_password"
+                                           name="smtp_password" required
                                            value="<?= htmlspecialchars($settings['smtp_password'] ?? '', ENT_QUOTES) ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
@@ -484,7 +484,40 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     window.addEventListener('load', function() {
         toggleSmsGateway();
         toggleEmailProvider();
+        updateRequiredFields();
     });
+
+    // Update required fields based on checkboxes
+    function updateRequiredFields() {
+        const smsEnabled = document.getElementById('sms_enabled')?.checked;
+        const emailEnabled = document.getElementById('email_enabled')?.checked;
+
+        // SMS fields
+        const smsFields = document.querySelectorAll('#twilioSettings input, #twilioSettings input[type="password"], #whatsappSettings input, #whatsappSettings input[type="password"]');
+        smsFields.forEach(field => {
+            if (smsEnabled) {
+                field.required = true;
+            } else {
+                field.required = false;
+            }
+        });
+
+        // Email fields
+        const emailFields = document.querySelectorAll('#smtpSettings input, #smtpSettings input[type="password"]');
+        const emailFromFields = document.querySelectorAll('input[name="email_from"], input[name="email_from_name"]');
+        
+        if (emailEnabled) {
+            emailFields.forEach(field => field.required = true);
+            emailFromFields.forEach(field => field.required = true);
+        } else {
+            emailFields.forEach(field => field.required = false);
+            emailFromFields.forEach(field => field.required = false);
+        }
+    }
+
+    // Listen for SMS enable/disable
+    document.getElementById('sms_enabled')?.addEventListener('change', updateRequiredFields);
+    document.getElementById('email_enabled')?.addEventListener('change', updateRequiredFields);
 </script>
 
 <?php require_once ROOT_PATH . '/app/Views/layouts/footer.php'; ?>
