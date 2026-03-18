@@ -9,6 +9,9 @@ storage/*.sql.gz
 *.md
 !CODING-STANDARDS.md
 !CODE-QUALITY-SETUP-REPORT.md
+!GIT-HOOKS-SETUP.md
+!GITHUB-ACTIONS-SETUP.md
+!FEATURE-DEVELOPMENT-GUIDE.md
 *.txt
 !README.txt
 docs/
@@ -17,6 +20,10 @@ generate*.php
 *.ps1
 *.bat
 *.exe
+!.githooks/
+!.githooks/**
+!check-quality.bat
+!check-quality.sh
 run*.*
 setup*.*
 *.sh
