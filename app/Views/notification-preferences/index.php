@@ -9,6 +9,8 @@
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
 
+<link rel="stylesheet" href="<?= url('/assets/css/notification-preferences.css') ?>">
+
 <div class="container-lg mt-4">
     <!-- PAGE HEADER -->
     <div class="page-header mb-4">
@@ -161,85 +163,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     </div>
 </div>
 
-<style>
-    .section {
-        padding: 16px 0;
-        border-bottom: 1px solid #e0e0e0;
-    }
 
-    .section:last-child {
-        border-bottom: none;
-    }
-
-    .section-title {
-        font-weight: 600;
-        color: #333;
-        margin-bottom: 12px;
-    }
-
-    .notification-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 12px;
-        padding: 8px 0;
-    }
-
-    .form-check {
-        display: flex;
-        align-items: center;
-        padding: 5px 0;
-        margin-bottom: 0;
-    }
-
-    .form-check-input {
-        margin-right: 6px;
-        margin-top: 0;
-        flex-shrink: 0;
-        width: 1rem;
-        height: 1rem;
-        cursor: pointer;
-    }
-
-    .form-check-label {
-        margin-left: 0;
-        cursor: pointer;
-        user-select: none;
-        font-size: 0.9rem;
-        line-height: 1.4;
-        word-wrap: break-word;
-        word-break: break-word;
-    }
-
-    .section {
-        padding: 12px 0;
-        border-bottom: 1px solid #e9ecef;
-    }
-
-    .section:last-of-type {
-        border-bottom: none;
-    }
-
-    #quietHoursSettings {
-        padding-top: 12px;
-        padding-bottom: 8px;
-    }
-
-    #quietHoursSettings.d-flex {
-        display: flex !important;
-    }
-
-    /* Mobile responsive */
-    @media (max-width: 576px) {
-        .notification-grid {
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 8px;
-        }
-        
-        .section {
-            padding: 12px 0;
-        }
-    }
-</style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
