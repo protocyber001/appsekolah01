@@ -87,6 +87,13 @@ class CommunicationSettingsController extends Controller
                 $errors['email_provider'] = 'Pilih email provider';
             }
 
+            if (empty($data['email_from'])) {
+                $errors['email_from'] = 'Email Pengirim wajib diisi';
+            }
+            if (empty($data['email_from_name'])) {
+                $errors['email_from_name'] = 'Nama Pengirim wajib diisi';
+            }
+
             if ($data['email_provider'] === 'smtp') {
                 if (empty($data['smtp_host'])) {
                     $errors['smtp_host'] = 'SMTP Host wajib diisi';
@@ -100,13 +107,6 @@ class CommunicationSettingsController extends Controller
                 if (empty($data['smtp_password'])) {
                     $errors['smtp_password'] = 'SMTP Password wajib diisi';
                 }
-            }
-
-            if (empty($data['email_from'])) {
-                $errors['email_from'] = 'Email Pengirim wajib diisi';
-            }
-            if (empty($data['email_from_name'])) {
-                $errors['email_from_name'] = 'Nama Pengirim wajib diisi';
             }
         }
 
