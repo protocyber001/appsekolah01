@@ -7,7 +7,10 @@ storage/*.log
 storage/*.sql
 storage/*.sql.gz
 *.md
+!CODING-STANDARDS.md
+!CODE-QUALITY-SETUP-REPORT.md
 *.txt
+!README.txt
 docs/
 check*.php
 generate*.php
