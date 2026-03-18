@@ -206,27 +206,38 @@ class CommunicationSettingsController extends Controller
      */
     private function loadSettings(): array
     {
-        // Assuming pengaturan table has key-value pairs
-        // Adjust based on your actual structure
-        return [
-            'sms_enabled' => true,
+        // Load from pengaturan table
+        require_once APP_PATH . '/Models/PengaturanModel.php';
+        $allSettings = PengaturanModel::getCached();
+
+        // Define default values
+        $defaults = [
+            'sms_enabled' => false,
             'sms_gateway' => 'twilio',
-            'email_enabled' => true,
+            'email_enabled' => false,
             'email_provider' => 'smtp',
-            'twilio_account_sid' => $_ENV['TWILIO_ACCOUNT_SID'] ?? '',
-            'twilio_auth_token' => $_ENV['TWILIO_AUTH_TOKEN'] ?? '',
-            'twilio_phone' => $_ENV['TWILIO_PHONE'] ?? '',
-            'whatsapp_api_key' => $_ENV['WHATSAPP_API_KEY'] ?? '',
-            'whatsapp_phone' => $_ENV['WHATSAPP_PHONE'] ?? '',
-            'smtp_host' => $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com',
-            'smtp_port' => $_ENV['SMTP_PORT'] ?? 587,
-            'smtp_username' => $_ENV['SMTP_USERNAME'] ?? '',
-            'smtp_password' => $_ENV['SMTP_PASSWORD'] ?? '',
-            'smtp_encryption' => $_ENV['SMTP_ENCRYPTION'] ?? 'tls',
-            'email_from' => $_ENV['MAIL_FROM'] ?? 'noreply@sekolah.local',
-            'email_from_name' => $_ENV['MAIL_FROM_NAME'] ?? 'Sistem Sekolah',
-            'batch_email_delay' => $_ENV['BATCH_EMAIL_DELAY'] ?? 300
+            'twilio_account_sid' => '',
+            'twilio_auth_token' => '',
+            'twilio_phone' => '',
+            'whatsapp_api_key' => '',
+            'whatsapp_phone' => '',
+            'smtp_host' => 'smtp.gmail.com',
+            'smtp_port' => 587,
+            'smtp_username' => '',
+            'smtp_password' => '',
+            'smtp_encryption' => 'tls',
+            'email_from' => 'noreply@sekolah.local',
+            'email_from_name' => 'Sistem Sekolah',
+            'batch_email_delay' => 300
         ];
+
+        // Merge database settings with defaults
+        $result = [];
+        foreach ($defaults as $key => $defaultValue) {
+            $result[$key] = $allSettings[$key] ?? $defaultValue;
+        }
+
+        return $result;
     }
 
     /**
@@ -234,10 +245,7 @@ class CommunicationSettingsController extends Controller
      */
     private function saveSettings(array $data): void
     {
-        // Save to .env file or database pengaturan table
-        // For now, we'll just log that it was saved
-        // In production, use proper env management or database storage
-
+        // Prepare settings array with specific keys for each field
         $settingsToSave = [
             'sms_enabled' => $data['sms_enabled'] ?? false,
             'sms_gateway' => $data['sms_gateway'] ?? 'twilio',
@@ -258,7 +266,9 @@ class CommunicationSettingsController extends Controller
             'batch_email_delay' => $data['batch_email_delay'] ?? 300
         ];
 
-        // TODO: Implement storage to database or env file
-        // For now just mark as saved
+        // Save to pengaturan table using PengaturanModel
+        require_once APP_PATH . '/Models/PengaturanModel.php';
+        $pengaturanModel = new PengaturanModel();
+        $pengaturanModel->updatePengaturan($settingsToSave);
     }
 }
