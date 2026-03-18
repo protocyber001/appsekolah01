@@ -72,7 +72,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <!-- TWILIO SETTINGS -->
                         <div id="twilioSettings">
                             <div class="form-group mb-3">
-                                <label for="twilio_account_sid" class="form-label">Twilio Account SID:</label>
+                                <label for="twilio_account_sid" class="form-label">Twilio Account SID: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="twilio_account_sid"
                                        name="twilio_account_sid"
                                        value="<?= htmlspecialchars($settings['twilio_account_sid'] ?? '', ENT_QUOTES) ?>">
@@ -82,7 +82,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="twilio_auth_token" class="form-label">Twilio Auth Token:</label>
+                                <label for="twilio_auth_token" class="form-label">Twilio Auth Token: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="twilio_auth_token"
                                            name="twilio_auth_token"
@@ -94,11 +94,12 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="twilio_phone" class="form-label">Twilio Phone Number:</label>
+                                <label for="twilio_phone" class="form-label">Twilio Phone Number: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="twilio_phone"
                                        name="twilio_phone"
                                        placeholder="+1234567890"
                                        value="<?= htmlspecialchars($settings['twilio_phone'] ?? '', ENT_QUOTES) ?>">
+                                <small class="form-text text-muted">Nomor telepon Twilio yang terdaftar (format: +country code + number)</small>
                             </div>
 
                             <button type="button" class="btn btn-outline-primary btn-sm" onclick="testSms('twilio')">
@@ -109,7 +110,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <!-- WHATSAPP SETTINGS -->
                         <div id="whatsappSettings" style="display: none;">
                             <div class="form-group mb-3">
-                                <label for="whatsapp_api_key" class="form-label">WhatsApp API Key:</label>
+                                <label for="whatsapp_api_key" class="form-label">WhatsApp API Key: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="whatsapp_api_key"
                                            name="whatsapp_api_key"
@@ -121,7 +122,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="whatsapp_phone" class="form-label">WhatsApp Phone ID:</label>
+                                <label for="whatsapp_phone" class="form-label">WhatsApp Phone ID: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="whatsapp_phone"
                                        name="whatsapp_phone"
                                        placeholder="120363123456789"
@@ -161,7 +162,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="email_provider" class="form-label">Email Provider:</label>
+                            <label for="email_provider" class="form-label">Email Provider: <span class="text-danger">*</span></label>
                             <select class="form-select" id="email_provider" name="email_provider"
                                     onchange="toggleEmailProvider()">
                                 <option value="smtp" <?= ($settings['email_provider'] ?? 'smtp') === 'smtp' ? 'selected' : '' ?>>
@@ -178,14 +179,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
                         <!-- GENERAL EMAIL SETTINGS -->
                         <div class="form-group mb-3">
-                            <label for="email_from" class="form-label">Email Pengirim:</label>
+                            <label for="email_from" class="form-label">Email Pengirim: <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" id="email_from"
                                    name="email_from"
                                    value="<?= htmlspecialchars($settings['email_from'] ?? '', ENT_QUOTES) ?>">
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="email_from_name" class="form-label">Nama Pengirim:</label>
+                            <label for="email_from_name" class="form-label">Nama Pengirim: <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="email_from_name"
                                    name="email_from_name"
                                    value="<?= htmlspecialchars($settings['email_from_name'] ?? '', ENT_QUOTES) ?>">
@@ -196,7 +197,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <h6 class="mt-4 mb-3">Konfigurasi SMTP</h6>
 
                             <div class="form-group mb-3">
-                                <label for="smtp_host" class="form-label">SMTP Host:</label>
+                                <label for="smtp_host" class="form-label">SMTP Host: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="smtp_host"
                                        name="smtp_host"
                                        placeholder="smtp.gmail.com"
@@ -206,7 +207,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
-                                        <label for="smtp_port" class="form-label">SMTP Port:</label>
+                                        <label for="smtp_port" class="form-label">SMTP Port: <span class="text-danger">*</span></label>
                                         <input type="number" class="form-control" id="smtp_port"
                                                name="smtp_port"
                                                value="<?= htmlspecialchars($settings['smtp_port'] ?? 587, ENT_QUOTES) ?>">
@@ -228,14 +229,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="smtp_username" class="form-label">SMTP Username:</label>
+                                <label for="smtp_username" class="form-label">SMTP Username: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="smtp_username"
                                        name="smtp_username"
                                        value="<?= htmlspecialchars($settings['smtp_username'] ?? '', ENT_QUOTES) ?>">
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="smtp_password" class="form-label">SMTP Password:</label>
+                                <label for="smtp_password" class="form-label">SMTP Password: <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="smtp_password"
                                            name="smtp_password"
@@ -409,6 +410,12 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 UI.toast('❌ ' + result.message, 'error');
                 if (result.errors) {
                     console.error('Validation errors:', result.errors);
+                    // Show error details in alert or form
+                    let errorMsg = 'Kesalahan validasi:\n\n';
+                    for (let [field, message] of Object.entries(result.errors)) {
+                        errorMsg += `• ${message}\n`;
+                    }
+                    alert(errorMsg);
                 }
             }
         } catch (error) {
