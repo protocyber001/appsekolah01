@@ -65,31 +65,30 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     </div>
 
                     <!-- Batch Email & Frequency -->
-                    <div class="row mt-3">
+                    <div class="row mt-3 g-3">
                         <div class="col-md-6">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="batch_email"
                                        name="batch_email" value="1"
                                        <?= ($preferences['batch_email'] ?? false) ? 'checked' : '' ?>>
                                 <label class="form-check-label" for="batch_email">
-                                    Gabung Email (jangan kirim satu per satu)
+                                    <small>Gabung Email</small>
                                 </label>
                             </div>
+                            <small class="text-muted d-block mt-1">Jangan kirim satu per satu</small>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="email_frequency" class="form-label small">Frekuensi Email:</label>
-                                <select class="form-select form-select-sm" id="email_frequency" name="email_frequency">
-                                    <?php foreach ($freqOptions as $val => $label) :
-                                        ?>
-                                        <option value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"
-                                            <?= ($preferences['email_frequency'] ?? 'immediate') === $val ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($label, ENT_QUOTES) ?>
-                                        </option>
-                                        <?php
-                                    endforeach; ?>
-                                </select>
-                            </div>
+                            <label for="email_frequency" class="form-label small d-block mb-2">Frekuensi Email:</label>
+                            <select class="form-select form-select-sm" id="email_frequency" name="email_frequency">
+                                <?php foreach ($freqOptions as $val => $label) :
+                                    ?>
+                                    <option value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"
+                                        <?= ($preferences['email_frequency'] ?? 'immediate') === $val ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($label, ENT_QUOTES) ?>
+                                    </option>
+                                    <?php
+                                endforeach; ?>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -125,22 +124,18 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         </label>
                     </div>
 
-                    <div id="quietHoursSettings" class="row" style="<?= ($preferences['quiet_hours_enabled'] ?? false) ? '' : 'display: none;' ?>">
+                    <div id="quietHoursSettings" class="row g-3 d-flex" style="<?= ($preferences['quiet_hours_enabled'] ?? false) ? '' : 'display: none !important;' ?>">
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="quiet_hours_start" class="form-label">Mulai:</label>
-                                <input type="time" class="form-control" id="quiet_hours_start"
-                                       name="quiet_hours_start"
-                                       value="<?= htmlspecialchars($preferences['quiet_hours_start'] ?? '22:00', ENT_QUOTES) ?>">
-                            </div>
+                            <label for="quiet_hours_start" class="form-label small d-block mb-1">Mulai:</label>
+                            <input type="time" class="form-control form-control-sm" id="quiet_hours_start"
+                                   name="quiet_hours_start"
+                                   value="<?= htmlspecialchars($preferences['quiet_hours_start'] ?? '22:00', ENT_QUOTES) ?>">
                         </div>
                         <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="quiet_hours_end" class="form-label">Selesai:</label>
-                                <input type="time" class="form-control" id="quiet_hours_end"
-                                       name="quiet_hours_end"
-                                       value="<?= htmlspecialchars($preferences['quiet_hours_end'] ?? '06:00', ENT_QUOTES) ?>">
-                            </div>
+                            <label for="quiet_hours_end" class="form-label small d-block mb-1">Selesai:</label>
+                            <input type="time" class="form-control form-control-sm" id="quiet_hours_end"
+                                   name="quiet_hours_end"
+                                   value="<?= htmlspecialchars($preferences['quiet_hours_end'] ?? '06:00', ENT_QUOTES) ?>">
                         </div>
                     </div>
                 </div>
@@ -184,18 +179,51 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
     .notification-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 12px;
-    }
-
-    .form-check {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
         padding: 8px 0;
     }
 
+    .form-check {
+        display: flex;
+        align-items: center;
+        padding: 5px 0;
+        margin-bottom: 0;
+    }
+
+    .form-check-input {
+        margin-right: 6px;
+        margin-top: 0;
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        cursor: pointer;
+    }
+
     .form-check-label {
-        margin-left: 4px;
+        margin-left: 0;
         cursor: pointer;
         user-select: none;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .section {
+        padding: 12px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .section:last-of-type {
+        border-bottom: none;
+    }
+
+    #quietHoursSettings {
+        padding-top: 12px;
+        padding-bottom: 8px;
+    }
+
+    #quietHoursSettings.d-flex {
+        display: flex !important;
     }
 </style>
 
