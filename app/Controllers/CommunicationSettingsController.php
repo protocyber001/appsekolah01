@@ -54,6 +54,9 @@ class CommunicationSettingsController extends Controller
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $errors = [];
 
+        error_log('CommunicationSettingsController::store - Received data:');
+        error_log(json_encode($data, JSON_PRETTY_PRINT));
+
         // Validate required fields based on enabled services
         if (!empty($data['sms_enabled'])) {
             if (empty($data['sms_gateway'])) {
@@ -111,6 +114,8 @@ class CommunicationSettingsController extends Controller
         }
 
         if (!empty($errors)) {
+            error_log('CommunicationSettingsController::store - Validation errors:');
+            error_log(json_encode($errors, JSON_PRETTY_PRINT));
             Response::error('Validasi gagal', 422, $errors);
             return;
         }
