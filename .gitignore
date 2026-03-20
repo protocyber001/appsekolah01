@@ -298,6 +298,25 @@ env/
 venv/
 ENV/
 
+# ========== 24. RUNTIME & GENERATED FILES ==========
+# Storage runtime files
+storage/.cron-rate-limit/
+storage/qr-codes/qr_*.png
+storage/*.lock
+
+# Generated/Development cron & batch scripts (non-production)
+public/cron-process*.php
+public/cron-*.php
+public/batch-*.php
+
+# ========== 25. VERIFICATION & COMPREHENSIVE TEST SCRIPTS ==========
+# Scripts yang digunakan untuk verify/test-only, bukan production code
+*_verify.php
+*-verify.php
+*_verify_*.php
+comprehensive_*.php
+final_verify_*.php
+
 # File lainnya yang spesifik proyek
 storage/cache/
 storage/sessions/
