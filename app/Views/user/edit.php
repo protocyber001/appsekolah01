@@ -59,8 +59,8 @@
                     $isSelf   = (int)$user['id'] === $selfId;
                     ?>
                     <select id="is_active" name="is_active" class="form-control" <?= $isSelf ? 'disabled' : '' ?>>
-                        <option value="1" <?= $user['is_active'] ? 'selected' : '' ?>>✅ Aktif</option>
-                        <option value="0" <?= !$user['is_active'] ? 'selected' : '' ?>>🚫 Nonaktif</option>
+                        <option value="1" <?= ($user['is_active'] ?? 0) ? 'selected' : '' ?>>✅ Aktif</option>
+                        <option value="0" <?= !($user['is_active'] ?? 0) ? 'selected' : '' ?>>🚫 Nonaktif</option>
                     </select>
                     <?php if ($isSelf) :
                         ?>

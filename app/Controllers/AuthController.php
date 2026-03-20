@@ -29,6 +29,21 @@ class AuthController extends Controller
             $this->redirect('/dashboard');
         }
 
+        // Clear any stale redirect_after_login yang mungkin pointing ke auth endpoints
+        // Ini prevent infinite loop atau unwanted redirects after login
+        if (isset($_SESSION['redirect_after_login'])) {
+            $redirect = $_SESSION['redirect_after_login'];
+            $excludePaths = ['/logout', '/login', '/api/qr-login', '/qr-scan'];
+            
+            foreach ($excludePaths as $path) {
+                if ($redirect === $path || strpos($redirect, $path) === 0) {
+                    error_log('[LOGIN PAGE] Clearing stale redirect_after_login: ' . $redirect);
+                    unset($_SESSION['redirect_after_login']);
+                    break;
+                }
+            }
+        }
+
         $this->view('auth/login', [
             'title' => 'Login'
         ], ['qr-login']);
@@ -46,18 +61,22 @@ class AuthController extends Controller
         $email = $this->getPost('email');
         $password = $this->getPost('password');
         $remember = $this->getPost('remember');
-// optional "Remember me"
+        // optional "Remember me"
+
+        // Debug: Log login attempt
+        error_log('[LOGIN ATTEMPT] Email: ' . $email . ', Session redirect_after_login: ' . ($redirect_after_login = $_SESSION['redirect_after_login'] ?? 'NOT SET'));
 
         // Validasi input
         if (empty($email) || empty($password)) {
             $_SESSION['flash_error'] = 'Email dan password wajib diisi.';
+            error_log('[LOGIN FAILED] Empty credentials');
             $this->redirect('/login');
         }
 
         // Initialize LoginAttemptTracker
         $tracker = new LoginAttemptTracker();
         $clientIp = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-// Check if account is locked (failed login attempts)
+        // Check if account is locked (failed login attempts)
         $lockStatus = $tracker->isLocked($email, $clientIp);
         if ($lockStatus['locked']) {
             $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan login gagal. ' .
@@ -71,6 +90,7 @@ class AuthController extends Controller
                 null,
                 'Login attempt blocked - account locked: ' . $email
             );
+            error_log('[LOGIN FAILED] Account locked: ' . $email);
             $this->redirect('/login');
             return;
         }
@@ -78,9 +98,9 @@ class AuthController extends Controller
         // Cari user di database via UserModel
         $userModel = new UserModel();
         $user = $userModel->findByEmail($email);
-// Cek email
+        // Cek email
         if (!$user) {
-// Record failed attempt (email not found)
+            // Record failed attempt (email not found)
             $result = $tracker->recordFailedAttempt($email, $clientIp);
             if ($result['locked']) {
                 $_SESSION['flash_error'] = 'Akun Anda terkunci akibat 3x percobaan login gagal.';
@@ -96,14 +116,14 @@ class AuthController extends Controller
                 $remaining = 3 - $result['attempts'];
                 $_SESSION['flash_error'] = 'Email atau password salah. (' . $remaining . ' percobaan tersisa)';
             }
-
+            error_log('[LOGIN FAILED] Email not found: ' . $email);
             $this->redirect('/login');
             return;
         }
 
         // Cek password (bcrypt verify)
         if (!password_verify($password, $user['password'])) {
-// Record failed attempt (password mismatch)
+            // Record failed attempt (password mismatch)
             $result = $tracker->recordFailedAttempt($email, $clientIp);
             if ($result['locked']) {
                 $_SESSION['flash_error'] = 'Akun Anda terkunci akibat 3x percobaan login gagal.';
@@ -119,7 +139,7 @@ class AuthController extends Controller
                 $remaining = 3 - $result['attempts'];
                 $_SESSION['flash_error'] = 'Email atau password salah. (' . $remaining . ' percobaan tersisa)';
             }
-
+            error_log('[LOGIN FAILED] Password mismatch for: ' . $email);
             $this->redirect('/login');
             return;
         }
@@ -127,14 +147,17 @@ class AuthController extends Controller
         // Cek status aktif
         if (!$user['is_active']) {
             $_SESSION['flash_error'] = 'Akun Anda tidak aktif. Hubungi administrator.';
+            error_log('[LOGIN FAILED] User inactive: ' . $email . ' (is_active = ' . $user['is_active'] . ')');
             $this->redirect('/login');
         }
 
+        error_log('[LOGIN SUCCESS] User: ' . $email . ' (ID: ' . $user['id'] . ')');
+
         // Login berhasil - reset failed login attempts
         $tracker->resetAttempts($email, $clientIp);
-// Login berhasil - regenerate session ID untuk keamanan
+        // Login berhasil - regenerate session ID untuk keamanan
         session_regenerate_id(true);
-// Simpan data user ke session
+        // Simpan data user ke session
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
             'id'          => $user['id'],
@@ -144,34 +167,80 @@ class AuthController extends Controller
             'role'        => $user['role'],
         ];
         $_SESSION['last_activity'] = time();
-// Update last_login di database
+        // Update last_login di database
         $userModel->update($user['id'], ['last_login' => date('Y-m-d H:i:s')]);
-// Log login activity (manual login dengan email)
+        // Log login activity (manual login dengan email)
         ActivityLogger::login($user['id'], 'manual', $user['email']);
         $_SESSION['flash_success'] = 'Login berhasil! Selamat datang, ' . htmlspecialchars($user['nama_lengkap']) . '.';
-        $this->redirect('/dashboard');
+
+        // Redirect ke halaman yang diminta sebelum session habis (jika ada)
+        // Fallback ke dashboard jika tidak ada
+        if (isset($_SESSION['redirect_after_login']) && !empty($_SESSION['redirect_after_login'])) {
+            $redirectUrl = $_SESSION['redirect_after_login'];
+            unset($_SESSION['redirect_after_login']);
+            error_log('[LOGIN REDIRECT] Redirecting to saved URL: ' . $redirectUrl);
+            $this->redirect($redirectUrl);
+        } else {
+            error_log('[LOGIN REDIRECT] Redirecting to default dashboard');
+            $this->redirect('/dashboard');
+        }
     }
 
     /**
      * Logout dan hapus session
      * Route: GET /logout
      * Middleware: auth
+     * 
+     * Setelah logout, user akan di-redirect ke halaman yang sedang diakses sebelum logout.
+     * Contoh: logout dari /absensi/rekap → di-redirect ke /login → login → kembali ke /absensi/rekap
 */
     public function logout(): void
     {
-        // Capture user data before session unset
+        // Capture user data sebelum session dihapus
         $userId = $_SESSION['user']['id'] ?? null;
-// Hapus semua session data
-        session_unset();
-        session_destroy();
-// Log logout activity (jika ada user yang login)
+
+        // Capture referer (halaman yang user visit sebelum klik logout)
+        // Ini lebih akurat daripada REQUEST_URI yang selalu /logout
+        $currentUrl = '/dashboard'; // default
+        
+        if (!empty($_SERVER['HTTP_REFERER'])) {
+            $referer = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+            
+            // Safety: Jangan set redirect_after_login ke endpoints auth/sensitif
+            $excludePaths = ['/logout', '/login', '/api/qr-login', '/qr-scan'];
+            $shouldExclude = false;
+            
+            foreach ($excludePaths as $path) {
+                if ($referer === $path || strpos($referer, $path) === 0) {
+                    $shouldExclude = true;
+                    break;
+                }
+            }
+            
+            if (!$shouldExclude && !empty($referer)) {
+                $currentUrl = $referer;
+                error_log('[LOGOUT] Captured referer: ' . $referer . ' for post-login redirect');
+            } else {
+                error_log('[LOGOUT] Referer is auth endpoint, using default dashboard');
+            }
+        } else {
+            error_log('[LOGOUT] No HTTP_REFERER, using default dashboard');
+        }
+
+        // Log logout activity SEBELUM session dihapus (ActivityLogger butuh akses session)
         if ($userId) {
             ActivityLogger::logout();
         }
 
-        // Buat session baru dan set flash message
+        // Hapus semua session data
+        session_unset();
+        session_destroy();
+
+        // Buat session baru dan set flash message + redirect URL
         session_start();
         $_SESSION['flash_info'] = 'Anda telah logout.';
+        $_SESSION['redirect_after_login'] = $currentUrl;
+
         $this->redirect('/login');
     }
 
@@ -263,10 +332,17 @@ class AuthController extends Controller
 // TODO: Log activity via activity_log table
         // $this->logActivity('QR_CODE_LOGIN', 'Login via QR Code', 'users', $user['id']);
 
+        // Tentukan redirect URL: gunakan redirect_after_login jika ada, fallback ke dashboard
+        $redirectUrl = '/dashboard';
+        if (isset($_SESSION['redirect_after_login']) && !empty($_SESSION['redirect_after_login'])) {
+            $redirectUrl = $_SESSION['redirect_after_login'];
+            unset($_SESSION['redirect_after_login']);
+        }
+
         $this->json([
             'success' => true,
             'message' => 'Login berhasil via QR Code',
-            'redirect' => '/dashboard'
+            'redirect' => $redirectUrl
         ]);
     }
 }

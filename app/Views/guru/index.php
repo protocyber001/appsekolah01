@@ -58,7 +58,7 @@ endif; ?>
                     <th>Nama</th>
                     <th>Mapel Diampu</th>
                     <th width="50">JK</th>
-                    <th>No HP</th>
+                    <th>Wali Kelas Diampu</th>
                     <th width="80">Status</th>
                     <th width="150">Aksi</th>
                 </tr>

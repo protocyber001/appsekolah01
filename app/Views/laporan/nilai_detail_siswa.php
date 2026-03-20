@@ -33,7 +33,7 @@
                         <?= !empty($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-' ?>
                     </p>
                     <p class="mb-0">
-                        <strong>Kelas:</strong> <?= htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES) ?>
+                        <strong>Kelas:</strong> <?= htmlspecialchars(!empty($waliKelas) && !empty($waliKelas['nama_kelas']) ? $waliKelas['nama_kelas'] : '-', ENT_QUOTES) ?>
                     </p>
                 </div>
             </div>

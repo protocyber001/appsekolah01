@@ -221,6 +221,45 @@ class SMSGatewayHelper
     }
 
     /**
+     * Load settings dari database dengan fallback ke environment variables
+     *
+     * @return array Settings array
+     */
+    private function getSettings(): array
+    {
+        try {
+            require_once APP_PATH . '/Models/PengaturanModel.php';
+            $allSettings = PengaturanModel::getCached();
+
+            $defaults = [
+                'twilio_account_sid' => getenv(self::TWILIO_ACCOUNT_SID) ?: '',
+                'twilio_auth_token' => getenv(self::TWILIO_AUTH_TOKEN) ?: '',
+                'twilio_phone' => getenv(self::TWILIO_PHONE) ?: '',
+                'whatsapp_api_key' => getenv(self::WHATSAPP_API_KEY) ?: '',
+                'whatsapp_phone' => getenv(self::WHATSAPP_PHONE) ?: '',
+                'sms_gateway' => 'twilio',
+            ];
+
+            $result = [];
+            foreach ($defaults as $key => $defaultValue) {
+                $result[$key] = $allSettings[$key] ?? $defaultValue;
+            }
+
+            return $result;
+        } catch (Exception $e) {
+            // Fallback if DB access fails
+            return [
+                'twilio_account_sid' => getenv(self::TWILIO_ACCOUNT_SID) ?: '',
+                'twilio_auth_token' => getenv(self::TWILIO_AUTH_TOKEN) ?: '',
+                'twilio_phone' => getenv(self::TWILIO_PHONE) ?: '',
+                'whatsapp_api_key' => getenv(self::WHATSAPP_API_KEY) ?: '',
+                'whatsapp_phone' => getenv(self::WHATSAPP_PHONE) ?: '',
+                'sms_gateway' => 'twilio',
+            ];
+        }
+    }
+
+    /**
      * Send via Twilio API
      *
      * @param  array $sms SMS record
@@ -228,9 +267,12 @@ class SMSGatewayHelper
      */
     private function sendViaTwilio(array $sms)
     {
-        $accountSid = getenv(self::TWILIO_ACCOUNT_SID);
-        $authToken = getenv(self::TWILIO_AUTH_TOKEN);
-        $fromNumber = getenv(self::TWILIO_PHONE);
+        // Load settings dari DB, fallback ke env vars
+        $settings = $this->getSettings();
+        
+        $accountSid = $settings['twilio_account_sid'] ?? null;
+        $authToken = $settings['twilio_auth_token'] ?? null;
+        $fromNumber = $settings['twilio_phone'] ?? null;
 
         if (!$accountSid || !$authToken || !$fromNumber) {
             throw new Exception('Twilio credentials not configured');
@@ -272,8 +314,11 @@ class SMSGatewayHelper
      */
     private function sendViaWhatsApp(array $sms)
     {
-        $apiKey = getenv(self::WHATSAPP_API_KEY);
-        $fromPhone = getenv(self::WHATSAPP_PHONE);
+        // Load settings dari DB, fallback ke env vars
+        $settings = $this->getSettings();
+        
+        $apiKey = $settings['whatsapp_api_key'] ?? null;
+        $fromPhone = $settings['whatsapp_phone'] ?? null;
 
         if (!$apiKey || !$fromPhone) {
             throw new Exception('WhatsApp credentials not configured');

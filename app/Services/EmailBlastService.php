@@ -269,6 +269,49 @@ class EmailBlastService
     }
 
     /**
+     * Load email settings dari database dengan fallback nilai default
+     *
+     * @return array Settings array
+     */
+    private function getSettings(): array
+    {
+        try {
+            require_once APP_PATH . '/Models/PengaturanModel.php';
+            $allSettings = PengaturanModel::getCached();
+
+            $defaults = [
+                'email_from' => 'noreply@sekolah.local',
+                'email_from_name' => 'Sistem Sekolah',
+                'email_provider' => 'smtp',
+                'smtp_host' => 'smtp.gmail.com',
+                'smtp_port' => 587,
+                'smtp_username' => '',
+                'smtp_password' => '',
+                'smtp_encryption' => 'tls',
+            ];
+
+            $result = [];
+            foreach ($defaults as $key => $defaultValue) {
+                $result[$key] = $allSettings[$key] ?? $defaultValue;
+            }
+
+            return $result;
+        } catch (Exception $e) {
+            // Fallback to defaults if DB access fails
+            return [
+                'email_from' => 'noreply@sekolah.local',
+                'email_from_name' => 'Sistem Sekolah',
+                'email_provider' => 'smtp',
+                'smtp_host' => 'smtp.gmail.com',
+                'smtp_port' => 587,
+                'smtp_username' => '',
+                'smtp_password' => '',
+                'smtp_encryption' => 'tls',
+            ];
+        }
+    }
+
+    /**
      * Send single email
      *
      * @param  array $email Email record dari database
@@ -277,11 +320,17 @@ class EmailBlastService
     private function sendEmail(array $email): bool
     {
         try {
+            // Load settings dari DB
+            $settings = $this->getSettings();
+            
+            $emailFrom = $settings['email_from'] ?? 'noreply@sekolah.local';
+            $emailFromName = $settings['email_from_name'] ?? 'Sistem Sekolah';
+            
             // Prepare headers
             $headers = "MIME-Version: 1.0\r\n";
             $headers .= "Content-type: text/html; charset=UTF-8\r\n";
-            $headers .= "From: noreply@sekolah.test\r\n";
-            $headers .= "Reply-To: admin@sekolah.test\r\n";
+            $headers .= "From: {$emailFromName} <{$emailFrom}>\r\n";
+            $headers .= "Reply-To: {$emailFrom}\r\n";
 
             // Send email
             $result = mail(

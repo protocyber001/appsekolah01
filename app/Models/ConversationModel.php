@@ -86,7 +86,7 @@ class ConversationModel extends Model
         $result = $existing->fetch();
 
         if ($result) {
-            return $this->find($result['id']);
+            return $this->findById($result['id']);
         }
 
         return null;
@@ -120,7 +120,7 @@ class ConversationModel extends Model
      */
     public function getWithMembers(int $conversationId): ?array
     {
-        $conv = $this->find($conversationId);
+        $conv = $this->findById($conversationId);
         if (!$conv) {
             return null;
         }

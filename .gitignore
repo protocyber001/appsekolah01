@@ -1,51 +1,48 @@
-﻿.env
-vendor/
-.vscode/
-*.log
-storage/*.html
-storage/*.log
-storage/*.sql
-storage/*.sql.gz
-*.md
-!CODING-STANDARDS.md
-!CODE-QUALITY-SETUP-REPORT.md
-!GIT-HOOKS-SETUP.md
-!GITHUB-ACTIONS-SETUP.md
-!FEATURE-DEVELOPMENT-GUIDE.md
-!PRIORITY-1-COMMUNICATION.md
-*.txt
-!README.txt
-docs/
-check*.php
-generate*.php
-*.ps1
-*.bat
-*.exe
-!.githooks/
-!.githooks/**
-!check-quality.bat
-!check-quality.sh
-run*.*
-setup*.*
-*.sh
-!check-quality.sh
-test_*.php
-!test_priority_1_communication.php
-CHAT*.php
-alat_*.php
-fix_*.php
-backup_*.sql
-opcode*.php
-*reset*.php
-*.py
+﻿# ========================================
+# GIT IGNORE - APP MANAJEMEN SEKOLAH
+# ========================================
+# Aturan: Semua file DEVELOPMENT-ONLY, TEST, dan CONFIG SENSITIF di-ignore
+# File PRODUCTION-READY dan MIGRATIONS wajib di-commit
+# ========================================
 
-# Code quality tools output
+# ========== 1. ENVIRONMENT & KONFIGURASI SENSITIF ==========
+.env
+.env.local
+.env.*.local
+.env.backup
+
+# ========== 2. VENDOR & DEPENDENCIES ==========
+vendor/
+composer.lock
+node_modules/
+package-lock.json
+yarn.lock
+
+# ========== 3. TEMPORARY FILES & CACHES ==========
+*.tmp
+*.temp
+tmp/
+temp/
+cache/
+*.cache
 .phpstan-baseline.neon
 vendor/symfony/cache/
 storage/phpstan/
 
-# Database: HANYA ignore data dumps dan backups, BUKAN migrations
-*.sql           # Ignore semua .sql KECUALI di migrations/
+# ========== 4. LOG FILES ==========
+*.log
+*.log.gz
+logs/
+error_log
+debug.log
+storage/*.html
+storage/*.log
+storage/*.sql
+storage/*.sql.gz
+
+# ========== 5. DATABASE - DUMP & BACKUP ONLY (MIGRATIONS INCLUDED) ==========
+# Ignore: Data dumps, backups, query files
+*.sql              # Ignore semua .sql data dumps
 *.sql.gz
 database/QUERY-*.sql
 database/activity_log.sql
@@ -56,48 +53,209 @@ database/seeder.sql
 database/backups/
 database/scripts/backups/
 
-# WAJIB MASUK REPO:
-!database/migrations/     # Keep all migration files
-!database/migrations/**   # Include migration folders
+# WAJIB MASUK REPO - Migration files
+!database/migrations/
+!database/migrations/**
 !database/migrations/*.php
-# !database/scripts/     — Uncomment jika git ignore folder database/
 
-*.pem
+# ========== 6. DOCUMENTATION - MD FILES ==========
+*.md
+# Exceptions - dokumentasi penting yang wajib di-repo:
+!CODING-STANDARDS.md
+!CODE-QUALITY-SETUP-REPORT.md
+!GIT-HOOKS-SETUP.md
+!GITHUB-ACTIONS-SETUP.md
+!FEATURE-DEVELOPMENT-GUIDE.md
+!PRIORITY-1-COMMUNICATION.md
+!README.md
+
+# ========== 7. TEXT FILES & DOCUMENTATION TEMP ==========
+*.txt
+!README.txt
+docs/
+
+# ========== 8. TESTING & VERIFICATION SCRIPTS ==========
+# Pattern: Semua file test*, check*, verify* yang tidak terintegrasi ke sistem
+# File-file ini hanya untuk development/debugging
+
+# Test runners & test files
+test_*.php
+test*.php
+test-*.php
+*_test.php
+test_*.sh
+test_*.bat
+test_*.ps1
+
+# Check & Verification scripts  
+check*.php
+check_*.php
+verify*.php
+verify_*.php
+verify-*.ps1
+verify-*.sh
+CHAT-VERIFY.php
+
+# Database & Schema verification
+check_db_schema.php
+check_schema.php
+check_tables.php
+check_*_schema.php
+check_*_columns.php
+
+# Quick test scripts
+quick*.php
+quick_test.sh
+quick_test.ps1
+simple*.php
+simple_check.php
+
+# ========== 9. GENERATION & UTILITY SCRIPTS = TEST-ONLY ==========
+# Generate scripts that are development-only
+generate*.php
+generate_*.php
+generate-*.ps1
+generate-*.sh
+
+# Database insertion & setup scripts
+insert_*.php
+insert-*.php
+create_*.php
+create-*.ps1
+create-*.sh
+
+# Reset & migration test scripts
+*reset*.php
+*reset*.sh
+*reset*.ps1
+
+# ========== 10. MAINTENANCE & DEBUGGING SCRIPTS ==========
+debug*.php
+debug_*.php
+debug-*.php
+debug*.bat
+debug*.ps1
+debug*.sh
 debug*.*
+
+alat_*.php
+alat_*.sh
+
+fix_*.php
+fix-*.php
+fix_*.sh
+fix_*.ps1
+
+opcode*.php
+
+# Configuration scripts  
+configure*.ps1
+configure*.sh
+
+# ========== 11. PASSWORD & SENSITIVE DATA FILES ==========
+password_*.txt
+*password*.txt
+alat_password.php
+
+# ========== 12. SCRIPTS RUNNERS & SETUP ==========
+run*.php
+run_*.php
+run-*.php
+run*.bat
+run_*.bat
+run-*.bat
+run*.sh
+
+setup*.php
+setup_*.php
+setup-*.php
+setup*.bat
+setup_*.bat
+setup-*.bat
+setup*.ps1
+setup_*.ps1
+setup-*.ps1
+setup*.sh
+
+# ========== 13. BATCH & SHELL SCRIPTS (except critical) ==========
+*.ps1
+*.bat
+*.sh
+
+# Critical scripts WAJIB di-repo:
+!.githooks/
+!.githooks/**
+!check-quality.bat
+!check-quality.sh
+
+# ========== 14. EXECUTABLE FILES ==========
+*.exe
+*.dll
+*.so
+mkcert.exe
+
+# ========== 15. SSL/CERTIFICATE FILES (DEV ONLY) ==========
+*.pem
+*.key
+cert.pem
+key.pem
+
+# ========== 16. COMPILED / BUILD OUTPUT ==========
+*.pyc
+*.pyo
+*.py
+*.o
+*.a
+*.so
+*.class
+
+# ========== 17. LINE ENDING & TASK CONFIG ==========
 task.json
+.php-cs-fixer.cache
+
+# ========== 18. IDE & EDITOR FILES ==========
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.suo
+*.user
+
+# ========== 19. OS SPECIFIC FILES ==========
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Tambahan untuk file temporer dan cache
-*.tmp
-*.temp
-tmp/
-temp/
-cache/
-*.cache
-
-# File backup dan dump database tambahan
-*.bak
-*.backup
-*.old
-database/backups/
-
-# File IDE tambahan (selain .vscode/)
-.idea/
-*.suo
-*.user
-*.sublime-project
-*.sublime-workspace
-
-# File OS tambahan (Windows/Mac/Linux)
 .Spotlight-V100
 .Trashes
 
-# File log tambahan
-logs/
-*.log.gz
-error_log
+# ========== 20. BACKUP FILES ==========
+backup_*.sql
+backup_*.php
+backup_*.zip
+*.bak
+*.backup
+*.old
+backups/
+
+# ========== 21. ARCHIVE & COMPRESSION ==========
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# ========== 22. OUTPUT & REPORT FILES ==========
+*_output.log
+*_output.txt
+*.output
+duplicate_output.txt
+*_report.txt
+*_report.log
+
+# ========== 23. DOCUMENTATION FRAGMENTS (TEMP) ==========
+# Dokumentasi yang dibuat saat development, bukan bagian core
+# Uncomment jika folder docs/ berisi generated docs yang tidak perlu di-commit
+# docs/
 access_log
 
 # File SSL dan sertifikat tambahan

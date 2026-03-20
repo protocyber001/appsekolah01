@@ -1309,6 +1309,12 @@ const JadwalModule = {
             }
         }
         
+        // Populate kelas dropdown dari app data
+        this.populateKelasDropdown();
+        
+        // Populate tahun_ajaran dropdown dari app data
+        this.populateTahunAjaranDropdown();
+        
         // Populate dropdown mapel dengan semua mapel yang tersedia
         await this.populateMapelDropdown();
         
@@ -1520,6 +1526,64 @@ const JadwalModule = {
             }
         } catch (error) {
             console.error('Error fetching guru data:', error);
+        }
+    },
+
+    /**
+     * Populate dropdown kelas dari app data
+     */
+    populateKelasDropdown() {
+        const kelasSelect = document.getElementById('kelas_id');
+        if (!kelasSelect) return;
+        
+        // Simpan selected value jika ada
+        const currentValue = kelasSelect.value;
+        
+        // Clear existing options kecuali placeholder
+        kelasSelect.querySelectorAll('option:not(:first-child)').forEach(opt => opt.remove());
+        
+        // Populate dari app data (kelasList)
+        if (this.kelasList && Array.isArray(this.kelasList)) {
+            this.kelasList.forEach(kelas => {
+                const option = document.createElement('option');
+                option.value = kelas.id;
+                option.textContent = kelas.nama_kelas || `(Kelas ${kelas.id})`;
+                kelasSelect.appendChild(option);
+            });
+        }
+        
+        // Restore selected value jika ada
+        if (currentValue) {
+            kelasSelect.value = currentValue;
+        }
+    },
+
+    /**
+     * Populate dropdown tahun_ajaran dari app data
+     */
+    populateTahunAjaranDropdown() {
+        const tahunSelect = document.getElementById('tahun_ajaran_id');
+        if (!tahunSelect) return;
+        
+        // Simpan selected value jika ada
+        const currentValue = tahunSelect.value;
+        
+        // Clear existing options kecuali placeholder
+        tahunSelect.querySelectorAll('option:not(:first-child)').forEach(opt => opt.remove());
+        
+        // Populate dari app data (tahunAjaranList)
+        if (this.tahunAjaranList && Array.isArray(this.tahunAjaranList)) {
+            this.tahunAjaranList.forEach(ta => {
+                const option = document.createElement('option');
+                option.value = ta.id;
+                option.textContent = `${ta.tahun} - Semester ${ta.semester}${ta.is_active ? ' (Aktif)' : ''}`;
+                tahunSelect.appendChild(option);
+            });
+        }
+        
+        // Restore selected value jika ada
+        if (currentValue) {
+            tahunSelect.value = currentValue;
         }
     },
 

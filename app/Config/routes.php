@@ -211,7 +211,7 @@ Router::add('GET', '/laporan/siswa/print', 'LaporanController', 'printSiswa', ['
 Router::add('GET', '/laporan/absensi/print', 'LaporanController', 'printAbsensi', ['auth', 'role:admin,guru']);
 // Specific paths before generic {param} patterns
 Router::add('GET', '/laporan/nilai/print', 'LaporanController', 'printNilai', ['auth', 'role:admin,guru']);
-Router::add('GET', '/laporan/nilai/detail-siswa/{siswa_id}', 'LaporanController', 'nilaiDetailSiswa', ['auth', 'role:guru']);
+Router::add('GET', '/laporan/nilai/detail-siswa/{siswa_id}', 'LaporanController', 'nilaiDetailSiswa', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/nilai/raport/{siswa_id}', 'LaporanController', 'nilaiRaport', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/spp/print', 'LaporanController', 'printSpp', ['auth', 'role:admin']);
 // ── PENGUMUMAN — Admin & Guru ────────────────────────────────────────────────
@@ -301,6 +301,10 @@ Router::add('POST', '/api/conversations/{id}/messages', 'ChatController', 'sendM
 Router::add('DELETE', '/api/messages/{id}', 'ChatController', 'deleteMessage', ['auth']);
 Router::add('POST', '/api/messages/{id}/read', 'ChatController', 'markAsRead', ['auth']);
 Router::add('GET', '/api/messages/unread-count', 'ChatController', 'getUnreadCount', ['auth']);
+Router::add('GET', '/api/conversations/{id}/members', 'ChatController', 'getGroupMembers', ['auth']);
+Router::add('POST', '/api/conversations/{id}/members/add', 'ChatController', 'addGroupMembers', ['auth']);
+Router::add('DELETE', '/api/conversations/{id}/members/{memberId}', 'ChatController', 'removeGroupMember', ['auth']);
+Router::add('GET', '/api/chat/special-groups', 'ChatController', 'getSpecialGroups', ['auth']);
 // -- GUDANG (Recycle Bin) � Admin Only ---------------------------------------
 Router::add('GET', '/gudang', 'GudangController', 'index', ['auth', 'role:admin']);
 Router::add('GET', '/gudang/{tabel}', 'GudangController', 'byTabel', ['auth', 'role:admin']);

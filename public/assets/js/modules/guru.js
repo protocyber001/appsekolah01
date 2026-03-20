@@ -182,6 +182,7 @@ const GuruModule = {
 
             const statusBadge = this.getStatusBadge(guru.status);
             const mapelDisplay = guru.mapel_diampu || '<span class="text-muted">—</span>';
+            const waliDisplay = guru.wali_kelas_diampu || '<span class="text-muted">—</span>';
 
             return `
                 <tr>
@@ -196,7 +197,7 @@ const GuruModule = {
                     <td>${Utils.escapeHtml(guru.nama)}${guru.gelar_belakang ? ', ' + Utils.escapeHtml(guru.gelar_belakang) : ''}</td>
                     <td>${mapelDisplay}</td>
                     <td>${guru.jenis_kelamin === 'L' ? 'L' : 'P'}</td>
-                    <td>${Utils.escapeHtml(guru.no_hp || '—')}</td>
+                    <td>${waliDisplay}</td>
                     <td>${statusBadge}</td>
                     <td>
                         <div class="action-buttons">

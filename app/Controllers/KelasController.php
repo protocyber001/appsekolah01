@@ -144,12 +144,35 @@ class KelasController extends Controller
         // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null;
-// Ambil siswa berdasarkan tahun ajaran aktif
+        // Ambil siswa berdasarkan tahun ajaran aktif
         $siswaList   = $this->model->getSiswaByKelas($id, $tahunAjaranId);
         $jumlahSiswa = count($siswaList);
+        
+        // Ambil wali kelas sekarang
+        $waliKelas = null;
+        if ($tahunAjaranId) {
+            $pdo = $this->model->getPdo();
+            $stmt = $pdo->prepare("
+                SELECT wk.id, wk.guru_id, u.nama_lengkap, u.email, g.no_hp as no_hp_guru
+                FROM wali_kelas wk
+                JOIN guru g ON g.id = wk.guru_id
+                JOIN users u ON u.id = g.user_id
+                WHERE wk.kelas_id = :kelas_id
+                  AND wk.tahun_ajaran_id = :tahun_ajaran_id
+                  AND wk.deleted_at IS NULL
+                LIMIT 1
+            ");
+            $stmt->execute([
+                ':kelas_id' => $id,
+                ':tahun_ajaran_id' => $tahunAjaranId
+            ]);
+            $waliKelas = $stmt->fetch();
+        }
+        
         $this->view('kelas/show', [
             'title'              => 'Detail Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
             'kelas'              => $kelas,
+            'wali_kelas'         => $waliKelas,
             'siswa'              => $siswaList,
             'jumlah_siswa'       => $jumlahSiswa,
             'tahun_ajaran_aktif' => $tahunAjaranAktif,

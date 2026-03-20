@@ -32,6 +32,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     <meta name="base-url" content="<?= htmlspecialchars($dynamicBaseUrl, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? '' ?>">
     <meta name="user" content="<?= htmlspecialchars(json_encode($user), ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="user-role" content="<?= htmlspecialchars($user['role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
     
     <!-- PWA -->
     <meta name="theme-color" content="#007bff">

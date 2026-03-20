@@ -23,7 +23,20 @@
                    placeholder="Cari percakapan..."
                    autocomplete="off">
         </div>
+
+        <!-- SPECIAL GROUPS SECTION -->
+        <div id="special-groups-section" class="special-groups-section" style="display: none;">
+            <div class="section-title">📢 Broadcast & Grup</div>
+            <div id="special-groups-list" class="special-groups-list">
+                <div class="loading-mini">
+                    <div class="spinner-mini"></div>
+                    Memuat...
+                </div>
+            </div>
+        </div>
         
+        <!-- CONVERSATIONS SECTION -->
+        <div class="section-title">💬 Percakapan</div>
         <div id="conversations-list" class="conversations-list">
             <div class="loading">
                 <div class="spinner"></div>
@@ -932,4 +945,89 @@
     color: var(--color-text-light);
     text-transform: capitalize;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════ */
+/* SPECIAL GROUPS SECTION */
+/* ══════════════════════════════════════════════════════════════════════════ */
+
+.section-title {
+    padding: 12px var(--spacing) 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.special-groups-section {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.special-groups-list {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.special-groups-list .loading-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px var(--spacing);
+    color: var(--color-text-light);
+    font-size: 13px;
+}
+
+.special-group-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px var(--spacing);
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+    cursor: pointer;
+    align-items: center;
+    transition: background 0.2s;
+    font-size: 13px;
+}
+
+.special-group-item:hover {
+    background: rgba(0,123,255,0.1);
+}
+
+.special-group-item .group-icon {
+    font-size: 18px;
+    width: 36px;
+    text-align: center;
+}
+
+.special-group-item .group-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.special-group-item .group-name {
+    font-weight: 500;
+    color: var(--color-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.special-group-item .group-desc {
+    font-size: 11px;
+    color: var(--color-text-light);
+    margin-top: 2px;
+}
+
+.spinner-mini {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(0,0,0,0.1);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
 </style>

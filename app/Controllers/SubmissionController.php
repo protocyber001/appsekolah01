@@ -44,13 +44,12 @@ class SubmissionController extends Controller
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-
+        
         $data = [
             'page_title' => 'Daftar Pengumpulan Tugas',
             'materi' => $materi,
             'submissions' => $submissions,
             'pending_count' => count(array_filter($submissions, fn($s) => $s['status'] === 'submitted')),
-            'scripts' => ['e-learning'],
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
@@ -101,7 +100,7 @@ class SubmissionController extends Controller
             return Response::error('Data siswa tidak ditemukan', 400);
         }
         $siswaId = $siswa['id'];  // Use actual siswa_id from siswa table, not user_id
-
+        
         // Check if submission already exists
         $existing = $this->submissionModel->getByMateriSiswa($materiId, $siswaId);
         if ($existing && $materi['tipe'] !== 'kuis') {
@@ -109,7 +108,7 @@ class SubmissionController extends Controller
                 'submission' => 'Sudah ada'
             ]);
         }
-
+        
         // For quiz type, allow resubmission (update existing if present)
 
         // Handle file upload (if material type is dokumen/tugas)
@@ -119,9 +118,9 @@ class SubmissionController extends Controller
         if (in_array($materi['tipe'], ['dokumen', 'tugas'])) {
             if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['file'];
-
+                
                 // Validate file type
-                $allowedMimes = ['application/pdf', 'application/msword',
+                $allowedMimes = ['application/pdf', 'application/msword', 
                                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan. Hanya PDF dan Word yang diperbolehkan', 422);
@@ -234,7 +233,6 @@ class SubmissionController extends Controller
             'submission' => $submission,
             'can_edit' => $_SESSION['user']['role'] === 'siswa' && $submission['status'] === 'draft',
             'can_grade' => $_SESSION['user']['role'] === 'guru' && $submission['status'] === 'submitted',
-            'scripts' => ['e-learning'],
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
@@ -336,7 +334,7 @@ class SubmissionController extends Controller
 
         // Get material
         $materi = $this->materiModel->getById($submission['materi_id']);
-
+        
         // Check deadline
         if ($materi['deadline'] && strtotime($materi['deadline']) < time()) {
             return Response::error('Waktu pengumpulan telah berakhir', 422);
@@ -349,9 +347,9 @@ class SubmissionController extends Controller
         if (in_array($materi['tipe'], ['dokumen', 'tugas']) && isset($_FILES['file'])) {
             if ($_FILES['file']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['file'];
-
+                
                 // Validate file
-                $allowedMimes = ['application/pdf', 'application/msword',
+                $allowedMimes = ['application/pdf', 'application/msword', 
                                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan', 422);
@@ -632,76 +630,6 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Reset submission (Guru only) - Soft reset all answers
-     * POST /submission/{submissionId}/reset
-     */
-    public function resetSubmission($submissionId)
-    {
-        if ($_SESSION['user']['role'] !== 'guru') {
-            http_response_code(403);
-            return Response::error('Hanya guru yang dapat mereset pengumpulan', 403);
-        }
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            return Response::error('Method tidak diizinkan', 405);
-        }
-
-        // Validate CSRF (validateCsrf() checks POST, headers, and JSON body)
-        $this->validateCsrf();
-
-        $submission = $this->submissionModel->getById($submissionId);
-        if (!$submission) {
-            http_response_code(404);
-            return Response::error('Pengumpulan tidak ditemukan', 404);
-        }
-
-        // Check ownership - guru harus pemilik materi
-        if ($submission['guru_user_id'] != $_SESSION['user']['id']) {
-            http_response_code(403);
-            return Response::error('Anda tidak memiliki akses ke materi ini', 403);
-        }
-
-        try {
-            // Reset submission: clear answers, reset status to draft
-            $resetData = [
-                'file_path' => '',
-                'jawaban_text' => null,
-                'skor' => null,
-                'feedback' => null,
-                'status' => 'draft',
-                'submitted_at' => null,
-                'graded_at' => null,
-                'graded_by' => null
-            ];
-
-            $this->submissionModel->update($submissionId, $resetData);
-
-            // Log activity - menggunakan ActivityLogger::updated karena ini operasi update
-            // Simpan state sebelum reset untuk audit trail
-            $dataLama = [
-                'file_path' => $submission['file_path'],
-                'jawaban_text' => !empty($submission['jawaban_text']) ? '[data]' : null,
-                'skor' => $submission['skor'],
-                'feedback' => !empty($submission['feedback']) ? '[feedback]' : null,
-                'status' => $submission['status'],
-                'submitted_at' => $submission['submitted_at'],
-                'graded_at' => $submission['graded_at']
-            ];
-
-            ActivityLogger::updated('e-learning_submission', $submissionId, $dataLama, $resetData);
-
-            return Response::json([
-                'success' => true,
-                'message' => 'Pengumpulan berhasil direset. Siswa dapat mengumpulkan ulang.',
-                'redirect' => url("/e-learning/{$submission['materi_id']}/submissions")
-            ]);
-        } catch (\Exception $e) {
-            return Response::error('Gagal mereset pengumpulan: ' . $e->getMessage(), 500);
-        }
-    }
-
-    /**
      * API: Get submissions for a material (JSON)
      * GET /api/e-learning/{materiId}/submissions
      */
@@ -719,7 +647,7 @@ class SubmissionController extends Controller
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-
+        
         return Response::json([
             'success' => true,
             'data' => $submissions,
@@ -728,3 +656,4 @@ class SubmissionController extends Controller
         ]);
     }
 }
+

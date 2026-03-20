@@ -181,5 +181,100 @@ $appData = [
     </div>
 </div>
 
+<!-- MODAL: Tambah/Edit Jadwal -->
+<div id="modal-jadwal" class="modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-jadwal-title">➕ Tambah Jadwal</h5>
+                <button type="button" class="btn-close" data-action="close"></button>
+            </div>
+            <form id="form-jadwal" method="POST" action="<?= url('/jadwal') ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" id="jadwal_id" name="jadwal_id" value="">
+                
+                <div class="modal-body">
+                    <!-- Kelas -->
+                    <div class="form-group mb-3">
+                        <label for="kelas_id" class="form-label">Kelas</label>
+                        <select class="form-select" id="kelas_id" name="kelas_id" required>
+                            <option value="">-- Pilih Kelas --</option>
+                        </select>
+                        <span id="error-kelas_id" class="form-error"></span>
+                    </div>
+
+                    <!-- Tahun Ajaran -->
+                    <div class="form-group mb-3">
+                        <label for="tahun_ajaran_id" class="form-label">Tahun Ajaran</label>
+                        <select class="form-select" id="tahun_ajaran_id" name="tahun_ajaran_id" required>
+                            <option value="">-- Pilih Tahun Ajaran --</option>
+                        </select>
+                        <span id="error-tahun_ajaran_id" class="form-error"></span>
+                    </div>
+
+                    <!-- Hari -->
+                    <div class="form-group mb-3">
+                        <label for="hari" class="form-label">Hari</label>
+                        <select class="form-select" id="hari" name="hari" required>
+                            <option value="">-- Pilih Hari --</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                        <span id="error-hari" class="form-error"></span>
+                    </div>
+
+                    <!-- Jam Mulai -->
+                    <div class="form-group mb-3">
+                        <label for="jam_mulai" class="form-label">Jam Mulai</label>
+                        <input type="time" class="form-control" id="jam_mulai" name="jam_mulai" required>
+                        <span id="error-jam_mulai" class="form-error"></span>
+                    </div>
+
+                    <!-- Jam Selesai -->
+                    <div class="form-group mb-3">
+                        <label for="jam_selesai" class="form-label">Jam Selesai</label>
+                        <input type="time" class="form-control" id="jam_selesai" name="jam_selesai" required>
+                        <span id="error-jam_selesai" class="form-error"></span>
+                    </div>
+
+                    <!-- Mapel -->
+                    <div class="form-group mb-3">
+                        <label for="mapel_id" class="form-label">Mata Pelajaran</label>
+                        <select class="form-select" id="mapel_id" name="mapel_id" required>
+                            <option value="">-- Pilih Mapel --</option>
+                        </select>
+                        <span id="error-mapel_id" class="form-error"></span>
+                    </div>
+
+                    <!-- Guru -->
+                    <div class="form-group mb-3">
+                        <label for="guru_id" class="form-label">Guru Pengajar</label>
+                        <select class="form-select" id="guru_id" name="guru_id" required>
+                            <option value="">-- Pilih Guru --</option>
+                        </select>
+                        <span id="error-guru_id" class="form-error"></span>
+                    </div>
+
+                    <!-- Ruang -->
+                    <div class="form-group mb-3">
+                        <label for="ruang" class="form-label">Ruang/Kelas</label>
+                        <input type="text" class="form-control" id="ruang" name="ruang" placeholder="Contoh: Ruang 101">
+                        <span id="error-ruang" class="form-error"></span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-action="close">Batal</button>
+                    <button type="button" id="btn-submit-jadwal" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 

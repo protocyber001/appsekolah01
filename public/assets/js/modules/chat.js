@@ -13,6 +13,7 @@
 const ChatModule = {
     
     currentConversationId: null,
+    currentConversationData: null, // cache conversation data untuk header
     pollInterval: 3000, // polling setiap 3 detik
     pollTimeout: null,
     lastPolledAt: null,
@@ -113,6 +114,7 @@ const ChatModule = {
 
         this.bindEvents();
         this.loadConversations();
+        this.loadSpecialGroups();
         this.startUpdateTimer();
         
         console.log('[ChatModule] Initialized', {
@@ -139,6 +141,8 @@ const ChatModule = {
         this.$replySender = document.getElementById('reply-sender');
         this.$replyText = document.getElementById('reply-text');
         this.$btnCancelReply = document.getElementById('btn-cancel-reply');
+        this.$specialGroupsSection = document.getElementById('special-groups-section');
+        this.$specialGroupsList = document.getElementById('special-groups-list');
     },
     
     bindEvents() {
@@ -167,9 +171,14 @@ const ChatModule = {
             this.$btnCancelReply.addEventListener('click', () => this.cancelReply());
         }
 
-        // Buka modal percakapan baru
+        // Buka modal percakapan baru - HIDDEN untuk siswa (group-only communication)
+        const userRole = document.querySelector('meta[name="user-role"]')?.content || '';
         if (this.$newChatBtn) {
-            this.$newChatBtn.addEventListener('click', () => this.showNewChatModal());
+            if (userRole === 'siswa') {
+                this.$newChatBtn.style.display = 'none';
+            } else {
+                this.$newChatBtn.addEventListener('click', () => this.showNewChatModal());
+            }
         }
 
         // Tutup modal
@@ -247,6 +256,7 @@ const ChatModule = {
         // Update conversation list setiap 10 detik
         setInterval(() => {
             this.loadConversations();
+            this.loadSpecialGroups();
         }, 10000);
     },
     
@@ -272,6 +282,82 @@ const ChatModule = {
             console.error('Error loading conversations:', error);
         }
     },
+
+    /**
+     * Load special groups (broadcast all, subject groups, class groups)
+     */
+    async loadSpecialGroups() {
+        try {
+            const response = await Api.get('/api/chat/special-groups');
+            
+            if (!response.success) {
+                console.error('Error loading special groups:', response.message);
+                return;
+            }
+            
+            this.renderSpecialGroups(response.data);
+            
+        } catch (error) {
+            console.error('Error loading special groups:', error);
+        }
+    },
+
+    /**
+     * Render special groups (broadcast all, subject groups, class groups)
+     */
+    renderSpecialGroups(groups) {
+        if (!this.$specialGroupsList || !this.$specialGroupsSection) return;
+        
+        this.$specialGroupsList.innerHTML = '';
+        
+        if (!groups || groups.length === 0) {
+            this.$specialGroupsSection.style.display = 'none';
+            return;
+        }
+        
+        this.$specialGroupsSection.style.display = 'block';
+        
+        groups.forEach(group => {
+            const el = document.createElement('div');
+            el.className = 'special-group-item';
+            el.dataset.conversationId = group.id;
+            el.dataset.conversationData = JSON.stringify({
+                id: group.id,
+                title: group.title,
+                type: group.type,
+                members: group.members || [],
+                is_special: true
+            });
+            
+            const icon = group.icon || (group.type === 'broadcast' ? '📢' : '👥');
+            const desc = group.description || group.member_count + ' anggota';
+            
+            el.innerHTML = `
+                <div class="group-icon">${icon}</div>
+                <div class="group-info">
+                    <div class="group-name">${Utils.escapeHtml(group.title)}</div>
+                    <div class="group-desc">${Utils.escapeHtml(desc)}</div>
+                </div>
+            `;
+            
+            this.$specialGroupsList.appendChild(el);
+        });
+        
+        // Attach event listener to new items
+        this.$specialGroupsList.querySelectorAll('.special-group-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const convId = parseInt(el.dataset.conversationId);
+                this.openConversation(convId);
+                // Store data for header update
+                try {
+                    this.currentConversationData = JSON.parse(el.dataset.conversationData);
+                    this.updateChatHeader();
+                } catch (e) {
+                    console.warn('Failed to parse group data', e);
+                }
+            });
+        });
+    },
     
     renderConversationsList(conversations) {
         if (!this.$conversations) return;
@@ -290,6 +376,12 @@ const ChatModule = {
                 el.classList.add('unread');
             }
             el.dataset.conversationId = conv.id;
+            el.dataset.conversationData = JSON.stringify({
+                id: conv.id,
+                title: conv.title,
+                type: conv.type,
+                members: conv.members || []
+            });
             
             const lastTime = conv.last_message_at ? this.formatTimeAgo(conv.last_message_at) : '-';
             const lastMsg = conv.last_message ? conv.last_message.substring(0, 50) : '(tidak ada pesan)';
@@ -322,6 +414,17 @@ const ChatModule = {
     async openConversation(conversationId) {
         this.currentConversationId = conversationId;
         
+        // Get conversation data dari DOM untuk update header
+        const convEl = document.querySelector(`.conversation-item[data-conversation-id="${conversationId}"]`);
+        if (convEl && convEl.dataset.conversationData) {
+            try {
+                this.currentConversationData = JSON.parse(convEl.dataset.conversationData);
+                this.updateChatHeader();
+            } catch (e) {
+                console.warn('Failed to parse conversation data', e);
+            }
+        }
+        
         // Stop old polling
         if (this.pollTimeout) clearTimeout(this.pollTimeout);
         
@@ -334,6 +437,34 @@ const ChatModule = {
         
         // Start polling
         this.startPolling(conversationId);
+    },
+    
+    /**
+     * Update chat header dengan conversation info
+     */
+    updateChatHeader() {
+        const titleEl = document.getElementById('chat-title');
+        const subtitleEl = document.getElementById('chat-subtitle');
+        
+        if (!titleEl || !this.currentConversationData) return;
+        
+        titleEl.textContent = Utils.escapeHtml(this.currentConversationData.title);
+        
+        // Update subtitle - tampilkan member names untuk group
+        if (subtitleEl) {
+            if (this.currentConversationData.type === 'group' && this.currentConversationData.members) {
+                const memberNames = this.currentConversationData.members
+                    .map(m => m.nama_lengkap || m.name)
+                    .filter(n => n)
+                    .join(', ');
+                subtitleEl.textContent = memberNames || '';
+            } else if (this.currentConversationData.type === 'individual' && this.currentConversationData.members) {
+                const otherMember = this.currentConversationData.members.find(m => m.user_id !== App.USER.id);
+                subtitleEl.textContent = otherMember ? Utils.escapeHtml(otherMember.nama_lengkap || otherMember.name) : '';
+            } else {
+                subtitleEl.textContent = '';
+            }
+        }
     },
     
     /**
@@ -675,6 +806,14 @@ const ChatModule = {
     // ───────────────────────────────────────────────────
 
     showNewChatModal() {
+        const userRole = document.querySelector('meta[name="user-role"]')?.content || '';
+        
+        // Siswa tidak boleh membuat percakapan pribadi (japri)
+        if (userRole === 'siswa') {
+            UI.toast('Siswa hanya bisa berkomunikasi melalui grup. Gunakan Grup Kelas atau Grup Mapel.', 'info');
+            return;
+        }
+        
         if (!this.$modal) {
             console.error('[ChatModule] #modal-new-chat not found in DOM');
             return;

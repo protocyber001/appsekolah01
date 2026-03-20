@@ -22,6 +22,7 @@ class PengumumanController extends Controller
     private $notificationService;
     private $emailBlastService;
     private $userModel;
+    private BroadcastAuditLog $auditLog;
 
     public function __construct()
     {
@@ -30,6 +31,7 @@ class PengumumanController extends Controller
         $this->notificationService = new NotificationService();
         $this->emailBlastService = new EmailBlastService();
         $this->userModel = new UserModel();
+        $this->auditLog = new BroadcastAuditLog();
     }
 
     /**
@@ -233,6 +235,19 @@ class PengumumanController extends Controller
         // Simpan ke database
         try {
             $id = $this->model->create($data);
+
+            // Log audit: pengumuman created
+            $this->auditLog->logBroadcast(
+                $_SESSION['user']['id'],
+                $id,
+                'create',
+                [],
+                json_encode([
+                    'judul' => $judul,
+                    'target_role' => $targetRole,
+                    'prioritas' => $prioritas
+                ])
+            );
 
             // Broadcast notifications if status is 'publish'
             if ($status === 'publish') {
@@ -620,7 +635,7 @@ class PengumumanController extends Controller
 
             if (!empty($preferences)) {
                 // Send push notification if enabled
-                if (!empty($preferences['push_pengumuman'])) {
+                if (!empty($preferences['notify_pengumuman'])) {
                     $this->notificationService->notify(
                         $userId,
                         "📢 {$judul}",
@@ -649,7 +664,7 @@ class PengumumanController extends Controller
 
                     if (!empty($userPhone)) {
                         $smsHelper = new SMSGatewayHelper();
-                        $smsHelper->queue(
+                        $smsHelper->queueSMS(
                             $userPhone,
                             "📢 Pengumuman: {$judul}"
                         );
@@ -657,5 +672,19 @@ class PengumumanController extends Controller
                 }
             }
         }
+
+        // Log audit: pengumuman published/broadcasted
+        $recipientIds = array_map(fn($u) => (int)$u['id'], $users);
+        $this->auditLog->logBroadcast(
+            $_SESSION['user']['id'],
+            $pengumumanId,
+            'publish',
+            $recipientIds,
+            json_encode([
+                'target_role' => $targetRole,
+                'recipient_count' => count($users),
+                'channel' => 'multi'
+            ])
+        );
     }
 }

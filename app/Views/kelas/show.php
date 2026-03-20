@@ -78,6 +78,32 @@
                     endif; ?>
                 </td>
             </tr>
+            <tr>
+                <th>Wali Kelas</th>
+                <td>
+                    <?php if ($wali_kelas) : ?>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div>
+                                <div style="font-weight: 500;">
+                                    👨‍🏫 <?= htmlspecialchars($wali_kelas['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>
+                                </div>
+                                <?php if (!empty($wali_kelas['email'])) : ?>
+                                    <div style="font-size: 0.9em; color: #666;">
+                                        📧 <?= htmlspecialchars($wali_kelas['email'], ENT_QUOTES, 'UTF-8') ?>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if (!empty($wali_kelas['no_hp_guru'])) : ?>
+                                    <div style="font-size: 0.9em; color: #666;">
+                                        📱 <?= htmlspecialchars($wali_kelas['no_hp_guru'], ENT_QUOTES, 'UTF-8') ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php else : ?>
+                        <span style="color: #999;">—  Belum ditentukan</span>
+                    <?php endif; ?>
+                </td>
+            </tr>
         </table>
         </div>
     </div>

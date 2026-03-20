@@ -520,22 +520,10 @@ class LaporanController extends Controller
     public function nilaiDetailSiswa(int $siswaId): void
     {
         $this->requireAuth();
-        $this->requireRole('guru');
-        $isGuru = true;
-        $guruId = $this->getGuruId();
-        if (!$guruId) {
-            http_response_code(403);
-            $this->view('errors/403', [
-                'message' => 'Data guru tidak ditemukan',
-                'backUrl' => url('/laporan/nilai')
-            ]);
-            return;
-        }
-
-        // Cek apakah guru ini adalah wali kelas
-        $kelasIdParam = (int)$this->getQuery('kelas_id', 0);
-        $wkModel = new WaliKelasModel();
-        $activeTa = (new LaporanModel())->getActiveTahunAjaran();
+        $this->requireRole('admin', 'guru');
+        
+        $model = new LaporanModel();
+        $activeTa = $model->getActiveTahunAjaran();
         if (empty($activeTa)) {
             http_response_code(404);
             $this->view('errors/404', [
@@ -545,19 +533,37 @@ class LaporanController extends Controller
             return;
         }
 
-        $waliKelas = $wkModel->getWaliKelasForGuru($guruId, (int)$activeTa['id']);
-        if (!$waliKelas) {
-            http_response_code(403);
-            $this->view('errors/403', [
-                'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini hanya tersedia untuk wali kelas.',
-                'backUrl' => url('/laporan/nilai')
-            ]);
-            return;
+        // Determine role and access level
+        $isAdmin = $this->authUserRole() === 'admin';
+        $isGuru = $this->authUserRole() === 'guru';
+        $kelasId = null;
+        $waliKelas = []; // Initialize as empty array for both roles
+        
+        // For guru: validate wali kelas and get kelasId
+        if ($isGuru) {
+            $guruId = $this->getGuruId();
+            if (!$guruId) {
+                http_response_code(403);
+                $this->view('errors/403', [
+                    'message' => 'Data guru tidak ditemukan',
+                    'backUrl' => url('/laporan/nilai')
+                ]);
+                return;
+            }
+            
+            $wkModel = new WaliKelasModel();
+            $waliKelas = $wkModel->getWaliKelasForGuru($guruId, (int)$activeTa['id']);
+            if (!$waliKelas) {
+                http_response_code(403);
+                $this->view('errors/403', [
+                    'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini hanya tersedia untuk wali kelas.',
+                    'backUrl' => url('/laporan/nilai')
+                ]);
+                return;
+            }
+            $kelasId = (int)$waliKelas['kelas_id'];
         }
-
-        $kelasId = (int)$waliKelas['kelas_id'];
-// Validasi: siswa harus di kelas yang diampu sebagai wali kelas
-        $model = new LaporanModel();
+        // Get siswa data
         $siswa = $model->rawQuery("
             SELECT s.id, s.nis, u.nama_lengkap, s.jenis_kelamin, s.tanggal_lahir,
                    sk.kelas_id
@@ -580,18 +586,39 @@ class LaporanController extends Controller
         }
 
         $siswaData = $siswa[0];
-// Validasi: siswa harus di kelas wali kelas yang sama
-        if ((int)($siswaData['kelas_id'] ?? 0) !== $kelasId) {
-            http_response_code(403);
-            $this->view('errors/403', [
-                'message' => '❌ Siswa tidak ada di kelas Anda',
-                'backUrl' => url('/laporan/nilai')
-            ]);
-            return;
+        
+        // For guru: validate siswa is in their kelas
+        if ($isGuru) {
+            $siswaKelasId = (int)($siswaData['kelas_id'] ?? 0);
+            if ($siswaKelasId !== $kelasId) {
+                http_response_code(403);
+                $this->view('errors/403', [
+                    'message' => '❌ Siswa tidak ada di kelas Anda',
+                    'backUrl' => url('/laporan/nilai')
+                ]);
+                return;
+            }
+        }
+        
+        // For admin: fetch kelas info for display
+        if ($isAdmin && !empty($siswaData['kelas_id'])) {
+            $kelasData = $model->rawQuery("
+                SELECT id, nama_kelas
+                FROM kelas
+                WHERE id = :kelas_id
+                LIMIT 1
+            ", [':kelas_id' => (int)$siswaData['kelas_id']]);
+            
+            if (!empty($kelasData)) {
+                $waliKelas = $kelasData[0];
+                $kelasId = (int)$siswaData['kelas_id'];
+            }
         }
 
-        // Ambil riwayat nilai siswa di kelas ini
-        $nilaiHistory = $model->getNilaiHistoryBySiswaAndKelas($siswaId, $kelasId);
+        // Ambil riwayat nilai siswa
+        $nilaiHistory = $isAdmin 
+            ? $model->getNilaiHistoryBySiswa($siswaId) 
+            : $model->getNilaiHistoryBySiswaAndKelas($siswaId, $kelasId);
 // Kelompok berdasarkan tahun ajaran
         $historyByTahun = [];
         $semesterList = [];

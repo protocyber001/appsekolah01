@@ -84,4 +84,147 @@ class DashboardController extends Controller
         // Load view sesuai role
         $this->view('dashboard/index', $data, ['dashboard']);
     }
+
+    /**
+     * Tampilkan broadcast monitoring dashboard (khusus admin & guru)
+     * Route: GET /dashboard/broadcast
+     */
+    public function broadcast(): void
+    {
+        $user = $this->authUser();
+        if (!$user) {
+            $this->redirect('/login');
+        }
+
+        // Check authorization: only admin and guru can view broadcast dashboard
+        if (!in_array($user['role'], ['admin', 'guru'])) {
+            http_response_code(403);
+            $this->view('error/403', ['title' => 'Forbidden']);
+            return;
+        }
+
+        require_once APP_PATH . '/Models/BroadcastAuditLog.php';
+        require_once APP_PATH . '/Models/UserModel.php';
+        
+        $auditLog = new BroadcastAuditLog();
+        $userModel = new UserModel();
+
+        // Get date range from query params (default: 30 days)
+        $days = (int) ($_GET['days'] ?? 30);
+        $search = $_GET['search'] ?? '';
+
+        // Get logs sesuai role
+        $logs = [];
+        if ($user['role'] === 'admin') {
+            $logs = $auditLog->getLogs(days: $days, limit: 1000);
+        } else {
+            // Guru hanya lihat broadcast mereka sendiri
+            $logs = $auditLog->getLogs(userId: (int) $user['id'], days: $days, limit: 1000);
+        }
+
+        // Get statistics
+        $stats = $auditLog->getStatistics(days: $days);
+
+        // Build summary cards
+        $summaryCards = [
+            'total_broadcast' => 0,
+            'pending_emails' => 0,
+            'group_messages' => 0,
+            'failed_delivery' => 0,
+        ];
+
+        foreach ($logs as $log) {
+            if ($log['broadcast_type'] === 'pengumuman' && $log['action'] === 'publish') {
+                $summaryCards['total_broadcast']++;
+            }
+            if ($log['broadcast_type'] === 'email' && $log['delivery_status'] === 'queued') {
+                $summaryCards['pending_emails']++;
+            }
+            if ($log['broadcast_type'] === 'group_message' && $log['action'] === 'send') {
+                $summaryCards['group_messages']++;
+            }
+            if ($log['delivery_status'] === 'failed') {
+                $summaryCards['failed_delivery']++;
+            }
+        }
+
+        // Enrich logs dengan user info
+        $enrichedLogs = [];
+        foreach (array_slice($logs, 0, 50) as $log) {
+            if (!empty($log['user_id'])) {
+                $logUser = $userModel->findById((int) $log['user_id']);
+                $log['user_name'] = $logUser ? $logUser['nama_lengkap'] : 'Unknown';
+            } else {
+                $log['user_name'] = 'System';
+            }
+            $enrichedLogs[] = $log;
+        }
+
+        $data = [
+            'title' => 'Monitoring Broadcast',
+            'user' => $user,
+            'days' => $days,
+            'summary' => $summaryCards,
+            'logs' => $enrichedLogs,
+            'stats' => $stats,
+            'total_logs' => count($logs),
+            'extraScripts' => [
+                'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+            ],
+        ];
+
+        $this->view('dashboard/broadcast-overview', $data, ['broadcast-dashboard']);
+    }
+
+    /**
+     * AJAX API untuk broadcast statistics (untuk charts)
+     * Route: GET /api/dashboard/broadcast-stats
+     */
+    public function apiBroadcastStats(): void
+    {
+        $user = $this->authUser();
+        if (!$user || !in_array($user['role'], ['admin', 'guru'])) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+            return;
+        }
+
+        require_once APP_PATH . '/Models/BroadcastAuditLog.php';
+        $auditLog = new BroadcastAuditLog();
+
+        $days = (int) ($_GET['days'] ?? 30);
+        
+        // Get stats
+        $stats = $auditLog->getStatistics(days: $days);
+
+        // Build chart data
+        $chartByType = [];
+        $chartByAction = [];
+        $userActivity = [];
+
+        foreach ($stats as $stat) {
+            $type = $stat['broadcast_type'] ?? 'unknown';
+            $action = $stat['action'] ?? 'unknown';
+            $count = $stat['count'] ?? 0;
+
+            // Build by type
+            if (!isset($chartByType[$type])) {
+                $chartByType[$type] = 0;
+            }
+            $chartByType[$type] += $count;
+
+            // Build by action
+            $key = "{$type}/{$action}";
+            $chartByAction[$key] = $count;
+        }
+
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'by_type' => $chartByType,
+                'by_action' => $chartByAction,
+                'stats' => $stats,
+            ]
+        ]);
+    }
 }

@@ -756,6 +756,51 @@ class LaporanModel extends Model
         ]);
     }
 
+    /**
+     * Ambil history nilai siswa (tanpa filter kelas) — untuk admin access
+     *
+     * @param  int $siswaId ID siswa
+     * @return array Nilai history siswa
+     */
+    public function getNilaiHistoryBySiswa(int $siswaId): array
+    {
+        $sql = "
+            SELECT 
+                m.id AS mapel_id,
+                m.nama AS nama_mapel,
+                m.kode AS kode_mapel,
+                ta.id AS tahun_ajaran_id,
+                ta.tahun,
+                ta.semester,
+                sk.kelas_id,
+                k.nama_kelas,
+                MAX(CASE WHEN n.jenis_nilai = 'UH'      THEN n.nilai ELSE NULL END) AS nilai_uh,
+                MAX(CASE WHEN n.jenis_nilai = 'UTS'     THEN n.nilai ELSE NULL END) AS nilai_uts,
+                MAX(CASE WHEN n.jenis_nilai = 'UAS'     THEN n.nilai ELSE NULL END) AS nilai_uas,
+                MAX(CASE WHEN n.jenis_nilai = 'Tugas'   THEN n.nilai ELSE NULL END) AS nilai_tugas,
+                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL END) AS nilai_praktik,
+                SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) AS nilai_rata,
+                COALESCE(km.nilai_kkm, 0) AS kkm,
+                SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) >= COALESCE(km.nilai_kkm, 0) AS lulus
+            FROM nilai_siswa n
+            JOIN mapel m ON m.id = n.mapel_id
+            JOIN tahun_ajaran ta ON ta.id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON n.siswa_id = sk.siswa_id 
+                                     AND n.tahun_ajaran_id = sk.tahun_ajaran_id
+            LEFT JOIN kelas k ON k.id = sk.kelas_id
+            LEFT JOIN bobot_nilai bn ON bn.jenis_nilai = n.jenis_nilai
+                                    AND bn.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN kkm km ON km.mapel_id = m.id AND km.tahun_ajaran_id = ta.id
+            WHERE n.siswa_id = :siswa_id
+              AND m.deleted_at IS NULL
+            GROUP BY ta.id, m.id, sk.kelas_id
+            ORDER BY ta.tahun DESC, ta.semester DESC, m.nama ASC
+        ";
+        return $this->rawQuery($sql, [
+            ':siswa_id' => $siswaId,
+        ]);
+    }
+
     // ═════════════════════════════════════════════════════════════════════════
     // LAPORAN SPP
     // ═════════════════════════════════════════════════════════════════════════

@@ -67,11 +67,19 @@ class GuruModel extends Model
                 u.email,
                 u.nama_lengkap AS nama,
                 u.is_active,
-                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu
+                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
             LEFT JOIN mapel m ON m.id = gm.mapel_id AND m.deleted_at IS NULL
+            LEFT JOIN wali_kelas wk ON wk.guru_id = g.id 
+                AND wk.deleted_at IS NULL
+                AND wk.tahun_ajaran_id = (
+                    SELECT id FROM tahun_ajaran 
+                    WHERE is_active = 1 LIMIT 1
+                )
+            LEFT JOIN kelas k ON k.id = wk.kelas_id AND k.deleted_at IS NULL
             WHERE g.deleted_at IS NULL AND u.deleted_at IS NULL
             GROUP BY g.id, g.nip, g.gelar_depan, g.gelar_belakang, g.jenis_kelamin, 
                      g.tempat_lahir, g.tanggal_lahir, g.no_hp, g.alamat, g.foto, 
@@ -124,11 +132,19 @@ class GuruModel extends Model
                 u.email,
                 u.nama_lengkap AS nama,
                 u.is_active,
-                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu
+                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
             LEFT JOIN mapel m ON m.id = gm.mapel_id AND m.deleted_at IS NULL
+            LEFT JOIN wali_kelas wk ON wk.guru_id = g.id 
+                AND wk.deleted_at IS NULL
+                AND wk.tahun_ajaran_id = (
+                    SELECT id FROM tahun_ajaran 
+                    WHERE is_active = 1 LIMIT 1
+                )
+            LEFT JOIN kelas k ON k.id = wk.kelas_id AND k.deleted_at IS NULL
             WHERE g.deleted_at IS NULL AND u.deleted_at IS NULL
             GROUP BY g.id, g.nip, g.gelar_depan, g.gelar_belakang, g.jenis_kelamin, 
                      g.tempat_lahir, g.tanggal_lahir, g.no_hp, g.alamat, g.foto, 
@@ -587,11 +603,19 @@ class GuruModel extends Model
                 u.email,
                 u.nama_lengkap AS nama,
                 u.is_active,
-                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu
+                GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
             LEFT JOIN mapel m ON m.id = gm.mapel_id AND m.deleted_at IS NULL
+            LEFT JOIN wali_kelas wk ON wk.guru_id = g.id 
+                AND wk.deleted_at IS NULL
+                AND wk.tahun_ajaran_id = (
+                    SELECT id FROM tahun_ajaran 
+                    WHERE is_active = 1 LIMIT 1
+                )
+            LEFT JOIN kelas k ON k.id = wk.kelas_id AND k.deleted_at IS NULL
             WHERE (u.nama_lengkap LIKE :keyword1 OR g.nip LIKE :keyword2)
             AND g.deleted_at IS NULL AND u.deleted_at IS NULL
             GROUP BY g.id, g.nip, g.gelar_depan, g.gelar_belakang, g.jenis_kelamin, 

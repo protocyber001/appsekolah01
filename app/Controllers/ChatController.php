@@ -5,12 +5,17 @@
  * Controller untuk API chat & messaging
  *
  * Endpoints:
- * GET    /api/conversations              → list conversation
- * POST   /api/conversations              → create conversation
- * GET    /api/conversations/{id}/messages → load messages
- * POST   /api/conversations/{id}/messages → kirim message
- * DELETE /api/messages/{id}              → delete message
- * POST   /api/messages/{id}/read         → mark as read
+ * GET    /api/conversations                       → list conversation
+ * POST   /api/conversations                       → create conversation (1:1)
+ * GET    /api/conversations/{id}/messages         → load messages
+ * POST   /api/conversations/{id}/messages         → kirim message
+ * GET    /api/conversations/{id}/members          → list group members
+ * POST   /api/conversations/{id}/members/add      → add members ke group
+ * DELETE /api/conversations/{id}/members/{memberId} → remove member dari group
+ * DELETE /api/messages/{id}                       → delete message
+ * POST   /api/messages/{id}/read                  → mark as read
+ * GET    /api/messages/unread-count               → get total unread count
+ * GET    /api/users/search                        → search users bisa dichat
 */
 
 class ChatController extends Controller
@@ -20,6 +25,7 @@ class ChatController extends Controller
     private $permissionService;
     private $userModel;
     private $notificationService;
+    private BroadcastAuditLog $auditLog;
 
     public function __construct()
     {
@@ -28,6 +34,7 @@ class ChatController extends Controller
         $this->permissionService = new ChatPermissionService();
         $this->userModel = new UserModel();
         $this->notificationService = new NotificationService();
+        $this->auditLog = new BroadcastAuditLog();
         // Require auth
         if (!isset($_SESSION['user'])) {
             http_response_code(401);
@@ -88,61 +95,757 @@ class ChatController extends Controller
     }
 
     /**
+     * GET /api/chat/special-groups
+     * Get broadcast & group channels (broadcast all, subject groups, class groups)
+     */
+    public function getSpecialGroups()
+    {
+        $userId = $_SESSION['user']['id'];
+        $userRole = $_SESSION['user']['role'] ?? '';
+        
+        try {
+            $pdo = $this->conversationModel->getPdo();
+            $specialGroups = [];
+            
+            // 1. BROADCAST ALL (untuk admin & guru)
+            if (in_array($userRole, ['admin', 'guru'], true)) {
+                $stmt = $pdo->prepare("
+                    SELECT id, title, description, created_at
+                    FROM conversations
+                    WHERE title LIKE '%Broadcast%'
+                    OR title LIKE '%Semua Pengguna%'
+                    ORDER BY title ASC
+                    LIMIT 1
+                ");
+                $stmt->execute();
+                $broadcast = $stmt->fetch();
+                
+                if (!$broadcast) {
+                    // Auto-create broadcast conversation
+                    $stmt = $pdo->prepare("
+                        INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                        VALUES ('broadcast', 'Broadcast ke Semua', 'Kirim pesan ke semua pengguna', :user_id, NOW())
+                    ");
+                    $stmt->execute([':user_id' => $userId]);
+                    $broadcastId = (int) $pdo->lastInsertId();
+                    
+                    // Auto-add all users to broadcast
+                    $usersStmt = $pdo->query("SELECT id FROM users WHERE deleted_at IS NULL");
+                    $usersStmt->execute();
+                    foreach ($usersStmt as $user) {
+                        $pdo->prepare("
+                            INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                            VALUES (:conv_id, :user_id, 'member', NOW())
+                        ")->execute([':conv_id' => $broadcastId, ':user_id' => $user['id']]);
+                    }
+                    
+                    $specialGroups[] = [
+                        'id' => $broadcastId,
+                        'title' => 'Broadcast ke Semua',
+                        'type' => 'broadcast',
+                        'description' => '👥 Semua pengguna',
+                        'icon' => '📢',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                } else {
+                    $specialGroups[] = [
+                        'id' => (int) $broadcast['id'],
+                        'title' => $broadcast['title'],
+                        'type' => 'broadcast',
+                        'description' => '👥 Semua pengguna',
+                        'icon' => '📢',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                }
+            }
+            
+            // 2. SUBJECT GROUPS (Dari mata pelajaran yang diajar/diambil)
+            if ($userRole === 'guru') {
+                // Guru: grup per mata pelajaran yang diajar
+                $stmt = $pdo->prepare("
+                    SELECT DISTINCT m.id, m.nama as mapel_name
+                    FROM jadwal_pelajaran jp
+                    JOIN mapel m ON m.id = jp.mapel_id
+                    WHERE jp.guru_id = :user_id
+                    AND jp.deleted_at IS NULL
+                    AND m.deleted_at IS NULL
+                    ORDER BY m.nama ASC
+                ");
+                $stmt->execute([':user_id' => $userId]);
+                
+                foreach ($stmt as $mapel) {
+                    $groupTitle = 'Kelas: ' . $mapel['mapel_name'];
+                    // Find or create conversation
+                    $convStmt = $pdo->prepare("
+                        SELECT id FROM conversations
+                        WHERE title = :title
+                        AND conversation_type = 'subject_group'
+                        AND deleted_at IS NULL
+                        LIMIT 1
+                    ");
+                    $convStmt->execute([':title' => $groupTitle]);
+                    $conv = $convStmt->fetch();
+                    
+                    if (!$conv) {
+                        // Create conversation
+                        $createStmt = $pdo->prepare("
+                            INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                            VALUES ('subject_group', :title, :desc, :user_id, NOW())
+                        ");
+                        $createStmt->execute([
+                            ':title' => $groupTitle,
+                            ':desc' => $mapel['mapel_name'],
+                            ':user_id' => $userId
+                        ]);
+                        $convId = (int) $pdo->lastInsertId();
+                    } else {
+                        $convId = (int) $conv['id'];
+                    }
+                    
+                    // Add current user as member if not already
+                    $pdo->prepare("
+                        INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                        VALUES (:conv_id, :user_id, 'member', NOW())
+                    ")->execute([':conv_id' => $convId, ':user_id' => $userId]);
+                    
+                    $specialGroups[] = [
+                        'id' => $convId,
+                        'title' => $groupTitle,
+                        'type' => 'subject_group',
+                        'description' => $mapel['mapel_name'],
+                        'icon' => '📚',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                }
+            } elseif ($userRole === 'siswa') {
+                // Siswa: grup per guru yang mengajar
+                $stmt = $pdo->prepare("
+                    SELECT DISTINCT jp.guru_id, u.nama_lengkap, m.nama as mapel_name
+                    FROM jadwal_pelajaran jp
+                    JOIN kelas k ON k.id = jp.kelas_id
+                    JOIN siswa_kelas sk ON sk.kelas_id = k.id
+                    JOIN siswa s ON s.id = sk.siswa_id
+                    JOIN guru g ON g.id = jp.guru_id
+                    JOIN users u ON u.id = g.user_id
+                    JOIN mapel m ON m.id = jp.mapel_id
+                    WHERE s.user_id = :user_id
+                    AND jp.deleted_at IS NULL
+                    AND s.deleted_at IS NULL
+                    ORDER BY u.nama_lengkap ASC
+                ");
+                $stmt->execute([':user_id' => $userId]);
+                
+                foreach ($stmt as $row) {
+                    $groupTitle = 'Guru: ' . $row['nama_lengkap'] . ' (' . $row['mapel_name'] . ')';
+                    // Find or create conversation
+                    $convStmt = $pdo->prepare("
+                        SELECT id FROM conversations
+                        WHERE title = :title
+                        AND conversation_type = 'subject_group'
+                        AND deleted_at IS NULL
+                        LIMIT 1
+                    ");
+                    $convStmt->execute([':title' => $groupTitle]);
+                    $conv = $convStmt->fetch();
+                    
+                    if (!$conv) {
+                        $createStmt = $pdo->prepare("
+                            INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                            VALUES ('subject_group', :title, :desc, :user_id, NOW())
+                        ");
+                        $createStmt->execute([
+                            ':title' => $groupTitle,
+                            ':desc' => $row['mapel_name'],
+                            ':user_id' => $userId
+                        ]);
+                        $convId = (int) $pdo->lastInsertId();
+                    } else {
+                        $convId = (int) $conv['id'];
+                    }
+                    
+                    // Add current user as member if not already
+                    $pdo->prepare("
+                        INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                        VALUES (:conv_id, :user_id, 'member', NOW())
+                    ")->execute([':conv_id' => $convId, ':user_id' => $userId]);
+                    
+                    $specialGroups[] = [
+                        'id' => $convId,
+                        'title' => $groupTitle,
+                        'type' => 'subject_group',
+                        'description' => $row['mapel_name'],
+                        'icon' => '📚',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                }
+            }
+            
+            // 3. CLASS GROUPS (Dari kelas)
+            if (in_array($userRole, ['guru', 'siswa'], true)) {
+                if ($userRole === 'guru') {
+                    // Guru: grup per kelas yang diampu (ajar OR wali kelas)
+                    // Use two separate queries then merge results to avoid UNION binding issues
+                    $teachingClasses = [];
+                    $advisingClasses = [];
+                    
+                    // Query 1: Classes teaching via jadwal_pelajaran
+                    $stmt1 = $pdo->prepare("
+                        SELECT DISTINCT k.id, k.nama_kelas
+                        FROM jadwal_pelajaran jp
+                        JOIN kelas k ON k.id = jp.kelas_id
+                        WHERE jp.guru_id = :user_id
+                        AND jp.deleted_at IS NULL
+                        AND k.deleted_at IS NULL
+                        ORDER BY k.nama_kelas ASC
+                    ");
+                    $stmt1->execute([':user_id' => $userId]);
+                    $teachingClasses = $stmt1->fetchAll(PDO::FETCH_ASSOC);
+                    
+                    // Query 2: Classes advising via wali_kelas
+                    $stmt2 = $pdo->prepare("
+                        SELECT DISTINCT k.id, k.nama_kelas
+                        FROM wali_kelas wk
+                        JOIN kelas k ON k.id = wk.kelas_id
+                        WHERE wk.guru_id = :user_id
+                        AND wk.deleted_at IS NULL
+                        AND k.deleted_at IS NULL
+                        ORDER BY k.nama_kelas ASC
+                    ");
+                    $stmt2->execute([':user_id' => $userId]);
+                    $advisingClasses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
+                    
+                    // Merge both sets, removing duplicates by id
+                    $allClassesMap = [];
+                    foreach ($teachingClasses as $row) {
+                        $allClassesMap[$row['id']] = $row;
+                    }
+                    foreach ($advisingClasses as $row) {
+                        if (!isset($allClassesMap[$row['id']])) {
+                            $allClassesMap[$row['id']] = $row;
+                        }
+                    }
+                    
+                    // Convert map to array for foreach
+                    $stmt = array_values($allClassesMap);
+                } else {
+                    // Siswa: grup kelas sendiri
+                    $stmt = $pdo->prepare("
+                        SELECT DISTINCT k.id, k.nama_kelas
+                        FROM siswa s
+                        JOIN siswa_kelas sk ON sk.siswa_id = s.id
+                        JOIN kelas k ON k.id = sk.kelas_id
+                        WHERE s.user_id = :user_id
+                        AND s.deleted_at IS NULL
+                        AND k.deleted_at IS NULL
+                    ");
+                    $stmt->execute([':user_id' => $userId]);
+                    $stmt = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                }
+                
+                foreach ($stmt as $kelas) {
+                    $groupTitle = 'Kelas: ' . $kelas['nama_kelas'];
+                    // Find or create conversation
+                    $convStmt = $pdo->prepare("
+                        SELECT id FROM conversations
+                        WHERE title = :title
+                        AND conversation_type = 'class_group'
+                        AND deleted_at IS NULL
+                        LIMIT 1
+                    ");
+                    $convStmt->execute([':title' => $groupTitle]);
+                    $conv = $convStmt->fetch();
+                    
+                    if (!$conv) {
+                        $createStmt = $pdo->prepare("
+                            INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                            VALUES ('class_group', :title, :desc, :user_id, NOW())
+                        ");
+                        $createStmt->execute([
+                            ':title' => $groupTitle,
+                            ':desc' => $kelas['nama_kelas'],
+                            ':user_id' => $userId
+                        ]);
+                        $convId = (int) $pdo->lastInsertId();
+                    } else {
+                        $convId = (int) $conv['id'];
+                    }
+                    
+                    // Add current user as member if not already
+                    $pdo->prepare("
+                        INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                        VALUES (:conv_id, :user_id, 'member', NOW())
+                    ")->execute([':conv_id' => $convId, ':user_id' => $userId]);
+                    
+                    // Auto-add wali kelas if this is a class group
+                    if ($userRole === 'siswa') {
+                        $waliStmt = $pdo->prepare("
+                            SELECT DISTINCT g.user_id
+                            FROM wali_kelas wk
+                            JOIN guru g ON g.id = wk.guru_id
+                            WHERE wk.kelas_id = :kelas_id
+                            AND wk.deleted_at IS NULL
+                            AND g.deleted_at IS NULL
+                        ");
+                        $waliStmt->execute([':kelas_id' => $kelas['id']]);
+                        foreach ($waliStmt as $wali) {
+                            $pdo->prepare("
+                                INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                                VALUES (:conv_id, :user_id, 'member', NOW())
+                            ")->execute([':conv_id' => $convId, ':user_id' => $wali['user_id']]);
+                        }
+                    }
+                    
+                    $specialGroups[] = [
+                        'id' => $convId,
+                        'title' => $groupTitle,
+                        'type' => 'class_group',
+                        'description' => $kelas['nama_kelas'],
+                        'icon' => '👥',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                }
+            }
+            
+            // 4. GURU GROUP (untuk guru saja)
+            if ($userRole === 'guru') {
+                $stmt = $pdo->prepare("
+                    SELECT id, title, description, created_at
+                    FROM conversations
+                    WHERE title LIKE '%Grup Guru%'
+                    AND conversation_type = 'broadcast'
+                    AND deleted_at IS NULL
+                    LIMIT 1
+                ");
+                $stmt->execute();
+                $guruGroup = $stmt->fetch();
+                
+                if (!$guruGroup) {
+                    // Auto-create guru group
+                    $createStmt = $pdo->prepare("
+                        INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                        VALUES ('broadcast', 'Grup Guru', 'Komunikasi antar guru', :user_id, NOW())
+                    ");
+                    $createStmt->execute([':user_id' => $userId]);
+                    $guruGroupId = (int) $pdo->lastInsertId();
+                    
+                    // Auto-add all active teachers
+                    $guruStmt = $pdo->prepare("
+                        SELECT DISTINCT u.id
+                        FROM guru g
+                        JOIN users u ON u.id = g.user_id
+                        WHERE g.deleted_at IS NULL
+                        AND u.deleted_at IS NULL
+                        AND u.role = 'guru'
+                    ");
+                    $guruStmt->execute();
+                    foreach ($guruStmt as $guru) {
+                        $pdo->prepare("
+                            INSERT IGNORE INTO conversation_members (conversation_id, user_id, role, joined_at)
+                            VALUES (:conv_id, :user_id, 'member', NOW())
+                        ")->execute([':conv_id' => $guruGroupId, ':user_id' => $guru['id']]);
+                    }
+                    
+                    $specialGroups[] = [
+                        'id' => $guruGroupId,
+                        'title' => 'Grup Guru',
+                        'type' => 'broadcast',
+                        'description' => '👨‍🏫 Komunikasi antar guru',
+                        'icon' => '👥',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                } else {
+                    $specialGroups[] = [
+                        'id' => (int) $guruGroup['id'],
+                        'title' => $guruGroup['title'],
+                        'type' => 'broadcast',
+                        'description' => '👨‍🏫 Komunikasi antar guru',
+                        'icon' => '👥',
+                        'member_count' => 0,
+                        'members' => []
+                    ];
+                }
+            }
+            
+            return Response::json([
+                'success' => true,
+                'data' => $specialGroups
+            ]);
+            
+        } catch (Exception $e) {
+            return Response::error('Error loading special groups: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
      * POST /api/conversations
-     * Create atau get existing 1:1 conversation
+     * Create 1:1 atau group conversation
      *
-     * Body: { "target_user_id": 5 }
-*/
+     * 1:1 Conversation:
+     *   Body: { "type": "individual", "target_user_id": 5 }
+     *
+     * Group Conversation:
+     *   Body: {
+     *     "type": "group",
+     *     "title": "Matematika A",
+     *     "description": "Diskusi MP Matematika"
+     *   }
+     * Note: Member add via POST /api/conversations/{id}/members/add
+    */
     public function createConversation()
     {
         $userId = $_SESSION['user']['id'];
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
-        $targetId = (int) ($input['target_user_id'] ?? 0);
-// Validasi
-        if ($targetId <= 0) {
-            return Response::error('target_user_id wajib', 400);
-        }
+        $type = trim((string) ($input['type'] ?? 'individual'));
 
         try {
-// Cek permission
-            if (!$this->permissionService->canInitiateChat($userId, $targetId)) {
-                return Response::error('Anda tidak bisa chat dengan user ini', 403);
-            }
+            $pdo = $this->conversationModel->getPdo();
 
-            // Cek existing
-            $existing = $this->conversationModel->getOrCreateIndividual($userId, $targetId);
-            if ($existing) {
+            // ═════ TYPE: INDIVIDUAL (1:1) ═════
+            if ($type === 'individual') {
+                // BLOCK: Siswa tidak boleh membuat japri (individual chat)
+                // Semua komunikasi harus melalui grup (class_group, subject_group, broadcast)
+                if ($userRole === 'siswa') {
+                    return Response::error('Siswa hanya bisa berkomunikasi melalui grup kelas, grup mapel, atau grup guru. Percakapan pribadi tidak diperbolehkan.', 403);
+                }
+                
+                $targetId = (int) ($input['target_user_id'] ?? 0);
+                if ($targetId <= 0) {
+                    return Response::error('target_user_id wajib untuk individual conversation', 400);
+                }
+
+                // Cek permission
+                if (!$this->permissionService->canInitiateChat($userId, $targetId)) {
+                    return Response::error('Anda tidak bisa chat dengan user ini', 403);
+                }
+
+                // Cek existing
+                $existing = $this->conversationModel->getOrCreateIndividual($userId, $targetId);
+                if ($existing) {
+                    return Response::json([
+                        'success' => true,
+                        'data' => ['id' => (int) $existing['id']],
+                        'message' => 'Conversation sudah ada'
+                    ]);
+                }
+
+                // Create
+                $stmt = $pdo->prepare("
+                    INSERT INTO conversations (conversation_type, created_by, created_at)
+                    VALUES ('individual', :user_id, NOW())
+                ");
+                $stmt->execute([':user_id' => $userId]);
+                $convId = (int) $pdo->lastInsertId();
+
+                // Add members
+                $pdo->prepare("
+                    INSERT INTO conversation_members (conversation_id, user_id, role)
+                    VALUES ({$convId}, :user_id, 'member'),
+                           ({$convId}, :target_id, 'member')
+                ")->execute([
+                    ':user_id' => $userId,
+                    ':target_id' => $targetId
+                ]);
+
                 return Response::json([
                     'success' => true,
-                    'data' => ['id' => (int) $existing['id']],
-                    'message' => 'Conversation sudah ada'
+                    'data' => ['id' => (int) $convId],
+                    'message' => 'Conversation dibuat'
+                ], 201);
+            }
+
+            // ═════ TYPE: GROUP ═════
+            elseif ($type === 'group') {
+                $title = trim((string) ($input['title'] ?? ''));
+                $description = trim((string) ($input['description'] ?? ''));
+
+                // Validasi title
+                if (empty($title)) {
+                    return Response::error('title wajib untuk group', 400);
+                }
+
+                if (strlen($title) > 255) {
+                    return Response::error('title max 255 chars', 400);
+                }
+
+                // Cek permission - hanya admin, guru, bisa create group
+                $userRole = $_SESSION['user']['role'] ?? '';
+                if (!in_array($userRole, ['admin', 'guru'], true)) {
+                    return Response::error('Hanya admin & guru yang bisa create group', 403);
+                }
+
+                // Create group
+                $stmt = $pdo->prepare("
+                    INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+                    VALUES ('group', :title, :desc, :user_id, NOW())
+                ");
+                $stmt->execute([
+                    ':title' => $title,
+                    ':desc' => $description ?: null,
+                    ':user_id' => $userId
+                ]);
+                $convId = (int) $pdo->lastInsertId();
+
+                // Add creator sebagai owner
+                $ownerStmt = $pdo->prepare("
+                    INSERT INTO conversation_members (conversation_id, user_id, role)
+                    VALUES (:conv_id, :user_id, 'owner')
+                ");
+                $ownerStmt->execute([
+                    ':conv_id' => $convId,
+                    ':user_id' => $userId
+                ]);
+
+                return Response::json([
+                    'success' => true,
+                    'data' => ['id' => (int) $convId],
+                    'message' => 'Group dibuat'
+                ], 201);
+            }
+
+            else {
+                return Response::error('type harus individual atau group', 400);
+            }
+        } catch (Exception $e) {
+            return Response::error('Error creating conversation: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * POST /api/conversations/{id}/members/add
+     * Add member ke group conversation
+     *
+     * Body: {
+     *   "member_ids": [5, 6, 7],    // array of user IDs
+     *   "role": "member"             // default: member, bisa moderator (owner only)
+     * }
+    */
+    public function addGroupMembers($conversationId)
+    {
+        $userId = $_SESSION['user']['id'];
+        $conversationId = (int) $conversationId;
+        $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+        $memberIds = (array) ($input['member_ids'] ?? []);
+        $role = trim((string) ($input['role'] ?? 'member'));
+
+        try {
+            // Validasi role
+            if (!in_array($role, ['member', 'moderator'], true)) {
+                return Response::error('Role harus member atau moderator', 400);
+            }
+
+            // Cek conversation exists dan user adalah owner/moderator
+            $conversation = $this->conversationModel->getWithMembers($conversationId);
+            if (!$conversation) {
+                return Response::error('Conversation tidak ditemukan', 404);
+            }
+
+            // Validasi conversation type = group
+            if ($conversation['conversation_type'] !== 'group') {
+                return Response::error('Hanya bisa tambah member ke group conversation', 400);
+            }
+
+            // Cek permission - must be owner atau moderator
+            if (!$this->permissionService->canManageMembers($userId, $conversationId)) {
+                return Response::error('Anda tidak punya akses kelola member grup ini', 403);
+            }
+
+            // Validasi member_ids tidak kosong
+            if (empty($memberIds)) {
+                return Response::error('member_ids tidak boleh kosong', 400);
+            }
+
+            // Validasi setiap member bisa dichat (permission app/Services/ChatPermissionService)
+            $pdo = $this->conversationModel->getPdo();
+            $addedCount = 0;
+            $errors = [];
+
+            foreach ($memberIds as $memberId) {
+                $memberId = (int) $memberId;
+                if ($memberId <= 0) {
+                    continue;
+                }
+
+                // Cek user exists
+                $member = $this->userModel->findById($memberId);
+                if (!$member || empty($member['is_active'])) {
+                    $errors[] = "User ID {$memberId} tidak ditemukan atau tidak aktif";
+                    continue;
+                }
+
+                // Cek permission rahasia - guru only add siswa yang diajar / parent siswa, dll
+                if (!$this->permissionService->canInitiateChat($userId, $memberId)) {
+                    $errors[] = "Anda tidak boleh tambah {$member['nama_lengkap']} ke grup ini";
+                    continue;
+                }
+
+                // Cek sudah member
+                $checkStmt = $pdo->prepare("
+                    SELECT id FROM conversation_members
+                    WHERE conversation_id = :conv_id
+                    AND user_id = :user_id
+                    AND deleted_at IS NULL
+                ");
+                $checkStmt->execute([':conv_id' => $conversationId, ':user_id' => $memberId]);
+                if ($checkStmt->fetch()) {
+                    $errors[] = "{$member['nama_lengkap']} sudah menjadi member";
+                    continue;
+                }
+
+                // Insert member
+                $insertStmt = $pdo->prepare("
+                    INSERT INTO conversation_members (conversation_id, user_id, role)
+                    VALUES (:conv_id, :user_id, :role)
+                ");
+                if ($insertStmt->execute([
+                    ':conv_id' => $conversationId,
+                    ':user_id' => $memberId,
+                    ':role' => $role
+                ])) {
+                    $addedCount++;
+                }
+            }
+
+            return Response::json([
+                'success' => true,
+                'data' => [
+                    'added_count' => $addedCount,
+                    'errors' => $errors
+                ],
+                'message' => "{$addedCount} member ditambahkan"
+            ]);
+        } catch (Exception $e) {
+            return Response::error('Error adding members: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * DELETE /api/conversations/{id}/members/{memberId}
+     * Remove member dari group conversation (soft delete)
+     *
+     * Query: none
+    */
+    public function removeGroupMember($conversationId, $memberId)
+    {
+        $userId = $_SESSION['user']['id'];
+        $conversationId = (int) $conversationId;
+        $memberId = (int) $memberId;
+
+        try {
+            // Cek conversation exists
+            $conversation = $this->conversationModel->getWithMembers($conversationId);
+            if (!$conversation) {
+                return Response::error('Conversation tidak ditemukan', 404);
+            }
+
+            // Validasi conversation type = group
+            if ($conversation['conversation_type'] !== 'group') {
+                return Response::error('Hanya bisa remove member dari group conversation', 400);
+            }
+
+            // Cek permission
+            // Case 1: Remover adalah owner/moderator
+            // Case 2: User menghapus dirinya sendiri
+            $isOwnerOrModerator = $this->permissionService->canManageMembers($userId, $conversationId);
+            $isRemovingSelf = ($userId === $memberId);
+
+            if (!$isOwnerOrModerator && !$isRemovingSelf) {
+                return Response::error('Anda tidak punya akses remove member', 403);
+            }
+
+            // Soft delete member
+            $pdo = $this->conversationModel->getPdo();
+            $stmt = $pdo->prepare("
+                UPDATE conversation_members
+                SET deleted_at = NOW(),
+                    deleted_by = :remover_id,
+                    left_at = NOW()
+                WHERE conversation_id = :conv_id
+                AND user_id = :member_id
+                AND deleted_at IS NULL
+            ");
+            if ($stmt->execute([
+                ':conv_id' => $conversationId,
+                ':member_id' => $memberId,
+                ':remover_id' => $userId
+            ])) {
+                return Response::json([
+                    'success' => true,
+                    'message' => 'Member dihapus dari grup'
                 ]);
             }
 
-            // Create
+            return Response::error('Gagal remove member', 500);
+        } catch (Exception $e) {
+            return Response::error('Error removing member: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * GET /api/conversations/{id}/members
+     * List semua member dari group (buat UI)
+    */
+    public function getGroupMembers($conversationId)
+    {
+        $userId = $_SESSION['user']['id'];
+        $conversationId = (int) $conversationId;
+
+        try {
+            // Cek permission - must be member
+            if (!$this->permissionService->canReadConversation($userId, $conversationId)) {
+                return Response::error('Anda tidak punya akses group ini', 403);
+            }
+
+            // Get members
             $pdo = $this->conversationModel->getPdo();
             $stmt = $pdo->prepare("
-                INSERT INTO conversations (conversation_type, created_by, created_at)
-                VALUES ('individual', :user_id, NOW())
+                SELECT
+                    cm.user_id,
+                    cm.role,
+                    cm.joined_at,
+                    u.nama_lengkap,
+                    u.email,
+                    u.role as user_role,
+                    u.foto
+                FROM conversation_members cm
+                JOIN users u ON u.id = cm.user_id
+                WHERE cm.conversation_id = :conv_id
+                AND cm.deleted_at IS NULL
+                AND u.deleted_at IS NULL
+                ORDER BY
+                    CASE WHEN cm.role = 'owner' THEN 1
+                         WHEN cm.role = 'moderator' THEN 2
+                         ELSE 3
+                    END,
+                    u.nama_lengkap ASC
             ");
-            $stmt->execute([':user_id' => $userId]);
-            $convId = (int) $pdo->lastInsertId();
-// Add members (use literal conv_id to avoid duplicate param issue)
-            $pdo->prepare("
-                INSERT INTO conversation_members (conversation_id, user_id, role)
-                VALUES ({$convId}, :user_id, 'member'),
-                       ({$convId}, :target_id, 'member')
-            ")->execute([
-                ':user_id' => $userId,
-                ':target_id' => $targetId
-            ]);
+            $stmt->execute([':conv_id' => $conversationId]);
+            $members = $stmt->fetchAll();
+
+            $result = array_map(function ($m) {
+                return [
+                    'user_id' => (int) $m['user_id'],
+                    'nama_lengkap' => $m['nama_lengkap'],
+                    'email' => $m['email'],
+                    'role' => $m['role'],
+                    'user_role' => $m['user_role'],
+                    'foto' => $this->resolveUserFotoUrl((string) ($m['foto'] ?? ''), (string) ($m['user_role'] ?? '')),
+                    'joined_at' => $m['joined_at']
+                ];
+            }, $members);
+
             return Response::json([
                 'success' => true,
-                'data' => ['id' => (int) $convId],
-                'message' => 'Conversation dibuat'
-            ], 201);
+                'data' => $result,
+                'total' => count($result)
+            ]);
         } catch (Exception $e) {
-            return Response::error('Error creating conversation: ' . $e->getMessage(), 500);
+            return Response::error('Error getting members: ' . $e->getMessage(), 500);
         }
     }
 
@@ -370,6 +1073,31 @@ class ChatController extends Controller
             $messageId = $this->messageModel->createMessage($conversationId, $userId, $messageText, $replyToId, $attachmentPath, $mimeType, $fileSize);
             if (!$messageId) {
                 return Response::error('Gagal menyimpan pesan', 500);
+            }
+
+            // Get conversation details untuk audit logging
+            $conversation = $this->conversationModel->getWithMembers($conversationId);
+            if ($conversation && $conversation['conversation_type'] === 'group') {
+                // Get member IDs untuk audit log
+                $pdo = $this->conversationModel->getPdo();
+                $stmt = $pdo->prepare("
+                    SELECT user_id FROM conversation_members
+                    WHERE conversation_id = :conv_id
+                    AND deleted_at IS NULL
+                    AND user_id != :sender_id
+                ");
+                $stmt->execute([':conv_id' => $conversationId, ':sender_id' => $userId]);
+                $members = $stmt->fetchAll();
+                $memberIds = array_map(fn($m) => (int)$m['user_id'], $members);
+                
+                // Log audit: group message sent
+                $this->auditLog->logGroupMessage(
+                    $userId,
+                    $conversationId,
+                    $messageId,
+                    'send',
+                    $memberIds
+                );
             }
 
             // Notify other members
@@ -648,7 +1376,7 @@ class ChatController extends Controller
             // Check if user has chat notifications enabled
             if (!empty($preferences)) {
                 // Send push notification if enabled
-                if (!empty($preferences['push_chat'])) {
+                if (!empty($preferences['notify_chat'])) {
                     $this->notificationService->notify(
                         $recipientId,
                         "📧 Pesan dari {$senderName}",
@@ -683,7 +1411,7 @@ class ChatController extends Controller
 
                     if (!empty($recipientPhone)) {
                         $smsHelper = new SMSGatewayHelper();
-                        $smsHelper->queue(
+                        $smsHelper->queueSMS(
                             $recipientPhone,
                             "Pesan dari {$senderName}: {$messagePreview}"
                         );
