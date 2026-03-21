@@ -143,6 +143,7 @@ debug*.bat
 debug*.ps1
 debug*.sh
 debug*.*
+debug/
 
 alat_*.php
 alat_*.sh
