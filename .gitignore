@@ -314,6 +314,8 @@ public/batch-*.php
 *_verify.php
 *-verify.php
 *_verify_*.php
+*_VERIFICATION.php
+*-VERIFICATION.php
 comprehensive_*.php
 final_verify_*.php
 
