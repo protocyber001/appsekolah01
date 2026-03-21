@@ -93,10 +93,69 @@ const PengaturanModule = (() => {
             }
         });
     }
+    // ── Session Timeout Settings ───────────────────────────────────────────
+    function initSessionTimeout() {
+        const smartphoneInput = document.getElementById('session_timeout_smartphone');
+        const desktopInput = document.getElementById('session_timeout_desktop');
+        const smartphoneDisplay = document.getElementById('smartphone-display');
+        const desktopDisplay = document.getElementById('desktop-display');
+
+        if (!smartphoneInput || !desktopInput) return;
+
+        // Helper function to format seconds to readable duration
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            
+            if (hours > 0 && minutes > 0) {
+                return `${hours} jam ${minutes} menit`;
+            } else if (hours > 0) {
+                return `${hours} jam`;
+            } else {
+                return `${minutes} menit`;
+            }
+        }
+
+        // Update display text
+        function updateDisplay(input, display) {
+            const seconds = parseInt(input.value) || 0;
+            const formatted = formatDuration(seconds);
+            display.textContent = `⏱️ ${formatted}`;
+        }
+
+        // Setup change listeners
+        smartphoneInput.addEventListener('change', () => updateDisplay(smartphoneInput, smartphoneDisplay));
+        desktopInput.addEventListener('change', () => updateDisplay(desktopInput, desktopDisplay));
+
+        // Setup preset buttons
+        document.querySelectorAll('.btn-group button[data-set-value]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const value = parseInt(btn.dataset.setValue);
+                
+                // Determine which input to update based on parent card
+                const card = btn.closest('.card');
+                const input = card.querySelector('input[type="number"]');
+                
+                if (input) {
+                    input.value = value;
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        // Initial display update
+        updateDisplay(smartphoneInput, smartphoneDisplay);
+        updateDisplay(desktopInput, desktopDisplay);
+    }
+
     // ── Public init ─────────────────────────────────────────────────────────
     function init() {
         initImagePreviews();
-        initFormConfirm();        initQrSection();    }
+        initFormConfirm();
+        initSessionTimeout();
+        initQrSection();
+    }
 
     return { init };
 })();

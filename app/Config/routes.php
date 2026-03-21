@@ -223,6 +223,7 @@ Router::add('GET', '/pengumuman/edit/{id}', 'PengumumanController', 'edit', ['au
 Router::add('GET', '/pengaturan', 'PengaturanController', 'index', ['auth', 'role:admin']);
 Router::add('POST', '/pengaturan/update', 'PengaturanController', 'update', ['auth', 'role:admin']);
 Router::add('POST', '/pengaturan/update-qr', 'PengaturanController', 'updateQr', ['auth', 'role:admin']);
+Router::add('POST', '/pengaturan/update-session-timeout', 'PengaturanController', 'updateSessionTimeout', ['auth', 'role:admin']);
 Router::add('POST', '/api/pengaturan/regenerate-tokens', 'PengaturanController', 'regenerateTokens', ['auth', 'role:admin']);
 // ── KARTU QR SISWA (Admin Only) ────────────────────────────────────────────────
 Router::add('GET', '/absensi/kartu-qr', 'KartuQrController', 'index', ['auth', 'role:admin']);

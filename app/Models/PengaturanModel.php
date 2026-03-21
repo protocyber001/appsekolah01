@@ -33,19 +33,21 @@ class PengaturanModel extends Model
             ");
             $this->pdo->exec("
                 INSERT INTO pengaturan (nama_pengaturan, nilai_pengaturan) VALUES
-                ('nama_sekolah',      'Nama Sekolah Default'),
-                ('alamat_sekolah',    'Alamat Sekolah Default'),
-                ('telepon_sekolah',   ''),
-                ('email_sekolah',     ''),
-                ('website_sekolah',   ''),
-                ('logo_sekolah',      ''),
-                ('banner_web',        ''),
-                ('peta_lokasi',       ''),
-                ('auto_purge_days',   '0'),
-                ('qr_token_length',   '32'),
-                ('qr_token_prefix',   'SKL'),
-                ('qr_card_expiry',    '0'),
-                ('qr_scan_mode',      'petugas')
+                ('nama_sekolah',                    'Nama Sekolah Default'),
+                ('alamat_sekolah',                  'Alamat Sekolah Default'),
+                ('telepon_sekolah',                 ''),
+                ('email_sekolah',                   ''),
+                ('website_sekolah',                 ''),
+                ('logo_sekolah',                    ''),
+                ('banner_web',                      ''),
+                ('peta_lokasi',                     ''),
+                ('auto_purge_days',                 '0'),
+                ('qr_token_length',                 '32'),
+                ('qr_token_prefix',                 'SKL'),
+                ('qr_card_expiry',                  '0'),
+                ('qr_scan_mode',                    'petugas'),
+                ('session_timeout_smartphone',      '21600'),
+                ('session_timeout_desktop',         '3600')
             ");
         } else {
             // Pastikan kolom baru ada jika tabel sudah lama dibuat
@@ -60,6 +62,12 @@ class PengaturanModel extends Model
                 'qr_card_expiry'   => '0',     // hari, 0 = tidak pernah expired
                 'qr_scan_mode'     => 'petugas', // petugas | mandiri | keduanya
             ];
+            $sessionDefaults = [
+                'session_timeout_smartphone' => '21600',  // 6 jam
+                'session_timeout_desktop'    => '3600',   // 1 jam
+            ];
+            $defaults = array_merge($defaults, $sessionDefaults);
+            
             foreach ($defaults as $nama => $nilai) {
                 if (!in_array($nama, $existing)) {
                     $stmt = $this->pdo->prepare(
@@ -140,5 +148,20 @@ class PengaturanModel extends Model
         $ok = $stmt->execute([':path' => $path]);
         self::clearCache();
         return $ok;
+    }
+
+    /**
+     * Get session timeout settings
+     *
+     * @return array ['smartphone' => 21600, 'desktop' => 3600]
+     */
+    public function getSessionTimeouts(): array
+    {
+        $settings = self::getCached();
+        
+        return [
+            'smartphone' => (int)($settings['session_timeout_smartphone'] ?? 21600),
+            'desktop'    => (int)($settings['session_timeout_desktop'] ?? 3600),
+        ];
     }
 }

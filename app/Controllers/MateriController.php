@@ -13,11 +13,14 @@ class MateriController extends Controller
     private MateriModel $materiModel;
     private SubmissionModel $submissionModel;
     private SiswaModel $siswaModel;
+    private QuizController $quizController;
+
     public function __construct()
     {
         $this->materiModel = new MateriModel();
         $this->submissionModel = new SubmissionModel();
         $this->siswaModel = new SiswaModel();
+        $this->quizController = new QuizController();
     }
 
     /**
@@ -83,16 +86,23 @@ class MateriController extends Controller
         $user = $this->authUser();
         $submission = null;
         $kelasSederajat = [];
+        $quiz = null;
+
         if ($user['role'] === 'siswa') {
-        // Get student's submission if exists
+            // Get student's submission if exists
             $siswa = $this->siswaModel->getByUserId($user['id']);
             if ($siswa) {
                 $submission = $this->submissionModel->getByMateriSiswa($id, $siswa['id']);
             }
         } elseif ($user['role'] === 'guru' && !empty($materi['tingkat'])) {
-        // Get parallel classes for duplication (guru only)
+            // Get parallel classes for duplication (guru only)
             // Only if materi has tingkat set (via kelas relationship)
             $kelasSederajat = (new KelasModel())->getKelasSederajat($materi['tingkat'], $materi['kelas_id']);
+        }
+
+        // Load quiz questions if this is a quiz materi
+        if ($materi['tipe'] === 'kuis') {
+            $quiz = $this->quizController->getQuiz($id);
         }
 
         $this->view('e-learning/detail-materi', [
@@ -101,6 +111,7 @@ class MateriController extends Controller
             'student_submission' => $submission,
             'user_role' => $user['role'],
             'kelas_sederajat' => $kelasSederajat,
+            'quiz' => $quiz,
             'scripts' => ['e-learning'],
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
@@ -192,20 +203,21 @@ class MateriController extends Controller
             ];
 // Handle konten based on tipe
             if ($data['tipe'] === 'kuis' && !empty($data['quiz_json'])) {
-// Validate and store quiz JSON
+                // Validate quiz JSON format
                 try {
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
                         Response::json(['success' => false, 'message' => 'Format soal kuis tidak valid'], 422);
                         return;
                     }
-                    $materiData['konten'] = $data['quiz_json'];
+                    // Store quiz data as empty konten (will be stored in normalized tables)
+                    $materiData['konten'] = json_encode(['meta' => 'Quiz stored in normalized tables']);
                 } catch (\Exception $e) {
                     Response::json(['success' => false, 'message' => 'Format JSON soal kuis tidak valid'], 422);
                     return;
                 }
             } else {
-            // Default konten untuk non-kuis
+                // Default konten untuk non-kuis
                 $materiData['konten'] = $data['konten'] ?? '';
             }
 
@@ -242,6 +254,17 @@ class MateriController extends Controller
 
             $id = $this->materiModel->create($materiData);
             if ($id) {
+                // If quiz, store questions in normalized tables
+                if ($data['tipe'] === 'kuis' && !empty($data['quiz_json'])) {
+                    try {
+                        $quizData = json_decode($data['quiz_json'], true);
+                        $this->quizController->store((int)$id, $quizData);
+                    } catch (\Exception $e) {
+                        error_log('[MateriController::store] Quiz storage error: ' . $e->getMessage());
+                        // Don't fail materi creation if quiz storage fails
+                    }
+                }
+
                 Response::json([
                     'success' => true,
                     'message' => 'Materi berhasil dibuat',
@@ -255,12 +278,6 @@ class MateriController extends Controller
             Response::json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
-            ], 500);
-        } catch (\Throwable $t) {
-            error_log('[MateriController::store] Fatal Error: ' . $t->getMessage() . '\n' . $t->getTraceAsString());
-            Response::json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan fatal server'
             ], 500);
         }
     }

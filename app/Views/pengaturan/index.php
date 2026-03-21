@@ -175,6 +175,140 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     </div>
 </div>
 
+<!-- ── Pengaturan Session Timeout ─────────────────────────────────────────── -->
+<div class="card mt-4">
+    <div class="card-header bg-info-soft">
+        <h5 class="card-title mb-0"><i class="fas fa-clock"></i> Pengaturan Session Timeout</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            Konfigurasi durasi session active sesuai jenis device. Session akan otomatis logout
+            setelah idle time melampaui durasi yang ditentukan.
+        </p>
+
+        <form action="<?= url('/pengaturan/update-session-timeout') ?>" method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+            <!-- Session Smartphone -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="card border-info">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-mobile-alt text-info"></i> Session Smartphone
+                            </h6>
+                            <p class="text-muted small mb-3">
+                                Durasi session untuk user yang login dari smartphone (iPhone, Android Phone).
+                            </p>
+
+                            <div class="mb-3">
+                                <label for="session_timeout_smartphone" class="form-label fw-semibold">
+                                    Timeout (detik) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="number"
+                                           class="form-control"
+                                           id="session_timeout_smartphone"
+                                           name="session_timeout_smartphone"
+                                           value="<?= (int)($pengaturan['session_timeout_smartphone'] ?? 21600) ?>"
+                                           min="1800"
+                                           max="86400"
+                                           step="60"
+                                           required>
+                                    <span class="input-group-text">detik</span>
+                                </div>
+
+                                <div id="smartphone-display" class="mt-2 text-success fw-semibold">
+                                    <!-- Akan di-update via JavaScript -->
+                                </div>
+
+                                <div class="form-text">
+                                    Min: 30 menit (1800), Max: 24 jam (86400).
+                                    Contoh: 21600 = 6 jam.
+                                </div>
+                            </div>
+
+                            <!-- Preset buttons -->
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-info"
+                                        data-set-value="3600" data-label="1 jam">1 jam</button>
+                                <button type="button" class="btn btn-sm btn-outline-info"
+                                        data-set-value="10800" data-label="3 jam">3 jam</button>
+                                <button type="button" class="btn btn-sm btn-outline-info"
+                                        data-set-value="21600" data-label="6 jam">6 jam</button>
+                                <button type="button" class="btn btn-sm btn-outline-info"
+                                        data-set-value="43200" data-label="12 jam">12 jam</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Desktop -->
+                <div class="col-md-6">
+                    <div class="card border-secondary">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-laptop text-secondary"></i> Session Desktop/Tablet
+                            </h6>
+                            <p class="text-muted small mb-3">
+                                Durasi session untuk user yang login dari desktop, laptop, atau tablet.
+                            </p>
+
+                            <div class="mb-3">
+                                <label for="session_timeout_desktop" class="form-label fw-semibold">
+                                    Timeout (detik) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="number"
+                                           class="form-control"
+                                           id="session_timeout_desktop"
+                                           name="session_timeout_desktop"
+                                           value="<?= (int)($pengaturan['session_timeout_desktop'] ?? 3600) ?>"
+                                           min="1800"
+                                           max="86400"
+                                           step="60"
+                                           required>
+                                    <span class="input-group-text">detik</span>
+                                </div>
+
+                                <div id="desktop-display" class="mt-2 text-success fw-semibold">
+                                    <!-- Akan di-update via JavaScript -->
+                                </div>
+
+                                <div class="form-text">
+                                    Min: 30 menit (1800), Max: 24 jam (86400).
+                                    Contoh: 3600 = 1 jam.
+                                </div>
+                            </div>
+
+                            <!-- Preset buttons -->
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-set-value="1800" data-label="30 min">30 min</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-set-value="3600" data-label="1 jam">1 jam</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-set-value="7200" data-label="2 jam">2 jam</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-set-value="14400" data-label="4 jam">4 jam</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-info">
+                    <i class="fas fa-save"></i> Simpan Session Timeout
+                </button>
+                <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Batal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- ── Pengaturan Absensi QR ─────────────────────────────────────────────── -->
 <div class="card mt-4"
      id="qr-settings-app"

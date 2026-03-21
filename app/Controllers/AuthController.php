@@ -157,6 +157,32 @@ class AuthController extends Controller
         $tracker->resetAttempts($email, $clientIp);
         // Login berhasil - regenerate session ID untuk keamanan
         session_regenerate_id(true);
+        
+        // ── Detect device type (mobile/desktop) ──────────────────────────────────
+        // Gunakan DeviceDetector untuk mendeteksi smartphone/tablet
+        DeviceDetector::setUserAgent();
+        $isMobile = DeviceDetector::isMobile();
+        $isSmartphone = DeviceDetector::isSmartphone();
+        
+        // Simpan device info ke session
+        $_SESSION['device_mobile'] = $isMobile;
+        $_SESSION['device_smartphone'] = $isSmartphone;
+        $_SESSION['device_info'] = [
+            'user_agent' => DeviceDetector::getUserAgent(),
+            'is_mobile' => $isMobile,
+            'is_smartphone' => $isSmartphone,
+            'is_tablet' => DeviceDetector::isTablet(),
+            'is_desktop' => DeviceDetector::isDesktop(),
+            'os' => DeviceDetector::getOS(),
+            'browser' => DeviceDetector::getBrowser(),
+        ];
+        
+        // Device info sudah tersimpan di $_SESSION
+        // Session timeout sudah diset di public/index.php SEBELUM session_start()
+        // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
+        error_log('[LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP') 
+                . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
+        
         // Simpan data user ke session
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
@@ -311,7 +337,33 @@ class AuthController extends Controller
 
         // Regenerate session ID untuk keamanan
         session_regenerate_id(true);
-// Set session user (sama seperti login manual)
+        
+        // ── Detect device type (mobile/desktop) ──────────────────────────────────
+        // Gunakan DeviceDetector untuk mendeteksi smartphone/tablet
+        DeviceDetector::setUserAgent();
+        $isMobile = DeviceDetector::isMobile();
+        $isSmartphone = DeviceDetector::isSmartphone();
+        
+        // Simpan device info ke session
+        $_SESSION['device_mobile'] = $isMobile;
+        $_SESSION['device_smartphone'] = $isSmartphone;
+        $_SESSION['device_info'] = [
+            'user_agent' => DeviceDetector::getUserAgent(),
+            'is_mobile' => $isMobile,
+            'is_smartphone' => $isSmartphone,
+            'is_tablet' => DeviceDetector::isTablet(),
+            'is_desktop' => DeviceDetector::isDesktop(),
+            'os' => DeviceDetector::getOS(),
+            'browser' => DeviceDetector::getBrowser(),
+        ];
+        
+        // Device info sudah tersimpan di $_SESSION
+        // Session timeout sudah diset di public/index.php SEBELUM session_start()
+        // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
+        error_log('[QR LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP') 
+                . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
+        
+        // Set session user (sama seperti login manual)
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
             'id'   => $user['id'],

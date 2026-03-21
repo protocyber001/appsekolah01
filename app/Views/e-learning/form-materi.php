@@ -131,6 +131,47 @@
                             <small class="text-muted d-block mt-1">
                                 Opsional: Gunakan untuk instruksi kuis atau detail tambahan tugas
                             </small>
+
+                            <!-- JSON Format Spoiler for Quiz -->
+                            <details class="mt-3 p-3 bg-light border rounded" style="cursor: pointer;">
+                                <summary style="font-weight: 600; color: #0d6efd;">
+                                    📋 Format JSON untuk Kuis (Klik untuk lihat)
+                                </summary>
+                                <div class="mt-3" style="overflow-x: auto;">
+                                    <pre style="background: #f8f9fa; padding: 12px; border-radius: 4px; font-size: 13px;"><code>{
+  "questions": [
+    {
+      "text": "Ibukota Indonesia?",
+      "type": "multiple_choice",
+      "options": ["Jakarta", "Bandung", "Medan", "Yogyakarta"],
+      "correct": 0,
+      "points": 10
+    },
+    {
+      "text": "Jelaskan siklus air!",
+      "type": "essay",
+      "points": 25
+    },
+    {
+      "text": "Indonesia adalah negara kepulauan",
+      "type": "true_false",
+      "correct": 0,
+      "points": 10
+    }
+  ]
+}</code></pre>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    💡 <strong>Penjelasan:</strong>
+                                    <ul style="margin-top: 8px; margin-bottom: 0;">
+                                        <li><code>text</code>: Pertanyaan/soal</li>
+                                        <li><code>type</code>: Jenis soal (multiple_choice, essay, true_false)</li>
+                                        <li><code>options</code>: Pilihan jawaban (untuk multiple_choice & true_false)</li>
+                                        <li><code>correct</code>: Index jawaban benar (0=A, 1=B, 2=C, dll)</li>
+                                        <li><code>points</code>: Nilai/bobot soal</li>
+                                    </ul>
+                                </small>
+                            </details>
                         </div>
 
                         <!-- Scheduled Publish Date (Tanggal Publikasi) -->

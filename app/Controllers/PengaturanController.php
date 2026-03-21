@@ -150,4 +150,49 @@ class PengaturanController extends Controller
             'message' => "Token QR {$count} siswa aktif berhasil diperbarui.",
         ]);
     }
+
+    // ── Pengaturan Session Timeout ────────────────────────────────────────────
+
+    /**
+     * Update session timeout untuk smartphone dan desktop
+     * HANYA validasi field timeout, bukan field lain
+     * Route terpisah agar tidak conflict dengan validasi update() untuk info sekolah
+     */
+    public function updateSessionTimeout(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+            return;
+        }
+
+        $this->validateCsrf();
+
+        // Parse timeout values
+        $smartphoneTimeout = (int)($_POST['session_timeout_smartphone'] ?? 21600);
+        $desktopTimeout = (int)($_POST['session_timeout_desktop'] ?? 3600);
+
+        // Validasi timeout: minimal 30 menit (1800s), maksimal 24 jam (86400s)
+        if ($smartphoneTimeout < 1800 || $smartphoneTimeout > 86400) {
+            $_SESSION['flash_error'] = 'Session timeout smartphone harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
+            header('Location: ' . url('/pengaturan'));
+            exit;
+        }
+
+        if ($desktopTimeout < 1800 || $desktopTimeout > 86400) {
+            $_SESSION['flash_error'] = 'Session timeout desktop harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
+            header('Location: ' . url('/pengaturan'));
+            exit;
+        }
+
+        // Update ke database
+        $pengaturanModel = new PengaturanModel();
+        $pengaturanModel->updatePengaturan([
+            'session_timeout_smartphone' => (string)$smartphoneTimeout,
+            'session_timeout_desktop'    => (string)$desktopTimeout,
+        ]);
+
+        $_SESSION['flash_success'] = 'Pengaturan session timeout berhasil disimpan.';
+        header('Location: ' . url('/pengaturan'));
+        exit;
+    }
 }

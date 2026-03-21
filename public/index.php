@@ -57,15 +57,49 @@ spl_autoload_register(function ($className) {
     }
 });
 
-// ── 4. Session Setup dengan Opsi Keamanan ───────────────────────────────────
-session_start([
-    'name'            => APP_SESSION_NAME,   // Custom session name dari konstanta
-    'cookie_httponly' => true,               // Cegah XSS akses cookie via JavaScript
-    'cookie_secure'   => true,               // Hanya kirim cookie via HTTPS
-    'cookie_samesite' => 'Lax',              // Cegah CSRF via cross-site request
-    'use_strict_mode' => true,               // Reject session ID dari browser
-    'use_only_cookies' => true,              // Jangan pakai session ID dari URL
-]);
+// ── 4. Determine Session Lifetime Based on Device Type (SEBELUM session_start()) ────
+// Teknik device detection HARUS dilakukan SEBELUM session_start()
+// agar gc_maxlifetime bisa diset dengan benar di session config
+$deviceDetector = new DeviceDetector();
+$isSmartphone = $deviceDetector->isSmartphone();
+
+// Tentukan timeout default berdasarkan device type
+// - Smartphone: 6 jam (21600 detik)
+// - Desktop: 1 jam (3600 detik)
+$sessionLifetime = $isSmartphone ? 21600 : 3600;
+
+// ⚠️ PENTING: Jika database sudah siap, baca konfigurasi dari settings
+// Jika database belum siap atau error, gunakan default di atas
+try {
+    if (class_exists('PengaturanModel')) {
+        $pengaturanModel = new PengaturanModel();
+        $settings = $pengaturanModel->getSessionTimeouts();
+        $sessionLifetime = $isSmartphone ? 
+            $settings['smartphone'] : 
+            $settings['desktop'];
+    }
+} catch (Exception $e) {
+    // Fallback ke default jika DB error (database belum terhubung, etc)
+    $sessionLifetime = $isSmartphone ? 21600 : 3600;
+}
+
+$cookieLifetime = $sessionLifetime;
+
+// ── 5. Session Setup dengan Opsi Keamanan ───────────────────────────────────
+// ✓ PENTING: gc_maxlifetime harus diset DI SINI sebelum session_start()
+// ✗ JANGAN coba set dengan ini_set() SETELAH session_start() — ini akan error!
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start([
+        'name'              => APP_SESSION_NAME,   // Custom session name dari konstanta
+        'cookie_httponly'   => true,               // Cegah XSS akses cookie via JavaScript
+        'cookie_secure'     => true,               // Hanya kirim cookie via HTTPS
+        'cookie_samesite'   => 'Lax',              // Cegah CSRF via cross-site request
+        'cookie_lifetime'   => $cookieLifetime,    // Cookie lifetime (detik) — 0 = session cookie
+        'use_strict_mode'   => true,               // Reject session ID dari browser
+        'use_only_cookies'  => true,               // Jangan pakai session ID dari URL
+        'gc_maxlifetime'    => $sessionLifetime,   // ✓ Session lifetime diset dengan benar
+    ]);
+}
 
 // Generate CSRF token jika belum ada
 if (!isset($_SESSION['csrf_token'])) {
