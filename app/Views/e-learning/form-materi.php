@@ -228,6 +228,8 @@
 const materiForm = document.getElementById('form-materi');
 const tipeField = document.getElementById('tipe');
 const materialFieldsDiv = document.getElementById('material-fields');
+// Store original konten value untuk digunakan saat kuis
+const materiKonten = <?= json_encode($materi['konten'] ?? '') ?>;
 
 function updateMaterialFields() {
     const tipe = tipeField.value;
@@ -293,17 +295,61 @@ function updateMaterialFields() {
     } else if (tipe === 'kuis') {
         materialFieldsDiv.innerHTML = `
             <div class="alert alert-info">
-                <i class="fas fa-graduation-cap"></i> <strong>Input Soal Kuis</strong><br>
-                <small>Format JSON. Setiap soal harus memiliki pertanyaan, tipe, dan pilihan jawaban.</small>
+                <i class="fas fa-graduation-cap"></i> <strong>Input Soal Kuis (JSON Format)</strong><br>
+                <small>Dukung 3 tipe: <strong>pilihan_ganda</strong>, <strong>benar_salah</strong>, <strong>essay</strong></small>
             </div>
             <div class="mb-3">
-                <label for="quiz_json" class="form-label">Data Kuis (JSON) <span class="text-danger">*</span></label>
-                <textarea class="form-control" id="quiz_json" name="quiz_json" rows="6"
-                         placeholder='[{"pertanyaan":"Apa ibukota Indonesia?","tipe":"pilihan_ganda","pilihan":["Jakarta","Bandung","Yogyakarta"],"jawaban_benar":0}]'
-                         required>${document.getElementById('konten')?.value || ''}</textarea>
-                <small class="text-muted d-block mt-1">
-                    Masukkan soal dalam format JSON. Gunakan <strong>jawaban_benar</strong> sebagai index pilihan yang benar (0-based).
-                </small>
+                <label for="quiz_json" class="form-label">Data Kuis (JSON Array) <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="quiz_json" name="quiz_json" rows="8"
+                         placeholder='[{"pertanyaan":"...","tipe":"pilihan_ganda","pilihan":[],"jawaban_benar":0}]'
+                         required>${materiKonten}</textarea>
+                
+                <!-- Format Guide -->
+                <div class="mt-3 p-3 bg-light rounded border-start border-3" style="border-color: #0d6efd;">
+                    <strong style="font-size: 14px; color: #0d6efd;">📝 Format JSON yang Didukung:</strong>
+                    
+                    <div class="mt-2">
+                        <p style="margin: 0; font-weight: 600; color: #333;">1️⃣ Pilihan Ganda (pilihan_ganda)</p>
+                        <code style="background: #f8f9fa; padding: 8px; border-radius: 3px; display: block; margin-top: 4px; overflow-x: auto;">
+{
+  "pertanyaan": "Apa ibukota Indonesia?",
+  "tipe": "pilihan_ganda",
+  "pilihan": ["Jakarta", "Bandung", "Medan", "Yogyakarta"],
+  "jawaban_benar": 0
+}
+                        </code>
+                    </div>
+
+                    <div class="mt-3">
+                        <p style="margin: 0; font-weight: 600; color: #333;">2️⃣ Benar-Salah (benar_salah)</p>
+                        <code style="background: #f8f9fa; padding: 8px; border-radius: 3px; display: block; margin-top: 4px; overflow-x: auto;">
+{
+  "pertanyaan": "Indonesia adalah negara kepulauan",
+  "tipe": "benar_salah",
+  "jawaban_benar": 1
+}
+                        </code>
+                        <small class="text-muted">jawaban_benar: 1=Benar, 0=Salah</small>
+                    </div>
+
+                    <div class="mt-3">
+                        <p style="margin: 0; font-weight: 600; color: #333;">3️⃣ Essay (essay)</p>
+                        <code style="background: #f8f9fa; padding: 8px; border-radius: 3px; display: block; margin-top: 4px; overflow-x: auto;">
+{
+  "pertanyaan": "Jelaskan siklus air dalam hidup!",
+  "tipe": "essay",
+  "explanation": "(Opsional) Penjelasan jawaban untuk guru"
+}
+                        </code>
+                        <small class="text-muted">Essay tidak perlu jawaban_benar, akan di-grade manual oleh guru</small>
+                    </div>
+
+                    <small class="d-block mt-3 text-muted">
+                        ℹ️ Format baru: gunakan <code>pertanyaan</code>, <code>pilihan</code>, <code>jawaban_benar</code><br>
+                        ℹ️ Format lama: gunakan <code>text</code>, <code>options</code>, <code>correct</code> (masih didukung)
+                    </small>
+                </div>
+
                 <div id="quiz_preview" class="mt-3" style="display:none; padding: 12px; background: #f0f8ff; border-left: 3px solid #007bff; border-radius: 4px;">
                     <strong>Preview Soal:</strong>
                     <div id="preview_content"></div>
@@ -326,17 +372,51 @@ function updateMaterialFields() {
                         const preview = document.getElementById('quiz_preview');
                         const previewContent = document.getElementById('preview_content');
                         
-                        previewContent.innerHTML = soal.map((s, i) => `
-                            <div style="margin-bottom: 12px; padding: 8px; background: white; border-radius: 3px;">
-                                <strong>${i + 1}. ${s.pertanyaan}</strong><br>
-                                ${Array.isArray(s.pilihan) ? s.pilihan.map((p, idx) => `
+                        previewContent.innerHTML = soal.map((s, i) => {
+                            let html = `<div style="margin-bottom: 12px; padding: 8px; background: white; border-radius: 3px; border-left: 3px solid #ddd;">
+                                <strong>${i + 1}. ${s.pertanyaan || s.text || '(tanpa pertanyaan)'}</strong><br>
+                                <small style="color: #666;">Tipe: ${s.tipe || s.type || 'pilihan_ganda'}</small>`;
+                            
+                            // Pilihan Ganda
+                            if ((s.tipe === 'pilihan_ganda' || s.type === 'multiple_choice') && Array.isArray(s.pilihan || s.options)) {
+                                const opts = s.pilihan || s.options;
+                                const correct = s.jawaban_benar !== undefined ? s.jawaban_benar : s.correct;
+                                html += opts.map((p, idx) => `
                                     <div style="margin-top: 4px; padding-left: 16px;">
-                                        <input type="radio" disabled ${s.jawaban_benar === idx ? 'checked' : ''}>
-                                        ${p} ${s.jawaban_benar === idx ? '<span style="color:green;">✓ Benar</span>' : ''}
+                                        <input type="radio" disabled ${correct === idx ? 'checked' : ''}>
+                                        ${p} ${correct === idx ? '<span style="color:green;">✓</span>' : ''}
                                     </div>
-                                `).join('') : ''}
-                            </div>
-                        `).join('');
+                                `).join('');
+                            } 
+                            // Benar-Salah
+                            else if (s.tipe === 'benar_salah' || s.type === 'true_false') {
+                                const correct = s.jawaban_benar !== undefined ? s.jawaban_benar : s.correct;
+                                html += `
+                                    <div style="margin-top: 4px; padding-left: 16px;">
+                                        <input type="radio" disabled ${correct === 1 ? 'checked' : ''}>
+                                        Benar ${correct === 1 ? '<span style="color:green;">✓</span>' : ''}
+                                    </div>
+                                    <div style="margin-top: 4px; padding-left: 16px;">
+                                        <input type="radio" disabled ${correct === 0 ? 'checked' : ''}>
+                                        Salah ${correct === 0 ? '<span style="color:green;">✓</span>' : ''}
+                                    </div>
+                                `;
+                            }
+                            // Essay / Jawaban Singkat
+                            else if (s.tipe === 'essay' || s.tipe === 'jawaban_singkat' || s.type === 'essay') {
+                                html += `
+                                    <div style="margin-top: 8px; padding: 8px; background: #f8f9fa; border-radius: 3px; border-left: 2px solid #0d6efd;">
+                                        <small style="color: #666;">
+                                            📝 ${s.tipe === 'essay' ? 'Jawaban essay (panjang)' : 'Jawaban singkat'}
+                                            ${s.explanation ? '<br>Penjelasan: ' + s.explanation : ''}
+                                        </small>
+                                    </div>
+                                `;
+                            }
+                            
+                            html += '</div>';
+                            return html;
+                        }).join('');
                         
                         preview.style.display = 'block';
                     } catch (e) {

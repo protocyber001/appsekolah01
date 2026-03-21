@@ -720,6 +720,21 @@ const ELearningModule = {
     },
 
     // =============================
+    // Utility: Map Quiz Types
+    // =============================
+    mapQuizType(type) {
+        // Normalize quiz type from both old and new formats
+        const typeMap = {
+            'multiple_choice': 'pilihan_ganda',
+            'pilihan_ganda': 'pilihan_ganda',
+            'true_false': 'benar_salah',
+            'essay': 'essay',
+            'short_answer': 'jawaban_singkat'
+        };
+        return typeMap[type] || type;
+    },
+
+    // =============================
     // Delete Material
     // =============================
     setupDeleteButton() {
@@ -909,12 +924,26 @@ const ELearningModule = {
         }
 
         try {
-            const questions = JSON.parse(quizData);
+            let parsed = JSON.parse(quizData);
+            
+            // Normalize format: support both direct array and wrapped { "questions": [...] }
+            let questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
 
             if (!Array.isArray(questions) || questions.length === 0) {
                 quizContainer.innerHTML = '<div class="alert alert-warning">Soal kuis belum tersedia</div>';
                 return;
             }
+
+            // Normalize field names: support both old and new format
+            questions = questions.map(q => ({
+                // Map old field names to new ones
+                pertanyaan: q.pertanyaan || q.text || '',
+                tipe: this.mapQuizType(q.tipe || q.type || 'pilihan_ganda'),
+                pilihan: q.pilihan || q.options || [],
+                jawaban_benar: q.jawaban_benar !== undefined ? q.jawaban_benar : (q.correct ?? -1),
+                points: q.points || 10,
+                explanation: q.explanation || null
+            }));
 
             // Render quiz questions
             let html = '';
@@ -951,8 +980,57 @@ const ELearningModule = {
                             </div>
                         `;
                     });
+                } else if (q.tipe === 'benar_salah') {
+                    // True/False type - show "Benar" and "Salah" buttons
+                    const trueId = `q${index}_benar`;
+                    const falseId = `q${index}_salah`;
+                    const trueCorrect = showAnswers && q.jawaban_benar === 1;
+                    const falseCorrect = showAnswers && q.jawaban_benar === 0;
+                    const disabledAttr = showAnswers ? 'disabled' : '';
+
+                    html += `
+                        <div class="form-check mb-2">
+                            <input class="form-check-input quiz-option" type="radio" 
+                                   name="quiz_q${index}" id="${trueId}" 
+                                   value="1" data-question-index="${index}" ${disabledAttr}>
+                            <label class="form-check-label" for="${trueId}">
+                                ✓ Benar
+                                ${trueCorrect ? '<span class="badge bg-success ms-2"><i class="fas fa-check"></i> BENAR</span>' : ''}
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input quiz-option" type="radio" 
+                                   name="quiz_q${index}" id="${falseId}" 
+                                   value="0" data-question-index="${index}" ${disabledAttr}>
+                            <label class="form-check-label" for="${falseId}">
+                                ✗ Salah
+                                ${falseCorrect ? '<span class="badge bg-success ms-2"><i class="fas fa-check"></i> BENAR</span>' : ''}
+                            </label>
+                        </div>
+                    `;
+                } else if (q.tipe === 'essay' || q.tipe === 'jawaban_singkat') {
+                    // Essay/Short Answer type - show textarea
+                    const inputType = q.tipe === 'essay' ? 'long' : 'short';
+                    const rows = inputType === 'long' ? '6' : '3';
+                    const placeholder = inputType === 'long' 
+                        ? 'Tulis jawaban Anda di sini (essay)...'
+                        : 'Tulis jawaban singkat Anda...';
+                    const disabledAttr = showAnswers ? 'disabled' : '';
+
+                    html += `
+                        <textarea class="form-control quiz-essay-answer" 
+                                  name="quiz_q${index}" 
+                                  data-question-index="${index}"
+                                  rows="${rows}"
+                                  placeholder="${placeholder}"
+                                  ${disabledAttr}></textarea>
+                        <small class="text-muted d-block mt-2">
+                            💡 Tipe: ${q.tipe === 'essay' ? 'Essay (Jawaban Panjang)' : 'Jawaban Singkat'}
+                            ${showAnswers && q.explanation ? `<br>Penjelasan: ${this.escapeHtml(q.explanation)}` : ''}
+                        </small>
+                    `;
                 } else {
-                    html += '<div class="alert alert-warning small">Format soal tidak didukung</div>';
+                    html += '<div class="alert alert-warning small">Format soal tidak didukung: <strong>' + this.escapeHtml(q.tipe) + '</strong></div>';
                 }
 
                 html += `

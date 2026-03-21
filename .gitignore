@@ -124,6 +124,12 @@ create_*.php
 create-*.ps1
 create-*.sh
 
+# EXCEPTION: Production migrations WAJIB di-repo (override create_*.php pattern)
+!database/migrations/create_*.php
+!database/migrations/create_*.sql
+!database/migrations/*_create_*.php
+!database/migrations/*_create_*.sql
+
 # Reset & migration test scripts
 *reset*.php
 *reset*.sh
@@ -145,6 +151,12 @@ fix_*.php
 fix-*.php
 fix_*.sh
 fix_*.ps1
+
+# EXCEPTION: Production migrations and bugfixes WAJIB di-repo (override fix_*.php pattern)
+!database/migrations/fix_*.php
+!database/migrations/fix_*.sql
+!database/migrations/*_fix_*.php
+!database/migrations/*_fix_*.sql
 
 opcode*.php
 
@@ -302,6 +314,7 @@ ENV/
 # Storage runtime files
 storage/.cron-rate-limit/
 storage/qr-codes/qr_*.png
+storage/qr-codes/test_*.png
 storage/*.lock
 
 # Generated/Development cron & batch scripts (non-production)

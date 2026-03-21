@@ -210,8 +210,8 @@ class MateriController extends Controller
                         Response::json(['success' => false, 'message' => 'Format soal kuis tidak valid'], 422);
                         return;
                     }
-                    // Store quiz data as empty konten (will be stored in normalized tables)
-                    $materiData['konten'] = json_encode(['meta' => 'Quiz stored in normalized tables']);
+                    // Store quiz data as JSON in konten field
+                    $materiData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
                     Response::json(['success' => false, 'message' => 'Format JSON soal kuis tidak valid'], 422);
                     return;
