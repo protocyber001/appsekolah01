@@ -292,8 +292,10 @@ certs/
 public/uploads/
 public/images/
 public/files/
+public/assets/uploads/
 public/storage/
 storage/uploads/
+storage/messages/
 
 # File konfigurasi server lokal
 .htpasswd
