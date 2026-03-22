@@ -292,6 +292,17 @@ Router::add('POST', '/submission/{id}/reset', 'SubmissionController', 'resetSubm
 Router::add('GET', '/e-learning/grades', 'SubmissionController', 'viewStudentGrades', ['auth', 'role:admin,siswa']);
 Router::add('GET', '/api/e-learning', 'MateriController', 'apiIndex', ['auth']);
 Router::add('GET', '/api/e-learning/{id}/submissions', 'MateriController', 'apiSubmissions', ['auth', 'role:admin,guru']);
+// ── FORUM DISKUSI (Per Kelas) — Guru & Siswa & Admin ──────────────────────────
+Router::add('GET', '/forum', 'ForumDiskusiController', 'index', ['auth']);
+Router::add('GET', '/forum/{id}', 'ForumDiskusiController', 'show', ['auth']);
+Router::add('GET', '/forum/new', 'ForumDiskusiController', 'create', ['auth', 'role:guru']);
+Router::add('POST', '/forum', 'ForumDiskusiController', 'store', ['auth', 'role:guru']);
+Router::add('POST', '/forum/{id}/edit', 'ForumDiskusiController', 'update', ['auth', 'role:guru']);
+Router::add('POST', '/forum/{id}/delete', 'ForumDiskusiController', 'delete', ['auth']);
+Router::add('POST', '/forum/{id}/komentar', 'ForumDiskusiController', 'addKomentar', ['auth']);
+Router::add('POST', '/forum/komentar/{id}/edit', 'ForumDiskusiController', 'updateKomentar', ['auth']);
+Router::add('POST', '/forum/komentar/{id}/delete', 'ForumDiskusiController', 'deleteKomentar', ['auth']);
+Router::add('GET', '/forum/search', 'ForumDiskusiController', 'search', ['auth']);
 // ── CHAT & MESSAGING (All authenticated users) ───────────────────────────────
 Router::add('GET', '/pesan', 'ChatController', 'showChatPage', ['auth']);
 Router::add('GET', '/api/users/search', 'ChatController', 'searchUsers', ['auth']);
@@ -321,3 +332,13 @@ Router::add('GET', '/admin/pengaturan-komunikasi', 'CommunicationSettingsControl
 Router::add('POST', '/api/admin/pengaturan-komunikasi', 'CommunicationSettingsController', 'store', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/test-sms', 'CommunicationSettingsController', 'testSms', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/test-email', 'CommunicationSettingsController', 'testEmail', ['auth', 'role:admin']);
+
+// ── GOOGLE CLASSROOM INTEGRATION — Admin Only ────────────────────────────────
+Router::add('GET', '/admin/google-classroom', 'GoogleClassroomController', 'settings', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/setup', 'GoogleClassroomController', 'setup', ['auth', 'role:admin']);
+Router::add('GET', '/admin/google-classroom/callback', 'GoogleClassroomController', 'callback', ['auth']);
+Router::add('POST', '/api/admin/google-classroom/disable', 'GoogleClassroomController', 'disable', ['auth', 'role:admin']);
+Router::add('GET', '/api/admin/google-classroom/courses', 'GoogleClassroomController', 'listCourses', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/map', 'GoogleClassroomController', 'map', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/sync-roster/{id}', 'GoogleClassroomController', 'syncRoster', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/sync-grades/{id}', 'GoogleClassroomController', 'syncGrades', ['auth', 'role:admin']);

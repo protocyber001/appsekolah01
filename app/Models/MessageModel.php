@@ -21,8 +21,9 @@ class MessageModel extends Model
                 m.id,
                 m.sender_id,
                 u.nama_lengkap as sender_name,
-                u.foto,
+                COALESCE(s.foto, u.foto) as foto,
                 u.role,
+                k.nama_kelas as sender_kelas,
                 m.message_text,
                 m.attachment_path,
                 m.attachment_mime_type,
@@ -38,6 +39,9 @@ class MessageModel extends Model
             JOIN users u ON u.id = m.sender_id
             LEFT JOIN messages rm ON rm.id = m.reply_to_message_id AND rm.deleted_at IS NULL
             LEFT JOIN users ru ON ru.id = rm.sender_id
+            LEFT JOIN siswa s ON s.user_id = u.id
+            LEFT JOIN siswa_kelas sk ON sk.siswa_id = s.id
+            LEFT JOIN kelas k ON k.id = sk.kelas_id
             WHERE m.conversation_id = :conv_id
             AND m.deleted_at IS NULL
             ORDER BY m.created_at ASC
@@ -58,8 +62,9 @@ class MessageModel extends Model
                 m.id,
                 m.sender_id,
                 u.nama_lengkap as sender_name,
-                u.foto,
+                COALESCE(s.foto, u.foto) as foto,
                 u.role,
+                k.nama_kelas as sender_kelas,
                 m.message_text,
                 m.attachment_path,
                 m.attachment_mime_type,
@@ -75,6 +80,9 @@ class MessageModel extends Model
             JOIN users u ON u.id = m.sender_id
             LEFT JOIN messages rm ON rm.id = m.reply_to_message_id AND rm.deleted_at IS NULL
             LEFT JOIN users ru ON ru.id = rm.sender_id
+            LEFT JOIN siswa s ON s.user_id = u.id
+            LEFT JOIN siswa_kelas sk ON sk.siswa_id = s.id
+            LEFT JOIN kelas k ON k.id = sk.kelas_id
             WHERE m.conversation_id = :conv_id
             AND m.created_at > :since
             AND m.deleted_at IS NULL

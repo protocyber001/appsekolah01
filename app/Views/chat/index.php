@@ -1030,4 +1030,11 @@
     animation: spin 0.6s linear infinite;
 }
 
+.sender-kelas {
+    font-size: 10px;
+    color: var(--color-primary);
+    font-weight: 500;
+    opacity: 0.8;
+}
+
 </style>

@@ -1246,7 +1246,18 @@ class ChatController extends Controller
 
         // Fallback gunakan helper fotoUrl sesuai role
         $roleType = ($role === 'siswa') ? 'siswa' : 'guru';
-        return fotoUrl($fotoRaw, $roleType);
+        $fotoUrl = fotoUrl($fotoRaw, $roleType);
+        
+        // Verifikasi file benar-benar ada, jika tidak return placeholder
+        $publicDir = __DIR__ . '/../../public';
+        $parsedUrl = parse_url($fotoUrl);
+        $filePath = $publicDir . $parsedUrl['path'];
+        
+        if (!file_exists($filePath)) {
+            return url('/assets/img/avatar-placeholder.png');
+        }
+        
+        return $fotoUrl;
     }
 
     private function resolveAttachmentUrl(string $path): string

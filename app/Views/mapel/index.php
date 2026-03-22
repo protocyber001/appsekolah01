@@ -13,17 +13,14 @@ require_once __DIR__ . '/../layouts/header.php';
 ?>
 
 <div class="page-header">
-    <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h1 class="page-title">📚 <?= htmlspecialchars($title) ?></h1>
-            <p class="text-muted">Kelola data mata pelajaran</p>
-        </div>
-        
-        <div class="ms-auto">
-            <a href="<?= url('/mapel/tambah') ?>" class="btn btn-primary">
-                ➕ Tambah Mata Pelajaran
-            </a>
-        </div>
+    <div class="page-header-left">
+        <h1>Daftar Mata Pelajaran</h1>
+        <p>Kelola data mata pelajaran</p>
+    </div>
+    <div class="page-header-right">
+        <a href="<?= url('/mapel/tambah') ?>" class="btn btn-primary">
+            + Tambah Mata Pelajaran
+        </a>
     </div>
 </div>
 

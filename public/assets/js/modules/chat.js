@@ -61,11 +61,25 @@ const ChatModule = {
         if (!v) return fallback;
         const lower = v.toLowerCase();
         if (['null', 'undefined', 'none', '-', '0'].includes(lower)) return fallback;
-        if (v.startsWith('http://') || v.startsWith('https://')) return v;
-        if (v.startsWith('//')) return window.location.protocol + v;
-        if (v.startsWith('/')) return v;
-        if (v.startsWith('uploads/')) return '/' + v;
-        return '/uploads/foto_guru/' + v;
+        
+        let url;
+        if (v.startsWith('http://') || v.startsWith('https://')) {
+            url = v;
+        } else if (v.startsWith('//')) {
+            url = window.location.protocol + v;
+        } else if (v.startsWith('/')) {
+            url = v;
+        } else if (v.startsWith('uploads/')) {
+            url = '/' + v;
+        } else {
+            url = '/uploads/foto_guru/' + v;
+        }
+        
+        // Tambahkan cache buster agar foto yang diupload tampil fresh
+        // Format: ?v=YYYYMMDD (refresh per hari)
+        const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const separator = url.includes('?') ? '&' : '?';
+        return url + separator + 'v=' + today;
     },
 
     formatMessageText(text) {
@@ -611,7 +625,10 @@ const ChatModule = {
                         onerror="this.onerror=null;this.src='/assets/img/avatar-placeholder.png'">
                 </div>
                 <div class="message-content">
-                    <div class="message-sender">${Utils.escapeHtml(message.sender_name)}</div>
+                    <div class="message-sender">
+                        ${Utils.escapeHtml(message.sender_name)}
+                        ${message.sender_kelas ? `<br><span class="sender-kelas">${Utils.escapeHtml(message.sender_kelas)}</span>` : ''}
+                    </div>
                     ${replyHtml}
                     <div class="message-text">${this.formatMessageText(message.message_text)}</div>
                     ${attachmentHtml}

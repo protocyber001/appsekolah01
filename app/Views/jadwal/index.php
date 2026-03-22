@@ -40,35 +40,36 @@ $appData = [
 </div>
 
 <div class="page-header">
-    <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h1 class="page-title">📅 <?= htmlspecialchars($title) ?></h1>
-            <?php if (!$isAdmin) :
-                ?>
-                <p class="text-muted">Jadwal mengajar Anda</p>
-                <?php
-            endif; ?>
+    <div class="page-header-left">
+        <h1>Jadwal Pelajaran</h1>
+        <?php if (!$isAdmin) :
+            ?>
+            <p>Jadwal mengajar Anda</p>
+            <?php
+        else :
+            ?>
+            <p>Kelola jadwal pelajaran (Tabel & Grid)</p>
+            <?php
+        endif; ?>
+    </div>
+    <div class="page-header-right">
+        <!-- Toggle View Mode -->
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-secondary" id="btn-view-tabel">
+                📋 Tabel
+            </button>
+            <button type="button" class="btn btn-outline-secondary active" id="btn-view-grid">
+                📊 Grid
+            </button>
         </div>
-        
-        <div class="d-flex align-items-center gap-2">
-            <!-- Toggle View Mode -->
-            <div class="btn-group" role="group">
-                <button type="button" class="btn btn-outline-primary" id="btn-view-tabel">
-                    📋 Tabel
-                </button>
-                <button type="button" class="btn btn-outline-primary active" id="btn-view-grid">
-                    📊 Grid
-                </button>
-            </div>
 
-            <?php if ($isAdmin) :
-                ?>
-                <button type="button" class="btn btn-primary" id="btn-tambah-jadwal">
-                    ➕ Tambah Jadwal
-                </button>
-                <?php
-            endif; ?>
-        </div>
+        <?php if ($isAdmin) :
+            ?>
+            <a href="<?= url('/jadwal/tambah') ?>" class="btn btn-primary">
+                + Tambah Jadwal
+            </a>
+            <?php
+        endif; ?>
     </div>
 </div>
 

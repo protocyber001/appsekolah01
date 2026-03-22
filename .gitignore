@@ -110,6 +110,16 @@ quick_test.ps1
 simple*.php
 simple_check.php
 
+# Analysis & data migration scripts (development-only)
+analyze*.php
+analyze_*.php
+migrate_*.php
+
+# Test & spec folders
+tests/
+test/
+__tests__/
+
 # ========== 9. GENERATION & UTILITY SCRIPTS = TEST-ONLY ==========
 # Generate scripts that are development-only
 generate*.php
@@ -282,6 +292,8 @@ certs/
 public/uploads/
 public/images/
 public/files/
+public/storage/
+storage/uploads/
 
 # File konfigurasi server lokal
 .htpasswd
@@ -331,6 +343,7 @@ public/batch-*.php
 *_VERIFICATION.php
 *-VERIFICATION.php
 comprehensive_*.php
+final_*.php
 final_verify_*.php
 
 # File lainnya yang spesifik proyek
