@@ -51,11 +51,7 @@ class GoogleClassroomController extends Controller
     public function setup(): void
     {
         $this->requireAuth('admin');
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $clientId = trim($_POST['client_id'] ?? '');
         $clientSecret = trim($_POST['client_secret'] ?? '');
@@ -167,11 +163,7 @@ class GoogleClassroomController extends Controller
     public function disable(): void
     {
         $this->requireAuth('admin');
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $stmt = $this->pdo->prepare("
             UPDATE google_classroom_settings 
@@ -234,11 +226,7 @@ class GoogleClassroomController extends Controller
     public function map(): void
     {
         $this->requireAuth('admin');
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $kelasId = (int)($_POST['kelas_id'] ?? 0);
         $googleClassroomId = trim($_POST['google_classroom_id'] ?? '');
@@ -249,7 +237,7 @@ class GoogleClassroomController extends Controller
         }
 
         // Check if kelas exists
-        $kelas = (new KelasModel())->getById($kelasId);
+        $kelas = (new KelasModel())->findById($kelasId);
         if (!$kelas) {
             Response::error('Kelas tidak ditemukan', 404);
             return;

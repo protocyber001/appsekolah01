@@ -14,7 +14,7 @@ class ForumKomentarModel extends Model
     protected bool $softDelete = true;
 
     /**
-     * Get all comments for a forum topic
+     * Get all comments for a forum topic with nested replies
      */
     public function getByForum(int $forumId, int $limit = 100): array
     {
@@ -28,7 +28,7 @@ class ForumKomentarModel extends Model
             LEFT JOIN forum_attach fa ON fk.id = fa.komentar_id AND fa.id IS NOT NULL
             WHERE fk.forum_id = :forum_id AND fk.deleted_at IS NULL
             GROUP BY fk.id
-            ORDER BY fk.created_at ASC
+            ORDER BY COALESCE(fk.parent_id, fk.id) ASC, fk.parent_id IS NULL DESC, fk.created_at ASC
             LIMIT :limit
         ");
         $stmt->bindValue(':forum_id', $forumId, PDO::PARAM_INT);
@@ -59,20 +59,28 @@ class ForumKomentarModel extends Model
      */
     public function create(array $data): int
     {
-        $stmt = $this->pdo->prepare("
-            INSERT INTO forum_komentar (
-                forum_id, user_id, konten, is_approved, created_by
-            ) VALUES (
-                :forum_id, :user_id, :konten, :is_approved, :created_by
-            )
-        ");
-        $result = $stmt->execute([
+        $columns = ['forum_id', 'user_id', 'konten', 'is_approved', 'created_by'];
+        $placeholders = [':forum_id', ':user_id', ':konten', ':is_approved', ':created_by'];
+        $values = [
             ':forum_id' => $data['forum_id'],
             ':user_id' => $data['user_id'],
             ':konten' => $data['konten'],
             ':is_approved' => $data['is_approved'] ?? 1,
             ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0
-        ]);
+        ];
+
+        // Add parent_id if provided (for nested replies)
+        if (!empty($data['parent_id'])) {
+            $columns[] = 'parent_id';
+            $placeholders[] = ':parent_id';
+            $values[':parent_id'] = $data['parent_id'];
+        }
+
+        $sql = "INSERT INTO forum_komentar (" . implode(', ', $columns) . ") 
+                VALUES (" . implode(', ', $placeholders) . ")";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $result = $stmt->execute($values);
         return $result ? (int)$this->pdo->lastInsertId() : 0;
     }
 
@@ -141,5 +149,21 @@ class ForumKomentarModel extends Model
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute($forumIds);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Soft delete comment
+     * @param int $id Comment ID
+     * @param int $deletedBy User ID performing deletion
+     * @return bool Success
+     */
+    public function softDelete(int $id, int $deletedBy): bool
+    {
+        $sql = "UPDATE forum_komentar
+                SET deleted_at = NOW(),
+                    deleted_by = :deleted_by
+                WHERE id = :id AND deleted_at IS NULL";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
     }
 }

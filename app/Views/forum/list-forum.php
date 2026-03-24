@@ -73,9 +73,8 @@
                                                 <?= htmlspecialchars($forum['guru_nama'] ?? $forum['creator_nama'] ?? 'Unknown') ?>
                                             </p>
                                             <?php if ($forum['deskripsi']) : ?>
-                                                <p class="mb-2 text-truncate" style="max-width: 60%;">
-                                                    <?= htmlspecialchars(substr($forum['deskripsi'], 0, 150)) ?>
-                                                    <?php if (strlen($forum['deskripsi']) > 150) echo '...'; ?>
+                                                <p class="mb-2" style="width: 100%; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">
+                                                    <?= MarkdownHelper::parsePreview($forum['deskripsi'], 150) ?>
                                                 </p>
                                             <?php endif; ?>
                                             <small class="text-muted">

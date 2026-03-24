@@ -147,6 +147,13 @@ function isActive($path)
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/forum') ?>">
+                    <a href="<?= url('/forum') ?>">
+                        <i class="fas fa-comments"></i>
+                        <span>Forum Diskusi</span>
+                    </a>
+                </li>
+                
                 <li class="nav-divider">Keuangan</li>
                 
                 <li class="<?= isActive('/spp') ?>">
@@ -211,14 +218,16 @@ function isActive($path)
                 
             <?php elseif ($userRole === 'guru') : ?>
                 <!-- Menu Guru -->
-                <li class="nav-divider">Wali Kelas</li>
-                
-                <li class="<?= isActive('/wali-kelas') ?>">
-                    <a href="<?= url('/wali-kelas/dashboard') ?>">
-                        <i class="fas fa-chalkboard-user"></i>
-                        <span>Wali Kelas</span>
-                    </a>
-                </li>
+                <?php if ($isWaliKelas) : ?>
+                    <li class="nav-divider">Wali Kelas</li>
+                    
+                    <li class="<?= isActive('/wali-kelas') ?>">
+                        <a href="<?= url('/wali-kelas/dashboard') ?>">
+                            <i class="fas fa-chalkboard-user"></i>
+                            <span>Wali Kelas</span>
+                        </a>
+                    </li>
+                <?php endif; ?>
                 
                 <li class="nav-divider">Akademik</li>
                 
@@ -247,6 +256,13 @@ function isActive($path)
                     <a href="<?= url('/e-learning') ?>">
                         <i class="fas fa-book-open"></i>
                         <span>E-Learning</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/forum') ?>">
+                    <a href="<?= url('/forum') ?>">
+                        <i class="fas fa-comments"></i>
+                        <span>Forum Diskusi</span>
                     </a>
                 </li>
                 
@@ -302,6 +318,13 @@ function isActive($path)
                     <a href="<?= url('/e-learning') ?>">
                         <i class="fas fa-book-open"></i>
                         <span>E-Learning</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/forum') ?>">
+                    <a href="<?= url('/forum') ?>">
+                        <i class="fas fa-comments"></i>
+                        <span>Forum Diskusi</span>
                     </a>
                 </li>
                 

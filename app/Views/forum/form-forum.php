@@ -73,15 +73,35 @@ $isEdit = !empty($forum);
                             <label for="deskripsi" class="form-label">
                                 <i class="fas fa-align-left"></i> Deskripsi (Opsional)
                             </label>
+                            
+                            <!-- Markdown Toolbar -->
+                            <div class="btn-group mb-2" role="group" style="display: block; width: 100%; margin-bottom: 8px;">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumFormModule.insertMarkdown('deskripsi', '**', '**')" title="Bold" style="margin-right: 2px;">
+                                    <i class="fas fa-bold"></i> Bold
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumFormModule.insertMarkdown('deskripsi', '*', '*')" title="Italic" style="margin-right: 2px;">
+                                    <i class="fas fa-italic"></i> Italic
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumFormModule.insertMarkdown('deskripsi', '[', '](url)')" title="Link" style="margin-right: 2px;">
+                                    <i class="fas fa-link"></i> Link
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumFormModule.insertMarkdown('deskripsi', '- ', '')" title="List" style="margin-right: 2px;">
+                                    <i class="fas fa-list"></i> List
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumFormModule.insertMarkdown('deskripsi', '`', '`')" title="Code" style="margin-right: 2px;">
+                                    <i class="fas fa-code"></i> Code
+                                </button>
+                            </div>
+                            
                             <textarea 
                                 id="deskripsi" 
                                 name="deskripsi" 
                                 class="form-control" 
                                 rows="5"
-                                placeholder="Jelaskan topik forum dan dapatkan partisipasi aktif dari siswa..."
+                                placeholder="Jelaskan topik forum dan dapatkan partisipasi aktif dari siswa... (Gunakan **bold**, *italic*, [link](url))"
                                 maxlength="5000"><?= $isEdit ? htmlspecialchars($forum['deskripsi']) : '' ?></textarea>
                             <small class="form-text text-muted">
-                                <span id="desc-count">0</span>/5000 karakter
+                                <span id="desc-count">0</span>/5000 karakter — Gunakan <strong>Markdown</strong> untuk format teks
                             </small>
                         </div>
 
@@ -205,35 +225,56 @@ const ForumFormModule = {
         const formData = new FormData(document.getElementById('forum-form'));
         const action = document.getElementById('forum-form').action;
 
-        fetch(action, {
-            method: 'POST',
-            body: formData
-        })
-        .then(r => r.json())
-        .then(res => {
-            if (res.success) {
-                alert(res.message);
-                if (res.redirect) {
-                    window.location.href = res.redirect;
-                } else {
-                    window.location.href = '<?= url("/forum") ?>';
-                }
-            } else {
-                if (res.errors) {
-                    let errMsg = res.message + '\n\n';
-                    for (const field in res.errors) {
-                        errMsg += `${field}: ${res.errors[field]}\n`;
+        Api.postForm(action, formData)
+            .then(res => {
+                if (res.success) {
+                    UI.toast(res.message, 'success');
+                    if (res.redirect) {
+                        window.location.href = res.redirect;
+                    } else {
+                        window.location.href = App.BASE_URL + '/forum';
                     }
-                    alert(errMsg);
                 } else {
-                    alert('Error: ' + (res.message || 'Terjadi kesalahan'));
+                    if (res.errors) {
+                        let errMsg = res.message + '\n\n';
+                        for (const field in res.errors) {
+                            errMsg += `${field}: ${res.errors[field]}\n`;
+                        }
+                        UI.toast(errMsg, 'danger');
+                    } else {
+                        UI.toast('Error: ' + (res.message || 'Terjadi kesalahan'), 'danger');
+                    }
                 }
-            }
-        })
-        .catch(err => {
-            console.error('Error:', err);
-            alert('Terjadi kesalahan: ' + err.message);
-        });
+            })
+            .catch(err => {
+                UI.toast('Terjadi kesalahan: ' + err.message, 'danger');
+                console.error('Error:', err);
+            });
+    },
+
+    /**
+     * Insert Markdown syntax into textarea
+     */
+    insertMarkdown(textareaId, before, after) {
+        const textarea = document.getElementById(textareaId);
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const text = textarea.value;
+        const selectedText = text.substring(start, end) || 'text';
+        
+        const newText = text.substring(0, start) + before + selectedText + after + text.substring(end);
+        
+        textarea.value = newText;
+        textarea.focus();
+        
+        // Move cursor to end of inserted text
+        const newPosition = start + before.length + selectedText.length;
+        textarea.setSelectionRange(newPosition, newPosition);
+        
+        // Trigger change event for character counter
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
     }
 };
 

@@ -74,6 +74,32 @@ abstract class Controller
      */
     protected function view(string $viewPath, array $data = [], array $scripts = []): void
     {
+        // Auto-detect if guru is wali kelas (for sidebar menu)
+        if (!isset($data['isWaliKelas']) && isset($_SESSION['user'])) {
+            $user = $_SESSION['user'];
+            $data['isWaliKelas'] = false;
+            
+            if ($user['role'] === 'guru' && isset($user['id'])) {
+                try {
+                    $guruModel = new GuruModel();
+                    $tahunAjaranModel = new TahunAjaranModel();
+                    $waliKelasModel = new WaliKelasModel();
+                    
+                    $guruData = $guruModel->getByUserId($user['id']);
+                    if ($guruData) {
+                        $tahunAktif = $tahunAjaranModel->getAktif();
+                        if ($tahunAktif) {
+                            $waliKelasData = $waliKelasModel->getWaliKelasForGuru($guruData['id'], $tahunAktif['id']);
+                            $data['isWaliKelas'] = !empty($waliKelasData);
+                        }
+                    }
+                } catch (Exception $e) {
+                    // If error occurs, default to false
+                    $data['isWaliKelas'] = false;
+                }
+            }
+        }
+        
         // Extract data menjadi variabel
         extract($data);
         

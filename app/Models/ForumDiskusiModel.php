@@ -65,6 +65,34 @@ class ForumDiskusiModel extends Model
     }
 
     /**
+     * Get all forums (all classes) — for admin view
+     */
+    public function getAllForums(int $limit = 100): array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT f.*,
+                   u.nama_lengkap as creator_nama,
+                   gu.nama_lengkap as guru_nama,
+                   k.nama_kelas,
+                   COUNT(DISTINCT fk.id) as comment_count,
+                   MAX(fk.created_at) as last_comment_at
+            FROM forum_diskusi f
+            LEFT JOIN users u ON f.created_by = u.id
+            LEFT JOIN guru g ON f.guru_id = g.id
+            LEFT JOIN users gu ON g.user_id = gu.id
+            LEFT JOIN kelas k ON f.kelas_id = k.id
+            LEFT JOIN forum_komentar fk ON f.id = fk.forum_id AND fk.deleted_at IS NULL
+            WHERE f.deleted_at IS NULL
+            GROUP BY f.id
+            ORDER BY f.is_pinned DESC, f.updated_at DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Create new forum topic
      */
     public function create(array $data): int
@@ -158,5 +186,36 @@ class ForumDiskusiModel extends Model
         $searchTerm = '%' . $keyword . '%';
         $stmt->execute([':kelas_id' => $kelasId, ':keyword' => $searchTerm]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Soft delete forum topic
+     * @param int $id Forum ID
+     * @param int $deletedBy User ID performing deletion
+     * @return bool Success
+     */
+    public function softDelete(int $id, int $deletedBy): bool
+    {
+        $sql = "UPDATE forum_diskusi
+                SET deleted_at = NOW(),
+                    deleted_by = :deleted_by
+                WHERE id = :id AND deleted_at IS NULL";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
+    }
+
+    /**
+     * Update user reading status for forum
+     * @param int $forumId Forum ID
+     * @param int $userId User ID
+     * @return bool Success
+     */
+    public function updateReadingStatus(int $forumId, int $userId): bool
+    {
+        $sql = "INSERT INTO forum_user_reading (forum_id, user_id, last_read_at)
+                VALUES (:forum_id, :user_id, NOW())
+                ON DUPLICATE KEY UPDATE last_read_at = NOW()";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([':forum_id' => $forumId, ':user_id' => $userId]);
     }
 }

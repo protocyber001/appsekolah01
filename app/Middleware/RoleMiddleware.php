@@ -85,6 +85,7 @@ class RoleMiddleware
                 'userRole'      => $userRole,
                 'allowedRoles'  => $allowedRoles,
                 'message'       => 'Anda tidak memiliki akses ke halaman ini.',
+                'isWaliKelas'   => false,
             ];
             extract($data);
 

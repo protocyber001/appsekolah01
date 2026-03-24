@@ -25,10 +25,8 @@
     </footer>
     <?php endif; ?>
     
-    <!-- Bootstrap JS: Local + CDN Fallback (untuk tabs, modals, tooltips) -->
-    <script src="<?= asset('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" 
-            onerror="console.warn('⚠️ Bootstrap CDN fallback failed - check for offline mode')"></script>
+    <!-- Bootstrap JS: CDN (untuk tabs, modals, dropdowns, tooltips) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <!-- Global JavaScript (URUTAN PENTING - dimuat di SEMUA halaman) -->
     <script src="<?= asset('js/global/app.js') ?>"></script>

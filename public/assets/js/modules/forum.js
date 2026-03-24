@@ -13,6 +13,9 @@ const ForumModule = {
         csrfToken: document.querySelector('meta[name="csrf-token"]')?.content || '',
     },
 
+    // Store Quill editors for reply forms
+    replyEditors: {},
+
     // Initialize module
     init() {
         this.attachEventListeners();
@@ -186,14 +189,6 @@ const ForumModule = {
     },
 
     /**
-     * Edit comment (open modal)
-     */
-    editComment(commentId) {
-        // TODO: Implement inline editing modal for comments
-        alert('Edit komentar akan segera tersedia');
-    },
-
-    /**
      * Reload comments list via AJAX
      */
     reloadComments(forumId) {
@@ -313,8 +308,150 @@ const ForumModule = {
                 console.error('[ForumModule] Error pinning forum:', err);
                 return false;
             });
+    },
+
+    /**
+     * Toggle reply form visibility
+     */
+    toggleReplyForm(commentId, clearEditor = false) {
+        const form = document.getElementById(`replyForm${commentId}`);
+        if (!form) return;
+
+        const isHidden = form.style.display === 'none';
+        form.style.display = isHidden ? 'block' : 'none';
+
+        if (isHidden) {
+            // Show form and initialize Quill editor if needed
+            const editorContainer = document.getElementById(`replyEditor${commentId}`);
+            if (editorContainer) {
+                if (!this.replyEditors[commentId]) {
+                    // Initialize Quill editor for this reply form
+                    this.replyEditors[commentId] = new Quill(`#replyEditor${commentId}`, {
+                        theme: 'snow',
+                        placeholder: 'Tulis balasan Anda...',
+                        modules: {
+                            toolbar: [
+                                ['bold', 'italic', 'underline'],
+                                [{ 'color': [] }, { 'background': [] }],
+                                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                ['blockquote', 'code-block'],
+                                ['clean']
+                            ]
+                        }
+                    });
+                }
+                // Focus on the editor
+                this.replyEditors[commentId].focus();
+            }
+        } else if (clearEditor && this.replyEditors[commentId]) {
+            // Clear editor when closing the form
+            this.replyEditors[commentId].setContents([]);
+        }
+    },
+
+    /**
+     * Submit a reply to a comment
+     */
+    submitReply(e, parentCommentId) {
+        e.preventDefault();
+
+        const form = e.target;
+        const forumId = window.location.pathname.split('/')[2];
+        
+        // Get content from Quill editor or textarea
+        let konten = '';
+        
+        // Check if Quill editor exists for this reply
+        if (this.replyEditors[parentCommentId]) {
+            konten = this.replyEditors[parentCommentId].root.innerHTML.trim();
+        } else {
+            // Fallback to textarea if Quill not initialized
+            const textarea = form.querySelector('textarea[name="konten"]');
+            konten = textarea ? textarea.value.trim() : '';
+        }
+
+        if (!konten || konten === '<p><br></p>' || konten === '<p></p>') {
+            UI.toast('Balasan tidak boleh kosong', 'warning');
+            return;
+        }
+
+        if (konten.length > 5000) {
+            UI.toast('Balasan terlalu panjang (max 5000 karakter)', 'warning');
+            return;
+        }
+
+        UI.showLoading('Mengirim balasan...');
+
+        // Get CSRF token
+        const csrfInput = form.querySelector('input[name="csrf_token"]');
+        const csrfToken = csrfInput ? csrfInput.value : '';
+
+        // Build FormData manually with actual values
+        const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
+        formData.append('konten', konten);
+        formData.append('parent_id', parentCommentId);
+
+        Api.postForm(`/forum/${forumId}/komentar`, formData)
+            .then(res => {
+                UI.hideLoading();
+                if (res.success) {
+                    UI.toast('Balasan berhasil dikirim', 'success');
+                    
+                    // Clear Quill editor
+                    if (this.replyEditors[parentCommentId]) {
+                        this.replyEditors[parentCommentId].setContents([]);
+                    }
+                    
+                    this.toggleReplyForm(parentCommentId);
+                    
+                    // Reload page to show new reply
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    console.error('[submitReply] Server error:', res);
+                    const errorMsg = res.message || 'Terjadi kesalahan';
+                    const details = res.errors ? '\n' + JSON.stringify(res.errors) : '';
+                    UI.toast('Error: ' + errorMsg + details, 'danger');
+                }
+            })
+            .catch(err => {
+                UI.hideLoading();
+                UI.toast('Connection error: ' + err.message, 'danger');
+                console.error('[submitReply] XHR error:', err);
+            });
     }
 };
+
+// Global functions for inline event handlers
+function toggleReplyForm(commentId) {
+    ForumModule.toggleReplyForm(commentId);
+}
+
+function submitReply(e, commentId) {
+    ForumModule.submitReply(e, commentId);
+}
+
+function toggleDropdown(e, dropdownId) {
+    e.stopPropagation();
+    const dropdown = document.getElementById(dropdownId);
+    if (dropdown) {
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+function editForum(forumId) {
+    ForumModule.editForum(forumId);
+}
+
+function deleteForum(forumId) {
+    ForumModule.deleteForum(forumId);
+}
+
+function deleteComment(commentId) {
+    ForumModule.deleteComment(commentId);
+}
 
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', () => {

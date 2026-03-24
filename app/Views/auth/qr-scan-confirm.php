@@ -22,32 +22,43 @@
     
     <!-- CSS -->
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
     
     <style>
         html, body {
             margin: 0;
             padding: 0;
-            height: 100%;
+            width: 100%;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
         
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            align-items: stretch;
             justify-content: center;
             min-height: 100vh;
-            padding: 1rem;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
         }
         
-        .confirm-container {
+        .qr-confirm-container {
             background: white;
             border-radius: 12px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             padding: 2.5rem;
             max-width: 400px;
-            width: 100%;
+            width: calc(100% - 2rem);
+            min-height: auto;
+            max-height: 90vh;
+            margin: 1rem auto;
             animation: slideUp 0.5s ease-out;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-sizing: border-box;
         }
         
         @keyframes slideUp {
@@ -61,68 +72,76 @@
             }
         }
         
-        .confirm-header {
+        .qr-confirm-header {
             text-align: center;
             margin-bottom: 2rem;
+            flex-shrink: 0;
         }
         
-        .confirm-icon {
+        .qr-confirm-icon {
             font-size: 64px;
             margin-bottom: 1rem;
             display: block;
         }
         
-        .confirm-title {
+        .qr-confirm-title {
             font-size: 1.5rem;
             font-weight: 700;
             color: #2d3748;
             margin: 0;
         }
         
-        .confirm-message {
+        .qr-confirm-message {
             font-size: 0.95rem;
             color: #4a5568;
             margin: 0.5rem 0 0 0;
         }
         
-        .device-info {
+        .qr-device-info {
             background: #f7fafc;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 1.25rem;
-            margin: 2rem 0;
+            margin: 2rem 0 auto 0;
             font-size: 0.9rem;
-        }
-        
-        .device-info-item {
+            flex: 1;
             display: flex;
-            justify-content: space-between;
-            padding: 0.5rem 0;
+            flex-direction: column;
+            gap: 0;
         }
         
-        .device-info-label {
+        .qr-device-info-item {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            align-items: flex-start;
+        }
+        
+        .qr-device-info-label {
             color: #718096;
             font-weight: 500;
         }
         
-        .device-info-value {
+        .qr-device-info-value {
             color: #2d3748;
             font-weight: 600;
-            word-break: break-all;
+            word-break: break-word;
         }
         
-        .device-info-item:not(:last-child) {
+        .qr-device-info-item:not(:last-child) {
             border-bottom: 1px solid #e2e8f0;
         }
         
-        .confirm-actions {
+        .qr-confirm-actions {
             display: flex;
             flex-direction: column;
             gap: 1rem;
-            margin-top: 2rem;
+            margin-top: auto;
+            flex-shrink: 0;
         }
         
-        .btn {
+        .qr-btn {
             padding: 0.875rem 1.5rem;
             border: none;
             border-radius: 8px;
@@ -139,46 +158,46 @@
             box-sizing: border-box;
         }
         
-        .btn-confirm {
+        .qr-btn-confirm {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
         
-        .btn-confirm:hover:not(:disabled) {
+        .qr-btn-confirm:hover:not(:disabled) {
             box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
             transform: translateY(-2px);
         }
         
-        .btn-confirm:active:not(:disabled) {
+        .qr-btn-confirm:active:not(:disabled) {
             transform: translateY(0);
         }
         
-        .btn-confirm:disabled {
+        .qr-btn-confirm:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
         
-        .btn-cancel {
+        .qr-btn-cancel {
             background: #e2e8f0;
             color: #2d3748;
             border: 1px solid #cbd5e0;
         }
         
-        .btn-cancel:hover:not(:disabled) {
+        .qr-btn-cancel:hover:not(:disabled) {
             background: #cbd5e0;
             transform: translateY(-2px);
         }
         
-        .btn-cancel:active:not(:disabled) {
+        .qr-btn-cancel:active:not(:disabled) {
             transform: translateY(0);
         }
         
-        .btn-cancel:disabled {
+        .qr-btn-cancel:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
         
-        .loading-spinner {
+        .qr-loading-spinner {
             display: none;
             width: 16px;
             height: 16px;
@@ -192,119 +211,117 @@
             to { transform: rotate(360deg); }
         }
         
-        .btn-confirm.loading .loading-spinner {
+        .qr-btn-confirm.loading .qr-loading-spinner {
             display: inline-block;
-        }
-        
-        .btn-confirm.loading {
-            position: relative;
         }
         
         /* Tablet */
         @media (max-width: 768px) {
-            .confirm-container {
+            .qr-confirm-container {
                 padding: 2rem;
-                margin: 1rem;
+                margin: 1rem auto;
+                max-height: 85vh;
             }
         }
         
         /* Mobile */
         @media (max-width: 480px) {
-            .confirm-container {
+            .qr-confirm-container {
                 padding: 1.5rem;
-                margin: 0.5rem;
+                margin: 0.75rem auto;
                 border-radius: 8px;
+                width: calc(100% - 1.5rem);
             }
             
-            .confirm-icon {
+            .qr-confirm-icon {
                 font-size: 48px;
                 margin-bottom: 0.75rem;
             }
             
-            .confirm-title {
+            .qr-confirm-title {
                 font-size: 1.25rem;
             }
             
-            .confirm-message {
+            .qr-confirm-message {
                 font-size: 0.9rem;
             }
             
-            .device-info {
+            .qr-device-info {
                 padding: 1rem;
-                margin: 1.5rem 0;
+                margin: 1.5rem 0 auto 0;
             }
             
-            .device-info-item {
+            .qr-device-info-item {
+                grid-template-columns: 80px 1fr;
                 padding: 0.4rem 0;
                 font-size: 0.85rem;
+                gap: 0.75rem;
             }
             
-            .device-info-value {
+            .qr-device-info-label {
                 font-size: 0.8rem;
             }
             
-            .btn {
+            .qr-device-info-value {
+                font-size: 0.8rem;
+            }
+            
+            .qr-btn {
                 padding: 0.75rem 1rem;
                 font-size: 0.95rem;
             }
             
-            .confirm-actions {
+            .qr-confirm-actions {
                 gap: 0.75rem;
-                margin-top: 1.5rem;
-            }
-        }
-            }
-            
-            .confirm-title {
-                font-size: 1.25rem;
+                margin-top: auto;
             }
         }
     </style>
 </head>
 <body>
-    <div class="confirm-container">
-        <div class="confirm-header">
-            <span class="confirm-icon">✅</span>
-            <h1 class="confirm-title">Konfirmasi Login</h1>
-            <p class="confirm-message">Konfirmasi login dari perangkat lain?</p>
+    <div class="qr-confirm-container">
+        <div class="qr-confirm-header">
+            <span class="qr-confirm-icon">✅</span>
+            <h1 class="qr-confirm-title">Konfirmasi Login</h1>
+            <p class="qr-confirm-message">Konfirmasi login dari perangkat lain?</p>
         </div>
         
-        <div class="device-info">
-            <div class="device-info-item">
-                <span class="device-info-label">Browser</span>
-                <span class="device-info-value"><?= htmlspecialchars($device_info['browser'] ?? 'Unknown') ?></span>
+        <div class="qr-device-info">
+            <div class="qr-device-info-item">
+                <span class="qr-device-info-label">Browser</span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['browser'] ?? 'Unknown') ?></span>
             </div>
-            <div class="device-info-item">
-                <span class="device-info-label">Sistem Operasi</span>
-                <span class="device-info-value"><?= htmlspecialchars($device_info['os'] ?? 'Unknown') ?></span>
+            <div class="qr-device-info-item">
+                <span class="qr-device-info-label">Sistem Operasi</span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['os'] ?? 'Unknown') ?></span>
             </div>
-            <div class="device-info-item">
-                <span class="device-info-label">IP Address</span>
-                <span class="device-info-value"><?= htmlspecialchars($ip_address ?? 'Unknown') ?></span>
+            <div class="qr-device-info-item">
+                <span class="qr-device-info-label">IP Address</span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($ip_address ?? 'Unknown') ?></span>
             </div>
-            <div class="device-info-item">
-                <span class="device-info-label">User Agent</span>
-                <span class="device-info-value" style="font-size: 0.8rem;"><?= htmlspecialchars(substr($user_agent ?? 'Unknown', 0, 60)) ?></span>
+            <div class="qr-device-info-item">
+                <span class="qr-device-info-label">User Agent</span>
+                <span class="qr-device-info-value" style="font-size: 0.8rem;"><?= htmlspecialchars(substr($user_agent ?? 'Unknown', 0, 60)) ?></span>
             </div>
         </div>
         
-        <form id="confirm-form" class="confirm-actions">
+        <form id="confirm-form" class="qr-confirm-actions">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
             <input type="hidden" name="token" value="<?= htmlspecialchars($token ?? '') ?>">
             
-            <button type="submit" class="btn btn-confirm" id="confirm-btn">
-                <span class="loading-spinner"></span>
+            <button type="submit" class="qr-btn qr-btn-confirm" id="confirm-btn">
+                <span class="qr-loading-spinner"></span>
                 ✅ Konfirmasi Login
             </button>
-            <button type="button" class="btn btn-cancel" id="cancel-btn">
+            <button type="button" class="qr-btn qr-btn-cancel" id="cancel-btn">
                 ❌ Batal
             </button>
         </form>
     </div>
     
-    <script src="/assets/js/global/app.js"></script>
-    <script src="/assets/js/global/api.js"></script>
-    <script src="/assets/js/global/ui.js"></script>
+    <script src="<?= asset('js/global/app.js') ?>"></script>
+    <script src="<?= asset('js/global/api.js') ?>"></script>
+    <script src="<?= asset('js/global/ui.js') ?>"></script>
     
     <script>
         const ConfirmForm = {

@@ -294,8 +294,9 @@ Router::add('GET', '/api/e-learning', 'MateriController', 'apiIndex', ['auth']);
 Router::add('GET', '/api/e-learning/{id}/submissions', 'MateriController', 'apiSubmissions', ['auth', 'role:admin,guru']);
 // ── FORUM DISKUSI (Per Kelas) — Guru & Siswa & Admin ──────────────────────────
 Router::add('GET', '/forum', 'ForumDiskusiController', 'index', ['auth']);
-Router::add('GET', '/forum/{id}', 'ForumDiskusiController', 'show', ['auth']);
 Router::add('GET', '/forum/new', 'ForumDiskusiController', 'create', ['auth', 'role:guru']);
+Router::add('GET', '/forum/{id}/edit', 'ForumDiskusiController', 'editForm', ['auth', 'role:guru']);
+Router::add('GET', '/forum/{id}', 'ForumDiskusiController', 'show', ['auth']);
 Router::add('POST', '/forum', 'ForumDiskusiController', 'store', ['auth', 'role:guru']);
 Router::add('POST', '/forum/{id}/edit', 'ForumDiskusiController', 'update', ['auth', 'role:guru']);
 Router::add('POST', '/forum/{id}/delete', 'ForumDiskusiController', 'delete', ['auth']);

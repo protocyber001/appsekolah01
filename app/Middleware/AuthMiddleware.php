@@ -8,7 +8,7 @@
  *
  * Fitur:
  * - Cek keberadaan session user
- * - Auto logout jika idle > 30 menit
+ * - Auto logout jika idle (smartphone: 6 jam, desktop: 1 jam)
  * - Support API/AJAX request (return JSON)
  * - Support web request (redirect ke login)
  * ═══════════════════════════════════════════════════════════════════════════
@@ -16,12 +16,6 @@
 
 class AuthMiddleware
 {
-    /**
-     * Session timeout duration (dalam detik)
-     * Default: 30 menit = 1800 detik
-     */
-    private const SESSION_TIMEOUT = 1800;
-
     /**
      * Handle authentication check
      *
@@ -58,6 +52,7 @@ class AuthMiddleware
 
     /**
      * Cek apakah session sudah expired (idle > timeout duration)
+     * Menggunakan SessionManager::getSessionTimeout() untuk smartphone/desktop differentiation
      *
      * @return bool
      */
@@ -69,8 +64,10 @@ class AuthMiddleware
             return false;
         }
 
+        // Get timeout duration dari SessionManager (6 jam untuk smartphone, 1 jam untuk desktop)
+        $timeout = SessionManager::getSessionTimeout();
         $idleTime = time() - $_SESSION['last_activity'];
-        return $idleTime > self::SESSION_TIMEOUT;
+        return $idleTime > $timeout;
     }
 
     /**

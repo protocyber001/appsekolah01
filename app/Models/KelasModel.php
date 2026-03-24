@@ -367,4 +367,50 @@ class KelasModel extends Model
             'last_page' => (int) ceil($total / $perPage),
         ];
     }
+
+    /**
+     * Get kelas taught by a specific guru (via wali_kelas) for active tahun ajaran
+     * Used to show which classes a guru can create forums/materials for
+     *
+     * @param  int $guruId ID of the guru/teacher
+     * @param  int|null $tahunAjaranId Specific academic year (null = use active year)
+     * @return array List of classes with id, nama_kelas, tingkat, jurusan, kapasitas
+    */
+    public function getAllByGuru(int $guruId, ?int $tahunAjaranId = null): array
+    {
+        // If tahun ajaran not provided, use the active one
+        if ($tahunAjaranId === null) {
+            $activeTahun = $this->getTahunAjaranAktif();
+            $tahunAjaranId = $activeTahun ? $activeTahun['id'] : 0;
+        }
+
+        // If no active academic year exists, return empty array
+        if ($tahunAjaranId === 0) {
+            return [];
+        }
+
+        $sql = "
+            SELECT
+                k.id,
+                k.nama_kelas,
+                k.tingkat,
+                k.jurusan,
+                k.kapasitas,
+                k.created_at,
+                k.updated_at
+            FROM kelas k
+            INNER JOIN wali_kelas wk ON k.id = wk.kelas_id
+            WHERE wk.guru_id = :guru_id
+            AND wk.tahun_ajaran_id = :tahun_ajaran_id
+            AND k.deleted_at IS NULL
+            AND wk.deleted_at IS NULL
+            ORDER BY k.tingkat ASC, k.nama_kelas ASC
+        ";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':guru_id' => $guruId,
+            ':tahun_ajaran_id' => $tahunAjaranId
+        ]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
 }

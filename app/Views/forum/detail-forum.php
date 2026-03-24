@@ -6,7 +6,13 @@
  * Shows forum topic and all comments
  */
 
-$currentUser = $GLOBALS['authUser'] ?? [];
+$currentUser = $authUser ?? [];
+
+// Debug: Check user role and ID for menu visibility
+if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
+    error_log('[DEBUG] currentUser: ' . json_encode($currentUser));
+    error_log('[DEBUG] user_role: ' . $user_role);
+}
 
 ?>
 
@@ -15,7 +21,7 @@ $currentUser = $GLOBALS['authUser'] ?? [];
         <div class="col-md-8">
             <!-- Forum Topic -->
             <div class="card mb-4">
-                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center" style="position: relative;">
                     <div>
                         <h4 class="mb-0"><?= htmlspecialchars($forum['judul']) ?></h4>
                         <small class="text-white-50">
@@ -23,15 +29,21 @@ $currentUser = $GLOBALS['authUser'] ?? [];
                             • <?= date('d M Y H:i', strtotime($forum['created_at'])) ?>
                         </small>
                     </div>
-                    <?php if ($user_role === 'guru' || ($user_role === 'siswa' && $currentUser['id'] === $forum['created_by'])) : ?>
-                        <button class="btn btn-sm btn-light" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-ellipsis-v"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="#" onclick="editForum(<?= $forum['id'] ?>)">Edit</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteForum(<?= $forum['id'] ?>)">Hapus</a></li>
-                        </ul>
+                    <?php 
+                        $forumShowMenu = (isset($currentUser['id']) && (int)$currentUser['id'] === (int)$forum['created_by']) || strtolower($user_role) === 'admin' || strtolower($user_role) === 'administrator';
+                    ?>
+                    
+                    <?php if ($forumShowMenu) : ?>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light dropdown-toggle" type="button" id="forumMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="forumMenuBtn">
+                                <li><a class="dropdown-item" href="#" onclick="editForum(<?= $forum['id'] ?>); return false;">Edit</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteForum(<?= $forum['id'] ?>); return false;">Hapus</a></li>
+                            </ul>
+                        </div>
                     <?php endif; ?>
                 </div>
 
@@ -52,7 +64,7 @@ $currentUser = $GLOBALS['authUser'] ?? [];
                     <?php if ($forum['deskripsi']) : ?>
                         <div class="mb-4">
                             <h6 class="text-muted">Deskripsi</h6>
-                            <p><?= nl2br(htmlspecialchars($forum['deskripsi'])) ?></p>
+                            <p><?= MarkdownHelper::parse($forum['deskripsi']) ?></p>
                         </div>
                     <?php endif; ?>
 
@@ -82,14 +94,31 @@ $currentUser = $GLOBALS['authUser'] ?? [];
                                 <label for="comment-input" class="form-label">
                                     <i class="fas fa-pen"></i> Tambah Komentar
                                 </label>
+                                
+                                <!-- Markdown Toolbar -->
+                                <div class="btn-group mb-2" role="group">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('comment-input', '**', '**')" title="Bold">
+                                        <i class="fas fa-bold"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('comment-input', '*', '*')" title="Italic">
+                                        <i class="fas fa-italic"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('comment-input', '[', '](url)')" title="Link">
+                                        <i class="fas fa-link"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('comment-input', '- ', '')" title="List">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                                
                                 <textarea 
                                     id="comment-input" 
                                     name="konten" 
                                     class="form-control" 
                                     rows="3" 
-                                    placeholder="Tulis komentar Anda di sini..."
+                                    placeholder="Tulis komentar Anda di sini... (markdown: **bold**, *italic*, [link](url))"
                                     required></textarea>
-                                <small class="form-text text-muted">Maksimal 5000 karakter</small>
+                                <small class="form-text text-muted">Maksimal 5000 karakter. Gunakan Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>[link](url)</code></small>
                             </div>
                             <button type="submit" class="btn btn-success btn-sm">
                                 <i class="fas fa-paper-plane"></i> Kirim
@@ -108,8 +137,25 @@ $currentUser = $GLOBALS['authUser'] ?? [];
                         </div>
                     <?php else : ?>
                         <div id="comments-container" class="comments-list">
-                            <?php foreach ($comments as $comment) : ?>
-                                <div class="comment-item mb-3 pb-3 border-bottom" data-comment-id="<?= $comment['id'] ?>">
+                            <?php 
+                            // Group comments by parent_id for nested display
+                            $grouped = [];
+                            foreach ($comments as $comment) {
+                                $parentId = $comment['parent_id'] ?? 0;
+                                if (!isset($grouped[$parentId])) {
+                                    $grouped[$parentId] = [];
+                                }
+                                $grouped[$parentId][] = $comment;
+                            }
+                            
+                            /**
+                             * Recursive function to display comments with unlimited nesting
+                             */
+                            function displayCommentTree($comment, $grouped, $currentUser, $user_role, $forum, $level = 0) {
+                                $indentClass = $level === 0 ? 'comment-item' : 'comment-reply';
+                                $indentStyle = $level > 0 ? " style='margin-left: " . (1 + $level) . "rem; border-left: 2px solid #ddd; padding-left: 1rem;'" : '';
+                                ?>
+                                <div class="<?= $indentClass ?> mb-3 pb-3 border-bottom" data-comment-id="<?= $comment['id'] ?>" data-comment-content="<?= htmlspecialchars($comment['konten'], ENT_QUOTES, 'UTF-8') ?>"<?= $indentStyle ?>>
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div class="flex-grow-1">
                                             <div class="d-flex align-items-center mb-2">
@@ -118,22 +164,82 @@ $currentUser = $GLOBALS['authUser'] ?? [];
                                                     <?= date('d M Y H:i', strtotime($comment['created_at'])) ?>
                                                 </small>
                                             </div>
-                                            <p class="mb-2"><?= nl2br(htmlspecialchars($comment['konten'])) ?></p>
+                                            <p class="mb-2"><?= MarkdownHelper::parse($comment['konten']) ?></p>
+                                            <?php if ($forum['status'] === 'open') : ?>
+                                                <button class="btn btn-sm btn-outline-secondary" onclick="toggleReplyForm(<?= $comment['id'] ?>)">
+                                                    <i class="fas fa-reply"></i> Balas
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
-                                        <?php if ($currentUser['id'] === $comment['user_id'] || $user_role === 'admin') : ?>
-                                            <button class="btn btn-sm btn-link dropdown-toggle" data-bs-toggle="dropdown">
-                                                <i class="fas fa-ellipsis-v"></i>
-                                            </button>
-                                            <ul class="dropdown-menu dropdown-menu-end small">
-                                                <li><a class="dropdown-item" href="#" onclick="editComment(<?= $comment['id'] ?>)">Edit</a></li>
-                                                <li><a class="dropdown-item text-danger" href="#" onclick="deleteComment(<?= $comment['id'] ?>)">Hapus</a></li>
-                                            </ul>
+                                        <?php 
+                                            $isOwner = isset($currentUser['id']) && (int)$currentUser['id'] === (int)$comment['user_id'];
+                                            $isAdmin = in_array(strtolower($user_role), ['admin', 'administrator']);
+                                            $showMenu = $isOwner || $isAdmin;
+                                        ?>
+                                        
+                                        <?php if ($showMenu) : ?>
+                                            <div class="dropdown" style="display: inline-block;position: relative;">
+                                                <button class="btn btn-sm btn-link dropdown-toggle" type="button" id="commentMenu<?= $comment['id'] ?>" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end small" aria-labelledby="commentMenu<?= $comment['id'] ?>">
+                                                    <li><a class="dropdown-item" href="#" onclick="editComment(<?= $comment['id'] ?>); return false;">Edit</a></li>
+                                                    <li><a class="dropdown-item text-danger" href="#" onclick="deleteComment(<?= $comment['id'] ?>); return false;">Hapus</a></li>
+                                                </ul>
+                                            </div>
                                         <?php endif; ?>
                                     </div>
+
+                                    <!-- Reply Form -->
+                                    <?php if ($forum['status'] === 'open') : ?>
+                                        <div id="replyForm<?= $comment['id'] ?>" class="reply-form" style="display: none; margin-top: 1rem; margin-left: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                                            <form onsubmit="submitReply(event, <?= $comment['id'] ?>)">
+                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                                
+                                                <!-- Markdown Toolbar for Reply -->
+                                                <div class="btn-group mb-2" role="group" style="display: block; width: 100%;">
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('replyTextarea<?= $comment['id'] ?>', '**', '**')" title="Bold" style="margin-right: 2px;">
+                                                        <i class="fas fa-bold"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('replyTextarea<?= $comment['id'] ?>', '*', '*')" title="Italic" style="margin-right: 2px;">
+                                                        <i class="fas fa-italic"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('replyTextarea<?= $comment['id'] ?>', '[', '](url)')" title="Link" style="margin-right: 2px;">
+                                                        <i class="fas fa-link"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('replyTextarea<?= $comment['id'] ?>', '- ', '')" title="List">
+                                                        <i class="fas fa-list"></i>
+                                                    </button>
+                                                </div>
+                                                
+                                                <textarea id="replyTextarea<?= $comment['id'] ?>" name="konten" class="form-control form-control-sm" placeholder="Tulis balasan... (markdown: **bold**, *italic*, [link](url))" rows="3" required></textarea>
+                                                <div style="margin-top: 0.5rem;">
+                                                    <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+                                                    <button type="button" class="btn btn-light btn-sm" onclick="toggleReplyForm(<?= $comment['id'] ?>)">Batal</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <!-- Display child comments recursively -->
+                                    <?php if (isset($grouped[$comment['id']])) : ?>
+                                        <div style="margin-top: 1rem;">
+                                            <?php foreach ($grouped[$comment['id']] as $child) : ?>
+                                                <?php displayCommentTree($child, $grouped, $currentUser, $user_role, $forum, $level + 1); ?>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
+                                <?php
+                            }
+                            
+                            // Display all top-level comments
+                            foreach ($grouped[0] ?? [] as $topLevelComment) : ?>
+                                <?php displayCommentTree($topLevelComment, $grouped, $currentUser, $user_role, $forum); ?>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
+
                 </div>
             </div>
         </div>
@@ -193,6 +299,50 @@ const ForumDetailModule = {
         if (this.addCommentForm) {
             this.addCommentForm.addEventListener('submit', (e) => this.submitComment(e));
         }
+        
+        // Initialize Bootstrap dropdowns manually
+        this.initializeDropdowns();
+    },
+
+    /**
+     * Initialize all Bootstrap dropdowns on the page
+     */
+    initializeDropdowns() {
+        // Get all dropdown toggles
+        const dropdownToggleList = [].slice.call(document.querySelectorAll('[data-bs-toggle="dropdown"]'));
+        
+        // Initialize each dropdown
+        dropdownToggleList.forEach(dropdownToggleEl => {
+            new bootstrap.Dropdown(dropdownToggleEl);
+        });
+    },
+
+    /**
+     * Insert Markdown syntax into textarea
+     * @param {string} textareaId - ID of textarea element
+     * @param {string} before - Text to insert before selection
+     * @param {string} after - Text to insert after selection
+     */
+    insertMarkdown(textareaId, before = '', after = '') {
+        const textarea = document.getElementById(textareaId);
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = textarea.value.substring(start, end) || 'text';
+        const beforeText = textarea.value.substring(0, start);
+        const afterText = textarea.value.substring(end);
+
+        // Insert markdown
+        textarea.value = beforeText + before + selectedText + after + afterText;
+
+        // Set cursor position
+        const newCursorPos = start + before.length + selectedText.length;
+        textarea.focus();
+        textarea.setSelectionRange(newCursorPos, newCursorPos);
+
+        // Trigger input event for live preview if needed
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
     },
 
     submitComment(e) {
@@ -225,8 +375,7 @@ const ForumDetailModule = {
 
 // Helper functions
 function editForum(forumId) {
-    alert('Edit forum belum diimplementasi');
-    // TODO: Implement edit modal/form
+    window.location.href = `<?= url('/forum') ?>/${forumId}/edit`;
 }
 
 function deleteForum(forumId) {
@@ -247,8 +396,22 @@ function deleteForum(forumId) {
 }
 
 function editComment(commentId) {
-    alert('Edit komentar belum diimplementasi');
-    // TODO: Implement edit modal
+    // Get comment element and data
+    const commentEl = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (!commentEl) {
+        alert('Komentar tidak ditemukan');
+        return;
+    }
+    
+    const konten = commentEl.dataset.commentContent || '';
+    const modal = document.getElementById('editCommentModal');
+    
+    document.getElementById('editCommentId').value = commentId;
+    document.getElementById('editCommentText').value = konten;
+    
+    // Show modal
+    const editModal = new bootstrap.Modal(modal);
+    editModal.show();
 }
 
 function deleteComment(commentId) {
@@ -269,4 +432,97 @@ function deleteComment(commentId) {
 }
 
 document.addEventListener('DOMContentLoaded', () => ForumDetailModule.init());
+</script>
+
+<!-- Edit Comment Modal -->
+<div class="modal fade" id="editCommentModal" tabindex="-1" aria-labelledby="editCommentLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCommentLabel">Edit Komentar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editCommentForm" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                <input type="hidden" id="editCommentId" name="id">
+                
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editCommentText" class="form-label">Konten Komentar</label>
+                        
+                        <!-- Markdown Toolbar -->
+                        <div class="btn-group mb-2" role="group" style="display: block; width: 100%;">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('editCommentText', '**', '**')" title="Bold" style="margin-right: 2px;">
+                                <i class="fas fa-bold"></i> Bold
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('editCommentText', '*', '*')" title="Italic" style="margin-right: 2px;">
+                                <i class="fas fa-italic"></i> Italic
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('editCommentText', '[', '](url)')" title="Link" style="margin-right: 2px;">
+                                <i class="fas fa-link"></i> Link
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('editCommentText', '- ', '')" title="List" style="margin-right: 2px;">
+                                <i class="fas fa-list"></i> List
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ForumDetailModule.insertMarkdown('editCommentText', '`', '`')" title="Code" style="margin-right: 2px;">
+                                <i class="fas fa-code"></i> Code
+                            </button>
+                        </div>
+                        
+                        <textarea 
+                            id="editCommentText" 
+                            name="konten" 
+                            class="form-control" 
+                            rows="4"
+                            placeholder="Tulis komentar Anda..."
+                            required></textarea>
+                        <small class="form-text text-muted">
+                            Gunakan <strong>Markdown</strong>: **bold**, *italic*, [link](url), dst.
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="submitEditComment()">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function submitEditComment() {
+    const form = document.getElementById('editCommentForm');
+    const commentId = document.getElementById('editCommentId').value;
+    const konten = document.getElementById('editCommentText').value.trim();
+    
+    if (!konten) {
+        alert('Komentar tidak boleh kosong');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('csrf_token', form.querySelector('input[name="csrf_token"]').value);
+    formData.append('konten', konten);
+    
+    // Submit via POST to update
+    fetch(`<?= url('/forum/komentar') ?>/${commentId}/edit`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('Komentar berhasil diperbarui');
+            location.reload();
+        } else {
+            alert('Error: ' + (data.message || 'Terjadi kesalahan'));
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Connection error: ' + err.message);
+    });
+}
 </script>

@@ -39,7 +39,7 @@ class ForumDiskusiController extends Controller
             $siswa = $this->siswaModel->getByUserId($user['id']);
             if ($siswa && !empty($siswa['kelas_id'])) {
                 $forums = $this->forumModel->getByKelas($siswa['kelas_id']);
-                $kelas = (new KelasModel())->getById($siswa['kelas_id']);
+                $kelas = (new KelasModel())->findById($siswa['kelas_id']);
             }
         } elseif ($user['role'] === 'guru') {
             $guru = $this->guruModel->getByUserId($user['id']);
@@ -48,7 +48,7 @@ class ForumDiskusiController extends Controller
             }
         } elseif ($user['role'] === 'admin') {
             // Admin bisa lihat semua forum dari semua kelas
-            $forums = [];
+            $forums = $this->forumModel->getAllForums();
         }
 
         $this->view('forum/list-forum', [
@@ -86,18 +86,14 @@ class ForumDiskusiController extends Controller
 
         // Update reading status
         if ($user['role'] === 'siswa' || $user['role'] === 'guru') {
-            $stmt = $this->pdo->prepare("
-                INSERT INTO forum_user_reading (forum_id, user_id, last_read_at)
-                VALUES (:forum_id, :user_id, NOW())
-                ON DUPLICATE KEY UPDATE last_read_at = NOW()
-            ");
-            $stmt->execute([':forum_id' => $id, ':user_id' => $user['id']]);
+            $this->forumModel->updateReadingStatus($id, $user['id']);
         }
 
         $this->view('forum/detail-forum', [
             'title' => $forum['judul'],
             'forum' => $forum,
             'comments' => $comments,
+            'authUser' => $user,
             'user_role' => $user['role'],
             'breadcrumbs' => [
                 ['label' => 'Forum Diskusi', 'url' => url('/forum')],
@@ -146,11 +142,7 @@ class ForumDiskusiController extends Controller
     public function store(): void
     {
         $this->requireAuth('guru');
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $user = $this->authUser();
         $guru = $this->guruModel->getByUserId($user['id']);
@@ -170,17 +162,23 @@ class ForumDiskusiController extends Controller
         if (strlen($judul) > 255) $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
         if (!$kelas_id) $errors['kelas_id'] = 'Kelas harus dipilih';
 
-        // Verify guru teaches this class
-        $kelas = (new KelasModel())->getById($kelas_id);
-        if (!$kelas || $kelas['guru_id'] !== $guru['id']) {
-            Response::error('Anda tidak mengajar kelas ini', 403);
-            return;
-        }
-
+        // Check validation errors first
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
             return;
         }
+
+        // Verify guru teaches this class
+        $guruKelas = (new KelasModel())->getAllByGuru($guru['id']);
+        $isTeachingClass = in_array($kelas_id, array_column($guruKelas, 'id'));
+        
+        if (!$isTeachingClass) {
+            Response::error('Anda tidak mengajar kelas ini', 403);
+            return;
+        }
+
+        // Sanitize HTML content
+        $deskripsi = htmlspecialchars(strip_tags($deskripsi), ENT_QUOTES, 'UTF-8');
 
         // Create forum
         $forumId = $this->forumModel->create([
@@ -205,6 +203,48 @@ class ForumDiskusiController extends Controller
     }
 
     /**
+     * Show forum edit form
+     * Route: GET /forum/:id/edit
+     * Middleware: auth, guru
+     */
+    public function editForm(int $id): void
+    {
+        $this->requireAuth('guru');
+        
+        $forum = $this->forumModel->getById($id);
+        if (!$forum) {
+            $this->view('errors/404', ['message' => 'Forum tidak ditemukan']);
+            return;
+        }
+
+        $user = $this->authUser();
+        // Check if user is creator or admin
+        if ($forum['created_by'] !== $user['id'] && $user['role'] !== 'admin') {
+            $this->view('errors/403', ['message' => 'Anda tidak bersangkutan dengan forum ini']);
+            return;
+        }
+
+        // Get available classes
+        $guru = $this->guruModel->getByUserId($user['id']);
+        $kelasModel = new KelasModel();
+        $kelas_list = $guru ? $kelasModel->getAllByGuru($guru['id']) : [];
+
+        $this->view('forum/form-forum', [
+            'title' => 'Edit Forum: ' . $forum['judul'],
+            'forum' => $forum,
+            'kelas_list' => $kelas_list,
+            'form_action' => url("/forum/$id/edit"),
+            'authUser' => $user,
+            'user_role' => $user['role'],
+            'breadcrumbs' => [
+                ['label' => 'Forum Diskusi', 'url' => url('/forum')],
+                ['label' => $forum['judul'], 'url' => url('/forum/' . $forum['id'])],
+                ['label' => 'Edit', 'url' => null]
+            ]
+        ], ['forum']);
+    }
+
+    /**
      * Edit forum topic
      * Route: POST /forum/:id/edit
      * Middleware: auth, guru
@@ -212,11 +252,7 @@ class ForumDiskusiController extends Controller
     public function update(int $id): void
     {
         $this->requireAuth('guru');
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
@@ -246,6 +282,9 @@ class ForumDiskusiController extends Controller
             return;
         }
 
+        // Sanitize HTML content
+        $deskripsi = htmlspecialchars(strip_tags($deskripsi), ENT_QUOTES, 'UTF-8');
+
         // Update forum
         $updated = $this->forumModel->update($id, [
             'judul' => $judul,
@@ -273,11 +312,7 @@ class ForumDiskusiController extends Controller
     public function delete(int $id): void
     {
         $this->requireAuth();
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
@@ -314,11 +349,7 @@ class ForumDiskusiController extends Controller
     public function addKomentar(int $id): void
     {
         $this->requireAuth();
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
@@ -331,6 +362,8 @@ class ForumDiskusiController extends Controller
 
         // Validation
         $konten = trim($_POST['konten'] ?? '');
+        $parentId = isset($_POST['parent_id']) ? (int)$_POST['parent_id'] : null;
+
         if (!$konten) {
             Response::error('Komentar tidak boleh kosong', 422);
             return;
@@ -340,19 +373,37 @@ class ForumDiskusiController extends Controller
             return;
         }
 
+        // Validate parent comment exists if replying
+        if ($parentId) {
+            $parentKomentar = $this->komentarModel->getById($parentId);
+            if (!$parentKomentar || $parentKomentar['forum_id'] != $id) {
+                Response::error('Komentar induk tidak ditemukan', 404);
+                return;
+            }
+        }
+
         // Check forum status
         if ($forum['status'] === 'closed') {
             Response::error('Forum sudah ditutup, tidak bisa menambah komentar', 403);
             return;
         }
 
+        // Sanitize HTML content
+        $konten = htmlspecialchars(strip_tags($konten), ENT_QUOTES, 'UTF-8');
+
         // Create comment
-        $komentarId = $this->komentarModel->create([
+        $data = [
             'forum_id' => $id,
             'user_id' => $this->authUser()['id'],
             'konten' => $konten,
             'created_by' => $this->authUser()['id']
-        ]);
+        ];
+
+        if ($parentId) {
+            $data['parent_id'] = $parentId;
+        }
+
+        $komentarId = $this->komentarModel->create($data);
 
         if ($komentarId) {
             // Get full comment data
@@ -375,11 +426,7 @@ class ForumDiskusiController extends Controller
     public function updateKomentar(int $id): void
     {
         $this->requireAuth();
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $komentar = $this->komentarModel->getById($id);
         if (!$komentar) {
@@ -405,6 +452,9 @@ class ForumDiskusiController extends Controller
             return;
         }
 
+        // Sanitize HTML content
+        $konten = htmlspecialchars(strip_tags($konten), ENT_QUOTES, 'UTF-8');
+
         // Update
         $updated = $this->komentarModel->update($id, ['konten' => $konten]);
 
@@ -426,11 +476,7 @@ class ForumDiskusiController extends Controller
     public function deleteKomentar(int $id): void
     {
         $this->requireAuth();
-
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            Response::error('CSRF token tidak valid', 403);
-            return;
-        }
+        $this->validateCsrf();
 
         $komentar = $this->komentarModel->getById($id);
         if (!$komentar) {
@@ -510,8 +556,18 @@ class ForumDiskusiController extends Controller
             }
         } elseif ($user['role'] === 'guru') {
             $guru = $this->guruModel->getByUserId($user['id']);
-            $kelas = (new KelasModel())->getById($kelasId);
-            if (!$guru || !$kelas || $kelas['guru_id'] !== $guru['id']) {
+            $kelas = (new KelasModel())->findById($kelasId);
+            if (!$guru || !$kelas) {
+                http_response_code(403);
+                Response::error('Akses ditolak', 403);
+                exit;
+            }
+            
+            // Check if guru teaches this class (via wali_kelas table)
+            $tahunAjaranAktif = (new KelasModel())->getTahunAjaranAktif();
+            $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : 0;
+            
+            if (!$tahunAjaranId || !((new WaliKelasModel())->isWaliKelas($guru['id'], $kelasId, $tahunAjaranId))) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
                 exit;

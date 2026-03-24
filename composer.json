@@ -2,7 +2,8 @@
     "require": {
         "dompdf/dompdf": "*",
         "phpoffice/phpspreadsheet": "5.5",
-        "endroid/qr-code": "^6.0"
+        "endroid/qr-code": "^6.0",
+        "ezyang/htmlpurifier": "^4.17"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^3.7",
