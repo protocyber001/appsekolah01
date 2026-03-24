@@ -82,6 +82,7 @@ docs/
 test_*.php
 test*.php
 test-*.php
+test-*.html
 *_test.php
 test_*.sh
 test_*.bat
@@ -144,6 +145,10 @@ create-*.sh
 *reset*.php
 *reset*.sh
 *reset*.ps1
+
+# Cleanup & maintenance scripts (development-only)
+cleanup*.php
+cleanup_*.php
 
 # ========== 10. MAINTENANCE & DEBUGGING SCRIPTS ==========
 debug*.php
