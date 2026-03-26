@@ -153,6 +153,13 @@ function isActive($path)
                         <span>Forum Diskusi</span>
                     </a>
                 </li>
+
+                <li class="<?= isActive('/admin/google-classroom') ?>">
+                    <a href="<?= url('/admin/google-classroom') ?>">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>Integrasi Google Classroom</span>
+                    </a>
+                </li>
                 
                 <li class="nav-divider">Keuangan</li>
                 

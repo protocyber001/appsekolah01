@@ -108,8 +108,9 @@ class ActivityLogController extends Controller
         }
 
         if ($search) {
-            $where[] = '(keterangan LIKE :search OR CAST(record_id AS CHAR) LIKE :search)';
-            $params[':search'] = "%{$search}%";
+            $where[] = '(keterangan LIKE :search_ket OR CAST(record_id AS CHAR) LIKE :search_rid)';
+            $params[':search_ket'] = "%{$search}%";
+            $params[':search_rid'] = "%{$search}%";
         }
 
         $whereClause = implode(' AND ', $where);
@@ -287,8 +288,9 @@ class ActivityLogController extends Controller
             $params[':date_to'] = $dateTo;
         }
         if ($search) {
-            $where[] = '(keterangan LIKE :search OR CAST(record_id AS CHAR) LIKE :search)';
-            $params[':search'] = "%{$search}%";
+            $where[] = '(keterangan LIKE :search_ket OR CAST(record_id AS CHAR) LIKE :search_rid)';
+            $params[':search_ket'] = "%{$search}%";
+            $params[':search_rid'] = "%{$search}%";
         }
 
         $whereClause = implode(' AND ', $where);

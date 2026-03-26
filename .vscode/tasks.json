@@ -61,6 +61,16 @@
 			"type": "shell",
 			"command": "php d:\\workspace\\app-manajemen-sekolah\\database\\migrations\\test_qr_helper.php",
 			"group": "none"
+		},
+		{
+			"label": "Run Migrations for Notifications",
+			"type": "shell",
+			"command": "php database/migrations/run_migration.php"
+		},
+		{
+			"label": "Fix Notifications Table",
+			"type": "shell",
+			"command": "php fix_notifications_table_now.php"
 		}
 	]
 }

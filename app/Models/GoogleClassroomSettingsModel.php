@@ -45,16 +45,35 @@ class GoogleClassroomSettingsModel extends Model
     }
 
     /**
+     * Update client credentials (Client ID and Secret)
+     */
+    public function updateCredentials(string $clientId, string $clientSecret): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_settings 
+            SET client_id = :client_id,
+                client_secret = :client_secret,
+                updated_at = NOW()
+            WHERE id = 1
+        ");
+        
+        return $stmt->execute([
+            ':client_id' => $clientId,
+            ':client_secret' => $clientSecret
+        ]);
+    }
+
+    /**
      * Update OAuth2 credentials after authentication
      */
-    public function updateTokens(string $accessToken, string $refreshToken, int $expiresIn): bool
+    public function updateTokens(string $accessToken, ?string $refreshToken, int $expiresIn): bool
     {
         $expiresAt = date('Y-m-d H:i:s', time() + $expiresIn);
         
         $stmt = $this->pdo->prepare("
             UPDATE google_classroom_settings 
             SET access_token = :access_token,
-                refresh_token = :refresh_token,
+                refresh_token = COALESCE(:refresh_token, refresh_token),
                 access_token_expires_at = :expires_at,
                 updated_at = NOW()
             WHERE id = 1
@@ -141,5 +160,58 @@ class GoogleClassroomSettingsModel extends Model
         ]);
         
         return $result ? (int)$this->pdo->lastInsertId() : 0;
+    }
+
+    /**
+     * Enable Google Classroom integration
+     */
+    public function enableIntegration(): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_settings 
+            SET is_enabled = 1,
+                updated_at = NOW()
+            WHERE id = 1
+        ");
+        
+        return $stmt->execute();
+    }
+
+    /**
+     * Disable Google Classroom integration
+     */
+    public function disableIntegration(): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_settings 
+            SET is_enabled = 0,
+                updated_at = NOW()
+            WHERE id = 1
+        ");
+        
+        return $stmt->execute();
+    }
+
+    /**
+     * Get sync logs
+     */
+    public function getSyncLogs(int $limit = 50): array
+    {
+        $limit = min($limit, 100);
+        
+        $stmt = $this->pdo->prepare("
+            SELECT sl.*,
+                   m.kelas_id,
+                   k.nama_kelas
+            FROM google_classroom_sync_logs sl
+            LEFT JOIN google_classroom_mapping m ON sl.google_classroom_mapping_id = m.id
+            LEFT JOIN kelas k ON m.kelas_id = k.id
+            ORDER BY sl.created_at DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 }

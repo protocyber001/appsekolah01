@@ -1,5 +1,5 @@
 <?php
-
+// VERSION: 2.1 - Fix PDO parameter binding issue (2026-03-25 09:50)
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * UserModel — Model untuk tabel users
@@ -85,14 +85,15 @@ class UserModel extends Model
     public function getAllWithFilter(string $search = '', string $role = '', string $status = '', int $page = 1, int $perPage = 20): array
     {
         $where  = ['u.deleted_at IS NULL'];
-        $params = [];
+        $filterParams = [];
         if (!empty($search)) {
-            $where[]           = '(u.nama_lengkap LIKE :search OR u.email LIKE :search)';
-            $params[':search'] = '%' . $search . '%';
+            $where[]                    = '(u.nama_lengkap LIKE :search_name OR u.email LIKE :search_email)';
+            $filterParams[':search_name']  = '%' . $search . '%';
+            $filterParams[':search_email'] = '%' . $search . '%';
         }
         if (!empty($role) && in_array($role, ['admin', 'guru', 'siswa', 'ortu'])) {
-            $where[]         = 'u.role = :role';
-            $params[':role'] = $role;
+            $where[]             = 'u.role = :role';
+            $filterParams[':role'] = $role;
         }
         if ($status === 'aktif') {
             $where[] = 'u.is_active = 1';
@@ -101,15 +102,17 @@ class UserModel extends Model
         }
 
         $whereClause = implode(' AND ', $where);
-// Total count
+// Total count — gunakan filterParams saja (tanpa limit/offset)
         $countSql  = "SELECT COUNT(*) AS total FROM users u WHERE {$whereClause}";
         $countStmt = $this->pdo->prepare($countSql);
-        $countStmt->execute($params);
+        $countStmt->execute($filterParams);
         $total = (int) ($countStmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
-// Data dengan pagination
-        $offset          = ($page - 1) * $perPage;
-        $params[':limit']  = $perPage;
-        $params[':offset'] = $offset;
+// Data dengan pagination — tambah limit/offset ke params baru
+        $offset  = ($page - 1) * $perPage;
+        $params = array_merge($filterParams, [
+            ':limit'  => $perPage,
+            ':offset' => $offset,
+        ]);
         $sql = "SELECT u.id, u.email, u.nama_lengkap, u.role, u.is_active,
                        u.nomor_telp, u.last_login, u.created_at,
                        u.updated_at

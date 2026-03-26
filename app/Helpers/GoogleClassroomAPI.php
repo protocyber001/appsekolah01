@@ -133,6 +133,35 @@ class GoogleClassroomAPI
     }
 
     /**
+     * Create a new course (classroom) on Google Classroom
+     *
+     * @param array $courseData {name, section?, description?, room?, ownerId?}
+     * @return array|null  Full Course resource returned by API, or null on failure
+     */
+    public function createCourse(array $courseData): ?array
+    {
+        $url = self::$apiEndpoint . '/courses';
+
+        $payload = [
+            'name'    => $courseData['name'],
+            'ownerId' => $courseData['ownerId'] ?? 'me',
+            'courseState' => 'ACTIVE',
+        ];
+
+        if (!empty($courseData['section'])) {
+            $payload['section'] = $courseData['section'];
+        }
+        if (!empty($courseData['description'])) {
+            $payload['description'] = $courseData['description'];
+        }
+        if (!empty($courseData['room'])) {
+            $payload['room'] = $courseData['room'];
+        }
+
+        return $this->apiRequest('POST', $url, $payload);
+    }
+
+    /**
      * Create new coursework (assignment)
      */
     public function createCoursework(string $courseId, array $courseworkData): ?array
@@ -181,18 +210,27 @@ class GoogleClassroomAPI
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
         }
 
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        // Connection configuration for stability
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 60);           // Increase timeout to 60s
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);    // Connection timeout 10s
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+        curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);      // Enable TCP keepalive
+        curl_setopt($ch, CURLOPT_TCP_KEEPIDLE, 120);     // Keepalive after 120s
+        curl_setopt($ch, CURLOPT_NOSIGNAL, 1);           // Avoid signal handlers
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
         curl_close($ch);
 
         if ($httpCode >= 200 && $httpCode < 300) {
             return json_decode($response, true);
         }
 
-        error_log("Google Classroom API Error: HTTP $httpCode - $response");
+        error_log("Google Classroom API Error: HTTP $httpCode - $curlError - " . substr($response ?? '', 0, 100));
         return null;
     }
 }

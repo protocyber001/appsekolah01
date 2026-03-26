@@ -166,4 +166,72 @@ class ForumKomentarModel extends Model
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
     }
+
+    /**
+     * Count replies to a comment
+     * @param int $parentId Parent comment ID
+     * @return int Number of direct replies
+     */
+    public function countReplies(int $parentId): int
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT COUNT(*) as count 
+            FROM forum_komentar 
+            WHERE parent_id = :parent_id AND deleted_at IS NULL
+        ");
+        $stmt->execute([':parent_id' => $parentId]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int)($result['count'] ?? 0);
+    }
+
+    /**
+     * Update comment with edit history tracking
+     * Appends current content to edit_history before updating
+     * @param int $id Comment ID
+     * @param array $data {konten, current_konten, edit_history, edited_by}
+     * @return bool Success
+     */
+    public function updateWithHistory(int $id, array $data): bool
+    {
+        $currentKonten = $data['current_konten'] ?? null;
+        $existingHistory = $data['edit_history'] ?? '[]';
+        $newKonten = $data['konten'] ?? null;
+        $editedBy = $data['edited_by'] ?? null;
+
+        // Parse existing history (JSON array)
+        $historyArray = [];
+        if (!empty($existingHistory)) {
+            $decoded = json_decode($existingHistory, true);
+            if (is_array($decoded)) {
+                $historyArray = $decoded;
+            }
+        }
+
+        // Append current content to history before updating
+        if (!empty($currentKonten)) {
+            $historyArray[] = [
+                'konten' => $currentKonten,
+                'edited_at' => date('Y-m-d H:i:s'),
+                'edited_by' => $editedBy
+            ];
+        }
+
+        $newHistory = json_encode($historyArray);
+
+        // Update konten and edit_history
+        $sql = "UPDATE forum_komentar 
+                SET konten = :konten,
+                    edit_history = :edit_history,
+                    updated_by = :updated_by,
+                    updated_at = NOW()
+                WHERE id = :id";
+        
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([
+            ':konten' => $newKonten,
+            ':edit_history' => $newHistory,
+            ':updated_by' => $editedBy,
+            ':id' => $id
+        ]);
+    }
 }

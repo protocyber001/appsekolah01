@@ -32,18 +32,23 @@
     <!-- Tab Navigation -->
     <ul class="nav nav-tabs mb-4" role="tablist">
         <li class="nav-item">
-            <a class="nav-link active" data-toggle="tab" href="#setup-tab">
+            <a class="nav-link active" data-bs-toggle="tab" data-bs-target="#setup-tab">
                 <i class="fas fa-cog"></i> Setup
             </a>
         </li>
         <li class="nav-item" id="mapping-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
-            <a class="nav-link" data-toggle="tab" href="#mapping-tab">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#mapping-tab">
                 <i class="fas fa-link"></i> Pemetaan Kelas
             </a>
         </li>
         <li class="nav-item" id="sync-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
-            <a class="nav-link" data-toggle="tab" href="#sync-tab">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#sync-tab">
                 <i class="fas fa-sync"></i> Sinkronisasi
+            </a>
+        </li>
+        <li class="nav-item" id="logs-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
+            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#logs-tab">
+                <i class="fas fa-history"></i> Riwayat
             </a>
         </li>
     </ul>
@@ -153,8 +158,8 @@
                                 <button type="button" class="btn btn-danger btn-sm" id="btn-disable-gc">
                                     <i class="fas fa-unlink"></i> Putus Koneksi
                                 </button>
-                                <button type="button" class="btn btn-secondary btn-sm" id="btn-re-auth">
-                                    <i class="fas fa-redo"></i> Refresh Token
+                                <button type="button" class="btn btn-warning btn-sm" id="btn-re-auth">
+                                    <i class="fas fa-redo"></i> Otorisasi Ulang (Update Izin)
                                 </button>
                             </div>
                         </div>
@@ -199,8 +204,11 @@
 
             <!-- Mapping Form -->
             <div class="card mt-4">
-                <div class="card-header">
-                    <h5>Petakan Kelas</h5>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Petakan Kelas</h5>
+                    <button type="button" class="btn btn-success btn-sm" id="btn-create-gc-course">
+                        <i class="fas fa-plus"></i> Buat Kelas Baru di Google Classroom
+                    </button>
                 </div>
                 <div class="card-body">
                     <form id="mapping-form">
@@ -312,6 +320,40 @@
             </div>
         </div>
 
+        <!-- Logs Tab -->
+        <div id="logs-tab" class="tab-pane fade">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Riwayat Sinkronisasi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="sync-logs-container" class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Kelas</th>
+                                    <th>Aksi</th>
+                                    <th>Status</th>
+                                    <th>Pesan</th>
+                                    <th>Records</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sync-logs-tbody">
+                                <tr>
+                                    <td colspan="6" class="text-muted text-center py-3">
+                                        <i class="fas fa-spinner fa-spin"></i> Memuat...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -335,6 +377,70 @@
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
                 <button type="button" class="btn btn-danger" id="confirm-disable-btn">
                     <i class="fas fa-unlink"></i> Putus Koneksi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Buat Kelas Baru di Google Classroom -->
+<div class="modal fade" id="modal-create-gc-course" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle"></i> Buat Kelas Baru di Google Classroom
+                </h5>
+                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-gc-course-form">
+                    <input type="hidden" name="csrf_token"
+                           value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+
+                    <div class="form-group mb-3">
+                        <label for="gc_course_name"><strong>Nama Kelas <span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" id="gc_course_name" name="course_name"
+                               placeholder="cth: X-A Matematika 2025/2026" required maxlength="750">
+                        <small class="form-text text-muted">Nama yang akan tampil di Google Classroom.</small>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="gc_course_section">Seksi / Tingkat</label>
+                        <input type="text" class="form-control" id="gc_course_section" name="section"
+                               placeholder="cth: Kelas X" maxlength="2800">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="gc_course_room">Ruangan</label>
+                        <input type="text" class="form-control" id="gc_course_room" name="room"
+                               placeholder="cth: Ruang 12" maxlength="650">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="gc_course_desc">Deskripsi</label>
+                        <textarea class="form-control" id="gc_course_desc" name="description"
+                                  rows="2" maxlength="30000"
+                                  placeholder="Deskripsi opsional"></textarea>
+                    </div>
+
+                    <hr>
+
+                    <div class="form-group mb-3">
+                        <label for="gc_course_kelas_id">Petakan langsung ke kelas lokal <span class="text-muted">(opsional)</span></label>
+                        <select class="form-control" id="gc_course_kelas_id" name="kelas_id">
+                            <option value="">-- Pilih kelas lokal untuk dipetakan --</option>
+                        </select>
+                        <small class="form-text text-muted">
+                            Jika dipilih, kelas lokal otomatis terpetakan setelah kelas Google dibuat.
+                        </small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-success" id="btn-create-gc-course-submit">
+                    <i class="fas fa-plus"></i> Buat Kelas
                 </button>
             </div>
         </div>

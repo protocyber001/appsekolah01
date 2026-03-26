@@ -155,7 +155,7 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                 $indentClass = $level === 0 ? 'comment-item' : 'comment-reply';
                                 $indentStyle = $level > 0 ? " style='margin-left: " . (1 + $level) . "rem; border-left: 2px solid #ddd; padding-left: 1rem;'" : '';
                                 ?>
-                                <div class="<?= $indentClass ?> mb-3 pb-3 border-bottom" data-comment-id="<?= $comment['id'] ?>" data-comment-content="<?= htmlspecialchars($comment['konten'], ENT_QUOTES, 'UTF-8') ?>"<?= $indentStyle ?>>
+                                <div id="comment-<?= $comment['id'] ?>" class="<?= $indentClass ?> mb-3 pb-3 border-bottom" data-comment-id="<?= $comment['id'] ?>" data-comment-content="<?= htmlspecialchars($comment['konten'], ENT_QUOTES, 'UTF-8') ?>"<?= $indentStyle ?>>
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div class="flex-grow-1">
                                             <div class="d-flex align-items-center mb-2">
@@ -164,17 +164,65 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                                     <?= date('d M Y H:i', strtotime($comment['created_at'])) ?>
                                                 </small>
                                             </div>
-                                            <p class="mb-2"><?= MarkdownHelper::parse($comment['konten']) ?></p>
+                                            
+                                            <!-- Comment Content with Edit History -->
+                                            <?php if (!empty($comment['edit_history'])) : ?>
+                                                <?php $editHistory = json_decode($comment['edit_history'], true) ?: []; ?>
+                                                <?php if (is_array($editHistory) && count($editHistory) > 0) : ?>
+                                                    <!-- ORIGINAL: first entry in history = original content -->
+                                                    <div style="margin-bottom: 0.75rem;">
+                                                        <small class="d-block mb-1">
+                                                            <strong style="color: #495057;">── ORIGINAL ──</strong>
+                                                        </small>
+                                                        <p class="mb-0"><?= MarkdownHelper::parse($editHistory[0]['konten']) ?></p>
+                                                    </div>
+                                                    
+                                                    <!-- Subsequent edits from history (skip first = original) -->
+                                                    <?php for ($i = 1; $i < count($editHistory); $i++) : ?>
+                                                        <div style="border-top: 1px solid #e9ecef; padding-top: 0.75rem; margin-top: 0.75rem; color: #6c757d;">
+                                                            <small class="d-block mb-1">
+                                                                <strong style="color: #495057;">── EDIT tanggal <?= date('d/m/Y H:i:s', strtotime($editHistory[$i]['edited_at'])) ?> ──</strong>
+                                                            </small>
+                                                            <p class="mb-0" style="color: #495057;">
+                                                                <?= MarkdownHelper::parse($editHistory[$i]['konten']) ?>
+                                                            </p>
+                                                        </div>
+                                                    <?php endfor; ?>
+                                                    
+                                                    <!-- Latest version = current konten -->
+                                                    <div style="border-top: 1px solid #e9ecef; padding-top: 0.75rem; margin-top: 0.75rem; color: #6c757d;">
+                                                        <small class="d-block mb-1">
+                                                            <strong style="color: #495057;">── EDIT tanggal <?= date('d/m/Y H:i:s', strtotime($comment['updated_at'])) ?> ──</strong>
+                                                        </small>
+                                                        <p class="mb-0" style="color: #495057;">
+                                                            <?= MarkdownHelper::parse($comment['konten']) ?>
+                                                        </p>
+                                                    </div>
+                                                <?php endif; ?>
+                                            <?php else : ?>
+                                                <!-- No edits, show content normally -->
+                                                <p class="mb-2"><?= MarkdownHelper::parse($comment['konten']) ?></p>
+                                            <?php endif; ?>
+                                            
                                             <?php if ($forum['status'] === 'open') : ?>
-                                                <button class="btn btn-sm btn-outline-secondary" onclick="toggleReplyForm(<?= $comment['id'] ?>)">
+                                                <button class="btn btn-sm btn-outline-secondary mt-2" onclick="toggleReplyForm(<?= $comment['id'] ?>)">
                                                     <i class="fas fa-reply"></i> Balas
                                                 </button>
                                             <?php endif; ?>
                                         </div>
+                                        
                                         <?php 
                                             $isOwner = isset($currentUser['id']) && (int)$currentUser['id'] === (int)$comment['user_id'];
+                                            $isForumCreator = (int)$currentUser['id'] === (int)$forum['created_by'];
                                             $isAdmin = in_array(strtolower($user_role), ['admin', 'administrator']);
-                                            $showMenu = $isOwner || $isAdmin;
+                                            $showMenu = $isOwner || $isForumCreator || $isAdmin;
+                                            
+                                            // Check if comment has replies (from grouped array)
+                                            $hasReplies = isset($grouped[$comment['id']]) && count($grouped[$comment['id']]) > 0;
+                                            
+                                            // Can delete if: (owner && no replies) OR forum creator OR admin
+                                            $canDelete = ($isOwner && !$hasReplies) || $isForumCreator || $isAdmin;
+                                            $canEdit = $isOwner || $isForumCreator || $isAdmin;
                                         ?>
                                         
                                         <?php if ($showMenu) : ?>
@@ -183,14 +231,20 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end small" aria-labelledby="commentMenu<?= $comment['id'] ?>">
-                                                    <li><a class="dropdown-item" href="#" onclick="editComment(<?= $comment['id'] ?>); return false;">Edit</a></li>
-                                                    <li><a class="dropdown-item text-danger" href="#" onclick="deleteComment(<?= $comment['id'] ?>); return false;">Hapus</a></li>
+                                                    <?php if ($canEdit) : ?>
+                                                        <li><a class="dropdown-item" href="#" onclick="editComment(<?= $comment['id'] ?>); return false;">Edit</a></li>
+                                                    <?php endif; ?>
+                                                    <?php if ($canDelete) : ?>
+                                                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteComment(<?= $comment['id'] ?>); return false;">Hapus</a></li>
+                                                    <?php elseif ($hasReplies && $isOwner) : ?>
+                                                        <li><span class="dropdown-item text-muted small" title="Tidak bisa hapus karena ada balasan">Hapus (ada balasan)</span></li>
+                                                    <?php endif; ?>
                                                 </ul>
                                             </div>
                                         <?php endif; ?>
-                                    </div>
+                                    </div><!-- end d-flex -->
 
-                                    <!-- Reply Form -->
+                                    <!-- Reply Form (below comment, outside d-flex) -->
                                     <?php if ($forum['status'] === 'open') : ?>
                                         <div id="replyForm<?= $comment['id'] ?>" class="reply-form" style="display: none; margin-top: 1rem; margin-left: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
                                             <form onsubmit="submitReply(event, <?= $comment['id'] ?>)">
@@ -284,8 +338,6 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
     }
 
     .comments-list {
-        max-height: 600px;
-        overflow-y: auto;
     }
 </style>
 

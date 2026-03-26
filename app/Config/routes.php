@@ -304,6 +304,11 @@ Router::add('POST', '/forum/{id}/komentar', 'ForumDiskusiController', 'addKoment
 Router::add('POST', '/forum/komentar/{id}/edit', 'ForumDiskusiController', 'updateKomentar', ['auth']);
 Router::add('POST', '/forum/komentar/{id}/delete', 'ForumDiskusiController', 'deleteKomentar', ['auth']);
 Router::add('GET', '/forum/search', 'ForumDiskusiController', 'search', ['auth']);
+// ── API: Notifications (polling for unread notifications) ─────────────────────
+Router::add('GET', '/api/notifications/unread', 'NotificationController', 'apiGetUnread', ['auth']);
+Router::add('GET', '/api/notifications', 'NotificationController', 'apiGetAll', ['auth']);
+Router::add('POST', '/api/notifications/{id}/read', 'NotificationController', 'apiMarkAsRead', ['auth']);
+Router::add('POST', '/api/notifications/read-all', 'NotificationController', 'apiMarkAllAsRead', ['auth']);
 // ── CHAT & MESSAGING (All authenticated users) ───────────────────────────────
 Router::add('GET', '/pesan', 'ChatController', 'showChatPage', ['auth']);
 Router::add('GET', '/api/users/search', 'ChatController', 'searchUsers', ['auth']);
@@ -339,7 +344,12 @@ Router::add('GET', '/admin/google-classroom', 'GoogleClassroomController', 'sett
 Router::add('POST', '/api/admin/google-classroom/setup', 'GoogleClassroomController', 'setup', ['auth', 'role:admin']);
 Router::add('GET', '/admin/google-classroom/callback', 'GoogleClassroomController', 'callback', ['auth']);
 Router::add('POST', '/api/admin/google-classroom/disable', 'GoogleClassroomController', 'disable', ['auth', 'role:admin']);
+Router::add('GET', '/api/admin/google-classroom/auth-url', 'GoogleClassroomController', 'getAuthUrl', ['auth', 'role:admin']);
 Router::add('GET', '/api/admin/google-classroom/courses', 'GoogleClassroomController', 'listCourses', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/google-classroom/map', 'GoogleClassroomController', 'map', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/create-course', 'GoogleClassroomController', 'createCourse', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/google-classroom/sync-roster/{id}', 'GoogleClassroomController', 'syncRoster', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/google-classroom/sync-grades/{id}', 'GoogleClassroomController', 'syncGrades', ['auth', 'role:admin']);
+Router::add('POST', '/api/admin/google-classroom/mapping/{id}/delete', 'GoogleClassroomController', 'deleteMapping', ['auth', 'role:admin']);
+Router::add('GET', '/api/admin/google-classroom/sync-logs', 'GoogleClassroomController', 'getSyncLogs', ['auth', 'role:admin']);
+Router::add('GET', '/api/kelas/list', 'GoogleClassroomController', 'apiListKelas', ['auth', 'role:admin']);

@@ -177,8 +177,9 @@ class ForumDiskusiController extends Controller
             return;
         }
 
-        // Sanitize HTML content
-        $deskripsi = htmlspecialchars(strip_tags($deskripsi), ENT_QUOTES, 'UTF-8');
+        // Keep raw text for MarkdownHelper.parse() to handle XSS protection
+        // Don't use htmlspecialchars here - MarkdownHelper will do it
+        $deskripsi = strip_tags($deskripsi, '<strong><em><a><br>');
 
         // Create forum
         $forumId = $this->forumModel->create([
@@ -191,6 +192,17 @@ class ForumDiskusiController extends Controller
         ]);
 
         if ($forumId) {
+            // 🔔 Notify all students in the class about new forum
+            // Create snippet of description (first 150 chars)
+            $snippet = strlen($deskripsi) > 150 ? substr($deskripsi, 0, 150) . '...' : $deskripsi;
+            $this->notifyClassStudents($kelas_id, $user['id'], [
+                'type' => 'new_forum',
+                'title' => 'Forum Baru: ' . $judul,
+                'message' => $snippet,
+                'forum_id' => $forumId,
+                'created_by' => $user['id']
+            ]);
+
             Response::json([
                 'success' => true,
                 'message' => 'Forum berhasil dibuat',
@@ -282,8 +294,10 @@ class ForumDiskusiController extends Controller
             return;
         }
 
-        // Sanitize HTML content
-        $deskripsi = htmlspecialchars(strip_tags($deskripsi), ENT_QUOTES, 'UTF-8');
+        // Keep raw HTML tags for MarkdownHelper.parse() to handle
+        // (don't use htmlspecialchars here - it causes double-encoding)
+        // MarkdownHelper will handle XSS protection
+        $deskripsi = strip_tags($deskripsi, '<strong><em><a><br>');
 
         // Update forum
         $updated = $this->forumModel->update($id, [
@@ -294,6 +308,17 @@ class ForumDiskusiController extends Controller
         ]);
 
         if ($updated) {
+            // 🔔 Notify all students in the class about forum edit
+            // Create snippet of description (first 150 chars)
+            $snippet = strlen($deskripsi) > 150 ? substr($deskripsi, 0, 150) . '...' : $deskripsi;
+            $this->notifyClassStudents((int)$forum['kelas_id'], $user['id'], [
+                'type' => 'edit_forum',
+                'title' => 'Forum Diperbarui: ' . $judul,
+                'message' => $snippet,
+                'forum_id' => $id,
+                'created_by' => $user['id']
+            ]);
+
             Response::json([
                 'success' => true,
                 'message' => 'Forum berhasil diperbarui',
@@ -388,8 +413,9 @@ class ForumDiskusiController extends Controller
             return;
         }
 
-        // Sanitize HTML content
-        $konten = htmlspecialchars(strip_tags($konten), ENT_QUOTES, 'UTF-8');
+        // Keep raw text for MarkdownHelper.parse() to handle XSS protection
+        // Don't use htmlspecialchars here - MarkdownHelper will do it
+        $konten = strip_tags($konten, '<strong><em><a><br>');
 
         // Create comment
         $data = [
@@ -408,6 +434,23 @@ class ForumDiskusiController extends Controller
         if ($komentarId) {
             // Get full comment data
             $komentar = $this->komentarModel->getById($komentarId);
+            
+            // 🔔 Notify ALL students in the class
+            $currentUser = $this->authUser();
+            $notifType = $parentId ? 'reply_comment' : 'new_comment';
+            $notifTitle = $parentId ? 'Balasan Komentar di ' . $forum['judul'] : 'Komentar Baru di ' . $forum['judul'];
+            // Create snippet of konten (first 150 chars)
+            $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
+
+            $this->notifyClassStudents((int)$forum['kelas_id'], (int)$currentUser['id'], [
+                'type' => $notifType,
+                'title' => $notifTitle,
+                'message' => $snippet,
+                'forum_id' => $id,
+                'comment_id' => $komentarId,
+                'created_by' => $currentUser['id']
+            ]);
+            
             Response::json([
                 'success' => true,
                 'message' => 'Komentar berhasil ditambahkan',
@@ -452,13 +495,34 @@ class ForumDiskusiController extends Controller
             return;
         }
 
-        // Sanitize HTML content
-        $konten = htmlspecialchars(strip_tags($konten), ENT_QUOTES, 'UTF-8');
+        // Keep raw text for MarkdownHelper.parse() to handle XSS protection
+        // Don't use htmlspecialchars here - MarkdownHelper will do it
+        $konten = strip_tags($konten, '<strong><em><a><br>');
 
-        // Update
-        $updated = $this->komentarModel->update($id, ['konten' => $konten]);
+        // Update with edit history tracking
+        $updated = $this->komentarModel->updateWithHistory($id, [
+            'konten' => $konten,
+            'edited_by' => $user['id'],
+            'current_konten' => $komentar['konten'],  // Pass current content for history
+            'edit_history' => $komentar['edit_history']  // Pass existing history
+        ]);
 
         if ($updated) {
+            // 🔔 Notify all students in the class about comment edit
+            $forum = $this->forumModel->getById($komentar['forum_id']);
+            if ($forum) {
+                // Create snippet of updated konten (first 150 chars)
+                $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
+                $this->notifyClassStudents((int)$forum['kelas_id'], (int)$user['id'], [
+                    'type' => 'edit_comment',
+                    'title' => 'Komentar Diperbarui di ' . $forum['judul'],
+                    'message' => $snippet,
+                    'forum_id' => (int)$komentar['forum_id'],
+                    'comment_id' => $id,
+                    'created_by' => $user['id']
+                ]);
+            }
+
             Response::json([
                 'success' => true,
                 'message' => 'Komentar berhasil diperbarui'
@@ -485,10 +549,30 @@ class ForumDiskusiController extends Controller
         }
 
         $user = $this->authUser();
-        // Check if user is creator or admin
-        if ($komentar['user_id'] !== $user['id'] && $user['role'] !== 'admin') {
+        $forum = $this->forumModel->getById($komentar['forum_id']);
+        
+        // Check if user is comment creator, forum creator, or admin
+        $isCommentCreator = $komentar['user_id'] === $user['id'];
+        $isForumCreator = $forum && $forum['created_by'] === $user['id'];
+        $isAdmin = $user['role'] === 'admin';
+
+        if (!$isCommentCreator && !$isForumCreator && !$isAdmin) {
             Response::error('Anda tidak bersangkutan dengan komentar ini', 403);
             return;
+        }
+
+        // ❌ PERMISSION RULE: Komentator tidak boleh delete jika ada reply
+        // ✅ EXCEPTION: Pembuat forum & admin bisa delete apapun
+        if ($isCommentCreator && !$isForumCreator && !$isAdmin) {
+            // Check if this comment has child replies
+            $replyCount = $this->komentarModel->countReplies($id);
+            if ($replyCount > 0) {
+                Response::error(
+                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa mengedit atau menambah versi baru.',
+                    403
+                );
+                return;
+            }
         }
 
         $forumId = $komentar['forum_id'];
@@ -540,6 +624,59 @@ class ForumDiskusiController extends Controller
             'data' => array_values($results),
             'total' => count($results)
         ]);
+    }
+
+    /**
+     * Helper: Notify all students in a class + forum creator about forum activity
+     * Skips the user who triggered the action (no self-notification)
+     * Each user receives notification ONLY ONCE per event
+     */
+    private function notifyClassStudents(int $kelasId, int $excludeUserId, array $notifData): void
+    {
+        try {
+            $notificationModel = new NotificationModel();
+            $notifiedUserIds = [];  // Track who we've already notified
+
+            // 1) Notify all students in the class
+            $students = $this->siswaModel->getByKelas($kelasId);
+            foreach ($students as $siswa) {
+                $uid = (int)$siswa['user_id'];
+                
+                // Skip: actor of the action (no self-notification)
+                if ($uid === $excludeUserId) {
+                    continue;
+                }
+                
+                // Skip: already notified in this batch
+                if (in_array($uid, $notifiedUserIds, true)) {
+                    continue;
+                }
+                
+                // Create notification
+                $notificationModel->create(array_merge($notifData, [
+                    'user_id' => $uid
+                ]));
+                $notifiedUserIds[] = $uid;
+            }
+
+            // 2) Notify forum creator (guru) if applicable and not already notified
+            if (!empty($notifData['forum_id'])) {
+                $forum = $this->forumModel->getById((int)$notifData['forum_id']);
+                if ($forum) {
+                    $creatorId = (int)$forum['created_by'];
+                    
+                    // Skip: creator is the actor OR creator already in notified list
+                    if ($creatorId !== $excludeUserId && !in_array($creatorId, $notifiedUserIds, true)) {
+                        $notificationModel->create(array_merge($notifData, [
+                            'user_id' => $creatorId
+                        ]));
+                        $notifiedUserIds[] = $creatorId;  // Track that we notified them
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            error_log('[NOTIFICATION_ERROR] notifyClassStudents: ' . $e->getMessage());
+        }
     }
 
     /**

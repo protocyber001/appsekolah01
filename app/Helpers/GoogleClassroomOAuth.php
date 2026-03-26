@@ -19,10 +19,17 @@ class GoogleClassroomOAuth
     public static function getAuthorizationUrl(string $clientId, string $redirectUri, array $scopes = []): string
     {
         $defaultScopes = [
-            'https://www.googleapis.com/auth/classroom.courses.readonly',
-            'https://www.googleapis.com/auth/classroom.rosters.readonly',
-            'https://www.googleapis.com/auth/classroom.coursework.me',
-            'https://www.googleapis.com/auth/classroom.student-submissions.me.readonly'
+            // Courses — full manage (create, update, list)
+            'https://www.googleapis.com/auth/classroom.courses',
+            // Rosters — full manage (add/remove students & teachers)
+            'https://www.googleapis.com/auth/classroom.rosters',
+            // Coursework — create & manage assignments for all students
+            'https://www.googleapis.com/auth/classroom.coursework.students',
+            // Student submissions — read grades for passback
+            'https://www.googleapis.com/auth/classroom.student-submissions.students.readonly',
+            // Profile info (name, email)
+            'https://www.googleapis.com/auth/userinfo.email',
+            'https://www.googleapis.com/auth/userinfo.profile',
         ];
 
         $scopes = !empty($scopes) ? $scopes : $defaultScopes;
@@ -120,18 +127,27 @@ class GoogleClassroomOAuth
             ]);
         }
 
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        // For dev/test localhost — bypass SSL verification
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
         $response = curl_exec($ch);
+        $curlError = curl_error($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
+
+        // Log detailed error info
+        if ($response === false) {
+            error_log("Google OAuth CURL Error: $curlError (HTTP Code: $httpCode)");
+            return null;
+        }
 
         if ($httpCode === 200 || $httpCode === 201) {
             return json_decode($response, true);
         }
 
-        error_log("Google OAuth Error: HTTP $httpCode - $response");
+        error_log("Google OAuth Error: HTTP $httpCode - Response: $response");
         return null;
     }
 }

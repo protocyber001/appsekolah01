@@ -33,6 +33,7 @@
     <script src="<?= asset('js/global/api.js') ?>"></script>
     <script src="<?= asset('js/global/ui.js') ?>"></script>
     <script src="<?= asset('js/global/utils.js') ?>"></script>
+    <script src="<?= asset('js/global/notifications.js') ?>"></script>
     
     <!-- Module JavaScript (dimuat HANYA jika Controller set $scripts) -->
     <?php if (!empty($scripts)) : ?>
@@ -47,5 +48,27 @@
             <script src="<?= htmlspecialchars($src, ENT_QUOTES) ?>"></script>
         <?php endforeach; ?>
     <?php endif; ?>
+    
+    <!-- Module Initialization -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize loaded modules
+            if (typeof ForumModule !== 'undefined' && ForumModule.init) {
+                ForumModule.init();
+            }
+            if (typeof ChatModule !== 'undefined' && ChatModule.init) {
+                ChatModule.init();
+            }
+            if (typeof SiswaModule !== 'undefined' && SiswaModule.init) {
+                SiswaModule.init();
+            }
+            if (typeof NotificationSystem !== 'undefined' && NotificationSystem.init) {
+                NotificationSystem.init();
+            }
+            if (typeof GoogleClassroomModule !== 'undefined' && GoogleClassroomModule.init) {
+                GoogleClassroomModule.init();
+            }
+        });
+    </script>
 </body>
 </html>

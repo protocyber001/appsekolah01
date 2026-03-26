@@ -96,18 +96,44 @@ class GoogleClassroomMappingModel extends Model
     }
 
     /**
-     * Get all synced mappings
+     * Get all mappings (all sync statuses)
      */
     public function getAllSynced(): array
     {
         $stmt = $this->pdo->prepare("
-            SELECT m.*, k.nama_kelas
+            SELECT m.*, k.nama_kelas AS kelas_name
             FROM google_classroom_mapping m
             LEFT JOIN kelas k ON m.kelas_id = k.id
-            WHERE m.sync_status IN ('synced') AND m.deleted_at IS NULL
-            ORDER BY m.last_sync_at DESC
+            WHERE m.deleted_at IS NULL
+            ORDER BY m.mapped_at DESC
         ");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Get mapping by ID
+     */
+    public function getById(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT * FROM google_classroom_mapping 
+            WHERE id = :id AND deleted_at IS NULL
+        ");
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Soft delete a mapping
+     */
+    public function delete(int $id): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_mapping 
+            SET deleted_at = NOW()
+            WHERE id = :id
+        ");
+        return $stmt->execute([':id' => $id]);
     }
 }

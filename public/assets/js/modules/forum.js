@@ -20,6 +20,7 @@ const ForumModule = {
     init() {
         this.attachEventListeners();
         this.setupTooltips();
+        this.highlightLinkedComment();  // Highlight comment if accessed via anchor
         console.log('[ForumModule] Initialized');
     },
 
@@ -63,6 +64,40 @@ const ForumModule = {
     },
 
     /**
+     * Highlight and scroll to linked comment (when accessed via #comment-{id} anchor)
+     */
+    highlightLinkedComment() {
+        // Check if URL has a comment anchor like #comment-123
+        const hash = window.location.hash;
+        if (!hash || !hash.startsWith('#comment-')) {
+            return;
+        }
+
+        const commentId = hash.substring(9); // Remove '#comment-' prefix
+        const commentEl = document.getElementById(`comment-${commentId}`);
+
+        if (!commentEl) {
+            console.warn(`[ForumModule] Comment element #comment-${commentId} not found`);
+            return;
+        }
+
+        // Scroll to comment with smooth animation and center it
+        commentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Add highlight effect - yellow background
+        const originalBg = window.getComputedStyle(commentEl).backgroundColor;
+        commentEl.style.backgroundColor = '#fff3cd';
+        commentEl.style.transition = 'background-color 0.5s ease-out';
+
+        // Remove highlight after 2.5 seconds
+        setTimeout(() => {
+            commentEl.style.backgroundColor = originalBg;
+        }, 2500);
+
+        console.log(`[ForumModule] Highlighted comment #comment-${commentId}`);
+    },
+
+    /**
      * Submit a new comment
      */
     submitComment(e) {
@@ -83,6 +118,10 @@ const ForumModule = {
             return;
         }
 
+        // Disable submit button to prevent double-submit
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
         // Submit
         const formData = new FormData(form);
         UI.showLoading('Mengirim komentar...');
@@ -90,6 +129,8 @@ const ForumModule = {
         Api.post(`/forum/${forumId}/komentar`, formData)
             .then(res => {
                 UI.hideLoading();
+                if (submitBtn) submitBtn.disabled = false;
+                
                 if (res.success) {
                     UI.toast('Komentar berhasil ditambahkan', 'success');
                     document.getElementById('comment-input').value = '';
@@ -102,6 +143,7 @@ const ForumModule = {
             })
             .catch(err => {
                 UI.hideLoading();
+                if (submitBtn) submitBtn.disabled = false;
                 UI.toast('Connection error: ' + err.message, 'danger');
                 console.error('[ForumModule] Error submitting comment:', err);
             });
@@ -380,6 +422,10 @@ const ForumModule = {
             return;
         }
 
+        // Disable submit button to prevent double-submit
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
         UI.showLoading('Mengirim balasan...');
 
         // Get CSRF token
@@ -395,6 +441,8 @@ const ForumModule = {
         Api.postForm(`/forum/${forumId}/komentar`, formData)
             .then(res => {
                 UI.hideLoading();
+                if (submitBtn) submitBtn.disabled = false;
+                
                 if (res.success) {
                     UI.toast('Balasan berhasil dikirim', 'success');
                     
@@ -418,6 +466,7 @@ const ForumModule = {
             })
             .catch(err => {
                 UI.hideLoading();
+                if (submitBtn) submitBtn.disabled = false;
                 UI.toast('Connection error: ' + err.message, 'danger');
                 console.error('[submitReply] XHR error:', err);
             });

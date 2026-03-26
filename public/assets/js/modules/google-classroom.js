@@ -1,8 +1,3 @@
-<?php
-// This file will be served as JavaScript
-// app/Views/google-classroom/google-classroom.js (served via view)
-?>
-
 /**
  * Google Classroom Integration Module
  * public/assets/js/modules/google-classroom.js
@@ -67,6 +62,24 @@ const GoogleClassroomModule = {
             () => this.disableIntegration()
         );
 
+        // Re-authorize (get fresh token with updated scopes)
+        document.getElementById('btn-re-auth')?.addEventListener('click',
+            () => this.reAuthorize()
+        );
+
+        // Logs tab click
+        document.querySelector('a[data-bs-target="#logs-tab"]')?.addEventListener('click', 
+            () => this.loadSyncLogs()
+        );
+
+        // Create Google Classroom course
+        document.getElementById('btn-create-gc-course')?.addEventListener('click',
+            () => this.openCreateCourseModal()
+        );
+        document.getElementById('btn-create-gc-course-submit')?.addEventListener('click',
+            () => this.handleCreateCourse()
+        );
+
         // Dynamic roster sync buttons
         document.addEventListener('click', (e) => {
             if (e.target?.classList.contains('btn-sync-roster')) {
@@ -122,6 +135,46 @@ const GoogleClassroomModule = {
         }).catch(error => {
             UI.hideLoading();
             UI.toast(error.message || 'Gagal menyimpan kredensial', 'danger');
+        });
+    },
+
+    /**
+     * Handle mapping form submission
+     */
+    handleMappingSubmit(e) {
+        e.preventDefault();
+
+        const kelasId = document.getElementById('select_kelas').value.trim();
+        const googleClassroomId = document.getElementById('select_gc_course').value.trim();
+
+        if (!kelasId || !googleClassroomId) {
+            UI.toast('Kelas lokal dan Google Classroom harus dipilih', 'warning');
+            return;
+        }
+
+        UI.showLoading();
+
+        Api.post('/api/admin/google-classroom/map', {
+            kelas_id: kelasId,
+            google_classroom_id: googleClassroomId,
+            csrf_token: document.querySelector('[name="csrf_token"]').value
+        }).then(response => {
+            UI.hideLoading();
+
+            if (response.success) {
+                UI.toast('Kelas berhasil dipetakan ke Google Classroom', 'success');
+                
+                // Reset form
+                document.getElementById('mapping-form').reset();
+                
+                // Refresh mappings list or redirect
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            }
+        }).catch(error => {
+            UI.hideLoading();
+            UI.toast(error.message || 'Gagal memetakan kelas', 'danger');
         });
     },
 
@@ -217,9 +270,9 @@ const GoogleClassroomModule = {
 
         container.innerHTML = this.state.classes.map(kelas => `
             <div class="list-group-item">
-                <h6 class="mb-1">${this.escapeHtml(kelas.nama || kelas.name || 'Unnamed Class')}</h6>
+                <h6 class="mb-1">${this.escapeHtml(kelas.nama_kelas || kelas.nama || kelas.name || 'Unnamed Class')}</h6>
                 <small class="text-muted">
-                    ${kelas.tingkat || ''} - ${kelas.jurusan || ''}
+                    ${kelas.tingkat || ''} ${kelas.jurusan ? '- ' + kelas.jurusan : ''} (${kelas.jumlah_siswa || 0} siswa)
                 </small>
             </div>
         `).join('');
@@ -234,7 +287,7 @@ const GoogleClassroomModule = {
 
         const options = this.state.classes.map(kelas => `
             <option value="${kelas.id}">
-                ${this.escapeHtml(kelas.nama || kelas.name || 'Unnamed Class')}
+                ${this.escapeHtml(kelas.nama_kelas || kelas.nama || kelas.name || 'Unnamed Class')} (${kelas.tingkat}${kelas.jurusan ? ' ' + kelas.jurusan : ''})
             </option>
         `).join('');
 
@@ -246,36 +299,83 @@ const GoogleClassroomModule = {
     // ═══════════════════════════════════════════════════════════════════════
 
     /**
-     * Handle mapping form submission
+     * Open the "create new Google Classroom course" modal
+     * Pre-fills the modal's local-class dropdown from state.classes
      */
-    handleMappingSubmit(e) {
-        e.preventDefault();
+    openCreateCourseModal() {
+        // Populate modal's kelas dropdown from already-loaded state
+        const select = document.getElementById('gc_course_kelas_id');
+        if (select && this.state.classes.length) {
+            const options = this.state.classes.map(k =>
+                `<option value="${k.id}">${this.escapeHtml(k.nama_kelas || k.nama || 'Kelas')} (${k.tingkat || ''}${k.jurusan ? ' ' + k.jurusan : ''})</option>`
+            ).join('');
+            select.innerHTML = '<option value="">-- Pilih kelas lokal untuk dipetakan --</option>' + options;
+        }
 
-        const kelasId = document.getElementById('select_kelas').value;
-        const googleClassroomId = document.getElementById('select_gc_course').value;
+        const modal = new bootstrap.Modal(document.getElementById('modal-create-gc-course'));
+        modal.show();
+    },
 
-        if (!kelasId || !googleClassroomId) {
-            UI.toast('Kelas dan Google Classroom harus dipilih', 'warning');
+    /**
+     * Submit the create-course form to the backend
+     */
+    handleCreateCourse() {
+        const courseName = document.getElementById('gc_course_name').value.trim();
+        if (!courseName) {
+            UI.toast('Nama kelas harus diisi', 'warning');
+            document.getElementById('gc_course_name').focus();
             return;
         }
 
-        UI.showLoading();
+        const payload = {
+            course_name:  courseName,
+            section:      document.getElementById('gc_course_section').value.trim(),
+            room:         document.getElementById('gc_course_room').value.trim(),
+            description:  document.getElementById('gc_course_desc').value.trim(),
+            kelas_id:     document.getElementById('gc_course_kelas_id').value || '',
+            csrf_token:   document.querySelector('[name="csrf_token"]').value,
+        };
 
-        Api.post('/api/admin/google-classroom/map', {
-            kelas_id: kelasId,
-            google_classroom_id: googleClassroomId,
-            csrf_token: document.querySelector('[name="csrf_token"]').value
-        }).then(response => {
-            UI.hideLoading();
+        const submitBtn = document.getElementById('btn-create-gc-course-submit');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membuat...';
+
+        Api.post('/api/admin/google-classroom/create-course', payload).then(response => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-plus"></i> Buat Kelas';
 
             if (response.success) {
-                UI.toast('Kelas berhasil dipetakan', 'success');
-                document.getElementById('mapping-form').reset();
-                // TODO: Reload mappings table
+                // Hide modal
+                bootstrap.Modal.getInstance(document.getElementById('modal-create-gc-course'))?.hide();
+
+                const msg = response.message || 'Kelas berhasil dibuat';
+                UI.toast(msg, 'success');
+
+                const data = response.data;
+                // Add the new course to the courses list and dropdowns
+                if (data?.google_classroom_id) {
+                    const newCourse = {
+                        id:   data.google_classroom_id,
+                        name: data.google_classroom_name || payload.course_name,
+                    };
+                    this.state.courses.push(newCourse);
+                    this.renderGoogleCourses();
+                    this.updateGoogleCoursesSelect();
+
+                    // Auto-select the new course in the mapping dropdown
+                    const sel = document.getElementById('select_gc_course');
+                    if (sel) sel.value = data.google_classroom_id;
+                }
+
+                // Reload page after short delay if mapping was also created
+                if (data?.mapping_id) {
+                    setTimeout(() => window.location.reload(), 1500);
+                }
             }
         }).catch(error => {
-            UI.hideLoading();
-            UI.toast(error.message || 'Gagal memetakan kelas', 'danger');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-plus"></i> Buat Kelas';
+            UI.toast(error.message || 'Gagal membuat kelas di Google Classroom', 'danger');
         });
     },
 
@@ -435,6 +535,52 @@ const GoogleClassroomModule = {
         }
     },
 
+    /**
+     * Load and display sync logs
+     */
+    loadSyncLogs() {
+        const tbody = document.getElementById('sync-logs-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-3"><i class="fas fa-spinner fa-spin"></i> Memuat...</td></tr>';
+
+        Api.get('/api/admin/google-classroom/sync-logs?limit=50').then(response => {
+            if (response.success && response.data) {
+                if (response.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-3">Belum ada log sinkronisasi</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = response.data.map(log => `
+                    <tr>
+                        <td>
+                            <small>${new Date(log.created_at).toLocaleString('id-ID')}</small>
+                        </td>
+                        <td>
+                            <small>${log.nama_kelas || 'Global'}</small>
+                        </td>
+                        <td>
+                            <small>${log.action || '-'}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-${log.status === 'success' ? 'success' : (log.status === 'failed' ? 'danger' : 'warning')}">
+                                ${log.status}
+                            </span>
+                        </td>
+                        <td>
+                            <small>${log.message || '-'}</small>
+                        </td>
+                        <td>
+                            <small>${log.records_processed || 0}/${log.records_failed || 0}</small>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }).catch(error => {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">Gagal memuat log: ' + error.message + '</td></tr>';
+        });
+    },
+
     // ═══════════════════════════════════════════════════════════════════════
     // DISABLE/DISCONNECT
     // ═══════════════════════════════════════════════════════════════════════
@@ -467,6 +613,26 @@ const GoogleClassroomModule = {
         }).catch(error => {
             UI.hideLoading();
             UI.toast(error.message || 'Gagal memutus Google Classroom', 'danger');
+        });
+    },
+
+    /**
+     * Redirect user to Google to re-authorize with updated scopes
+     */
+    reAuthorize() {
+        UI.showLoading();
+
+        Api.get('/api/admin/google-classroom/auth-url').then(response => {
+            UI.hideLoading();
+            if (response.success && response.auth_url) {
+                UI.toast('Mengarahkan ke Google untuk otorisasi ulang...', 'info');
+                setTimeout(() => {
+                    window.location.href = response.auth_url;
+                }, 800);
+            }
+        }).catch(error => {
+            UI.hideLoading();
+            UI.toast(error.message || 'Gagal mendapatkan URL otorisasi', 'danger');
         });
     },
 
