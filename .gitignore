@@ -115,6 +115,8 @@ simple_check.php
 analyze*.php
 analyze_*.php
 migrate_*.php
+diagnostic*.php
+diagnostic_*.php
 
 # Test & spec folders
 tests/
