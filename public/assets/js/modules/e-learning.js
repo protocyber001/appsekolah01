@@ -54,11 +54,15 @@ const ELearningModule = {
                         }
 
                         // Check file type
-                        const allowedTypes = ['application/pdf', 
-                                            'application/msword',
-                                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                        const allowedTypes = [
+                            'application/pdf',
+                            'application/msword',
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                            'application/vnd.ms-powerpoint',
+                            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                        ];
                         if (!allowedTypes.includes(file.type)) {
-                            alert('Format file tidak diizinkan. Hanya PDF dan Word yang diperbolehkan');
+                            alert('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang diperbolehkan');
                             e.target.value = '';
                             return;
                         }
@@ -824,44 +828,63 @@ const ELearningModule = {
                 try {
                     const questions = JSON.parse(quizData);
                     const answers = {};
-                    let allAnswered = true;
+                    let allMcqAnswered = true;
                     let correctCount = 0;
+                    let mcqCount = 0;
+                    let hasEssay = false;
 
                     questions.forEach((q, index) => {
-                        const selected = document.querySelector(`input[name="quiz_q${index}"]:checked`);
-                        if (!selected) {
-                            allAnswered = false;
-                        } else {
-                            const selectedValue = parseInt(selected.value);
-                            const isCorrect = selectedValue === (q.jawaban_benar ?? -1);
+                        const normalizedType = ELearningModule.mapQuizType(q.tipe || q.type || 'pilihan_ganda');
+                        const isEssay = normalizedType === 'essay' || normalizedType === 'jawaban_singkat';
 
-                            if (isCorrect) {
-                                correctCount++;
-                            }
-
+                        if (isEssay) {
+                            hasEssay = true;
+                            // Collect textarea value for essay
+                            const textarea = document.querySelector(`textarea[name="quiz_q${index}"]`);
+                            const essayText = textarea ? textarea.value.trim() : '';
                             answers[`q${index}`] = {
-                                question: q.pertanyaan,
-                                answer: selectedValue,
-                                jawaban_benar: q.jawaban_benar,
-                                is_correct: isCorrect
+                                question: q.pertanyaan || q.text || '',
+                                answer: essayText,
+                                type: normalizedType,
+                                is_correct: null  // manual grading
                             };
+                        } else {
+                            mcqCount++;
+                            const selected = document.querySelector(`input[name="quiz_q${index}"]:checked`);
+                            if (!selected) {
+                                allMcqAnswered = false;
+                            } else {
+                                const selectedValue = parseInt(selected.value);
+                                const jawaban = q.jawaban_benar !== undefined ? q.jawaban_benar : (q.correct ?? -1);
+                                const isCorrect = selectedValue === jawaban;
+                                if (isCorrect) correctCount++;
+                                answers[`q${index}`] = {
+                                    question: q.pertanyaan || q.text || '',
+                                    answer: selectedValue,
+                                    jawaban_benar: jawaban,
+                                    is_correct: isCorrect
+                                };
+                            }
                         }
                     });
 
-                    if (!allAnswered) {
-                        alert('Silakan jawab semua soal kuis');
+                    if (!allMcqAnswered) {
+                        alert('Silakan jawab semua soal pilihan ganda sebelum mengumpulkan');
                         return;
                     }
 
-                    // Calculate score (0-100)
+                    // Score based on MCQ only; essays are 0 until manually graded
                     const totalQuestions = questions.length;
-                    const score = Math.round((correctCount / totalQuestions) * 100);
+                    const score = mcqCount > 0
+                        ? Math.round((correctCount / mcqCount) * (mcqCount / totalQuestions) * 100)
+                        : 0;
 
                     // Add quiz answers and score to form
                     formData.append('answers', JSON.stringify(answers));
                     formData.append('quiz_score', score);
                     formData.append('correct_count', correctCount);
                     formData.append('total_questions', totalQuestions);
+                    formData.append('has_essay', hasEssay ? '1' : '0');
 
                 } catch (err) {
                     console.error('Error processing answers:', err);

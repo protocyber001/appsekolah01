@@ -211,7 +211,178 @@ class GoogleClassroomSettingsModel extends Model
         ");
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
-        
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $logs = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($logs as &$log) {
+            $payload = $this->decodeSyncLogMessage((string)($log['message'] ?? ''));
+            $log['action_label'] = $this->formatSyncActionLabel((string)($log['action'] ?? ''));
+            $log['status_label'] = $this->formatSyncStatusLabel((string)($log['status'] ?? ''));
+            $log['summary_message'] = $this->formatSyncLogSummary((string)($log['action'] ?? ''), $payload, (string)($log['message'] ?? ''));
+            $log['summary_records'] = $this->formatSyncLogRecords(
+                (string)($log['action'] ?? ''),
+                $payload,
+                (int)($log['records_processed'] ?? 0),
+                (int)($log['records_failed'] ?? 0)
+            );
+            $log['summary_errors'] = $this->formatSyncLogErrors($payload);
+        }
+        unset($log);
+
+        return $logs;
+    }
+
+    private function decodeSyncLogMessage(string $rawMessage): ?array
+    {
+        if ($rawMessage === '') {
+            return null;
+        }
+
+        $decoded = json_decode($rawMessage, true);
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private function formatSyncActionLabel(string $action): string
+    {
+        return match ($action) {
+            'grades_sync' => 'Sinkronisasi Nilai',
+            'roster_sync' => 'Sinkronisasi Roster',
+            'roster_push' => 'Dorong Roster',
+            'materials_sync' => 'Sinkronisasi Materi',
+            default => $action !== '' ? $action : '-',
+        };
+    }
+
+    private function formatSyncStatusLabel(string $status): string
+    {
+        return match ($status) {
+            'success' => 'Berhasil',
+            'partial' => 'Sebagian',
+            'failed' => 'Gagal',
+            default => $status !== '' ? $status : '-',
+        };
+    }
+
+    private function extractSyncErrors(?array $payload): array
+    {
+        if (!is_array($payload) || !isset($payload['errors'])) {
+            return [];
+        }
+
+        $errors = $payload['errors'];
+        if (!is_array($errors)) {
+            return [];
+        }
+
+        $cleaned = [];
+        foreach ($errors as $error) {
+            if (is_array($error)) {
+                $error = (string)($error['message'] ?? json_encode($error));
+            }
+
+            if (!is_string($error)) {
+                continue;
+            }
+
+            $line = trim($error);
+            if ($line === '') {
+                continue;
+            }
+
+            $line = preg_replace('/^Siswa\s+ID\s+\d+\s*:\s*/i', '', $line) ?? $line;
+            $line = preg_replace('/\s+/', ' ', $line) ?? $line;
+            if (strlen($line) > 120) {
+                $line = substr($line, 0, 117) . '...';
+            }
+
+            $cleaned[] = $line;
+        }
+
+        return $cleaned;
+    }
+
+    private function formatSyncLogErrors(?array $payload): string
+    {
+        $errors = $this->extractSyncErrors($payload);
+        if (empty($errors)) {
+            return '';
+        }
+
+        $preview = array_slice($errors, 0, 2);
+        $result = implode(' | ', $preview);
+
+        if (count($errors) > 2) {
+            $result .= ' | +' . (count($errors) - 2) . ' lainnya';
+        }
+
+        return $result;
+    }
+
+    private function formatSyncLogSummary(string $action, ?array $payload, string $fallbackMessage): string
+    {
+        if ($payload === null) {
+            return $fallbackMessage !== '' ? $fallbackMessage : '-';
+        }
+
+        $segments = [];
+
+        if ($action === 'grades_sync') {
+            if (isset($payload['grades_synced'])) {
+                $segments[] = (int)$payload['grades_synced'] . ' nilai dipush';
+            }
+            if (!empty($payload['grades_skipped'])) {
+                $segments[] = (int)$payload['grades_skipped'] . ' dilewati';
+            }
+        }
+
+        if ($action === 'roster_sync') {
+            if (isset($payload['students_synced'])) {
+                $segments[] = (int)$payload['students_synced'] . ' siswa';
+            }
+            if (isset($payload['teachers_synced'])) {
+                $segments[] = (int)$payload['teachers_synced'] . ' guru';
+            }
+        }
+
+        if ($action === 'roster_push') {
+            if (isset($payload['students_pushed'])) {
+                $segments[] = (int)$payload['students_pushed'] . ' siswa didorong';
+            }
+            if (isset($payload['teachers_pushed'])) {
+                $segments[] = (int)$payload['teachers_pushed'] . ' guru didorong';
+            }
+        }
+
+        if ($action === 'materials_sync' && isset($payload['pushed'])) {
+            $segments[] = (int)$payload['pushed'] . ' materi dipush';
+        }
+
+        $errors = $this->extractSyncErrors($payload);
+        $errorCount = count($errors);
+
+        if ($errorCount > 0) {
+            $errorPreview = $errors[0] ?? '';
+            if ($errorPreview !== '') {
+                $segments[] = $errorCount . ' error: ' . $errorPreview;
+            } else {
+                $segments[] = $errorCount . ' error';
+            }
+        }
+
+        return !empty($segments)
+            ? implode(' • ', $segments)
+            : ($fallbackMessage !== '' ? $fallbackMessage : '-');
+    }
+
+    private function formatSyncLogRecords(string $action, ?array $payload, int $processed, int $failed): string
+    {
+        if ($action === 'grades_sync' && $payload !== null) {
+            $synced = (int)($payload['grades_synced'] ?? 0);
+            $skipped = (int)($payload['grades_skipped'] ?? 0);
+
+            return sprintf('%d total • %d push • %d skip • %d fail', $processed, $synced, $skipped, $failed);
+        }
+
+        return sprintf('%d/%d', $processed, $failed);
     }
 }

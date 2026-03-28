@@ -73,12 +73,16 @@ if (!defined('APP_NAME')) {
 if (!defined('APP_ENV')) {
     define('APP_ENV', $_ENV['APP_ENV'] ?? 'production');
 }
-//define('APP_URL',     $_ENV['APP_URL']     ?? 'https://localhost:8902');
 if (!defined('APP_URL')) {
+    $configuredAppUrl = trim($_ENV['APP_URL'] ?? '');
+    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $host = $_SERVER['HTTP_HOST'] ?? ('localhost' . (!empty($_ENV['APP_PORT']) ? ':' . $_ENV['APP_PORT'] : ''));
+
     define(
         'APP_URL',
-        (isset($_SERVER['HTTPS']) ? 'https' : 'http')
-        . '://' . $_SERVER['HTTP_HOST']
+        $configuredAppUrl !== ''
+            ? rtrim($configuredAppUrl, '/')
+            : (($isHttps ? 'https' : 'http') . '://' . $host)
     );
 }
 if (!defined('APP_URL_LAN')) {

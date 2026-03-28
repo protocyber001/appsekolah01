@@ -64,7 +64,7 @@
                             <h5>Dokumen</h5>
                             <?php if ($materi['file_path']) :
                                 ?>
-                                <a href="<?= url('/storage/' . htmlspecialchars($materi['file_path'])) ?>" 
+                                <a href="<?= url(htmlspecialchars($materi['file_path'])) ?>" 
                                    class="btn btn-primary" target="_blank">
                                     <i class="fas fa-download"></i> Unduh Dokumen
                                 </a>
@@ -263,14 +263,34 @@
                                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
 
                                     <?php if (in_array($materi['tipe'], ['dokumen', 'tugas'])) :
+                                        $tipePengumpulan = $materi['tipe_pengumpulan'] ?? 'file';
                                         ?>
+                                        <?php if ($tipePengumpulan === 'text') : ?>
                                         <div class="mb-3">
-                                            <label for="file" class="form-label">Upload File</label>
-                                            <input type="file" class="form-control" id="file" name="file" required>
+                                            <label for="jawaban_text" class="form-label">Jawaban Essay <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" id="jawaban_text" name="jawaban_text" rows="6"
+                                                      placeholder="Tulis jawaban Anda di sini..." required></textarea>
+                                            <small class="text-muted d-block mt-1">Tulis jawaban lengkap Anda</small>
+                                        </div>
+                                        <?php elseif ($tipePengumpulan === 'link') : ?>
+                                        <div class="mb-3">
+                                            <label for="jawaban_link" class="form-label">Link Online <span class="text-danger">*</span></label>
+                                            <input type="url" class="form-control" id="jawaban_link" name="jawaban_link"
+                                                   placeholder="https://docs.google.com/..." required>
                                             <small class="text-muted d-block mt-1">
-                                                Format: PDF atau Word | Maks: 50MB
+                                                Contoh: Google Docs, Google Slide, Google Drive. Pastikan setting "Anyone with the link can view".
                                             </small>
                                         </div>
+                                        <?php else : ?>
+                                        <div class="mb-3">
+                                            <label for="file" class="form-label">Upload File <span class="text-danger">*</span></label>
+                                            <input type="file" class="form-control" id="file" name="file"
+                                                   accept=".pdf,.doc,.docx,.ppt,.pptx" required>
+                                            <small class="text-muted d-block mt-1">
+                                                Format: PDF, Word, PowerPoint | Maks: 50MB
+                                            </small>
+                                        </div>
+                                        <?php endif; ?>
                                         <?php
                                     elseif ($materi['tipe'] === 'kuis') :
                                         ?>
@@ -345,5 +365,6 @@
      data-materi-id="<?= (int)$materi['id'] ?>"
      data-materi-judul="<?= htmlspecialchars($materi['judul'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
      data-materi-tipe="<?= htmlspecialchars($materi['tipe'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+     data-tipe-pengumpulan="<?= htmlspecialchars($materi['tipe_pengumpulan'] ?? 'file', ENT_QUOTES, 'UTF-8') ?>"
      data-kelas-sederajat='<?= htmlspecialchars(json_encode($kelas_sederajat ?? []), ENT_QUOTES, 'UTF-8') ?>'>
 </div>

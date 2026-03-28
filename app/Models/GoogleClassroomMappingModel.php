@@ -59,6 +59,68 @@ class GoogleClassroomMappingModel extends Model
     }
 
     /**
+     * Find any row by kelas_id, including soft-deleted (for UNIQUE conflict resolution)
+     */
+    public function findAnyByKelasId(int $kelasId): ?array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT * FROM google_classroom_mapping WHERE kelas_id = :id LIMIT 1
+        ");
+        $stmt->execute([':id' => $kelasId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Find any row by google_classroom_id, including soft-deleted (for UNIQUE conflict resolution)
+     */
+    public function findAnyByGcId(string $gcId): ?array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT * FROM google_classroom_mapping WHERE google_classroom_id = :id LIMIT 1
+        ");
+        $stmt->execute([':id' => $gcId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Restore a soft-deleted row with new kelas_id and gc_id values.
+     * Used to reclaim UNIQUE slots held by soft-deleted rows.
+     * Returns the row id.
+     */
+    public function restoreMapping(int $id, int $kelasId, string $gcId, string $syncStatus = 'pending'): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_mapping
+            SET kelas_id             = :kelas_id,
+                google_classroom_id  = :gc_id,
+                sync_status          = :status,
+                deleted_at           = NULL,
+                mapped_at            = NOW()
+            WHERE id = :id
+        ");
+        return $stmt->execute([
+            ':id'       => $id,
+            ':kelas_id' => $kelasId,
+            ':gc_id'    => $gcId,
+            ':status'   => $syncStatus,
+        ]);
+    }
+
+    /**
+     * "Free" a soft-deleted row's UNIQUE slot by mangling its gc_id.
+     * Called when two different soft-deleted rows conflict during a restore.
+     */
+    public function freeDeletedGcSlot(int $id): void
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE google_classroom_mapping
+            SET google_classroom_id = CONCAT('_freed_', id, '_', UNIX_TIMESTAMP())
+            WHERE id = :id AND deleted_at IS NOT NULL
+        ");
+        $stmt->execute([':id' => $id]);
+    }
+
+    /**
      * Create new mapping
      */
     public function createMapping(array $data): int

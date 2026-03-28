@@ -8,6 +8,8 @@
 <!-- Google Classroom Settings Container -->
 <div id="gc-app" 
      data-is-enabled="<?= $is_enabled ? '1' : '0' ?>"
+     data-mapped-kelas-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'kelas_id')), ENT_QUOTES) ?>"
+     data-mapped-gc-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'google_classroom_id')), ENT_QUOTES) ?>"
      class="container mt-4">
 
     <!-- Header -->
@@ -29,25 +31,43 @@
     <!-- Alert Messages -->
     <div id="alert-container"></div>
 
+    <?php if ($reauth_needed ?? false): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i>
+        <strong>Otorisasi berhasil!</strong> Token baru sudah disimpan. Silakan coba lagi.
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    <?php elseif ($is_enabled && ($auth_url ?? '')): ?>
+    <div class="alert alert-warning alert-dismissible fade show" id="reauth-banner" role="alert" style="display:none">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Izin Google Classroom perlu diperbarui.</strong>
+        Token saat ini tidak memiliki izin untuk membuat kelas.
+        <a href="<?= htmlspecialchars($auth_url) ?>" class="btn btn-sm btn-warning ml-2">
+            <i class="fas fa-key"></i> Otorisasi Ulang Sekarang
+        </a>
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    <?php endif; ?>
+
     <!-- Tab Navigation -->
     <ul class="nav nav-tabs mb-4" role="tablist">
         <li class="nav-item">
-            <a class="nav-link active" data-bs-toggle="tab" data-bs-target="#setup-tab">
+            <a class="nav-link active" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#setup-tab" href="#setup-tab">
                 <i class="fas fa-cog"></i> Setup
             </a>
         </li>
         <li class="nav-item" id="mapping-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
-            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#mapping-tab">
+            <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#mapping-tab" href="#mapping-tab">
                 <i class="fas fa-link"></i> Pemetaan Kelas
             </a>
         </li>
         <li class="nav-item" id="sync-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
-            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#sync-tab">
-                <i class="fas fa-sync"></i> Sinkronisasi
+            <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#sync-tab" href="#sync-tab">
+                <i class="fas fa-sync"></i> Sinkronisasi Data
             </a>
         </li>
         <li class="nav-item" id="logs-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
-            <a class="nav-link" data-bs-toggle="tab" data-bs-target="#logs-tab">
+            <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#logs-tab" href="#logs-tab">
                 <i class="fas fa-history"></i> Riwayat
             </a>
         </li>
@@ -237,8 +257,11 @@
 
             <!-- Existing Mappings -->
             <div class="card mt-4">
-                <div class="card-header">
-                    <h5>Pemetaan yang Sudah Ada</h5>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Pemetaan yang Sudah Ada</h5>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btn-push-all-rosters-mapping">
+                        <i class="fas fa-upload"></i> Dorong Semua Roster
+                    </button>
                 </div>
                 <div class="card-body">
                     <table class="table table-hover">
@@ -278,6 +301,27 @@
                     </table>
                 </div>
             </div>
+
+        <!-- Enrollment Codes Card -->
+        <div class="card mt-4" id="enrollment-codes-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-qrcode"></i> Kode Pendaftaran Google Classroom
+                </h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-load-enrollment-codes">
+                    <i class="fas fa-sync-alt"></i> Muat Kode
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info small mb-3">
+                    <i class="fas fa-info-circle"></i>
+                    Karena API tidak bisa menambah siswa langsung (keterbatasan akun), siswa bisa bergabung sendiri ke kelas Google Classroom menggunakan <strong>kode pendaftaran</strong> di bawah ini, atau melalui link kelas.
+                </div>
+                <div id="enrollment-codes-container">
+                    <p class="text-muted text-center"><i class="fas fa-hand-point-up"></i> Klik "Muat Kode" untuk menampilkan kode pendaftaran.</p>
+                </div>
+            </div>
+        </div>
         </div>
 
         <!-- Sync Tab -->
@@ -288,7 +332,7 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <h6>Sinkronisasi Roster (Siswa & Guru)</h6>
                             <p class="text-muted small">
                                 Tarik data siswa dan guru dari Google Classroom untuk setiap kelas yang dipetakan
@@ -298,7 +342,27 @@
                             </button>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-3">
+                            <h6>Dorong Roster ke Google Classroom</h6>
+                            <p class="text-muted small">
+                                Dorong data siswa dan guru lokal ke Google Classroom untuk setiap kelas yang dipetakan
+                            </p>
+                            <button type="button" class="btn btn-outline-primary" id="btn-push-all-rosters">
+                                <i class="fas fa-upload"></i> Dorong Semua Roster
+                            </button>
+                        </div>
+
+                        <div class="col-md-3">
+                            <h6>Sinkronisasi Materi</h6>
+                            <p class="text-muted small">
+                                Dorong materi tugas dan kuis ke Google Classroom sebagai coursework
+                            </p>
+                            <button type="button" class="btn btn-primary" id="btn-sync-all-materials">
+                                <i class="fas fa-book"></i> Sinkronisasi Semua Materi
+                            </button>
+                        </div>
+
+                        <div class="col-md-3">
                             <h6>Sinkronisasi Nilai (Grade Passback)</h6>
                             <p class="text-muted small">
                                 Dorong nilai dari sistem ke Google Classroom

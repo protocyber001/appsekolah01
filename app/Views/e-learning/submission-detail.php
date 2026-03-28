@@ -82,7 +82,7 @@
                     <?php if ($submission['tipe'] === 'dokumen' || $submission['tipe'] === 'tugas'): ?>
                         <?php if ($submission['file_path']): ?>
                             <p class="mb-2"><strong>File yang di-upload:</strong></p>
-                            <a href="<?= url('/storage/' . htmlspecialchars($submission['file_path'])) ?>" 
+                            <a href="<?= url('/submission/' . (int)$submission['id'] . '/download') ?>" 
                                class="btn btn-primary" target="_blank">
                                 <i class="fas fa-download"></i> Download
                             </a>

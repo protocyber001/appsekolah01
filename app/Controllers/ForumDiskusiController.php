@@ -84,6 +84,18 @@ class ForumDiskusiController extends Controller
         // Get comments
         $comments = $this->komentarModel->getByForum($id);
 
+        // Load attachments per comment (keyed by komentar_id)
+        $attachments = [];
+        if (!empty($comments)) {
+            $komIds = implode(',', array_map('intval', array_column($comments, 'id')));
+            $attachRows = $this->forumModel->getPdo()->query("
+                SELECT * FROM forum_attach WHERE komentar_id IN ($komIds) ORDER BY created_at ASC
+            ")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($attachRows as $attach) {
+                $attachments[(int)$attach['komentar_id']][] = $attach;
+            }
+        }
+
         // Update reading status
         if ($user['role'] === 'siswa' || $user['role'] === 'guru') {
             $this->forumModel->updateReadingStatus($id, $user['id']);
@@ -93,6 +105,7 @@ class ForumDiskusiController extends Controller
             'title' => $forum['judul'],
             'forum' => $forum,
             'comments' => $comments,
+            'attachments' => $attachments,
             'authUser' => $user,
             'user_role' => $user['role'],
             'breadcrumbs' => [
@@ -432,7 +445,46 @@ class ForumDiskusiController extends Controller
         $komentarId = $this->komentarModel->create($data);
 
         if ($komentarId) {
-            // Get full comment data
+            // Handle optional file attachment
+            if (isset($_FILES['attachment']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
+                $file = $_FILES['attachment'];
+
+                $allowedMimes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+                ];
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                $mime  = finfo_file($finfo, $file['tmp_name']);
+                finfo_close($finfo);
+
+                if (in_array($mime, $allowedMimes) && $file['size'] <= 10 * 1024 * 1024) {
+                    $uploadDir = STORAGE_PATH . '/forum/' . date('Y/m/d');
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+                    $safeName = uniqid('fa_') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
+                    $dest = $uploadDir . '/' . $safeName;
+                    if (move_uploaded_file($file['tmp_name'], $dest)) {
+                        $relPath = 'forum/' . date('Y/m/d') . '/' . $safeName;
+                        $this->forumModel->getPdo()->prepare("
+                            INSERT INTO forum_attach (forum_id, komentar_id, nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
+                            VALUES (:forum_id, :komentar_id, :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
+                        ")->execute([
+                            ':forum_id'    => $id,
+                            ':komentar_id' => $komentarId,
+                            ':nama_file'   => basename($file['name']),
+                            ':path_file'   => $relPath,
+                            ':tipe_file'   => $mime,
+                            ':ukuran_file' => $file['size'],
+                            ':uploaded_by' => $this->authUser()['id'],
+                        ]);
+                    }
+                }
+            }
+
+            // Get full comment data (with attachments)
             $komentar = $this->komentarModel->getById($komentarId);
             
             // 🔔 Notify ALL students in the class
@@ -710,5 +762,56 @@ class ForumDiskusiController extends Controller
                 exit;
             }
         }
+    }
+
+    /**
+     * Download / serve a forum attachment
+     * GET /forum/attachment/{id}
+     */
+    public function downloadAttachment(int $id): void
+    {
+        $this->requireAuth();
+
+        $stmt = $this->forumModel->getPdo()->prepare("
+            SELECT fa.*, fk.user_id as komentar_user_id, fd.kelas_id
+            FROM forum_attach fa
+            LEFT JOIN forum_komentar fk ON fa.komentar_id = fk.id
+            LEFT JOIN forum_diskusi  fd ON fa.forum_id = fd.id
+            WHERE fa.id = :id
+        ");
+        $stmt->execute([':id' => $id]);
+        $attach = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$attach) {
+            http_response_code(404);
+            echo 'Lampiran tidak ditemukan';
+            return;
+        }
+
+        // Access check: must belong to same class (or admin)
+        $user = $this->authUser();
+        if ($user['role'] !== 'admin') {
+            $this->checkAccessToClass($user, (int)$attach['kelas_id']);
+        }
+
+        $filePath = STORAGE_PATH . '/' . ltrim($attach['path_file'], '/');
+        if (!file_exists($filePath)) {
+            http_response_code(404);
+            echo 'File tidak ditemukan di server';
+            return;
+        }
+
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime  = finfo_file($finfo, $filePath);
+        finfo_close($finfo);
+
+        $disposition = str_starts_with($mime, 'image/') ? 'inline' : 'attachment';
+
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: ' . $disposition . '; filename="' . addslashes(basename($filePath)) . '"');
+        header('Content-Length: ' . filesize($filePath));
+        header('Cache-Control: no-store');
+        readfile($filePath);
+        exit;
     }
 }

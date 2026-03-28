@@ -103,7 +103,7 @@
                             <select class="form-control" id="tipe" name="tipe" required onchange="updateMaterialFields()">
                                 <option value="">-- Pilih Tipe --</option>
                                 <option value="dokumen" <?= (isset($materi['tipe']) && $materi['tipe'] === 'dokumen') ? 'selected' : '' ?>>
-                                    📄 Dokumen (PDF/Word)
+                                    📄 Dokumen (PDF/Word/PPT)
                                 </option>
                                 <option value="video" <?= (isset($materi['tipe']) && $materi['tipe'] === 'video') ? 'selected' : '' ?>>
                                     🎬 Video
@@ -245,8 +245,8 @@ function updateMaterialFields() {
         let fileSection = `
             <div class="mb-3">
                 <label for="file" class="form-label">Upload Dokumen <span class="text-danger">*</span></label>
-                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx">
-                <small class="text-muted d-block mt-1">Format: PDF atau Word | Maks: 50MB</small>`;
+                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx">
+                <small class="text-muted d-block mt-1">Format: PDF, Word, PowerPoint | Maks: 50MB</small>`;
         
         // Jika edit dan sudah ada file
         const isEdit = <?= $is_edit ? 'true' : 'false' ?>;
@@ -426,24 +426,25 @@ function updateMaterialFields() {
             }
         }, 100);
     } else if (tipe === 'tugas') {
+        const currentTipePengumpulan = <?= json_encode($materi['tipe_pengumpulan'] ?? 'file') ?>;
         materialFieldsDiv.innerHTML = `
             <div class="alert alert-success">
                 <i class="fas fa-tasks"></i> <strong>Pengaturan Tugas</strong><br>
-                <small>Siswa akan mengumpulkan file atau teks jawaban sesuai instruksi di atas.</small>
+                <small>Siswa akan mengumpulkan jawaban sesuai tipe pengumpulan yang dipilih.</small>
             </div>
             <div class="mb-3">
                 <label for="tipe_tugas" class="form-label">Tipe Pengumpulan <span class="text-danger">*</span></label>
                 <select class="form-control" id="tipe_tugas" name="tipe_tugas" required>
-                    <option value="file">📎 File (Word, PDF, dll)</option>
-                    <option value="text">📝 Teks/Essay</option>
-                    <option value="online">🌐 Link Online (Google Docs, dll)</option>
+                    <option value="file" ${currentTipePengumpulan === 'file' ? 'selected' : ''}>📎 File (PDF, Word, PPT, maks 50MB)</option>
+                    <option value="text" ${currentTipePengumpulan === 'text' ? 'selected' : ''}>📝 Teks/Essay (jawaban langsung di kolom teks)</option>
+                    <option value="link" ${currentTipePengumpulan === 'link' ? 'selected' : ''}>🌐 Link Online (Google Docs, Slide, dll)</option>
                 </select>
             </div>
             <div class="mb-3">
                 <label for="max_file_size" class="form-label">Ukuran File Maksimal (MB)</label>
                 <input type="number" class="form-control" id="max_file_size" name="max_file_size" 
                        value="10" min="1" max="100">
-                <small class="text-muted d-block mt-1">Default: 10 MB</small>
+                <small class="text-muted d-block mt-1">Default: 10 MB (berlaku hanya untuk tipe file)</small>
             </div>
         `;
     }

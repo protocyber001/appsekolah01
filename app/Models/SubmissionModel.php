@@ -337,4 +337,24 @@ class SubmissionModel extends Model
         ");
         return $stmt->execute([':id' => $id, ':user_id' => $userId]);
     }
+
+    /**
+     * Reset submission: clear file/answers and set status back to 'draft'
+     */
+    public function resetToDraft(int $id): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE submissions
+            SET file_path    = NULL,
+                jawaban_text = NULL,
+                skor         = NULL,
+                feedback     = NULL,
+                graded_by    = NULL,
+                graded_at    = NULL,
+                status       = 'draft',
+                updated_at   = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ");
+        return $stmt->execute([':id' => $id]);
+    }
 }

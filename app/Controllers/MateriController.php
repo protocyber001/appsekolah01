@@ -193,6 +193,7 @@ class MateriController extends Controller
                 'judul' => trim($data['judul']),
                 'deskripsi' => trim($data['deskripsi'] ?? ''),
                 'tipe' => $data['tipe'],
+                'tipe_pengumpulan' => in_array($data['tipe_tugas'] ?? '', ['file', 'text', 'link']) ? $data['tipe_tugas'] : 'file',
                 'konten' => '',
                 'video_url' => $data['video_url'] ?? null,
                 'durasi_menit' => !empty($data['durasi_menit']) ? (int)$data['durasi_menit'] : null,
@@ -224,12 +225,18 @@ class MateriController extends Controller
             // Handle file upload if exists
             if (!empty($_FILES['file']['name'])) {
                 $file = $_FILES['file'];
-                $allowedMimes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                $allowedMimes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'application/vnd.ms-powerpoint',
+                    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                ];
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
-                    Response::json(['success' => false, 'message' => 'Hanya file PDF dan Word yang diizinkan'], 400);
+                    Response::json(['success' => false, 'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400);
                     return;
                 }
 
@@ -358,6 +365,10 @@ class MateriController extends Controller
             if (isset($data['deskripsi'])) {
                 $updateData['deskripsi'] = trim($data['deskripsi']);
             }
+            // Save tipe_pengumpulan if this is a tugas
+            if ($materi['tipe'] === 'tugas' && !empty($data['tipe_tugas'])) {
+                $updateData['tipe_pengumpulan'] = in_array($data['tipe_tugas'], ['file', 'text', 'link']) ? $data['tipe_tugas'] : 'file';
+            }
 
             // Handle konten based on tipe
             if ($materi['tipe'] === 'kuis' && !empty($data['quiz_json'])) {
@@ -397,12 +408,18 @@ class MateriController extends Controller
             // Handle file upload if exists (for dokumen type)
             if (!empty($_FILES['file']['name'])) {
                 $file = $_FILES['file'];
-                $allowedMimes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                $allowedMimes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'application/vnd.ms-powerpoint',
+                    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                ];
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
-                    Response::json(['success' => false, 'message' => 'Hanya file PDF dan Word yang diizinkan'], 400);
+                    Response::json(['success' => false, 'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400);
                     return;
                 }
 

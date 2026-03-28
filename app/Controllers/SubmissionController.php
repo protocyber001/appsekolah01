@@ -116,38 +116,64 @@ class SubmissionController extends Controller
         $jawaban = '';
 
         if (in_array($materi['tipe'], ['dokumen', 'tugas'])) {
-            if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
-                $file = $_FILES['file'];
-                
-                // Validate file type
-                $allowedMimes = ['application/pdf', 'application/msword', 
-                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-                if (!in_array($file['type'], $allowedMimes)) {
-                    return Response::error('Format file tidak diizinkan. Hanya PDF dan Word yang diperbolehkan', 422);
+            $tipePengumpulan = $materi['tipe_pengumpulan'] ?? 'file';
+
+            if ($tipePengumpulan === 'text') {
+                // Text/essay submission
+                $jawaban = trim($_POST['jawaban_text'] ?? '');
+                if (empty($jawaban)) {
+                    return Response::error('Jawaban teks tidak boleh kosong', 422);
                 }
-
-                // Validate file size (max 50MB)
-                $maxSize = 50 * 1024 * 1024;
-                if ($file['size'] > $maxSize) {
-                    return Response::error('Ukuran file terlalu besar. Maksimal 50MB', 422);
+            } elseif ($tipePengumpulan === 'link') {
+                // Link submission (Google Docs, etc.)
+                $link = trim($_POST['jawaban_link'] ?? '');
+                if (empty($link) || !filter_var($link, FILTER_VALIDATE_URL)) {
+                    return Response::error('Link tidak valid. Pastikan URL lengkap (https://...)', 422);
                 }
+                $jawaban = $link;
+            } else {
+                // File submission (default)
+                if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
+                    $file = $_FILES['file'];
 
-                // Create upload directory
-                $uploadDir = STORAGE_PATH . '/submissions/' . date('Y/m/d');
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
+                    // Validate file type
+                    $allowedMimes = [
+                        'application/pdf',
+                        'application/msword',
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        'application/vnd.ms-powerpoint',
+                        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                    ];
+                    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                    $detectedMime = finfo_file($finfo, $file['tmp_name']);
+                    finfo_close($finfo);
+                    if (!in_array($detectedMime, $allowedMimes)) {
+                        return Response::error('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang diperbolehkan', 422);
+                    }
+
+                    // Validate file size (max 50MB)
+                    $maxSize = 50 * 1024 * 1024;
+                    if ($file['size'] > $maxSize) {
+                        return Response::error('Ukuran file terlalu besar. Maksimal 50MB', 422);
+                    }
+
+                    // Create upload directory
+                    $uploadDir = STORAGE_PATH . '/submissions/' . date('Y/m/d');
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+
+                    // Generate unique filename
+                    $filename = uniqid('submission_') . '_' . basename($file['name']);
+                    $fileFullPath = $uploadDir . '/' . $filename;
+
+                    if (!move_uploaded_file($file['tmp_name'], $fileFullPath)) {
+                        return Response::error('Gagal mengupload file', 500);
+                    }
+
+                    // Store relative path
+                    $filePath = 'submissions/' . date('Y/m/d') . '/' . $filename;
                 }
-
-                // Generate unique filename
-                $filename = uniqid('submission_') . '_' . basename($file['name']);
-                $filePath = $uploadDir . '/' . $filename;
-
-                if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-                    return Response::error('Gagal mengupload file', 500);
-                }
-
-                // Store relative path
-                $filePath = 'submissions/' . date('Y/m/d') . '/' . $filename;
             }
         } elseif ($materi['tipe'] === 'kuis') {
             // For quiz, store answers as-is (already JSON from client)
@@ -168,14 +194,26 @@ class SubmissionController extends Controller
 
         // Auto-grade kuis
         if ($materi['tipe'] === 'kuis' && isset($_POST['quiz_score'])) {
-            $submissionData['status'] = 'graded';
-            $submissionData['skor'] = (int)$_POST['quiz_score'];
-            $submissionData['feedback'] = sprintf(
-                "Skor otomatis: %d/100 (%d dari %d jawaban benar)",
-                (int)$_POST['quiz_score'],
-                (int)($_POST['correct_count'] ?? 0),
-                (int)($_POST['total_questions'] ?? 0)
-            );
+            $hasEssay = !empty($_POST['has_essay']);
+            if ($hasEssay) {
+                // Contains essay answers — partial auto-grade, needs manual grading for essays
+                $submissionData['status'] = 'submitted';
+                $submissionData['skor'] = (int)$_POST['quiz_score'];
+                $submissionData['feedback'] = sprintf(
+                    "Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian manual oleh guru.",
+                    (int)$_POST['quiz_score']
+                );
+            } else {
+                // All MCQ — fully auto-graded
+                $submissionData['status'] = 'graded';
+                $submissionData['skor'] = (int)$_POST['quiz_score'];
+                $submissionData['feedback'] = sprintf(
+                    "Skor otomatis: %d/100 (%d dari %d jawaban benar)",
+                    (int)$_POST['quiz_score'],
+                    (int)($_POST['correct_count'] ?? 0),
+                    (int)($_POST['total_questions'] ?? 0)
+                );
+            }
         }
 
         try {
@@ -189,7 +227,11 @@ class SubmissionController extends Controller
 
             return Response::json([
                 'success' => true,
-                'message' => $materi['tipe'] === 'kuis' ? 'Kuis berhasil disubmit! Skor Anda: ' . (int)$_POST['quiz_score'] . '/100' : 'Pengumpulan berhasil disimpan',
+                'message' => $materi['tipe'] === 'kuis'
+                    ? (!empty($_POST['has_essay'])
+                        ? 'Kuis berhasil disubmit! Skor pilihan ganda: ' . (int)($_POST['quiz_score'] ?? 0) . '/100. Essay akan dinilai guru.'
+                        : 'Kuis berhasil disubmit! Skor Anda: ' . (int)($_POST['quiz_score'] ?? 0) . '/100')
+                    : 'Pengumpulan berhasil disimpan',
                 'submission_id' => $submissionId,
                 'redirect' => url("/submission/{$submissionId}")
             ]);
@@ -654,6 +696,132 @@ class SubmissionController extends Controller
             'total' => count($submissions),
             'pending' => count(array_filter($submissions, fn($s) => $s['status'] === 'submitted')),
         ]);
+    }
+
+    /**
+     * Reset submission back to draft (Guru / Admin only)
+     * POST /submission/{submissionId}/reset
+     */
+    public function resetSubmission(int $submissionId): void
+    {
+        $role = $_SESSION['user']['role'] ?? '';
+        if (!in_array($role, ['admin', 'guru'])) {
+            http_response_code(403);
+            Response::json(['success' => false, 'message' => 'Akses ditolak']);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            Response::json(['success' => false, 'message' => 'Method tidak diizinkan']);
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $submission = $this->submissionModel->getById($submissionId);
+        if (!$submission) {
+            http_response_code(404);
+            Response::json(['success' => false, 'message' => 'Pengumpulan tidak ditemukan']);
+            return;
+        }
+
+        // Guru may only reset submissions belonging to their own materi
+        if ($role === 'guru') {
+            $materi = $this->materiModel->getById($submission['materi_id']);
+            $guru   = $this->guruModel->getByUserId($_SESSION['user']['id']);
+            if (!$guru || !$materi || $materi['guru_id'] != $guru['id']) {
+                http_response_code(403);
+                Response::json(['success' => false, 'message' => 'Anda tidak memiliki akses ke pengumpulan ini']);
+                return;
+            }
+        }
+
+        // Delete the physical file if it exists
+        if (!empty($submission['file_path'])) {
+            $filePath = STORAGE_PATH . '/' . ltrim($submission['file_path'], '/');
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+
+        $ok = $this->submissionModel->resetToDraft($submissionId);
+        if (!$ok) {
+            http_response_code(500);
+            Response::json(['success' => false, 'message' => 'Gagal mereset pengumpulan']);
+            return;
+        }
+
+        ActivityLog::log(
+            'e-learning',
+            'reset_submission',
+            'Mereset pengumpulan ke draft',
+            ['submission_id' => $submissionId]
+        );
+
+        Response::json([
+            'success' => true,
+            'message' => 'Pengumpulan berhasil direset ke draft'
+        ]);
+    }
+
+    /**
+     * Securely download a submission file
+     * GET /submission/{submissionId}/download
+     * Access: owner siswa, guru of the materi, admin
+     */
+    public function downloadFile(int $submissionId): void
+    {
+        $submission = $this->submissionModel->getById($submissionId);
+        if (!$submission || empty($submission['file_path'])) {
+            http_response_code(404);
+            echo 'File tidak ditemukan';
+            return;
+        }
+
+        $role = $_SESSION['user']['role'] ?? '';
+        $userId = $_SESSION['user']['id'] ?? 0;
+        $allowed = false;
+
+        if ($role === 'admin') {
+            $allowed = true;
+        } elseif ($role === 'siswa') {
+            $siswa = $this->siswaModel->getByUserId($userId);
+            $allowed = $siswa && $siswa['id'] == $submission['siswa_id'];
+        } elseif ($role === 'guru') {
+            $materi = $this->materiModel->getById($submission['materi_id']);
+            $guru = $this->guruModel->getByUserId($userId);
+            $allowed = $guru && $materi && $materi['guru_id'] == $guru['id'];
+        }
+
+        if (!$allowed) {
+            http_response_code(403);
+            echo 'Akses ditolak';
+            return;
+        }
+
+        // Build absolute path — submissions stored in storage/submissions/...
+        $filePath = STORAGE_PATH . '/' . ltrim($submission['file_path'], '/');
+
+        if (!file_exists($filePath)) {
+            http_response_code(404);
+            echo 'File tidak ditemukan di server';
+            return;
+        }
+
+        // Detect MIME type
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime  = finfo_file($finfo, $filePath);
+        finfo_close($finfo);
+
+        $filename = basename($filePath);
+
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: attachment; filename="' . addslashes($filename) . '"');
+        header('Content-Length: ' . filesize($filePath));
+        header('Cache-Control: no-store');
+        readfile($filePath);
+        exit;
     }
 }
 

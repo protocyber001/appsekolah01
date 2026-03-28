@@ -120,6 +120,14 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                     required></textarea>
                                 <small class="form-text text-muted">Maksimal 5000 karakter. Gunakan Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>[link](url)</code></small>
                             </div>
+                            <div class="form-group mb-3">
+                                <label class="form-label small text-muted">
+                                    <i class="fas fa-paperclip"></i> Lampiran (opsional)
+                                </label>
+                                <input type="file" name="attachment" class="form-control form-control-sm"
+                                       accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp">
+                                <small class="form-text text-muted">PDF, Word, atau Gambar. Maks 10 MB.</small>
+                            </div>
                             <button type="submit" class="btn btn-success btn-sm">
                                 <i class="fas fa-paper-plane"></i> Kirim
                             </button>
@@ -151,7 +159,7 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                             /**
                              * Recursive function to display comments with unlimited nesting
                              */
-                            function displayCommentTree($comment, $grouped, $currentUser, $user_role, $forum, $level = 0) {
+                            function displayCommentTree($comment, $grouped, $currentUser, $user_role, $forum, $level = 0, $attachments = []) {
                                 $indentClass = $level === 0 ? 'comment-item' : 'comment-reply';
                                 $indentStyle = $level > 0 ? " style='margin-left: " . (1 + $level) . "rem; border-left: 2px solid #ddd; padding-left: 1rem;'" : '';
                                 ?>
@@ -165,6 +173,30 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                                 </small>
                                             </div>
                                             
+                                            <!-- Attachments on this comment -->
+                                            <?php if (!empty($attachments[$comment['id']])) : ?>
+                                                <div class="mb-2">
+                                                    <?php foreach ($attachments[$comment['id']] as $att) : ?>
+                                                        <?php
+                                                        $isImage = str_starts_with($att['tipe_file'] ?? '', 'image/');
+                                                        $downloadUrl = url('/forum/attachment/' . (int)$att['id']);
+                                                        ?>
+                                                        <?php if ($isImage) : ?>
+                                                            <div class="mb-1">
+                                                                <a href="<?= $downloadUrl ?>" target="_blank">
+                                                                    <img src="<?= $downloadUrl ?>" alt="<?= htmlspecialchars($att['nama_file']) ?>" style="max-width:300px;max-height:200px;border-radius:4px;" class="img-thumbnail">
+                                                                </a>
+                                                            </div>
+                                                        <?php else : ?>
+                                                            <a href="<?= $downloadUrl ?>" class="btn btn-outline-secondary btn-sm mb-1" target="_blank">
+                                                                <i class="fas fa-paperclip"></i> <?= htmlspecialchars($att['nama_file']) ?>
+                                                                <small class="text-muted">(<?= round($att['ukuran_file'] / 1024) ?> KB)</small>
+                                                            </a>
+                                                        <?php endif; ?>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php endif; ?>
+
                                             <!-- Comment Content with Edit History -->
                                             <?php if (!empty($comment['edit_history'])) : ?>
                                                 <?php $editHistory = json_decode($comment['edit_history'], true) ?: []; ?>
@@ -267,6 +299,14 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                                 </div>
                                                 
                                                 <textarea id="replyTextarea<?= $comment['id'] ?>" name="konten" class="form-control form-control-sm" placeholder="Tulis balasan... (markdown: **bold**, *italic*, [link](url))" rows="3" required></textarea>
+                                                <div class="mt-2">
+                                                    <label class="form-label small text-muted">
+                                                        <i class="fas fa-paperclip"></i> Lampiran (opsional)
+                                                    </label>
+                                                    <input type="file" name="attachment" class="form-control form-control-sm"
+                                                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp">
+                                                    <small class="form-text text-muted">PDF, Word, atau Gambar. Maks 10 MB.</small>
+                                                </div>
                                                 <div style="margin-top: 0.5rem;">
                                                     <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
                                                     <button type="button" class="btn btn-light btn-sm" onclick="toggleReplyForm(<?= $comment['id'] ?>)">Batal</button>
@@ -279,7 +319,7 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                                     <?php if (isset($grouped[$comment['id']])) : ?>
                                         <div style="margin-top: 1rem;">
                                             <?php foreach ($grouped[$comment['id']] as $child) : ?>
-                                                <?php displayCommentTree($child, $grouped, $currentUser, $user_role, $forum, $level + 1); ?>
+                                                <?php displayCommentTree($child, $grouped, $currentUser, $user_role, $forum, $level + 1, $attachments); ?>
                                             <?php endforeach; ?>
                                         </div>
                                     <?php endif; ?>
@@ -289,7 +329,7 @@ if (php_sapi_name() === 'cli' || !empty($_GET['debug'])) {
                             
                             // Display all top-level comments
                             foreach ($grouped[0] ?? [] as $topLevelComment) : ?>
-                                <?php displayCommentTree($topLevelComment, $grouped, $currentUser, $user_role, $forum); ?>
+                                <?php displayCommentTree($topLevelComment, $grouped, $currentUser, $user_role, $forum, 0, $attachments ?? []); ?>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
@@ -484,6 +524,48 @@ function deleteComment(commentId) {
 }
 
 document.addEventListener('DOMContentLoaded', () => ForumDetailModule.init());
+
+function toggleReplyForm(commentId) {
+    const form = document.getElementById('replyForm' + commentId);
+    if (!form) return;
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    if (form.style.display === 'block') {
+        const ta = document.getElementById('replyTextarea' + commentId);
+        if (ta) ta.focus();
+    }
+}
+
+function submitReply(event, commentId) {
+    event.preventDefault();
+    const form = event.target;
+    const konten = form.querySelector('textarea[name="konten"]').value.trim();
+    if (!konten) {
+        alert('Balasan tidak boleh kosong');
+        return;
+    }
+    const formData = new FormData(form);
+    formData.set('parent_id', commentId);
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    fetch(`<?= url('/forum/' . $forum['id'] . '/komentar') ?>`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + (res.message || 'Terjadi kesalahan'));
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Connection error');
+        if (submitBtn) submitBtn.disabled = false;
+    });
+}
 </script>
 
 <!-- Edit Comment Modal -->
