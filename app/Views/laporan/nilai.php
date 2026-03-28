@@ -145,6 +145,33 @@
             </div>
         </div>
 
+        <!-- Visualisasi Chart (ditampilkan & diisi oleh laporan-charts.js) -->
+        <?php if (!empty($chartData)) : ?>
+        <div id="laporan-chart-data" style="display:none"
+             data-type="nilai"
+             data-chart='<?= $chartData ?>'></div>
+        <div id="laporan-charts-section" class="mb-3" style="display:none">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center py-2">
+                    <strong>📊 Visualisasi Data Nilai</strong>
+                    <button id="btn-toggle-charts" class="btn btn-sm btn-outline-secondary">▼ Sembunyikan</button>
+                </div>
+                <div class="card-body" id="laporan-charts-inner">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="text-center text-muted mb-2">Nilai Rata-rata per Siswa</h6>
+                            <canvas id="chartNilaiPerSiswa" height="120"></canvas>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-center text-muted mb-2">Rata-rata per Komponen</h6>
+                            <canvas id="chartNilaiKomponen" height="120"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Export Buttons -->
         <div class="mb-3">
             <span class="text-muted me-2">📥 Export:</span>

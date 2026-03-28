@@ -136,6 +136,33 @@
     </div>
     <?php endif; ?>
 
+    <!-- Visualisasi Chart (ditampilkan & diisi oleh laporan-charts.js) -->
+    <?php if (!empty($chartData)) : ?>
+    <div id="laporan-chart-data" style="display:none"
+         data-type="absensi"
+         data-chart='<?= $chartData ?>'></div>
+    <div id="laporan-charts-section" class="mb-3" style="display:none">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                <strong>📊 Visualisasi Data Absensi</strong>
+                <button id="btn-toggle-charts" class="btn btn-sm btn-outline-secondary">▼ Sembunyikan</button>
+            </div>
+            <div class="card-body" id="laporan-charts-inner">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-center text-muted mb-2">Sebaran Status Kehadiran</h6>
+                        <canvas id="chartAbsensiSummary" height="200"></canvas>
+                    </div>
+                    <div class="col-md-8">
+                        <h6 class="text-center text-muted mb-2">% Kehadiran per Siswa (20 Terendah)</h6>
+                        <canvas id="chartAbsensiPerSiswa" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Export Buttons -->
     <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) : ?>
     <div class="mb-3">

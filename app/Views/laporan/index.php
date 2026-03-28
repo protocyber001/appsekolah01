@@ -63,6 +63,22 @@
             </div>
         </div>
         <?php endif; ?>
+
+        <!-- Card 5: Laporan Dinas Pendidikan (Admin only) -->
+        <?php if ($authUser['role'] === 'admin') : ?>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-danger h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="fs-1 mb-2">🏛️</div>
+                    <h5 class="card-title">Laporan Dinas</h5>
+                    <p class="card-text text-muted small">Rekap siswa, akademik, &amp; kehadiran untuk Dinas Pendidikan</p>
+                    <a href="<?= url('/laporan/dinas') ?>" class="btn btn-sm btn-danger">
+                        Lihat Laporan
+                    </a>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
     </div>
 
     <!-- Quick Filter -->

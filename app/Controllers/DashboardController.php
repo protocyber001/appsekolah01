@@ -81,8 +81,35 @@ class DashboardController extends Controller
                 break;
         }
 
-        // Load view sesuai role
-        $this->view('dashboard/index', $data, ['dashboard']);
+        // Load view sesuai role — dashboard-charts dibaca setelah Chart.js (CDN ada di view)
+        $this->view('dashboard/index', $data, ['dashboard', 'dashboard-charts']);
+    }
+
+    /**
+     * API: Statistik real-time untuk auto-refresh dashboard
+     * Route: GET /api/dashboard/stats
+     * Middleware: auth, role:admin
+     */
+    public function apiStats(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+
+        $dashboardModel = new DashboardModel();
+        $stats = $dashboardModel->getAdminDashboard();
+
+        Response::json([
+            'success' => true,
+            'data' => [
+                'total_siswa'    => (int)($stats['total_siswa'] ?? 0),
+                'total_guru'     => (int)($stats['total_guru'] ?? 0),
+                'total_kelas'    => (int)($stats['total_kelas'] ?? 0),
+                'hadir_hari_ini' => (int)($stats['siswa_hadir_hari_ini'] ?? 0),
+                'sakit_hari_ini' => (int)($stats['siswa_sakit_hari_ini'] ?? 0),
+                'izin_hari_ini'  => (int)($stats['siswa_izin_hari_ini'] ?? 0),
+                'alpa_hari_ini'  => (int)($stats['siswa_alpa_hari_ini'] ?? 0),
+            ]
+        ]);
     }
 
     /**

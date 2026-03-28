@@ -16,9 +16,13 @@ const DashboardModule = {
         
         // Animasi angka counter (jika ada)
         this.animateCounters();
-        
-        // Auto-refresh data (optional)
-        // this.startAutoRefresh();
+
+        // Auto-refresh statistik absensi hari ini setiap 30 detik (hanya admin)
+        const metaUser = document.querySelector('meta[name="user"]');
+        const user = metaUser ? JSON.parse(metaUser.content || 'null') : null;
+        if (user && user.role === 'admin') {
+            this.startAutoRefresh(30);
+        }
     },
     
     /**
@@ -69,21 +73,25 @@ const DashboardModule = {
     },
     
     /**
-     * Update statistik dashboard dengan data baru
+     * Update statistik dashboard dengan data baru dari API
+     * @param {object} data Response.data dari /api/dashboard/stats
      */
     updateStats(data) {
-        // Update card values
-        if (data.total_siswa !== undefined) {
-            const siswaCounter = document.querySelector('.card-content h3[data-stat="siswa"]');
-            if (siswaCounter) siswaCounter.textContent = data.total_siswa;
-        }
-        
-        if (data.total_guru !== undefined) {
-            const guruCounter = document.querySelector('.card-content h3[data-stat="guru"]');
-            if (guruCounter) guruCounter.textContent = data.total_guru;
-        }
-        
-        // Tambahkan update untuk stat lainnya sesuai kebutuhan
+        const statMap = {
+            'total_siswa':    data.total_siswa,
+            'total_guru':     data.total_guru,
+            'total_kelas':    data.total_kelas,
+            'hadir_hari_ini': data.hadir_hari_ini,
+            'sakit_hari_ini': data.sakit_hari_ini,
+            'izin_hari_ini':  data.izin_hari_ini,
+            'alpa_hari_ini':  data.alpa_hari_ini,
+        };
+        Object.entries(statMap).forEach(([stat, value]) => {
+            if (value !== undefined) {
+                const el = document.querySelector(`[data-stat="${stat}"]`);
+                if (el) el.textContent = value;
+            }
+        });
     },
     
     /**

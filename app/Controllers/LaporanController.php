@@ -255,11 +255,26 @@ class LaporanController extends Controller
             'tahunAjaranList' => $tahunAjaranList,
             'activeTahunAjaran' => $activeTahunAjaran,
             'authUser' => $this->authUser(),
+            'chartData' => !empty($rekap) ? htmlspecialchars(json_encode([
+                'labels' => array_column($rekap, 'nama_lengkap'),
+                'hadir'  => array_map(fn($r) => (int)($r['jml_hadir'] ?? 0), $rekap),
+                'sakit'  => array_map(fn($r) => (int)($r['jml_sakit'] ?? 0), $rekap),
+                'izin'   => array_map(fn($r) => (int)($r['jml_izin']  ?? 0), $rekap),
+                'alpha'  => array_map(fn($r) => (int)($r['jml_alpha'] ?? 0), $rekap),
+                'persen' => array_map(fn($r) => (float)($r['persen_hadir'] ?? 0), $rekap),
+                'totals' => [
+                    'hadir' => (int)($stats['total_hadir'] ?? 0),
+                    'sakit' => (int)($stats['total_sakit'] ?? 0),
+                    'izin'  => (int)($stats['total_izin']  ?? 0),
+                    'alpha' => (int)($stats['total_alpha'] ?? 0),
+                ],
+            ]), ENT_QUOTES) : null,
+            'extraScripts' => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'],
             'breadcrumbs' => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
                 ['label' => 'Laporan Absensi', 'url' => null]
             ]
-        ], ['laporan']);
+        ], ['laporan', 'laporan-charts']);
     }
 
     /**
@@ -388,11 +403,28 @@ class LaporanController extends Controller
             'mapelList'           => $mapelList,
             'hasRequiredFilters'  => $hasRequiredFilters,
             'authUser'            => $this->authUser(),
+            'chartData'           => ($hasRequiredFilters && !empty($laporan)) ? htmlspecialchars(json_encode([
+                'labels'        => array_column($laporan, 'nama_lengkap'),
+                'nilai_rata'    => array_map(fn($r) => (float)($r['nilai_rata']    ?? 0), $laporan),
+                'nilai_uh'      => array_map(fn($r) => (float)($r['nilai_uh']      ?? 0), $laporan),
+                'nilai_uts'     => array_map(fn($r) => (float)($r['nilai_uts']     ?? 0), $laporan),
+                'nilai_uas'     => array_map(fn($r) => (float)($r['nilai_uas']     ?? 0), $laporan),
+                'nilai_tugas'   => array_map(fn($r) => (float)($r['nilai_tugas']   ?? 0), $laporan),
+                'nilai_praktik' => array_map(fn($r) => (float)($r['nilai_praktik'] ?? 0), $laporan),
+                'stats' => [
+                    'rata'        => (float)($stats['rata_kelas']        ?? 0),
+                    'tertinggi'   => (float)($stats['nilai_tertinggi']   ?? 0),
+                    'terendah'    => (float)($stats['nilai_terendah']    ?? 0),
+                    'lulus'       => (int)($stats['jumlah_lulus']        ?? 0),
+                    'tidak_lulus' => (int)($stats['jumlah_tidak_lulus'] ?? 0),
+                ],
+            ]), ENT_QUOTES) : null,
+            'extraScripts'        => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'],
             'breadcrumbs'         => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
                 ['label' => 'Laporan Nilai', 'url' => null]
             ]
-        ], ['laporan']);
+        ], ['laporan', 'laporan-charts']);
     }
 
     /**
@@ -766,11 +798,24 @@ class LaporanController extends Controller
             'filter' => $filter,
             'kelasList' => $kelasList,
             'authUser' => $this->authUser(),
+            'chartData' => htmlspecialchars(json_encode([
+                'labels'      => array_column($rekap, 'nama_lengkap'),
+                'tunggakan'   => array_map(fn($r) => (float)($r['tunggakan']   ?? 0), $rekap),
+                'total_bayar' => array_map(fn($r) => (float)($r['total_bayar'] ?? 0), $rekap),
+                'totals' => [
+                    'lunas'           => (int)($stats['jumlah_siswa_lunas'] ?? 0),
+                    'belum'           => (int)($stats['jumlah_siswa_belum'] ?? 0),
+                    'persen_lunas'    => (float)($stats['persen_lunas']     ?? 0),
+                    'total_terbayar'  => (float)($stats['total_terbayar']   ?? 0),
+                    'total_tunggakan' => (float)($stats['total_tunggakan']  ?? 0),
+                ],
+            ]), ENT_QUOTES),
+            'extraScripts' => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'],
             'breadcrumbs' => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
                 ['label' => 'Laporan SPP', 'url' => null]
             ]
-        ], ['laporan']);
+        ], ['laporan', 'laporan-charts']);
     }
 
     /**

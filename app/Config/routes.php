@@ -202,6 +202,7 @@ Router::add('GET', '/tahun-ajaran/{id}/edit', 'TahunAjaranController', 'edit', [
 Router::add('POST', '/tahun-ajaran/{id}/edit', 'TahunAjaranController', 'update', ['auth', 'role:admin']);
 Router::add('POST', '/tahun-ajaran/{id}/hapus', 'TahunAjaranController', 'destroy', ['auth', 'role:admin']);
 // ── LAPORAN — Admin & Guru ──────────────────────────────────────────────────────
+Router::add('GET', '/api/dashboard/stats', 'DashboardController', 'apiStats', ['auth', 'role:admin']);
 Router::add('GET', '/laporan', 'LaporanController', 'index', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/siswa', 'LaporanController', 'siswa', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/absensi', 'LaporanController', 'absensi', ['auth', 'role:admin,guru']);
@@ -214,6 +215,11 @@ Router::add('GET', '/laporan/nilai/print', 'LaporanController', 'printNilai', ['
 Router::add('GET', '/laporan/nilai/detail-siswa/{siswa_id}', 'LaporanController', 'nilaiDetailSiswa', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/nilai/raport/{siswa_id}', 'LaporanController', 'nilaiRaport', ['auth', 'role:admin,guru']);
 Router::add('GET', '/laporan/spp/print', 'LaporanController', 'printSpp', ['auth', 'role:admin']);
+// ── LAPORAN DINAS PENDIDIKAN — Admin Only ──────────────────────────────────────
+Router::add('GET', '/laporan/dinas', 'LaporanDinasController', 'index', ['auth', 'role:admin']);
+Router::add('GET', '/laporan/dinas/rekap-siswa', 'LaporanDinasController', 'rekapSiswa', ['auth', 'role:admin']);
+Router::add('GET', '/laporan/dinas/rekap-akademik', 'LaporanDinasController', 'rekapAkademik', ['auth', 'role:admin']);
+Router::add('GET', '/laporan/dinas/rekap-kehadiran', 'LaporanDinasController', 'rekapKehadiran', ['auth', 'role:admin']);
 // ── PENGUMUMAN — Admin & Guru ────────────────────────────────────────────────
 Router::add('GET', '/pengumuman', 'PengumumanController', 'index', ['auth']);
 Router::add('GET', '/pengumuman/tambah', 'PengumumanController', 'create', ['auth', 'role:admin,guru']);

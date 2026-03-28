@@ -1,4 +1,4 @@
-<!-- Dashboard Content Area -->
+﻿<!-- Dashboard Content Area -->
 <div class="dashboard-header">
     <h1>Dashboard <?= ucfirst($user['role']) ?></h1>
     <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
@@ -22,7 +22,7 @@
                 <span>👨‍🎓</span>
             </div>
             <div class="card-content">
-                <h3><?= $total_siswa ?? 0 ?></h3>
+                <h3 data-stat="total_siswa"><?= $total_siswa ?? 0 ?></h3>
                 <p>Total Siswa</p>
             </div>
         </div>
@@ -32,7 +32,7 @@
                 <span>👨‍🏫</span>
             </div>
             <div class="card-content">
-                <h3><?= $total_guru ?? 0 ?></h3>
+                <h3 data-stat="total_guru"><?= $total_guru ?? 0 ?></h3>
                 <p>Total Guru</p>
             </div>
         </div>
@@ -42,7 +42,7 @@
                 <span>🏫</span>
             </div>
             <div class="card-content">
-                <h3><?= $total_kelas ?? 0 ?></h3>
+                <h3 data-stat="total_kelas"><?= $total_kelas ?? 0 ?></h3>
                 <p>Total Kelas</p>
             </div>
         </div>
@@ -57,7 +57,7 @@
                     <span>✓</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #155724;"><?= $siswa_hadir_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #155724;" data-stat="hadir_hari_ini"><?= $siswa_hadir_hari_ini ?? 0 ?></h3>
                     <p>Siswa Hadir</p>
                 </div>
             </div>
@@ -67,7 +67,7 @@
                     <span>🤒</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #856404;"><?= $siswa_sakit_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #856404;" data-stat="sakit_hari_ini"><?= $siswa_sakit_hari_ini ?? 0 ?></h3>
                     <p>Siswa Sakit</p>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                     <span>📄</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #0c5460;"><?= $siswa_izin_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #0c5460;" data-stat="izin_hari_ini"><?= $siswa_izin_hari_ini ?? 0 ?></h3>
                     <p>Siswa Izin</p>
                 </div>
             </div>
@@ -87,7 +87,7 @@
                     <span>✗</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #721c24;"><?= $siswa_alpa_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #721c24;" data-stat="alpa_hari_ini"><?= $siswa_alpa_hari_ini ?? 0 ?></h3>
                     <p>Siswa Alpa</p>
                 </div>
             </div>
@@ -99,31 +99,31 @@
         <!-- Rata-rata Nilai Per Kelas -->
         <div class="chart-card">
             <h4>📈 Rata-Rata Nilai Per Kelas</h4>
-            <canvas id="chartNilaiPerKelas" height="80"></canvas>
+            <canvas id="chartNilaiPerKelas" data-chart='<?= htmlspecialchars($nilaiPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
         </div>
 
         <!-- Kehadiran Per Kelas -->
         <div class="chart-card">
             <h4>📊 Persentase Kehadiran Per Kelas</h4>
-            <canvas id="chartKehadiran" height="80"></canvas>
+            <canvas id="chartKehadiran" data-chart='<?= htmlspecialchars($kehadiranPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
         </div>
 
         <!-- Distribusi Grade -->
         <div class="chart-card">
             <h4>📌 Distribusi Grade Per Kelas</h4>
-            <canvas id="chartDistribusiGrade" height="80"></canvas>
+            <canvas id="chartDistribusiGrade" data-chart='<?= htmlspecialchars($distribusiGrade ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
         </div>
 
         <!-- SPP Status -->
         <div class="chart-card">
             <h4>💰 Status Pembayaran SPP Per Kelas</h4>
-            <canvas id="chartSpp" height="80"></canvas>
+            <canvas id="chartSpp" data-chart='<?= htmlspecialchars($sppPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
         </div>
 
         <!-- Tren Absensi -->
         <div class="chart-card">
             <h4>📉 Tren Absensi Per Bulan</h4>
-            <canvas id="chartTrenAbsensi" height="80"></canvas>
+            <canvas id="chartTrenAbsensi" data-chart='<?= htmlspecialchars($trenAbsensi ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
         </div>
 
         <!-- Alert Box: Tunggakan SPP -->
@@ -751,240 +751,6 @@
     }
 </style>
 
-<!-- Chart.js dari CDN -->
+<!-- Chart.js dari CDN (data pass via data-chart attribute → dibaca oleh dashboard-charts.js) -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const chartColor = {
-        primary: 'rgba(0, 123, 255, 0.7)',
-        success: 'rgba(40, 167, 69, 0.7)',
-        danger: 'rgba(220, 53, 69, 0.7)',
-        warning: 'rgba(255, 193, 7, 0.7)',
-        info: 'rgba(23, 162, 184, 0.7)',
-        secondary: 'rgba(108, 117, 125, 0.7)',
-    };
-    
-    const chartBorderColor = {
-        primary: 'rgb(0, 123, 255)',
-        success: 'rgb(40, 167, 69)',
-        danger: 'rgb(220, 53, 69)',
-        warning: 'rgb(255, 193, 7)',
-        info: 'rgb(23, 162, 184)',
-        secondary: 'rgb(108, 117, 125)',
-    };
-    
-    // Chart 1: Rata-Rata Nilai Per Kelas
-    const nilaiData = <?= $nilaiPerKelas ?? '[]' ?>;
-    if (nilaiData.length > 0) {
-        const ctxNilai = document.getElementById('chartNilaiPerKelas');
-        if (ctxNilai) {
-            new Chart(ctxNilai, {
-                type: 'bar',
-                data: {
-                    labels: nilaiData.map(d => d.nama_kelas),
-                    datasets: [{
-                        label: 'Rata-Rata Nilai',
-                        data: nilaiData.map(d => parseFloat(d.rata_rata) || 0),
-                        backgroundColor: chartColor.primary,
-                        borderColor: chartBorderColor.primary,
-                        borderWidth: 1,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: { beginAtZero: true, max: 100 }
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    }
-                }
-            });
-        }
-    }
-    
-    // Chart 2: Kehadiran Per Kelas
-    const kehadiranData = <?= $kehadiranPerKelas ?? '[]' ?>;
-    if (kehadiranData.length > 0) {
-        const ctxKehadiran = document.getElementById('chartKehadiran');
-        if (ctxKehadiran) {
-            new Chart(ctxKehadiran, {
-                type: 'bar',
-                data: {
-                    labels: kehadiranData.map(d => d.nama_kelas),
-                    datasets: [{
-                        label: 'Persentase Hadir',
-                        data: kehadiranData.map(d => parseFloat(d.persentase_hadir) || 0),
-                        backgroundColor: chartColor.success,
-                        borderColor: chartBorderColor.success,
-                        borderWidth: 1,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: { beginAtZero: true, max: 100 }
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    }
-                }
-            });
-        }
-    }
-    
-    // Chart 3: Distribusi Grade
-    const gradeData = <?= $distribusiGrade ?? '[]' ?>;
-    if (gradeData.length > 0) {
-        const ctxGrade = document.getElementById('chartDistribusiGrade');
-        if (ctxGrade) {
-            new Chart(ctxGrade, {
-                type: 'bar',
-                data: {
-                    labels: gradeData.map(d => d.nama_kelas),
-                    datasets: [
-                        {
-                            label: 'Grade A',
-                            data: gradeData.map(d => d.grade_a || 0),
-                            backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                            borderColor: 'rgb(40, 167, 69)',
-                            borderWidth: 1,
-                        },
-                        {
-                            label: 'Grade B',
-                            data: gradeData.map(d => d.grade_b || 0),
-                            backgroundColor: 'rgba(23, 162, 184, 0.7)',
-                            borderColor: 'rgb(23, 162, 184)',
-                            borderWidth: 1,
-                        },
-                        {
-                            label: 'Grade C',
-                            data: gradeData.map(d => d.grade_c || 0),
-                            backgroundColor: 'rgba(255, 193, 7, 0.7)',
-                            borderColor: 'rgb(255, 193, 7)',
-                            borderWidth: 1,
-                        },
-                        {
-                            label: 'Grade D',
-                            data: gradeData.map(d => d.grade_d || 0),
-                            backgroundColor: 'rgba(255, 152, 0, 0.7)',
-                            borderColor: 'rgb(255, 152, 0)',
-                            borderWidth: 1,
-                        },
-                        {
-                            label: 'Grade E',
-                            data: gradeData.map(d => d.grade_e || 0),
-                            backgroundColor: 'rgba(220, 53, 69, 0.7)',
-                            borderColor: 'rgb(220, 53, 69)',
-                            borderWidth: 1,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        x: { stacked: false },
-                        y: { stacked: false, beginAtZero: true }
-                    }
-                }
-            });
-        }
-    }
-    
-    // Chart 4: SPP Status Per Kelas
-    const sppData = <?= $sppPerKelas ?? '[]' ?>;
-    if (sppData.length > 0) {
-        const ctxSpp = document.getElementById('chartSpp');
-        if (ctxSpp) {
-            new Chart(ctxSpp, {
-                type: 'bar',
-                data: {
-                    labels: sppData.map(d => d.nama_kelas),
-                    datasets: [
-                        {
-                            label: 'Lunas',
-                            data: sppData.map(d => d.lunas || 0),
-                            backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                            borderColor: 'rgb(40, 167, 69)',
-                            borderWidth: 1,
-                        },
-                        {
-                            label: 'Belum Lunas',
-                            data: sppData.map(d => d.belum || 0),
-                            backgroundColor: 'rgba(220, 53, 69, 0.7)',
-                            borderColor: 'rgb(220, 53, 69)',
-                            borderWidth: 1,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: { beginAtZero: true }
-                    }
-                }
-            });
-        }
-    }
-    
-    // Chart 5: Tren Absensi
-    const trenData = <?= $trenAbsensi ?? '[]' ?>;
-    if (trenData.length > 0) {
-        const ctxTren = document.getElementById('chartTrenAbsensi');
-        if (ctxTren) {
-            new Chart(ctxTren, {
-                type: 'line',
-                data: {
-                    labels: trenData.map(d => d.bulan),
-                    datasets: [
-                        {
-                            label: 'Hadir',
-                            data: trenData.map(d => d.hadir || 0),
-                            borderColor: 'rgb(40, 167, 69)',
-                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
-                            tension: 0.4,
-                            fill: true,
-                        },
-                        {
-                            label: 'Sakit',
-                            data: trenData.map(d => d.sakit || 0),
-                            borderColor: 'rgb(255, 193, 7)',
-                            backgroundColor: 'rgba(255, 193, 7, 0.1)',
-                            tension: 0.4,
-                            fill: true,
-                        },
-                        {
-                            label: 'Izin',
-                            data: trenData.map(d => d.izin || 0),
-                            borderColor: 'rgb(23, 162, 184)',
-                            backgroundColor: 'rgba(23, 162, 184, 0.1)',
-                            tension: 0.4,
-                            fill: true,
-                        },
-                        {
-                            label: 'Alpa',
-                            data: trenData.map(d => d.alpa || 0),
-                            borderColor: 'rgb(220, 53, 69)',
-                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
-                            tension: 0.4,
-                            fill: true,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: { beginAtZero: true }
-                    }
-                }
-            });
-        }
-    }
-});
-</script>
