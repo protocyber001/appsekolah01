@@ -303,6 +303,9 @@ public/assets/uploads/
 public/storage/
 storage/uploads/
 storage/messages/
+storage/forum/
+storage/submissions/
+storage/tmp_*.out
 
 # File konfigurasi server lokal
 .htpasswd
