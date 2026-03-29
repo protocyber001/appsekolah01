@@ -213,7 +213,7 @@
                                 <i class="fas fa-save"></i> 
                                 <?= $is_edit ? 'Perbarui' : 'Simpan' ?>
                             </button>
-                            <a href="<?= url('/e-learning') ?>" class="btn btn-secondary">
+                            <a href="/e-learning" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
                         </div>
@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(r => r.json())
         .then(data => {
             if (data.success) {
-                window.location.href = data.redirect || '<?= url('/e-learning') ?>';
+                window.location.href = data.redirect || '/e-learning';
             } else {
                 alert(data.message || 'Terjadi kesalahan');
                 submitBtn.disabled = false;

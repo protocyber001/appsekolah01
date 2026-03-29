@@ -11,7 +11,7 @@
         <p>Buat akun baru untuk admin, guru, siswa, atau orang tua</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline">← Kembali</a>
+        <a href="/manajemen-user" class="btn btn-outline">← Kembali</a>
     </div>
 </div>
 
@@ -109,7 +109,7 @@
 
             <div class="form-actions" style="display:flex;gap:.75rem;margin-top:1.5rem;">
                 <button type="submit" class="btn btn-primary">💾 Simpan User</button>
-                <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline">Batal</a>
+                <a href="/manajemen-user" class="btn btn-outline">Batal</a>
             </div>
         </form>
     </div>

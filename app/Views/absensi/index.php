@@ -8,7 +8,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>📋 Absensi Siswa</h2>
             <div class="btn-group">
-                <a href="<?= url('/absensi/rekap') ?>" class="btn btn-info">
+                <a href="/absensi/rekap" class="btn btn-info">
                     📊 Lihat Rekap
                 </a>
             </div>
@@ -94,7 +94,7 @@
                                                     <?php endif; ?>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="<?= url('/absensi/kelas/' . $k['id']) ?>" 
+                                                    <a href="/absensi/kelas/{$k['id']}" 
                                                        class="btn btn-sm <?= $k['sudah_absen'] ? 'btn-warning' : 'btn-primary' ?>">
                                                         <?= $k['sudah_absen'] ? '✏️ Edit Absensi' : '📝 Input Absensi' ?>
                                                     </a>

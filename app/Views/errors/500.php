@@ -95,7 +95,7 @@ $errorMessage = $errorMessage ?? null;
             endif; ?>
 
             <div>
-                <a href="<?= url('/dashboard') ?>" class="btn-back">🏠 Dashboard</a>
+                <a href="/dashboard" class="btn-back">🏠 Dashboard</a>
                 <?php if ($isDevelopment) :
                     ?>
                 <button type="button" class="btn-details show" id="toggleDetails" style="background: #edf2f7; color: #4a5568; border: 1px solid #cbd5e0; padding: 0.875rem 2rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">

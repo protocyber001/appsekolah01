@@ -18,7 +18,7 @@ require_once __DIR__ . '/../layouts/header.php';
         <p>Kelola data mata pelajaran</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/mapel/tambah') ?>" class="btn btn-primary">
+        <a href="/mapel/tambah" class="btn btn-primary">
             + Tambah Mata Pelajaran
         </a>
     </div>

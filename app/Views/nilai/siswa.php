@@ -14,7 +14,7 @@
             </p>
         </div>
         <div>
-            <a href="<?= url('/nilai/raport/' . (int)$siswaId) ?>" class="btn btn-primary" target="_blank">
+            <a href="/nilai/raport/{$siswaId}" class="btn btn-primary" target="_blank">
                 <i class="bi bi-file-pdf"></i> Download Raport PDF
             </a>
         </div>

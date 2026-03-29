@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan/dinas') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan/dinas" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">👨‍🎓 Rekap Jumlah Siswa</h1>
     </div>
 
@@ -92,11 +92,11 @@
     <!-- Export Buttons -->
     <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
         <button id="btn-show-dinas-charts" class="btn btn-outline-primary btn-sm">📊 Tampilkan Grafik</button>
-        <a href="<?= url('/laporan/dinas/rekap-siswa?tahun_ajaran_id=' . ($selectedTa['id'] ?? '') . '&export=pdf') ?>"
+        <a href="/laporan/dinas/rekap-siswa?tahun_ajaran_id=<?= ($selectedTa['id'] ?? '') ?>&export=pdf"
            class="btn btn-danger btn-sm">📄 Export PDF</a>
-        <a href="<?= url('/laporan/dinas/rekap-siswa?tahun_ajaran_id=' . ($selectedTa['id'] ?? '') . '&export=excel') ?>"
+        <a href="/laporan/dinas/rekap-siswa?tahun_ajaran_id=<?= ($selectedTa['id'] ?? '') ?>&export=excel"
            class="btn btn-success btn-sm">📊 Export Excel</a>
-        <a href="<?= url('/laporan/dinas/rekap-siswa?tahun_ajaran_id=' . ($selectedTa['id'] ?? '') . '&export=csv') ?>"
+        <a href="/laporan/dinas/rekap-siswa?tahun_ajaran_id=<?= ($selectedTa['id'] ?? '') ?>&export=csv"
            class="btn btn-secondary btn-sm">📑 Export CSV</a>
     </div>
 

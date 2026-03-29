@@ -143,12 +143,18 @@ abstract class Controller
     /**
      * Redirect ke URL lain
      * 
+     * Gunakan urlCurrent() untuk smart-detect host (localhost vs IP address)
+     * agar redirect tetap ke domain yang sama seperti current request.
+     * 
+     * Important untuk QR login: ketika HP akses via IP (192.168.0.100),
+     * redirect harus ke IP juga, bukan localhost.
+     * 
      * @param string $path Path relatif, contoh: '/dashboard' atau 'siswa/tambah'
      * @return never
      */
     protected function redirect(string $path): never
     {
-        header('Location: ' . url($path));
+        header('Location: ' . urlCurrent($path));
         exit;
     }
     

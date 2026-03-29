@@ -14,7 +14,7 @@
         <button onclick="window.print()" class="btn btn-primary">
             🖨️ Print QR Codes
         </button>
-        <a href="<?= url('/absensi') ?>" class="btn btn-secondary">
+        <a href="/absensi" class="btn btn-secondary">
             ← Kembali
         </a>
     </div>

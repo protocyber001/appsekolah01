@@ -9,7 +9,7 @@
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
 
-<link rel="stylesheet" href="<?= url('/assets/css/notification-preferences.css') ?>">
+<link rel="stylesheet" href="/assets/css/notification-preferences.css">
 
 <div class="container-lg mt-4">
     <!-- PAGE HEADER -->
@@ -186,7 +186,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             data['csrf_token'] = csrfToken;
 
             try {
-                const response = await fetch('<?= url('/api/pengaturan-notifikasi') ?>', {
+                const response = await fetch('/api/pengaturan-notifikasi', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

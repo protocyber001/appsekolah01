@@ -17,8 +17,8 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
         <p>Informasi lengkap akun user</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/manajemen-user/' . (int)$user['id'] . '/edit') ?>" class="btn btn-info">✏️ Edit</a>
-        <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline" style="margin-left:.5rem;">← Kembali</a>
+        <a href="/manajemen-user/{$user['id']}/edit" class="btn btn-info">✏️ Edit</a>
+        <a href="/manajemen-user" class="btn btn-outline" style="margin-left:.5rem;">← Kembali</a>
     </div>
 </div>
 

@@ -7,7 +7,7 @@
             <h1>📅 Tahun Ajaran</h1>
             <p class="text-muted">Kelola tahun ajaran dan semester pembelajaran</p>
         </div>
-        <a href="<?= url('/tahun-ajaran/tambah') ?>" class="btn btn-primary">
+        <a href="/tahun-ajaran/tambah" class="btn btn-primary">
             ➕ Tambah Tahun Ajaran
         </a>
     </div>
@@ -87,7 +87,7 @@
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
                                             <!-- Edit -->
-                                            <a href="<?= url("/tahun-ajaran/{$ta['id']}/edit") ?>" class="btn btn-outline-primary" title="Edit">
+                                            <a href="/tahun-ajaran/{$ta['id']}/edit" class="btn btn-outline-primary" title="Edit">
                                                 ✏️
                                             </a>
 

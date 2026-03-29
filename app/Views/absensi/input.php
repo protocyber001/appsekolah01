@@ -5,7 +5,7 @@
         <div>
             <h2>📝 <?= $sudahAbsen ? 'Edit' : 'Input' ?> Absensi</h2>
         </div>
-        <a href="<?= url('/absensi') ?>" class="btn btn-secondary">← Kembali</a>
+        <a href="/absensi" class="btn btn-secondary">← Kembali</a>
     </div>
 
     <?php if (isset($_SESSION['flash_error'])) : ?>
@@ -175,7 +175,7 @@
                             ℹ️ Default semua siswa: <strong>Hadir</strong>. Ubah status hanya untuk yang tidak hadir.
                         </small>
                         <div class="btn-group">
-                            <a href="<?= url('/absensi') ?>" class="btn btn-secondary">Batal</a>
+                            <a href="/absensi" class="btn btn-secondary">Batal</a>
                             <button type="submit" class="btn btn-primary" id="btn-submit">
                                 💾 <?= $sudahAbsen ? 'Update' : 'Simpan' ?> Absensi
                             </button>

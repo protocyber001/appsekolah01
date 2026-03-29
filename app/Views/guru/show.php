@@ -21,10 +21,10 @@ $statusBadge = match ($status) {
         <p>Informasi lengkap guru</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/guru/' . $guru['id'] . '/edit') ?>" class="btn btn-primary">
+        <a href="/guru/{$guru['id']}/edit" class="btn btn-primary">
             ✏️ Edit
         </a>
-        <a href="<?= url('/guru') ?>" class="btn btn-outline">
+        <a href="/guru" class="btn btn-outline">
             ← Kembali
         </a>
     </div>

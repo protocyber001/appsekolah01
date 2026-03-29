@@ -88,7 +88,9 @@ class AuthMiddleware
         $_SESSION['flash_error'] = $message;
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '/dashboard';
 
-        header('Location: ' . url('/login'));
+        // SMART HOST DETECTION: gunakan urlCurrent() bukan url()
+        // Sehingga jika HP akses via 192.168.0.100, redirect ke 192.168.0.100/login
+        header('Location: ' . urlCurrent('/login'));
         exit;
     }
 

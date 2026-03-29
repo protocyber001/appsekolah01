@@ -32,10 +32,10 @@
         endif; ?>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/kelas/' . $kelas['id'] . '/edit') ?>" class="btn btn-primary">
+        <a href="/kelas/{$kelas['id']}/edit" class="btn btn-primary">
             ✏️ Edit
         </a>
-        <a href="<?= url('/kelas') ?>" class="btn btn-outline">
+        <a href="/kelas" class="btn btn-outline">
             ← Kembali
         </a>
     </div>
@@ -152,7 +152,7 @@
                                 <td><?= htmlspecialchars($s['nama_lengkap'] ?? $s['nama'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= ($s['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : 'Perempuan' ?></td>
                                 <td>
-                                    <a href="<?= url('/siswa/' . $s['id']) ?>"
+                                    <a href="/siswa/{$s['id']}"
                                        class="btn-icon btn-info"
                                        title="Detail Siswa">
                                         👁️

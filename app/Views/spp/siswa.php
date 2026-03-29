@@ -34,7 +34,7 @@ $isTerlambat = function ($tanggalJatuhTempo, $statusBayar) {
 <div class="container-fluid py-4">
     <!-- Breadcrumb -->
     <nav class="breadcrumb mb-4" aria-label="breadcrumb">
-        <a class="breadcrumb-item" href="<?= url('/dashboard') ?>">Dashboard</a>
+        <a class="breadcrumb-item" href="/dashboard">Dashboard</a>
         <span class="breadcrumb-item active">Pembayaran SPP</span>
     </nav>
 
@@ -240,7 +240,7 @@ $isTerlambat = function ($tanggalJatuhTempo, $statusBayar) {
                                 <td>
                                     <?php if ($item['status_bayar'] === 'sudah_bayar' && !empty($item['id'])) :
                                         ?>
-                                        <a href="<?= url('/spp/' . (int)$item['id'] . '/bukti') ?>" 
+                                        <a href="/spp/{$item['id']}/bukti" 
                                            class="btn btn-sm btn-outline-primary"
                                            title="Lihat Bukti Pembayaran">
                                             📄 Bukti

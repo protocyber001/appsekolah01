@@ -29,7 +29,7 @@ endif; ?>
             <p>Kelola seluruh data siswa sekolah</p>
         </div>
         <div class="page-header-right">
-            <a href="<?= url('/siswa/tambah') ?>" class="btn btn-primary">
+            <a href="/siswa/tambah" class="btn btn-primary">
                 + Tambah Siswa
             </a>
         </div>

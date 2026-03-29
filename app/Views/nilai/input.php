@@ -8,12 +8,12 @@
             <h1>📝 Input Nilai</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="<?= url('/nilai') ?>">Kelola Nilai</a></li>
+                    <li class="breadcrumb-item"><a href="/nilai">Kelola Nilai</a></li>
                     <li class="breadcrumb-item active">Input Nilai</li>
                 </ol>
             </nav>
         </div>
-        <a href="<?= url('/nilai') ?>" class="btn btn-outline-secondary">
+        <a href="/nilai" class="btn btn-outline-secondary">
             ← Kembali
         </a>
     </div>

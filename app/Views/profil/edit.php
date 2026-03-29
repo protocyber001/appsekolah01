@@ -4,7 +4,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>✏️ Edit Profil</h2>
-        <a href="<?= url('/profil') ?>" class="btn btn-secondary">← Kembali</a>
+        <a href="/profil" class="btn btn-secondary">← Kembali</a>
     </div>
 
     <div class="row">
@@ -112,7 +112,7 @@
                             <button type="submit" class="btn btn-primary">
                                 💾 Simpan Perubahan
                             </button>
-                            <a href="<?= url('/profil') ?>" class="btn btn-secondary">
+                            <a href="/profil" class="btn btn-secondary">
                                 ✕ Batal
                             </a>
                         </div>
@@ -162,7 +162,7 @@
         progressBar.style.display = 'block';
         progressBarElement.style.width = '0%';
 
-        fetch('<?= url("/profil/upload-foto") ?>', {
+        fetch('/profil/upload-foto', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
@@ -193,7 +193,7 @@
         formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
         const data = Object.fromEntries(formData);
 
-        fetch('<?= url("/profil/update") ?>', {
+        fetch('/profil/update', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

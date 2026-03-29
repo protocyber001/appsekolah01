@@ -161,7 +161,7 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                 <button type="submit" class="btn btn-primary">
                     <?= $mode === 'create' ? '✅ Tambah Wali Kelas' : '💾 Perbarui Wali Kelas' ?>
                 </button>
-                <a href="<?= url('/manajemen/wali-kelas') ?>" class="btn btn-outline-secondary">
+                <a href="/manajemen/wali-kelas" class="btn btn-outline-secondary">
                     ❌ Batal
                 </a>
             </div>

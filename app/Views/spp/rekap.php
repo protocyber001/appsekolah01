@@ -131,7 +131,7 @@
                                         <strong>Rp <?= number_format($t['total_tunggakan'], 0, ',', '.') ?></strong>
                                     </td>
                                     <td class="text-center">
-                                        <a href="<?= url('/spp') ?>?kelas_id=0" class="btn btn-sm btn-info">
+                                        <a href="/spp?kelas_id=0" class="btn btn-sm btn-info">
                                             💳 Lihat
                                         </a>
                                     </td>

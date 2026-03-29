@@ -23,7 +23,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         <h5 class="card-title mb-0"><i class="fas fa-school"></i> Informasi Sekolah</h5>
     </div>
     <div class="card-body">
-        <form action="<?= url('/pengaturan/update') ?>" method="POST" enctype="multipart/form-data"
+        <form action="/pengaturan/update" method="POST" enctype="multipart/form-data"
               id="app"
               data-current-logo="<?= htmlspecialchars($pengaturan['logo_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
               data-current-banner="<?= htmlspecialchars($pengaturan['banner_web'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
@@ -167,7 +167,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> Simpan Pengaturan
                 </button>
-                <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">
+                <a href="/dashboard" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Batal
                 </a>
             </div>
@@ -186,7 +186,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             setelah idle time melampaui durasi yang ditentukan.
         </p>
 
-        <form action="<?= url('/pengaturan/update-session-timeout') ?>" method="POST">
+        <form action="/pengaturan/update-session-timeout" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <!-- Session Smartphone -->
@@ -301,7 +301,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <button type="submit" class="btn btn-info">
                     <i class="fas fa-save"></i> Simpan Session Timeout
                 </button>
-                <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">
+                <a href="/dashboard" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Batal
                 </a>
             </div>
@@ -323,7 +323,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             gunakan tombol <strong>Regenerate</strong> setelah mengubah setting jika diperlukan.
         </p>
 
-        <form action="<?= url('/pengaturan/update-qr') ?>" method="POST" id="form-qr">
+        <form action="/pengaturan/update-qr" method="POST" id="form-qr">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="row g-3">
@@ -374,7 +374,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <button type="button" class="btn btn-warning" id="btn-regenerate-tokens">
                     <i class="fas fa-sync-alt"></i> Regenerate Semua Token
                 </button>
-                <a href="<?= url('/absensi/kartu-qr') ?>" class="btn btn-outline-secondary">
+                <a href="/absensi/kartu-qr" class="btn btn-outline-secondary">
                     <i class="fas fa-id-card"></i> Cetak Kartu QR Siswa
                 </a>
                 <span class="text-muted small">Regenerate memperbarui QR seluruh siswa aktif — tidak bisa dibatalkan.</span>

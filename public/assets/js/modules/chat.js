@@ -449,6 +449,17 @@ const ChatModule = {
         // Load messages
         await this.loadMessages(conversationId);
         
+        // Scroll ke message input area dan focus ke textarea
+        setTimeout(() => {
+            const messageInputArea = document.querySelector('.message-input-area');
+            if (messageInputArea) {
+                messageInputArea.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+            if (this.$messageInput) {
+                this.$messageInput.focus();
+            }
+        }, 150);
+        
         // Start polling
         this.startPolling(conversationId);
     },

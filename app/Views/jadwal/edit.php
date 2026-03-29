@@ -20,7 +20,7 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         </div>
         
         <div>
-            <a href="<?= url('/jadwal') ?>" class="btn btn-outline-secondary">
+            <a href="/jadwal" class="btn btn-outline-secondary">
                 ← Kembali
             </a>
         </div>
@@ -183,7 +183,7 @@ $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
                     <!-- Submit Buttons -->
                     <div class="mt-4 d-flex justify-content-between">
-                        <a href="<?= url('/jadwal') ?>" class="btn btn-outline-secondary">
+                        <a href="/jadwal" class="btn btn-outline-secondary">
                             ← Batal
                         </a>
                         

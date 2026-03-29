@@ -70,7 +70,7 @@
                             <button type="submit" class="btn btn-primary">
                                 💾 Simpan
                             </button>
-                            <a href="<?= url('/tahun-ajaran') ?>" class="btn btn-outline-secondary">
+                            <a href="/tahun-ajaran" class="btn btn-outline-secondary">
                                 ❌ Batal
                             </a>
                         </div>

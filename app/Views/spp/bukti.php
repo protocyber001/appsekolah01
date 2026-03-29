@@ -109,7 +109,7 @@
         <button type="button" class="btn btn-primary" id="btn-print" onclick="window.print()">
             🖨️ Cetak Bukti
         </button>
-        <a href="<?= url('/spp') ?>" class="btn btn-outline-secondary">
+        <a href="/spp" class="btn btn-outline-secondary">
             ← Kembali
         </a>
     </div>

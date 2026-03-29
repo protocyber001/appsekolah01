@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">📝 Laporan Nilai & Raport</h1>
     </div>
 
@@ -81,7 +81,7 @@
                             <?= (!$hasRequiredFilters && !empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) ? '' : '' ?>>
                         🔍 Tampilkan Data
                     </button>
-                    <a href="<?= url('/laporan/nilai') ?>" class="btn btn-sm btn-outline-secondary">
+                    <a href="/laporan/nilai" class="btn btn-sm btn-outline-secondary">
                         ↻ Reset
                     </a>
                 </div>
@@ -175,14 +175,14 @@
         <!-- Export Buttons -->
         <div class="mb-3">
             <span class="text-muted me-2">📥 Export:</span>
-            <a href="<?= url('/laporan/nilai/print?' . http_build_query($filter)) ?>"
+            <a href="/laporan/nilai/print?<?= http_build_query($filter) ?>"
                target="_blank"
                class="btn btn-sm btn-outline-primary">🖨️ Print</a>
-            <a href="<?= url('/laporan/nilai?' . http_build_query(array_merge($filter, ['format' => 'pdf']))) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
                class="btn btn-sm btn-outline-danger">📄 PDF</a>
-            <a href="<?= url('/laporan/nilai?' . http_build_query(array_merge($filter, ['format' => 'excel']))) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
                class="btn btn-sm btn-outline-success">📊 Excel</a>
-            <a href="<?= url('/laporan/nilai?' . http_build_query(array_merge($filter, ['format' => 'csv']))) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
                class="btn btn-sm btn-outline-secondary">📋 CSV</a>
         </div>
 
@@ -329,10 +329,10 @@
                                 }
                                 ?>
                                     style="cursor: pointer;"
-                                    onclick="window.location.href='<?= url('/laporan/nilai/detail-siswa/' . (int)($item['siswa_id'] ?? 0) . '?kelas_id=' . (int)($filter['kelas_id'] ?? 0)) ?>';">
+                                    onclick="window.location.href='/laporan/nilai/detail-siswa/<?= (int)($item['siswa_id'] ?? 0) ?>?kelas_id=<?= (int)($filter['kelas_id'] ?? 0) ?>'">
                                     <td><?= $idx + 1 ?></td>
                                     <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
-                                    <td><a href="<?= url('/laporan/nilai/detail-siswa/' . (int)($item['siswa_id'] ?? 0) . '?kelas_id=' . (int)($filter['kelas_id'] ?? 0)) ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></a></td>
+                                    <td><a href="/laporan/nilai/detail-siswa/{(int)($item['siswa_id'] ?? 0)}?kelas_id=<?= (int)($filter['kelas_id'] ?? 0) ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></a></td>
                                     <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES) ?></td>
                                     <td class="text-center nilai-cell fw-bold"><?= number_format($rata, 1, ',', '.') ?></td>
                                     <td class="text-center"><?= number_format((float)($item['nilai_tertinggi'] ?? 0), 1, ',', '.') ?></td>

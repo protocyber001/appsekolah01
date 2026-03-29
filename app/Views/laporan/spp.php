@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">💰 Laporan SPP & Keuangan</h1>
     </div>
 
@@ -58,7 +58,7 @@
 
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-sm btn-primary">🔍 Filter</button>
-                    <a href="<?= url('/laporan/spp') ?>" class="btn btn-sm btn-secondary">↻ Reset</a>
+                    <a href="/laporan/spp" class="btn btn-sm btn-secondary">↻ Reset</a>
                 </div>
             </form>
         </div>
@@ -138,23 +138,23 @@
     <!-- Export Buttons -->
     <div class="mb-3">
         <span class="text-muted me-2">📥 Export:</span>
-        <a href="<?= url('/laporan/spp/print?' . http_build_query($filter)) ?>"
+        <a href="/laporan/spp/print?<?= http_build_query($filter) ?>"
            target="_blank" 
            class="btn btn-sm btn-outline-primary"
            id="btnPrint"
            <?= (empty($filter['kelas_id']) || empty($filter['tahun'])) ? 'title="Pilih Kelas dan Tahun terlebih dahulu" disabled style="pointer-events: none; opacity: 0.5;" onclick="return false;"' : '' ?>>
            🖨️ Print</a>
-        <a href="<?= url('/laporan/spp?' . http_build_query(array_merge($filter, ['format' => 'pdf']))) ?>"
+        <a href="/laporan/spp?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
            class="btn btn-sm btn-outline-danger"
            id="btnPdf"
            <?= (empty($filter['kelas_id']) || empty($filter['tahun'])) ? 'title="Pilih Kelas dan Tahun terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>
            📄 PDF</a>
-        <a href="<?= url('/laporan/spp?' . http_build_query(array_merge($filter, ['format' => 'excel']))) ?>"
+        <a href="/laporan/spp?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
            class="btn btn-sm btn-outline-success"
            id="btnExcel"
            <?= (empty($filter['kelas_id']) || empty($filter['tahun'])) ? 'title="Pilih Kelas dan Tahun terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>
            📊 Excel</a>
-        <a href="<?= url('/laporan/spp?' . http_build_query(array_merge($filter, ['format' => 'csv']))) ?>"
+        <a href="/laporan/spp?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
            class="btn btn-sm btn-outline-secondary"
            id="btnCsv"
            <?= (empty($filter['kelas_id']) || empty($filter['tahun'])) ? 'title="Pilih Kelas dan Tahun terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>

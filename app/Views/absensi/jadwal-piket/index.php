@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2>📋 Jadwal Piket Guru</h2>
         <div class="d-flex gap-2">
-            <a href="<?= url('/absensi/perangkat-scan') ?>" class="btn btn-outline-secondary">
+            <a href="/absensi/perangkat-scan" class="btn btn-outline-secondary">
                 <i class="fas fa-mobile-alt"></i> Perangkat Scan
             </a>
             <button class="btn btn-primary" id="btn-tambah">

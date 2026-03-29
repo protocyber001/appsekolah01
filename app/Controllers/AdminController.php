@@ -79,7 +79,7 @@ class AdminController
         // Pastikan ada sesi original yang tersimpan
         if (!isset($_SESSION['original_user'])) {
             // Jika tidak ada, mungkin akses langsung, redirect ke dashboard normal
-            header('Location: ' . url('/dashboard'));
+            header('Location: /dashboard');
             exit();
         }
 
@@ -99,7 +99,7 @@ class AdminController
         // ActivityLogger::log('Impersonation ended for admin ' . $originalUser['id']);
 
         // Redirect kembali ke dashboard admin
-        header('Location: ' . url('/dashboard'));
+        header('Location: /dashboard');
         exit();
     }
 }

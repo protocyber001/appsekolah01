@@ -25,7 +25,7 @@
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?php echo url('/wali-kelas/dashboard'); ?>" class="btn btn-sm btn-secondary">
+            <a href="/wali-kelas/dashboard" class="btn btn-sm btn-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>

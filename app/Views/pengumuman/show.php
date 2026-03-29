@@ -18,7 +18,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
     <!-- Header -->
     <div class="row mb-4">
         <div class="col-12">
-            <a href="<?= url('/pengumuman') ?>" class="btn btn-sm btn-secondary mb-3">
+            <a href="/pengumuman" class="btn btn-sm btn-secondary mb-3">
                 ← Kembali
             </a>
         </div>
@@ -95,7 +95,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
                 ?>
                 <div class="mt-4 pt-4 border-top">
                     <h6 class="mb-3">📎 Lampiran</h6>
-                    <a href="<?= url('/uploads/lampiran/' . htmlspecialchars($p['lampiran'])) ?>" 
+                    <a href="/uploads/lampiran/{htmlspecialchars($p['lampiran'])}" 
                        class="btn btn-sm btn-info" 
                        target="_blank" 
                        download>
@@ -110,7 +110,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
         <?php if ($isAdmin || $isPembuat) :
             ?>
             <div class="card-footer bg-light">
-                <a href="<?= url('/pengumuman/' . $p['id'] . '/edit') ?>" 
+                <a href="/pengumuman/{$p['id']}/edit" 
                    class="btn btn-sm btn-warning">
                     ✏️ Edit
                 </a>
@@ -126,7 +126,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
 
     <!-- Pindah ke atas untuk button kembali -->
     <div class="mt-4">
-        <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary">
+        <a href="/pengumuman" class="btn btn-secondary">
             ← Kembali ke Daftar
         </a>
     </div>

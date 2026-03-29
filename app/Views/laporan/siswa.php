@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">👨‍🎓 Laporan Data Siswa</h1>
     </div>
 
@@ -52,7 +52,7 @@
 
                 <div class="col-md-3">
                     <button type="submit" class="btn btn-sm btn-primary">🔍 Filter</button>
-                    <a href="<?= url('/laporan/siswa') ?>" class="btn btn-sm btn-secondary">↻ Reset</a>
+                    <a href="/laporan/siswa" class="btn btn-sm btn-secondary">↻ Reset</a>
                 </div>
             </form>
         </div>
@@ -89,23 +89,23 @@
     <!-- Export Buttons -->
     <div class="mb-3">
         <span class="text-muted me-2">📥 Export:</span>
-        <a href="<?= url('/laporan/siswa/print?' . http_build_query($filter)) ?>"
+        <a href="/laporan/siswa/print?<?= http_build_query($filter) ?>"
            target="_blank" 
            class="btn btn-sm btn-outline-primary"
            id="btnPrint"
            <?= (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) ? 'title="Pilih Tahun Ajaran dan Kelas terlebih dahulu" disabled style="pointer-events: none; opacity: 0.5;" onclick="return false;"' : '' ?>>
            🖨️ Print</a>
-        <a href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['format' => 'pdf']))) ?>"
+        <a href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
            class="btn btn-sm btn-outline-danger"
            id="btnPdf"
            <?= (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) ? 'title="Pilih Tahun Ajaran dan Kelas terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>
            📄 PDF</a>
-        <a href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['format' => 'excel']))) ?>"
+        <a href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
            class="btn btn-sm btn-outline-success"
            id="btnExcel"
            <?= (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) ? 'title="Pilih Tahun Ajaran dan Kelas terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>
            📊 Excel</a>
-        <a href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['format' => 'csv']))) ?>"
+        <a href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
            class="btn btn-sm btn-outline-secondary"
            id="btnCsv"
            <?= (empty($filter['tahun_ajaran_id']) || empty($filter['kelas_id'])) ? 'title="Pilih Tahun Ajaran dan Kelas terlebih dahulu" onclick="return false;" style="pointer-events: none; opacity: 0.5; cursor: not-allowed;"' : '' ?>>
@@ -177,12 +177,12 @@
                 <!-- Previous Button -->
                 <?php if ($pagination['page'] > 1) : ?>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => 1]))) ?>">
+                        <a class="page-link" href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['page' => 1])) ?>">
                             ⏮ First
                         </a>
                     </li>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $pagination['page'] - 1]))) ?>">
+                        <a class="page-link" href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['page' => $pagination['page'] - 1])) ?>">
                             ◀ Prev
                         </a>
                     </li>
@@ -208,7 +208,7 @@
                     if ($i === $pagination['page']) :
                         echo '<li class="page-item active"><span class="page-link">' . $i . '</span></li>';
                     else :
-                            echo '<li class="page-item"><a class="page-link" href="' . url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $i]))) . '">' . $i . '</a></li>';
+                            echo '<li class="page-item"><a class="page-link" href="/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $i])) . '">' . $i . '</a></li>';
                     endif;
                 endfor;
 
@@ -220,12 +220,12 @@
                 <!-- Next Button -->
                 <?php if ($pagination['page'] < $pagination['pages']) : ?>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $pagination['page'] + 1]))) ?>">
+                        <a class="page-link" href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['page' => $pagination['page'] + 1])) ?>">
                             Next ▶
                         </a>
                     </li>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/laporan/siswa?' . http_build_query(array_merge($filter, ['page' => $pagination['pages']]))) ?>">
+                        <a class="page-link" href="/laporan/siswa?<?= http_build_query(array_merge($filter, ['page' => $pagination['pages']])) ?>">
                             Last ⏭
                         </a>
                     </li>

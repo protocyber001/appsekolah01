@@ -13,7 +13,7 @@
                     <p class="text-muted mb-3">
                         Silakan kembali dan lengkapi filter yang diperlukan.
                     </p>
-                    <a href="<?= htmlspecialchars($backUrl ?? url('/laporan'), ENT_QUOTES) ?>" 
+                    <a href="<?= htmlspecialchars($backUrl ?? '/laporan', ENT_QUOTES) ?>" 
                        class="btn btn-primary">
                         ← Kembali ke Laporan
                     </a>

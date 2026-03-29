@@ -7,12 +7,12 @@
             <h1>💰 Input Pembayaran SPP</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="<?= url('/spp') ?>">SPP</a></li>
+                    <li class="breadcrumb-item"><a href="/spp">SPP</a></li>
                     <li class="breadcrumb-item active">Input Pembayaran</li>
                 </ol>
             </nav>
         </div>
-        <a href="<?= url('/spp') ?>" class="btn btn-outline-secondary">← Kembali</a>
+        <a href="/spp" class="btn btn-outline-secondary">← Kembali</a>
     </div>
 
     <!-- Info Card -->
@@ -127,7 +127,7 @@
                     <button type="submit" class="btn btn-success" id="btn-simpan-bayar">
                         💾 Simpan Pembayaran
                     </button>
-                    <a href="<?= url('/spp') ?>" class="btn btn-outline-secondary">Batal</a>
+                    <a href="/spp" class="btn btn-outline-secondary">Batal</a>
                 </div>
             </form>
         </div>

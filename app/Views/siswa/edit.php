@@ -13,7 +13,7 @@
         <p>Mengubah data: <strong><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></strong></p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/siswa') ?>" class="btn btn-outline">&larr; Kembali</a>
+        <a href="/siswa" class="btn btn-outline">&larr; Kembali</a>
     </div>
 </div>
 
@@ -279,7 +279,7 @@
             <button type="submit" class="btn btn-primary" id="btn-submit">
                 Simpan Perubahan
             </button>
-            <a href="<?= url('/siswa') ?>" class="btn btn-outline">Batal</a>
+            <a href="/siswa" class="btn btn-outline">Batal</a>
         </div>
     </form>
 </div>

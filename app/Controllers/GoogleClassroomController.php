@@ -166,7 +166,7 @@ class GoogleClassroomController extends Controller
         // If settings already existed before this callback = re-auth flow, not first setup
         $isReauth = $this->settingsModel->getCurrent()['is_enabled'] ?? false;
 
-        header('Location: ' . url('/admin/google-classroom?' . ($isReauth ? 'reauth=1' : 'success=1')));
+        header('Location: /admin/google-classroom?' . ($isReauth ? 'reauth=1' : 'success=1'));
         exit;
     }
 

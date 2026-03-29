@@ -76,13 +76,13 @@ $siswaKelas = $siswaKelas ?? [];
     <div class="col-12">
         <h5 class="mb-3">⚡ Aksi Cepat</h5>
         <div class="d-flex gap-2 flex-wrap">
-            <a href="<?= url('/wali-kelas/siswa') ?>" class="btn btn-primary">
+            <a href="/wali-kelas/siswa" class="btn btn-primary">
                 👥 Lihat Daftar Siswa
             </a>
-            <a href="<?= url('/wali-kelas/absensi') ?>" class="btn btn-outline-primary">
+            <a href="/wali-kelas/absensi" class="btn btn-outline-primary">
                 📋 Absensi Kelas
             </a>
-            <a href="<?= url('/wali-kelas/nilai') ?>" class="btn btn-outline-primary">
+            <a href="/wali-kelas/nilai" class="btn btn-outline-primary">
                 📊 Lihat Nilai Kelas
             </a>
         </div>
@@ -127,7 +127,7 @@ $siswaKelas = $siswaKelas ?? [];
                                     <td><?= htmlspecialchars($namaSiswa, ENT_QUOTES) ?></td>
                                     <td><?= $siswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?></td>
                                     <td>
-                                        <a href="<?= url("/wali-kelas/siswa/{$siswa['id']}") ?>" class="btn btn-sm btn-link">
+                                        <a href="/wali-kelas/siswa/{$siswa['id']}" class="btn btn-sm btn-link">
                                             📄 Detail
                                         </a>
                                     </td>
@@ -140,7 +140,7 @@ $siswaKelas = $siswaKelas ?? [];
                 </table>
             </div>
             <div class="card-footer">
-                <a href="<?= url('/wali-kelas/siswa') ?>" class="btn btn-link btn-sm">
+                <a href="/wali-kelas/siswa" class="btn btn-link btn-sm">
                     Lihat Semua Siswa →
                 </a>
             </div>

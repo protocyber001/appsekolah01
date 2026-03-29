@@ -38,7 +38,7 @@ $activePage = 'pengumuman';
                             <p class="card-text">
                                 <?= substr(htmlspecialchars($p['konten']), 0, 150) ?>...
                             </p>
-                            <a href="<?= url('/pengumuman/' . $p['id']) ?>" class="btn btn-sm btn-outline-primary">
+                            <a href="/pengumuman/{$p['id']}" class="btn btn-sm btn-outline-primary">
                                 Baca Selengkapnya →
                             </a>
                         </div>
@@ -66,7 +66,7 @@ $activePage = 'pengumuman';
                 <div class="list-group">
                     <?php foreach ($pengumuman as $p) :
                         ?>
-                        <a href="<?= url('/pengumuman/' . $p['id']) ?>" 
+                        <a href="/pengumuman/{$p['id']}"
                            class="list-group-item list-group-item-action <?= !$p['is_read'] ? 'bg-light' : '' ?>">
                             <div class="row align-items-center">
                                 <div class="col">

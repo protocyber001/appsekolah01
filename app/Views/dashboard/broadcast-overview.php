@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadCharts() {
         const days = daysFilter.value;
         
-        fetch(`<?= url('/api/dashboard/broadcast-stats') ?>?days=${days}`)
+        fetch(`/api/dashboard/broadcast-stats?days=${days}`)
             .then(res => res.json())
             .then(result => {
                 if (result.success) {

@@ -64,7 +64,7 @@ http_response_code(403);
             <h1 class="error-title">403 — Akses Ditolak</h1>
             <div class="error-code">HTTP 403</div>
             <p class="error-message"><?= htmlspecialchars('Anda tidak memiliki izin untuk mengakses halaman ini.') ?></p>
-            <a href="<?= url('/dashboard') ?>" class="btn-back">← Kembali ke Dashboard</a>
+            <a href="/dashboard" class="btn-back">← Kembali ke Dashboard</a>
         </div>
     </div>
 </body>

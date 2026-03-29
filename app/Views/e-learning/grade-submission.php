@@ -49,7 +49,7 @@ semuanya bertahap<?php
                             <p class="mb-2">
                                 <strong>File Submitted:</strong>
                             </p>
-                            <a href="<?= url('/submission/' . (int)$submission['id'] . '/download') ?>" 
+                            <a href="/submission/{$submission['id']}/download" 
                                class="btn btn-primary" target="_blank">
                                 <i class="fas fa-download"></i> Download Pengumpulan
                             </a>
@@ -108,7 +108,7 @@ semuanya bertahap<?php
                 </div>
 
                 <div class="card-body">
-                    <form action="<?= url("/submission/{$submission['id']}/grade") ?>" 
+                    <form action="/submission/<?= $submission['id'] ?>/grade" 
                           method="POST" id="grade-form">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
 
@@ -179,7 +179,7 @@ semuanya bertahap<?php
                             <button type="button" class="btn btn-warning btn-lg" id="btn-revise">
                                 <i class="fas fa-redo"></i> Minta Revisi
                             </button>
-                            <a href="<?= url("/e-learning/{$materi['id']}/submissions") ?>" 
+                            <a href="/e-learning/{$materi['id']}/submissions" 
                                class="btn btn-secondary btn-lg">
                                 <i class="fas fa-times"></i> Batal
                             </a>
@@ -256,7 +256,7 @@ document.getElementById('grade-form').addEventListener('submit', function(e) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            window.location.href = data.redirect || '<?= url('/e-learning') ?>';
+            window.location.href = data.redirect || '/e-learning';
         } else {
             alert(data.message || 'Terjadi kesalahan');
             btn.disabled = false;
@@ -289,14 +289,14 @@ document.getElementById('btn-revise').addEventListener('click', function() {
     this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
     const btn = this;
     
-    fetch('<?= url("/submission/{$submission['id']}/revise-request") ?>', {
+    fetch('/submission/{$submission['id']}/revise-request', {
         method: 'POST',
         body: form
     })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            window.location.href = data.redirect || '<?= url('/e-learning') ?>';
+            window.location.href = data.redirect || '/e-learning';
         } else {
             alert(data.message || 'Terjadi kesalahan');
             btn.disabled = false;

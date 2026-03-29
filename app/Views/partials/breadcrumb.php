@@ -25,7 +25,7 @@ if (!empty($breadcrumbs)) :
     <ol class="breadcrumb" style="font-size: 0.95rem; background-color: #f8f9fa; border-radius: 0.375rem;">
         <!-- Home link -->
         <li class="breadcrumb-item">
-            <a href="<?= url('/dashboard') ?>" class="text-decoration-none">
+            <a href="/dashboard" class="text-decoration-none">
                 <i class="fas fa-home"></i> Dashboard
             </a>
         </li>

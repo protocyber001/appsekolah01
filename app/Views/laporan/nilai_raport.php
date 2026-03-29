@@ -3,11 +3,11 @@
 <div class="container-fluid mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan/nilai?' . http_build_query([
+        <a href="/laporan/nilai?<?= http_build_query([
             'tahun_ajaran_id' => $filter['tahun_ajaran_id'],
             'kelas_id' => $filter['kelas_id'],
             'mapel_id' => $filter['mapel_id']
-        ])) ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        ]) ?>" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">📄 Raport Siswa</h1>
     </div>
 
@@ -104,7 +104,7 @@
                     belum memiliki data nilai. Silakan input nilai terlebih dahulu di modul Nilai.
                 </p>
                 <hr>
-                <a href="<?= url('/nilai') ?>" class="btn btn-sm btn-primary">📝 Input Nilai</a>
+                <a href="/nilai" class="btn btn-sm btn-primary">📝 Input Nilai</a>
             </div>
         <?php else : ?>
         <div class="table-responsive card shadow-sm">
@@ -198,7 +198,7 @@
                     belum memiliki data nilai. Silakan input nilai terlebih dahulu di modul Nilai.
                 </p>
                 <hr>
-                <a href="<?= url('/nilai') ?>" class="btn btn-sm btn-primary">📝 Input Nilai</a>
+                <a href="/nilai" class="btn btn-sm btn-primary">📝 Input Nilai</a>
             </div>
         <?php else : ?>
         <div class="table-responsive card shadow-sm">

@@ -7,7 +7,7 @@
             <h1>💳 Generate Tagihan SPP</h1>
             <p class="text-muted">Buat tagihan SPP bulanan untuk semua siswa aktif</p>
         </div>
-        <a href="<?= url('/spp') ?>" class="btn btn-outline-secondary">← Kembali</a>
+        <a href="/spp" class="btn btn-outline-secondary">← Kembali</a>
     </div>
 
     <!-- Form Generate -->
@@ -73,7 +73,7 @@
                     <button type="submit" class="btn btn-primary" id="btn-generate">
                         ✅ Generate Tagihan
                     </button>
-                    <a href="<?= url('/spp') ?>" class="btn btn-outline-secondary">Batal</a>
+                    <a href="/spp" class="btn btn-outline-secondary">Batal</a>
                 </div>
             </form>
         </div>

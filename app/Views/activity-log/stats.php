@@ -12,7 +12,7 @@
             <h1 class="h3 mb-0">📊 Activity Statistics</h1>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/activity-log') ?>" class="btn btn-secondary btn-sm">
+            <a href="/activity-log" class="btn btn-secondary btn-sm">
                 ← Back to Log
             </a>
         </div>

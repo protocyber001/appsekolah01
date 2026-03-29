@@ -18,7 +18,7 @@ $p = $pengumuman;
             <h1 class="page-title">✏️ Edit Pengumuman</h1>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary">
+            <a href="/pengumuman" class="btn btn-secondary">
                 ← Kembali
             </a>
         </div>
@@ -186,7 +186,7 @@ $p = $pengumuman;
                     <button type="submit" class="btn btn-primary" id="btn-submit">
                         Ÿ’¾ Simpan Perubahan
                     </button>
-                    <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary">
+                    <a href="/pengumuman" class="btn btn-secondary">
                         Batal
                     </a>
                 </div>

@@ -5,7 +5,7 @@
         <div>
             <h2>📊 Rekap Absensi</h2>
         </div>
-        <a href="<?= url('/absensi') ?>" class="btn btn-secondary">← Kembali</a>
+        <a href="/absensi" class="btn btn-secondary">← Kembali</a>
     </div>
 
     <div class="card shadow mb-4">
@@ -77,7 +77,7 @@
 
                     <div class="col-md-12 d-flex align-items-end gap-2">
                         <button type="submit" class="btn btn-primary">🔍 Tampilkan</button>
-                        <a href="<?= url('/absensi/rekap') ?>" class="btn btn-secondary">Reset</a>
+                        <a href="/absensi/rekap" class="btn btn-secondary">Reset</a>
                     </div>
                 </div>
             </form>

@@ -48,7 +48,7 @@ class PengaturanController extends Controller
         // Validasi minimal
         if (empty($dataToUpdate['nama_sekolah'])) {
             $_SESSION['flash_error'] = 'Nama sekolah wajib diisi.';
-            header('Location: ' . url('/pengaturan'));
+            header('Location: /pengaturan');
             exit;
         }
 
@@ -87,7 +87,7 @@ class PengaturanController extends Controller
             $_SESSION['flash_error'] = 'Gagal memperbarui pengaturan.';
         }
 
-        header('Location: ' . url('/pengaturan'));
+        header('Location: /pengaturan');
         exit;
     }
 
@@ -109,12 +109,12 @@ class PengaturanController extends Controller
 
         if (!preg_match('/^[A-Z]{2,5}$/', $prefix)) {
             $_SESSION['flash_error'] = 'Prefix token harus 2–5 huruf kapital (A–Z).';
-            header('Location: ' . url('/pengaturan'));
+            header('Location: /pengaturan');
             exit;
         }
         if ($length < 16 || $length > 128) {
             $_SESSION['flash_error'] = 'Panjang token harus antara 16–128.';
-            header('Location: ' . url('/pengaturan'));
+            header('Location: /pengaturan');
             exit;
         }
 
@@ -127,7 +127,7 @@ class PengaturanController extends Controller
         ]);
 
         $_SESSION['flash_success'] = 'Pengaturan QR berhasil disimpan.';
-        header('Location: ' . url('/pengaturan'));
+        header('Location: /pengaturan');
         exit;
     }
 
@@ -174,13 +174,13 @@ class PengaturanController extends Controller
         // Validasi timeout: minimal 30 menit (1800s), maksimal 24 jam (86400s)
         if ($smartphoneTimeout < 1800 || $smartphoneTimeout > 86400) {
             $_SESSION['flash_error'] = 'Session timeout smartphone harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
-            header('Location: ' . url('/pengaturan'));
+            header('Location: /pengaturan');
             exit;
         }
 
         if ($desktopTimeout < 1800 || $desktopTimeout > 86400) {
             $_SESSION['flash_error'] = 'Session timeout desktop harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
-            header('Location: ' . url('/pengaturan'));
+            header('Location: /pengaturan');
             exit;
         }
 
@@ -192,7 +192,7 @@ class PengaturanController extends Controller
         ]);
 
         $_SESSION['flash_success'] = 'Pengaturan session timeout berhasil disimpan.';
-        header('Location: ' . url('/pengaturan'));
+        header('Location: /pengaturan');
         exit;
     }
 }

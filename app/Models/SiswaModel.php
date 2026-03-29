@@ -23,7 +23,7 @@ class SiswaModel extends Model
     public function getAllWithKelas(int $tahunAjaranId = 0): array
     {
         $sql = "
-            SELECT 
+            SELECT DISTINCT
                 s.id,
                 s.nisn,
                 s.nis,
@@ -58,13 +58,15 @@ class SiswaModel extends Model
             LEFT JOIN tahun_ajaran ta ON sk.tahun_ajaran_id = ta.id
             WHERE s.deleted_at IS NULL AND u.deleted_at IS NULL
         ";
-// Add tahun_ajaran filter if specified
+
+        // Add tahun_ajaran filter if specified
         if ($tahunAjaranId > 0) {
             $sql .= " AND sk.tahun_ajaran_id = :tahun_ajaran_id";
         }
 
         $sql .= " ORDER BY u.nama_lengkap ASC";
         $stmt = $this->pdo->prepare($sql);
+        
         if ($tahunAjaranId > 0) {
             $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         } else {

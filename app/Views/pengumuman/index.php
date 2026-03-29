@@ -51,7 +51,7 @@ foreach ($pengumuman as $item) {
         <!-- Tombol Tambah (hanya admin/guru) -->
         <?php if ($isAdminOrGuru) :
             ?>
-            <a href="<?= url('/pengumuman/tambah') ?>" class="btn btn-primary" style="margin-left: auto;">
+            <a href="/pengumuman/tambah" class="btn btn-primary" style="margin-left: auto;">
                 + Tambah Pengumuman
             </a>
             <?php
@@ -128,7 +128,7 @@ foreach ($pengumuman as $item) {
                         <button type="submit" class="btn btn-sm btn-primary">
                             🔍 Filter
                         </button>
-                        <a href="<?= url('/pengumuman') ?>" class="btn btn-sm btn-secondary">
+                        <a href="/pengumuman" class="btn btn-sm btn-secondary">
                             ✖ Reset
                         </a>
                     </div>
@@ -257,7 +257,7 @@ foreach ($pengumuman as $item) {
                             <td>
                                 <div class="action-buttons">
                                     <!-- Detail (semua role) -->
-                                    <a href="<?= url('/pengumuman/detail/' . (int)$item['id']) ?>" 
+                                    <a href="/pengumuman/detail/{$item['id']}" 
                                        class="btn btn-sm btn-info" title="Lihat Detail">
                                         👁️
                                     </a>
@@ -265,7 +265,7 @@ foreach ($pengumuman as $item) {
                                     <!-- Edit (hanya admin atau pemilik) -->
                                     <?php if ($canEdit) :
                                         ?>
-                                        <a href="<?= url('/pengumuman/edit/' . (int)$item['id']) ?>" 
+                                        <a href="/pengumuman/edit/{$item['id']}" 
                                            class="btn btn-sm btn-warning" title="Edit">
                                             ✏️
                                         </a>
@@ -316,7 +316,7 @@ foreach ($pengumuman as $item) {
                 <!-- Previous -->
                 <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
                     <a class="page-link" 
-                       href="<?= $page > 1 ? url('/pengumuman?page=' . ($page - 1) . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) : '#' ?>">
+                       href="<?= $page > 1 ? '/pengumuman?page=' . ($page - 1) . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES) : '#' ?>">
                         ← Sebelumnya
                     </a>
                 </li>
@@ -329,7 +329,7 @@ foreach ($pengumuman as $item) {
                 if ($startPage > 1) :
                     ?>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/pengumuman?page=1' . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) ?>">
+                        <a class="page-link" href="/pengumuman?page=1&status=<?= htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) ?>&target_role=<?= htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) ?>&search=<?= htmlspecialchars($filter['search'] ?? '', ENT_QUOTES) ?>">
                             1
                         </a>
                     </li>
@@ -344,7 +344,7 @@ foreach ($pengumuman as $item) {
                     $isActive = ($i === $page);
                     ?>
                     <li class="page-item <?= $isActive ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= url('/pengumuman?page=' . $i . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) ?>">
+                        <a class="page-link" href="/pengumuman?page=<?= $i ?>&status=<?= htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) ?>&target_role=<?= htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) ?>&search=<?= htmlspecialchars($filter['search'] ?? '', ENT_QUOTES) ?>">
                             <?= $i ?>
                         </a>
                     </li>
@@ -359,7 +359,7 @@ foreach ($pengumuman as $item) {
                         <?php
                     endif; ?>
                     <li class="page-item">
-                        <a class="page-link" href="<?= url('/pengumuman?page=' . $totalPage . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) ?>">
+                        <a class="page-link" href="/pengumuman?page=<?= $totalPage ?>&status=<?= htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) ?>&target_role=<?= htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) ?>&search=<?= htmlspecialchars($filter['search'] ?? '', ENT_QUOTES) ?>">
                             <?= $totalPage ?>
                         </a>
                     </li>
@@ -369,7 +369,7 @@ foreach ($pengumuman as $item) {
                 <!-- Next -->
                 <li class="page-item <?= $page >= $totalPage ? 'disabled' : '' ?>">
                     <a class="page-link" 
-                       href="<?= $page < $totalPage ? url('/pengumuman?page=' . ($page + 1) . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES)) : '#' ?>">
+                       href="<?= $page < $totalPage ? '/pengumuman?page=' . ($page + 1) . '&status=' . htmlspecialchars($filter['status'] ?? '', ENT_QUOTES) . '&target_role=' . htmlspecialchars($filter['target_role'] ?? '', ENT_QUOTES) . '&search=' . htmlspecialchars($filter['search'] ?? '', ENT_QUOTES) : '#' ?>">
                         Selanjutnya →
                     </a>
                 </li>

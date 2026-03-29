@@ -11,7 +11,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2>📱 Manajemen Perangkat Scan</h2>
         <div class="d-flex gap-2">
-            <a href="<?= url('/absensi/jadwal-piket') ?>" class="btn btn-outline-secondary">
+            <a href="/absensi/jadwal-piket" class="btn btn-outline-secondary">
                 <i class="fas fa-calendar-week"></i> Jadwal Piket
             </a>
             <button class="btn btn-primary" id="btn-tambah">
@@ -83,7 +83,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES) ?></td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="<?= url('/absensi/perangkat-scan/' . (int)$p['id']) ?>"
+                                        <a href="/absensi/perangkat-scan/{$p['id']}"
                                            class="btn btn-outline-info" title="Detail & QR Pairing">
                                             <i class="fas fa-qrcode"></i>
                                         </a>

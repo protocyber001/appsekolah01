@@ -28,6 +28,7 @@ class QrLoginController extends Controller
     /**
      * Generate QR code token baru
      * Route: POST /api/qr-login/generate
+     * Body: { host: "localhost" | "lan" }
      * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in: 300 }
      *
      * Security:
@@ -38,7 +39,14 @@ class QrLoginController extends Controller
     {
         // Validasi CSRF
         $this->validateCsrf();
-// Validasi QR login enabled
+
+        // Get host selection from request (default: localhost)
+        $hostSelection = $this->getPost('host') ?? 'localhost';
+        if (!in_array($hostSelection, ['localhost', 'lan'])) {
+            $hostSelection = 'localhost';
+        }
+
+        // Validasi QR login enabled
         if (!getenv('QR_LOGIN_ENABLED')) {
             $this->json([
                 'success' => false,
@@ -57,22 +65,26 @@ class QrLoginController extends Controller
                 'message' => "Terlalu banyak percobaan. Coba lagi dalam {$rateLimitResult['reset_in_seconds']} detik.",
                 'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000
             ], 429);
-        // Too Many Requests
-                    return;
+            // Too Many Requests
+            return;
         }
 
         // Generate token dari model
         $result = $this->qrModel->generateToken();
         $token = $result['token'];
-// Generate QR code OFFLINE (menggunakan QrCodeGenerator, bukan external API)
-        $qrData = $this->qrModel->generateQrForToken($token, 250);
-// Return response dengan QR code URL (local file) dan data URI
+
+        // Generate QR code OFFLINE (menggunakan QrCodeGenerator, bukan external API)
+        // Pass host selection ke model
+        $qrData = $this->qrModel->generateQrForToken($token, 250, $hostSelection);
+
+        // Return response dengan QR code URL (local file) dan data URI
         $this->json([
             'success' => true,
             'token' => $token,
             'qr_url' => $qrData['qr_url'],          // /qr-codes/qr_login_abc123.png
             'qr_data_uri' => $qrData['qr_data_uri'], // data:image/png;base64,...
             'expires_in' => $qrData['expires_in_seconds'],
+            'host_selection' => $hostSelection,
             'message' => 'QR Code berhasil dibuat (Offline)'
         ]);
     }
@@ -144,9 +156,26 @@ class QrLoginController extends Controller
 
         // Check HP user sudah login
         if (!$this->authUser()) {
+            $httpHost = $_SERVER['HTTP_HOST'] ?? '';
+            error_log('[QR-Login] showScanConfirm: User not logged in. HTTP_HOST=' . $httpHost);
+            
             $_SESSION['flash_error'] = 'Silakan login terlebih dahulu dengan akun HP Anda';
             $_SESSION['redirect_after_login'] = '/qr-scan?token=' . urlencode($token);
-            $this->redirect('/login');
+            
+            // EXPLICIT REDIRECT dengan smart host detection
+            // Jika HTTP_HOST non-localhost → gunakan IP-based redirect
+            if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+                // HP access via IP → force redirect ke IP
+                $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                $redirectUrl = $protocol . '://' . $httpHost . '/login';
+                error_log('[QR-Login] EXPLICIT REDIRECT: ' . $redirectUrl);
+                header('Location: ' . $redirectUrl);
+                exit;
+            } else {
+                // Fallback: gunakan urlCurrent method
+                error_log('[QR-Login] Using urlCurrent() method');
+                $this->redirect('/login');
+            }
             return;
         }
 
@@ -159,7 +188,9 @@ class QrLoginController extends Controller
             'token' => $token,
             'user_agent' => $userAgent,
             'ip_address' => $ipAddress,
-            'device_info' => $this->getDeviceInfo($userAgent)
+            'device_info' => $this->getDeviceInfo($userAgent),
+            'base_url' => urlCurrent(''),  // Pass correct base URL untuk client-side redirect
+            'current_host' => $_SERVER['HTTP_HOST'] ?? ''  // Debug info
         ]);
     }
 
@@ -225,10 +256,24 @@ class QrLoginController extends Controller
         }
 
         // Success
+        $httpHost = $_SERVER['HTTP_HOST'] ?? '';
+        
+        // Build redirect URL dengan smart host detection
+        if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+            // IP-based access → use same IP untuk redirect
+            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $redirectUrl = $protocol . '://' . $httpHost . '/dashboard';
+        } else {
+            // Localhost or default → use urlCurrent
+            $redirectUrl = urlCurrent('/dashboard');
+        }
+        
+        error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST=' . $httpHost . ', redirectUrl=' . $redirectUrl);
+        
         $this->json([
             'success' => true,
             'message' => 'Login berhasil dikonfirmasi!',
-            'redirect' => APP_URL . '/dashboard'
+            'redirect' => $redirectUrl
         ]);
     }
 

@@ -12,8 +12,8 @@
         <p>Ubah data akun: <strong><?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?></strong></p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/manajemen-user/' . (int)$user['id']) ?>" class="btn btn-outline">← Detail</a>
-        <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline" style="margin-left:.5rem;">← Daftar</a>
+        <a href="/manajemen-user/{$user['id']}" class="btn btn-outline">← Detail</a>
+        <a href="/manajemen-user" class="btn btn-outline" style="margin-left:.5rem;">← Daftar</a>
     </div>
 </div>
 
@@ -83,7 +83,7 @@
 
             <div class="form-actions" style="display:flex;gap:.75rem;margin-top:1.5rem;">
                 <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
-                <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline">Batal</a>
+                <a href="/manajemen-user" class="btn btn-outline">Batal</a>
             </div>
         </form>
 

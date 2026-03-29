@@ -18,7 +18,7 @@ $flash = $flash ?? null;
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0"><?= $title ?></h1>
-    <a href="<?= url('/manajemen/wali-kelas/tambah') ?>" class="btn btn-primary">
+    <a href="/manajemen/wali-kelas/tambah" class="btn btn-primary">
         ➕ Tambah Wali Kelas
     </a>
 </div>
@@ -127,7 +127,7 @@ endif; ?>
                             <td>
                                 <?php if (!$wali['deleted_at']) :
                                     ?>
-                                    <a href="<?= url("/manajemen/wali-kelas/{$wali['id']}/edit") ?>" 
+                                    <a href="/manajemen/wali-kelas/{$wali['id']}/edit" 
                                        class="btn btn-sm btn-warning" title="Edit">
                                         ✏️
                                     </a>

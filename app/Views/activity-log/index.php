@@ -12,10 +12,10 @@
             <h1 class="h3 mb-0">📋 Activity Log — Audit Trail</h1>
         </div>
         <div class="col-md-6 text-end">
-            <a href="<?= url('/activity-log/stats') ?>" class="btn btn-info btn-sm">
+            <a href="/activity-log/stats" class="btn btn-info btn-sm">
                 <i class="bi bi-graph-up"></i> Statistics
             </a>
-            <a href="<?= url('/activity-log/export') . '?' . http_build_query($filters) ?>" class="btn btn-success btn-sm">
+            <a href="<?= '/activity-log/export' . '?' . http_build_query($filters) ?>" class="btn btn-success btn-sm">
                 <i class="bi bi-download"></i> Export CSV
             </a>
         </div>
@@ -154,7 +154,7 @@
                                     </small>
                                 </td>
                                 <td class="text-center">
-                                    <a href="<?= url('/activity-log/' . $log['id']) ?>" class="btn btn-sm btn-outline-primary"
+                                    <a href="/activity-log/{$log['id']}" class="btn btn-sm btn-outline-primary"
                                        title="Detail">
                                         <i class="bi bi-eye"></i>
                                     </a>
@@ -180,7 +180,7 @@
 // Previous
                 if ($page > 1) :
                     echo '<li class="page-item">';
-                    echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a>';
+                    echo '<a class="page-link" href="/activity-log?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a>';
                     echo '</li>';
                 endif;
 
@@ -188,13 +188,13 @@
                 for ($i = $start; $i <= $end; $i++) :
                     $activeClass = $i === $page ? 'active' : '';
                     echo '<li class="page-item ' . $activeClass . '">';
-                    echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a>';
+                    echo '<a class="page-link" href="/activity-log?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a>';
                     echo '</li>';
                 endfor;
 // Next
                 if ($page < $total_pages) :
                     echo '<li class="page-item">';
-                    echo '<a class="page-link" href="' . url('/activity-log') . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a>';
+                    echo '<a class="page-link" href="/activity-log?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a>';
                     echo '</li>';
                 endif;
                 ?>

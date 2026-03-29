@@ -3,7 +3,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>🔐 Ubah Password</h2>
-        <a href="<?= url('/profil') ?>" class="btn btn-secondary">← Kembali</a>
+        <a href="/profil" class="btn btn-secondary">← Kembali</a>
     </div>
 
     <div class="row justify-content-center">
@@ -84,7 +84,7 @@
                                 <span id="btnText">🔐 Ubah Password</span>
                                 <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2" style="display: none;" role="status" aria-hidden="true"></span>
                             </button>
-                            <a href="<?= url('/profil') ?>" class="btn btn-secondary">Batal</a>
+                            <a href="/profil" class="btn btn-secondary">Batal</a>
                         </div>
                     </form>
                 </div>
@@ -208,7 +208,7 @@ formUbahPassword.addEventListener('submit', async function(e) {
         const csrfToken = document.getElementById('csrfToken').value || 
                          document.querySelector('meta[name="csrf-token"]')?.content || '';
         
-        const response = await fetch('<?= url('/profil/ubah-password') ?>', {
+        const response = await fetch('/profil/ubah-password', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -237,7 +237,7 @@ formUbahPassword.addEventListener('submit', async function(e) {
             
             // Redirect after 2 seconds
             setTimeout(() => {
-                window.location.href = '<?= url('/login') ?>';
+                window.location.href = '/login';
             }, 2000);
         } else {
             statusMessage.innerHTML = `

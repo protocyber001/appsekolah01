@@ -15,7 +15,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     
     <!-- Meta untuk JavaScript -->
-    <meta name="base-url" content="<?= APP_URL ?>">
+    <meta name="base-url" content="<?= htmlspecialchars($base_url ?? APP_URL, ENT_QUOTES) ?>">
+    <meta name="current-host" content="<?= htmlspecialchars($current_host ?? '', ENT_QUOTES) ?>">
     <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? '' ?>">
     
     <title><?= htmlspecialchars($title ?? 'Konfirmasi Login') ?> — <?= APP_NAME ?></title>
@@ -325,6 +326,10 @@
     
     <script>
         const ConfirmForm = {
+            // Get base URL dari meta tag (set oleh server dengan smart host detection)
+            baseUrl: document.querySelector('meta[name="base-url"]')?.content || '',
+            currentHost: document.querySelector('meta[name="current-host"]')?.content || window.location.hostname,
+            
             init() {
                 const form = document.getElementById('confirm-form');
                 const confirmBtn = document.getElementById('confirm-btn');
@@ -336,6 +341,12 @@
                 if (cancelBtn) {
                     cancelBtn.addEventListener('click', (e) => this.handleCancel(e));
                 }
+                
+                // DEBUG: Log base URL dan current host
+                console.log('[ConfirmForm] baseUrl from meta:', this.baseUrl);
+                console.log('[ConfirmForm] currentHost:', this.currentHost);
+                console.log('[ConfirmForm] window.location.hostname:', window.location.hostname);
+                console.log('[ConfirmForm] window.location.host:', window.location.host);
             },
             
             handleConfirm(e) {
@@ -355,8 +366,17 @@
                 .then(response => {
                     if (response.success) {
                         UI.toast('Login berhasil dikonfirmasi!', 'success');
+                        
+                        // Explicit: gunakan response.redirect, dengan fallback ke current host
+                        let redirectUrl = response.redirect;
+                        if (!redirectUrl) {
+                            const baseUrl = this.baseUrl.endsWith('/') ? this.baseUrl : this.baseUrl + '/';
+                            redirectUrl = baseUrl + 'dashboard';
+                        }
+                        
+                        console.log('[ConfirmForm] Redirecting to:', redirectUrl);
                         setTimeout(() => {
-                            window.location.href = response.redirect || '/dashboard';
+                            window.location.href = redirectUrl;
                         }, 500);
                     } else {
                         UI.toast(response.message || 'Gagal mengkonfirmasi login', 'error');
@@ -383,11 +403,15 @@
                 })
                 .then(() => {
                     UI.toast('Login dibatalkan', 'info');
-                    window.location.href = '/login';
+                    const baseUrl = this.baseUrl.endsWith('/') ? this.baseUrl : this.baseUrl + '/';
+                    const loginUrl = baseUrl + 'login';
+                    console.log('[ConfirmForm] Cancel redirect to:', loginUrl);
+                    window.location.href = loginUrl;
                 })
                 .catch(error => {
                     console.error('Cancel error:', error);
-                    window.location.href = '/login';
+                    const baseUrl = this.baseUrl.endsWith('/') ? this.baseUrl : this.baseUrl + '/';
+                    window.location.href = baseUrl + 'login';
                 });
             }
         };

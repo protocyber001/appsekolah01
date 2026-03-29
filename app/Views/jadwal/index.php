@@ -65,7 +65,7 @@ $appData = [
 
         <?php if ($isAdmin) :
             ?>
-            <a href="<?= url('/jadwal/tambah') ?>" class="btn btn-primary">
+            <a href="/jadwal/tambah" class="btn btn-primary">
                 + Tambah Jadwal
             </a>
             <?php

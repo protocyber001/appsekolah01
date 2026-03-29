@@ -184,6 +184,54 @@ function urlLan(string $path = ''): string
 }
 
 /**
+ * Smart URL generator — detect current Host header dan gunakan URL yang sesuai
+ * 
+ * GUNA: Ketika user akses via IP address (192.168.0.100), redirect harus ke IP address juga
+ * (bukan localhost), agar HP di network yang berbeda tetap bisa akses.
+ * 
+ * LOGIC:
+ * 1. Cek HTTP_HOST dari request (apa yang user ketik di browser)
+ * 2. Jika mengandung 'localhost' atau '127.0.0.1' → gunakan APP_URL (localhost)
+ * 3. Jika mengandung IP address (misal 192.168.0.100) → coba match dengan APP_URL_LAN
+ * 4. Fallback ke APP_URL jika tidak bisa detect
+ * 
+ * @param  string $path Path relatif, contoh: '/login' atau '/qr-scan?token=xyz'
+ * @return string Full URL dengan host yang sesuai
+ */
+function urlCurrent(string $path = ''): string
+{
+    $path = ltrim($path, '/');
+    
+    // Get current Host dari request header
+    $httpHost = $_SERVER['HTTP_HOST'] ?? '';
+    
+    // Extract protocol (http/https) dari request
+    $scheme = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    
+    // DEBUG LOG
+    error_log('[urlCurrent] HTTP_HOST=' . $httpHost . ', path=' . $path . ', APP_URL=' . APP_URL . ', APP_URL_LAN=' . (APP_URL_LAN ?? 'NOT_SET'));
+    
+    // Check apakah current access menggunakan localhost
+    if (strpos($httpHost, 'localhost') !== false || strpos($httpHost, '127.0.0.1') !== false) {
+        // User akses via localhost → gunakan APP_URL
+        $baseUrl = APP_URL;
+        error_log('[urlCurrent] DETECTED: localhost → using APP_URL=' . $baseUrl);
+    } else if (APP_URL_LAN && (strpos($httpHost, '192.168') !== false || strpos($httpHost, '10.') !== false || strpos($httpHost, '172.') !== false)) {
+        // User akses via IP address di private range → gunakan APP_URL_LAN
+        $baseUrl = APP_URL_LAN;
+        error_log('[urlCurrent] DETECTED: private IP → using APP_URL_LAN=' . $baseUrl);
+    } else {
+        // Default ke APP_URL
+        $baseUrl = APP_URL;
+        error_log('[urlCurrent] DEFAULT: using APP_URL=' . $baseUrl);
+    }
+    
+    $fullUrl = rtrim($baseUrl, '/') . '/' . $path;
+    error_log('[urlCurrent] RETURN: ' . $fullUrl);
+    return $fullUrl;
+}
+
+/**
  * Generate URL untuk asset (css, js, img) dengan cache busting
  *
  * @param  string $path Path relatif ke public/assets/, contoh: 'css/app.css'
@@ -192,7 +240,9 @@ function urlLan(string $path = ''): string
 function asset(string $path = ''): string
 {
     $assetPath = 'assets/' . ltrim($path, '/');
-    $url = url($assetPath);
+    // SMART HOST DETECTION: use urlCurrent() instead of url()
+    // So HP gets 192.168.0.100/assets/... instead of localhost/assets/...
+    $url = urlCurrent($assetPath);
 
     // Tambahkan cache-busting parameter untuk file JS dan CSS
     if (preg_match('/\.(js|css)$/', $path)) {
@@ -221,16 +271,19 @@ function fotoUrl(string $fotoField = '', string $defaultType = 'guru'): string
         return '';
     }
 
-    // If foto already contains a full path starting with /uploads, prepend APP_URL
+    // SMART HOST DETECTION: use urlCurrent() instead of APP_URL
+    $baseUrl = urlCurrent('');
+
+    // If foto already contains a full path starting with /uploads, prepend base URL
     if (str_starts_with($fotoField, '/uploads/')) {
-        return APP_URL . $fotoField;
+        return $baseUrl . $fotoField;
     }
 
     // Check if it has /uploads in the middle (e.g., "uploads/profile/foto.jpg")
     if (str_contains($fotoField, '/uploads/')) {
-        return APP_URL . '/' . ltrim($fotoField, '/');
+        return $baseUrl . '/' . ltrim($fotoField, '/');
     }
 
     // Otherwise, assume it's just a filename and construct the path based on type
-    return APP_URL . '/uploads/foto_' . $defaultType . '/' . $fotoField;
+    return $baseUrl . '/uploads/foto_' . $defaultType . '/' . $fotoField;
 }

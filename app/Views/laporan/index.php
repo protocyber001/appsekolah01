@@ -13,7 +13,7 @@
                     <div class="fs-1 mb-2">👨‍🎓</div>
                     <h5 class="card-title">Data Siswa</h5>
                     <p class="card-text text-muted small">Rekap data siswa per kelas dan tahun ajaran</p>
-                    <a href="<?= url('/laporan/siswa') ?>" class="btn btn-sm btn-primary">
+                    <a href="/laporan/siswa" class="btn btn-sm btn-primary">
                         Lihat Laporan
                     </a>
                 </div>
@@ -27,7 +27,7 @@
                     <div class="fs-1 mb-2">📋</div>
                     <h5 class="card-title">Absensi</h5>
                     <p class="card-text text-muted small">Rekap kehadiran siswa per periode dan kelas</p>
-                    <a href="<?= url('/laporan/absensi') ?>" class="btn btn-sm btn-success">
+                    <a href="/laporan/absensi" class="btn btn-sm btn-success">
                         Lihat Laporan
                     </a>
                 </div>
@@ -41,7 +41,7 @@
                     <div class="fs-1 mb-2">📝</div>
                     <h5 class="card-title">Nilai & Raport</h5>
                     <p class="card-text text-muted small">Rekap nilai per mapel, kelas, dan semester</p>
-                    <a href="<?= url('/laporan/nilai') ?>" class="btn btn-sm btn-warning">
+                    <a href="/laporan/nilai" class="btn btn-sm btn-warning">
                         Lihat Laporan
                     </a>
                 </div>
@@ -56,7 +56,7 @@
                     <div class="fs-1 mb-2">💰</div>
                     <h5 class="card-title">SPP & Keuangan</h5>
                     <p class="card-text text-muted small">Rekap pembayaran dan tunggakan SPP</p>
-                    <a href="<?= url('/laporan/spp') ?>" class="btn btn-sm btn-info">
+                    <a href="/laporan/spp" class="btn btn-sm btn-info">
                         Lihat Laporan
                     </a>
                 </div>
@@ -72,7 +72,7 @@
                     <div class="fs-1 mb-2">🏛️</div>
                     <h5 class="card-title">Laporan Dinas</h5>
                     <p class="card-text text-muted small">Rekap siswa, akademik, &amp; kehadiran untuk Dinas Pendidikan</p>
-                    <a href="<?= url('/laporan/dinas') ?>" class="btn btn-sm btn-danger">
+                    <a href="/laporan/dinas" class="btn btn-sm btn-danger">
                         Lihat Laporan
                     </a>
                 </div>

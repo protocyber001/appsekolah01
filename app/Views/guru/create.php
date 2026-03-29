@@ -13,7 +13,7 @@
         <p>Lengkapi formulir di bawah untuk menambahkan data guru</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/guru') ?>" class="btn btn-outline">
+        <a href="/guru" class="btn btn-outline">
             ← Kembali
         </a>
     </div>
@@ -228,7 +228,7 @@
 
         <!-- Form Actions -->
         <div class="form-actions">
-            <button type="button" class="btn btn-outline" onclick="window.location.href='<?= url('/guru') ?>'">
+            <button type="button" class="btn btn-outline" onclick="window.location.href='/guru'">>
                 Batal
             </button>
             <button type="submit" id="btn-submit" class="btn btn-primary">

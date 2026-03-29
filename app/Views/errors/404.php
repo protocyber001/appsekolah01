@@ -64,7 +64,7 @@ http_response_code(404);
             <h1 class="error-title">404 — Halaman Tidak Ditemukan</h1>
             <div class="error-code">HTTP 404</div>
             <p class="error-message"><?= htmlspecialchars('Halaman yang Anda cari tidak ada atau sudah dipindahkan.') ?></p>
-            <a href="<?= url('/dashboard') ?>" class="btn-back">← Kembali ke Dashboard</a>
+            <a href="/dashboard" class="btn-back">← Kembali ke Dashboard</a>
         </div>
     </div>
 </body>

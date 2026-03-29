@@ -115,13 +115,13 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group btn-group-sm">
-                                                    <a href="<?= url("/submission/{$sub['id']}") ?>" 
+                                                    <a href="/submission/{$sub['id']}" 
                                                        class="btn btn-info" title="Lihat">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
                                                     <?php if ($sub['status'] === 'submitted') :
                                                         ?>
-                                                        <a href="<?= url("/submission/{$sub['id']}/grade") ?>" 
+                                                        <a href="/submission/{$sub['id']}/grade" 
                                                            class="btn btn-warning" title="Beri Nilai">
                                                             <i class="fas fa-star"></i>
                                                         </a>
@@ -180,7 +180,7 @@
             </div>
 
             <div class="mt-3">
-                <a href="<?= url("/e-learning/{$materi['id']}") ?>" class="btn btn-secondary">
+                <a href="/e-learning/{$materi['id']}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> Kembali ke Materi
                 </a>
             </div>

@@ -111,7 +111,7 @@
                             <button type="submit" class="btn btn-primary">
                                 💾 Simpan Perubahan
                             </button>
-                            <a href="<?= url('/tahun-ajaran') ?>" class="btn btn-outline-secondary">
+                            <a href="/tahun-ajaran" class="btn btn-outline-secondary">
                                 ❌ Batal
                             </a>
                         </div>

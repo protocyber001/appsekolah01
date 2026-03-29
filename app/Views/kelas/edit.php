@@ -32,7 +32,7 @@
         endif; ?>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/kelas') ?>" class="btn btn-outline">
+        <a href="/kelas" class="btn btn-outline">
             ← Kembali
         </a>
     </div>
@@ -114,7 +114,7 @@
 
         <!-- Form Actions -->
         <div class="form-actions">
-            <button type="button" class="btn btn-outline" onclick="window.location.href='<?= url('/kelas') ?>'">
+            <button type="button" class="btn btn-outline" onclick="window.location.href='/kelas'">>
                 Batal
             </button>
             <button type="submit" id="btn-submit" class="btn btn-primary">

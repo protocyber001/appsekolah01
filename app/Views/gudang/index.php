@@ -13,7 +13,7 @@
             <p class="text-muted small">Lihat dan restore data yang sudah dihapus</p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/dashboard') ?>" class="btn btn-secondary btn-sm">
+            <a href="/dashboard" class="btn btn-secondary btn-sm">
                 ← Kembali ke Dashboard
             </a>
         </div>
@@ -131,7 +131,7 @@
                                     </small>
                                 </td>
                                 <td class="text-center">
-                                    <a href="<?= url('/gudang/' . $item['tabel'] . '/' . $item['id']) ?>" 
+                                    <a href="/gudang/{$item['tabel']}/{$item['id']}" 
                                        class="btn btn-sm btn-outline-info" title="Detail">
                                         <i class="bi bi-eye"></i>
                                     </a>
@@ -164,7 +164,7 @@
 // Previous
                 if ($page > 1) :
                     echo '<li class="page-item">';
-                    echo '<a class="page-link" href="' . url('/gudang') . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a>';
+                    echo '<a class="page-link" href="/gudang?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a>';
                     echo '</li>';
                 endif;
 
@@ -172,13 +172,13 @@
                 for ($i = $start; $i <= $end; $i++) :
                     $activeClass = $i === $page ? 'active' : '';
                     echo '<li class="page-item ' . $activeClass . '">';
-                    echo '<a class="page-link" href="' . url('/gudang') . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a>';
+                    echo '<a class="page-link" href="/gudang?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a>';
                     echo '</li>';
                 endfor;
 // Next
                 if ($page < $total_pages) :
                     echo '<li class="page-item">';
-                    echo '<a class="page-link" href="' . url('/gudang') . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a>';
+                    echo '<a class="page-link" href="/gudang?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a>';
                     echo '</li>';
                 endif;
                 ?>

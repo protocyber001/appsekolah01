@@ -333,7 +333,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         if (!phone) return;
 
         try {
-            const response = await fetch('<?= url('/api/admin/test-sms') ?>', {
+            const response = await fetch('/api/admin/test-sms', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -358,7 +358,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         if (!email) return;
 
         try {
-            const response = await fetch('<?= url('/api/admin/test-email') ?>', {
+            const response = await fetch('/api/admin/test-email', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -395,7 +395,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         data['csrf_token'] = csrfToken;
 
         try {
-            const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {
+            const response = await fetch('/api/admin/pengaturan-komunikasi', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -433,7 +433,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         data['csrf_token'] = csrfToken;
 
         try {
-            const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {
+            const response = await fetch('/api/admin/pengaturan-komunikasi', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -460,7 +460,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         data['csrf_token'] = csrfToken;
 
         try {
-            const response = await fetch('<?= url('/api/admin/pengaturan-komunikasi') ?>', {
+            const response = await fetch('/api/admin/pengaturan-komunikasi', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

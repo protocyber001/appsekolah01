@@ -18,7 +18,7 @@
                         <h4 class="mb-0"><i class="fas fa-book"></i> <?= htmlspecialchars($title) ?></h4>
                         <?php if ($user_role === 'guru') :
                             ?>
-                            <a href="<?= url('/e-learning/create') ?>" class="btn btn-success btn-sm">
+                            <a href="/e-learning/create" class="btn btn-success btn-sm">
                                 <i class="fas fa-plus"></i> Materi Baru
                             </a>
                             <?php
@@ -34,7 +34,7 @@
                             <?php if ($user_role === 'guru') :
                                 ?>
                                 Anda belum membuat materi apapun. 
-                                <a href="<?= url('/e-learning/create') ?>">Buat materi sekarang</a>
+                                <a href="/e-learning/create">Buat materi sekarang</a>
                                 <?php
                             else :
                                 ?>
@@ -121,14 +121,14 @@
 
                                         <div class="card-footer bg-light">
                                             <div class="d-flex gap-2 flex-wrap">
-                                                <a href="<?= url("/e-learning/{$materi_item['id']}") ?>" 
+                                                <a href="/e-learning/{$materi_item['id']}" 
                                                    class="btn btn-primary btn-sm flex-grow-1">
                                                     <i class="fas fa-eye"></i> Lihat
                                                 </a>
 
                                                 <?php if ($user_role === 'guru') :
                                                     ?>
-                                                    <a href="<?= url("/e-learning/{$materi_item['id']}/edit") ?>" 
+                                                    <a href="/e-learning/{$materi_item['id']}/edit" 
                                                        class="btn btn-warning btn-sm">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
@@ -148,7 +148,7 @@
 
                                                 <?php if ($user_role === 'guru') :
                                                     ?>
-                                                    <a href="<?= url("/e-learning/{$materi_item['id']}/submissions") ?>" 
+                                                    <a href="/e-learning/{$materi_item['id']}/submissions" 
                                                        class="btn btn-info btn-sm">
                                                         <i class="fas fa-list"></i> 
                                                         (<?= $materi_item['submission_count'] ?? 0 ?>)

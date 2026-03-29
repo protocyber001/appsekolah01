@@ -75,13 +75,13 @@ $targetDisplay = match ($targetRole) {
                 <h1 class="page-title">📢 Detail Pengumuman</h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="<?= url('/dashboard') ?>">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="<?= url('/pengumuman') ?>">Pengumuman</a></li>
+                        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/pengumuman">Pengumuman</a></li>
                         <li class="breadcrumb-item active">Detail</li>
                     </ol>
                 </nav>
             </div>
-            <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary">← Kembali</a>
+            <a href="/pengumuman" class="btn btn-secondary">← Kembali</a>
         </div>
     </div>
     
@@ -186,7 +186,7 @@ $targetDisplay = match ($targetRole) {
                     <hr class="divider">
                     <div class="lampiran-section">
                         <div class="lampiran-label">📎 File Lampiran:</div>
-                        <a href="<?= url('/storage/pengumuman/' . htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')) ?>"
+                        <a href="/storage/pengumuman/{htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')}"
                            class="lampiran-link"
                            target="_blank"
                            rel="noopener noreferrer"
@@ -204,7 +204,7 @@ $targetDisplay = match ($targetRole) {
                 ?>
                 <div class="card-footer-detail">
                     <div class="action-buttons-detail">
-                        <a href="<?= url('/pengumuman/edit/' . $id) ?>" 
+                        <a href="/pengumuman/edit/{$id}" 
                            class="btn btn-primary">
                             ✏️ Edit Pengumuman
                         </a>

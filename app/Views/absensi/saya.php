@@ -3,7 +3,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>📅 Absensi Saya</h2>
-        <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">← Kembali ke Dashboard</a>
+        <a href="/dashboard" class="btn btn-secondary">← Kembali ke Dashboard</a>
     </div>
 
     <?php if (isset($_SESSION['flash_error'])) : ?>

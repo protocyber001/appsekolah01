@@ -147,7 +147,7 @@ class MapelController extends Controller
         $mapel = $this->model->findById($id);
         if (!$mapel) {
             $_SESSION['error'] = 'Mata pelajaran tidak ditemukan';
-            header('Location: ' . url('/mapel'));
+            header('Location: /mapel');
             exit;
         }
 

@@ -36,7 +36,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     
     <!-- PWA -->
     <meta name="theme-color" content="#007bff">
-    <link rel="manifest" href="<?= url('/manifest.json') ?>">
+    <link rel="manifest" href="/manifest.json">
     
     <!-- Title -->
     <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars($siteSettings['nama_sekolah'] ?? APP_NAME, ENT_QUOTES) ?></title>
@@ -54,8 +54,8 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
     
     <!-- Favicon -->
-    <link rel="icon" href="<?= url('/favicon.svg') ?>" type="image/svg+xml">
-    <link rel="alternate icon" href="<?= url('/favicon.ico') ?>" type="image/x-icon">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico" type="image/x-icon">
 </head>
 <body class="<?= $isImpersonating ? 'is-impersonating' : '' ?>">
     <?php if ($isImpersonating) : ?>
@@ -63,7 +63,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
             <div class="container-fluid">
                 <i class="fas fa-user-secret"></i>
                 Anda sedang login sebagai <strong><?= htmlspecialchars($_SESSION['user']['nama']) ?></strong> (Peran: <?= htmlspecialchars(ucfirst($_SESSION['user']['role'])) ?>).
-                <a href="<?= url('/admin/return') ?>" class="btn btn-sm btn-light ms-3">
+                <a href="/admin/return" class="btn btn-sm btn-light ms-3">
                     <i class="fas fa-sign-out-alt"></i> Kembali ke Akun Admin
                 </a>
             </div>

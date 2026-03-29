@@ -21,7 +21,7 @@
                             <?php endif; ?>
                         </div>
                         <?php if ($user_role === 'guru') : ?>
-                            <a href="<?= url('/forum/new') ?>" class="btn btn-light btn-sm">
+                            <a href="/forum/new" class="btn btn-light btn-sm">
                                 <i class="fas fa-plus"></i> Topik Baru
                             </a>
                         <?php endif; ?>
@@ -42,7 +42,7 @@
                             <i class="fas fa-info-circle"></i> 
                             <?php if ($user_role === 'guru') : ?>
                                 Belum ada forum diskusi. 
-                                <a href="<?= url('/forum/new') ?>">Buat forum sekarang</a>
+                                <a href="/forum/new">Buat forum sekarang</a>
                             <?php else : ?>
                                 Belum ada forum diskusi di kelas Anda.
                             <?php endif; ?>
@@ -50,7 +50,7 @@
                     <?php else : ?>
                         <div class="list-group" id="forum-list">
                             <?php foreach ($forums as $forum) : ?>
-                                <a href="<?= url('/forum/' . $forum['id']) ?>" class="list-group-item forum-item" data-forum-id="<?= $forum['id'] ?>">
+                                <a href="/forum/{$forum['id']}" class="list-group-item forum-item" data-forum-id="{$forum['id']}">
                                     <div class="d-flex w-100 justify-content-between align-items-start">
                                         <div class="flex-grow-1">
                                             <div>

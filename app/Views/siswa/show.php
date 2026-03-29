@@ -13,10 +13,10 @@
         <p>Data: <strong><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></strong></p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/siswa/' . (int)$siswa['id'] . '/edit') ?>" class="btn btn-primary">
+        <a href="/siswa/{$siswa['id']}/edit" class="btn btn-primary">
             ✏️ Edit Data
         </a>
-        <a href="<?= url('/siswa') ?>" class="btn btn-outline">&larr; Kembali</a>
+        <a href="/siswa" class="btn btn-outline">&larr; Kembali</a>
     </div>
 </div>
 

@@ -68,6 +68,12 @@
             if (typeof GoogleClassroomModule !== 'undefined' && GoogleClassroomModule.init) {
                 GoogleClassroomModule.init();
             }
+            if (typeof InventarisModule !== 'undefined' && InventarisModule.init) {
+                InventarisModule.init();
+            }
+            if (typeof PemeliharaanModule !== 'undefined' && PemeliharaanModule.init) {
+                PemeliharaanModule.init();
+            }
         });
     </script>
 </body>

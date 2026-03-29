@@ -43,15 +43,15 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                 <h1 class="page-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="<?= url('/dashboard') ?>">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="<?= url('/pengumuman') ?>">Pengumuman</a></li>
+                        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/pengumuman">Pengumuman</a></li>
                         <li class="breadcrumb-item active">
                             <?= htmlspecialchars($isEditMode ? 'Edit' : 'Tambah', ENT_QUOTES, 'UTF-8') ?>
                         </li>
                     </ol>
                 </nav>
             </div>
-            <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary">← Kembali</a>
+            <a href="/pengumuman" class="btn btn-secondary">← Kembali</a>
         </div>
     </div>
     
@@ -196,7 +196,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                         ?>
                         <div class="alert alert-info mb-3">
                             📄 <strong>File saat ini:</strong>
-                            <a href="<?= url('/storage/pengumuman/' . htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')) ?>"
+                            <a href="/storage/pengumuman/{htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')}"
                                target="_blank" rel="noopener noreferrer">
                                 <?= htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8') ?>
                             </a>
@@ -233,7 +233,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     <button type="submit" class="btn btn-primary btn-lg">
                         💾 <?= $isEditMode ? 'Perbarui Pengumuman' : 'Simpan Pengumuman' ?>
                     </button>
-                    <a href="<?= url('/pengumuman') ?>" class="btn btn-secondary btn-lg">
+                    <a href="/pengumuman" class="btn btn-secondary btn-lg">
                         ← Batal
                     </a>
                 </div>

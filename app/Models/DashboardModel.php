@@ -171,13 +171,89 @@ class DashboardModel extends Model
             }
         }
 
+        // Get borrowed inventaris
+        $peminjamanAktif = $this->getBorrowedInventarisByGuru($userId);
+
         return [
             'jadwal_hari_ini'      => $jadwalHariIni,
             'kelas_diampu'         => [],    // TODO: GuruMapelModel::getKelasByGuru($guruId)
             'waliKelas'            => $waliKelas,           // Wali kelas data (if any)
             'nilaiKosongWaliKelas' => $nilaiKosongWaliKelas ?? [],  // Siswa kelas wali yg nilai kosong
             'nilaiKosongMapelGuru' => $nilaiKosongMapelGuru ?? [],  // Siswa mapel guru yg nilai kosong
+            'peminjaman_aktif'     => $peminjamanAktif,     // Aset yang sedang dipinjam
         ];
+    }
+
+    /**
+     * Get borrowed inventaris for a siswa
+     *
+     * @param  int $siswaId ID siswa
+     * @return array List of borrowed aset
+     */
+    public function getBorrowedInventarisBySiswa(int $siswaId): array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT 
+                p.id,
+                p.peminjam_nama,
+                p.peminjam_keterangan,
+                p.status,
+                p.tanggal_pinjam,
+                p.tanggal_kembali_direncanakan,
+                COUNT(d.id) as jumlah_aset
+            FROM peminjaman p
+            LEFT JOIN peminjaman_detail d ON p.id = d.peminjaman_id
+            WHERE p.peminjam_id = :siswa_id
+            AND p.deleted_at IS NULL
+            AND p.status = 'dipinjam'
+            GROUP BY p.id
+            ORDER BY p.tanggal_pinjam DESC
+            LIMIT 5
+        ");
+        
+        $stmt->execute([':siswa_id' => $siswaId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Get borrowed inventaris for a guru (by user_id)
+     *
+     * @param  int $userId User ID (guru)
+     * @return array List of borrowed aset
+     */
+    public function getBorrowedInventarisByGuru(int $userId): array
+    {
+        // Get guru by user_id first
+        $guruModel = new GuruModel();
+        $guru = $guruModel->getByUserId($userId);
+        
+        if (!$guru) {
+            return [];
+        }
+
+        // Guru lihat peminjaman dimana GURU adalah peminjam (bukan pembuat data)
+        $stmt = $this->pdo->prepare("
+            SELECT 
+                p.id,
+                p.peminjam_nama,
+                p.peminjam_keterangan,
+                p.status,
+                p.tanggal_pinjam,
+                p.tanggal_kembali_direncanakan,
+                COUNT(d.id) as jumlah_aset
+            FROM peminjaman p
+            LEFT JOIN peminjaman_detail d ON p.id = d.peminjaman_id
+            WHERE p.peminjam_id = :guru_id
+            AND p.peminjam_type = 'guru'
+            AND p.deleted_at IS NULL
+            AND p.status = 'dipinjam'
+            GROUP BY p.id
+            ORDER BY p.tanggal_pinjam DESC
+            LIMIT 5
+        ");
+        
+        $stmt->execute([':guru_id' => (int)$guru['id']]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**
@@ -186,7 +262,7 @@ class DashboardModel extends Model
      * @param  int $siswaId ID siswa
      * @param  string|null $date Tanggal untuk filter (default hari ini)
      * @return array Dashboard data siswa
-*/
+    */
     public function getSiswaDashboard(int $siswaId, ?string $date = null): array
     {
         if (!$date) {
@@ -195,26 +271,35 @@ class DashboardModel extends Model
 
         $siswaModel = new SiswaModel();
         $jadwalModel = new JadwalModel();
-// Get student data including class
+        
+        // Get student data including class
         $siswa = $siswaModel->getByUserId($siswaId);
         $jadwalHariIni = [];
         if ($siswa && !empty($siswa['kelas_id'])) {
-        // Get current day name in Indonesian
+            // Get current day name in Indonesian
             $dayNum = date('w', strtotime($date));
-        // 0=Sunday, 1=Monday, ..., 6=Saturday
+            // 0=Sunday, 1=Monday, ..., 6=Saturday
             $daysId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             $hari = $daysId[$dayNum];
-        // Get active school year
+            
+            // Get active school year
             $tahunAjaranAktif = $jadwalModel->getTahunAjaranAktif();
             if ($tahunAjaranAktif) {
                 $jadwalHariIni = $jadwalModel->getByKelasDanHari($siswa['kelas_id'], $hari, $tahunAjaranAktif['id']);
             }
         }
 
+        // Get borrowed inventaris if siswa exists
+        $peminjamanAnaktif = [];
+        if ($siswa) {
+            $peminjamanAnaktif = $this->getBorrowedInventarisBySiswa((int)$siswa['id']);
+        }
+
         return [
             'jadwal_hari_ini' => $jadwalHariIni,
             'nilai_terbaru' => [],   // TODO: NilaiModel::getLatestBySiswa($siswaId)
             'tagihan_spp' => 0,      // TODO: SppModel::getTagihanBySiswa($siswaId)
+            'peminjaman_aktif' => $peminjamanAnaktif,
         ];
     }
 

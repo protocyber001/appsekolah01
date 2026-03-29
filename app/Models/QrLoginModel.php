@@ -53,24 +53,33 @@ class QrLoginModel extends Model
      *
      * @param  string $token Token dari generateToken()
      * @param  int $size Size QR code dalam pixel
+     * @param  string $hostSelection Host selection: 'localhost' atau 'lan'
      * @return array QR code data dari QrCodeGenerator::generate()
      * @throws Exception Jika QrCodeGenerator gagal
 */
-    public function generateQrForToken(string $token, int $size = 250): array
+    public function generateQrForToken(string $token, int $size = 250, string $hostSelection = 'localhost'): array
     {
         if (empty($token)) {
             throw new Exception('Invalid token for QR generation');
         }
 
-        // Build full QR URL - prioritas: LAN IP > localhost
-        // Gunakan LAN URL agar smartphone bisa scan tanpa error "situs tidak dapat dijangkau"
-        $baseUrl = getenv('APP_URL_LAN') ?: getenv('APP_URL') ?: 'https://192.168.0.100:8902';
+        // Build full QR URL berdasarkan host selection
+        // If hostSelection is 'lan', use APP_URL_LAN
+        // Otherwise, use APP_URL (localhost)
+        if ($hostSelection === 'lan' && getenv('APP_URL_LAN')) {
+            $baseUrl = getenv('APP_URL_LAN');
+        } else {
+            $baseUrl = getenv('APP_URL') ?: 'https://localhost:8902';
+        }
+
         $qrUrl = $baseUrl . '/qr-scan?token=' . urlencode($token);
-// Generate QR code locally (offline, no external API)
+
+        // Generate QR code locally (offline, no external API)
         // Filename: qr_login_{token_short}.png untuk tracking
         $tokenShort = substr($token, 0, 16);
         $filename = 'qr_login_' . $tokenShort;
         $result = QrCodeGenerator::generate($qrUrl, $filename, $size);
+
         return [
             'success' => $result['success'] ?? true,
             'token' => $token,
@@ -78,6 +87,8 @@ class QrLoginModel extends Model
             'qr_data_uri' => $result['data_uri'] ?? '',
             'qr_file' => basename($result['file_path'] ?? ''),
             'size' => $size,
+            'host_selection' => $hostSelection,
+            'base_url' => $baseUrl,
             'expires_in_seconds' => intval(getenv('QR_LOGIN_TTL') ?: 300)
         ];
     }

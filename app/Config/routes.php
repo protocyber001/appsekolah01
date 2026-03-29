@@ -368,3 +368,37 @@ Router::add('POST', '/api/admin/google-classroom/mapping/{id}/delete', 'GoogleCl
 Router::add('GET', '/api/admin/google-classroom/enrollment-codes', 'GoogleClassroomController', 'getEnrollmentCodes', ['auth', 'role:admin']);
 Router::add('GET', '/api/admin/google-classroom/sync-logs', 'GoogleClassroomController', 'getSyncLogs', ['auth', 'role:admin']);
 Router::add('GET', '/api/kelas/list', 'GoogleClassroomController', 'apiListKelas', ['auth', 'role:admin']);
+// ── INVENTARIS — Admin Only ───────────────────────────────────────────────────
+Router::add('GET', '/inventaris',                   'InventarisController', 'index',        ['auth', 'role:admin']);
+Router::add('GET', '/inventaris/tambah',            'InventarisController', 'create',       ['auth', 'role:admin']);
+Router::add('POST', '/inventaris/tambah',           'InventarisController', 'store',        ['auth', 'role:admin']);
+Router::add('GET', '/inventaris/{id}',              'InventarisController', 'show',         ['auth', 'role:admin']);
+Router::add('GET', '/inventaris/{id}/edit',         'InventarisController', 'edit',         ['auth', 'role:admin']);
+Router::add('POST', '/inventaris/{id}/edit',        'InventarisController', 'update',       ['auth', 'role:admin']);
+Router::add('POST', '/inventaris/{id}/hapus',       'InventarisController', 'destroy',      ['auth', 'role:admin']);
+// ── API: Inventaris ───────────────────────────────────────────────────────────
+Router::add('GET', '/api/inventaris',               'InventarisController', 'apiIndex',     ['auth', 'role:admin']);
+Router::add('GET', '/api/inventaris/generate-kode', 'InventarisController', 'apiGenKode',   ['auth', 'role:admin']);
+Router::add('POST', '/api/inventaris/{id}/kondisi', 'InventarisController', 'updateKondisi',['auth', 'role:admin']);// ── PEMELIHARAAN & PERBAIKAN — Admin Only ────────────────────────────────────
+Router::add('GET', '/pemeliharaan',                 'PemeliharaanController', 'index',       ['auth', 'role:admin']);
+Router::add('GET', '/pemeliharaan/tambah',          'PemeliharaanController', 'create',      ['auth', 'role:admin']);
+Router::add('POST', '/pemeliharaan/tambah',         'PemeliharaanController', 'store',       ['auth', 'role:admin']);
+Router::add('GET', '/pemeliharaan/{id}/show',       'PemeliharaanController', 'show',        ['auth', 'role:admin']);
+Router::add('GET', '/pemeliharaan/{id}/edit',       'PemeliharaanController', 'edit',        ['auth', 'role:admin']);
+Router::add('POST', '/pemeliharaan/{id}/edit',      'PemeliharaanController', 'update',      ['auth', 'role:admin']);
+Router::add('POST', '/pemeliharaan/{id}/hapus',     'PemeliharaanController', 'destroy',     ['auth', 'role:admin']);
+// ── API: Pemeliharaan ─────────────────────────────────────────────────────────
+Router::add('GET', '/api/pemeliharaan',             'PemeliharaanController', 'apiIndex',    ['auth', 'role:admin']);
+Router::add('POST', '/api/pemeliharaan/{id}/status','PemeliharaanController', 'updateStatus',['auth', 'role:admin']);
+
+// ── PEMINJAMAN ASET — Admin & Guru (detail view), only Admin/Operator for Edit/Delete/Return ──────
+Router::add('GET', '/peminjaman',                   'PeminjamanController', 'index',        ['auth', 'role:admin,guru']);
+Router::add('GET', '/peminjaman/tambah',            'PeminjamanController', 'create',       ['auth', 'role:admin,guru']);
+Router::add('POST', '/peminjaman/tambah',           'PeminjamanController', 'store',        ['auth', 'role:admin,guru']);
+Router::add('GET', '/peminjaman/{id}/show',         'PeminjamanController', 'show',         ['auth', 'role:admin,guru,siswa']);
+Router::add('GET', '/peminjaman/{id}/edit',         'PeminjamanController', 'edit',         ['auth', 'role:admin,operator']);
+Router::add('POST', '/peminjaman/{id}/update',      'PeminjamanController', 'update',       ['auth', 'role:admin,operator']);
+Router::add('POST', '/peminjaman/{id}/kembali',     'PeminjamanController', 'returnItem',   ['auth', 'role:admin,operator']);
+Router::add('POST', '/peminjaman/{id}/hapus',       'PeminjamanController', 'destroy',      ['auth', 'role:admin,operator']);
+// ── API: Peminjaman ──────────────────────────────────────────────────────────
+Router::add('GET', '/api/peminjaman',               'PeminjamanController', 'apiIndex',     ['auth', 'role:admin,guru']);

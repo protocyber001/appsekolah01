@@ -8,7 +8,7 @@
             <p class="text-muted">Kelola pembayaran SPP siswa</p>
         </div>
         <?php if (!($isSiswa ?? false)) : ?>
-            <a href="<?= url('/spp/tagihan') ?>" class="btn btn-primary">
+            <a href="/spp/tagihan" class="btn btn-primary">
                 💳 Generate Tagihan
             </a>
         <?php endif; ?>
@@ -71,7 +71,7 @@
         <div class="col-md-4">
             <div class="stat-card bg-dark text-white">
                 <div class="stat-value" id="stat-rekap">→</div>
-                <div class="stat-label"><a href="<?= url('/spp/rekap') ?>" class="text-white text-decoration-none">Lihat Rekap Bulanan</a></div>
+                <div class="stat-label"><a href="/spp/rekap" class="text-white text-decoration-none">Lihat Rekap Bulanan</a></div>
             </div>
         </div>
     </div>

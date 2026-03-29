@@ -4,8 +4,8 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>👤 Profil Saya</h2>
         <div class="gap-2" style="display: flex; gap: 0.5rem;">
-            <a href="<?= url('/profil/edit') ?>" class="btn btn-warning">✏️ Edit Profil</a>
-            <a href="<?= url('/dashboard') ?>" class="btn btn-secondary">← Kembali</a>
+            <a href="/profil/edit" class="btn btn-warning">✏️ Edit Profil</a>
+            <a href="/dashboard" class="btn btn-secondary">← Kembali</a>
         </div>
     </div>
     <!-- Security Actions -->
@@ -21,10 +21,10 @@
                             <p class="text-muted">Kelola email dan password akun Anda untuk keamanan maksimal.</p>
                         </div>
                         <div class="col-md-6" style="display: flex; gap: 1rem; justify-content: flex-end;">
-                            <a href="<?= url('/profil/ubah-email') ?>" class="btn btn-outline-primary">
+                            <a href="/profil/ubah-email" class="btn btn-outline-primary">
                                 ✉️ Ubah Email
                             </a>
-                            <a href="<?= url('/profil/ubah-password') ?>" class="btn btn-outline-danger">
+                            <a href="/profil/ubah-password" class="btn btn-outline-danger">
                                 🔐 Ubah Password
                             </a>
                         </div>

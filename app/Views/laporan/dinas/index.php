@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-4">
-        <a href="<?= url('/laporan') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">🏛️ Laporan Dinas Pendidikan</h1>
     </div>
 
@@ -22,7 +22,7 @@
                         Data jumlah siswa laki-laki dan perempuan per kelas,
                         per tingkat, dan total keseluruhan.
                     </p>
-                    <a href="<?= url('/laporan/dinas/rekap-siswa') ?>" class="btn btn-primary btn-sm mt-2">
+                    <a href="/laporan/dinas/rekap-siswa" class="btn btn-primary btn-sm mt-2">
                         📊 Buka Laporan
                     </a>
                 </div>
@@ -39,7 +39,7 @@
                         Rata-rata nilai per kelas, persentase kelulusan,
                         dan ringkasan akademik per semester.
                     </p>
-                    <a href="<?= url('/laporan/dinas/rekap-akademik') ?>" class="btn btn-success btn-sm mt-2">
+                    <a href="/laporan/dinas/rekap-akademik" class="btn btn-success btn-sm mt-2">
                         📊 Buka Laporan
                     </a>
                 </div>
@@ -56,7 +56,7 @@
                         Total kehadiran, sakit, izin, dan alpa per kelas
                         per bulan atau keseluruhan tahun ajaran.
                     </p>
-                    <a href="<?= url('/laporan/dinas/rekap-kehadiran') ?>" class="btn btn-warning btn-sm mt-2">
+                    <a href="/laporan/dinas/rekap-kehadiran" class="btn btn-warning btn-sm mt-2">
                         📊 Buka Laporan
                     </a>
                 </div>

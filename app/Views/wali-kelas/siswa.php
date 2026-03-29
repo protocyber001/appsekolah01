@@ -33,7 +33,7 @@ $searchQuery = $cari ?? '';
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?php echo url('/wali-kelas/dashboard'); ?>" class="btn btn-sm btn-secondary">
+            <a href="/wali-kelas/dashboard" class="btn btn-sm btn-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -96,7 +96,7 @@ $searchQuery = $cari ?? '';
                                 </td>
                                 <td>
                                     <a 
-                                        href="<?php echo url('/wali-kelas/siswa/' . (int)$siswa['id']); ?>" 
+                                        href="/wali-kelas/siswa/{$siswa['id']}" 
                                         class="btn btn-sm btn-primary"
                                         title="Lihat Detail"
                                     >
@@ -139,7 +139,7 @@ $searchQuery = $cari ?? '';
                         <?php if ($page > 1) :
                             ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?php echo url('/wali-kelas/siswa?page=' . ($page - 1) . $searchQueryString); ?>">
+                                <a class="page-link" href="/wali-kelas/siswa?page=<?php echo ($page - 1) . $searchQueryString; ?>">
                                     &laquo; Sebelumnya
                                 </a>
                             </li>
@@ -160,7 +160,7 @@ $searchQuery = $cari ?? '';
                         if ($startPage > 1) :
                             ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?php echo url('/wali-kelas/siswa?page=1' . $searchQueryString); ?>">1</a>
+                                <a class="page-link" href="/wali-kelas/siswa?page=1<?php echo $searchQueryString; ?>">1</a>
                             </li>
                             <?php if ($startPage > 2) :
                                 ?>
@@ -181,7 +181,7 @@ $searchQuery = $cari ?? '';
                             else :
                                 ?>
                                 <li class="page-item">
-                                    <a class="page-link" href="<?php echo url('/wali-kelas/siswa?page=' . $i . $searchQueryString); ?>">
+                                    <a class="page-link" href="/wali-kelas/siswa?page=<?php echo $i . $searchQueryString; ?>">
                                         <?php echo $i; ?>
                                     </a>
                                 </li>
@@ -199,7 +199,7 @@ $searchQuery = $cari ?? '';
                                 <?php
                             endif; ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?php echo url('/wali-kelas/siswa?page=' . $maxPage . $searchQueryString); ?>">
+                                <a class="page-link" href="/wali-kelas/siswa?page=<?php echo $maxPage . $searchQueryString; ?>">
                                     <?php echo $maxPage; ?>
                                 </a>
                             </li>
@@ -210,7 +210,7 @@ $searchQuery = $cari ?? '';
                         <?php if ($page < $maxPage) :
                             ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?php echo url('/wali-kelas/siswa?page=' . ($page + 1) . $searchQueryString); ?>">
+                                <a class="page-link" href="/wali-kelas/siswa?page=<?php echo ($page + 1) . $searchQueryString; ?>">
                                     Berikutnya &raquo;
                                 </a>
                             </li>

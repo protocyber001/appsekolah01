@@ -59,7 +59,7 @@
                     </button>
                         <?php
                     endif; ?>
-                    <a href="<?= url('/pengaturan') ?>#qr-settings-app" class="btn btn-outline-secondary">
+                    <a href="/pengaturan#qr-settings-app" class="btn btn-outline-secondary">
                         <i class="fas fa-cog"></i> Pengaturan QR
                     </a>
                 </div>

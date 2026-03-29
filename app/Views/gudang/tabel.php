@@ -12,7 +12,7 @@
             <h1 class="h3 mb-0">🗑️ Gudang — <?= htmlspecialchars(ucfirst($tabel)) ?></h1>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/gudang') ?>" class="btn btn-secondary btn-sm">
+            <a href="/gudang" class="btn btn-secondary btn-sm">
                 ← Kembali ke Gudang
             </a>
         </div>
@@ -110,7 +110,7 @@
                                     </small>
                                 </td>
                                 <td class="text-center">
-                                    <a href="<?= url('/gudang/' . $tabel . '/' . $item['id']) ?>" 
+                                    <a href="/gudang/{$tabel}/{$item['id']}" 
                                        class="btn btn-sm btn-outline-info" title="Detail">
                                         <i class="bi bi-eye"></i>
                                     </a>
@@ -141,15 +141,15 @@
                 $start = max(1, $page - 2);
                 $end = min($total_pages, $page + 2);
                 if ($page > 1) :
-                    echo '<li class="page-item"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a></li>';
+                    echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a></li>';
                 endif;
 
                 for ($i = $start; $i <= $end; $i++) :
                     $activeClass = $i === $page ? 'active' : '';
-                    echo '<li class="page-item ' . $activeClass . '"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a></li>';
+                    echo '<li class="page-item ' . $activeClass . '"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a></li>';
                 endfor;
                 if ($page < $total_pages) :
-                    echo '<li class="page-item"><a class="page-link" href="' . url('/gudang/' . $tabel) . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a></li>';
+                    echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a></li>';
                 endif;
                 ?>
             </ul>

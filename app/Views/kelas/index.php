@@ -44,7 +44,7 @@ endif; ?>
             endif; ?>
         </div>
         <div class="page-header-right">
-            <a href="<?= url('/kelas/tambah') ?>" class="btn btn-primary">
+            <a href="/kelas/tambah" class="btn btn-primary">
                 + Tambah Kelas
             </a>
         </div>

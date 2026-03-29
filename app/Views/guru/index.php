@@ -26,7 +26,7 @@ endif; ?>
             <p>Kelola seluruh data guru dan pengampu mata pelajaran</p>
         </div>
         <div class="page-header-right">
-            <a href="<?= url('/guru/tambah') ?>" class="btn btn-primary">
+            <a href="/guru/tambah" class="btn btn-primary">
                 + Tambah Guru
             </a>
         </div>

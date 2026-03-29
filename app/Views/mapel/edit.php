@@ -16,7 +16,7 @@ $isUsed = ($usageCount ?? 0) > 0;
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="page-title mb-2">✏️ <?= htmlspecialchars($title) ?></h1>
-        <a href="<?= url('/mapel') ?>" class="btn btn-outline-secondary ms-auto">
+        <a href="/mapel" class="btn btn-outline-secondary ms-auto">
             ← Kembali
         </a>
     </div>
@@ -175,7 +175,7 @@ $isUsed = ($usageCount ?? 0) > 0;
                         <button type="submit" class="btn btn-primary">
                             💾 Simpan Perubahan
                         </button>
-                        <a href="<?= url('/mapel') ?>" class="btn btn-outline-secondary">
+                        <a href="/mapel" class="btn btn-outline-secondary">
                             Batal
                         </a>
                     </div>

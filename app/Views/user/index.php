@@ -15,7 +15,7 @@
         <p>Kelola akun admin, guru, siswa, dan orang tua</p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/manajemen-user/tambah') ?>" class="btn btn-primary">
+        <a href="/manajemen-user/tambah" class="btn btn-primary">
             + Tambah User
         </a>
     </div>
@@ -71,7 +71,7 @@
     </div>
     <div class="filter-group">
         <button type="submit" class="btn btn-primary">🔍 Cari</button>
-        <a href="<?= url('/manajemen-user') ?>" class="btn btn-outline" style="margin-left:.5rem;">Reset</a>
+        <a href="/manajemen-user" class="btn btn-outline" style="margin-left:.5rem;">Reset</a>
     </div>
 </form>
 
@@ -155,9 +155,9 @@
                         </td>
                         <td>
                             <div class="action-buttons" style="display:flex;gap:.3rem;flex-wrap:wrap;">
-                                <a href="<?= url('/manajemen-user/' . (int)$u['id']) ?>"
+                                <a href="/manajemen-user/{$u['id']}"
                                    class="btn btn-sm btn-outline" title="Detail">👁️</a>
-                                <a href="<?= url('/manajemen-user/' . (int)$u['id'] . '/edit') ?>"
+                                <a href="/manajemen-user/{$u['id']}/edit"
                                    class="btn btn-sm btn-info" title="Edit">✏️</a>
                                 <?php if (!$isSelf) :
                                     ?>
@@ -200,7 +200,7 @@
             $qStr = http_build_query(['q' => $q, 'role' => $filterRole, 'status' => $filterStatus]);
             for ($p = 1; $p <= $totalPages; $p++) :
                 ?>
-                <a href="<?= url('/manajemen-user?' . $qStr . '&page=' . $p) ?>"
+                <a href="/manajemen-user?<?= $qStr ?>&page=<?= $p ?>"
                    class="btn btn-sm <?= $p === $page ? 'btn-primary' : 'btn-outline' ?>">
                     <?= $p ?>
                 </a>

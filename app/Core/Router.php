@@ -134,7 +134,8 @@ class Router
             // Guest middleware (redirect jika sudah login)
             if ($middleware === 'guest') {
                 if (isset($_SESSION['user_id'])) {
-                    header('Location: ' . url('/dashboard'));
+                    // SMART HOST DETECTION: use urlCurrent() instead of url()
+                    header('Location: ' . urlCurrent('/dashboard'));
                     exit;
                 }
                 continue;

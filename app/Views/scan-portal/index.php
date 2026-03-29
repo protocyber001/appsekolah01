@@ -25,8 +25,8 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a237e">
     <title>Portal Scan — <?= $namaSekolah ?></title>
-    <link rel="manifest" href="<?= url('/manifest.json') ?>">
-    <link rel="icon" href="<?= url('/assets/img/icon-192.png') ?>" type="image/png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 
     <style>
         /* ── Reset & Variabel ─────────────────────────────────────────────── */

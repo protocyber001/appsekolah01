@@ -9,7 +9,7 @@
 <div class="alert alert-info alert-dismissible fade show" role="alert" style="margin-bottom: 2rem;">
     <i class="fas fa-envelope"></i>
     <strong>Anda memiliki <?= $unread_messages ?> pesan belum dibaca.</strong>
-    <a href="<?= url('/pesan') ?>" class="alert-link">Buka Pesan</a>
+    <a href="/pesan" class="alert-link">Buka Pesan</a>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 <?php endif; ?>
@@ -259,7 +259,7 @@
         </h3>
         <div class="dashboard-cards">
             <div class="card" style="border-left: 4px solid #007bff; cursor: pointer;" 
-                 onclick="window.location.href='<?= url('/wali-kelas/dashboard') ?>'">
+                 onclick="window.location.href='/wali-kelas/dashboard'">>
                 <div class="card-icon" style="background: #e7f3ff;">
                     <span>📚</span>
                 </div>
@@ -311,16 +311,16 @@
         <div class="card" style="display: block; padding: 1.5rem;">
             <h4 style="margin: 0 0 1rem 0; font-weight: bold;">⚡ Menu Cepat</h4>
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <a href="<?= url('/absensi') ?>" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #f0f9ff; border-radius: 6px; text-decoration: none; color: #0066cc; font-weight: 500;">
+                <a href="/absensi" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #f0f9ff; border-radius: 6px; text-decoration: none; color: #0066cc; font-weight: 500;">
                     <span>📊</span> Input Absensi Kelas
                 </a>
-                <a href="<?= url('/nilai') ?>" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #f0fff4; border-radius: 6px; text-decoration: none; color: #1a7a3a; font-weight: 500;">
+                <a href="/nilai" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #f0fff4; border-radius: 6px; text-decoration: none; color: #1a7a3a; font-weight: 500;">
                     <span>📝</span> Input Nilai Siswa
                 </a>
-                <a href="<?= url('/jadwal') ?>" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #fffbf0; border-radius: 6px; text-decoration: none; color: #7a5a00; font-weight: 500;">
+                <a href="/jadwal" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #fffbf0; border-radius: 6px; text-decoration: none; color: #7a5a00; font-weight: 500;">
                     <span>📅</span> Lihat Jadwal Mengajar
                 </a>
-                <a href="<?= url('/pengumuman') ?>" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #fff0f3; border-radius: 6px; text-decoration: none; color: #7a0022; font-weight: 500;">
+                <a href="/pengumuman" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; background: #fff0f3; border-radius: 6px; text-decoration: none; color: #7a0022; font-weight: 500;">
                     <span>📢</span> Lihat Pengumuman
                 </a>
             </div>
@@ -341,7 +341,7 @@
                         <?= count($nilaiKosongWaliKelas) ?> siswa
                     </span>
                 </h4>
-                <a href="<?= url('/nilai') ?>" style="font-size: 0.8rem; color: #e67e22; text-decoration: none; font-weight: 500; white-space: nowrap;">
+                <a href="/nilai" style="font-size: 0.8rem; color: #e67e22; text-decoration: none; font-weight: 500; white-space: nowrap;">
                     📝 Input Nilai →
                 </a>
             </div>
@@ -409,7 +409,7 @@
                         <?= count($nilaiKosongMapelGuru) ?> baris
                     </span>
                 </h4>
-                <a href="<?= url('/nilai') ?>" style="font-size: 0.8rem; color: #c0392b; text-decoration: none; font-weight: 500; white-space: nowrap;">
+                <a href="/nilai" style="font-size: 0.8rem; color: #c0392b; text-decoration: none; font-weight: 500; white-space: nowrap;">
                     📝 Input Nilai →
                 </a>
             </div>
@@ -468,32 +468,140 @@
     </div>
     <?php endif; ?>
 
-<?php elseif ($user['role'] === 'siswa') : ?>
-    <!-- Siswa Dashboard -->
-    <div class="dashboard-info">
-        <div class="info-box">
-            <h2>Dashboard Siswa</h2>
-            <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
-            
-            <h3>Jadwal Pelajaran Hari Ini:</h3>
-            <?php if (empty($jadwal_hari_ini ?? [])) : ?>
-                <p style="color: #666; font-style: italic;">Tidak ada jadwal pelajaran hari ini.</p>
-            <?php else : ?>
-                <!-- TODO: Loop jadwal_hari_ini -->
-                <p>Data jadwal akan ditampilkan di sini.</p>
-            <?php endif; ?>
-            
-            <h3 style="margin-top: 1.5rem;">Informasi Cepat:</h3>
-            <ul>
-                <li>� <a href="<?= url('/profil') ?>">Profil</a></li>
-                <li>📝 <a href="<?= url('/nilai/saya') ?>">Lihat Nilai Saya</a></li>
-                <li>📊 <a href="<?= url('/absensi') ?>">Lihat Absensi Saya</a></li>
-                <li>📅 <a href="<?= url('/jadwal') ?>">Jadwal Pelajaran</a></li>
-                <li>💰 <a href="<?= url('/spp') ?>">Tagihan SPP</a></li>
-                <li>📢 <a href="<?= url('/pengumuman') ?>">Pengumuman</a></li>
-            </ul>
+    <!-- Aset yang Sedang Dipinjam -->
+    <?php if (!empty($peminjaman_aktif ?? []) && count($peminjaman_aktif) > 0) : ?>
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem; border-left: 4px solid #dc3545; background: #fff5f5;">
+        <h4 style="margin: 0 0 1rem 0; font-weight: bold; color: #c53030;">
+            📦 Aset yang Sedang Dipinjam
+            <span style="font-size: 0.8rem; font-weight: normal; color: #dc3545; background: #ffecec; padding: 2px 8px; border-radius: 10px;">
+                <?= count($peminjaman_aktif) ?> peminjaman
+            </span>
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <?php foreach ($peminjaman_aktif as $p) : ?>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #fff; border-radius: 6px; border: 1px solid #ffcccc;">
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.9rem;">
+                        <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="color: #0066cc; text-decoration: none;">
+                            Peminjaman #<?= (int)$p['id'] ?> - <?= htmlspecialchars($p['peminjam_nama']) ?>
+                        </a>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #666; margin-top: 2px;">
+                        <?= (int)$p['jumlah_aset'] ?> aset 
+                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])) ?>
+                        <?php if ($p['tanggal_kembali_direncanakan']) : ?>
+                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])) ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
+                    Lihat Detail
+                </a>
+            </div>
+            <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
+
+<?php elseif ($user['role'] === 'siswa') : ?>
+    <!-- Siswa Dashboard -->
+    <div class="dashboard-cards" style="margin-bottom: 2rem;">
+        <div class="card" style="border-left: 4px solid #28a745;">
+            <div class="card-content">
+                <h3>📅 Jadwal Hari Ini</h3>
+                <p style="color: #666;"><?= date('l, d M Y') ?></p>
+            </div>
+        </div>
+        <div class="card" style="border-left: 4px solid #e67e22;">
+            <div class="card-content">
+                <h3>📝</h3>
+                <p><a href="/nilai/saya">Lihat Nilai Saya</a></p>
+            </div>
+        </div>
+        <div class="card" style="border-left: 4px solid #3498db;">
+            <div class="card-content">
+                <h3>📊</h3>
+                <p><a href="/absensi">Lihat Absensi Saya</a></p>
+            </div>
+        </div>
+        <div class="card" style="border-left: 4px solid #9b59b6;">
+            <div class="card-content">
+                <h3>💰</h3>
+                <p><a href="/spp">Tagihan SPP</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jadwal Pelajaran Hari Ini -->
+    <?php if (empty($jadwal_hari_ini ?? [])) : ?>
+        <div class="card" style="padding: 1.5rem; text-align: center; color: #888;">
+            <p style="margin: 0; font-style: italic;">Tidak ada jadwal pelajaran hari ini.</p>
+        </div>
+    <?php else : ?>
+        <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+            <h4 style="margin: 0 0 1rem 0; font-weight: bold;">📅 Jadwal Pelajaran Hari Ini</h4>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <?php foreach ($jadwal_hari_ini as $j) : ?>
+                <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #007bff;">
+                    <span style="font-size: 0.8rem; color: #555; min-width: 90px; font-weight: 600;">
+                        <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)) ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)) ?>
+                    </span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; font-size: 0.9rem;"><?= htmlspecialchars($j['nama_mapel']) ?></div>
+                        <div style="font-size: 0.8rem; color: #666;">
+                            <?= htmlspecialchars($j['nama_guru']) ?>
+                            <?= !empty($j['ruang']) ? '· ' . htmlspecialchars($j['ruang']) : '' ?>
+                        </div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Aset yang Sedang Dipinjam -->
+    <?php if (!empty($peminjaman_aktif ?? []) && count($peminjaman_aktif) > 0) : ?>
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem; border-left: 4px solid #dc3545; background: #fff5f5;">
+        <h4 style="margin: 0 0 1rem 0; font-weight: bold; color: #c53030;">
+            📦 Aset yang Sedang Dipinjam
+            <span style="font-size: 0.8rem; font-weight: normal; color: #dc3545; background: #ffecec; padding: 2px 8px; border-radius: 10px;">
+                <?= count($peminjaman_aktif) ?> peminjaman
+            </span>
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <?php foreach ($peminjaman_aktif as $p) : ?>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #fff; border-radius: 6px; border: 1px solid #ffcccc;">
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.9rem;">
+                        <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="color: #0066cc; text-decoration: none;">
+                            Peminjaman #<?= (int)$p['id'] ?>
+                        </a>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #666; margin-top: 2px;">
+                        <?= (int)$p['jumlah_aset'] ?> aset 
+                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])) ?>
+                        <?php if ($p['tanggal_kembali_direncanakan']) : ?>
+                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])) ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
+                    Lihat Detail
+                </a>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php else : ?>
+    <div style="margin-bottom: 2rem;">
+        <div class="card" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; border-left: 4px solid #28a745; background: #f0fff4;">
+            <span style="font-size: 1.2rem;">✅</span>
+            <span style="font-size: 0.9rem; color: #155724; font-weight: 500;">
+                Anda tidak memiliki peminjaman aset yang aktif.
+            </span>
+        </div>
+    </div>
+    <?php endif; ?>
 
 <?php elseif ($user['role'] === 'ortu') : ?>
     <!-- Orang Tua Dashboard -->
@@ -512,10 +620,10 @@
             
             <h3 style="margin-top: 1.5rem;">Menu Cepat:</h3>
             <ul>
-                <li>📝 <a href="<?= url('/nilai') ?>">Lihat Nilai Anak</a></li>
-                <li>📊 <a href="<?= url('/absensi') ?>">Lihat Absensi Anak</a></li>
-                <li>💰 <a href="<?= url('/spp') ?>">Tagihan SPP</a></li>
-                <li>📢 <a href="<?= url('/pengumuman') ?>">Pengumuman</a></li>
+                <li>📝 <a href="/nilai">Lihat Nilai Anak</a></li>
+                <li>📊 <a href="/absensi">Lihat Absensi Anak</a></li>
+                <li>💰 <a href="/spp">Tagihan SPP</a></li>
+                <li>📢 <a href="/pengumuman">Pengumuman</a></li>
             </ul>
         </div>
     </div>

@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header & Breadcrumb -->
     <div class="mb-3">
-        <a href="<?= url('/laporan/nilai') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan/nilai" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">👤 Detail Nilai Siswa</h1>
     </div>
 

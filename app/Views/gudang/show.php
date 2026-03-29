@@ -12,7 +12,7 @@
             <h1 class="h3 mb-0">🗑️ Detail Data Terhapus</h1>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/gudang/' . $tabel) ?>" class="btn btn-secondary btn-sm">
+            <a href="/gudang/{$tabel}" class="btn btn-secondary btn-sm">
                 ← Kembali ke <?= htmlspecialchars(ucfirst($tabel)) ?>
             </a>
         </div>

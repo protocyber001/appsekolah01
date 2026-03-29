@@ -1,7 +1,7 @@
 <div class="container mt-4">
     <!-- Header -->
     <div class="mb-3">
-        <a href="<?= url('/laporan') ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+        <a href="/laporan" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">📋 Laporan Absensi</h1>
     </div>
 
@@ -76,7 +76,7 @@
 
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-sm btn-primary">🔍 Filter</button>
-                    <a href="<?= url('/laporan/absensi') ?>" class="btn btn-sm btn-secondary">↻ Reset</a>
+                    <a href="/laporan/absensi" class="btn btn-sm btn-secondary">↻ Reset</a>
                 </div>
             </form>
         </div>
@@ -167,20 +167,20 @@
     <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) : ?>
     <div class="mb-3">
         <span class="text-muted me-2">📥 Export:</span>
-        <a href="<?= url('/laporan/absensi/print?' . http_build_query($filter)) ?>"
+        <a href="/laporan/absensi/print?<?= http_build_query($filter) ?>"
            target="_blank" 
            class="btn btn-sm btn-outline-primary"
            id="btnPrint">
            🖨️ Print</a>
-        <a href="<?= url('/laporan/absensi?' . http_build_query(array_merge($filter, ['format' => 'pdf']))) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
            class="btn btn-sm btn-outline-danger"
            id="btnPdf">
            📄 PDF</a>
-        <a href="<?= url('/laporan/absensi?' . http_build_query(array_merge($filter, ['format' => 'excel']))) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
            class="btn btn-sm btn-outline-success"
            id="btnExcel">
            📊 Excel</a>
-        <a href="<?= url('/laporan/absensi?' . http_build_query(array_merge($filter, ['format' => 'csv']))) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
            class="btn btn-sm btn-outline-secondary"
            id="btnCsv">
            📋 CSV</a>

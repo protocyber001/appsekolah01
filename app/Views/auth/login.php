@@ -178,6 +178,78 @@
         color: #721c24;
     }
     
+    /* Host Selector Styles */
+    .qr-host-selector {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    
+    .qr-host-selector-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+    
+    .qr-host-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-direction: column;
+    }
+    
+    .qr-host-btn {
+        flex: 1;
+        padding: 0.75rem;
+        border: 2px solid #cbd5e0;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .qr-host-btn:hover {
+        border-color: #667eea;
+        background: #f7fafc;
+    }
+    
+    .qr-host-btn.active {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        color: #667eea;
+    }
+    
+    .qr-host-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .qr-host-desc {
+        display: block;
+        font-size: 0.75rem;
+        color: #718096;
+        margin-top: 0.25rem;
+        font-weight: 400;
+    }
+    
+    .qr-warning {
+        background: #fffaf0;
+        border-left: 4px solid #f6ad55;
+        padding: 0.75rem;
+        border-radius: 4px;
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: #7c2d12;
+    }
+    
     @media (max-width: 768px) {
         .login-container {
             padding: 1.75rem;
@@ -213,7 +285,9 @@
             <?php endif; ?>
             
             <!-- Manual Login Form -->
-            <form id="manual-login-form" method="POST" action="<?= url('/login') ?>" style="display: block;">
+            <!-- IMPORTANT: Use relative path /login instead of url('/login') 
+                 so form submits to current host (192.168.0.100 or localhost) -->
+            <form id="manual-login-form" method="POST" action="/login" style="display: block;">
                 <!-- CSRF Token -->
                 <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                 
@@ -253,6 +327,27 @@
                 
                 <!-- Status Message Container -->
                 <div id="qr-status-message" style="margin-bottom: 1rem;"></div>
+                
+                <!-- Host Selector (detect localhost vs IP) -->
+                <div class="qr-host-selector">
+                    <label class="qr-host-selector-title">🌐 Pilih cara akses untuk QR Code:</label>
+                    <div class="qr-host-buttons">
+                        <!-- Option 1: Localhost -->
+                        <button type="button" class="qr-host-btn active" data-host="localhost" id="qr-host-localhost">
+                            <span class="qr-host-label">Laptop Saja (localhost)</span>
+                            <span class="qr-host-desc">HP scan dari HP yang sama jaringan ❌ Tidak bisa</span>
+                        </button>
+                        
+                        <!-- Option 2: IP Address (LAN) -->
+                        <button type="button" class="qr-host-btn" data-host="lan" id="qr-host-lan">
+                            <span class="qr-host-label">Laptop + HP (IP Address)</span>
+                            <span class="qr-host-desc">HP scan dari HP lain di WiFi yang sama ✅ Bisa</span>
+                        </button>
+                    </div>
+                    <div class="qr-warning" id="qr-host-warning" style="display: none;">
+                        ⚠️ HP tidak bisa akses localhost. Gunakan opsi "IP Address" untuk scan dari device lain.
+                    </div>
+                </div>
                 
                 <div style="text-align: center; margin: 1.5rem 0;">
                     <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">

@@ -23,7 +23,7 @@
             </h2>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?php echo url('/wali-kelas/siswa'); ?>" class="btn btn-sm btn-secondary">
+            <a href="/wali-kelas/siswa" class="btn btn-sm btn-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -200,10 +200,10 @@
     <div class="row mt-4 mb-4">
         <div class="col-12">
             <div class="d-flex gap-2">
-                <a href="<?php echo url('/wali-kelas/absensi'); ?>" class="btn btn-outline-primary">
+                <a href="/wali-kelas/absensi" class="btn btn-outline-primary">
                     <i class="fas fa-clipboard-list"></i> Lihat Absensi Semua
                 </a>
-                <a href="<?php echo url('/wali-kelas/nilai'); ?>" class="btn btn-outline-primary">
+                <a href="/wali-kelas/nilai" class="btn btn-outline-primary">
                     <i class="fas fa-chart-line"></i> Lihat Nilai Semua
                 </a>
             </div>

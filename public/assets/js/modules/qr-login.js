@@ -1,4 +1,7 @@
 const QrLoginModule = {
+    // Store selected host for QR generation
+    selectedHost: 'localhost',
+
     /**
      * Initialize QR login section
      * Setup toggle, generate QR, start polling
@@ -10,6 +13,16 @@ const QrLoginModule = {
         const generateBtn = document.getElementById('qr-generate-btn');
 
         if (!toggleBtn || !qrSection) return;
+
+        // DEBUG: Log initial browser host info
+        console.log('[QR-Login LAPTOP] Init');
+        console.log('[QR-Login LAPTOP] window.location.hostname:', window.location.hostname);
+        console.log('[QR-Login LAPTOP] window.location.host:', window.location.host);
+        console.log('[QR-Login LAPTOP] window.location.href:', window.location.href);
+        console.log('[QR-Login LAPTOP] App.BASE_URL:', App.BASE_URL);
+
+        // Setup host selection buttons
+        this.setupHostSelection();
 
         // Toggle antara manual login dan QR login
         toggleBtn.addEventListener('click', () => {
@@ -42,6 +55,47 @@ const QrLoginModule = {
     },
 
     /**
+     * Setup host selection buttons
+     */
+    setupHostSelection() {
+        const hostButtons = document.querySelectorAll('.qr-host-btn');
+        const warningEl = document.getElementById('qr-host-warning');
+
+        hostButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const selectedHost = btn.getAttribute('data-host');
+                
+                // Update selected host
+                this.selectedHost = selectedHost;
+                
+                // Update UI
+                hostButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Show/hide warning untuk localhost
+                if (warningEl) {
+                    if (selectedHost === 'localhost') {
+                        warningEl.style.display = 'block';
+                    } else {
+                        warningEl.style.display = 'none';
+                    }
+                }
+                
+                // Auto-generate QR code dengan host baru
+                const qrContainer = document.getElementById('qr-code-display');
+                if (qrContainer && !qrContainer.querySelector('.qr-code-image')) {
+                    // Hanya auto-generate jika belum ada QR code
+                    return;
+                }
+                
+                // Jika sudah ada QR code, generate ulang
+                this.generateQr();
+            });
+        });
+    },
+
+    /**
      * Generate QR code baru
      */
     generateQr() {
@@ -57,8 +111,10 @@ const QrLoginModule = {
             generateBtn.innerHTML = '<span class="spinner"></span> Membuat...';
         }
 
-        // Call API
-        Api.post('/api/qr-login/generate', {})
+        // Call API dengan host selection
+        Api.post('/api/qr-login/generate', {
+            host: this.selectedHost
+        })
             .then(response => {
                 if (!response.success) {
                     this.showError(response.message || 'Gagal membuat QR Code');
@@ -71,7 +127,12 @@ const QrLoginModule = {
                 const qrHtml = `<img src="${response.qr_url || response.qr_data_uri}" alt="QR Code" class="qr-code-image" />`;
                 qrContainer.innerHTML = qrHtml;
                 qrContainer.classList.add('polling');
-                this.showStatus('QR Code siap. Silakan scan dengan smartphone Anda.', 'pending');
+                
+                // Show status dengan info host yang digunakan
+                const hostInfo = this.selectedHost === 'lan' 
+                    ? '(akses via IP Address)' 
+                    : '(akses via localhost)';
+                this.showStatus(`QR Code siap ${hostInfo}. Silakan scan dengan smartphone Anda.`, 'pending');
 
                 // Store token untuk polling
                 this.currentToken = response.token;
@@ -190,6 +251,11 @@ const QrLoginModule = {
             `;
         }
 
+        // DEBUG: Log current location
+        console.log('[QR-Login LAPTOP] processQrLogin');
+        console.log('[QR-Login LAPTOP] Current host:', window.location.host);
+        console.log('[QR-Login LAPTOP] Current protocol:', window.location.protocol);
+
         Api.post('/login/process-qr', {
             token: token,
             csrf_token: document.querySelector('meta[name="csrf-token"]')?.content
@@ -199,8 +265,16 @@ const QrLoginModule = {
                     this.showStatus('✅ Login berhasil!', 'success');
                     
                     // Redirect ke dashboard
+                    // Gunakan response.redirect jika ada, fallback ke App.BASE_URL + dashboard
+                    const redirectUrl = response.redirect || (App.BASE_URL ? App.BASE_URL.replace(/\/$/, '') + '/dashboard' : '/dashboard');
+                    console.log('[QR-Login LAPTOP] Redirect Response:', response.redirect);
+                    console.log('[QR-Login LAPTOP] App.BASE_URL:', App.BASE_URL);
+                    console.log('[QR-Login LAPTOP] Final redirectUrl:', redirectUrl);
+                    console.log('[QR-Login LAPTOP] Current host:', window.location.host);
+                    
                     setTimeout(() => {
-                        window.location.href = response.redirect || '/dashboard';
+                        console.log('[QR-Login LAPTOP] EXECUTING REDIRECT:', redirectUrl);
+                        window.location.href = redirectUrl;
                     }, 800);
                 } else {
                     this.showError(response.message || 'Gagal memproses login');

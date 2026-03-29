@@ -17,7 +17,7 @@ require_once __DIR__ . '/../layouts/header.php';
         <div class="flex-grow-1">
             <h1 class="page-title mb-2">📚 <?= htmlspecialchars($title) ?></h1>
         </div>
-        <a href="<?= url('/mapel') ?>" class="btn btn-outline-secondary ms-2">
+        <a href="/mapel" class="btn btn-outline-secondary ms-2">
             ← Kembali
         </a>
     </div>
@@ -154,7 +154,7 @@ require_once __DIR__ . '/../layouts/header.php';
                         <button type="submit" class="btn btn-primary">
                             💾 Simpan
                         </button>
-                        <a href="<?= url('/mapel') ?>" class="btn btn-outline-secondary">
+                        <a href="/mapel" class="btn btn-outline-secondary">
                             Batal
                         </a>
                     </div>
