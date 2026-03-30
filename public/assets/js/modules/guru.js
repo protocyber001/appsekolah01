@@ -418,10 +418,909 @@ const GuruModule = {
             e.preventDefault();
             await this.submitForm(form);
         });
+
+        // Location selector binding
+        this.initLocationSelectors();
     },
 
     /**
-     * Switch active tab
+     * Initialize location selectors untuk tempat lahir dan alamat
+     */
+    initLocationSelectors() {
+        // Load provinsi untuk both location types on page load
+        // IMPORTANT: Await these to complete before restoring values
+        Promise.all([this.loadProvinsi(), this.loadProvinsiAlamat()])
+            .then(() => {
+                // Now that options are loaded, restore the saved values
+                this.restoreLocationLevelsFromCodes();
+                this.restoreAlamatLocationLevelsFromCodes();
+            })
+            .catch(error => {
+                console.error('Error initializing locations:', error);
+            });
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // TEMPAT LAHIR (Birth Location) Selectors
+        // ═══════════════════════════════════════════════════════════════════════
+        const provinsiSelect = document.getElementById('provinsi');
+        const kabupatenSelect = document.getElementById('kabupaten');
+        const kecamatanSelect = document.getElementById('kecamatan');
+        const desaSelect = document.getElementById('desa');
+
+        if (provinsiSelect) {
+            provinsiSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save provinsi code
+                document.getElementById('provinsi_lahir_code').value = code;
+                if (code) {
+                    this.loadKabupaten(code);
+                } else {
+                    this.clearLocationLevel('kabupaten');
+                    // Clear lower levels
+                    document.getElementById('kabupaten_lahir_code').value = '';
+                    document.getElementById('kecamatan_lahir_code').value = '';
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (kabupatenSelect) {
+            kabupatenSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save kabupaten code
+                document.getElementById('kabupaten_lahir_code').value = code;
+                if (code) {
+                    this.loadKecamatan(code);
+                } else {
+                    this.clearLocationLevel('kecamatan');
+                    // Clear lower levels
+                    document.getElementById('kecamatan_lahir_code').value = '';
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (kecamatanSelect) {
+            kecamatanSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save kecamatan code
+                document.getElementById('kecamatan_lahir_code').value = code;
+                if (code) {
+                    this.loadDesa(code);
+                } else {
+                    this.clearLocationLevel('desa');
+                    // Clear lower levels
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (desaSelect) {
+            desaSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save desa code
+                document.getElementById('desa_lahir_code').value = code;
+                this.updateTempatLahir();
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // ALAMAT DOMISILI (Address Location) Selectors
+        // ═══════════════════════════════════════════════════════════════════════
+        const provinsiAlamatSelect = document.getElementById('provinsi_alamat');
+        const kabupatenAlamatSelect = document.getElementById('kabupaten_alamat');
+        const kecamatanAlamatSelect = document.getElementById('kecamatan_alamat');
+        const desaAlamatSelect = document.getElementById('desa_alamat');
+
+        if (provinsiAlamatSelect) {
+            provinsiAlamatSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save provinsi code
+                document.getElementById('provinsi_alamat_code').value = code;
+                if (code) {
+                    this.loadKabupatenAlamat(code);
+                } else {
+                    this.clearLocationLevelAlamat('kabupaten_alamat');
+                    // Clear lower levels
+                    document.getElementById('kabupaten_alamat_code').value = '';
+                    document.getElementById('kecamatan_alamat_code').value = '';
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+                this.updateAlamatLocationCode();
+            });
+        }
+
+        if (kabupatenAlamatSelect) {
+            kabupatenAlamatSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save kabupaten code
+                document.getElementById('kabupaten_alamat_code').value = code;
+                if (code) {
+                    this.loadKecamatanAlamat(code);
+                } else {
+                    this.clearLocationLevelAlamat('kecamatan_alamat');
+                    // Clear lower levels
+                    document.getElementById('kecamatan_alamat_code').value = '';
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+                this.updateAlamatLocationCode();
+            });
+        }
+
+        if (kecamatanAlamatSelect) {
+            kecamatanAlamatSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save kecamatan code
+                document.getElementById('kecamatan_alamat_code').value = code;
+                if (code) {
+                    this.loadDesaAlamat(code);
+                } else {
+                    this.clearLocationLevelAlamat('desa_alamat');
+                    // Clear lower levels
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+                this.updateAlamatLocationCode();
+            });
+        }
+
+        if (desaAlamatSelect) {
+            desaAlamatSelect.addEventListener('change', (e) => {
+                const code = e.target.value;
+                // Save desa code
+                document.getElementById('desa_alamat_code').value = code;
+                this.updateAlamatLocationCode();
+            });
+        }
+
+        // Initialize based on existing data
+        this.restoreLocationLevelsFromCodes();
+        this.restoreAlamatLocationLevelsFromCodes();
+    },
+
+    /**
+     * Load provinsi dari API
+     */
+    async loadProvinsi() {
+        const select = document.getElementById('provinsi');
+        const spinner = document.getElementById('spinner-provinsi');
+        
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            
+            const response = await Api.get('/api/locations/provinsi');
+
+            if (response.success && response.data) {
+                if (!select) return;
+
+                // Build options
+                let html = '<option value="">— Pilih Provinsi —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading provinsi:', error);
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load kabupaten berdasarkan provinsi code
+     */
+    async loadKabupaten(provinsiCode) {
+        const select = document.getElementById('kabupaten');
+        const spinner = document.getElementById('spinner-kabupaten');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Kabupaten...</option>';
+
+            const response = await Api.get(`/api/locations/kabupaten/${provinsiCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Kabupaten —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+
+                // Clear kecamatan and desa
+                this.clearLocationLevel('kecamatan');
+                this.clearLocationLevel('desa');
+            }
+        } catch (error) {
+            console.error('Error loading kabupaten:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load kecamatan berdasarkan kabupaten code
+     */
+    async loadKecamatan(kabupatenCode) {
+        const select = document.getElementById('kecamatan');
+        const spinner = document.getElementById('spinner-kecamatan');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Kecamatan...</option>';
+
+            const response = await Api.get(`/api/locations/kecamatan/${kabupatenCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Kecamatan —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+
+                // Clear desa
+                this.clearLocationLevel('desa');
+            }
+        } catch (error) {
+            console.error('Error loading kecamatan:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load desa berdasarkan kecamatan code
+     */
+    async loadDesa(kecamatanCode) {
+        const select = document.getElementById('desa');
+        const spinner = document.getElementById('spinner-desa');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Desa...</option>';
+
+            const response = await Api.get(`/api/locations/desa/${kecamatanCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Desa —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+            }
+        } catch (error) {
+            console.error('Error loading desa:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Clear location level dan levels dibawahnya
+     */
+    clearLocationLevel(level) {
+        const levelMap = {
+            'kabupaten': { el: 'kabupaten', next: 'kecamatan' },
+            'kecamatan': { el: 'kecamatan', next: 'desa' },
+            'desa': { el: 'desa', next: null }
+        };
+
+        if (!levelMap[level]) return;
+
+        const select = document.getElementById(levelMap[level].el);
+        if (!select) return;
+
+        // Reset to default
+        select.innerHTML = `<option value="">— Pilih ${this.getLocationLabel(level)} —</option>`;
+        select.value = '';
+        select.disabled = true;
+
+        // Clear next level
+        if (levelMap[level].next) {
+            this.clearLocationLevel(levelMap[level].next);
+        }
+
+        // Update tempat_lahir
+        this.updateTempatLahir();
+    },
+
+    /**
+     * Get label untuk location level
+     */
+    getLocationLabel(level) {
+        const labels = {
+            'provinsi': 'Provinsi',
+            'kabupaten': 'Kabupaten',
+            'kecamatan': 'Kecamatan',
+            'desa': 'Desa'
+        };
+        return labels[level] || level;
+    },
+
+    /**
+     * Update hidden input tempat_lahir dengan nilai terpilih
+     */
+    updateTempatLahir() {
+        const desaSelect = document.getElementById('desa');
+        const kecamatanSelect = document.getElementById('kecamatan');
+        const kabupatenSelect = document.getElementById('kabupaten');
+        const provinsiSelect = document.getElementById('provinsi');
+        const tempatLahirInput = document.getElementById('tempat_lahir');
+
+        if (!tempatLahirInput) return;
+
+        // Prioritas: desa > kecamatan > kabupaten > provinsi
+        let code = '';
+        let name = '';
+
+        if (desaSelect && desaSelect.value) {
+            code = desaSelect.value;
+            name = desaSelect.options[desaSelect.selectedIndex].text;
+        } else if (kecamatanSelect && kecamatanSelect.value) {
+            code = kecamatanSelect.value;
+            name = kecamatanSelect.options[kecamatanSelect.selectedIndex].text;
+        } else if (kabupatenSelect && kabupatenSelect.value) {
+            code = kabupatenSelect.value;
+            name = kabupatenSelect.options[kabupatenSelect.selectedIndex].text;
+        } else if (provinsiSelect && provinsiSelect.value) {
+            code = provinsiSelect.value;
+            name = provinsiSelect.options[provinsiSelect.selectedIndex].text;
+        }
+
+        // Store code in hidden field
+        tempatLahirInput.value = code;
+        
+        console.log('Updated tempat_lahir:', { code, name });
+    },
+
+    /**
+     * Update hidden input alamat_location_code dengan nilai terpilih
+     */
+    updateAlamatLocationCode() {
+        const desaAlamatSelect = document.getElementById('desa_alamat');
+        const kecamatanAlamatSelect = document.getElementById('kecamatan_alamat');
+        const kabupatenAlamatSelect = document.getElementById('kabupaten_alamat');
+        const provinsiAlamatSelect = document.getElementById('provinsi_alamat');
+        const alamatLocationInput = document.getElementById('alamat_location_code');
+
+        if (!alamatLocationInput) return;
+
+        // Prioritas: desa > kecamatan > kabupaten > provinsi
+        let code = '';
+        let name = '';
+
+        if (desaAlamatSelect && desaAlamatSelect.value) {
+            code = desaAlamatSelect.value;
+            name = desaAlamatSelect.options[desaAlamatSelect.selectedIndex].text;
+        } else if (kecamatanAlamatSelect && kecamatanAlamatSelect.value) {
+            code = kecamatanAlamatSelect.value;
+            name = kecamatanAlamatSelect.options[kecamatanAlamatSelect.selectedIndex].text;
+        } else if (kabupatenAlamatSelect && kabupatenAlamatSelect.value) {
+            code = kabupatenAlamatSelect.value;
+            name = kabupatenAlamatSelect.options[kabupatenAlamatSelect.selectedIndex].text;
+        } else if (provinsiAlamatSelect && provinsiAlamatSelect.value) {
+            code = provinsiAlamatSelect.value;
+            name = provinsiAlamatSelect.options[provinsiAlamatSelect.selectedIndex].text;
+        }
+
+        // Store code in hidden field
+        alamatLocationInput.value = code;
+        
+        console.log('Updated alamat_location_code:', { code, name });
+    },
+
+    /**
+     * Restore Tempat Lahir location levels directly from saved codes
+     * Instead of cascading API calls, reads values directly from database
+     */
+    async restoreLocationLevelsFromCodes() {
+        const provinsiCode = document.getElementById('provinsi_lahir_code')?.value;
+        const kabupatenCode = document.getElementById('kabupaten_lahir_code')?.value;
+        const kecamatanCode = document.getElementById('kecamatan_lahir_code')?.value;
+        const desaCode = document.getElementById('desa_lahir_code')?.value;
+
+        console.log('restoreLocationLevelsFromCodes:', { provinsiCode, kabupatenCode, kecamatanCode, desaCode });
+
+        try {
+            // Load and set each level sequentially
+            if (provinsiCode) {
+                const provinsiSelect = document.getElementById('provinsi');
+                if (provinsiSelect) {
+                    console.log('Setting provinsi to:', provinsiCode);
+                    
+                    // Check if option exists
+                    const provinsiOption = provinsiSelect.querySelector(`option[value="${provinsiCode}"]`);
+                    if (provinsiOption) {
+                        provinsiSelect.value = provinsiCode;
+                        console.log('✓ Provinsi set to:', provinsiSelect.value);
+                    } else {
+                        console.warn('⚠ Provinsi option not found for code:', provinsiCode);
+                    }
+                    
+                    // Load kabupaten for this provinsi
+                    if (kabupatenCode) {
+                        await this.loadKabupaten(provinsiCode);
+                        const kabupatenSelect = document.getElementById('kabupaten');
+                        if (kabupatenSelect) {
+                            // Wait for options to be available
+                            let retries = 0;
+                            while (!kabupatenSelect.querySelector(`option[value="${kabupatenCode}"]`) && retries < 10) {
+                                await new Promise(r => setTimeout(r, 50));
+                                retries++;
+                            }
+                            kabupatenSelect.value = kabupatenCode;
+                            console.log('✓ Kabupaten set to:', kabupatenSelect.value);
+                            
+                            // Load kecamatan for this kabupaten
+                            if (kecamatanCode) {
+                                await this.loadKecamatan(kabupatenCode);
+                                const kecamatanSelect = document.getElementById('kecamatan');
+                                if (kecamatanSelect) {
+                                    retries = 0;
+                                    while (!kecamatanSelect.querySelector(`option[value="${kecamatanCode}"]`) && retries < 10) {
+                                        await new Promise(r => setTimeout(r, 50));
+                                        retries++;
+                                    }
+                                    kecamatanSelect.value = kecamatanCode;
+                                    console.log('✓ Kecamatan set to:', kecamatanSelect.value);
+                                    
+                                    // Load desa for this kecamatan
+                                    if (desaCode) {
+                                        await this.loadDesa(kecamatanCode);
+                                        const desaSelect = document.getElementById('desa');
+                                        if (desaSelect) {
+                                            retries = 0;
+                                            while (!desaSelect.querySelector(`option[value="${desaCode}"]`) && retries < 10) {
+                                                await new Promise(r => setTimeout(r, 50));
+                                                retries++;
+                                            }
+                                            desaSelect.value = desaCode;
+                                            console.log('✓ Desa set to:', desaSelect.value);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    console.warn('⚠ Provinsi select element not found');
+                }
+            } else {
+                console.log('ℹ No provinsi_lahir_code to restore');
+            }
+        } catch (error) {
+            console.error('Error restoring tempat lahir location levels:', error);
+        }
+    },
+
+    /**
+     * Restore Alamat Domisili location levels directly from saved codes
+     */
+    async restoreAlamatLocationLevelsFromCodes() {
+        const provinsiCode = document.getElementById('provinsi_alamat_code')?.value;
+        const kabupatenCode = document.getElementById('kabupaten_alamat_code')?.value;
+        const kecamatanCode = document.getElementById('kecamatan_alamat_code')?.value;
+        const desaCode = document.getElementById('desa_alamat_code')?.value;
+
+        console.log('restoreAlamatLocationLevelsFromCodes:', { provinsiCode, kabupatenCode, kecamatanCode, desaCode });
+
+        try {
+            // Load and set each level sequentially
+            if (provinsiCode) {
+                const provinsiSelect = document.getElementById('provinsi_alamat');
+                if (provinsiSelect) {
+                    console.log('Setting provinsi_alamat to:', provinsiCode);
+                    
+                    // Check if option exists
+                    const provinsiOption = provinsiSelect.querySelector(`option[value="${provinsiCode}"]`);
+                    if (provinsiOption) {
+                        provinsiSelect.value = provinsiCode;
+                        console.log('✓ Provinsi Alamat set to:', provinsiSelect.value);
+                    } else {
+                        console.warn('⚠ Provinsi Alamat option not found for code:', provinsiCode);
+                    }
+                    
+                    // Load kabupaten for this provinsi
+                    if (kabupatenCode) {
+                        await this.loadKabupatenAlamat(provinsiCode);
+                        const kabupatenSelect = document.getElementById('kabupaten_alamat');
+                        if (kabupatenSelect) {
+                            // Wait for options to be available
+                            let retries = 0;
+                            while (!kabupatenSelect.querySelector(`option[value="${kabupatenCode}"]`) && retries < 10) {
+                                await new Promise(r => setTimeout(r, 50));
+                                retries++;
+                            }
+                            kabupatenSelect.value = kabupatenCode;
+                            console.log('✓ Kabupaten Alamat set to:', kabupatenSelect.value);
+                            
+                            // Load kecamatan for this kabupaten
+                            if (kecamatanCode) {
+                                await this.loadKecamatanAlamat(kabupatenCode);
+                                const kecamatanSelect = document.getElementById('kecamatan_alamat');
+                                if (kecamatanSelect) {
+                                    retries = 0;
+                                    while (!kecamatanSelect.querySelector(`option[value="${kecamatanCode}"]`) && retries < 10) {
+                                        await new Promise(r => setTimeout(r, 50));
+                                        retries++;
+                                    }
+                                    kecamatanSelect.value = kecamatanCode;
+                                    console.log('✓ Kecamatan Alamat set to:', kecamatanSelect.value);
+                                    
+                                    // Load desa for this kecamatan
+                                    if (desaCode) {
+                                        await this.loadDesaAlamat(kecamatanCode);
+                                        const desaSelect = document.getElementById('desa_alamat');
+                                        if (desaSelect) {
+                                            retries = 0;
+                                            while (!desaSelect.querySelector(`option[value="${desaCode}"]`) && retries < 10) {
+                                                await new Promise(r => setTimeout(r, 50));
+                                                retries++;
+                                            }
+                                            desaSelect.value = desaCode;
+                                            console.log('✓ Desa Alamat set to:', desaSelect.value);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    console.warn('⚠ Provinsi Alamat select element not found');
+                }
+            } else {
+                console.log('ℹ No provinsi_alamat_code to restore');
+            }
+        } catch (error) {
+            console.error('Error restoring alamat domisili location levels:', error);
+        }
+    },
+
+    /**
+     * Restore location values dari existing data
+     */
+    async restoreLocationFromData() {
+        const tempatLahirInput = document.getElementById('tempat_lahir');
+
+        // Jika tidak ada data, tidak perlu restore
+        if (!tempatLahirInput || !tempatLahirInput.value) {
+            return;
+        }
+
+        const code = tempatLahirInput.value;
+
+        // Get hierarchy untuk code ini
+        try {
+            const response = await Api.get(`/api/locations/hierarchy/${code}`);
+
+            if (response.success && response.data && Array.isArray(response.data)) {
+                const hierarchy = response.data;
+
+                // Restore setiap level
+                for (const item of hierarchy) {
+                    if (item.parent_code === '0') {
+                        // Ini provinsi
+                        const provinsiSelect = document.getElementById('provinsi');
+                        if (provinsiSelect) {
+                            provinsiSelect.value = item.code;
+                            // Wait untuk loadKabupaten selesai
+                            await this.loadKabupaten(item.code);
+                        }
+                    } else if (item.code && item.code.length === 4) {
+                        // Mungkin kabupaten
+                        const kabupatenSelect = document.getElementById('kabupaten');
+                        if (kabupatenSelect) {
+                            // Check if option exists
+                            const option = kabupatenSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                kabupatenSelect.value = item.code;
+                                await this.loadKecamatan(item.code);
+                            }
+                        }
+                    } else if (item.code && item.code.length === 7) {
+                        // Mungkin kecamatan
+                        const kecamatanSelect = document.getElementById('kecamatan');
+                        if (kecamatanSelect) {
+                            const option = kecamatanSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                kecamatanSelect.value = item.code;
+                                await this.loadDesa(item.code);
+                            }
+                        }
+                    } else if (item.code && item.code.length === 10) {
+                        // Ini desa
+                        const desaSelect = document.getElementById('desa');
+                        if (desaSelect) {
+                            const option = desaSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                desaSelect.value = item.code;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error restoring location:', error);
+        }
+    },
+
+    /**
+     * Restore Alamat Location selectors dari hidden field
+     */
+    async restoreAlamatLocationFromData() {
+        const alamatCodeInput = document.getElementById('alamat_location_code');
+
+        // Jika tidak ada data, tidak perlu restore
+        if (!alamatCodeInput || !alamatCodeInput.value) {
+            return;
+        }
+
+        const code = alamatCodeInput.value;
+
+        // Get hierarchy untuk code ini
+        try {
+            const response = await Api.get(`/api/locations/hierarchy/${code}`);
+
+            if (response.success && response.data && Array.isArray(response.data)) {
+                const hierarchy = response.data;
+
+                // Restore setiap level untuk alamat fields
+                for (const item of hierarchy) {
+                    if (item.parent_code === '0') {
+                        // Ini provinsi
+                        const provinsiSelect = document.getElementById('provinsi_alamat');
+                        if (provinsiSelect) {
+                            provinsiSelect.value = item.code;
+                            // Wait untuk loadKabupatenAlamat selesai
+                            await this.loadKabupatenAlamat(item.code);
+                        }
+                    } else if (item.code && item.code.length === 4) {
+                        // Mungkin kabupaten
+                        const kabupatenSelect = document.getElementById('kabupaten_alamat');
+                        if (kabupatenSelect) {
+                            // Check if option exists
+                            const option = kabupatenSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                kabupatenSelect.value = item.code;
+                                await this.loadKecamatanAlamat(item.code);
+                            }
+                        }
+                    } else if (item.code && item.code.length === 7) {
+                        // Mungkin kecamatan
+                        const kecamatanSelect = document.getElementById('kecamatan_alamat');
+                        if (kecamatanSelect) {
+                            const option = kecamatanSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                kecamatanSelect.value = item.code;
+                                await this.loadDesaAlamat(item.code);
+                            }
+                        }
+                    } else if (item.code && item.code.length === 10) {
+                        // Ini desa
+                        const desaSelect = document.getElementById('desa_alamat');
+                        if (desaSelect) {
+                            const option = desaSelect.querySelector(`option[value="${item.code}"]`);
+                            if (option) {
+                                desaSelect.value = item.code;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error restoring alamat location:', error);
+        }
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // ADDRESS LOCATION FUNCTIONS (Alamat Domisili)
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Load provinsi untuk alamat dari API
+     */
+    async loadProvinsiAlamat() {
+        const select = document.getElementById('provinsi_alamat');
+        const spinner = document.getElementById('spinner-provinsi-alamat');
+        
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            
+            const response = await Api.get('/api/locations/provinsi');
+
+            if (response.success && response.data) {
+                if (!select) return;
+
+                // Build options
+                let html = '<option value="">— Pilih Provinsi —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading provinsi alamat:', error);
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load kabupaten untuk alamat berdasarkan provinsi code
+     */
+    async loadKabupatenAlamat(provinsiCode) {
+        const select = document.getElementById('kabupaten_alamat');
+        const spinner = document.getElementById('spinner-kabupaten-alamat');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Kabupaten...</option>';
+
+            const response = await Api.get(`/api/locations/kabupaten/${provinsiCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Kabupaten —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+
+                // Clear kecamatan and desa
+                this.clearLocationLevelAlamat('kecamatan_alamat');
+                this.clearLocationLevelAlamat('desa_alamat');
+            }
+        } catch (error) {
+            console.error('Error loading kabupaten alamat:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load kecamatan untuk alamat berdasarkan kabupaten code
+     */
+    async loadKecamatanAlamat(kabupatenCode) {
+        const select = document.getElementById('kecamatan_alamat');
+        const spinner = document.getElementById('spinner-kecamatan-alamat');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Kecamatan...</option>';
+
+            const response = await Api.get(`/api/locations/kecamatan/${kabupatenCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Kecamatan —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+
+                // Clear desa
+                this.clearLocationLevelAlamat('desa_alamat');
+            }
+        } catch (error) {
+            console.error('Error loading kecamatan alamat:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Load desa untuk alamat berdasarkan kecamatan code
+     */
+    async loadDesaAlamat(kecamatanCode) {
+        const select = document.getElementById('desa_alamat');
+        const spinner = document.getElementById('spinner-desa-alamat');
+        if (!select) return;
+
+        try {
+            // Show loading state
+            if (spinner) spinner.style.display = 'inline-block';
+            select.disabled = true;
+            select.innerHTML = '<option value="">⏳ Memuat Desa...</option>';
+
+            const response = await Api.get(`/api/locations/desa/${kecamatanCode}`);
+
+            if (response.success && response.data) {
+                // Build options
+                let html = '<option value="">— Pilih Desa —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+
+                select.innerHTML = html;
+                select.disabled = false;
+            }
+        } catch (error) {
+            console.error('Error loading desa alamat:', error);
+            select.innerHTML = '<option value="">❌ Error memuat data</option>';
+            select.disabled = true;
+        } finally {
+            // Hide loading state
+            if (spinner) spinner.style.display = 'none';
+        }
+    },
+
+    /**
+     * Clear location level untuk alamat dan levels dibawahnya
+     */
+    clearLocationLevelAlamat(level) {
+        const levelMap = {
+            'kabupaten_alamat': { el: 'kabupaten_alamat', next: 'kecamatan_alamat' },
+            'kecamatan_alamat': { el: 'kecamatan_alamat', next: 'desa_alamat' },
+            'desa_alamat': { el: 'desa_alamat', next: null }
+        };
+
+        if (!levelMap[level]) return;
+
+        const select = document.getElementById(levelMap[level].el);
+        if (!select) return;
+
+        // Reset to default
+        const levelName = level.replace('_alamat', '');
+        select.innerHTML = `<option value="">— Pilih ${this.getLocationLabel(levelName)} —</option>`;
+        select.value = '';
+        select.disabled = true;
+
+        // Clear next level
+        if (levelMap[level].next) {
+            this.clearLocationLevelAlamat(levelMap[level].next);
+        }
+    },
+
+    /**
+     * Switch tab aktif
      */
     switchTab(tabName) {
         // Remove active class from all buttons and panes

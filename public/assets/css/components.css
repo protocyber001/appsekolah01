@@ -463,10 +463,13 @@ select.form-control {
 
 .tab-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 24px;
     border-bottom: 2px solid var(--bg);
     padding-bottom: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .tab-btn {
@@ -479,7 +482,8 @@ select.form-control {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    white-space: nowrap;
+    white-space: normal;
+    flex-shrink: 0;
 }
 
 .tab-btn:hover {
@@ -542,6 +546,26 @@ select.form-control {
     .form-actions .btn {
         width: 100%;
         min-width: unset;
+    }
+    
+    /* ── Tab Navigation Responsive ──────────────────────────────── */
+    .tab-nav {
+        gap: 6px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        margin-left: -20px;
+        margin-right: -20px;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    
+    .tab-btn {
+        padding: 10px 14px;
+        font-size: 13px;
+        text-align: center;
+        flex-shrink: 0;
+        min-width: max-content;
     }
 }
 

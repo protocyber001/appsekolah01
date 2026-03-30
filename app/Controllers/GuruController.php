@@ -273,10 +273,25 @@ class GuruController extends Controller
         $passwordConf   = $this->getPost('password_confirmation', '');
         $nip            = trim($this->getPost('nip', ''));
         $jenisKelamin   = $this->getPost('jenis_kelamin', '');
+        $gelarBelakang  = trim($this->getPost('gelar_belakang', ''));
         $tempatLahir    = trim($this->getPost('tempat_lahir', ''));
         $tanggalLahir   = $this->getPost('tanggal_lahir', '');
         $noHp           = trim($this->getPost('no_hp', ''));
         $alamat         = trim($this->getPost('alamat', ''));
+        $alamatLocationCode = trim($this->getPost('alamat_location_code', ''));
+        
+        // Extract separate location codes for Tempat Lahir
+        $provinsiLahirCode  = trim($this->getPost('provinsi_lahir_code', ''));
+        $kabupatenLahirCode = trim($this->getPost('kabupaten_lahir_code', ''));
+        $kecamatanLahirCode = trim($this->getPost('kecamatan_lahir_code', ''));
+        $desaLahirCode      = trim($this->getPost('desa_lahir_code', ''));
+        
+        // Extract separate location codes for Alamat Domisili
+        $provinsiAlamatCode  = trim($this->getPost('provinsi_alamat_code', ''));
+        $kabupatenAlamatCode = trim($this->getPost('kabupaten_alamat_code', ''));
+        $kecamatanAlamatCode = trim($this->getPost('kecamatan_alamat_code', ''));
+        $desaAlamatCode      = trim($this->getPost('desa_alamat_code', ''));
+        
         $status         = $this->getPost('status', $guru['status']);
         $mapelIds       = $this->getPost('mapel_ids', []);
 // Validasi
@@ -362,13 +377,25 @@ class GuruController extends Controller
         }
 
         $guruData = [
-            'nip'            => $nip,
-            'jenis_kelamin'  => $jenisKelamin,
-            'tempat_lahir'   => $tempatLahir,
-            'tanggal_lahir'  => $tanggalLahir,
-            'no_hp'          => $noHp,
-            'alamat'         => $alamat,
-            'status'         => $status
+            'nip'                   => $nip,
+            'gelar_belakang'        => $gelarBelakang,
+            'jenis_kelamin'         => $jenisKelamin,
+            'tempat_lahir'          => $tempatLahir,
+            'tanggal_lahir'         => $tanggalLahir,
+            'no_hp'                 => $noHp,
+            'alamat'                => $alamat,
+            'alamat_location_code'  => $alamatLocationCode,
+            // Separate location codes for Tempat Lahir
+            'provinsi_lahir_code'   => $provinsiLahirCode,
+            'kabupaten_lahir_code'  => $kabupatenLahirCode,
+            'kecamatan_lahir_code'  => $kecamatanLahirCode,
+            'desa_lahir_code'       => $desaLahirCode,
+            // Separate location codes for Alamat Domisili
+            'provinsi_alamat_code'  => $provinsiAlamatCode,
+            'kabupaten_alamat_code' => $kabupatenAlamatCode,
+            'kecamatan_alamat_code' => $kecamatanAlamatCode,
+            'desa_alamat_code'      => $desaAlamatCode,
+            'status'                => $status
         ];
         if ($fotoFilename !== null) {
             $guruData['foto'] = $fotoFilename;
@@ -393,7 +420,7 @@ class GuruController extends Controller
                     return;
                 } else {
                     $_SESSION['flash_success'] = 'Data guru berhasil diperbarui.';
-                    $this->redirect('/guru');
+                    $this->redirect('/guru/' . $id . '/edit');
                     return;
                 }
             }

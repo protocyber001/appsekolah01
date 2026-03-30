@@ -304,6 +304,17 @@ class SiswaController extends Controller
         $kelasId        = (int) $this->getPost('kelas_id', 0);
         $tanggalMasuk   = $this->getPost('tanggal_masuk', $siswa['tanggal_masuk']);
         $status         = $this->getPost('status', $siswa['status']);
+
+        // LOCATION CODES — Tempat Lahir & Alamat
+        $provinsiLahirCode      = trim($this->getPost('provinsi_lahir_code', ''));
+        $kabupatenLahirCode     = trim($this->getPost('kabupaten_lahir_code', ''));
+        $kecamatanLahirCode     = trim($this->getPost('kecamatan_lahir_code', ''));
+        $desaLahirCode          = trim($this->getPost('desa_lahir_code', ''));
+        $provinsiAlamatCode     = trim($this->getPost('provinsi_alamat_code', ''));
+        $kabupatenAlamatCode    = trim($this->getPost('kabupaten_alamat_code', ''));
+        $kecamatanAlamatCode    = trim($this->getPost('kecamatan_alamat_code', ''));
+        $desaAlamatCode         = trim($this->getPost('desa_alamat_code', ''));
+
 // Validasi
         $errors = [];
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
@@ -385,22 +396,31 @@ class SiswaController extends Controller
 
         // Siapkan data
         $siswaData = [
-            'nisn'           => $nisn,
-            'nis'            => $nis,
-            'jenis_kelamin'  => $jenisKelamin,
-            'tempat_lahir'   => $tempatLahir,
-            'tanggal_lahir'  => $tanggalLahir,
-            'agama'          => $agama,
-            'no_hp'          => $noHp,
-            'nama_ayah'      => $namaAyah,
-            'nama_ibu'       => $namaIbu,
-            'pekerjaan_ayah' => $pekerjaanAyah,
-            'pekerjaan_ibu'  => $pekerjaanIbu,
-            'no_hp_ortu'     => $noHpOrtu,
-            'alamat'         => $alamat,
-            'kelas_id'       => $kelasId,
-            'tanggal_masuk'  => $tanggalMasuk,
-            'status'         => $status
+            'nisn'                  => $nisn,
+            'nis'                   => $nis,
+            'jenis_kelamin'         => $jenisKelamin,
+            'tempat_lahir'          => $tempatLahir,
+            'tanggal_lahir'         => $tanggalLahir,
+            'agama'                 => $agama,
+            'no_hp'                 => $noHp,
+            'nama_ayah'             => $namaAyah,
+            'nama_ibu'              => $namaIbu,
+            'pekerjaan_ayah'        => $pekerjaanAyah,
+            'pekerjaan_ibu'         => $pekerjaanIbu,
+            'no_hp_ortu'            => $noHpOrtu,
+            'alamat'                => $alamat,
+            'kelas_id'              => $kelasId,
+            'tanggal_masuk'         => $tanggalMasuk,
+            'status'                => $status,
+            // Location codes
+            'provinsi_lahir_code'   => $provinsiLahirCode ?: null,
+            'kabupaten_lahir_code'  => $kabupatenLahirCode ?: null,
+            'kecamatan_lahir_code'  => $kecamatanLahirCode ?: null,
+            'desa_lahir_code'       => $desaLahirCode ?: null,
+            'provinsi_alamat_code'  => $provinsiAlamatCode ?: null,
+            'kabupaten_alamat_code' => $kabupatenAlamatCode ?: null,
+            'kecamatan_alamat_code' => $kecamatanAlamatCode ?: null,
+            'desa_alamat_code'      => $desaAlamatCode ?: null
         ];
         if ($fotoFilename !== null) {
             $siswaData['foto'] = $fotoFilename;
@@ -427,7 +447,7 @@ class SiswaController extends Controller
                 Response::success('Data siswa berhasil diperbarui.');
             } else {
                 $_SESSION['flash_success'] = 'Data siswa berhasil diperbarui.';
-                $this->redirect('/siswa');
+                $this->redirect('/siswa/' . $id . '/edit');
             }
         } catch (Exception $e) {
             error_log("SiswaController::update error: " . $e->getMessage());

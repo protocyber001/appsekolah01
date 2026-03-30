@@ -75,7 +75,7 @@ class Router
             // {slug} → ([a-z0-9-]+)
             // {siswa_id}, {guru_id}, {kelas_id}, {user_id}, etc → ([0-9]+)
             // {any} → ([^/]+)
-            $pattern = preg_replace_callback('/\{([a-z_]+)\}/', function ($matches) {
+            $pattern = preg_replace_callback('/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/', function ($matches) {
                 $paramName = $matches[1];
                 if ($paramName === 'id' || strpos($paramName, '_id') !== false) {
                     return '([0-9]+)';

@@ -139,12 +139,36 @@
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
-                        <label for="tempat_lahir">Tempat Lahir</label>
-                        <input type="text" id="tempat_lahir" name="tempat_lahir" 
-                               class="form-control" maxlength="100"
-                               value="<?= htmlspecialchars($siswa['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="form-group" style="flex: 0 0 100%;">
+                        <label for="provinsi_lahir">Provinsi Tempat Lahir</label>
+                        <select id="provinsi_lahir" name="provinsi_lahir" class="form-control">
+                            <option value="">— Pilih Provinsi —</option>
+                        </select>
                     </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kabupaten_lahir">Kabupaten/Kota</label>
+                        <select id="kabupaten_lahir" name="kabupaten_lahir" class="form-control">
+                            <option value="">— Pilih Kabupaten —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="kecamatan_lahir">Kecamatan</label>
+                        <select id="kecamatan_lahir" name="kecamatan_lahir" class="form-control">
+                            <option value="">— Pilih Kecamatan —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="desa_lahir">Desa/Kelurahan</label>
+                        <select id="desa_lahir" name="desa_lahir" class="form-control">
+                            <option value="">— Pilih Desa —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
                     <div class="form-group">
                         <label for="tanggal_lahir">Tanggal Lahir <span class="required">*</span></label>
                         <input type="date" id="tanggal_lahir" name="tanggal_lahir" 
@@ -153,6 +177,13 @@
                         <span class="form-error" id="error-tanggal_lahir"></span>
                     </div>
                 </div>
+
+                <!-- Hidden fields untuk store location codes -->
+                <input type="hidden" id="provinsi_lahir_code" name="provinsi_lahir_code" value="<?= htmlspecialchars($siswa['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="kabupaten_lahir_code" name="kabupaten_lahir_code" value="<?= htmlspecialchars($siswa['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="kecamatan_lahir_code" name="kecamatan_lahir_code" value="<?= htmlspecialchars($siswa['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="desa_lahir_code" name="desa_lahir_code" value="<?= htmlspecialchars($siswa['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars($siswa['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                 <div class="form-row">
                     <div class="form-group">
@@ -178,10 +209,47 @@
                     </div>
                 </div>
 
+                <!-- Alamat Location Selector Block -->
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0 0 100%;">
+                        <label for="provinsi_alamat_siswa">Provinsi Alamat</label>
+                        <select id="provinsi_alamat_siswa" name="provinsi_alamat_siswa" class="form-control">
+                            <option value="">— Pilih Provinsi —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kabupaten_alamat_siswa">Kabupaten/Kota</label>
+                        <select id="kabupaten_alamat_siswa" name="kabupaten_alamat_siswa" class="form-control">
+                            <option value="">— Pilih Kabupaten —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="kecamatan_alamat_siswa">Kecamatan</label>
+                        <select id="kecamatan_alamat_siswa" name="kecamatan_alamat_siswa" class="form-control">
+                            <option value="">— Pilih Kecamatan —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="desa_alamat_siswa">Desa/Kelurahan</label>
+                        <select id="desa_alamat_siswa" name="desa_alamat_siswa" class="form-control">
+                            <option value="">— Pilih Desa —</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="alamat">Alamat Lengkap</label>
                     <textarea id="alamat" name="alamat" class="form-control" rows="3"><?= htmlspecialchars($siswa['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
+
+                <!-- Hidden fields untuk store alamat location codes -->
+                <input type="hidden" id="provinsi_alamat_code" name="provinsi_alamat_code" value="<?= htmlspecialchars($siswa['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="kabupaten_alamat_code" name="kabupaten_alamat_code" value="<?= htmlspecialchars($siswa['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="kecamatan_alamat_code" name="kecamatan_alamat_code" value="<?= htmlspecialchars($siswa['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="desa_alamat_code" name="desa_alamat_code" value="<?= htmlspecialchars($siswa['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <!-- Tab 3: Data Orang Tua -->
@@ -229,15 +297,16 @@
             <!-- Tab 4: Foto Siswa -->
             <div class="tab-pane" data-tab="foto">
                 <div class="form-group">
-                    <?php if (!empty($siswa['foto'])) :
-                        ?>
-                        <div class="foto-current">
-                            <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) ?>" 
-                                 alt="Foto siswa" class="foto-thumbnail" id="current-foto">
-                            <small>Foto saat ini</small>
+                    <div class="foto-current">
+                        <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) : '#' ?>" 
+                             alt="Foto siswa" class="foto-thumbnail" id="current-foto"
+                             style="<?= empty($siswa['foto']) ? 'display:none;' : '' ?>"
+                             onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='block'; this.style.display='none';">
+                        <div class="foto-placeholder" style="width: 150px; height: 150px; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; <?= !empty($siswa['foto']) ? 'display:none;' : '' ?>">
+                            <span style="font-size: 48px; color: #999;">📷</span>
                         </div>
-                        <?php
-                    endif; ?>
+                        <small style="<?= empty($siswa['foto']) ? 'color: #999;' : '' ?>"><?= !empty($siswa['foto']) ? 'Foto saat ini' : 'Belum ada foto' ?></small>
+                    </div>
                     <label for="foto">Upload Foto Baru</label>
                     <input type="file" id="foto" name="foto" 
                            class="form-control" accept="image/jpeg,image/png,image/webp">

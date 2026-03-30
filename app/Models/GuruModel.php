@@ -418,6 +418,15 @@ class GuruModel extends Model
                     tanggal_lahir = :tanggal_lahir,
                     no_hp = :no_hp,
                     alamat = :alamat,
+                    alamat_location_code = :alamat_location_code,
+                    provinsi_lahir_code = :provinsi_lahir_code,
+                    kabupaten_lahir_code = :kabupaten_lahir_code,
+                    kecamatan_lahir_code = :kecamatan_lahir_code,
+                    desa_lahir_code = :desa_lahir_code,
+                    provinsi_alamat_code = :provinsi_alamat_code,
+                    kabupaten_alamat_code = :kabupaten_alamat_code,
+                    kecamatan_alamat_code = :kecamatan_alamat_code,
+                    desa_alamat_code = :desa_alamat_code,
                     updated_at = NOW()
                 WHERE id = :id
             ";
@@ -435,6 +444,15 @@ class GuruModel extends Model
                         ':tanggal_lahir'  => $guruData['tanggal_lahir'] ?? null,
                         ':no_hp'          => $guruData['no_hp'] ?? null,
                         ':alamat'         => $guruData['alamat'] ?? null,
+                        ':alamat_location_code' => $guruData['alamat_location_code'] ?? null,
+                        ':provinsi_lahir_code'   => $guruData['provinsi_lahir_code'] ?? null,
+                        ':kabupaten_lahir_code'  => $guruData['kabupaten_lahir_code'] ?? null,
+                        ':kecamatan_lahir_code'  => $guruData['kecamatan_lahir_code'] ?? null,
+                        ':desa_lahir_code'       => $guruData['desa_lahir_code'] ?? null,
+                        ':provinsi_alamat_code'  => $guruData['provinsi_alamat_code'] ?? null,
+                        ':kabupaten_alamat_code' => $guruData['kabupaten_alamat_code'] ?? null,
+                        ':kecamatan_alamat_code' => $guruData['kecamatan_alamat_code'] ?? null,
+                        ':desa_alamat_code'      => $guruData['desa_alamat_code'] ?? null,
                         ':id'             => $id
                     ];
                     if (isset($guruData['foto'])) {

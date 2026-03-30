@@ -296,6 +296,14 @@ class SiswaModel extends Model
                     alamat = :alamat,
                     tanggal_masuk = :tanggal_masuk,
                     status = :status,
+                    provinsi_lahir_code = :provinsi_lahir_code,
+                    kabupaten_lahir_code = :kabupaten_lahir_code,
+                    kecamatan_lahir_code = :kecamatan_lahir_code,
+                    desa_lahir_code = :desa_lahir_code,
+                    provinsi_alamat_code = :provinsi_alamat_code,
+                    kabupaten_alamat_code = :kabupaten_alamat_code,
+                    kecamatan_alamat_code = :kecamatan_alamat_code,
+                    desa_alamat_code = :desa_alamat_code,
                     updated_at = NOW()
                 WHERE id = :id
             ";
@@ -305,22 +313,30 @@ class SiswaModel extends Model
             }
 
                     $paramsSiswa = [
-                        ':nisn'           => $siswaData['nisn'],
-                        ':nis'            => $siswaData['nis'],
-                        ':jenis_kelamin'  => $siswaData['jenis_kelamin'],
-                        ':tempat_lahir'   => $siswaData['tempat_lahir'] ?? null,
-                        ':tanggal_lahir'  => $siswaData['tanggal_lahir'] ?? null,
-                        ':agama'          => $siswaData['agama'] ?? null,
-                        ':no_hp'          => $siswaData['no_hp'] ?? null,
-                        ':nama_ayah'      => $siswaData['nama_ayah'] ?? null,
-                        ':nama_ibu'       => $siswaData['nama_ibu'] ?? null,
-                        ':pekerjaan_ayah' => $siswaData['pekerjaan_ayah'] ?? null,
-                        ':pekerjaan_ibu'  => $siswaData['pekerjaan_ibu'] ?? null,
-                        ':no_hp_ortu'     => $siswaData['no_hp_ortu'] ?? null,
-                        ':alamat'         => $siswaData['alamat'] ?? null,
-                        ':tanggal_masuk'  => $siswaData['tanggal_masuk'] ?? date('Y-m-d'),
-                        ':status'         => $siswaData['status'] ?? 'aktif',
-                        ':id'             => $id
+                        ':nisn'                  => $siswaData['nisn'],
+                        ':nis'                   => $siswaData['nis'],
+                        ':jenis_kelamin'        => $siswaData['jenis_kelamin'],
+                        ':tempat_lahir'         => $siswaData['tempat_lahir'] ?? null,
+                        ':tanggal_lahir'        => $siswaData['tanggal_lahir'] ?? null,
+                        ':agama'                => $siswaData['agama'] ?? null,
+                        ':no_hp'                => $siswaData['no_hp'] ?? null,
+                        ':nama_ayah'            => $siswaData['nama_ayah'] ?? null,
+                        ':nama_ibu'             => $siswaData['nama_ibu'] ?? null,
+                        ':pekerjaan_ayah'       => $siswaData['pekerjaan_ayah'] ?? null,
+                        ':pekerjaan_ibu'        => $siswaData['pekerjaan_ibu'] ?? null,
+                        ':no_hp_ortu'           => $siswaData['no_hp_ortu'] ?? null,
+                        ':alamat'               => $siswaData['alamat'] ?? null,
+                        ':tanggal_masuk'        => $siswaData['tanggal_masuk'] ?? date('Y-m-d'),
+                        ':status'               => $siswaData['status'] ?? 'aktif',
+                        ':provinsi_lahir_code'  => $siswaData['provinsi_lahir_code'] ?? null,
+                        ':kabupaten_lahir_code' => $siswaData['kabupaten_lahir_code'] ?? null,
+                        ':kecamatan_lahir_code' => $siswaData['kecamatan_lahir_code'] ?? null,
+                        ':desa_lahir_code'      => $siswaData['desa_lahir_code'] ?? null,
+                        ':provinsi_alamat_code' => $siswaData['provinsi_alamat_code'] ?? null,
+                        ':kabupaten_alamat_code' => $siswaData['kabupaten_alamat_code'] ?? null,
+                        ':kecamatan_alamat_code' => $siswaData['kecamatan_alamat_code'] ?? null,
+                        ':desa_alamat_code'     => $siswaData['desa_alamat_code'] ?? null,
+                        ':id'                   => $id
                     ];
                     if (isset($siswaData['foto'])) {
                         $paramsSiswa[':foto'] = $siswaData['foto'];

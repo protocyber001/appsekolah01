@@ -771,6 +771,9 @@ const SiswaModule = {
      * Event binding untuk form (create/edit)
      */
     bindFormEvents() {
+        // Initialize location selectors
+        this.initLocationSelectors();
+
         // Tab switching
         const tabButtons = document.querySelectorAll('.tab-btn');
         if (tabButtons.length > 0) {
@@ -1041,6 +1044,331 @@ const SiswaModule = {
         const digits = Math.floor(Math.random() * 900) + 100; // 100-999
 
         return `${word1}-${word2}-${word3}-${digits}`;
+    },
+
+    /**
+     * Initialize location selectors for Tempat Lahir and Alamat
+     */
+    initLocationSelectors() {
+        // Load provinsi options
+        Promise.all([
+            this.loadProvinsiLahir(),
+            this.loadProvinsiAlamat()
+        ]).then(() => {
+            this.restoreLocationLahirFromCodes();
+            this.restoreLocationAlamatFromCodes();
+        }).catch(error => {
+            console.error('Error initializing locations:', error);
+        });
+
+        // Tempat Lahir change handlers
+        const provLahir = document.getElementById('provinsi_lahir');
+        const kabLahir = document.getElementById('kabupaten_lahir');
+        const kecLahir = document.getElementById('kecamatan_lahir');
+        const desLahir = document.getElementById('desa_lahir');
+
+        if (provLahir) {
+            provLahir.addEventListener('change', async (e) => {
+                document.getElementById('provinsi_lahir_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadKabupatenLahir(e.target.value);
+                    // Clear lower levels
+                    document.getElementById('kabupaten_lahir_code').value = '';
+                    document.getElementById('kecamatan_lahir_code').value = '';
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (kabLahir) {
+            kabLahir.addEventListener('change', async (e) => {
+                document.getElementById('kabupaten_lahir_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadKecamatanLahir(e.target.value);
+                    document.getElementById('kecamatan_lahir_code').value = '';
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (kecLahir) {
+            kecLahir.addEventListener('change', async (e) => {
+                document.getElementById('kecamatan_lahir_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadDesaLahir(e.target.value);
+                    document.getElementById('desa_lahir_code').value = '';
+                }
+            });
+        }
+
+        if (desLahir) {
+            desLahir.addEventListener('change', (e) => {
+                document.getElementById('desa_lahir_code').value = e.target.value;
+            });
+        }
+
+        // Alamat change handlers
+        const provAlamat = document.getElementById('provinsi_alamat_siswa');
+        const kabAlamat = document.getElementById('kabupaten_alamat_siswa');
+        const kecAlamat = document.getElementById('kecamatan_alamat_siswa');
+        const desAlamat = document.getElementById('desa_alamat_siswa');
+
+        if (provAlamat) {
+            provAlamat.addEventListener('change', async (e) => {
+                document.getElementById('provinsi_alamat_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadKabupatenAlamat(e.target.value);
+                    document.getElementById('kabupaten_alamat_code').value = '';
+                    document.getElementById('kecamatan_alamat_code').value = '';
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+            });
+        }
+
+        if (kabAlamat) {
+            kabAlamat.addEventListener('change', async (e) => {
+                document.getElementById('kabupaten_alamat_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadKecamatanAlamat(e.target.value);
+                    document.getElementById('kecamatan_alamat_code').value = '';
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+            });
+        }
+
+        if (kecAlamat) {
+            kecAlamat.addEventListener('change', async (e) => {
+                document.getElementById('kecamatan_alamat_code').value = e.target.value;
+                if (e.target.value) {
+                    await this.loadDesaAlamat(e.target.value);
+                    document.getElementById('desa_alamat_code').value = '';
+                }
+            });
+        }
+
+        if (desAlamat) {
+            desAlamat.addEventListener('change', (e) => {
+                document.getElementById('desa_alamat_code').value = e.target.value;
+            });
+        }
+    },
+
+    async loadProvinsiLahir() {
+        const select = document.getElementById('provinsi_lahir');
+        if (!select) return;
+        try {
+            const response = await Api.get('/api/locations/provinsi');
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Provinsi —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading provinsi lahir:', error);
+        }
+    },
+
+    async loadKabupatenLahir(code) {
+        const select = document.getElementById('kabupaten_lahir');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/kabupaten/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Kabupaten —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading kabupaten:', error);
+        }
+    },
+
+    async loadKecamatanLahir(code) {
+        const select = document.getElementById('kecamatan_lahir');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/kecamatan/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Kecamatan —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading kecamatan:', error);
+        }
+    },
+
+    async loadDesaLahir(code) {
+        const select = document.getElementById('desa_lahir');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/desa/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Desa —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading desa:', error);
+        }
+    },
+
+    async loadProvinsiAlamat() {
+        const select = document.getElementById('provinsi_alamat_siswa');
+        if (!select) return;
+        try {
+            const response = await Api.get('/api/locations/provinsi');
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Provinsi —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading provinsi alamat:', error);
+        }
+    },
+
+    async loadKabupatenAlamat(code) {
+        const select = document.getElementById('kabupaten_alamat_siswa');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/kabupaten/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Kabupaten —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading kabupaten alamat:', error);
+        }
+    },
+
+    async loadKecamatanAlamat(code) {
+        const select = document.getElementById('kecamatan_alamat_siswa');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/kecamatan/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Kecamatan —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading kecamatan alamat:', error);
+        }
+    },
+
+    async loadDesaAlamat(code) {
+        const select = document.getElementById('desa_alamat_siswa');
+        if (!select) return;
+        try {
+            const response = await Api.get(`/api/locations/desa/${code}`);
+            if (response.success && response.data) {
+                let html = '<option value="">— Pilih Desa —</option>';
+                response.data.forEach(item => {
+                    html += `<option value="${Utils.escapeHtml(item.code)}">${Utils.escapeHtml(item.name)}</option>`;
+                });
+                select.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Error loading desa alamat:', error);
+        }
+    },
+
+    async restoreLocationLahirFromCodes() {
+        const provCode = document.getElementById('provinsi_lahir_code')?.value;
+        if (!provCode) return;
+
+        try {
+            const provSelect = document.getElementById('provinsi_lahir');
+            if (provSelect && provSelect.querySelector(`option[value="${provCode}"]`)) {
+                provSelect.value = provCode;
+
+                const kabCode = document.getElementById('kabupaten_lahir_code')?.value;
+                if (kabCode) {
+                    await this.loadKabupatenLahir(provCode);
+                    const kabSelect = document.getElementById('kabupaten_lahir');
+                    if (kabSelect && kabSelect.querySelector(`option[value="${kabCode}"]`)) {
+                        kabSelect.value = kabCode;
+
+                        const kecCode = document.getElementById('kecamatan_lahir_code')?.value;
+                        if (kecCode) {
+                            await this.loadKecamatanLahir(kabCode);
+                            const kecSelect = document.getElementById('kecamatan_lahir');
+                            if (kecSelect && kecSelect.querySelector(`option[value="${kecCode}"]`)) {
+                                kecSelect.value = kecCode;
+
+                                const desCode = document.getElementById('desa_lahir_code')?.value;
+                                if (desCode) {
+                                    await this.loadDesaLahir(kecCode);
+                                    const desSelect = document.getElementById('desa_lahir');
+                                    if (desSelect && desSelect.querySelector(`option[value="${desCode}"]`)) {
+                                        desSelect.value = desCode;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error restoring tempat lahir:', error);
+        }
+    },
+
+    async restoreLocationAlamatFromCodes() {
+        const provCode = document.getElementById('provinsi_alamat_code')?.value;
+        if (!provCode) return;
+
+        try {
+            const provSelect = document.getElementById('provinsi_alamat_siswa');
+            if (provSelect && provSelect.querySelector(`option[value="${provCode}"]`)) {
+                provSelect.value = provCode;
+
+                const kabCode = document.getElementById('kabupaten_alamat_code')?.value;
+                if (kabCode) {
+                    await this.loadKabupatenAlamat(provCode);
+                    const kabSelect = document.getElementById('kabupaten_alamat_siswa');
+                    if (kabSelect && kabSelect.querySelector(`option[value="${kabCode}"]`)) {
+                        kabSelect.value = kabCode;
+
+                        const kecCode = document.getElementById('kecamatan_alamat_code')?.value;
+                        if (kecCode) {
+                            await this.loadKecamatanAlamat(kabCode);
+                            const kecSelect = document.getElementById('kecamatan_alamat_siswa');
+                            if (kecSelect && kecSelect.querySelector(`option[value="${kecCode}"]`)) {
+                                kecSelect.value = kecCode;
+
+                                const desCode = document.getElementById('desa_alamat_code')?.value;
+                                if (desCode) {
+                                    await this.loadDesaAlamat(kecCode);
+                                    const desSelect = document.getElementById('desa_alamat_siswa');
+                                    if (desSelect && desSelect.querySelector(`option[value="${desCode}"]`)) {
+                                        desSelect.value = desCode;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error restoring alamat:', error);
+        }
     },
 
     /**

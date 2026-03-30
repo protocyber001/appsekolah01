@@ -104,17 +104,15 @@
                                     <tr>
                                         <td><?= $index + 1 ?></td>
                                         <td>
-                                            <?php if (!empty($s['foto'])) : ?>
-                                                <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($s['foto'], ENT_QUOTES)) ?>" 
-                                                     alt="Foto" 
-                                                     class="rounded-circle"
-                                                     style="width:40px;height:40px;object-fit:cover;">
-                                            <?php else : ?>
-                                                <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white" 
-                                                     style="width:40px;height:40px;">
-                                                    <?= strtoupper(substr($s['nama_lengkap'], 0, 1)) ?>
-                                                </div>
-                                            <?php endif; ?>
+                                            <img src="<?= !empty($s['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($s['foto'], ENT_QUOTES)) : '#' ?>" 
+                                                 alt="Foto" 
+                                                 class="rounded-circle"
+                                                 style="width:40px;height:40px;object-fit:cover; <?= empty($s['foto']) ? 'display:none;' : '' ?>"
+                                                 onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex'; this.style.display='none';">
+                                            <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white" 
+                                                 style="width:40px;height:40px; <?= empty($s['foto']) ? '' : 'display:none;' ?>">
+                                                <?= strtoupper(substr($s['nama_lengkap'], 0, 1)) ?>
+                                            </div>
                                         </td>
                                         <td>
                                             <strong><?= htmlspecialchars($s['nama_lengkap'], ENT_QUOTES) ?></strong>

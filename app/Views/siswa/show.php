@@ -147,23 +147,16 @@
         <!-- Tab 4: Foto Siswa -->
         <div class="tab-pane" data-tab="foto">
             <div class="detail-foto-display">
-                <?php if (!empty($siswa['foto'])) :
-                    ?>
-                    <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) ?>" 
-                         alt="Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>" 
-                         class="foto-detail" style="max-width: 300px; margin: 0 auto; display: block;">
-                    <p style="text-align: center; margin-top: 10px; color: #666; font-size: 14px;">
-                        Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>
-                    </p>
-                    <?php
-                else :
-                    ?>
-                    <div class="foto-placeholder" style="width: 200px; height: 200px; margin: 0 auto;">
-                        <span style="font-size: 48px;"><?= strtoupper(substr($siswa['nama_lengkap'], 0, 2)) ?></span>
-                    </div>
-                    <p style="text-align: center; margin-top: 10px; color: #999;">Foto belum diunggah</p>
-                    <?php
-                endif; ?>
+                <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) : '#' ?>" 
+                     alt="Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>" 
+                     class="foto-detail" style="max-width: 300px; margin: 0 auto; display: <?= empty($siswa['foto']) ? 'none' : 'block' ?>;"
+                     onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='block'; this.style.display='none';">
+                <div class="foto-placeholder" style="width: 200px; height: 200px; margin: 0 auto; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; <?= empty($siswa['foto']) ? '' : 'display:none;' ?>">
+                    <span style="font-size: 64px; color: #ddd;">📷</span>
+                </div>
+                <p style="text-align: center; margin-top: 10px; color: <?= empty($siswa['foto']) ? '#999' : '#666' ?>; font-size: 14px;">
+                    <?= !empty($siswa['foto']) ? 'Foto ' . htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') : 'Foto belum diunggah' ?>
+                </p>
             </div>
         </div>
 

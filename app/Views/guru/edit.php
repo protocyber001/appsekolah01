@@ -132,59 +132,275 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                             </select>
                             <span id="error-jenis_kelamin" class="form-error"></span>
                         </div>
+
+                        <div class="form-group">
+                            <label for="no_hp" class="form-label required">No HP</label>
+                            <input type="text" 
+                                   id="no_hp" 
+                                   name="no_hp" 
+                                   class="form-control" 
+                                   value="<?= htmlspecialchars($guru['no_hp'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            <span id="error-no_hp" class="form-error"></span>
+                        </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="tempat_lahir" class="form-label">Tempat Lahir</label>
+                            <label for="gelar_belakang" class="form-label">Gelar Belakang</label>
                             <input type="text" 
-                                   id="tempat_lahir" 
-                                   name="tempat_lahir" 
+                                   id="gelar_belakang" 
+                                   name="gelar_belakang" 
                                    class="form-control" 
-                                   value="<?= htmlspecialchars($guru['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                            <span id="error-tempat_lahir" class="form-error"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
-                            <input type="date" 
-                                   id="tanggal_lahir" 
-                                   name="tanggal_lahir" 
-                                   class="form-control"
-                                   value="<?= htmlspecialchars($guru['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                            <span id="error-tanggal_lahir" class="form-error"></span>
+                                   value="<?= htmlspecialchars($guru['gelar_belakang'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                   placeholder="Contoh: S.Pd., M.Pd., Ph.D.">
+                            <span id="error-gelar_belakang" class="form-error"></span>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="no_hp" class="form-label required">No HP</label>
-                        <input type="text" 
-                               id="no_hp" 
-                               name="no_hp" 
-                               class="form-control" 
-                               value="<?= htmlspecialchars($guru['no_hp'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                        <span id="error-no_hp" class="form-error"></span>
+                    <!-- Tempat Lahir & Tanggal Lahir: Location & Birth Date Block -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Tempat Lahir & Tanggal Lahir</h3>
+                        
+                        <!-- Row 1: Provinsi (Full Width) -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="provinsi" class="form-label">
+                                    Provinsi Tempat Lahir
+                                    <span id="spinner-provinsi" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="provinsi" 
+                                        name="provinsi" 
+                                        class="form-control location-selector" 
+                                        data-level="provinsi">
+                                    <option value="">— Pilih Provinsi —</option>
+                                </select>
+                                <span id="error-provinsi" class="form-error"></span>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Kabupaten, Kecamatan, Desa -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="kabupaten" class="form-label">
+                                    Kabupaten/Kota
+                                    <span id="spinner-kabupaten" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="kabupaten" 
+                                        name="kabupaten" 
+                                        class="form-control location-selector" 
+                                        data-level="kabupaten"
+                                        disabled>
+                                    <option value="">— Pilih Kabupaten —</option>
+                                </select>
+                                <span id="error-kabupaten" class="form-error"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="kecamatan" class="form-label">
+                                    Kecamatan
+                                    <span id="spinner-kecamatan" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="kecamatan" 
+                                        name="kecamatan" 
+                                        class="form-control location-selector" 
+                                        data-level="kecamatan"
+                                        disabled>
+                                    <option value="">— Pilih Kecamatan —</option>
+                                </select>
+                                <span id="error-kecamatan" class="form-error"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="desa" class="form-label">
+                                    Desa/Kelurahan
+                                    <span id="spinner-desa" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="desa" 
+                                        name="desa" 
+                                        class="form-control location-selector" 
+                                        data-level="desa"
+                                        disabled>
+                                    <option value="">— Pilih Desa —</option>
+                                </select>
+                                <span id="error-desa" class="form-error"></span>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Tanggal Lahir -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
+                                <input type="date" 
+                                       id="tanggal_lahir" 
+                                       name="tanggal_lahir" 
+                                       class="form-control"
+                                       value="<?= htmlspecialchars($guru['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <span id="error-tanggal_lahir" class="form-error"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="alamat" class="form-label">Alamat</label>
-                        <textarea id="alamat" 
-                                  name="alamat" 
-                                  class="form-control" 
-                                  rows="3"><?= htmlspecialchars($guru['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-                        <span id="error-alamat" class="form-error"></span>
+                    <!-- Hidden fields untuk store tempat_lahir levels -->
+                    <input type="hidden" 
+                           id="provinsi_lahir_code" 
+                           name="provinsi_lahir_code" 
+                           value="<?= htmlspecialchars($guru['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="kabupaten_lahir_code" 
+                           name="kabupaten_lahir_code" 
+                           value="<?= htmlspecialchars($guru['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="kecamatan_lahir_code" 
+                           name="kecamatan_lahir_code" 
+                           value="<?= htmlspecialchars($guru['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="desa_lahir_code" 
+                           name="desa_lahir_code" 
+                           value="<?= htmlspecialchars($guru['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    
+                    <!-- Legacy field for backward compatibility -->
+                    <input type="hidden" 
+                           id="tempat_lahir" 
+                           name="tempat_lahir" 
+                           value="<?= htmlspecialchars($guru['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+                    <!-- Alamat: Location Selector Block -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Alamat Domisili</h3>
+                        
+                        <!-- Row 1: Provinsi (Full Width) -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="provinsi_alamat" class="form-label">
+                                    Provinsi
+                                    <span id="spinner-provinsi-alamat" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="provinsi_alamat" 
+                                        name="provinsi_alamat" 
+                                        class="form-control location-selector" 
+                                        data-level="provinsi_alamat">
+                                    <option value="">— Pilih Provinsi —</option>
+                                </select>
+                                <span id="error-provinsi_alamat" class="form-error"></span>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Kabupaten, Kecamatan, Desa -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="kabupaten_alamat" class="form-label">
+                                    Kabupaten/Kota
+                                    <span id="spinner-kabupaten-alamat" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="kabupaten_alamat" 
+                                        name="kabupaten_alamat" 
+                                        class="form-control location-selector" 
+                                        data-level="kabupaten_alamat"
+                                        disabled>
+                                    <option value="">— Pilih Kabupaten —</option>
+                                </select>
+                                <span id="error-kabupaten_alamat" class="form-error"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="kecamatan_alamat" class="form-label">
+                                    Kecamatan
+                                    <span id="spinner-kecamatan-alamat" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="kecamatan_alamat" 
+                                        name="kecamatan_alamat" 
+                                        class="form-control location-selector" 
+                                        data-level="kecamatan_alamat"
+                                        disabled>
+                                    <option value="">— Pilih Kecamatan —</option>
+                                </select>
+                                <span id="error-kecamatan_alamat" class="form-error"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="desa_alamat" class="form-label">
+                                    Desa/Kelurahan
+                                    <span id="spinner-desa-alamat" class="location-spinner" style="display: none;">
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                        <span class="spinner-dot"></span>
+                                    </span>
+                                </label>
+                                <select id="desa_alamat" 
+                                        name="desa_alamat" 
+                                        class="form-control location-selector" 
+                                        data-level="desa_alamat"
+                                        disabled>
+                                    <option value="">— Pilih Desa —</option>
+                                </select>
+                                <span id="error-desa_alamat" class="form-error"></span>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Alamat Textarea -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="alamat" class="form-label">Alamat</label>
+                                <textarea id="alamat" 
+                                          name="alamat" 
+                                          class="form-control" 
+                                          rows="3"><?= htmlspecialchars($guru['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                <span id="error-alamat" class="form-error"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="gelar_belakang" class="form-label">Gelar Belakang</label>
-                        <input type="text" 
-                               id="gelar_belakang" 
-                               name="gelar_belakang" 
-                               class="form-control" 
-                               value="<?= htmlspecialchars($guru['gelar_belakang'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                               placeholder="Contoh: S.Pd., M.Pd., Ph.D.">
-                        <span id="error-gelar_belakang" class="form-error"></span>
-                    </div>
+                    <!-- Hidden fields untuk store alamat levels -->
+                    <input type="hidden" 
+                           id="provinsi_alamat_code" 
+                           name="provinsi_alamat_code" 
+                           value="<?= htmlspecialchars($guru['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="kabupaten_alamat_code" 
+                           name="kabupaten_alamat_code" 
+                           value="<?= htmlspecialchars($guru['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="kecamatan_alamat_code" 
+                           name="kecamatan_alamat_code" 
+                           value="<?= htmlspecialchars($guru['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" 
+                           id="desa_alamat_code" 
+                           name="desa_alamat_code" 
+                           value="<?= htmlspecialchars($guru['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    
+                    <!-- Legacy field for backward compatibility -->
+                    <input type="hidden" 
+                           id="alamat_location_code" 
+                           name="alamat_location_code" 
+                           value="<?= htmlspecialchars($guru['alamat_location_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </div>
             </div>
 
@@ -255,3 +471,62 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
         </div>
     </form>
 </div>
+
+<style>
+    /* Location Section Styling */
+    .form-section {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .form-section-title {
+        margin-top: 0;
+        margin-bottom: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 12px;
+    }
+
+    /* Location Spinner Animation */
+    .location-spinner {
+        display: inline-block;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    .spinner-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        margin: 0 3px;
+        animation: spinner-bounce 1.4s infinite ease-in-out both;
+    }
+
+    .spinner-dot:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+
+    .spinner-dot:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+
+    @keyframes spinner-bounce {
+        0%, 80%, 100% {
+            transform: scale(0);
+            opacity: 0.5;
+        }
+        40% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>

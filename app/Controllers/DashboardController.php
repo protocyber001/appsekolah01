@@ -44,11 +44,19 @@ class DashboardController extends Controller
         switch ($role) {
             case 'admin':
                 // Get basic statistics
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             $basicStats = $dashboardModel->getAdminDashboard();
+                $basicStats = $dashboardModel->getAdminDashboard();
                 $data = array_merge($data, $basicStats);
-        // Get analytics data
+
+                // Get analytics data
                 $analytics = $dashboardModel->getAdminAnalytics();
+                
+                // Get user preferences untuk dashboard analytics
+                require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
+                $preferencesModel = new DashboardPreferencesModel();
+                $preferences = $preferencesModel->getByUserId((int)$user['id']);
+                $data['dashboardPreferences'] = $preferences;
+
+                // Merge academic analytics data (selalu ada)
                 $data = array_merge($data, [
                     'nilaiPerKelas' => json_encode($analytics['nilaiPerKelas']),
                     'distribusiGrade' => json_encode($analytics['distribusiGrade']),
@@ -62,6 +70,23 @@ class DashboardController extends Controller
                     'siswaWithHighestArrears' => $analytics['siswaWithHighestArrears'],
                     'siswaWithHighestAbsensi' => $analytics['siswaWithHighestAbsensi'],
                 ]);
+
+                // Merge additional analytics based on preferences
+                if ($preferences['show_asset_analytics'] ?? 1) {
+                    $data['assetAnalytics'] = $analytics['assetAnalytics'] ?? [];
+                }
+                if ($preferences['show_elearning_analytics'] ?? 1) {
+                    $data['elearningAnalytics'] = $analytics['elearningAnalytics'] ?? [];
+                }
+                if ($preferences['show_forum_analytics'] ?? 1) {
+                    $data['forumAnalytics'] = $analytics['forumAnalytics'] ?? [];
+                }
+                if ($preferences['show_gc_analytics'] ?? 1) {
+                    $data['googleClassroomAnalytics'] = $analytics['googleClassroomAnalytics'] ?? [];
+                }
+                if ($preferences['show_activity_analytics'] ?? 1) {
+                    $data['accountActivityAnalytics'] = $analytics['accountActivityAnalytics'] ?? [];
+                }
 
                 break;
             case 'guru':
@@ -82,7 +107,12 @@ class DashboardController extends Controller
         }
 
         // Load view sesuai role — dashboard-charts dibaca setelah Chart.js (CDN ada di view)
-        $this->view('dashboard/index', $data, ['dashboard', 'dashboard-charts']);
+        // Tambah dashboard-preferences module untuk admin
+        $scripts = ['dashboard', 'dashboard-charts'];
+        if ($role === 'admin') {
+            $scripts[] = 'dashboard-preferences';
+        }
+        $this->view('dashboard/index', $data, $scripts);
     }
 
     /**
@@ -252,6 +282,111 @@ class DashboardController extends Controller
                 'by_action' => $chartByAction,
                 'stats' => $stats,
             ]
+        ]);
+    }
+
+    /**
+     * AJAX API untuk get/update dashboard preferences
+     * Route: POST /api/dashboard/preferences
+     * Middleware: auth, role:admin
+     */
+    public function apiPreferences(): void
+    {
+        $user = $this->authUser();
+        if (!$user || $user['role'] !== 'admin') {
+            http_response_code(403);
+            Response::json(['success' => false, 'message' => 'Unauthorized']);
+            return;
+        }
+
+        // Handle different request methods
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            // Get preferences
+            require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
+            $preferencesModel = new DashboardPreferencesModel();
+            $preferences = $preferencesModel->getByUserId((int)$user['id']);
+
+            Response::json([
+                'success' => true,
+                'data' => $preferences
+            ]);
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Update preferences
+            $data = json_decode(file_get_contents('php://input'), true);
+
+            require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
+            $preferencesModel = new DashboardPreferencesModel();
+            
+            $result = $preferencesModel->updatePreferences((int)$user['id'], $data);
+
+            Response::json([
+                'success' => $result,
+                'message' => $result ? 'Preferences updated successfully' : 'Failed to update preferences'
+            ]);
+        } else {
+            http_response_code(405);
+            Response::json(['success' => false, 'message' => 'Method not allowed']);
+        }
+    }
+
+    /**
+     * AJAX API untuk get analytics data berdasarkan preferences
+     * Route: GET /api/dashboard/analytics
+     * Middleware: auth, role:admin
+     */
+    public function apiAnalytics(): void
+    {
+        $user = $this->authUser();
+        if (!$user || $user['role'] !== 'admin') {
+            http_response_code(403);
+            Response::json(['success' => false, 'message' => 'Unauthorized']);
+            return;
+        }
+
+        // Get which analytics to return (dari query params)
+        $type = $_GET['type'] ?? null; // specific type atau null untuk all
+
+        require_once APP_PATH . '/Models/DashboardModel.php';
+        require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
+        
+        $dashboardModel = new DashboardModel();
+        $preferencesModel = new DashboardPreferencesModel();
+        
+        $preferences = $preferencesModel->getByUserId((int)$user['id']);
+        $analytics = $dashboardModel->getAdminAnalytics();
+
+        $result = [];
+
+        // Return based on preferences only
+        if (!$type || $type === 'asset') {
+            if ($preferences['show_asset_analytics'] ?? 1) {
+                $result['assetAnalytics'] = $analytics['assetAnalytics'] ?? [];
+            }
+        }
+        if (!$type || $type === 'elearning') {
+            if ($preferences['show_elearning_analytics'] ?? 1) {
+                $result['elearningAnalytics'] = $analytics['elearningAnalytics'] ?? [];
+            }
+        }
+        if (!$type || $type === 'forum') {
+            if ($preferences['show_forum_analytics'] ?? 1) {
+                $result['forumAnalytics'] = $analytics['forumAnalytics'] ?? [];
+            }
+        }
+        if (!$type || $type === 'gc') {
+            if ($preferences['show_gc_analytics'] ?? 1) {
+                $result['googleClassroomAnalytics'] = $analytics['googleClassroomAnalytics'] ?? [];
+            }
+        }
+        if (!$type || $type === 'activity') {
+            if ($preferences['show_activity_analytics'] ?? 1) {
+                $result['accountActivityAnalytics'] = $analytics['accountActivityAnalytics'] ?? [];
+            }
+        }
+
+        Response::json([
+            'success' => true,
+            'data' => $result
         ]);
     }
 }

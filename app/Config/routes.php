@@ -249,6 +249,14 @@ Router::add('GET', '/api/kelas/{id}', 'KelasController', 'show', ['auth']);
 // ── API: Mapel ───────────────────────────────────────────────────────────────
 Router::add('GET', '/api/mapel', 'MapelController', 'apiIndex', ['auth']);
 Router::add('GET', '/api/mapel/{id}/guru', 'MapelController', 'apiGuruByMapel', ['auth']);
+// ── API: Locations (Provinces, Districts, Subdistricts, Villages) ─────────────
+Router::add('GET', '/api/locations/provinsi', 'LocationController', 'provinsi', []);
+Router::add('GET', '/api/locations/kabupaten/{provinsiCode}', 'LocationController', 'kabupaten', []);
+Router::add('GET', '/api/locations/kecamatan/{kabupatenCode}', 'LocationController', 'kecamatan', []);
+Router::add('GET', '/api/locations/desa/{kecamatanCode}', 'LocationController', 'desa', []);
+Router::add('GET', '/api/locations/search', 'LocationController', 'search', []);
+Router::add('GET', '/api/locations/hierarchy/{code}', 'LocationController', 'hierarchy', []);
+Router::add('GET', '/api/locations/verify/{code}', 'LocationController', 'verify', []);
 // ── API: Absensi ─────────────────────────────────────────────────────────────
 Router::add('GET', '/api/absensi/kelas', 'AbsensiController', 'apiByKelas', ['auth']);
 Router::add('GET', '/api/absensi/rekap', 'AbsensiController', 'apiRekap', ['auth']);

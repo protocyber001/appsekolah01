@@ -97,19 +97,17 @@
                                     <tr data-siswa-id="<?= $siswa['siswa_id'] ?>">
                                         <td class="text-center"><?= $idx + 1 ?></td>
                                         <td class="text-center">
-                                            <?php if (!empty($siswa['foto'])) : ?>
-                                                <img src="<?= url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'])) ?>" 
-                                                     alt="Foto" 
-                                                     class="rounded-circle" 
-                                                     width="40" 
-                                                     height="40"
-                                                     style="object-fit: cover;">
-                                            <?php else : ?>
-                                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
-                                                     style="width:40px;height:40px;color:white;">
-                                                    <?= strtoupper(substr($siswa['nama_lengkap'], 0, 1)) ?>
-                                                </div>
-                                            <?php endif; ?>
+                                            <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'])) : '#' ?>" 
+                                                 alt="Foto" 
+                                                 class="rounded-circle" 
+                                                 width="40" 
+                                                 height="40"
+                                                 style="object-fit: cover; <?= empty($siswa['foto']) ? 'display:none;' : '' ?>"
+                                                 onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; this.style.display='none';">
+                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                                                 style="width:40px;height:40px;color:white; <?= empty($siswa['foto']) ? '' : 'display:none;' ?>">
+                                                <?= strtoupper(substr($siswa['nama_lengkap'], 0, 1)) ?>
+                                            </div>
                                         </td>
                                         <td><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
                                         <td><?= htmlspecialchars($siswa['nisn']) ?></td>

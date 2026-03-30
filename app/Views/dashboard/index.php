@@ -230,6 +230,223 @@
     </div>
     <?php endif; ?>
 
+    <!-- ANALYTICS PREFERENCES BUTTON -->
+    <div style="margin-bottom: 2rem;">
+        <button id="analyticsPreferencesBtn" class="btn btn-secondary btn-sm" 
+                style="background: #6c757d; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; font-weight: 500;">
+            ⚙️ Pengaturan Analitik Dashboard
+        </button>
+    </div>
+
+    <!-- Asset Analytics Section -->
+    <?php if ($dashboardPreferences['show_asset_analytics'] ?? 1) : ?>
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-weight: bold;">📦 Analitik Sarana & Aset</h3>
+        <div class="dashboard-cards">
+            <div class="card" style="border-left: 4px solid #0066cc;">
+                <div class="card-icon" style="background: #e7f3ff;"><span>📦</span></div>
+                <div class="card-content">
+                    <h3><?= $assetAnalytics['total_inventaris'] ?? 0 ?></h3>
+                    <p>Total Inventaris</p>
+                </div>
+            </div>
+            <div class="card" style="border-left: 4px solid #28a745;">
+                <div class="card-icon" style="background: #d4edda;"><span>✓</span></div>
+                <div class="card-content">
+                    <h3><?= $assetAnalytics['inventaris_tersedia'] ?? 0 ?></h3>
+                    <p>Tersedia</p>
+                </div>
+            </div>
+            <div class="card" style="border-left: 4px solid #ffc107;">
+                <div class="card-icon" style="background: #fff3cd;"><span>📤</span></div>
+                <div class="card-content">
+                    <h3><?= $assetAnalytics['inventaris_dipinjam'] ?? 0 ?></h3>
+                    <p>Sedang Dipinjam</p>
+                </div>
+            </div>
+            <div class="card" style="border-left: 4px solid #e67e22;">
+                <div class="card-icon" style="background: #fff4e6;"><span>🔧</span></div>
+                <div class="card-content">
+                    <h3><?= $assetAnalytics['inventaris_perbaikan'] ?? 0 ?></h3>
+                    <p>Perbaikan</p>
+                </div>
+            </div>
+            <div class="card" style="border-left: 4px solid #dc3545;">
+                <div class="card-icon" style="background: #f8d7da;"><span>⚠️</span></div>
+                <div class="card-content">
+                    <h3><?= $assetAnalytics['inventaris_rusak'] ?? 0 ?></h3>
+                    <p>Rusak</p>
+                </div>
+            </div>
+        </div>
+        <?php if (!empty($assetAnalytics['top_borrowed_items'] ?? [])) : ?>
+        <div style="margin-top: 1.5rem;">
+            <h4 style="font-weight: bold; margin-bottom: 0.5rem;">🏆 Aset Paling Sering Dipinjam</h4>
+            <div class="table-responsive">
+                <table class="performers-table">
+                    <thead><tr><th>Kode Barang</th><th>Nama Barang</th><th>Jumlah Peminjaman</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($assetAnalytics['top_borrowed_items'] as $item) : ?>
+                        <tr>
+                            <td><?= htmlspecialchars($item['kode_barang']) ?></td>
+                            <td><?= htmlspecialchars($item['nama_barang']) ?></td>
+                            <td><strong><?= $item['jumlah_peminjaman'] ?></strong></td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <!-- E-Learning Analytics Section -->
+    <?php if ($dashboardPreferences['show_elearning_analytics'] ?? 1) : ?>
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-weight: bold;">📚 Analitik E-Learning</h3>
+        <div class="dashboard-cards">
+            <div class="card" style="border-left: 4px solid #8b5cf6;">
+                <div class="card-icon" style="background: #f3e8ff;"><span>📄</span></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['total_materi'] ?? 0 ?></h3><p>Total Materi</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #10b981;">
+                <div class="card-icon" style="background: #d1fae5;"><span>✓</span></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['materi_published'] ?? 0 ?></h3><p>Dipublikasikan</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #f59e0b;">
+                <div class="card-icon" style="background: #fef3c7;"><span>📝</span></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['materi_draft'] ?? 0 ?></h3><p>Draft</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #3b82f6;">
+                <div class="card-icon" style="background: #dbeafe;"><span>📤</span></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['total_submissions'] ?? 0 ?></h3><p>Pengumpulan</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #ef4444;">
+                <div class="card-icon" style="background: #fee2e2;"><span>⏳</span></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['submissions_pending'] ?? 0 ?></h3><p>Menunggu Penilaian</p></div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Forum Analytics Section -->
+    <?php if ($dashboardPreferences['show_forum_analytics'] ?? 1) : ?>
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-weight: bold;">💬 Analitik Forum</h3>
+        <div class="dashboard-cards">
+            <div class="card" style="border-left: 4px solid #06b6d4;">
+                <div class="card-icon" style="background: #cffafe;"><span>💬</span></div>
+                <div class="card-content"><h3><?= $forumAnalytics['total_diskusi'] ?? 0 ?></h3><p>Total Diskusi</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #00c853;">
+                <div class="card-icon" style="background: #c8e6c9;"><span>🔓</span></div>
+                <div class="card-content"><h3><?= $forumAnalytics['diskusi_open'] ?? 0 ?></h3><p>Terbuka</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #fdd835;">
+                <div class="card-icon" style="background: #fff9c4;"><span>💭</span></div>
+                <div class="card-content"><h3><?= $forumAnalytics['total_komentar'] ?? 0 ?></h3><p>Total Komentar</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #ff7043;">
+                <div class="card-icon" style="background: #ffccbc;"><span>⏳</span></div>
+                <div class="card-content"><h3><?= $forumAnalytics['komentar_pending_approval'] ?? 0 ?></h3><p>Menunggu Persetujuan</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #ab47bc;">
+                <div class="card-icon" style="background: #f3e5f5;"><span>📌</span></div>
+                <div class="card-content"><h3><?= count($forumAnalytics['diskusi_pinned'] ?? []) ?></h3><p>Diskusi Pinned</p></div>
+            </div>
+        </div>
+        <?php if (!empty($forumAnalytics['top_contributor_user'] ?? [])) : ?>
+        <div style="margin-top: 1.5rem;">
+            <h4 style="font-weight: bold;">🌟 Top Kontributor Forum</h4>
+            <div class="table-responsive">
+                <table class="performers-table">
+                    <thead><tr><th>Nama User</th><th>Email</th><th>Komentar</th></tr></thead>
+                    <tbody>
+                        <?php foreach (array_slice($forumAnalytics['top_contributor_user'], 0, 5) as $c) : ?>
+                        <tr><td><?= htmlspecialchars($c['nama']) ?></td><td><?= htmlspecialchars($c['email']) ?></td><td><strong><?= $c['komentar_count'] ?></strong></td></tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <!-- Google Classroom Analytics Section -->
+    <?php if ($dashboardPreferences['show_gc_analytics'] ?? 1) : ?>
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-weight: bold;">🎓 Analitik Google Classroom</h3>
+        <div class="dashboard-cards">
+            <div class="card" style="border-left: 4px solid #4285f4;">
+                <div class="card-icon" style="background: #e8f0fe;"><span>🔗</span></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_mapping'] ?? 0 ?></h3><p>Kelas Terhubung</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #34a853;">
+                <div class="card-icon" style="background: #e6f4ea;"><span>✓</span></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_synced'] ?? 0 ?></h3><p>Tersinkronisasi</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #fbbc04;">
+                <div class="card-icon" style="background: #fef7e0;"><span>⏳</span></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_pending'] ?? 0 ?></h3><p>Pending</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #ea4335;">
+                <div class="card-icon" style="background: #fce8e6;"><span>⚠️</span></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_error'] ?? 0 ?></h3><p>Error</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #8f3eab;">
+                <div class="card-icon" style="background: #fce8f3;"><span>📤</span></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_submissions'] ?? 0 ?></h3><p>Pengumpulan</p></div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Account Activity Analytics Section -->
+    <?php if ($dashboardPreferences['show_activity_analytics'] ?? 1) : ?>
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-weight: bold;">👤 Analitik Aktivitas Akun</h3>
+        <div class="dashboard-cards">
+            <div class="card" style="border-left: 4px solid #6c757d;">
+                <div class="card-icon" style="background: #e9ecef;"><span>📊</span></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['total_activities'] ?? 0 ?></h3><p>Total Aktivitas</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #17a2b8;">
+                <div class="card-icon" style="background: #d1ecf1;"><span>🔓</span></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['user_login_count'] ?? 0 ?></h3><p>Login</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #6610f2;">
+                <div class="card-icon" style="background: #e7dafc;"><span>🔐</span></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['user_logout_count'] ?? 0 ?></h3><p>Logout</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #fd7e14;">
+                <div class="card-icon" style="background: #ffe5cc;"><span>⚙️</span></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['create_actions_count'] ?? 0 ?></h3><p>Create</p></div>
+            </div>
+            <div class="card" style="border-left: 4px solid #dc3545;">
+                <div class="card-icon" style="background: #f8d7da;"><span>❌</span></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['login_attempts_failed'] ?? 0 ?></h3><p>Login Gagal (24h)</p></div>
+            </div>
+        </div>
+        <?php if (!empty($accountActivityAnalytics['top_active_user'] ?? [])) : ?>
+        <div style="margin-top: 1.5rem;">
+            <h4 style="font-weight: bold;">🔥 User Paling Aktif</h4>
+            <div class="table-responsive">
+                <table class="performers-table">
+                    <thead><tr><th>Nama User</th><th>Email</th><th>Role</th><th>Aktivitas</th></tr></thead>
+                    <tbody>
+                        <?php foreach (array_slice($accountActivityAnalytics['top_active_user'], 0, 5) as $u) : ?>
+                        <tr><td><?= htmlspecialchars($u['user_name']) ?></td><td><?= htmlspecialchars($u['user_email']) ?></td><td><span style="background: #e7f3ff; color: #0066cc; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem;"><?= ucfirst($u['user_role']) ?></span></td><td><strong><?= $u['activity_count'] ?></strong></td></tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
     <div class="dashboard-info">
         <div class="info-box">
             <h2>Selamat Datang di Sistem Manajemen Sekolah</h2>
