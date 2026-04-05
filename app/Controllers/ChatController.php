@@ -962,6 +962,91 @@ class ChatController extends Controller
     }
 
     /**
+     * GET /api/conversations/{id}/messages/available-dates
+     * Get available dates (last 30 days) dengan jumlah pesan per tanggal
+     */
+    public function getAvailableDates($conversationId)
+    {
+        $userId = $_SESSION['user']['id'];
+        $conversationId = (int) $conversationId;
+
+        try {
+            // Cek permission
+            if (!$this->permissionService->canReadConversation($userId, $conversationId)) {
+                return Response::error('Anda tidak bisa akses conversation ini', 403);
+            }
+
+            // Get dates dengan message counts
+            $dates = $this->messageModel->getAvailableDates($conversationId);
+
+            return Response::json([
+                'success' => true,
+                'data' => $dates,
+                'today' => date('Y-m-d')
+            ]);
+        } catch (Exception $e) {
+            return Response::error('Error loading available dates: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * GET /api/conversations/{id}/messages/older
+     * Get older messages by date range
+     */
+    public function getOlderMessages($conversationId)
+    {
+        $userId = $_SESSION['user']['id'];
+        $conversationId = (int) $conversationId;
+        $daysAgo = (int) ($_GET['days_ago'] ?? 4);      // Mulai dari hari ke-berapa
+        $daysRange = (int) ($_GET['range'] ?? 3);       // Ambil berapa hari (default 3 hari)
+        
+        // Safety: limit nilai untuk mencegah abuse
+        $daysAgo = min(max($daysAgo, 1), 365);          // 1-365 hari
+        $daysRange = min(max($daysRange, 1), 30);       // 1-30 hari range
+
+        try {
+            // Cek permission
+            if (!$this->permissionService->canReadConversation($userId, $conversationId)) {
+                return Response::error('Anda tidak bisa akses conversation ini', 403);
+            }
+
+            // Load older messages
+            $messages = $this->messageModel->getByDateRange($conversationId, $daysAgo, $daysRange);
+
+            // Add reply details
+            $messages = array_map(function ($msg) {
+                if ($msg['reply_to_message_id']) {
+                    if (!empty($msg['reply_message_text'])) {
+                        $msg['reply_to'] = [
+                            'id' => (int) $msg['reply_to_message_id'],
+                            'sender_name' => $msg['reply_sender_name'] ?? 'Unknown',
+                            'message_text' => $msg['reply_message_text']
+                        ];
+                    }
+                }
+                return $msg;
+            }, $messages);
+
+            // Normalize photos & attachments
+            $messages = array_map(function ($msg) {
+                $msg['foto'] = $this->resolveUserFotoUrl((string) ($msg['foto'] ?? ''), (string) ($msg['role'] ?? ''));
+                $msg['attachment_path'] = $this->resolveAttachmentUrl((string) ($msg['attachment_path'] ?? ''));
+                return $msg;
+            }, $messages);
+
+            return Response::json([
+                'success' => true,
+                'data' => $messages,
+                'days_ago' => $daysAgo,
+                'range' => $daysRange,
+                'count' => count($messages)
+            ]);
+        } catch (Exception $e) {
+            return Response::error('Error loading older messages: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
      * POST /api/conversations/{id}/messages
      * Kirim pesan baru
      *

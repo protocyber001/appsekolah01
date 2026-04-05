@@ -461,21 +461,24 @@ class GuruModel extends Model
 
                     $stmtGuru = $this->pdo->prepare($sqlGuru);
                     $stmtGuru->execute($paramsGuru);
-        // 3. Update relasi guru_mapel
+        // 3. Update relasi guru_mapel - HANYA jika ada mapel_ids yang dikirim
+        // Jika mapel_ids kosong (tidak dikirim), pertahankan relasi yang sudah ada
+        if (!empty($mapelIds)) {
             // Hard delete relasi lama (ini boleh karena tabel relasi, bukan data utama)
-                    $stmtDelMapel = $this->pdo->prepare("DELETE FROM guru_mapel WHERE guru_id = :guru_id");
-                    $stmtDelMapel->execute([':guru_id' => $id]);
-        // Insert relasi baru
-                    if (!empty($mapelIds)) {
-                        $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
-                        $stmtMapel = $this->pdo->prepare($sqlMapel);
-                        foreach ($mapelIds as $mapelId) {
-                            $stmtMapel->execute([
-                                ':guru_id'  => $id,
-                                ':mapel_id' => (int) $mapelId
-                            ]);
-                        }
-                    }
+            $stmtDelMapel = $this->pdo->prepare("DELETE FROM guru_mapel WHERE guru_id = :guru_id");
+            $stmtDelMapel->execute([':guru_id' => $id]);
+            
+            // Insert relasi baru
+            $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
+            $stmtMapel = $this->pdo->prepare($sqlMapel);
+            foreach ($mapelIds as $mapelId) {
+                $stmtMapel->execute([
+                    ':guru_id'  => $id,
+                    ':mapel_id' => (int) $mapelId
+                ]);
+            }
+        }
+        // Jika mapelIds kosong/tidak dikirim, relasi mapel tetap tidak berubah
 
                     $this->pdo->commit();
                     return true;

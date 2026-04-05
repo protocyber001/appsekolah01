@@ -59,6 +59,7 @@ class Mail
     {
         $currentYear = date('Y');
         $timestamp = date('d F Y H:i:s');
+        $loginUrl = getenv('APP_URL_LAN') ?: (getenv('APP_URL') ?: 'https://192.168.0.100:8903');
         return <<<HTML
 <!DOCTYPE html>
 <html>
@@ -115,7 +116,7 @@ class Mail
             
             <p style="margin-top: 30px; margin-bottom: 10px;">
                 <strong>Login ke sistem:</strong><br>
-                <a href="https://192.168.0.100:8902" class="action-button">Buka Sistem</a>
+                <a href="{$loginUrl}" class="action-button">Buka Sistem</a>
             </p>
             
             <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">

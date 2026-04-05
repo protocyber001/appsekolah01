@@ -1441,10 +1441,152 @@ const GuruModule = {
     /**
      * Submit form via AJAX
      */
+    /**
+     * Validasi required fields di client-side
+     * @param {HTMLFormElement} form - Form element
+     * @returns {boolean} True jika valid, false jika ada error
+     */
+    validateForm(form) {
+        // Clear previous errors
+        form.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+        form.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+
+        const errors = {};
+        let firstErrorField = null;
+        let firstErrorTab = null;
+
+        // Mapping field ke tab
+        const fieldTabMap = {
+            'nama_lengkap': 'akun',
+            'email': 'akun',
+            'nip': 'data-guru',
+            'jenis_kelamin': 'data-guru',
+            'no_hp': 'data-guru',
+            'mapel_ids[]': 'mapel',
+        };
+
+        // Helper function untuk get readable label
+        const getLabelText = (field) => {
+            // Cari label dengan atribut for=fieldId
+            const fieldId = field.id;
+            let label = null;
+            
+            if (fieldId) {
+                label = form.querySelector(`label[for="${fieldId}"]`);
+            }
+            
+            // Fallback: cari parent label
+            if (!label && field.tagName !== 'TEXTAREA') {
+                label = field.closest('label');
+            }
+            
+            if (label) {
+                let text = label.textContent.trim();
+                // Buang asterisk (required marker)
+                text = text.replace('*', '').replace(/\s+/g, ' ').trim();
+                return text || field.name || field.id || 'Field ini';
+            }
+            
+            return field.name || field.id || 'Field ini';
+        };
+
+        // Cek semua input dengan required attribute
+        const requiredFields = form.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            const name = field.name || field.id;
+            let value = field.value ? field.value.trim() : '';
+            const labelText = getLabelText(field);
+
+            // Khusus untuk select, value kosong adalah ''
+            if (field.tagName === 'SELECT' && value === '') {
+                errors[name] = `${labelText} wajib diisi`;
+                field.classList.add('error');
+                
+                if (!firstErrorField) {
+                    firstErrorField = field;
+                    firstErrorTab = fieldTabMap[name] || 'akun';
+                }
+            }
+            // Untuk input text, email, dll
+            else if (field.tagName !== 'SELECT' && value === '') {
+                errors[name] = `${labelText} wajib diisi`;
+                field.classList.add('error');
+                
+                if (!firstErrorField) {
+                    firstErrorField = field;
+                    firstErrorTab = fieldTabMap[name] || 'akun';
+                }
+            }
+        });
+
+        // Cek mapel_ids - minimal 1 yang di-check
+        const mapelCheckboxes = form.querySelectorAll('input[name="mapel_ids[]"]');
+        if (mapelCheckboxes.length > 0) {
+            const checkedMapels = Array.from(mapelCheckboxes).filter(cb => cb.checked);
+            if (checkedMapels.length === 0) {
+                errors['mapel_ids'] = 'Minimal pilih 1 mata pelajaran yang diampu';
+                
+                const mapelContainer = form.querySelector('[data-tab="mapel"]');
+                if (mapelContainer) {
+                    mapelContainer.classList.add('error');
+                }
+                
+                if (!firstErrorField) {
+                    firstErrorField = mapelCheckboxes[0];
+                    firstErrorTab = 'mapel';
+                }
+            }
+        }
+
+        // Jika ada error, tampilkan alert dan scroll ke field pertama
+        if (Object.keys(errors).length > 0) {
+            console.warn('Client-side validation errors:', errors);
+            
+            // Tampilkan error spans
+            Object.keys(errors).forEach(fieldName => {
+                const errorSpan = document.getElementById(`error-${fieldName}`);
+                if (errorSpan) {
+                    errorSpan.textContent = errors[fieldName];
+                }
+            });
+
+            // Switch ke tab dengan error pertama
+            if (firstErrorTab) {
+                this.switchTab(firstErrorTab);
+            }
+
+            // Scroll dan fokus ke field pertama
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    if (firstErrorField.tagName === 'INPUT' || firstErrorField.tagName === 'SELECT' || firstErrorField.tagName === 'TEXTAREA') {
+                        firstErrorField.focus();
+                    }
+                }, 300);
+            }
+
+            // Tampilkan alert yang prominent
+            const errorList = Object.values(errors).map((msg, i) => `${i + 1}. ${msg}`).join('\n');
+            const alertMessage = `⚠️ FORM TIDAK LENGKAP\n\nField yang wajib diisi:\n${errorList}`;
+            
+            UI.toast(alertMessage, 'error');
+            alert(alertMessage);
+            
+            return false;
+        }
+
+        return true;
+    },
+
     async submitForm(form) {
         // Clear previous errors
         form.querySelectorAll('.form-error').forEach(el => el.textContent = '');
         form.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+
+        // VALIDASI CLIENT-SIDE dulu
+        if (!this.validateForm(form)) {
+            return; // Stop submission jika ada field kosong
+        }
 
         const btnSubmit = form.querySelector('#btn-submit');
         if (!btnSubmit) {
@@ -1473,8 +1615,29 @@ const GuruModule = {
         try {
             const formData = new FormData(form);
             
+            // DEBUG: Log semua form data yang akan dikirim
+            console.log('=== DEBUG: Form Data ===');
             console.log('Submitting form to:', action);
             console.log('Method: POST (via Api.postForm)');
+            
+            // Tampilkan checkbox state SEBELUM FormData
+            const mapelCheckboxes = form.querySelectorAll('input[name="mapel_ids[]"]');
+            console.log(`Total mapel checkboxes: ${mapelCheckboxes.length}`);
+            const checkedMapels = Array.from(mapelCheckboxes).filter(cb => cb.checked);
+            console.log(`Mapel yang di-check: ${checkedMapels.length}`);
+            checkedMapels.forEach(cb => {
+                console.log(`  ✓ Mapel ID ${cb.value}: ${cb.nextElementSibling?.textContent || 'unknown'}`);
+            });
+            
+            // Tampilkan semua fields dalam FormData
+            let mapelIdsInFormData = [];
+            for (let [key, value] of formData.entries()) {
+                if (key === 'mapel_ids[]') {
+                    mapelIdsInFormData.push(value);
+                }
+                console.log(`  ${key}: ${value instanceof File ? `[File: ${value.name}]` : value}`);
+            }
+            console.log(`mapel_ids[] in FormData: ${mapelIdsInFormData.length} item(s): [${mapelIdsInFormData.join(', ')}]`);
 
             const response = await Api.postForm(action, formData);
 
@@ -1516,7 +1679,8 @@ const GuruModule = {
                         'foto': 'foto'
                     };
                     
-                    Object.keys(response.errors).forEach(field => {
+                    let errorDetails = [];
+                    Object.keys(response.errors).forEach((field, idx) => {
                         console.log(`Processing error for field: ${field}`);
                         
                         const errorSpan = document.getElementById(`error-${field}`);
@@ -1535,6 +1699,9 @@ const GuruModule = {
                                 firstErrorTab = fieldTabMap[field];
                             }
                         }
+                        
+                        // Kumpulkan error untuk alert
+                        errorDetails.push(`${idx + 1}. ${response.errors[field]}`);
                     });
 
                     // Switch to tab dengan error pertama
@@ -1549,12 +1716,18 @@ const GuruModule = {
                     }
 
                     const errorCount = Object.keys(response.errors).length;
+                    
+                    // Tampilkan alert yang prominent PLUS toast
+                    const alertMessage = `❌ VALIDASI GAGAL\n\nAda ${errorCount} kesalahan:\n\n${errorDetails.join('\n')}`;
+                    alert(alertMessage);
                     UI.toast(`Validasi gagal. ${errorCount} kesalahan ditemukan.`, 'error');
                 } else {
                     // Error tanpa detail errors
                     const message = (response && response.message) 
                         ? response.message 
                         : 'Terjadi kesalahan saat menyimpan data';
+                    
+                    alert(`❌ ERROR\n\n${message}`);
                     UI.toast(message, 'error');
                 }
 

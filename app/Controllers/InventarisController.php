@@ -248,6 +248,69 @@ class InventarisController extends Controller
     }
 
     // ──────────────────────────────────────────────────────────
+    // Duplicate inventaris item (copy to new item with updated tahun)
+    // ──────────────────────────────────────────────────────────
+
+    public function duplicate(int $id): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $this->validateCsrf();
+
+        $original = $this->model->getDetail($id);
+        if (!$original) {
+            Response::error('Data tidak ditemukan.', 404);
+            return;
+        }
+
+        // Generate new kode_barang
+        $newKode = $this->model->generateKodeBarang();
+        
+        // Verify kode is unique (should be, but check anyway)
+        if ($this->model->isKodeBarangExists($newKode)) {
+            Response::error('Gagal membuat kode barang unik. Coba lagi.', 500);
+            return;
+        }
+
+        // Prepare data for new record
+        $newData = [
+            'kode_barang'          => $newKode,
+            'nama_barang'          => $original['nama_barang'],
+            'kategori'             => $original['kategori'],
+            'merk'                 => $original['merk'] ?? '',
+            'model'                => $original['model'] ?? '',
+            'spesifikasi'          => $original['spesifikasi'] ?? '',
+            'tahun_pengadaan'      => (int) date('Y'),  // CRITICAL: Set to current year
+            'sumber_dana'          => $original['sumber_dana'] ?? '',
+            'harga_perolehan'      => $original['harga_perolehan'] ?? 0,
+            'jumlah'               => $original['jumlah'] ?? 1,
+            'satuan'               => $original['satuan'] ?? 'unit',
+            'kondisi'              => $original['kondisi'] ?? 'baik',
+            'status'               => 'tersedia',  // Always set new item as available
+            'lokasi'               => $original['lokasi'] ?? '',
+            'keterangan'           => $original['keterangan'] ?? '',
+            'keterangan_perubahan' => 'Duplikasi dari item ' . $original['kode_barang'],
+            'foto'                 => null,  // Do not duplicate foto
+            'created_by'           => $_SESSION['user']['id'] ?? null,
+        ];
+
+        // Create new inventaris
+        $newId = $this->model->createInventaris($newData);
+        if (!$newId) {
+            Response::error('Gagal membuat duplikat item.', 500);
+            return;
+        }
+
+        ActivityLogger::created('inventaris', $newId, $newData);
+
+        Response::json([
+            'success' => true,
+            'message' => 'Barang berhasil diduplikat dengan tahun '  . date('Y') . '.',
+            'data'    => ['id' => $newId]
+        ], 201);
+    }
+
+    // ──────────────────────────────────────────────────────────
     // API: Generate kode barang otomatis
     // ──────────────────────────────────────────────────────────
 

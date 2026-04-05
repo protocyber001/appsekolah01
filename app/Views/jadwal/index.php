@@ -74,16 +74,16 @@ $appData = [
 </div>
 
 <!-- Filter Controls -->
-<div class="card mb-4">
+<div class="card filter-card mb-4">
     <div class="card-body">
-        <h5 class="card-title">🔍 Filter</h5>
-        <div class="row g-3" id="filter-controls">
+        <h5 class="card-title mb-3">🔍 Filter</h5>
+        <div class="row g-3 align-items-end" id="filter-controls">
             <!-- Filter Kelas -->
-            <div class="col-md-3">
-                <label for="filter-kelas" class="form-label">Kelas</label>
+            <div class="col-12 col-md-auto">
+                <label for="filter-kelas" class="form-label mb-2">Kelas</label>
                 <?php if ($isAdmin) :
                     ?>
-                    <select class="form-select" id="filter-kelas" name="kelas_id">
+                    <select class="form-select" id="filter-kelas" name="kelas_id" style="min-width: 200px;">
                         <option value="">-- Semua Kelas --</option>
                         <?php foreach ($kelas as $k) :
                             ?>
@@ -96,15 +96,15 @@ $appData = [
                     <?php
                 else :
                     ?>
-                    <input type="text" class="form-control" value="Jadwal Saya" readonly>
+                    <input type="text" class="form-control" value="Jadwal Saya" readonly style="min-width: 200px;">
                     <?php
                 endif; ?>
             </div>
 
             <!-- Filter Hari -->
-            <div class="col-md-2">
-                <label for="filter-hari" class="form-label">Hari</label>
-                <select class="form-select" id="filter-hari" name="hari">
+            <div class="col-12 col-md-auto">
+                <label for="filter-hari" class="form-label mb-2">Hari</label>
+                <select class="form-select" id="filter-hari" name="hari" style="min-width: 150px;">
                     <option value="">-- Semua Hari --</option>
                     <?php foreach ($hariList as $hari) :
                         ?>
@@ -117,9 +117,9 @@ $appData = [
             </div>
 
             <!-- Filter Tahun Ajaran -->
-            <div class="col-md-3">
-                <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
-                <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id">
+            <div class="col-12 col-md-auto">
+                <label for="filter-tahun-ajaran" class="form-label mb-2">Tahun Ajaran</label>
+                <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id" style="min-width: 240px;">
                     <?php foreach ($tahunAjaran as $ta) :
                         ?>
                         <option value="<?= $ta['id'] ?>" <?= ($filter['tahun_ajaran_id'] ?? $tahunAjaranAktif['id'] ?? 0) == $ta['id'] ? 'selected' : '' ?>>
@@ -132,11 +132,11 @@ $appData = [
             </div>
 
             <!-- Tombol Filter & Reset -->
-            <div class="col-md-2 d-flex align-items-end gap-2">
-                <button type="button" class="btn btn-primary w-100" id="btn-apply-filter">
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="button" class="btn btn-primary" id="btn-apply-filter">
                     🔎 Filter
                 </button>
-                <button type="button" class="btn btn-outline-secondary w-100" id="btn-reset-filter">
+                <button type="button" class="btn btn-outline-secondary" id="btn-reset-filter">
                     ↺ Reset
                 </button>
             </div>
@@ -145,7 +145,7 @@ $appData = [
 </div>
 
 <!-- VIEW 1: TABEL MODE (default hidden) -->
-<div id="view-tabel" style="display: none;">
+<div id="view-tabel" class="hidden">
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover mb-0">

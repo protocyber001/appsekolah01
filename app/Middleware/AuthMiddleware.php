@@ -89,8 +89,18 @@ class AuthMiddleware
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '/dashboard';
 
         // SMART HOST DETECTION: gunakan urlCurrent() bukan url()
-        // Sehingga jika HP akses via 192.168.0.100, redirect ke 192.168.0.100/login
-        header('Location: ' . urlCurrent('/login'));
+        // Untuk halaman PPDB (calon_siswa), redirect ke /ppdb/logout bukan /login
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $strippedUri = strtok($requestUri, '?');
+        if (
+            str_starts_with($strippedUri, '/ppdb/') &&
+            !str_starts_with($strippedUri, '/ppdb/logout') &&
+            !str_starts_with($strippedUri, '/ppdb/login')
+        ) {
+            header('Location: ' . urlCurrent('/ppdb/logout'));
+        } else {
+            header('Location: ' . urlCurrent('/login'));
+        }
         exit;
     }
 

@@ -145,8 +145,9 @@ const Api = {
         // 401 Unauthorized - redirect ke login
         if (response.status === 401) {
             UI.toast('Sesi Anda telah berakhir. Silakan login kembali.', 'error');
+            const expiredPath = document.querySelector('meta[name="session-expired-url"]')?.content || '/login';
             setTimeout(() => {
-                window.location.href = App.BASE_URL + '/login';
+                window.location.href = App.BASE_URL + expiredPath;
             }, 1500);
             throw new Error('Unauthorized');
         }

@@ -192,6 +192,15 @@ class AuthController extends Controller
             'nama_lengkap' => $user['nama_lengkap'],
             'role'        => $user['role'],
         ];
+
+        // Jika user adalah guru, cek apakah dia panitia PPDB
+        if ($user['role'] === 'guru') {
+            $panitiaModel = new PanitiaModel();
+            if ($panitiaModel->isPanitia((int)$user['id'])) {
+                $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
+            }
+        }
+
         $_SESSION['last_activity'] = time();
         // Update last_login di database
         $userModel->update($user['id'], ['last_login' => date('Y-m-d H:i:s')]);
@@ -268,6 +277,27 @@ class AuthController extends Controller
         $_SESSION['redirect_after_login'] = $currentUrl;
 
         $this->redirect('/login');
+    }
+
+    /**
+     * Get current CSRF token (for refreshing tokens dynamically)
+     * Route: GET /api/csrf-token
+     * Purpose: Allow clients to refresh CSRF token before form submission
+     * This fixes stale token issues when session expires between form display and submit
+     */
+    public function getCsrfToken(): void
+    {
+        header('Content-Type: application/json');
+        
+        // Ensure CSRF token exists in session
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        
+        exit(json_encode([
+            'success' => true,
+            'token' => $_SESSION['csrf_token']
+        ]));
     }
 
     /**

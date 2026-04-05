@@ -274,7 +274,7 @@ const InventarisModule = {
         if (selKondisi) selKondisi.value = kondisi;
         if (selStatus)  selStatus.value  = status;
         document.getElementById('kondisi-keterangan').value = '';
-        const modal = bootstrap.Modal.getOrCreate(document.getElementById('modal-kondisi'));
+        const modal = new bootstrap.Modal(document.getElementById('modal-kondisi'));
         modal.show();
     },
 
@@ -310,7 +310,7 @@ const InventarisModule = {
     openHapusModal(id, nama) {
         document.getElementById('hapus-item-id').value     = id;
         document.getElementById('hapus-nama-barang').textContent = nama;
-        const modal = bootstrap.Modal.getOrCreate(document.getElementById('modal-hapus'));
+        const modal = new bootstrap.Modal(document.getElementById('modal-hapus'));
         modal.show();
     },
 
@@ -433,7 +433,7 @@ const InventarisModule = {
         const btnHapus = document.getElementById('btn-hapus-detail');
         if (btnHapus) {
             btnHapus.addEventListener('click', () => {
-                const modal = bootstrap.Modal.getOrCreate(document.getElementById('modal-hapus'));
+                const modal = new bootstrap.Modal(document.getElementById('modal-hapus'));
                 modal.show();
             });
         }
@@ -458,6 +458,41 @@ const InventarisModule = {
                     UI.toast('Error: ' + err.message, 'error');
                     btnKonfirmasi.disabled = false;
                     btnKonfirmasi.textContent = '🗑️ Pindah ke Gudang';
+                }
+            });
+        }
+
+        // Duplicate button handler
+        const btnDuplikat = document.getElementById('btn-duplikat-detail');
+        if (btnDuplikat) {
+            btnDuplikat.addEventListener('click', () => {
+                const modal = new bootstrap.Modal(document.getElementById('modal-duplikat'));
+                modal.show();
+            });
+        }
+
+        const btnKonfirmasiDuplikat = document.getElementById('btn-konfirmasi-duplikat');
+        if (btnKonfirmasiDuplikat) {
+            btnKonfirmasiDuplikat.addEventListener('click', async () => {
+                const id = btnKonfirmasiDuplikat.dataset.id;
+                btnKonfirmasiDuplikat.disabled = true;
+                btnKonfirmasiDuplikat.textContent = 'Memproses...';
+                try {
+                    const res = await Api.post(`/inventaris/${id}/duplikat`, {});
+                    if (res.success) {
+                        UI.toast(res.message || 'Barang berhasil diduplikat.', 'success');
+                        setTimeout(() => { 
+                            window.location.href = `/inventaris/${res.data.id}`; 
+                        }, 800);
+                    } else {
+                        UI.toast(res.message || 'Gagal.', 'error');
+                        btnKonfirmasiDuplikat.disabled = false;
+                        btnKonfirmasiDuplikat.textContent = '📋 Duplikat';
+                    }
+                } catch (err) {
+                    UI.toast('Error: ' + err.message, 'error');
+                    btnKonfirmasiDuplikat.disabled = false;
+                    btnKonfirmasiDuplikat.textContent = '📋 Duplikat';
                 }
             });
         }

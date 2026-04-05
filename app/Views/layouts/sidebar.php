@@ -45,6 +45,30 @@ function isActive($path)
         </div>
     </div>
     
+    <!-- Sidebar Search -->
+    <div class="sidebar-search-wrapper">
+        <div class="sidebar-search-box">
+            <i class="fas fa-search sidebar-search-icon"></i>
+            <input
+                type="text"
+                id="sidebar-search-input"
+                class="sidebar-search-input"
+                placeholder="Cari menu... (min 3 huruf)"
+                autocomplete="off"
+                spellcheck="false"
+            >
+        </div>
+        <ul id="sidebar-search-results" class="sidebar-search-results" role="listbox" style="display:none;"></ul>
+    </div>
+
+    <!-- Recent Menus -->
+    <div id="sidebar-recent-wrapper" class="sidebar-recent-wrapper" style="display:none;">
+        <div class="sidebar-recent-header">
+            <span><i class="fas fa-clock-rotate-left"></i> Terakhir Dibuka</span>
+        </div>
+        <ul id="sidebar-recent-list" class="sidebar-recent-list"></ul>
+    </div>
+
     <nav class="sidebar-nav">
         <ul class="nav-list">
             <!-- Dashboard (semua role) -->
@@ -193,6 +217,43 @@ function isActive($path)
                     </a>
                 </li>
                 
+                <li class="nav-divider">PPDB (Penerimaan Siswa Baru)</li>
+                
+                <li class="<?= isActive('/admin/ppdb/panitia') ?>">
+                    <a href="/admin/ppdb/panitia">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Panitia PPDB</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb/calon-siswa') ?>">
+                    <a href="/admin/ppdb/calon-siswa">
+                        <i class="fas fa-users"></i>
+                        <span>Data Pendaftar</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb/dashboard') ?>">
+                    <a href="/admin/ppdb/dashboard">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard Analitik</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb') ?>">
+                    <a href="/admin/ppdb/seleksi">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Manajemen PPDB</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb/seleksi') ?>">
+                    <a href="/admin/ppdb/seleksi" style="padding-left:2.2rem">
+                        <i class="fas fa-list-check"></i>
+                        <span>↳ Periode Seleksi</span>
+                    </a>
+                </li>
+                
                 <li class="nav-divider">Lainnya</li>
                 
                 <li class="<?= isActive('/pengumuman') ?>">
@@ -312,6 +373,43 @@ function isActive($path)
                     </a>
                 </li>
                 
+                <?php
+                // Tampilkan menu PPDB jika guru ini adalah Panitia PPDB
+                $isPanitiaSession = ($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
+                // Fallback: cek DB jika session belum punya ppdb_role (guru ditambahkan setelah login)
+                if (!$isPanitiaSession) {
+                    $panitiaModelSidebar = new PanitiaModel();
+                    $isPanitiaSession    = $panitiaModelSidebar->isPanitia((int)($_SESSION['user']['id'] ?? 0));
+                    if ($isPanitiaSession) {
+                        $_SESSION['user']['ppdb_role'] = 'panitia_ppdb'; // sync session
+                    }
+                }
+                if ($isPanitiaSession):
+                ?>
+                <li class="nav-divider">PPDB (Panitia)</li>
+
+                <li class="<?= isActive('/admin/ppdb/calon-siswa') ?>">
+                    <a href="/admin/ppdb/calon-siswa">
+                        <i class="fas fa-users"></i>
+                        <span>Data Pendaftar</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb/dashboard') ?>">
+                    <a href="/admin/ppdb/dashboard">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard Analitik</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/admin/ppdb/seleksi') ?>">
+                    <a href="/admin/ppdb/seleksi">
+                        <i class="fas fa-list-check"></i>
+                        <span>Periode Seleksi</span>
+                    </a>
+                </li>
+                <?php endif; ?>
+                
             <?php elseif ($userRole === 'siswa') : ?>
                 <!-- Menu Siswa -->
                 <li class="nav-divider">Data Saya</li>
@@ -407,14 +505,56 @@ function isActive($path)
                         <span>Pengumuman</span>
                     </a>
                 </li>
+            
+            <?php elseif ($userRole === 'calon' || $userRole === 'calon_siswa') : ?>
+                <!-- Menu Calon Siswa (Peserta PPDB) -->
+                <li class="nav-divider">PPDB</li>
+                
+                <li class="<?= isActive('/ppdb/dashboard') ?>">
+                    <a href="/ppdb/dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard PPDB</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/ppdb/berkas') ?>">
+                    <a href="/ppdb/dashboard" style="padding-left:2.2rem">
+                        <i class="fas fa-file-upload"></i>
+                        <span>↳ Dokumen Persyaratan</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/ppdb/pengumuman') ?>">
+                    <a href="/ppdb/pengumuman" style="padding-left:2.2rem">
+                        <i class="fas fa-bell"></i>
+                        <span>↳ Hasil Seleksi</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/ppdb/pembayaran') ?>">
+                    <a href="/ppdb/pembayaran" style="padding-left:2.2rem">
+                        <i class="fas fa-wallet"></i>
+                        <span>↳ Pembayaran</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/ppdb/registrasi-ulang') ?>">
+                    <a href="/ppdb/registrasi-ulang" style="padding-left:2.2rem">
+                        <i class="fas fa-pen-fancy"></i>
+                        <span>↳ Registrasi Ulang</span>
+                    </a>
+                </li>
+                
             <?php endif; ?>
 
+            <?php if ($userRole !== 'calon_siswa' && $userRole !== 'calon'): ?>
             <li class="<?= isActive('/pesan') ?>">
                 <a href="/pesan">
                     <i class="fas fa-comments"></i>
                     <span>Pesan</span>
                 </a>
             </li>
+            <?php endif; ?>
             
             <!-- Akun (semua role) -->
             <li class="nav-divider">Akun</li>
@@ -426,6 +566,7 @@ function isActive($path)
                 </a>
             </li>
             
+            <?php if ($userRole !== 'calon_siswa' && $userRole !== 'calon'): ?>
             <li class="<?= isActive('/profil/ubah-email') ?>">
                 <a href="/profil/ubah-email">
                     <span class="nav-icon">✉️</span>
@@ -446,6 +587,7 @@ function isActive($path)
                     <span>Pengaturan Notifikasi</span>
                 </a>
             </li>
+            <?php endif; ?>
         </ul>
     </nav>
     

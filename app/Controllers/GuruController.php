@@ -334,9 +334,19 @@ class GuruController extends Controller
             $errors['no_hp'] = 'No HP wajib diisi.';
         }
 
-        if (empty($mapelIds) || !is_array($mapelIds)) {
-            $errors['mapel_ids'] = 'Minimal pilih 1 mata pelajaran yang diampu.';
+        // Untuk UPDATE (edit guru), mapel_ids bersifat OPSIONAL
+        // Jika tidak ada checkbox yang di-check, gunakan mapel yang sudah ada
+        // Hanya validasi jika mapel_ids dikirim DAN kosong/tidak valid
+        if (!empty($mapelIds)) {
+            if (!is_array($mapelIds)) {
+                $errors['mapel_ids'] = 'Format mata pelajaran tidak valid.';
+            }
+            // Jika mapel_ids dikirim tapi kosong, itu error
+            elseif (count($mapelIds) === 0) {
+                $errors['mapel_ids'] = 'Minimal pilih 1 mata pelajaran yang diampu.';
+            }
         }
+        // Jika mapel_ids empty/tidak dikirim, gunakan mapel existing (no error)
 
         // Handle upload foto baru
         $fotoFilename = null;

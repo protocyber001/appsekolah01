@@ -237,6 +237,44 @@
     background: var(--bg);
 }
 
+/* ── Button Group ──────────────────────────────────────────────────────── */
+.btn-group {
+    display: inline-flex;
+    gap: 8px;
+    border-radius: var(--radius);
+    overflow: visible;
+}
+
+.btn-group .btn {
+    flex: 1;
+    min-width: auto;
+}
+
+/* View Toggle Buttons (Tabel/Grid) */
+.btn-outline-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid #cbd5e0;
+    font-weight: 500;
+}
+
+.btn-outline-secondary:hover:not(:disabled) {
+    background: #f7fafc;
+    border-color: #a0aec0;
+    color: var(--text);
+}
+
+.btn-outline-secondary.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.btn-outline-secondary.active:hover:not(:disabled) {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
 .btn-sm {
     padding: 6px 12px;
     font-size: 12px;
@@ -1069,6 +1107,21 @@ select.form-control {
     background: var(--bg);
 }
 
+/* Filter Card Styling */
+.card.filter-card {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card.filter-card .card-title {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 /* ── Grid System ────────────────────────────────────────────────────────── */
 .container {
     width: 100%;
@@ -1126,6 +1179,79 @@ select.form-control {
 
 .modal-overlay.active .modal-box {
     transform: scale(1);
+}
+
+/* ── Modal Static (inline HTML forms) ───────────────────────────────────── */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal .modal-dialog {
+    width: 95%;
+    /* max-width: 560px; */
+}
+
+.modal .modal-content {
+    background: var(--surface, #fff);
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,0.15));
+    overflow: hidden;
+}
+
+.modal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border, #dee2e6);
+}
+
+.modal .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.modal .modal-header .btn-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted, #6c757d);
+    padding: 4px 8px;
+    line-height: 1;
+}
+
+.modal .modal-header .btn-close::before {
+    content: '×';
+}
+
+.modal .modal-header .btn-close:hover {
+    color: var(--danger, #dc3545);
+}
+
+.modal .modal-body {
+    padding: 20px;
+    /* max-height: 60vh; */
+    overflow-y: auto !important;
+}
+
+.modal .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border, #dee2e6);
 }
 
 /* ── Loading Overlay ────────────────────────────────────────────────────── */
@@ -1561,6 +1687,11 @@ select.form-control {
 .jadwal-item.dragging {
     opacity: 0.6;
     pointer-events: none;
+}
+
+/* Jadwal item text — prevent wrapping */
+.jadwal-item-google small {
+    white-space: nowrap;
 }
 
 /* Utility Classes for Alignment */

@@ -291,22 +291,28 @@ abstract class Controller
         $sessionToken = $_SESSION['csrf_token'] ?? '';
         
         error_log('Controller::validateCsrf - Checking CSRF tokens:');
-        error_log('- POST token: "' . $token . '" (length: ' . strlen($token) . ')');
-        error_log('- SESSION token: "' . $sessionToken . '" (length: ' . strlen($sessionToken) . ')');
+        error_log('- POST token: "' . substr($token, 0, 20) . '..." (length: ' . strlen($token) . ')');
+        error_log('- SESSION token: "' . substr($sessionToken, 0, 20) . '..." (length: ' . strlen($sessionToken) . ')');
+        error_log('- $_POST keys: ' . implode(', ', array_keys($_POST ?? [])));
+        error_log('- Session ID: ' . session_id());
         error_log('- Tokens match: ' . (hash_equals($sessionToken, $token) ? 'YES' : 'NO'));
         
         if (!hash_equals($sessionToken, $token)) {
-            error_log('CSRF VALIDATION FAILED - Request rejected');
+            error_log('❌ CSRF VALIDATION FAILED');
+            error_log('   Request: [' . $_SERVER['REQUEST_METHOD'] . '] ' . $_SERVER['REQUEST_URI'] ?? '');
+            error_log('   Token empty: ' . (empty($token) ? 'YES' : 'NO'));
+            error_log('   Session token empty: ' . (empty($sessionToken) ? 'YES' : 'NO'));
             if ($this->isAjaxRequest()) {
-                Response::error('CSRF token validation failed', 403);
+                Response::error('CSRF token validation failed. Please refresh and try again.', 403);
                 return;
             }
             http_response_code(403);
             die('CSRF token validation failed. Request ditolak.');
         }
         
-        error_log('CSRF validation PASSED');
+        error_log('✓ CSRF validation PASSED');
     }
+    
     
     /**
      * Get authenticated user data dari session
@@ -337,6 +343,16 @@ abstract class Controller
     {
         return $_SESSION['user']['role'] ?? null;
     }
+
+    /**
+     * Check if user is authenticated
+     * 
+     * @return bool True jika user sudah login, false sebaliknya
+     */
+    protected function isAuthenticated(): bool
+    {
+        return isset($_SESSION['user']) && !empty($_SESSION['user']);
+    }
     
     /**
      * Require authentication — redirect ke login jika belum login
@@ -348,7 +364,17 @@ abstract class Controller
     {
         if (!isset($_SESSION['user_id'])) {
             $_SESSION['flash_error'] = 'Silakan login terlebih dahulu.';
-            $this->redirect('/login');
+            $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+            $strippedUri = strtok($requestUri, '?');
+            if (
+                str_starts_with($strippedUri, '/ppdb/') &&
+                !str_starts_with($strippedUri, '/ppdb/logout') &&
+                !str_starts_with($strippedUri, '/ppdb/login')
+            ) {
+                $this->redirect('/ppdb/logout');
+            } else {
+                $this->redirect('/login');
+            }
         }
     }
     
@@ -361,8 +387,12 @@ abstract class Controller
     protected function requireRole(string ...$roles): void
     {
         $userRole = $this->authUserRole();
-        
-        if (!in_array($userRole, $roles)) {
+        $ppdbRole = $_SESSION['user']['ppdb_role'] ?? null;
+
+        $hasAccess = in_array($userRole, $roles)
+            || ($ppdbRole && in_array($ppdbRole, $roles));
+
+        if (!$hasAccess) {
             http_response_code(403);
             $this->view('errors/403', [
                 'message' => 'Anda tidak memiliki akses ke halaman ini.'
@@ -498,5 +528,65 @@ abstract class Controller
         }
         
         return $errors;
+    }
+
+    /**
+     * Render view dengan layout (alias untuk view())
+     * 
+     * @param string $viewPath Path ke view file
+     * @param array $data Data untuk view
+     * @param array $scripts Array nama file JS module
+     * @return void
+     */
+    protected function render(string $viewPath, array $data = [], array $scripts = []): void
+    {
+        $this->view($viewPath, $data, $scripts);
+    }
+
+    /**
+     * Return JSON error response
+     * 
+     * @param string $message Pesan error
+     * @param int $status HTTP status code (default 400)
+     * @param array $errors Detail error per field (optional)
+     * @return void
+     */
+    protected function jsonError(string $message, int $status = 400, array $errors = []): void
+    {
+        $response = [
+            'success' => false,
+            'message' => $message,
+        ];
+        
+        if (!empty($errors)) {
+            $response['errors'] = $errors;
+        }
+        
+        $this->json($response, $status);
+    }
+
+    /**
+     * Return JSON success response
+     * 
+     * @param mixed $data Data yang akan dikirim ke client
+     * @param int $status HTTP status code (default 200)
+     * @return void
+     */
+    protected function jsonSuccess(mixed $data = null, int $status = 200): void
+    {
+        $response = [
+            'success' => true,
+        ];
+        
+        if ($data !== null) {
+            if (is_array($data) && isset($data['message'])) {
+                $response['message'] = $data['message'];
+                $response['data'] = array_diff_key($data, ['message' => null]);
+            } else {
+                $response['data'] = $data;
+            }
+        }
+        
+        $this->json($response, $status);
     }
 }

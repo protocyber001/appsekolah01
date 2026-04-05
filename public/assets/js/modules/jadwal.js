@@ -260,9 +260,9 @@ const JadwalModule = {
             btnTabel.classList.toggle('active', viewType === 'tabel');
             btnGrid.classList.toggle('active', viewType === 'grid');
             
-            // Toggle view visibility
-            viewTabel.style.display = viewType === 'tabel' ? 'block' : 'none';
-            viewGrid.style.display = viewType === 'grid' ? 'block' : 'none';
+            // Toggle view visibility using CSS class
+            viewTabel.classList.toggle('hidden', viewType !== 'tabel');
+            viewGrid.classList.toggle('hidden', viewType !== 'grid');
         }
     },
 
@@ -373,11 +373,41 @@ const JadwalModule = {
     },
 
     // ── RENDERING ────────────────────────────────────────────────────────────
+    
+    /**
+     * Update filter state class untuk adjust item width
+     * - single-class: filter hanya 1 kelas specific
+     * - all-classes: filter semua kelas (empty kelas_id)
+     */
+    updateFilterStateClass() {
+        const container = document.getElementById('jadwal-grid-body');
+        if (!container) return;
+        
+        const filterKelas = document.getElementById('filter-kelas');
+        const hasSingleClassFilter = filterKelas?.value && filterKelas.value !== '';
+        
+        console.log('📊 Filter state:', { hasSingleClassFilter, kelasId: filterKelas?.value });
+        
+        // Remove both classes first
+        container.classList.remove('jadwal-grid-single-class', 'jadwal-grid-all-classes');
+        
+        // Apply appropriate class
+        if (hasSingleClassFilter) {
+            container.classList.add('jadwal-grid-single-class');
+        } else {
+            container.classList.add('jadwal-grid-all-classes');
+        }
+    },
+
     renderCurrentView() {
+        // Update filter state class sebelum render
+        this.updateFilterStateClass();
+        
         if (this.currentView === 'tabel') {
             this.renderTabel();
         } else if (this.currentView === 'grid') {
-            this.renderGrid();
+            // Use GridV2 (table-based header) by default
+            this.renderGridV2();
         }
     },
 
@@ -466,75 +496,86 @@ const JadwalModule = {
         };
 
         let html = `
-            <!-- Header Row dengan nama hari -->
-            <div style="display: flex; margin-bottom: 0; background: #fff;">
-                <!-- Empty space for time track -->
+            <!-- Main wrapper with scrollable area -->
+            <div style="display: flex; height: 100%;">
+                <!-- Fixed time track column (left side) -->
                 <div style="
                     width: 80px;
                     flex-shrink: 0;
                     border-right: 1px solid #ddd;
                     background: #f8f9fa;
-                "></div>
-                
-                <!-- Day headers -->
-                <div style="flex: 1; display: flex; overflow-x: auto;">
+                    display: flex;
+                    flex-direction: column;
+                ">
+                    <!-- Header placeholder for time track -->
+                    <div style="
+                        height: 56px;
+                        flex-shrink: 0;
+                        border-bottom: 1px solid #ddd;
+                    "></div>
+                    
+                    <!-- Time labels (scrolls vertically with content) -->
+                    <div style="flex: 1; overflow-y: auto;">
         `;
 
-        // Generate day headers
-        hariList.forEach((hari) => {
+            // Generate time labels
+            for (let h = startHour; h <= endHour; h++) {
+                const timeLabel = h.toString().padStart(2, '0') + ':00';
+                html += `
+                    <div style="
+                        height: ${pixelsPerHour}px;
+                        border-bottom: 1px solid #eee;
+                        padding: 4px;
+                        font-size: 11px;
+                        color: #666;
+                        text-align: center;
+                    ">
+                        ${timeLabel}
+                    </div>
+                `;
+            }
+
+            html += `</div></div>`;
+
+            <!-- Scrollable content area (both header dan grid) -->
             html += `
+            <div style="flex: 1; display: flex; flex-direction: column; overflow-x: auto;">
+                <!-- Header Row dengan nama hari -->
                 <div style="
-                    flex: 1;
-                    min-width: 70px;
-                    border-right: 1px solid #ddd;
-                    padding: 12px;
-                    background: #f8f9fa;
-                    font-weight: bold;
-                    text-align: center;
-                    font-size: 13px;
-                    color: #333;
-                ">
-                    ${hari}
-                </div>
-            `;
-        });
-
-        html += `</div></div>`;
-
-        // Main grid container
-        html += `
-            <div style="display: flex; height: 100%; background: #fff;">
-                <!-- Time track (left column) -->
-                <div style="
-                    width: 80px;
+                    display: flex;
                     flex-shrink: 0;
-                    border-right: 1px solid #ddd;
-                    padding-top: 0;
                     background: #f8f9fa;
+                    border-bottom: 1px solid #ddd;
+                    height: 56px;
                 ">
         `;
 
-        // Generate time labels
-        for (let h = startHour; h <= endHour; h++) {
-            const timeLabel = h.toString().padStart(2, '0') + ':00';
-            html += `
-                <div style="
-                    height: ${pixelsPerHour}px;
-                    border-bottom: 1px solid #eee;
-                    padding: 4px;
-                    font-size: 11px;
-                    color: #666;
-                    text-align: center;
-                ">
-                    ${timeLabel}
-                </div>
-            `;
-        }
+            // Generate day headers
+            hariList.forEach((hari) => {
+                html += `
+                    <div style="
+                        flex: 1;
+                        min-width: 800px;
+                        border-right: 1px solid #ddd;
+                        padding: 12px;
+                        background: #f8f9fa;
+                        font-weight: bold;
+                        text-align: center;
+                        font-size: 13px;
+                        color: #333;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+                        ${hari}
+                    </div>
+                `;
+            });
 
-        html += `</div>`;
+            html += `</div>`;
 
-        // Days columns
-        html += `<div style="flex: 1; display: flex; overflow-x: auto;">`;
+            // Days columns grid (scroll handled by outer parent)
+            html += `<div style="display: flex; flex: 1; overflow-y: auto;">`;
 
         hariList.forEach((hari, dayIdx) => {
             const dayJadwal = this.currentData.filter(j => j.hari === hari);
@@ -548,13 +589,14 @@ const JadwalModule = {
                      data-hari="${hari}"
                      style="
                     flex: 1;
-                    min-width: 70px;
+                    min-width: 800px;
                     border-right: 1px solid #ddd;
                     position: relative;
                     padding-top: 0;
+                    overflow: visible;
                 ">
                     <!-- Time grid background -->
-                    <div style="position: relative; height: ${(endHour - startHour) * pixelsPerHour}px;">
+                    <div style="position: relative; height: ${(endHour - startHour) * pixelsPerHour}px; overflow: visible;">
             `;
 
             // Grid lines for each hour
@@ -628,7 +670,193 @@ const JadwalModule = {
             `;
         });
 
-        html += `</div></div>`;
+        html += `</div></div></div>`;
+        container.innerHTML = html;
+        
+        // Setup drag-and-drop untuk events
+        this.setupGridDragListeners();
+    },
+
+    /**
+     * Grid V2: Menggunakan TABLE untuk header yang rapi dengan alignment sempurna
+     * Kombinasi hybrid: tabel header + div layer untuk jadwal items
+     */
+    /**
+     * Grid V2: Proper TABLE responsive dengan <thead> + <tbody>
+     * Row per JAM, Kolom per HARI, Items positioned absolutely dalam cell
+     * Column width dinamis berdasarkan max overlapping items per hari
+     */
+    renderGridV2() {
+        const container = document.getElementById('jadwal-grid-body');
+        if (!container) return;
+
+        const hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const startHour = 7;
+        const endHour = 18;
+        const pixelsPerHour = 80;
+        const pixelsPerMinute = pixelsPerHour / 60;
+        
+        // DEBUG: Log jadwal per hari
+        console.group('🎯 GridV2: Proper TABLE Rendering');
+        console.log('Total jadwal:', this.currentData.length);
+        const jadwalPerHari = {};
+        const maxColsPerHari = {}; // Track max overlapping columns per hari
+        
+        hariList.forEach(hari => {
+            const dayJadwal = this.currentData.filter(j => j.hari === hari);
+            jadwalPerHari[hari] = dayJadwal.length;
+            
+            // Calculate max overlapping columns for this hari
+            const columns = this.calculateEventColumns(dayJadwal);
+            maxColsPerHari[hari] = Math.max(1, columns.length);
+        });
+        
+        console.table(jadwalPerHari);
+        console.log('Max columns per hari:', maxColsPerHari);
+        console.groupEnd();
+
+        // Helper functions
+        const timeToMinutes = (timeStr) => {
+            const [hours, minutes] = timeStr.substring(0, 5).split(':').map(Number);
+            return (hours - startHour) * 60 + minutes;
+        };
+
+        const calculateHeight = (jamMulai, jamSelesai) => {
+            const startMin = timeToMinutes(jamMulai);
+            const endMin = timeToMinutes(jamSelesai);
+            return Math.max(50, (endMin - startMin) * pixelsPerMinute);
+        };
+
+        const calculateTop = (jamMulai) => {
+            return timeToMinutes(jamMulai) * pixelsPerMinute;
+        };
+
+        // Detect filter state — single class vs all classes
+        const filterKelas = document.getElementById('filter-kelas');
+        const isSingleClass = filterKelas?.value && filterKelas.value !== '';
+        
+        // Fixed pixel width per item based on filter
+        const ITEM_WIDTH = isSingleClass ? 120 : 80; // px per jadwal item
+        const ITEM_GAP = 4; // px gap between items
+
+        // Calculate column min-width based on max overlapping items
+        const getColumnWidth = (hari) => {
+            const maxCols = maxColsPerHari[hari] || 1;
+            return maxCols * (ITEM_WIDTH + ITEM_GAP);
+        };
+
+        console.log('📏 Item sizing:', { isSingleClass, ITEM_WIDTH, ITEM_GAP });
+
+        // Build TABLE HTML
+        let html = `
+            <div style="width: 100%; overflow: auto;">
+                <table style="width: 100%; border-collapse: collapse; background: white;">
+                    <thead style="background: #f8f9fa; position: sticky; top: 0; z-index: 100;">
+                        <tr>
+                            <th style="width: 80px; padding: 12px; text-align: center; font-weight: bold; border-right: 1px solid #ddd; background: #f8f9fa;">JAM</th>
+        `;
+
+        // Header row dengan hari-hari
+        hariList.forEach(hari => {
+            const colWidth = getColumnWidth(hari);
+            html += `<th style="min-width: ${colWidth}px; padding: 12px; text-align: center; font-weight: bold; border-right: 1px solid #ddd; background: #f8f9fa;">${hari}</th>`;
+        });
+
+        html += `
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        // Body rows — satu row per jam
+        for (let h = startHour; h < endHour; h++) {
+            const timeLabel = h.toString().padStart(2, '0') + ':00';
+            html += `
+                        <tr style="height: ${pixelsPerHour}px; border-bottom: 1px solid #ddd;">
+                            <td style="width: 80px; padding: 8px; text-align: center; font-size: 11px; color: #666; border-right: 1px solid #ddd; background: #f8f9fa; font-weight: 500;">${timeLabel}</td>
+            `;
+
+            // Day columns
+            hariList.forEach(hari => {
+                const dayJadwal = this.currentData.filter(j => j.hari === hari);
+                const columns = this.calculateEventColumns(dayJadwal);
+                const maxCols = Math.max(1, columns.length);
+                const colWidth = getColumnWidth(hari);
+
+                html += `
+                            <td style="min-width: ${colWidth}px; border-right: 1px solid #ddd; position: relative; padding: 0; vertical-align: top;">
+                                <div style="position: relative; width: 100%; height: ${pixelsPerHour}px;">
+                `;
+
+                // Render jadwal items yang cocok untuk jam ini
+                columns.forEach((colEvents, colIdx) => {
+                    colEvents.forEach(j => {
+                        const jamMulaiHour = parseInt(j.jam_mulai.split(':')[0]);
+                        const jamSelesaiHour = parseInt(j.jam_selesai.split(':')[0]);
+                        
+                        // Only render item jika hour range cocok
+                        if (jamMulaiHour <= h && h < jamSelesaiHour) {
+                            const top = calculateTop(j.jam_mulai);
+                            const height = calculateHeight(j.jam_mulai, j.jam_selesai);
+                            const topInCell = top - ((h - startHour) * pixelsPerHour);
+                            
+                            // Fixed pixel positioning
+                            const leftPx = colIdx * (ITEM_WIDTH + ITEM_GAP);
+                            
+                            html += `
+                                    <div class="jadwal-item-google"
+                                         data-id="${j.id}"
+                                         data-hari="${j.hari}"
+                                         data-jam-mulai="${j.jam_mulai}"
+                                         data-jam-selesai="${j.jam_selesai}"
+                                         data-kelas="${j.nama_kelas}"
+                                         data-mapel="${j.nama_mapel}"
+                                         data-guru="${j.nama_guru}"
+                                         draggable="true"
+                                         style="
+                                             position: absolute;
+                                             left: ${leftPx}px;
+                                             top: ${topInCell}px;
+                                             width: ${ITEM_WIDTH}px;
+                                             height: ${height}px;
+                                             background: #1e88e5;
+                                             color: white;
+                                             border-radius: 4px;
+                                             padding: 6px;
+                                             font-size: 12px;
+                                             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                                             z-index: 10;
+                                             display: flex;
+                                             flex-direction: column;
+                                             justify-content: center;
+                                             align-items: center;
+                                             user-select: none;
+                                             cursor: default;
+                                         ">
+                                        <small style="font-weight: bold; text-align: center; line-height: 18px; word-break: break-word;">
+                                            ${j.nama_kelas}<br>${j.kode_mapel}
+                                        </small>
+                                    </div>
+                            `;
+                        }
+                    });
+                });
+
+                html += `
+                                </div>
+                            </td>
+                `;
+            });
+
+            html += `</tr>`;
+        }
+
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+
         container.innerHTML = html;
         
         // Setup drag-and-drop untuk events
@@ -1292,8 +1520,13 @@ const JadwalModule = {
             title.textContent = '✏️ Edit Jadwal';
             document.getElementById('jadwal_id').value = jadwalId;
             
-            // Load data jadwal dari API
-            this.loadJadwalData(jadwalId);
+            // Populate dropdowns FIRST, then load data
+            this.populateKelasDropdown();
+            this.populateTahunAjaranDropdown();
+            await this.populateMapelDropdown();
+            
+            // Load data jadwal dan set values SETELAH dropdown terisi
+            await this.loadJadwalData(jadwalId);
         } else {
             // CREATE MODE
             title.textContent = '➕ Tambah Jadwal';
@@ -1307,20 +1540,16 @@ const JadwalModule = {
                 if (prefillData.kelas_id) document.getElementById('kelas_id').value = prefillData.kelas_id;
                 if (prefillData.tahun_ajaran_id) document.getElementById('tahun_ajaran_id').value = prefillData.tahun_ajaran_id;
             }
-        }
-        
-        // Populate kelas dropdown dari app data
-        this.populateKelasDropdown();
-        
-        // Populate tahun_ajaran dropdown dari app data
-        this.populateTahunAjaranDropdown();
-        
-        // Populate dropdown mapel dengan semua mapel yang tersedia
-        await this.populateMapelDropdown();
-        
-        // Populate guru dropdown jika ada mapel yang terpilih (untuk create mode dengan prefill)
-        if (document.getElementById('mapel_id').value) {
-            await this.populateGuruDropdown();
+            
+            // Populate dropdowns
+            this.populateKelasDropdown();
+            this.populateTahunAjaranDropdown();
+            await this.populateMapelDropdown();
+            
+            // Populate guru dropdown jika ada mapel yang terpilih
+            if (document.getElementById('mapel_id').value) {
+                await this.populateGuruDropdown();
+            }
         }
         
         modal.classList.add('active');
@@ -1387,30 +1616,36 @@ const JadwalModule = {
             const response = await Api.postForm(action, formData);
             
             if (response.success) {
+                // Close modal langsung
+                document.getElementById('modal-jadwal').classList.remove('active');
+                
                 UI.toast(response.message || 'Jadwal berhasil disimpan', 'success');
                 
-                // Close modal dan reload data
-                setTimeout(() => {
-                    document.getElementById('modal-jadwal').classList.remove('active');
-                    this.loadJadwal();
-                }, 500);
+                // Reload data dari API (force) tanpa reload halaman
+                this.loadJadwal(true);
             } else {
-                // Handle validation errors
-                if (response.errors && typeof response.errors === 'object') {
-                    Object.keys(response.errors).forEach(field => {
-                        const errorEl = document.getElementById(`error-${field}`);
-                        const inputEl = document.getElementById(field);
-                        
-                        if (errorEl) {
-                            errorEl.textContent = response.errors[field];
-                        }
-                        if (inputEl) {
-                            inputEl.classList.add('error');
-                        }
-                    });
+                // Cek apakah bentrok (benturan kelas atau guru)
+                const errType = response.errors?.type || '';
+                if (errType === 'benturan_kelas' || errType === 'benturan_guru') {
+                    UI.toast('Jadwal bentrok. Ubah jam atau pindah hari.', 'error');
+                } else {
+                    // Handle validation errors biasa
+                    if (response.errors && typeof response.errors === 'object') {
+                        Object.keys(response.errors).forEach(field => {
+                            const errorEl = document.getElementById(`error-${field}`);
+                            const inputEl = document.getElementById(field);
+                            
+                            if (errorEl) {
+                                errorEl.textContent = response.errors[field];
+                            }
+                            if (inputEl) {
+                                inputEl.classList.add('error');
+                            }
+                        });
+                    }
+                    
+                    UI.toast(response.message || 'Validasi gagal', 'error');
                 }
-                
-                UI.toast(response.message || 'Validasi gagal', 'error');
             }
         } catch (error) {
             console.error('Error submitting form:', error);
@@ -1630,6 +1865,9 @@ const JadwalModule = {
             <div style="padding: 10px;">
                 <div style="font-weight: bold; font-size: 13px; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
                     ${kelas} - ${mapel}
+                </div>
+                <div style="font-size: 12px; margin-bottom: 6px;">
+                    📅 ${hari}
                 </div>
                 <div style="font-size: 12px; margin-bottom: 6px;">
                     <span style="color: #666;">⏰</span> ${jamMulai} - ${jamSelesai}

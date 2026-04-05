@@ -35,6 +35,10 @@ if (file_exists($autoloadPath)) {
 // ── 2. Load Environment & App Config ────────────────────────────────────────
 require_once APP_PATH . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'app.php';
 
+// ── 2b. Load Helper Functions ────────────────────────────────────────────────
+// Global helper functions: activity_log(), log_error(), url(), urlCurrent(), sanitize()
+require_once APP_PATH . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'helpers.php';
+
 // ── 3. Autoloader untuk Class di app/ ───────────────────────────────────────
 spl_autoload_register(function ($className) {
     // Namespace separator → directory separator

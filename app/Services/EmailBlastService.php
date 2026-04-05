@@ -184,7 +184,7 @@ class EmailBlastService
     private function generatePengumumanEmail(string $title, string $content): string
     {
         $schoolName = getenv('SCHOOL_NAME') ?: 'Sistem Manajemen Sekolah';
-        $baseUrl = getenv('BASE_URL') ?: 'https://localhost:8902';
+        $baseUrl = getenv('APP_URL_LAN') ?: (getenv('APP_URL') ?: 'https://192.168.0.100:8903');
 
         return "
             <html>

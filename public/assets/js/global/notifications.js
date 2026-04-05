@@ -357,8 +357,9 @@ const NotificationSystem = {
         
         // Attach event listener untuk tombol login
         document.getElementById('session-login-btn').addEventListener('click', () => {
-            // Redirect ke login page
-            window.location.href = `${window.App.BASE_URL}/login`;
+            // Redirect ke halaman yang sesuai (ppdb/logout untuk calon_siswa, /login untuk yang lain)
+            const expiredPath = document.querySelector('meta[name="session-expired-url"]')?.content || '/login';
+            window.location.href = `${window.App.BASE_URL}${expiredPath}`;
         });
     }
 };

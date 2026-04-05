@@ -172,3 +172,236 @@ if (document.readyState === 'loading') {
 
 // Export ke window agar bisa diakses global
 window.App = App;
+
+/* ── Sidebar Search ─────────────────────────────────────────────────────── */
+(function initSidebarSearch() {
+    function setup() {
+        const input = document.getElementById('sidebar-search-input');
+        const resultsList = document.getElementById('sidebar-search-results');
+        if (!input || !resultsList) return;
+
+        // Kumpulkan semua menu item dari sidebar-nav
+        // Setiap item: { text, href, icon, section }
+        function collectMenuItems() {
+            const items = [];
+            const nav = document.querySelector('.sidebar-nav .nav-list');
+            if (!nav) return items;
+
+            let currentSection = '';
+            nav.querySelectorAll('li').forEach(li => {
+                if (li.classList.contains('nav-divider')) {
+                    currentSection = li.textContent.trim();
+                    return;
+                }
+                const a = li.querySelector('a');
+                if (!a) return;
+                const spanText = a.querySelector('span:last-child')?.textContent?.trim() || a.textContent.trim();
+                const href = a.getAttribute('href');
+                const iconEl = a.querySelector('i') || a.querySelector('.nav-icon');
+                const iconHtml = iconEl ? iconEl.outerHTML : '<i class="fas fa-circle"></i>';
+                if (spanText && href) {
+                    items.push({ text: spanText, href, iconHtml, section: currentSection });
+                }
+            });
+            return items;
+        }
+
+        const menuItems = collectMenuItems();
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function highlight(text, query) {
+            const escaped = escapeHtml(text);
+            const escapedQuery = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return escaped.replace(new RegExp(escapedQuery, 'gi'), m => `<mark>${m}</mark>`);
+        }
+
+        let activeIndex = -1;
+
+        function showResults(query) {
+            const q = query.trim().toLowerCase();
+            if (q.length < 3) {
+                hideResults();
+                return;
+            }
+
+            const matches = menuItems.filter(item => item.text.toLowerCase().includes(q));
+            resultsList.innerHTML = '';
+            activeIndex = -1;
+
+            if (matches.length === 0) {
+                resultsList.innerHTML = '<li class="no-results">Tidak ada hasil untuk "<strong>' + escapeHtml(query.trim()) + '</strong>"</li>';
+            } else {
+                matches.forEach(item => {
+                    const li = document.createElement('li');
+                    li.setAttribute('role', 'option');
+                    li.innerHTML = `<a href="${escapeHtml(item.href)}">
+                        ${item.iconHtml}
+                        <span>${highlight(item.text, query.trim())}</span>
+                        ${item.section ? `<span class="search-result-section">${escapeHtml(item.section)}</span>` : ''}
+                    </a>`;
+                    resultsList.appendChild(li);
+                });
+            }
+
+            resultsList.style.display = 'block';
+        }
+
+        function hideResults() {
+            resultsList.style.display = 'none';
+            resultsList.innerHTML = '';
+            activeIndex = -1;
+        }
+
+        function setActive(index) {
+            const items = resultsList.querySelectorAll('li[role="option"]');
+            items.forEach(li => li.classList.remove('active'));
+            if (index >= 0 && index < items.length) {
+                items[index].classList.add('active');
+                items[index].scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        input.addEventListener('input', () => showResults(input.value));
+
+        input.addEventListener('keydown', e => {
+            const items = resultsList.querySelectorAll('li[role="option"]');
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, items.length - 1);
+                setActive(activeIndex);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                setActive(activeIndex);
+            } else if (e.key === 'Enter') {
+                if (activeIndex >= 0 && items[activeIndex]) {
+                    const link = items[activeIndex].querySelector('a');
+                    if (link) { link.click(); }
+                }
+            } else if (e.key === 'Escape') {
+                hideResults();
+                input.blur();
+            }
+        });
+
+        // Hide saat klik di luar
+        document.addEventListener('click', e => {
+            if (!input.closest('.sidebar-search-wrapper').contains(e.target)) {
+                hideResults();
+            }
+        });
+
+        // Juga hide dan navigasi jika klik result
+        resultsList.addEventListener('click', () => {
+            hideResults();
+            input.value = '';
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+})();
+
+/* ── Sidebar Recent Menus ───────────────────────────────────────────────── */
+(function initSidebarRecent() {
+    const STORAGE_KEY = 'sidebar_recent_menus';
+    const MAX_ITEMS = 5;
+
+    function getRecent() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveRecent(items) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function recordVisit(href, text, iconHtml) {
+        let recent = getRecent();
+        // Hapus jika sudah ada (akan dipindah ke posisi pertama)
+        recent = recent.filter(item => item.href !== href);
+        // Tambah di depan
+        recent.unshift({ href, text, iconHtml });
+        // Batasi MAX_ITEMS
+        recent = recent.slice(0, MAX_ITEMS);
+        saveRecent(recent);
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+    }
+
+    function renderRecent() {
+        const wrapper = document.getElementById('sidebar-recent-wrapper');
+        const list = document.getElementById('sidebar-recent-list');
+        if (!wrapper || !list) return;
+
+        const recent = getRecent();
+        if (recent.length === 0) {
+            wrapper.style.display = 'none';
+            return;
+        }
+
+        list.innerHTML = '';
+        recent.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="${escapeHtml(item.href)}" title="${escapeHtml(item.text)}">
+                ${item.iconHtml || '<i class="fas fa-circle"></i>'}
+                <span>${escapeHtml(item.text)}</span>
+            </a>`;
+            list.appendChild(li);
+        });
+
+        wrapper.style.display = 'block';
+    }
+
+    function setup() {
+        // Render recent dari localStorage saat page load
+        renderRecent();
+
+        // Catat halaman saat ini ke recent menus
+        const currentPath = window.location.pathname;
+        // Cari menu item yang match dengan current path di sidebar
+        const navList = document.querySelector('.sidebar-nav .nav-list');
+        if (!navList) return;
+
+        let currentSection = '';
+        navList.querySelectorAll('li').forEach(li => {
+            if (li.classList.contains('nav-divider')) {
+                currentSection = li.textContent.trim();
+                return;
+            }
+            const a = li.querySelector('a');
+            if (!a) return;
+            const href = a.getAttribute('href');
+            if (!href || href === '#') return;
+
+            // Match jika path sama persis atau starts with (untuk sub-paths)
+            if (currentPath === href || (href !== '/' && currentPath.startsWith(href))) {
+                const spanText = a.querySelector('span:last-child')?.textContent?.trim() || a.textContent.trim();
+                const iconEl = a.querySelector('i.fas, i.far, i.fab, .nav-icon');
+                const iconHtml = iconEl ? iconEl.outerHTML : '<i class="fas fa-circle"></i>';
+                if (spanText && spanText.length > 0) {
+                    recordVisit(href, spanText, iconHtml);
+                }
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+})();

@@ -1,7 +1,7 @@
 ﻿<!-- Dashboard Content Area -->
 <div class="dashboard-header">
     <h1>Dashboard <?= ucfirst($user['role']) ?></h1>
-    <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
+    <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna') ?></strong></p>
 </div>
 
 <?php if (($unread_messages ?? 0) > 0) : ?>
@@ -825,7 +825,7 @@
     <div class="dashboard-info">
         <div class="info-box">
             <h2>Dashboard Orang Tua</h2>
-            <p>Selamat datang, <strong><?= htmlspecialchars($user['nama']) ?></strong></p>
+            <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna') ?></strong></p>
             
             <h3>Data Anak:</h3>
             <?php if (empty($data_anak ?? [])) : ?>

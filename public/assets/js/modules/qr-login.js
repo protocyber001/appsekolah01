@@ -104,6 +104,15 @@ const QrLoginModule = {
 
         if (!qrContainer) return;
 
+        // CSRF validation sebelum generate
+        if (!App.CSRF_TOKEN) {
+            console.warn('[QR-Login] CSRF token tidak ditemukan. Refreshing page untuk re-initialize...');
+            this.showError('CSRF token tidak valid. Silakan refresh halaman.');
+            // Refresh page untuk reload App.CSRF_TOKEN
+            setTimeout(() => window.location.reload(), 2000);
+            return;
+        }
+
         // Show loading state
         this.showLoading('Membuat QR Code...');
         if (generateBtn) {
@@ -151,11 +160,16 @@ const QrLoginModule = {
                 // Parse error message
                 if (error.response?.status === 429) {
                     errorMsg = 'Terlalu banyak permintaan. Silakan tunggu beberapa saat.';
+                    this.showError(errorMsg);
                 } else if (error.response?.status === 403) {
                     errorMsg = 'CSRF token tidak valid. Silakan refresh halaman.';
+                    console.warn('[QR-Login] CSRF validation failed. Token:', App.CSRF_TOKEN ? 'EXISTS' : 'MISSING');
+                    this.showError(errorMsg);
+                    // Don't retry on CSRF errors - need manual page refresh
+                    return;
+                } else {
+                    this.showError(errorMsg);
                 }
-                
-                this.showError(errorMsg);
             })
             .finally(() => {
                 if (generateBtn) {
@@ -168,6 +182,7 @@ const QrLoginModule = {
     /**
      * Start polling untuk check token status
      * PC akan check setiap 1 detik apakah HP sudah confirm
+     * Auto-refresh QR setelah 60 detik jika belum di-confirm
      */
     startPolling() {
         if (!this.currentToken) return;
@@ -182,6 +197,22 @@ const QrLoginModule = {
         this.pollingId = setInterval(() => {
             this.checkStatus(token);
         }, pollingInterval);
+
+        // Auto-refresh QR code setelah 90 detik jika belum di-confirm
+        // User dapat scan lebih lama, tapi jika tidak, QR akan di-refresh otomatis
+        this.refreshTimerId = setTimeout(() => {
+            // Only auto-refresh jika masih di halaman QR login (token masih pending/belum confirmed)
+            if (this.currentToken) {
+                console.log('[QR-Login] QR Code belum di-scan dalam 90 detik. Auto-refresh...');
+                // Stop polling token lama
+                if (this.pollingId) {
+                    clearInterval(this.pollingId);
+                    this.pollingId = null;
+                }
+                // Generate QR baru
+                this.generateQr();
+            }
+        }, 90000); // 90 detik (lebih panjang untuk memberi user waktu scan)
     },
 
     /**
@@ -195,6 +226,10 @@ const QrLoginModule = {
         if (this.timerId) {
             clearInterval(this.timerId);
             this.timerId = null;
+        }
+        if (this.refreshTimerId) {
+            clearTimeout(this.refreshTimerId);
+            this.refreshTimerId = null;
         }
     },
 
@@ -229,6 +264,14 @@ const QrLoginModule = {
                 }
             })
             .catch(error => {
+                // Handle 410 Gone - token expired
+                if (error.response?.status === 410) {
+                    console.log('[QR-Login] Token expired (410). Auto-refreshing QR...');
+                    this.stopPolling();
+                    this.generateQr();
+                    return;
+                }
+                
                 console.error('Check status error:', error);
                 // Don't show error untuk setiap polling failed
                 // Silently continue polling
@@ -415,5 +458,17 @@ const QrLoginModule = {
 
 // Auto-init saat DOM ready
 document.addEventListener('DOMContentLoaded', () => {
-    QrLoginModule.init();
+    // Ensure App is initialized before initing QrLogin
+    if (!window.App || !App.BASE_URL) {
+        console.warn('[QR-Login] App not initialized, waiting for App.init()...');
+        // Wait a bit for App to initialize
+        setTimeout(() => {
+            if (!window.App) {
+                console.error('[QR-Login] App object not found! CSRF will not work.');
+            }
+            QrLoginModule.init();
+        }, 100);
+    } else {
+        QrLoginModule.init();
+    }
 });

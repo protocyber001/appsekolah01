@@ -20,6 +20,8 @@ Router::add('GET', '/', 'AuthController', 'loginPage', ['guest']);
 Router::add('GET', '/login', 'AuthController', 'loginPage', ['guest']);
 Router::add('POST', '/login', 'AuthController', 'login', ['guest']);
 Router::add('GET', '/logout', 'AuthController', 'logout', ['auth']);
+Router::add('GET', '/api/csrf-token', 'AuthController', 'getCsrfToken', []);
+
 // ── QR CODE LOGIN ROUTES ─────────────────────────────────────────────────────
 Router::add('POST', '/api/qr-login/generate', 'QrLoginController', 'generate', ['guest']);
 Router::add('GET', '/api/qr-login/check/{token}', 'QrLoginController', 'check', ['guest']);
@@ -65,6 +67,7 @@ Router::add('POST', '/manajemen-user/{id}/hapus', 'UserController', 'destroy', [
 Router::add('POST', '/api/manajemen-user/{id}/toggle-status', 'UserController', 'toggleStatus', ['auth', 'role:admin']);
 Router::add('POST', '/api/manajemen-user/{id}/reset-password', 'UserController', 'resetPassword', ['auth', 'role:admin']);
 // ── ADMIN SPECIAL ACTIONS ────────────────────────────────────────────────────
+Router::add('GET', '/admin', 'DashboardController', 'index', ['auth', 'role:admin']);
 Router::add('POST', '/api/admin/login-as', 'AdminController', 'loginAs', ['auth', 'role:admin']);
 Router::add('GET', '/admin/return', 'AdminController', 'returnToAdmin', ['auth']);
 // ── PROFIL — All authenticated users ──────────────────────────────────────────
@@ -72,10 +75,10 @@ Router::add('GET', '/profil', 'ProfilController', 'index', ['auth']);
 Router::add('GET', '/profil/edit', 'ProfilController', 'edit', ['auth']);
 Router::add('POST', '/profil/update', 'ProfilController', 'update', ['auth']);
 Router::add('POST', '/profil/upload-foto', 'ProfilController', 'uploadFoto', ['auth']);
-Router::add('GET', '/profil/ubah-email', 'ProfilController', 'ubahEmailForm', ['auth']);
-Router::add('POST', '/profil/ubah-email', 'ProfilController', 'ubahEmail', ['auth']);
-Router::add('GET', '/profil/ubah-password', 'ProfilController', 'ubahPasswordForm', ['auth']);
-Router::add('POST', '/profil/ubah-password', 'ProfilController', 'ubahPassword', ['auth']);
+Router::add('GET', '/profil/ubah-email', 'ProfilController', 'ubahEmailForm', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/profil/ubah-email', 'ProfilController', 'ubahEmail', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/profil/ubah-password', 'ProfilController', 'ubahPasswordForm', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/profil/ubah-password', 'ProfilController', 'ubahPassword', ['auth', 'role:admin,guru,siswa,ortu']);
 // ── SISWA (CRUD) — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/siswa', 'SiswaController', 'index', ['auth', 'role:admin']);
 Router::add('GET', '/siswa/tambah', 'SiswaController', 'create', ['auth', 'role:admin']);
@@ -221,9 +224,9 @@ Router::add('GET', '/laporan/dinas/rekap-siswa', 'LaporanDinasController', 'reka
 Router::add('GET', '/laporan/dinas/rekap-akademik', 'LaporanDinasController', 'rekapAkademik', ['auth', 'role:admin']);
 Router::add('GET', '/laporan/dinas/rekap-kehadiran', 'LaporanDinasController', 'rekapKehadiran', ['auth', 'role:admin']);
 // ── PENGUMUMAN — Admin & Guru ────────────────────────────────────────────────
-Router::add('GET', '/pengumuman', 'PengumumanController', 'index', ['auth']);
+Router::add('GET', '/pengumuman', 'PengumumanController', 'index', ['auth', 'role:admin,guru,siswa,ortu']);
 Router::add('GET', '/pengumuman/tambah', 'PengumumanController', 'create', ['auth', 'role:admin,guru']);
-Router::add('GET', '/pengumuman/detail/{id}', 'PengumumanController', 'show', ['auth']);
+Router::add('GET', '/pengumuman/detail/{id}', 'PengumumanController', 'show', ['auth', 'role:admin,guru,siswa,ortu']);
 Router::add('GET', '/pengumuman/edit/{id}', 'PengumumanController', 'edit', ['auth', 'role:admin,guru']);
 // ── PENGATURAN WEBSITE (Admin Only) ──────────────────────────────────────────
 Router::add('GET', '/pengaturan', 'PengaturanController', 'index', ['auth', 'role:admin']);
@@ -269,7 +272,7 @@ Router::add('GET', '/api/spp/{id}', 'ApiSppController', 'show', ['auth']);
 // ── API: Laporan ─────────────────────────────────────────────────────────────
 Router::add('GET', '/api/laporan/siswa-by-kelas', 'LaporanController', 'apiSiswaByKelas', ['auth']);
 // ── API: Pengumuman ──────────────────────────────────────────────────────────
-Router::add('GET', '/api/pengumuman', 'PengumumanController', 'apiIndex', ['auth']);
+Router::add('GET', '/api/pengumuman', 'PengumumanController', 'apiIndex', ['auth', 'role:admin,guru,siswa,ortu']);
 Router::add('POST', '/api/pengumuman', 'PengumumanController', 'store', ['auth', 'role:admin,guru']);
 Router::add('POST', '/api/pengumuman/{id}', 'PengumumanController', 'update', ['auth', 'role:admin,guru']);
 Router::add('POST', '/api/pengumuman/{id}/hapus', 'PengumumanController', 'destroy', ['auth', 'role:admin,guru']);
@@ -326,19 +329,21 @@ Router::add('GET', '/api/notifications', 'NotificationController', 'apiGetAll', 
 Router::add('POST', '/api/notifications/{id}/read', 'NotificationController', 'apiMarkAsRead', ['auth']);
 Router::add('POST', '/api/notifications/read-all', 'NotificationController', 'apiMarkAllAsRead', ['auth']);
 // ── CHAT & MESSAGING (All authenticated users) ───────────────────────────────
-Router::add('GET', '/pesan', 'ChatController', 'showChatPage', ['auth']);
-Router::add('GET', '/api/users/search', 'ChatController', 'searchUsers', ['auth']);
-Router::add('GET', '/api/conversations', 'ChatController', 'getConversations', ['auth']);
-Router::add('POST', '/api/conversations', 'ChatController', 'createConversation', ['auth']);
-Router::add('GET', '/api/conversations/{id}/messages', 'ChatController', 'getMessages', ['auth']);
-Router::add('POST', '/api/conversations/{id}/messages', 'ChatController', 'sendMessage', ['auth']);
-Router::add('DELETE', '/api/messages/{id}', 'ChatController', 'deleteMessage', ['auth']);
-Router::add('POST', '/api/messages/{id}/read', 'ChatController', 'markAsRead', ['auth']);
-Router::add('GET', '/api/messages/unread-count', 'ChatController', 'getUnreadCount', ['auth']);
-Router::add('GET', '/api/conversations/{id}/members', 'ChatController', 'getGroupMembers', ['auth']);
-Router::add('POST', '/api/conversations/{id}/members/add', 'ChatController', 'addGroupMembers', ['auth']);
-Router::add('DELETE', '/api/conversations/{id}/members/{memberId}', 'ChatController', 'removeGroupMember', ['auth']);
-Router::add('GET', '/api/chat/special-groups', 'ChatController', 'getSpecialGroups', ['auth']);
+Router::add('GET', '/pesan', 'ChatController', 'showChatPage', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/users/search', 'ChatController', 'searchUsers', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/conversations', 'ChatController', 'getConversations', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/api/conversations', 'ChatController', 'createConversation', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/conversations/{id}/messages', 'ChatController', 'getMessages', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/conversations/{id}/messages/older', 'ChatController', 'getOlderMessages', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/conversations/{id}/messages/available-dates', 'ChatController', 'getAvailableDates', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/api/conversations/{id}/messages', 'ChatController', 'sendMessage', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('DELETE', '/api/messages/{id}', 'ChatController', 'deleteMessage', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/api/messages/{id}/read', 'ChatController', 'markAsRead', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/messages/unread-count', 'ChatController', 'getUnreadCount', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/conversations/{id}/members', 'ChatController', 'getGroupMembers', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/api/conversations/{id}/members/add', 'ChatController', 'addGroupMembers', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('DELETE', '/api/conversations/{id}/members/{memberId}', 'ChatController', 'removeGroupMember', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('GET', '/api/chat/special-groups', 'ChatController', 'getSpecialGroups', ['auth', 'role:admin,guru,siswa,ortu']);
 // -- GUDANG (Recycle Bin) � Admin Only ---------------------------------------
 Router::add('GET', '/gudang', 'GudangController', 'index', ['auth', 'role:admin']);
 Router::add('GET', '/gudang/{tabel}', 'GudangController', 'byTabel', ['auth', 'role:admin']);
@@ -346,8 +351,8 @@ Router::add('GET', '/gudang/{tabel}/{id}', 'GudangController', 'show', ['auth', 
 Router::add('POST', '/gudang/{tabel}/{id}/restore', 'GudangController', 'restore', ['auth', 'role:admin']);
 Router::add('POST', '/gudang/{tabel}/{id}/purge', 'GudangController', 'purge', ['auth', 'role:admin']);
 // ── NOTIFICATION PREFERENCES — All authenticated users ───────────────────────
-Router::add('GET', '/pengaturan-notifikasi', 'NotificationPreferencesController', 'index', ['auth']);
-Router::add('POST', '/api/pengaturan-notifikasi', 'NotificationPreferencesController', 'store', ['auth']);
+Router::add('GET', '/pengaturan-notifikasi', 'NotificationPreferencesController', 'index', ['auth', 'role:admin,guru,siswa,ortu']);
+Router::add('POST', '/api/pengaturan-notifikasi', 'NotificationPreferencesController', 'store', ['auth', 'role:admin,guru,siswa,ortu']);
 
 // ── COMMUNICATION SETTINGS — Admin Only ──────────────────────────────────────
 Router::add('GET', '/admin/pengaturan-komunikasi', 'CommunicationSettingsController', 'index', ['auth', 'role:admin']);
@@ -384,6 +389,7 @@ Router::add('GET', '/inventaris/{id}',              'InventarisController', 'sho
 Router::add('GET', '/inventaris/{id}/edit',         'InventarisController', 'edit',         ['auth', 'role:admin']);
 Router::add('POST', '/inventaris/{id}/edit',        'InventarisController', 'update',       ['auth', 'role:admin']);
 Router::add('POST', '/inventaris/{id}/hapus',       'InventarisController', 'destroy',      ['auth', 'role:admin']);
+Router::add('POST', '/inventaris/{id}/duplikat',    'InventarisController', 'duplicate',    ['auth', 'role:admin']);
 // ── API: Inventaris ───────────────────────────────────────────────────────────
 Router::add('GET', '/api/inventaris',               'InventarisController', 'apiIndex',     ['auth', 'role:admin']);
 Router::add('GET', '/api/inventaris/generate-kode', 'InventarisController', 'apiGenKode',   ['auth', 'role:admin']);
@@ -410,3 +416,96 @@ Router::add('POST', '/peminjaman/{id}/kembali',     'PeminjamanController', 'ret
 Router::add('POST', '/peminjaman/{id}/hapus',       'PeminjamanController', 'destroy',      ['auth', 'role:admin,operator']);
 // ── API: Peminjaman ──────────────────────────────────────────────────────────
 Router::add('GET', '/api/peminjaman',               'PeminjamanController', 'apiIndex',     ['auth', 'role:admin,guru']);
+// ═══════════════════════════════════════════════════════════════════════════════
+// ── PPDB (Penerimaan Siswa Baru) — Public & Calon Siswa ──────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── PPDB: Public Pendaftaran Calon Siswa ──────────────────────────────────────
+Router::add('GET',  '/ppdb/daftar',                 'PpdbController', 'showRegisterForm',  []);
+Router::add('POST', '/ppdb/register',               'PpdbController', 'register',          []);
+Router::add('GET',  '/ppdb/login',                  'PpdbController', 'showLoginForm',     []);
+Router::add('POST', '/ppdb/auth',                   'PpdbController', 'login',             []);
+Router::add('GET',  '/ppdb/verify/{token}',          'PpdbController', 'verify',            []);
+Router::add('GET',  '/ppdb/logout',                 'PpdbController', 'logout',            []);
+Router::add('GET',  '/ppdb/api/csrf-token',         'PpdbController', 'getCsrfToken',      []);
+
+// ── PPDB: Dashboard & Berkas (Calon Siswa Login) ────────────────────────────────
+Router::add('GET',  '/ppdb/dashboard',              'PpdbController', 'dashboard',         ['auth']);
+Router::add('POST', '/ppdb/berkas/upload',          'PpdbController', 'uploadBerkas',      ['auth']);
+Router::add('GET',  '/ppdb/berkas/{id}',            'PpdbController', 'viewBerkas',        ['auth']);
+
+// ── PPDB: Pengumuman (Public) ──────────────────────────────────────────────────
+Router::add('GET',  '/ppdb/pengumuman',             'PpdbController', 'showPengumuman',    []);
+
+// ── PPDB ADMIN: Dashboard Analytics (Admin + Guru + Panitia PPDB) ───────────────
+Router::add('GET',  '/admin/ppdb',                     'PpdbController', 'dashboardAnalytics', ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/admin/ppdb/dashboard',           'PpdbController', 'dashboardAnalytics', ['auth', 'role:admin,panitia_ppdb,guru']);
+
+// ── PPDB ADMIN: Panitia PPDB (Admin only) ───────────────────────────────────────
+Router::add('GET',  '/admin/ppdb/panitia',              'PanitiaController', 'index',           ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/panitia',              'PanitiaController', 'store',           ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/panitia/{id}/hapus',   'PanitiaController', 'destroy',         ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/berkas/{id}/verify',   'PpdbController',    'verifyBerkas',     ['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/berkas/{id}/reject',   'PpdbController',    'rejectBerkas',     ['auth', 'role:admin,panitia_ppdb']);
+
+// ── PPDB ADMIN: Daftar Calon Siswa (Admin + Panitia PPDB) ────────────────────────
+Router::add('GET',  '/admin/ppdb/calon-siswa',                    'PpdbController', 'adminListCalon',    ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'detailCalon',       ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/calon-siswa/{id}/edit',        'PpdbController', 'editCalon',        ['auth', 'role:admin,panitia_ppdb']);
+Router::add('PUT',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'updateCalon',      ['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/calon-siswa/{id}/login-as',    'PpdbController', 'loginAsCalon',     ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/exit-impersonate',             'PpdbController', 'exitImpersonate',  []);
+
+// ── PPDB ADMIN: Manajemen Periode Seleksi (Admin + Panitia PPDB) ───────────────
+Router::add('GET',  '/admin/ppdb/seleksi',          'SeleksiController', 'index',           ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/seleksi/create',   'SeleksiController', 'create',          ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/seleksi',          'SeleksiController', 'store',           ['auth', 'role:admin']);
+Router::add('GET',  '/admin/ppdb/seleksi/{id}',     'SeleksiController', 'show',            ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/seleksi/{id}/edit','SeleksiController', 'edit',            ['auth', 'role:admin']);
+Router::add('PUT',  '/admin/ppdb/seleksi/{id}',     'SeleksiController', 'update',          ['auth', 'role:admin']);
+Router::add('GET',  '/admin/ppdb/seleksi/{id}/calon','SeleksiController', 'showCalon',      ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/seleksi/{id}/proses','SeleksiController', 'showProcessForm',['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/seleksi/{id}/proses','SeleksiController', 'processSeleksi', ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/seleksi/{id}/hasil','SeleksiController', 'showHasil',      ['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/seleksi/{id}/announce','SeleksiController', 'announce',    ['auth', 'role:admin']);
+
+// ── PPDB: Pembayaran (Calon Siswa Login) ───────────────────────────────────────
+Router::add('GET',  '/ppdb/pembayaran',              'PpdbController', 'showPembayaran',   ['auth']);
+Router::add('POST', '/ppdb/pembayaran/process',      'PpdbController', 'processPembayaran',['auth']);
+
+// ── PPDB: Registrasi Ulang (Calon Siswa Login) ─────────────────────────────────
+Router::add('GET',  '/ppdb/registrasi-ulang',        'PpdbController', 'showRegistrasiUlang',['auth']);
+Router::add('POST', '/ppdb/registrasi-ulang/finalize','PpdbController', 'finalizeRegistrasi',['auth']);
+
+// ── PPDB API: Calon & Hasil Seleksi ────────────────────────────────────────────
+Router::add('GET',  '/api/ppdb/calon/{id}',          'ApiPpdbController', 'getCalonDetail',  ['auth']);
+Router::add('GET',  '/api/ppdb/hasil/{id}',          'ApiPpdbController', 'getHasilDetail',  ['auth']);
+Router::add('PUT',  '/api/ppdb/hasil/{id}',          'ApiPpdbController', 'updateHasil',     ['auth', 'role:admin']);
+
+// ── PPDB API: Generate NISN & NIS ──────────────────────────────────────────────
+Router::add('POST', '/api/ppdb/generate-nisn',       'ApiPpdbController', 'generateNisn',    ['auth']);
+Router::add('POST', '/api/ppdb/generate-nis',        'ApiPpdbController', 'generateNis',     ['auth']);
+
+// ── PPDB: Payment Gateway Callback ─────────────────────────────────────────────
+Router::add('POST', '/callback/pembayaran',          'ApiPpdbController', 'paymentCallback',  []);
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ── EMAIL AGENT SYSTEM (Internal Email, File-based, Pengganti Gmail) ──────────
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── EMAIL: Inbox & Sent Pages ──────────────────────────────────────────────────
+Router::add('GET',  '/email/inbox',                   'EmailController', 'inbox',            ['auth']);
+Router::add('GET',  '/email/sent',                    'EmailController', 'sent',             ['auth']);
+Router::add('GET',  '/email/view/{id}',               'EmailController', 'viewEmail',        ['auth']);
+
+// ── EMAIL API: Send, Delete, Archive, Star ─────────────────────────────────────
+Router::add('POST', '/api/email/send',                'EmailController', 'apiSend',          ['auth']);
+Router::add('POST', '/api/email/{id}/read',           'EmailController', 'apiMarkRead',      ['auth']);
+Router::add('POST', '/api/email/{id}/unread',         'EmailController', 'apiMarkUnread',    ['auth']);
+Router::add('POST', '/api/email/{id}/star',           'EmailController', 'apiToggleStar',    ['auth']);
+Router::add('POST', '/api/email/{id}/archive',        'EmailController', 'apiArchive',       ['auth']);
+Router::add('POST', '/api/email/{id}/delete',         'EmailController', 'apiDelete',        ['auth']);
+Router::add('GET',  '/api/email/unread-count',        'EmailController', 'apiUnreadCount',   ['auth']);
+
+// ── EMAIL VERIFICATION ──────────────────────────────────────────────────────────
+Router::add('POST', '/api/email/verify-email',        'EmailController', 'apiVerifyEmail',   ['auth']);

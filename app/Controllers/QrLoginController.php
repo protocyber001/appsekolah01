@@ -40,10 +40,10 @@ class QrLoginController extends Controller
         // Validasi CSRF
         $this->validateCsrf();
 
-        // Get host selection from request (default: localhost)
-        $hostSelection = $this->getPost('host') ?? 'localhost';
+        // Get host selection from request (default: 'lan' karena QR akan di-scan oleh HP)
+        $hostSelection = $this->getPost('host') ?? 'lan';
         if (!in_array($hostSelection, ['localhost', 'lan'])) {
-            $hostSelection = 'localhost';
+            $hostSelection = 'lan';
         }
 
         // Validasi QR login enabled

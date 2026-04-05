@@ -107,27 +107,53 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 </div>
             </div>
 
-            <!-- Peta -->
+            <!-- Peta Lokasi Interaktif -->
             <hr class="my-4">
-            <h6 class="text-muted mb-3"><i class="fas fa-map-marker-alt"></i> Lokasi</h6>
+            <h6 class="text-muted mb-3"><i class="fas fa-map-marker-alt"></i> Lokasi Sekolah di Peta</h6>
 
-            <div class="mb-3">
-                <label for="peta_lokasi" class="form-label fw-semibold">Peta Lokasi (Embed Code)</label>
-                <textarea class="form-control font-monospace" id="peta_lokasi" name="peta_lokasi"
-                          rows="4" placeholder='&lt;iframe src="https://maps.google.com/..." ...&gt;&lt;/iframe&gt;'><?= htmlspecialchars($pengaturan['peta_lokasi'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-                <div class="form-text">Salin kode embed dari Google Maps (klik Bagikan → Sematkan peta).</div>
-            </div>
+            <?php
+            $lat = $pengaturan['latitude_sekolah'] ?? '';
+            $lng = $pengaturan['longitude_sekolah'] ?? '';
+            ?>
+            <input type="hidden" id="latitude_sekolah" name="latitude_sekolah" value="<?= htmlspecialchars($lat, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" id="longitude_sekolah" name="longitude_sekolah" value="<?= htmlspecialchars($lng, ENT_QUOTES, 'UTF-8') ?>">
 
-            <?php if (!empty($pengaturan['peta_lokasi'])) :
-                ?>
-            <div class="mb-3">
-                <p class="text-muted small mb-1">Pratinjau peta:</p>
-                <div class="ratio ratio-16x9" style="max-height:300px;">
-                    <?= $pengaturan['peta_lokasi'] ?>
+            <div class="mb-2">
+                <label class="form-label fw-semibold">Geser marker ke lokasi sekolah</label>
+                <div class="input-group mb-2">
+                    <input type="text" id="map-search-input" class="form-control"
+                           placeholder="Cari alamat atau nama tempat..."
+                           autocomplete="off">
+                    <button type="button" class="btn btn-outline-secondary" id="map-search-btn">
+                        <i class="fas fa-search"></i> Cari
+                    </button>
+                    <button type="button" class="btn btn-outline-info" id="map-my-location-btn" title="Gunakan lokasi saat ini">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
                 </div>
+                <div id="map-search-dropdown" class="list-group" style="display:none;position:absolute;z-index:9999;max-width:600px;"></div>
             </div>
-                <?php
-            endif; ?>
+
+            <!-- Leaflet CSS (loaded here to avoid modifying header template) -->
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+            <div id="school-map" style="height:380px;border-radius:8px;border:1px solid #dee2e6;"></div>
+
+            <div class="mt-2 d-flex align-items-center gap-3">
+                <span class="text-muted small">
+                    <i class="fas fa-map-pin"></i>
+                    Koordinat: <strong id="map-coords-display"><?= ($lat && $lng) ? $lat . ', ' . $lng : 'Belum diatur' ?></strong>
+                </span>
+                <?php if ($lat && $lng): ?>
+                <a href="https://www.openstreetmap.org/?mlat=<?= $lat ?>&mlon=<?= $lng ?>#map=16/<?= $lat ?>/<?= $lng ?>"
+                   target="_blank" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-external-link-alt"></i> Lihat di OpenStreetMap
+                </a>
+                <?php endif; ?>
+            </div>
+            <div class="form-text mt-1">
+                Klik pada peta atau geser marker pin untuk menentukan lokasi sekolah. Koordinat tersimpan otomatis.
+            </div>
 
             <!-- ── Pengaturan Sistem ───────────────────────────────────────── -->
             <hr class="my-4">
@@ -384,5 +410,171 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         <div id="regenerate-result" class="mt-3"></div>
     </div>
 </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    var initLat  = <?= (isset($lat) && $lat !== '') ? (float)$lat : 'null' ?>;
+    var initLng  = <?= (isset($lng) && $lng !== '') ? (float)$lng : 'null' ?>;
+    var latInput = document.getElementById('latitude_sekolah');
+    var lngInput = document.getElementById('longitude_sekolah');
+    var coordsEl = document.getElementById('map-coords-display');
+    var mapEl    = document.getElementById('school-map');
+
+    if (!mapEl) return;
+
+    // Default center: East Java / Indonesia if no coordinates saved
+    var defaultLat = initLat !== null ? initLat : -7.250445;
+    var defaultLng = initLng !== null ? initLng : 112.768845;
+    var defaultZoom = initLat !== null ? 16 : 5;
+
+    var map = L.map('school-map').setView([defaultLat, defaultLng], defaultZoom);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    var marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+
+    function updateCoords(lat, lng) {
+        var rLat = parseFloat(lat.toFixed(7));
+        var rLng = parseFloat(lng.toFixed(7));
+        latInput.value = rLat;
+        lngInput.value = rLng;
+        coordsEl.textContent = rLat + ', ' + rLng;
+    }
+
+    // If no saved coords, don't show a marker at default center
+    if (initLat === null) {
+        map.removeLayer(marker);
+        marker = null;
+    } else {
+        updateCoords(initLat, initLng);
+    }
+
+    function placeMarker(latlng) {
+        if (marker) {
+            marker.setLatLng(latlng);
+        } else {
+            marker = L.marker(latlng, { draggable: true }).addTo(map);
+            marker.on('dragend', function (e) {
+                var pos = e.target.getLatLng();
+                updateCoords(pos.lat, pos.lng);
+            });
+        }
+        map.setView(latlng, Math.max(map.getZoom(), 16));
+        updateCoords(latlng.lat, latlng.lng);
+    }
+
+    if (marker) {
+        marker.on('dragend', function (e) {
+            var pos = e.target.getLatLng();
+            updateCoords(pos.lat, pos.lng);
+        });
+    }
+
+    map.on('click', function (e) {
+        placeMarker(e.latlng);
+    });
+
+    // ── Geocoder Search (Nominatim) ──────────────────────────────────────
+    var searchInput    = document.getElementById('map-search-input');
+    var searchBtn      = document.getElementById('map-search-btn');
+    var searchDropdown = document.getElementById('map-search-dropdown');
+    var searchTimer    = null;
+
+    function geocode(query) {
+        if (!query || query.length < 3) return;
+        var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' +
+                  encodeURIComponent(query);
+        fetch(url, { headers: { 'Accept-Language': 'id,en' } })
+            .then(function (r) { return r.json(); })
+            .then(function (results) { showDropdown(results); })
+            .catch(function () { /* silently fail */ });
+    }
+
+    function showDropdown(results) {
+        searchDropdown.innerHTML = '';
+        if (!results || results.length === 0) {
+            searchDropdown.style.display = 'none';
+            return;
+        }
+        results.forEach(function (item) {
+            var a = document.createElement('a');
+            a.href = '#';
+            a.className = 'list-group-item list-group-item-action py-1 px-2 small';
+            a.textContent = item.display_name;
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                searchDropdown.style.display = 'none';
+                searchInput.value = item.display_name.split(',')[0];
+                var ll = L.latLng(parseFloat(item.lat), parseFloat(item.lon));
+                placeMarker(ll);
+            });
+            searchDropdown.appendChild(a);
+        });
+        searchDropdown.style.display = 'block';
+    }
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { geocode(searchInput.value); }, 500);
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(searchTimer);
+            geocode(searchInput.value);
+        }
+        if (e.key === 'Escape') {
+            searchDropdown.style.display = 'none';
+        }
+    });
+
+    searchBtn.addEventListener('click', function () {
+        clearTimeout(searchTimer);
+        geocode(searchInput.value);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!searchDropdown.contains(e.target) && e.target !== searchInput && e.target !== searchBtn) {
+            searchDropdown.style.display = 'none';
+        }
+    });
+
+    // ── Geolocation ─────────────────────────────────────────────────────
+    var geoBtn = document.getElementById('map-my-location-btn');
+    if (geoBtn) {
+        geoBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert('Geolokasi tidak didukung oleh browser ini.');
+                return;
+            }
+            geoBtn.disabled = true;
+            geoBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    geoBtn.disabled = false;
+                    geoBtn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                    var ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+                    placeMarker(ll);
+                },
+                function () {
+                    geoBtn.disabled = false;
+                    geoBtn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                    alert('Tidak dapat mengambil lokasi. Pastikan izin lokasi diberikan.');
+                }
+            );
+        });
+    }
+
+    // Invalidate map size after tab/card becomes visible (Bootstrap accordion)
+    setTimeout(function () { map.invalidateSize(); }, 300);
+}());
+</script>
 
 <?php require_once ROOT_PATH . '/app/Views/layouts/footer.php'; ?>

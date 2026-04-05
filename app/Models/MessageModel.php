@@ -44,6 +44,7 @@ class MessageModel extends Model
             LEFT JOIN kelas k ON k.id = sk.kelas_id
             WHERE m.conversation_id = :conv_id
             AND m.deleted_at IS NULL
+            AND m.created_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
             ORDER BY m.created_at ASC
             LIMIT " . (int)$offset . ", " . (int)$limit;
         $stmt = $this->pdo->prepare($sql);
@@ -86,6 +87,7 @@ class MessageModel extends Model
             WHERE m.conversation_id = :conv_id
             AND m.created_at > :since
             AND m.deleted_at IS NULL
+            AND m.created_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
             ORDER BY m.created_at ASC
         ");
         $stmt->execute([
@@ -96,9 +98,89 @@ class MessageModel extends Model
     }
 
     /**
-     * Create message baru
-*/
-    public function createMessage(int $conversationId, int $senderId, string $messageText, ?int $replyToId = null, ?string $attachmentPath = null, ?string $mimeType = null, ?int $fileSize = null): ?int
+     * Get messages dari date range (untuk loading older messages)
+     * @param int $conversationId
+     * @param int $daysAgo - mulai dari berapa hari yang lalu (0=hari ini, 1=kemarin, dll)
+     * @param int $daysRange - jumlah hari yang ingin di-load (default 1 untuk satu hari spesifik)
+     * @return array
+     */
+    public function getByDateRange(int $conversationId, int $daysAgo, int $daysRange = 1): array
+    {
+        // Hitung date range
+        // Jika daysAgo=0, daysRange=1 → ambil pesan dari hari ini saja
+        // Jika daysAgo=1, daysRange=1 → ambil pesan dari kemarin saja
+        // Jika daysAgo=4, daysRange=3 → ambil pesan dari 6 hari lalu sampai 4 hari lalu
+        $endDay = $daysAgo;
+        $startDay = $daysAgo + $daysRange - 1;
+
+        $stmt = $this->pdo->prepare("
+            SELECT 
+                m.id,
+                m.sender_id,
+                u.nama_lengkap as sender_name,
+                COALESCE(s.foto, u.foto) as foto,
+                u.role,
+                k.nama_kelas as sender_kelas,
+                m.message_text,
+                m.attachment_path,
+                m.attachment_mime_type,
+                m.attachment_size,
+                m.reply_to_message_id,
+                ru.nama_lengkap as reply_sender_name,
+                rm.message_text as reply_message_text,
+                m.created_at,
+                m.edited_at,
+                (SELECT COUNT(*) FROM message_reads 
+                 WHERE message_id = m.id) as read_by_count
+            FROM messages m
+            JOIN users u ON u.id = m.sender_id
+            LEFT JOIN messages rm ON rm.id = m.reply_to_message_id AND rm.deleted_at IS NULL
+            LEFT JOIN users ru ON ru.id = rm.sender_id
+            LEFT JOIN siswa s ON s.user_id = u.id
+            LEFT JOIN siswa_kelas sk ON sk.siswa_id = s.id
+            LEFT JOIN kelas k ON k.id = sk.kelas_id
+            WHERE m.conversation_id = :conv_id
+            AND m.deleted_at IS NULL
+            AND DATE(m.created_at) >= DATE(DATE_SUB(NOW(), INTERVAL :start_day DAY))
+            AND DATE(m.created_at) <= DATE(DATE_SUB(NOW(), INTERVAL :end_day DAY))
+            ORDER BY m.created_at ASC
+        ");
+        $stmt->bindValue(':conv_id', $conversationId, PDO::PARAM_INT);
+        $stmt->bindValue(':start_day', $startDay, PDO::PARAM_INT);
+        $stmt->bindValue(':end_day', $endDay, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Get available dates (last 90 days) dengan jumlah pesan per tanggal
+     * Format: ['2026-03-15' => 5, '2026-03-14' => 3, ...]
+     */
+    public function getAvailableDates(int $conversationId): array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT 
+                DATE(m.created_at) as message_date,
+                COUNT(*) as message_count
+            FROM messages m
+            WHERE m.conversation_id = :conv_id
+            AND m.deleted_at IS NULL
+            AND m.created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY)
+            GROUP BY DATE(m.created_at)
+            ORDER BY message_date DESC
+        ");
+        $stmt->execute([':conv_id' => $conversationId]);
+        
+        // Convert to key-value format: date => count
+        $result = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $result[$row['message_date']] = (int) $row['message_count'];
+        }
+        
+        return $result;
+    }
+
+    /**
     {
         $stmt = $this->pdo->prepare("
             INSERT INTO messages 
@@ -251,6 +333,7 @@ class MessageModel extends Model
             SELECT COUNT(*) as total FROM messages
             WHERE conversation_id = :conv_id
             AND deleted_at IS NULL
+            AND created_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
         ");
         $stmt->execute([':conv_id' => $conversationId]);
         $result = $stmt->fetch();

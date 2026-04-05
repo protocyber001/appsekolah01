@@ -42,6 +42,8 @@ class PengaturanController extends Controller
             'email_sekolah'   => trim($_POST['email_sekolah'] ?? ''),
             'website_sekolah' => trim($_POST['website_sekolah'] ?? ''),
             'peta_lokasi'     => $_POST['peta_lokasi'] ?? '',
+            'latitude_sekolah'  => trim($_POST['latitude_sekolah'] ?? ''),
+            'longitude_sekolah' => trim($_POST['longitude_sekolah'] ?? ''),
             'auto_purge_days' => (int)($_POST['auto_purge_days'] ?? 0),
         ];
 

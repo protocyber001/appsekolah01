@@ -243,6 +243,158 @@ body.is-impersonating .sidebar-toggle {
     transition: var(--transition);
 }
 
+/* ── Sidebar Search ─────────────────────────────────────────────────────── */
+.sidebar-search-wrapper {
+    position: relative;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-search-icon {
+    position: absolute;
+    left: 10px;
+    color: #a0aec0;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.sidebar-search-input {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    background: #f7fafc;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+
+.sidebar-search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(102,126,234,0.15);
+    background: #fff;
+}
+
+.sidebar-search-results {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: calc(100% - 2px);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    z-index: 2000;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.sidebar-search-results li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 0;
+    transition: background 0.15s;
+}
+
+.sidebar-search-results li a:hover,
+.sidebar-search-results li.active a {
+    background: linear-gradient(135deg, #667eea18 0%, #764ba218 100%);
+    color: var(--primary);
+}
+
+.sidebar-search-results li a .search-result-section {
+    font-size: 10px;
+    color: #a0aec0;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.sidebar-search-results .no-results {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #a0aec0;
+    text-align: center;
+}
+
+.sidebar-search-results li a mark {
+    background: #fde68a;
+    color: #92400e;
+    border-radius: 2px;
+    padding: 0 1px;
+}
+
+/* ── Sidebar Recent Menus ───────────────────────────────────────────────── */
+.sidebar-recent-wrapper {
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0 2px;
+}
+
+.sidebar-recent-header {
+    padding: 4px 20px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #a0aec0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.sidebar-recent-header i {
+    font-size: 10px;
+}
+
+.sidebar-recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 12px 6px;
+}
+
+.sidebar-recent-list li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.15s;
+    opacity: 0.85;
+}
+
+.sidebar-recent-list li a:hover {
+    background: linear-gradient(135deg, #667eea12 0%, #764ba212 100%);
+    color: var(--primary);
+    opacity: 1;
+}
+
+.sidebar-recent-list li a i,
+.sidebar-recent-list li a .nav-icon {
+    font-size: 13px;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+    color: #a0aec0;
+}
+
 .sidebar-nav {
     flex: 1;
     overflow-y: auto;

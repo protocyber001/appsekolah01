@@ -165,7 +165,7 @@
                     <button type="submit" class="btn btn-primary" id="btn-simpan">
                         <i class="fas fa-save"></i> Simpan Perubahan
                     </button>
-                    <a href="/inventaris/{$item['id']}" class="btn btn-secondary">Batal</a>
+                    <a href="/inventaris/<?= (int)$item['id'] ?>" class="btn btn-secondary">Batal</a>
                 </div>
             </form>
         </div>

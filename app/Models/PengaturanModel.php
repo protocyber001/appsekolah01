@@ -54,8 +54,10 @@ class PengaturanModel extends Model
             $existing = $this->pdo->query("SELECT nama_pengaturan FROM {$this->table}")
                                   ->fetchAll(PDO::FETCH_COLUMN);
             $defaults = [
-                'website_sekolah'  => '',
-                'auto_purge_days'  => '0',
+                'website_sekolah'    => '',
+                'auto_purge_days'    => '0',
+                'latitude_sekolah'   => '',
+                'longitude_sekolah'  => '',
                 // ── Pengaturan Absensi QR ─────────────────────────────────
                 'qr_token_length'  => '32',    // panjang random token (16–128)
                 'qr_token_prefix'  => 'SKL',   // prefix 2–5 huruf kapital

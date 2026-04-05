@@ -23,9 +23,15 @@ $statusBadge = [
         <p>Kode: <strong><?= htmlspecialchars($item['kode_barang'], ENT_QUOTES) ?></strong></p>
     </div>
     <div class="page-header-right d-flex gap-2">
-        <a href="/inventaris/{$item['id']}/edit" class="btn btn-primary">
+        <a href="/inventaris/<?= (int)$item['id'] ?>/edit" class="btn btn-primary">
             <i class="fas fa-edit"></i> Edit
         </a>
+        <button type="button" class="btn btn-success btn-sm"
+                data-id="<?= (int)$item['id'] ?>"
+                data-nama="<?= htmlspecialchars($item['nama_barang'], ENT_QUOTES) ?>"
+                id="btn-duplikat-detail">
+            📋 Duplikat
+        </button>
         <button type="button" class="btn btn-danger btn-sm"
                 data-id="<?= (int)$item['id'] ?>"
                 data-nama="<?= htmlspecialchars($item['nama_barang'], ENT_QUOTES) ?>"
@@ -208,6 +214,29 @@ $statusBadge = [
                         class="btn btn-danger"
                         data-id="<?= (int)$item['id'] ?>">
                     🗑️ Pindah ke Gudang
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-duplikat" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Duplikat Barang?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Barang <strong id="duplikat-nama-barang"><?= htmlspecialchars($item['nama_barang'], ENT_QUOTES) ?></strong> akan diduplikat sebagai item baru dengan tahun pengadaan <strong><?= date('Y') ?></strong>.</p>
+                <p class="small text-muted">Semua detail akan disalin, tetapi Anda dapat mengubahnya nanti.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" id="btn-konfirmasi-duplikat"
+                        class="btn btn-success"
+                        data-id="<?= (int)$item['id'] ?>">
+                    📋 Duplikat
                 </button>
             </div>
         </div>

@@ -1037,4 +1037,167 @@
     opacity: 0.8;
 }
 
+/* Date Picker for Loading Older Messages */
+.date-picker-container {
+    margin: 12px 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    border-top: 3px solid var(--color-primary);
+    display: none;
+    animation: slideDown 0.3s ease-out;
+}
+
+.date-picker-container.visible {
+    display: block;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 500px;
+    }
+}
+
+.date-picker-header {
+    margin-bottom: 12px;
+}
+
+.date-picker-title {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.date-picker-header h3 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.date-picker-toggle {
+    /* Inherits btn-icon styles */
+}
+
+.date-picker-toggle:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+.date-picker-toggle.collapsed {
+    opacity: 0.7;
+}
+
+.toggle-icon {
+    display: inline-block;
+    transition: transform 0.3s;
+    font-size: 16px;
+}
+
+.date-picker-header p {
+    margin: 8px 0 0 0;
+    font-size: 12px;
+    color: var(--color-text-light);
+}
+
+.date-picker-calendar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px 4px;
+    scroll-behavior: smooth;
+}
+
+.date-picker-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 11px;
+    min-height: 70px;
+    position: relative;
+}
+
+.date-picker-day.has-messages {
+    background: linear-gradient(135deg, #e7f3ff 0%, #fff8e7 100%);
+    border: 2px solid var(--color-primary);
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.date-picker-day.has-messages:hover {
+    background: linear-gradient(135deg, #d0e8ff 0%, #ffe8cc 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--color-primary-rgb, 52, 152, 219), 0.2);
+}
+
+.date-picker-day.has-messages:active {
+    transform: translateY(0);
+}
+
+.date-picker-day.no-messages {
+    cursor: not-allowed;
+    opacity: 0.4;
+    border-color: #e9ecef;
+}
+
+.date-picker-day-num {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.date-picker-day-count {
+    font-size: 10px;
+    color: var(--color-success);
+    font-weight: 600;
+    margin-top: 2px;
+    background: rgba(40, 167, 69, 0.1);
+    padding: 2px 4px;
+    border-radius: 3px;
+    width: 100%;
+    text-align: center;
+}
+
+.date-picker-day-name {
+    font-size: 9px;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Scrollbar styling untuk date picker */
+.date-picker-calendar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.date-picker-calendar::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+    border-radius: 2px;
+}
+
+.date-picker-calendar::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 2px;
+}
+
+.date-picker-calendar::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,0,0,0.3);
+}
+
 </style>

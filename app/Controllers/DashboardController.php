@@ -27,6 +27,13 @@ class DashboardController extends Controller
         }
 
         $role = $user['role'];
+
+        // Calon siswa (PPDB) punya dashboard sendiri
+        if ($role === 'calon_siswa' || !empty($user['is_calon'])) {
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
+
         $dashboardModel = new DashboardModel();
         $data = [
             'title' => 'Dashboard',

@@ -65,11 +65,12 @@ class QrLoginModel extends Model
 
         // Build full QR URL berdasarkan host selection
         // If hostSelection is 'lan', use APP_URL_LAN
-        // Otherwise, use APP_URL (localhost)
+        // Otherwise, fallback to IP address (HP cannot access localhost)
         if ($hostSelection === 'lan' && getenv('APP_URL_LAN')) {
             $baseUrl = getenv('APP_URL_LAN');
         } else {
-            $baseUrl = getenv('APP_URL') ?: 'https://localhost:8902';
+            // Fallback to IP address instead of localhost, so HP can scan the QR code
+            $baseUrl = getenv('APP_URL_LAN') ?: 'https://192.168.0.100:8903';
         }
 
         $qrUrl = $baseUrl . '/qr-scan?token=' . urlencode($token);

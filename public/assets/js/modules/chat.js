@@ -18,6 +18,7 @@ const ChatModule = {
     pollTimeout: null,
     lastPolledAt: null,
     unreadCount: 0,
+    availableDates: {}, // dates dengan pesan (untuk date picker)
     _initialized: false,   // guard: cegah init() dipanggil berkali-kali
     _sending: false,       // guard: cegah double-send
     _pollGen: 0,           // generation counter: invalidasi poll loop lama
@@ -27,10 +28,33 @@ const ChatModule = {
     formatTime(dateStr) {
         if (!dateStr) return '-';
         try {
-            return new Date(dateStr).toLocaleTimeString('id-ID', {
-                hour: '2-digit',
-                minute: '2-digit'
-            });
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now.getTime() - date.getTime();
+            const diffHours = diffMs / (1000 * 60 * 60);
+            
+            // Jika lebih dari 23 jam 59 menit (> ~24 jam), tampilkan hari + tanggal + jam
+            if (diffHours > 23.983) {
+                // Format: "Senin, 01 April 2024 14:30"
+                const dayName = date.toLocaleDateString('id-ID', { weekday: 'long' });
+                const dateStr = date.toLocaleDateString('id-ID', { 
+                    day: '2-digit', 
+                    month: 'long', 
+                    year: 'numeric' 
+                });
+                const time = date.toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const capitalizedDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+                return `${capitalizedDay}, ${dateStr} ${time}`;
+            } else {
+                // Hanya tampilkan jam:menit saja
+                return date.toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
         } catch (_) {
             return String(dateStr);
         }
@@ -526,6 +550,132 @@ const ChatModule = {
     },
     
     /**
+     * Load messages dari periode tertentu (e.g., 4-6 hari lalu)
+     * @param {int} conversationId
+     * @param {int} daysAgo - mulai dari hari ke-berapa
+     * @param {int} daysRange - jangkauan berapa hari (default 3)
+     */
+    async loadOlderMessages(conversationId, daysAgo = 4, daysRange = 3) {
+        try {
+            const params = `days_ago=${daysAgo}&range=${daysRange}`;
+            const response = await Api.get(
+                `/api/conversations/${conversationId}/messages/older?${params}`
+            );
+            
+            if (!response.success) {
+                UI.toast(`Tidak ada pesan dari ${daysAgo}-${daysAgo + daysRange} hari lalu`, 'info');
+                return false;
+            }
+            
+            if (!response.data || response.data.length === 0) {
+                UI.toast(`Tidak ada pesan dari ${daysAgo}-${daysAgo + daysRange} hari lalu`, 'info');
+                return false;
+            }
+            
+            // Prepend older messages ke atas (jangan scroll)
+            const scrollBefore = this.$messagesContainer?.scrollTop || 0;
+            response.data.forEach(msg => this.prependMessage(msg));
+            
+            // Restore scroll position relatif ke pesan pertama
+            setTimeout(() => {
+                if (this.$messagesContainer) {
+                    const scrollAfter = this.$messagesContainer.scrollHeight - scrollBefore;
+                    this.$messagesContainer.scrollTop = scrollAfter;
+                }
+            }, 50);
+            
+            UI.toast(`Menampilkan ${response.data.length} pesan dari ${daysAgo}-${daysAgo + daysRange} hari lalu`, 'success');
+            return true;
+        } catch (error) {
+            console.error('Error loading older messages:', error);
+            UI.toast('Gagal memuat pesan lama', 'error');
+            return false;
+        }
+    },
+    
+    /**
+     * Prepend message ke atas (untuk older messages)
+     * Kebalikan dari appendMessage yang menambah ke bawah
+     */
+    prependMessage(message) {
+        if (!this.$messagesContainer || !message || !message.id) return;
+        
+        // Cegah duplikat
+        if (this.$messagesContainer.querySelector(`[data-message-id="${message.id}"]`)) return;
+        
+        const el = document.createElement('div');
+        el.className = 'message-item';
+        el.className += message.sender_id === App.USER.id ? ' message-own' : ' message-other';
+        el.dataset.messageId = message.id;
+        
+        let attachmentHtml = '';
+        if (message.attachment_path) {
+            const isImage = ['image/jpeg', 'image/png', 'image/gif'].includes(message.attachment_mime_type);
+            if (isImage) {
+                attachmentHtml = `<img src="${message.attachment_path}" class="message-image" alt="attachment" loading="lazy">`;
+            } else {
+                const filename = message.attachment_path.split('/').pop();
+                attachmentHtml = `<a href="${message.attachment_path}" class="message-file" download>📎 ${Utils.escapeHtml(filename)}</a>`;
+            }
+        }
+        
+        // Reply indicator
+        let replyHtml = '';
+        if (message.reply_to) {
+            const replyText = message.reply_to.message_text.length > 100 
+                ? message.reply_to.message_text.substring(0, 100) + '...' 
+                : message.reply_to.message_text;
+            replyHtml = `
+                <div class="message-reply">
+                    <div class="reply-line"></div>
+                    <div class="reply-content">
+                        <div class="reply-sender">${Utils.escapeHtml(message.reply_to.sender_name)}</div>
+                        <div class="reply-text">${Utils.escapeHtml(replyText)}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        const msgAvatar = this.resolveFotoUrl(message.foto);
+
+        el.innerHTML = `
+            <div class="message-wrapper">
+                <div class="message-avatar">
+                    <img src="${msgAvatar}" 
+                         alt="${Utils.escapeHtml(message.sender_name)}"
+                         loading="lazy"
+                        onerror="this.onerror=null;this.src='/assets/img/avatar-placeholder.png'">
+                </div>
+                <div class="message-content">
+                    <div class="message-sender">
+                        ${Utils.escapeHtml(message.sender_name)}
+                        ${message.sender_kelas ? `<br><span class="sender-kelas">${Utils.escapeHtml(message.sender_kelas)}</span>` : ''}
+                    </div>
+                    ${replyHtml}
+                    <div class="message-text">${this.formatMessageText(message.message_text)}</div>
+                    ${attachmentHtml}
+                    <div class="message-time" title="${message.created_at}">
+                        ${this.formatTime(message.created_at)}
+                        ${message.edited_at ? '<span class="edited">(edited)</span>' : ''}
+                    </div>
+                </div>
+                ${message.sender_id === App.USER.id ? `
+                    <div class="message-actions">
+                        <button class="btn-delete-msg" data-message-id="${message.id}" title="Hapus pesan">🗑️</button>
+                    </div>
+                ` : `
+                    <div class="message-actions">
+                        <button class="btn-reply-msg" data-message-id="${message.id}" title="Balas pesan">↩️</button>
+                    </div>
+                `}
+            </div>
+        `;
+        
+        // PREPEND ke atas
+        this.$messagesContainer.insertBefore(el, this.$messagesContainer.firstChild);
+    },
+    
+    /**
      * Polling untuk real-time messages
      */
     startPolling(conversationId) {
@@ -582,10 +732,229 @@ const ChatModule = {
         if (!this.$messagesContainer) return;
         
         this.$messagesContainer.innerHTML = '';
+        
+        // Add Date Picker Header
+        const datePickerDiv = document.createElement('div');
+        datePickerDiv.className = 'date-picker-container';
+        datePickerDiv.id = 'date-picker-container';
+        datePickerDiv.innerHTML = `
+            <div class="date-picker-header">
+                <div class="date-picker-title">
+                    <h3>⏳ Pilih Tanggal untuk Muat Pesan</h3>
+                </div>
+                <p>Hanya tanggal dengan pesan yang dapat dipilih (ditunjukkan dengan angka)</p>
+            </div>
+            <div class="date-picker-calendar" id="date-picker-calendar">
+                <!-- Calendar akan di-render oleh JS -->
+            </div>
+        `;
+        this.$messagesContainer.appendChild(datePickerDiv);
+        
+        // Add toggle button ke chat-actions (next to phone & info buttons)
+        const chatActions = document.querySelector('.chat-actions');
+        if (chatActions) {
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'btn-icon date-picker-toggle';
+            toggleBtn.id = 'btn-date-picker-toggle';
+            toggleBtn.dataset.collapsed = 'false';
+            toggleBtn.title = 'Sembunyikan/Tampilkan kalender';
+            toggleBtn.innerHTML = '<span class="toggle-icon">⏳</span>';
+            chatActions.insertBefore(toggleBtn, chatActions.children[1]); // Insert after phone button
+        }
+        
+        // Add messages
         messages.forEach(msg => this.appendMessage(msg));
         this.lastPolledAt = new Date().toISOString();
+        
+        // Load dan render date picker
+        this.initializeDatePicker();
+        
+        // Bind toggle event
+        this.bindDatePickerToggle();
     },
     
+    /**
+     * Initialize date picker dengan data tanggal yang punya pesan
+     */
+    async initializeDatePicker() {
+        if (!this.currentConversationId) return;
+        
+        try {
+            const response = await Api.get(
+                `/api/conversations/${this.currentConversationId}/messages/available-dates`
+            );
+            
+            if (!response.success) {
+                console.warn('Gagal load available dates');
+                return;
+            }
+            
+            // Store available dates
+            this.availableDates = response.data || {};
+            
+            // Render calendar
+            this.renderDatePickerCalendar();
+        } catch (error) {
+            console.error('Error initializing date picker:', error);
+        }
+    },
+    
+    /**
+     * Render interactive calendar (90 hari terakhir dengan scroll)
+     */
+    renderDatePickerCalendar() {
+        const calendarEl = document.getElementById('date-picker-calendar');
+        if (!calendarEl) return;
+        
+        const today = new Date();
+        const ninetyDaysAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
+        
+        let html = '';
+        
+        // Generate dates untuk 90 hari terakhir (scrollable)
+        for (let i = 89; i >= 0; i--) {
+            const date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+            const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+            const dayName = date.toLocaleDateString('id-ID', { weekday: 'short' });
+            const dayNum = date.getDate();
+            const monthName = date.toLocaleDateString('id-ID', { month: 'short' });
+            
+            // Check apakah tanggal ini punya pesan
+            const hasMessages = this.availableDates && this.availableDates[dateStr];
+            const messageCount = hasMessages ? this.availableDates[dateStr] : 0;
+            
+            if (hasMessages) {
+                // Highlight tanggal yang punya pesan
+                html += `
+                    <button class="date-picker-day has-messages" 
+                            data-date="${dateStr}"
+                            title="${dayName}, ${dayNum} ${monthName} (${messageCount} pesan)">
+                        <div class="date-picker-day-num">${dayNum}</div>
+                        <div class="date-picker-day-count">${messageCount}</div>
+                        <div class="date-picker-day-name">${dayName}</div>
+                    </button>
+                `;
+            } else {
+                // Tanpa highlight untuk tanggal tanpa pesan (disabled)
+                html += `
+                    <button class="date-picker-day no-messages" disabled
+                            title="${dayName}, ${dayNum} ${monthName} (tidak ada pesan)">
+                        <div class="date-picker-day-num" style="opacity: 0.3;">${dayNum}</div>
+                        <div class="date-picker-day-name" style="opacity: 0.3;">${dayName}</div>
+                    </button>
+                `;
+            }
+        }
+        
+        calendarEl.innerHTML = html;
+        
+        // Bind click events
+        this.bindDatePickerEvents();
+        
+        // Auto-scroll ke hari terakhir (paling bawah)
+        setTimeout(() => {
+            calendarEl.scrollTop = calendarEl.scrollHeight;
+        }, 50);
+    },
+    
+    /**
+     * Bind events untuk date picker buttons
+     */
+    bindDatePickerEvents() {
+        const calendar = document.getElementById('date-picker-calendar');
+        if (!calendar) return;
+        
+        const buttons = calendar.querySelectorAll('.date-picker-day.has-messages');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const dateStr = btn.dataset.date;
+                this.loadMessagesByDate(dateStr);
+            });
+        });
+    },
+    
+    /**
+     * Bind toggle button untuk collapse/expand date picker
+     */
+    bindDatePickerToggle() {
+        const toggleBtn = document.getElementById('btn-date-picker-toggle');
+        const container = document.getElementById('date-picker-container');
+        if (!toggleBtn || !container) return;
+        
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            container.classList.toggle('visible');
+            toggleBtn.classList.toggle('collapsed');
+            
+            const isVisible = container.classList.contains('visible');
+            
+            if (isVisible) {
+                toggleBtn.title = 'Sembunyikan kalender';
+            } else {
+                toggleBtn.title = 'Tampilkan kalender';
+            }
+        });
+    },
+    
+    /**
+     * Load messages untuk tanggal spesifik
+     */
+    async loadMessagesByDate(dateStr) {
+        if (!this.currentConversationId) return;
+        
+        try {
+            // Parse tanggal string (YYYY-MM-DD)
+            // Use local timezone, bukan UTC
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const date = new Date(year, month - 1, day); // month-1 karena getMonth() 0-indexed
+            
+            // Hitung days_ago dari local date (bukan UTC)
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Midnight
+            date.setHours(0, 0, 0, 0);  // Midnight
+            
+            const daysAgo = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+            
+            // Load messages untuk 1 hari spesifik
+            const response = await Api.get(
+                `/api/conversations/${this.currentConversationId}/messages/older?days_ago=${daysAgo}&range=1`
+            );
+            
+            if (!response.success) {
+                UI.toast(`Tidak ada pesan pada ${dateStr}`, 'info');
+                return;
+            }
+            
+            if (!response.data || response.data.length === 0) {
+                UI.toast(`Tidak ada pesan pada ${dateStr}`, 'info');
+                return;
+            }
+            
+            // Prepend messages
+            const scrollBefore = this.$messagesContainer?.scrollTop || 0;
+            response.data.forEach(msg => this.prependMessage(msg));
+            
+            // Restore scroll
+            setTimeout(() => {
+                if (this.$messagesContainer) {
+                    const scrollAfter = this.$messagesContainer.scrollHeight - scrollBefore;
+                    this.$messagesContainer.scrollTop = scrollAfter;
+                }
+            }, 50);
+            
+            const formattedDate = date.toLocaleDateString('id-ID', { 
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            UI.toast(`✓ Berhasil muat ${response.data.length} pesan dari ${formattedDate}`, 'success');
+        } catch (error) {
+            console.error('Error loading messages by date:', error);
+            UI.toast('Gagal memuat pesan', 'error');
+        }
+    },
     appendMessage(message) {
         if (!this.$messagesContainer || !message || !message.id) return;
         

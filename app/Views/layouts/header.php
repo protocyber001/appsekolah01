@@ -18,7 +18,7 @@ $isImpersonating = isset($_SESSION['original_user']) && isset($_SESSION['user'])
 // Deteksi base URL berdasarkan request origin (support LAN IP access)
 // Format: https://host:port atau https://host
 $scheme = $_SERVER['REQUEST_SCHEME'] ?? 'https';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8902';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8903';
 $dynamicBaseUrl = "{$scheme}://{$host}";
 ?>
 <!DOCTYPE html>
@@ -33,6 +33,7 @@ $dynamicBaseUrl = "{$scheme}://{$host}";
     <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? '' ?>">
     <meta name="user" content="<?= htmlspecialchars(json_encode($user), ENT_QUOTES, 'UTF-8') ?>">
     <meta name="user-role" content="<?= htmlspecialchars($user['role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="session-expired-url" content="<?= ($user['role'] ?? '') === 'calon_siswa' ? '/ppdb/logout' : '/login' ?>">
     
     <!-- PWA -->
     <meta name="theme-color" content="#007bff">

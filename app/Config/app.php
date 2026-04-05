@@ -89,7 +89,7 @@ if (!defined('APP_URL_LAN')) {
     define('APP_URL_LAN', $_ENV['APP_URL_LAN'] ?? '');
 }
 if (!defined('APP_PORT')) {
-    define('APP_PORT', $_ENV['APP_PORT'] ?? '8902');
+    define('APP_PORT', $_ENV['APP_PORT'] ?? '8903');
 }
 if (!defined('SERVER_IP')) {
     define('SERVER_IP', $_ENV['SERVER_IP'] ?? '127.0.0.1');
@@ -153,19 +153,8 @@ if (APP_ENV === 'development') {
 }
 
 // ── Helper Function untuk Generate URL ──────────────────────────────────────
-
-/**
- * Generate URL relatif dari BASE_URL
- *
- * @param  string $path Path relatif, contoh: '/dashboard' atau 'siswa/tambah'
- * @return string Full URL dengan BASE_URL
- */
-function url(string $path = ''): string
-{
-    $baseUrl = APP_URL;
-    $path = ltrim($path, '/');
-    return rtrim($baseUrl, '/') . '/' . $path;
-}
+// NOTE: url() function is defined in app/Config/helpers.php (dengan LAN detection)
+// urlLan() kept here untuk backward compatibility
 
 /**
  * Generate URL untuk akses dari LAN (mesin lain di jaringan lokal)
@@ -183,53 +172,7 @@ function urlLan(string $path = ''): string
     return rtrim($baseUrl, '/') . '/' . $path;
 }
 
-/**
- * Smart URL generator — detect current Host header dan gunakan URL yang sesuai
- * 
- * GUNA: Ketika user akses via IP address (192.168.0.100), redirect harus ke IP address juga
- * (bukan localhost), agar HP di network yang berbeda tetap bisa akses.
- * 
- * LOGIC:
- * 1. Cek HTTP_HOST dari request (apa yang user ketik di browser)
- * 2. Jika mengandung 'localhost' atau '127.0.0.1' → gunakan APP_URL (localhost)
- * 3. Jika mengandung IP address (misal 192.168.0.100) → coba match dengan APP_URL_LAN
- * 4. Fallback ke APP_URL jika tidak bisa detect
- * 
- * @param  string $path Path relatif, contoh: '/login' atau '/qr-scan?token=xyz'
- * @return string Full URL dengan host yang sesuai
- */
-function urlCurrent(string $path = ''): string
-{
-    $path = ltrim($path, '/');
-    
-    // Get current Host dari request header
-    $httpHost = $_SERVER['HTTP_HOST'] ?? '';
-    
-    // Extract protocol (http/https) dari request
-    $scheme = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-    
-    // DEBUG LOG
-    error_log('[urlCurrent] HTTP_HOST=' . $httpHost . ', path=' . $path . ', APP_URL=' . APP_URL . ', APP_URL_LAN=' . (APP_URL_LAN ?? 'NOT_SET'));
-    
-    // Check apakah current access menggunakan localhost
-    if (strpos($httpHost, 'localhost') !== false || strpos($httpHost, '127.0.0.1') !== false) {
-        // User akses via localhost → gunakan APP_URL
-        $baseUrl = APP_URL;
-        error_log('[urlCurrent] DETECTED: localhost → using APP_URL=' . $baseUrl);
-    } else if (APP_URL_LAN && (strpos($httpHost, '192.168') !== false || strpos($httpHost, '10.') !== false || strpos($httpHost, '172.') !== false)) {
-        // User akses via IP address di private range → gunakan APP_URL_LAN
-        $baseUrl = APP_URL_LAN;
-        error_log('[urlCurrent] DETECTED: private IP → using APP_URL_LAN=' . $baseUrl);
-    } else {
-        // Default ke APP_URL
-        $baseUrl = APP_URL;
-        error_log('[urlCurrent] DEFAULT: using APP_URL=' . $baseUrl);
-    }
-    
-    $fullUrl = rtrim($baseUrl, '/') . '/' . $path;
-    error_log('[urlCurrent] RETURN: ' . $fullUrl);
-    return $fullUrl;
-}
+// NOTE: urlCurrent() function is defined in app/Config/helpers.php (dengan smart host detection)
 
 /**
  * Generate URL untuk asset (css, js, img) dengan cache busting

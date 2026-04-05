@@ -45,10 +45,16 @@ class RoleMiddleware
         $allowedRoles = $this->allowedRoles;
 
         // Ambil role user dari session
-        $userRole = $_SESSION['user']['role'] ?? null;
+        $userRole  = $_SESSION['user']['role'] ?? null;
+        $ppdbRole  = $_SESSION['user']['ppdb_role'] ?? null;   // ex: 'panitia_ppdb'
 
-        // Jika user tidak punya role atau role tidak sesuai
-        if (!$userRole || !in_array($userRole, $allowedRoles)) {
+        // Cek apakah user punya role yang sesuai (termasuk ppdb_role dari session)
+        $hasAccess = $userRole && in_array($userRole, $allowedRoles);
+        if (!$hasAccess && $ppdbRole) {
+            $hasAccess = in_array($ppdbRole, $allowedRoles);
+        }
+
+        if (!$hasAccess) {
             $this->handleForbidden($allowedRoles);
         }
     }

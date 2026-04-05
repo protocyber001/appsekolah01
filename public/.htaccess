@@ -42,6 +42,9 @@ AddDefaultCharset UTF-8
     # EXPLICITLY allow assets folder - do NOT rewrite
     RewriteRule ^assets/ - [L]
     
+    # Block direct access to berkas (dokumen calon siswa) — must go through PpdbController::viewBerkas()
+    RewriteRule ^storage/berkas/ - [F,L]
+    
     # EXPLICITLY allow storage folder with uploads - do NOT rewrite
     RewriteRule ^storage/ - [L]
     RewriteRule ^uploads/ - [L]
