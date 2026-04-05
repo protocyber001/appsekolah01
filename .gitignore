@@ -83,7 +83,10 @@ test_*.php
 test*.php
 test-*.php
 test-*.html
+test_*.html
 *_test.php
+*-test.php
+*-test.html
 test_*.sh
 test_*.bat
 test_*.ps1
@@ -91,11 +94,23 @@ test_*.ps1
 # Check & Verification scripts  
 check*.php
 check_*.php
+check-*.php
 verify*.php
 verify_*.php
+verify-*.php
 verify-*.ps1
 verify-*.sh
 CHAT-VERIFY.php
+
+# Development & Diagnostic tools
+dev*.php
+dev_*.php
+dev-*.php
+*-dev*.php
+*-diagnos*.php
+*-diagnos*.html
+diagnos*.html
+*-logs.php
 
 # Database & Schema verification
 check_db_schema.php
@@ -117,6 +132,13 @@ analyze_*.php
 migrate_*.php
 diagnostic*.php
 diagnostic_*.php
+
+# Generator & Fixture Helper Tools (development-only)
+# Patterns: generator_*.php, fixture_*.php, seed_*.php
+generator_*.php
+fixture_*.php
+seed_*.php
+mock_*.php
 
 # Test & spec folders
 tests/
