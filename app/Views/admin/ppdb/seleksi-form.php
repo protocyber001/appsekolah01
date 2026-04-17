@@ -100,6 +100,47 @@
                             <div class="invalid-feedback" id="error-keterangan"></div>
                         </div>
 
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">
+                                    <i class="fas fa-percent"></i> Konfigurasi Kebutuhan dan Domisili
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label for="persentase_kebutuhan" class="form-label fw-bold">
+                                        Persentase Kebutuhan Tahap (%)
+                                    </label>
+                                    <input type="number" class="form-control" id="persentase_kebutuhan" name="persentase_kebutuhan"
+                                           min="1" max="100"
+                                           value="<?= (int)($seleksi['persentase_kebutuhan'] ?? 100) ?>" />
+                                    <small class="text-muted">Contoh: Prestasi 35, Mandiri 40, Afirmasi 25.</small>
+                                    <div class="invalid-feedback" id="error-persentase_kebutuhan"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                        <label for="persentase_domisili" class="form-label fw-bold">
+                                            Minimal Domisili Dalam Radius (%)
+                                        </label>
+                                        <input type="number" class="form-control" id="persentase_domisili" name="persentase_domisili"
+                                               min="1" max="100"
+                                               value="<?= (int)($seleksi['persentase_domisili'] ?? 90) ?>" />
+                                        <div class="invalid-feedback" id="error-persentase_domisili"></div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="radius_domisili_km" class="form-label fw-bold">
+                                            Radius Domisili (km)
+                                        </label>
+                                        <input type="number" class="form-control" id="radius_domisili_km" name="radius_domisili_km"
+                                               min="1" max="200" step="0.1"
+                                               value="<?= htmlspecialchars((string)($seleksi['radius_domisili_km'] ?? '15')) ?>" />
+                                        <div class="invalid-feedback" id="error-radius_domisili_km"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Submit -->
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary btn-lg" id="btnSubmit">
@@ -163,6 +204,9 @@ document.addEventListener('DOMContentLoaded', function() {
             tanggal_selesai: formData.get('tanggal_selesai'),
             tanggal_pengumuman: formData.get('tanggal_pengumuman'),
             keterangan: formData.get('keterangan'),
+            persentase_kebutuhan: formData.get('persentase_kebutuhan'),
+            persentase_domisili: formData.get('persentase_domisili'),
+            radius_domisili_km: formData.get('radius_domisili_km'),
             csrf_token: formData.get('csrf_token') ? 'SET' : 'MISSING'
         });
         

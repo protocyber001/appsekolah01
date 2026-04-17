@@ -3,7 +3,10 @@
 <div id="nilai-app" 
      class="container-fluid" 
      data-role="<?= $_SESSION['user']['role'] ?>"
-     data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaranAktif), ENT_QUOTES) ?>'>
+    data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaranAktif), ENT_QUOTES) ?>'
+    data-saved-kelas-id="<?= (int)($savedKelasId ?? 0) ?>"
+    data-saved-mapel-id="<?= (int)($savedMapelId ?? 0) ?>"
+    data-saved-tahun-ajaran-id="<?= (int)($savedTahunAjaranId ?? 0) ?>">
 
     <!-- Header -->
     <div class="page-header">
@@ -81,6 +84,11 @@
                         Total Siswa: <span class="badge bg-primary" id="summary-total">0</span> |
                         Sudah Input: <span class="badge bg-success" id="summary-sudah">0</span> |
                         Belum Input: <span class="badge bg-warning" id="summary-belum">0</span>
+                        <span class="ms-3">
+                            <a href="#" id="summary-input-btn" class="btn btn-sm btn-primary" style="display:none;">
+                                📝 Input Nilai
+                            </a>
+                        </span>
                     </div>
                     
                     <div class="table-responsive">
@@ -92,12 +100,11 @@
                                     <th width="120">NISN</th>
                                     <th width="100">NIS</th>
                                     <th width="100" class="text-center">Status</th>
-                                    <th width="150" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody-daftar-nilai">
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted">
+                                    <td colspan="5" class="text-center text-muted">
                                         Pilih filter kelas dan mapel untuk melihat data
                                     </td>
                                 </tr>

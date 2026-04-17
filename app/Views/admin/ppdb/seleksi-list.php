@@ -21,30 +21,13 @@
         </div>
     </div>
 
-    <!-- Filter -->
-    <div class="row mb-3">
-        <div class="col-md-3">
-            <label class="form-label small fw-bold">Filter Tahun Ajaran</label>
-            <select id="filterTahunAjaran" class="form-select form-select-sm" data-default="<?= htmlspecialchars((string)($filterTahunAjaranId ?? '')) ?>">
-                <option value="">-- Semua Tahun Ajaran --</option>
-                <?php foreach ($tahunAjaranList ?? [] as $ta): ?>
-                <option value="<?= htmlspecialchars((string)($ta['id'] ?? $ta)) ?>" 
-                        <?= ($filterTahunAjaranId == ($ta['id'] ?? $ta)) ? 'selected' : '' ?>>
-                    <?= htmlspecialchars(is_array($ta) ? ($ta['tahun'] ?? $ta['nama'] ?? '') : (string)$ta) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-    </div>
-
     <!-- Table -->
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover table-sm mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th width="15%">Tahun Ajaran</th>
-                        <th width="20%">Nama Periode</th>
+                        <th width="25%">Nama Periode</th>
                         <th width="12%">Mulai</th>
                         <th width="12%">Selesai</th>
                         <th width="12%">Pengumuman</th>
@@ -56,7 +39,7 @@
                 <tbody>
                     <?php if (empty($seleksiList)): ?>
                     <tr>
-                        <td colspan="8" class="text-center py-4">
+                        <td colspan="7" class="text-center py-4">
                             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
                             <p class="text-muted">Belum ada periode seleksi</p>
                         </td>
@@ -64,7 +47,6 @@
                     <?php else: ?>
                         <?php foreach ($seleksiList as $seleksi): ?>
                         <tr data-seleksi-id="<?= (int)$seleksi['id'] ?>">
-                            <td class="fw-bold"><?= htmlspecialchars($seleksi['tahun_ajaran']) ?></td>
                             <td><?= htmlspecialchars($seleksi['nama'] ?? 'Reguler') ?></td>
                             <td><?= date('d/m/Y', strtotime($seleksi['tanggal_mulai'])) ?></td>
                             <td><?= date('d/m/Y', strtotime($seleksi['tanggal_selesai'])) ?></td>
@@ -149,12 +131,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Filter change
-    document.getElementById('filterTahunAjaran').addEventListener('change', function() {
-        const value = this.value ? '?tahun_ajaran_id=' + encodeURIComponent(this.value) : '';
-        window.location.href = '<?= url('/admin/ppdb/seleksi') ?>' + value;
-    });
-    
     // Delete button
     document.querySelectorAll('.btn-delete').forEach(btn => {
         btn.addEventListener('click', async function() {

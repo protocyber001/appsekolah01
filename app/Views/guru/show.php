@@ -5,7 +5,7 @@
  * Data dari Controller: $guru (array dengan relasi mapel)
 */
 
-$fotoUrl = !empty($guru['foto']) ? url('/uploads/foto_guru/' . $guru['foto']) : url('/assets/img/avatar-placeholder.png');
+$fotoUrl = !empty($guru['foto']) ? fotoUrl((string)$guru['foto'], 'guru') : url('/assets/img/avatar-placeholder.png');
 $status = isset($guru['status']) && $guru['status'] !== null ? (string)$guru['status'] : 'aktif';
 $statusBadge = match ($status) {
     'aktif' => '<span class="badge badge-success">Aktif</span>',
@@ -15,17 +15,18 @@ $statusBadge = match ($status) {
 };
 ?>
 
+<div class="detail-page">
 <div class="page-header">
     <div class="page-header-left">
         <h1>Detail Data Guru</h1>
-        <p>Informasi lengkap guru</p>
+        <p>Informasi lengkap guru <?= htmlspecialchars($guru['nama_lengkap']) ?></p>
     </div>
     <div class="page-header-right">
-        <a href="/guru/{$guru['id']}/edit" class="btn btn-primary">
-            ✏️ Edit
+        <a href="<?= url('/guru/' . (int)$guru['id'] . '/edit') ?>" class="btn btn-primary">
+            Edit
         </a>
-        <a href="/guru" class="btn btn-outline">
-            ← Kembali
+        <a href="<?= url('/guru') ?>" class="btn btn-outline">
+            Kembali
         </a>
     </div>
 </div>
@@ -63,16 +64,16 @@ $statusBadge = match ($status) {
     <div class="detail-tabs">
         <div class="tab-nav">
             <button type="button" class="tab-btn active" data-tab="akun">
-                📧 Informasi Akun
+                Informasi Akun
             </button>
             <button type="button" class="tab-btn" data-tab="pribadi">
-                👤 Data Pribadi
+                Data Pribadi
             </button>
             <button type="button" class="tab-btn" data-tab="mapel">
-                📚 Mata Pelajaran
+                Mata Pelajaran
             </button>
             <button type="button" class="tab-btn" data-tab="sistem">
-                ⚙️ Informasi Sistem
+                Informasi Sistem
             </button>
         </div>
 
@@ -170,7 +171,7 @@ $statusBadge = match ($status) {
                 
                 <?php if (!empty($mapelGudang)) :
                     ?>
-                    <div class="mapel-section" style="margin-top: 1rem;">
+                    <div class="mapel-section mapel-section-gudang">
                         <h4 class="mapel-section-title">Riwayat (Di Gudang):</h4>
                         <div class="mapel-badges">
                             <?php foreach ($mapelGudang as $m) :
@@ -217,12 +218,16 @@ $statusBadge = match ($status) {
         </div>
     </div>
 </div>
+</div>
 
 <script>
 // Tab functionality for detail view
 document.addEventListener('DOMContentLoaded', function() {
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabPanes = document.querySelectorAll('.tab-pane');
+    const detailPage = document.querySelector('.detail-page');
+    if (!detailPage) return;
+
+    const tabButtons = detailPage.querySelectorAll('.tab-btn');
+    const tabPanes = detailPage.querySelectorAll('.tab-pane');
 
     tabButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -234,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Add active class to clicked button and corresponding pane
             button.classList.add('active');
-            const targetPane = document.querySelector(`[data-tab="${targetTab}"].tab-pane`);
+            const targetPane = detailPage.querySelector(`[data-tab="${targetTab}"].tab-pane`);
             if (targetPane) {
                 targetPane.classList.add('active');
             }

@@ -213,7 +213,7 @@
                                 <i class="fas fa-save"></i> 
                                 <?= $is_edit ? 'Perbarui' : 'Simpan' ?>
                             </button>
-                            <a href="/e-learning" class="btn btn-secondary">
+                            <a href="<?= url('/e-learning') ?>" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
                         </div>

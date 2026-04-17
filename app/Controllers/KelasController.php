@@ -278,11 +278,13 @@ class KelasController extends Controller
                 ];
                 ActivityLogger::updated('kelas', $id, $oldKelas, $updateData);
                 if ($this->isAjaxRequest()) {
-                    Response::success('Data kelas berhasil diperbarui.');
+                    Response::success('Data kelas berhasil diperbarui.', [
+                        'redirect' => url('/kelas/' . $id)
+                    ]);
                     return;
                 }
                 $_SESSION['flash_success'] = 'Data kelas berhasil diperbarui.';
-                $this->redirect('/kelas');
+                $this->redirect('/kelas/' . $id);
             }
         } catch (Exception $e) {
             error_log("KelasController::update error: " . $e->getMessage());

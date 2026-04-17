@@ -3,6 +3,9 @@
  * View: Proses Seleksi PPDB (Admin)
  * Path: app/Views/admin/ppdb/seleksi-proses.php
  */
+
+$namaTahap = strtolower(trim((string)($seleksi['nama'] ?? '')));
+$isAfirmasi = str_contains($namaTahap, 'afirmasi');
 ?>
 
 <div class="container-fluid mt-4">
@@ -38,11 +41,11 @@
                         <!-- Tipe Sorting -->
                         <div class="mb-4">
                             <label for="tipeSort" class="form-label fw-bold">Metode Pemeringkatan <span class="text-danger">*</span></label>
-                            <select class="form-select form-select-lg" id="tipeSort" name="tipeSort" required>
+                            <select class="form-select form-select-lg" id="tipeSort" name="tipe_sort" required>
                                 <option value="">-- Pilih Metode --</option>
-                                <option value="nilai_desc">Nilai Tertinggi (Descending)</option>
-                                <option value="nilai_asc">Nilai Terendah (Ascending)</option>
-                                <option value="fifo">FIFO - Pendaftar Lebih Dulu (First In First Out)</option>
+                                <option value="1">Nilai Tertinggi (Descending)</option>
+                                <option value="2">Nilai Terendah (Ascending)</option>
+                                <option value="3">FIFO - Pendaftar Lebih Dulu (First In First Out)</option>
                             </select>
                             <small class="text-muted d-block mt-2">
                                 <strong>Nilai Tertinggi:</strong> Calon dengan nilai tes lebih tinggi mendapat prioritas<br/>
@@ -55,8 +58,8 @@
                         <!-- Jumlah Diterima -->
                         <div class="mb-4">
                             <label for="maxDiterima" class="form-label fw-bold">Maksimal Calon Diterima <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control form-control-lg" id="maxDiterima" name="maxDiterima" 
-                                   placeholder="Contoh: 200" min="1" value="<?= (int)($defaultMaxDiterima ?? 200) ?>" required />
+                            <input type="number" class="form-control form-control-lg" id="maxDiterima" name="max_diterima" 
+                                   placeholder="Kosongkan/isi 0 untuk hitung otomatis dari persentase kebutuhan tahap" min="0" value="<?= (int)($defaultMaxDiterima ?? 0) ?>" required />
                             <small class="text-muted">
                                 Total calon pendaftar: <strong><?= (int)$totalCalonCount ?></strong>
                             </small>
@@ -66,9 +69,20 @@
                         <!-- Jumlah Cadangan -->
                         <div class="mb-4">
                             <label for="maxCadangan" class="form-label fw-bold">Maksimal Calon Cadangan</label>
-                            <input type="number" class="form-control form-control-lg" id="maxCadangan" name="maxCadangan" 
+                            <input type="number" class="form-control form-control-lg" id="maxCadangan" name="max_cadangan" 
                                    placeholder="Contoh: 50 (kosongkan jika tidak perlu)" min="0" value="<?= (int)($defaultMaxCadangan ?? 0) ?>" />
                             <small class="text-muted">Sisa calon akan mendapat status Ditolak. Kosongkan jika semua yang tidak diterima langsung ditolak.</small>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <p class="mb-2"><strong>Policy Aktif Tahap Ini</strong></p>
+                            <p class="mb-1">Persentase kebutuhan tahap: <strong><?= (int)($seleksi['persentase_kebutuhan'] ?? 100) ?>%</strong></p>
+                            <?php if ($isAfirmasi): ?>
+                            <p class="mb-0">Tahap ini: <strong>Afirmasi</strong> (pengetatan domisili tidak diterapkan).</p>
+                            <?php else: ?>
+                            <p class="mb-1">Kuota domisili dalam radius: <strong><?= (int)($seleksi['persentase_domisili'] ?? 90) ?>%</strong></p>
+                            <p class="mb-0">Radius domisili: <strong><?= htmlspecialchars((string)($seleksi['radius_domisili_km'] ?? '15')) ?> km</strong></p>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Submit -->
@@ -224,15 +238,15 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
         
         const tipeSort = document.getElementById('tipeSort').value;
-        const maxDiterima = parseInt(document.getElementById('maxDiterima').value);
+        const maxDiterima = parseInt(document.getElementById('maxDiterima').value || '0', 10);
         
         if (!tipeSort) {
             document.getElementById('error-tipeSort').textContent = 'Pilih metode pemeringkatan';
             return;
         }
         
-        if (!maxDiterima || maxDiterima < 1) {
-            document.getElementById('error-maxDiterima').textContent = 'Masukkan angka positif';
+        if (Number.isNaN(maxDiterima) || maxDiterima < 0) {
+            document.getElementById('error-maxDiterima').textContent = 'Masukkan angka 0 atau lebih';
             return;
         }
         

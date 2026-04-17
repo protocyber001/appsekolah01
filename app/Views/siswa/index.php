@@ -20,7 +20,10 @@ endif; ?>
 <div id="siswa-app" 
      data-kelas='<?= htmlspecialchars(json_encode($kelas), ENT_QUOTES, 'UTF-8') ?>'
      data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaran), ENT_QUOTES, 'UTF-8') ?>'
-     data-tahun-ajaran-aktif='<?= (int)($tahunAjaranAktif['id'] ?? 0) ?>'>
+     data-tahun-ajaran-aktif='<?= (int)($tahunAjaranAktif['id'] ?? 0) ?>'
+     data-saved-search='<?= htmlspecialchars($savedFilters['search'] ?? '', ENT_QUOTES, 'UTF-8') ?>'
+     data-saved-kelas-id='<?= (int)($savedFilters['kelas_id'] ?? 0) ?>'
+     data-saved-tahun-ajaran-id='<?= (int)($savedFilters['tahun_ajaran_id'] ?? 0) ?>'>
 
     <!-- Page Header -->
     <div class="page-header">

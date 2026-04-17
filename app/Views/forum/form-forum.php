@@ -158,7 +158,7 @@ $isEdit = !empty($forum);
 
                         <!-- Buttons -->
                         <div class="d-flex gap-2 justify-content-end">
-                            <a href="/forum" class="btn btn-secondary">
+                            <a href="<?= url('/forum') ?>" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
                             <button type="submit" class="btn btn-success">

@@ -17,15 +17,29 @@
     <?php include APP_PATH . '/Views/partials/ppdb_admin_nav.php'; ?>
     <!-- Header -->
     <div class="row mb-4">
-        <div class="col">
+        <div class="col-md-8">
             <h2 class="h3 fw-bold">
                 <i class="fas fa-chart-pie text-primary me-2"></i>
                 Dashboard Analytics PPDB
             </h2>
             <p class="text-muted small">
-                Tahun Ajaran: <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? '-') ?></strong>
-                — Semester: <strong><?= htmlspecialchars($tahunAjaran['semester'] ?? '-') ?></strong>
+                Periode PPDB: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-') ?></strong>
+                (<?= htmlspecialchars($seleksi['tanggal_mulai'] ?? '-') ?> s/d <?= htmlspecialchars($seleksi['tanggal_selesai'] ?? '-') ?>)
+                — Tahun Ajaran Tujuan: <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? '-') ?></strong>
             </p>
+        </div>
+        <div class="col-md-4">
+            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/dashboard')) ?>" class="mt-2 mt-md-0">
+                <label for="seleksi_id" class="form-label small text-muted mb-1">Periode PPDB</label>
+                <select id="seleksi_id" name="seleksi_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <?php foreach (($seleksiList ?? []) as $s): ?>
+                        <option value="<?= (int)$s['id'] ?>" <?= ((int)($seleksi['id'] ?? 0) === (int)$s['id']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars((string)($s['nama'] ?? ('Periode #' . (int)$s['id']))) ?>
+                            — <?= htmlspecialchars((string)($s['tanggal_mulai'] ?? '-')) ?> s/d <?= htmlspecialchars((string)($s['tanggal_selesai'] ?? '-')) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </form>
         </div>
     </div>
 
@@ -54,6 +68,13 @@
     </div>
 
     <!-- Row 1: Statistik Dasar -->
+    <?php
+        $totalPendaftar = (int)($analytics['unique_registrants']['total'] ?? 0);
+        $totalVerified = (int)($analytics['verified']['total'] ?? 0);
+        $totalWithLogin = (int)($analytics['with_login']['total'] ?? 0);
+        $totalUnverified = max(0, $totalPendaftar - $totalVerified);
+        $totalNeverLogin = max(0, $totalPendaftar - $totalWithLogin);
+    ?>
     <div class="row mb-4">
         <!-- Pendaftar Unik -->
         <div class="col-md-4">
@@ -102,7 +123,16 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-header bg-success text-white py-3">
-                    <h6 class="mb-0">Email Terverifikasi</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Email Terverifikasi</h6>
+                        <?php if ($totalUnverified > 0): ?>
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&email_filter=unverified') ?>"
+                           class="btn btn-light btn-sm py-0 px-2"
+                           title="Lihat daftar pendaftar yang emailnya belum terverifikasi">
+                            <i class="fas fa-list-ul me-1"></i>List
+                        </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -145,7 +175,16 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-header bg-warning text-white py-3">
-                    <h6 class="mb-0">Pernah Login</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Pernah Login</h6>
+                        <?php if ($totalNeverLogin > 0): ?>
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&login_filter=never_login') ?>"
+                           class="btn btn-light btn-sm py-0 px-2"
+                           title="Lihat daftar pendaftar yang belum pernah login">
+                            <i class="fas fa-list-ul me-1"></i>List
+                        </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -191,7 +230,16 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-header bg-danger text-white py-3">
-                    <h6 class="mb-0">Berkas Belum Lengkap</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Berkas Belum Lengkap</h6>
+                        <?php if ((int)($analytics['incomplete_berkas']['total'] ?? 0) > 0): ?>
+                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=incomplete') ?>"
+                           class="btn btn-light btn-sm py-0 px-2"
+                           title="Lihat daftar pendaftar berkas belum lengkap">
+                            <i class="fas fa-list-ul me-1"></i>List
+                        </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -234,7 +282,16 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-header bg-warning text-white py-3">
-                    <h6 class="mb-0">Berkas Lengkap & Belum Terverifikasi</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Berkas Lengkap & Belum Terverifikasi</h6>
+                        <?php if ((int)($analytics['uploaded_not_verified']['total'] ?? 0) > 0): ?>
+                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified') ?>"
+                           class="btn btn-light btn-sm py-0 px-2"
+                           title="Lihat daftar pendaftar berkas lengkap namun belum terverifikasi">
+                            <i class="fas fa-list-ul me-1"></i>List
+                        </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -371,10 +428,30 @@
                                     <?= number_format($analytics['with_login']['perempuan'] ?? 0) ?>
                                 </td>
                             </tr>
+                            <tr class="table-secondary">
+                                <td><strong>Masih Draft</strong></td>
+                                <td class="text-center fw-bold">
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&status=draft') ?>"
+                                       class="text-decoration-none fw-bold"
+                                       title="Lihat daftar pendaftar dengan status draft">
+                                        <?= number_format((int)($analytics['draft']['total'] ?? 0)) ?>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <?= number_format((int)($analytics['draft']['laki'] ?? 0)) ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= number_format((int)($analytics['draft']['perempuan'] ?? 0)) ?>
+                                </td>
+                            </tr>
                             <tr class="table-danger">
                                 <td><strong>Berkas Belum Lengkap</strong></td>
                                 <td class="text-center fw-bold">
-                                    <?= number_format($analytics['incomplete_berkas']['total'] ?? 0) ?>
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=incomplete') ?>"
+                                       class="text-decoration-none fw-bold"
+                                       title="Lihat daftar pendaftar berkas belum lengkap">
+                                        <?= number_format($analytics['incomplete_berkas']['total'] ?? 0) ?>
+                                    </a>
                                 </td>
                                 <td class="text-center">
                                     <?= number_format($analytics['incomplete_berkas']['laki'] ?? 0) ?>
@@ -386,7 +463,11 @@
                             <tr class="table-warning">
                                 <td><strong>Berkas Lengkap & Belum Terverifikasi</strong></td>
                                 <td class="text-center fw-bold">
-                                    <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0) ?>
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified') ?>"
+                                       class="text-decoration-none fw-bold"
+                                       title="Lihat daftar pendaftar berkas lengkap namun belum terverifikasi">
+                                        <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0) ?>
+                                    </a>
                                 </td>
                                 <td class="text-center">
                                     <?= number_format($analytics['uploaded_not_verified']['laki'] ?? 0) ?>
@@ -482,6 +563,226 @@
                                 <td class="text-center text-primary"><?= number_format($bbdTotals['hari_ini'] ?? 0) ?></td>
                                 <td class="text-center">
                                     <?= number_format(($bbdTotals['lusa'] ?? 0) + ($bbdTotals['kemarin'] ?? 0) + ($bbdTotals['hari_ini'] ?? 0)) ?>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Akumulasi Berkas Terverifikasi Mulai Awal Periode -->
+    <?php
+        $accum = $dailyTrends['accumulation'] ?? ['rows' => [], 'totals' => []];
+        $accumRows = $accum['rows'] ?? [];
+        $accumTotals = $accum['totals'] ?? [];
+    ?>
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="fas fa-layer-group text-info me-2"></i>
+                            Akumulasi Berkas Terverifikasi (Sejak Awal Periode)
+                        </h6>
+                        <small class="text-muted d-block mt-1">
+                            Total berkas yang diupload dan diverifikasi sejak awal periode pendaftaran tahun ajaran ini
+                        </small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Jenis Berkas</th>
+                                <th class="text-center">Total Diupload</th>
+                                <th class="text-center">Terverifikasi</th>
+                                <th class="text-center">Persentase</th>
+                                <th class="text-center" style="width: 200px;">Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($accumRows as $r): ?>
+                            <tr>
+                                <td>
+                                    <?php if ($r['percent'] < 100 && $r['total_berkas'] > 0): ?>
+                                                     <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&jenis_berkas_pending=' . urlencode($r['jenis'])) ?>" 
+                                           class="btn btn-sm btn-outline-warning text-decoration-none">
+                                            <i class="fas fa-search me-1"></i><?= htmlspecialchars($r['label']) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <strong><?= htmlspecialchars($r['label']) ?></strong>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $r['total_berkas'] > 0 ? number_format($r['total_berkas']) : '<span class="text-muted">—</span>' ?>
+                                </td>
+                                <td class="text-center <?= $r['verified_count'] > 0 ? 'fw-bold text-success' : 'text-muted' ?>">
+                                    <?= $r['verified_count'] > 0 ? number_format($r['verified_count']) : '<span class="opacity-50">—</span>' ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($r['total_berkas'] > 0): ?>
+                                        <span class="fw-semibold <?= $r['percent'] >= 75 ? 'text-success' : ($r['percent'] >= 50 ? 'text-warning' : 'text-danger') ?>">
+                                            <?= number_format($r['percent'], 1) ?>%
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 18px;">
+                                        <div class="progress-bar <?= $r['percent'] >= 75 ? 'bg-success' : ($r['percent'] >= 50 ? 'bg-warning' : 'bg-danger') ?>" 
+                                             style="width: <?= $r['percent'] ?>%; position: relative;">
+                                            <?php if ($r['percent'] >= 15): ?>
+                                                <span class="small text-white fw-bold" style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); white-space: nowrap;">
+                                                    <?= number_format($r['percent'], 0) ?>%
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot class="table-secondary">
+                            <tr class="fw-bold">
+                                <td>Total Semua Jenis</td>
+                                <td class="text-center">
+                                    <?= $accumTotals['total_berkas'] > 0 ? number_format($accumTotals['total_berkas']) : '<span class="text-muted">—</span>' ?>
+                                </td>
+                                <td class="text-center text-success">
+                                    <?= $accumTotals['verified_count'] > 0 ? number_format($accumTotals['verified_count']) : '<span class="text-muted">—</span>' ?>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-semibold <?= $accumTotals['percent'] >= 75 ? 'text-success' : ($accumTotals['percent'] >= 50 ? 'text-warning' : 'text-danger') ?>">
+                                        <?= number_format($accumTotals['percent'], 1) ?>%
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 22px;">
+                                        <div class="progress-bar bg-info" style="width: <?= $accumTotals['percent'] ?>%; position: relative;">
+                                            <span class="small text-white fw-bold" style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); white-space: nowrap;">
+                                                <?= number_format($accumTotals['percent'], 1) ?>%
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistik Pendaftar yang Mengupload Berkas Prestasi -->
+    <?php
+        $prestasi = $dailyTrends['prestasi_stats'] ?? ['rows' => [], 'totals' => []];
+        $prestasiRows = $prestasi['rows'] ?? [];
+        $prestasiTotals = $prestasi['totals'] ?? [];
+    ?>
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="fas fa-award text-warning me-2"></i>
+                            Pendaftar yang Mengupload Berkas Prestasi
+                        </h6>
+                        <small class="text-muted d-block mt-1">
+                            Jumlah calon siswa yang mengupload bukti prestasi, per kategori dan status verifikasi
+                        </small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kategori Prestasi</th>
+                                <th class="text-center">
+                                    <i class="fas fa-clock text-warning me-1"></i>Menunggu
+                                </th>
+                                <th class="text-center">
+                                    <i class="fas fa-check-circle text-success me-1"></i>Terverifikasi
+                                </th>
+                                <th class="text-center">
+                                    <i class="fas fa-times-circle text-danger me-1"></i>Ditolak
+                                </th>
+                                <th class="text-center">Total Calon</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($prestasiRows as $p): ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($p['label']) ?></strong></td>
+                                <td class="text-center">
+                                    <?php if ($p['pending'] > 0): ?>
+                                        <span class="badge bg-warning text-dark fw-semibold">
+                                            <?= number_format($p['pending']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted opacity-50">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($p['verified'] > 0): ?>
+                                        <span class="badge bg-success fw-semibold">
+                                            <?= number_format($p['verified']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted opacity-50">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($p['rejected'] > 0): ?>
+                                        <span class="badge bg-danger fw-semibold">
+                                            <?= number_format($p['rejected']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted opacity-50">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center fw-bold">
+                                    <?= $p['total'] > 0 ? number_format($p['total']) : '<span class="text-muted">—</span>' ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot class="table-secondary">
+                            <tr class="fw-bold">
+                                <td>Total Semua Kategori</td>
+                                <td class="text-center">
+                                    <?php if ($prestasiTotals['pending'] > 0): ?>
+                                        <span class="badge bg-warning text-dark" style="font-size: 0.95em;">
+                                            <?= number_format($prestasiTotals['pending']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($prestasiTotals['verified'] > 0): ?>
+                                        <span class="badge bg-success" style="font-size: 0.95em;">
+                                            <?= number_format($prestasiTotals['verified']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($prestasiTotals['rejected'] > 0): ?>
+                                        <span class="badge bg-danger" style="font-size: 0.95em;">
+                                            <?= number_format($prestasiTotals['rejected']) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $prestasiTotals['total'] > 0 ? number_format($prestasiTotals['total']) : '<span class="text-muted">—</span>' ?>
                                 </td>
                             </tr>
                         </tfoot>
@@ -678,54 +979,159 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- Model 2: Provinsi Domisili                                 -->
+    <!-- Model 1b: Kabupaten/Kota Tempat Lahir                      -->
     <!-- ============================================================ -->
     <?php
-        $distribusiProvinsiDomisili = $distribusiProvinsiDomisili ?? [];
-        $dpdLabels    = array_column($distribusiProvinsiDomisili, 'provinsi');
-        $dpdTotal     = array_map('intval', array_column($distribusiProvinsiDomisili, 'total'));
-        $dpdLaki      = array_map('intval', array_column($distribusiProvinsiDomisili, 'laki'));
-        $dpdPerempuan = array_map('intval', array_column($distribusiProvinsiDomisili, 'perempuan'));
-        $dpdGrandTotal = array_sum($dpdTotal);
+        $distribusiKabupatenLahir = $distribusiKabupatenLahir ?? [];
+        $dklLabels    = array_column($distribusiKabupatenLahir, 'kabupaten');
+        $dklProvinsi  = array_column($distribusiKabupatenLahir, 'provinsi');
+        $dklTotal     = array_map('intval', array_column($distribusiKabupatenLahir, 'total'));
+        $dklLaki      = array_map('intval', array_column($distribusiKabupatenLahir, 'laki'));
+        $dklPerempuan = array_map('intval', array_column($distribusiKabupatenLahir, 'perempuan'));
+        $dklGrandTotal = array_sum($dklTotal);
     ?>
 
-    <div class="row mb-5">
+    <div class="row mb-5 mt-3">
         <div class="col-12">
             <h5 class="h6 fw-bold text-secondary mb-3">
-                <i class="fas fa-home text-success me-2"></i>
-                Menurut Provinsi Domisili
+                <i class="fas fa-city text-warning me-2"></i>
+                Menurut Kabupaten/Kota Tempat Lahir
             </h5>
         </div>
     </div>
 
     <div class="row mb-4">
-        <!-- Tabel Domisili -->
+        <!-- Tabel Kabupaten Lahir -->
         <div class="col-lg-5 mb-3 mb-lg-0">
             <div class="card h-100">
                 <div class="card-header bg-light py-3">
-                    <h6 class="mb-0"><i class="fas fa-table text-muted me-2"></i>Rincian per Provinsi (Domisili)</h6>
+                    <h6 class="mb-0"><i class="fas fa-table text-muted me-2"></i>Rincian per Kabupaten/Kota (Lahir)</h6>
                 </div>
                 <div class="card-body p-0" style="max-height:420px; overflow-y:auto;">
                     <table class="table table-hover table-sm mb-0">
                         <thead class="table-light sticky-top">
                             <tr>
                                 <th class="ps-3" style="width:32px">#</th>
-                                <th>Provinsi</th>
+                                <th>Kabupaten/Kota</th>
+                                <th class="text-muted small" style="max-width:110px">Provinsi</th>
                                 <th class="text-center text-primary" title="Laki-laki">L</th>
                                 <th class="text-center text-danger" title="Perempuan">P</th>
                                 <th class="text-center fw-bold">Total</th>
-                                <th class="text-center" style="min-width:100px">Proporsi</th>
+                                <th class="text-center" style="min-width:90px">Proporsi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($distribusiProvinsiDomisili as $i => $dp): ?>
-                            <?php $pct = $dpdGrandTotal > 0 ? round($dp['total'] / $dpdGrandTotal * 100, 1) : 0; ?>
+                            <?php foreach ($distribusiKabupatenLahir as $i => $dkl): ?>
+                            <?php $pct = $dklGrandTotal > 0 ? round($dkl['total'] / $dklGrandTotal * 100, 1) : 0; ?>
                             <tr>
                                 <td class="ps-3 text-muted small"><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($dp['provinsi']) ?></td>
-                                <td class="text-center text-primary"><?= (int)$dp['laki'] ?></td>
-                                <td class="text-center text-danger"><?= (int)$dp['perempuan'] ?></td>
-                                <td class="text-center fw-bold"><?= (int)$dp['total'] ?></td>
+                                <td class="fw-semibold"><?= htmlspecialchars($dkl['kabupaten']) ?></td>
+                                <td class="text-muted small"><?= htmlspecialchars($dkl['provinsi'] ?? '') ?></td>
+                                <td class="text-center text-primary"><?= (int)$dkl['laki'] ?></td>
+                                <td class="text-center text-danger"><?= (int)$dkl['perempuan'] ?></td>
+                                <td class="text-center fw-bold"><?= (int)$dkl['total'] ?></td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <div class="progress flex-grow-1" style="height:6px;">
+                                            <div class="progress-bar bg-warning" style="width:<?= $pct ?>%"></div>
+                                        </div>
+                                        <span class="small text-muted" style="min-width:36px"><?= $pct ?>%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($distribusiKabupatenLahir)): ?>
+                            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data kabupaten lahir</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                        <tfoot class="table-secondary">
+                            <tr class="fw-bold">
+                                <td colspan="3" class="ps-3">TOTAL</td>
+                                <td class="text-center text-primary"><?= array_sum($dklLaki) ?></td>
+                                <td class="text-center text-danger"><?= array_sum($dklPerempuan) ?></td>
+                                <td class="text-center"><?= $dklGrandTotal ?></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart Kabupaten Lahir -->
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header bg-light py-3">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar text-muted me-2"></i>Grafik Pendaftar per Kabupaten/Kota Lahir (Top 20)</h6>
+                </div>
+                <div class="card-body" style="position:relative; height:420px;">
+                    <canvas id="chartKabupatenLahir"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Model 2: Kecamatan Domisili                                -->
+    <!-- ============================================================ -->
+    <?php
+        // Variabel dpd* tetap digunakan oleh Bubble Map di bawah
+        $distribusiProvinsiDomisili = $distribusiProvinsiDomisili ?? [];
+        $dpdLabels    = array_column($distribusiProvinsiDomisili, 'provinsi');
+        $dpdTotal     = array_map('intval', array_column($distribusiProvinsiDomisili, 'total'));
+        $dpdLaki      = array_map('intval', array_column($distribusiProvinsiDomisili, 'laki'));
+        $dpdPerempuan = array_map('intval', array_column($distribusiProvinsiDomisili, 'perempuan'));
+        $dpdGrandTotal = array_sum($dpdTotal);
+
+        // Variabel baru: distribusi per kecamatan domisili
+        $distribusiKecamatanDomisili = $distribusiKecamatanDomisili ?? [];
+        $dkkLabels    = array_column($distribusiKecamatanDomisili, 'kecamatan');
+        $dkkKota      = array_column($distribusiKecamatanDomisili, 'kota');
+        $dkkTotal     = array_map('intval', array_column($distribusiKecamatanDomisili, 'total'));
+        $dkkLaki      = array_map('intval', array_column($distribusiKecamatanDomisili, 'laki'));
+        $dkkPerempuan = array_map('intval', array_column($distribusiKecamatanDomisili, 'perempuan'));
+        $dkkGrandTotal = array_sum($dkkTotal);
+    ?>
+
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="h6 fw-bold text-secondary mb-3">
+                <i class="fas fa-home text-success me-2"></i>
+                Menurut Kecamatan Domisili
+            </h5>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- Tabel Kecamatan Domisili -->
+        <div class="col-lg-5 mb-3 mb-lg-0">
+            <div class="card h-100">
+                <div class="card-header bg-light py-3">
+                    <h6 class="mb-0"><i class="fas fa-table text-muted me-2"></i>Rincian per Kecamatan (Domisili)</h6>
+                </div>
+                <div class="card-body p-0" style="max-height:420px; overflow-y:auto;">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th class="ps-3" style="width:32px">#</th>
+                                <th>Kecamatan</th>
+                                <th class="text-muted small" style="max-width:110px">Kabupaten/Kota</th>
+                                <th class="text-center text-primary" title="Laki-laki">L</th>
+                                <th class="text-center text-danger" title="Perempuan">P</th>
+                                <th class="text-center fw-bold">Total</th>
+                                <th class="text-center" style="min-width:90px">Proporsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($distribusiKecamatanDomisili as $i => $dk): ?>
+                            <?php $pct = $dkkGrandTotal > 0 ? round($dk['total'] / $dkkGrandTotal * 100, 1) : 0; ?>
+                            <tr>
+                                <td class="ps-3 text-muted small"><?= $i + 1 ?></td>
+                                <td class="fw-semibold"><?= htmlspecialchars($dk['kecamatan']) ?></td>
+                                <td class="text-muted small"><?= htmlspecialchars($dk['kota'] ?? '') ?></td>
+                                <td class="text-center text-primary"><?= (int)$dk['laki'] ?></td>
+                                <td class="text-center text-danger"><?= (int)$dk['perempuan'] ?></td>
+                                <td class="text-center fw-bold"><?= (int)$dk['total'] ?></td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center gap-1">
                                         <div class="progress flex-grow-1" style="height:6px;">
@@ -736,16 +1142,16 @@
                                 </td>
                             </tr>
                             <?php endforeach; ?>
-                            <?php if (empty($distribusiProvinsiDomisili)): ?>
-                            <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data domisili</td></tr>
+                            <?php if (empty($distribusiKecamatanDomisili)): ?>
+                            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data kecamatan domisili</td></tr>
                             <?php endif; ?>
                         </tbody>
                         <tfoot class="table-secondary">
                             <tr class="fw-bold">
-                                <td colspan="2" class="ps-3">TOTAL</td>
-                                <td class="text-center text-primary"><?= array_sum($dpdLaki) ?></td>
-                                <td class="text-center text-danger"><?= array_sum($dpdPerempuan) ?></td>
-                                <td class="text-center"><?= $dpdGrandTotal ?></td>
+                                <td colspan="3" class="ps-3">TOTAL</td>
+                                <td class="text-center text-primary"><?= array_sum($dkkLaki) ?></td>
+                                <td class="text-center text-danger"><?= array_sum($dkkPerempuan) ?></td>
+                                <td class="text-center"><?= $dkkGrandTotal ?></td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -754,14 +1160,14 @@
             </div>
         </div>
 
-        <!-- Bar Chart Domisili -->
+        <!-- Bar Chart Kecamatan Domisili -->
         <div class="col-lg-7">
             <div class="card h-100">
                 <div class="card-header bg-light py-3">
-                    <h6 class="mb-0"><i class="fas fa-chart-bar text-muted me-2"></i>Grafik Pendaftar per Provinsi Domisili (Top 15)</h6>
+                    <h6 class="mb-0"><i class="fas fa-chart-bar text-muted me-2"></i>Grafik Pendaftar per Kecamatan Domisili (Top 20)</h6>
                 </div>
                 <div class="card-body" style="position:relative; height:420px;">
-                    <canvas id="chartProvinsiDomisili"></canvas>
+                    <canvas id="chartKecamatanDomisili"></canvas>
                 </div>
             </div>
         </div>
@@ -1246,17 +1652,22 @@
         }
     })();
 
-    // ===== DISTRIBUSI PROVINSI - DOMISILI =====
+    // ===== DISTRIBUSI KABUPATEN - LAHIR =====
     (function () {
-        const dpdLabels    = <?= json_encode($dpdLabels    ?? []) ?>;
-        const dpdTotal     = <?= json_encode($dpdTotal     ?? []) ?>;
-        const dpdLaki      = <?= json_encode($dpdLaki      ?? []) ?>;
-        const dpdPerempuan = <?= json_encode($dpdPerempuan ?? []) ?>;
+        const dklLabels    = <?= json_encode($dklLabels    ?? []) ?>;
+        const dklProvinsi  = <?= json_encode($dklProvinsi  ?? []) ?>;
+        const dklTotal     = <?= json_encode($dklTotal     ?? []) ?>;
+        const dklLaki      = <?= json_encode($dklLaki      ?? []) ?>;
+        const dklPerempuan = <?= json_encode($dklPerempuan ?? []) ?>;
 
-        const chartCtx = document.getElementById('chartProvinsiDomisili');
-        if (chartCtx && dpdLabels.length > 0) {
-            const n = Math.min(15, dpdLabels.length);
-            const labels = dpdLabels.slice(0, n).map(l => l.length > 20 ? l.substring(0, 18) + '…' : l);
+        const chartCtx = document.getElementById('chartKabupatenLahir');
+        if (chartCtx && dklLabels.length > 0) {
+            const n = Math.min(20, dklLabels.length);
+            const labels = dklLabels.slice(0, n).map((l, i) => {
+                const prov = dklProvinsi[i] ? ' (' + dklProvinsi[i].replace(/^Provinsi\s+/i, '').substring(0, 12) + ')' : '';
+                const full = l + prov;
+                return full.length > 30 ? full.substring(0, 28) + '…' : full;
+            });
             new Chart(chartCtx, {
                 type: 'bar',
                 data: {
@@ -1264,14 +1675,14 @@
                     datasets: [
                         {
                             label: 'Laki-laki',
-                            data: dpdLaki.slice(0, n),
+                            data: dklLaki.slice(0, n),
                             backgroundColor: 'rgba(52, 152, 219, 0.82)',
                             borderColor: '#2980b9',
                             borderWidth: 1,
                         },
                         {
                             label: 'Perempuan',
-                            data: dpdPerempuan.slice(0, n),
+                            data: dklPerempuan.slice(0, n),
                             backgroundColor: 'rgba(231, 76, 60, 0.82)',
                             borderColor: '#c0392b',
                             borderWidth: 1,
@@ -1288,7 +1699,74 @@
                             callbacks: {
                                 afterBody: function (items) {
                                     const idx = items[0].dataIndex;
-                                    return ['Total: ' + dpdTotal[idx]];
+                                    return [
+                                        'Provinsi: ' + (dklProvinsi[idx] || '-'),
+                                        'Total: ' + dklTotal[idx]
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, title: { display: true, text: 'Jumlah Pendaftar' }, ticks: { precision: 0 } },
+                        y: { stacked: true }
+                    }
+                }
+            });
+        }
+    })();
+
+    // ===== DISTRIBUSI KECAMATAN - DOMISILI =====
+    (function () {
+        const dkkLabels    = <?= json_encode($dkkLabels    ?? []) ?>;
+        const dkkKota      = <?= json_encode($dkkKota      ?? []) ?>;
+        const dkkTotal     = <?= json_encode($dkkTotal     ?? []) ?>;
+        const dkkLaki      = <?= json_encode($dkkLaki      ?? []) ?>;
+        const dkkPerempuan = <?= json_encode($dkkPerempuan ?? []) ?>;
+
+        const chartCtx = document.getElementById('chartKecamatanDomisili');
+        if (chartCtx && dkkLabels.length > 0) {
+            const n = Math.min(20, dkkLabels.length);
+            const labels = dkkLabels.slice(0, n).map((l, i) => {
+                const kota = dkkKota[i] ? ' (' + dkkKota[i].replace(/^Kabupaten\s+/i, 'Kab. ').replace(/^Kota\s+/i, 'Kota ') + ')' : '';
+                const full = l + kota;
+                return full.length > 28 ? full.substring(0, 26) + '…' : full;
+            });
+            new Chart(chartCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Laki-laki',
+                            data: dkkLaki.slice(0, n),
+                            backgroundColor: 'rgba(52, 152, 219, 0.82)',
+                            borderColor: '#2980b9',
+                            borderWidth: 1,
+                        },
+                        {
+                            label: 'Perempuan',
+                            data: dkkPerempuan.slice(0, n),
+                            backgroundColor: 'rgba(231, 76, 60, 0.82)',
+                            borderColor: '#c0392b',
+                            borderWidth: 1,
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                afterBody: function (items) {
+                                    const idx = items[0].dataIndex;
+                                    return [
+                                        'Kabupaten/Kota: ' + (dkkKota[idx] || '-'),
+                                        'Total: ' + dkkTotal[idx]
+                                    ];
                                 }
                             }
                         }
@@ -1435,6 +1913,32 @@
             }).bindTooltip('Radius 10 km dari Sekolah', { sticky: true })
               .addTo(map);
 
+            // Lingkaran radius 15 km di sekitar sekolah
+            L.circle([sekolahLat, sekolahLon], {
+                radius: 15000,
+                color: '#27ae60',
+                weight: 2,
+                opacity: 0.7,
+                fill: true,
+                fillColor: '#2ecc71',
+                fillOpacity: 0.05,
+                dashArray: '8, 5'
+            }).bindTooltip('Radius 15 km dari Sekolah', { sticky: true })
+              .addTo(map);
+
+            // Lingkaran radius 20 km di sekitar sekolah
+            L.circle([sekolahLat, sekolahLon], {
+                radius: 20000,
+                color: '#2980b9',
+                weight: 2,
+                opacity: 0.6,
+                fill: true,
+                fillColor: '#3498db',
+                fillOpacity: 0.04,
+                dashArray: '10, 6'
+            }).bindTooltip('Radius 20 km dari Sekolah', { sticky: true })
+              .addTo(map);
+
             // Atur view peta ke area sekolah jika data domisili tidak ada
             if (dpdLabels.length === 0 && dpLabels.length === 0) {
                 map.setView([sekolahLat, sekolahLon], 10);
@@ -1520,11 +2024,20 @@
                 fillOpacity: 0.8,
                 className: 'domisili-point-marker'
             }).bindPopup(`
-                <div style="font-size:12px; min-width:160px;">
-                    <strong style="color:#c0392b;">📍 Domisili</strong><br>
-                    <strong>${p.nama_lengkap}</strong><br>
-                    <span style="color:#555; font-size:11px;">${p.desa_domisili ? p.desa_domisili + ', ' : ''}${p.kecamatan_domisili}</span><br>
-                    <span style="color:#7f8c8d; font-size:10px;">${p.kota_domisili}, ${p.provinsi_domisili}</span>
+                <div>
+                    <div class="popup-header">
+                        <strong style="color:#c0392b;">📍 Domisili</strong>
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa')) ?>/${p.id}" 
+                           class="popup-detail-btn" 
+                           title="Lihat Detail Pendaftar">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                    <div style="font-size:12px;">
+                        <div style="margin-bottom: 4px;"><strong>${p.nama_lengkap}</strong></div>
+                        <div style="color:#555; font-size:11px; margin-bottom: 3px;">${p.desa_domisili ? p.desa_domisili + ', ' : ''}${p.kecamatan_domisili}</div>
+                        <div style="color:#7f8c8d; font-size:10px;">${p.kota_domisili}, ${p.provinsi_domisili}</div>
+                    </div>
                 </div>
             `).bindTooltip(p.nama_lengkap, { className: 'bubble-tooltip' })
               .addTo(map);
@@ -1624,6 +2137,43 @@
 
 .leaflet-popup-content {
     margin: 5px;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 6px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-popup-content-wrapper .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.leaflet-popup-content-wrapper .popup-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: #2980b9;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.leaflet-popup-content-wrapper .popup-detail-btn:hover {
+    background-color: #1a5490;
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .info.legend {

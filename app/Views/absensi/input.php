@@ -104,7 +104,7 @@
                                     <tr>
                                         <td><?= $index + 1 ?></td>
                                         <td>
-                                            <img src="<?= !empty($s['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($s['foto'], ENT_QUOTES)) : '#' ?>" 
+                                            <img src="<?= !empty($s['foto']) ? htmlspecialchars(fotoUrl((string)$s['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') : '#' ?>" 
                                                  alt="Foto" 
                                                  class="rounded-circle"
                                                  style="width:40px;height:40px;object-fit:cover; <?= empty($s['foto']) ? 'display:none;' : '' ?>"

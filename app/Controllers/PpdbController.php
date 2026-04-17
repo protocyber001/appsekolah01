@@ -20,10 +20,30 @@
 
 class PpdbController extends Controller
 {
+    private const JENIS_BERKAS_WAJIB_NILAI_AUTO_SEED = [
+        'ijazah',
+        'akta_kelahiran',
+        'rapor',
+        'kk',
+        'ktp_ortu',
+    ];
+
+    private const JENIS_BERKAS_PRESTASI = [
+        'prestasi_olimpiade',
+        'prestasi_lomba_kabupaten',
+        'prestasi_lomba_provinsi',
+        'prestasi_lomba_nasional',
+        'prestasi_pelatihan',
+        'prestasi_kursus_bahasa',
+    ];
+
     private CalonSiswaModel $calonModel;
     private BerkasModel $berkasModel;
+    private PanitiaModel $panitiaModel;
+    private PrestasiCalonSiswaModel $prestasiCalonModel;
     private SeleksiModel $seleksiModel;
     private HasilSeleksiModel $hasilModel;
+    private NilaiCalonPpdbModel $nilaiCalonModel;
     private PembayaranPendaftaranModel $pembayaranModel;
     private TahunAjaranModel $tahunAjaranModel;
 
@@ -31,10 +51,402 @@ class PpdbController extends Controller
     {
         $this->calonModel = new CalonSiswaModel();
         $this->berkasModel = new BerkasModel();
+        $this->panitiaModel = new PanitiaModel();
+        $this->prestasiCalonModel = new PrestasiCalonSiswaModel();
         $this->seleksiModel = new SeleksiModel();
         $this->hasilModel = new HasilSeleksiModel();
+        $this->nilaiCalonModel = new NilaiCalonPpdbModel();
         $this->pembayaranModel = new PembayaranPendaftaranModel();
         $this->tahunAjaranModel = new TahunAjaranModel();
+    }
+
+    private function requirePpdbPanitiaAccess(bool $jsonResponse = false): void
+    {
+        $this->requireAuth();
+
+        $user = $this->authUser();
+        $role = (string)($user['role'] ?? '');
+        $ppdbRole = (string)($user['ppdb_role'] ?? '');
+
+        if ($role === 'admin' || $ppdbRole === 'panitia_ppdb') {
+            return;
+        }
+
+        if ($role === 'guru') {
+            $userId = (int)($user['id'] ?? 0);
+            if ($userId > 0 && $this->panitiaModel->isPanitia($userId)) {
+                $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
+                return;
+            }
+        }
+
+        if ($jsonResponse) {
+            http_response_code(403);
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Akses ditolak. Hanya admin atau guru yang terdaftar sebagai panitia PPDB.',
+            ]));
+        }
+
+        http_response_code(403);
+        $this->setFlash('error', 'Akses ditolak. Halaman ini hanya untuk admin atau guru yang terdaftar sebagai panitia PPDB.');
+        $this->redirect('/admin/ppdb/dashboard');
+    }
+
+    private function isAdminPpdbAccess(): bool
+    {
+        $user = $this->authUser();
+        return (string)($user['role'] ?? '') === 'admin';
+    }
+
+    private function getActiveSeleksiForPanitia(): array|false
+    {
+        return $this->seleksiModel->getActiveGlobal();
+    }
+    private function getReadableSeleksiForPanitiaList(): array|false
+    {
+        $activeSeleksi = $this->getActiveSeleksiForPanitia();
+        if ($activeSeleksi) {
+            return $activeSeleksi;
+        }
+
+        $nextSeleksi = $this->seleksiModel->getNextOpenPeriodGlobal();
+        if ($nextSeleksi && !empty($nextSeleksi['tanggal_mulai'])) {
+            $nextStartAt = strtotime((string)$nextSeleksi['tanggal_mulai'] . ' 00:00:00');
+            if ($nextStartAt !== false && time() < $nextStartAt) {
+                return $this->seleksiModel->getCurrentOrLatest();
+            }
+
+            return false;
+        }
+
+        return $this->seleksiModel->getCurrentOrLatest();
+    }
+
+    private function isSeleksiInRegistrationWindow(array $seleksi): bool
+    {
+        $tanggalMulai = trim((string)($seleksi['tanggal_mulai'] ?? ''));
+        $tanggalSelesai = trim((string)($seleksi['tanggal_selesai'] ?? ''));
+        if ($tanggalMulai === '' || $tanggalSelesai === '') {
+            return false;
+        }
+
+        $today = date('Y-m-d');
+        return $today >= $tanggalMulai && $today <= $tanggalSelesai;
+    }
+
+    private function resolvePublicRegistrationSeleksi(): array|false
+    {
+        $currentByDate = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
+        if ($currentByDate) {
+            return $currentByDate;
+        }
+
+        return $this->seleksiModel->getLatestActiveByStatusGlobal();
+    }
+
+    private function isPpdbReadOnlyNow(): bool
+    {
+        $seleksi = $this->seleksiModel->getCurrentOrLatest();
+        if (!$seleksi) {
+            return false;
+        }
+
+        $tanggalPengumuman = trim((string)($seleksi['tanggal_pengumuman'] ?? ''));
+        if ($tanggalPengumuman === '') {
+            return false;
+        }
+
+        $pengumumanTs = strtotime($tanggalPengumuman);
+        if ($pengumumanTs === false) {
+            return false;
+        }
+
+        $freezeAt = strtotime(date('Y-m-d 00:00:00', $pengumumanTs));
+        if ($freezeAt === false) {
+            return false;
+        }
+
+        return time() >= $freezeAt;
+    }
+
+    private function enforcePpdbWritable(bool $jsonResponse = false, string $redirectUrl = '/ppdb/pengumuman'): bool
+    {
+        if (!$this->isPpdbReadOnlyNow()) {
+            return true;
+        }
+
+        $message = 'Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). Semua proses perubahan data dikunci.';
+
+        if ($jsonResponse) {
+            http_response_code(423);
+            exit(json_encode([
+                'success' => false,
+                'message' => $message,
+            ]));
+        }
+
+        $this->setFlash('error', $message);
+        $this->redirect($redirectUrl);
+        return false;
+    }
+
+    private function isSeleksiClosedForNilai(array $seleksi): bool
+    {
+        $status = strtolower(trim((string)($seleksi['status'] ?? '')));
+        if ($status === 'selesai') {
+            return true;
+        }
+
+        $tanggalSelesaiRaw = trim((string)($seleksi['tanggal_selesai'] ?? ''));
+        if ($tanggalSelesaiRaw === '') {
+            return false;
+        }
+
+        $tanggalSelesai = substr($tanggalSelesaiRaw, 0, 10);
+        return date('Y-m-d') > $tanggalSelesai;
+    }
+
+    private function enforceSeleksiNilaiWritable(int $seleksiId, bool $jsonResponse = false, string $redirectUrl = '/admin/ppdb/nilai'): array|false
+    {
+        $seleksi = $this->seleksiModel->findById($seleksiId);
+        if (!$seleksi) {
+            $message = 'Periode seleksi tidak ditemukan.';
+            if ($jsonResponse) {
+                http_response_code(404);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => $message,
+                ]));
+            }
+
+            $this->setFlash('error', $message);
+            $this->redirect($redirectUrl);
+            return false;
+        }
+
+        if (!$this->isSeleksiClosedForNilai($seleksi)) {
+            return $seleksi;
+        }
+
+        $message = 'Periode seleksi sudah tutup. Nilai tidak dapat diubah.';
+        if ($jsonResponse) {
+            http_response_code(423);
+            exit(json_encode([
+                'success' => false,
+                'message' => $message,
+            ]));
+        }
+
+        $this->setFlash('error', $message);
+        $this->redirect($redirectUrl . '?seleksi_id=' . (int)$seleksiId);
+        return false;
+    }
+
+    /**
+     * Ambil inbox dari TempEmail API dan filter hanya untuk email penerima tertentu.
+     *
+     * @return array{success:bool,messages:array,error:string,base_url:string,pages_fetched:int,total_pages:int}
+     */
+    private function fetchTempEmailInboxForRecipient(string $recipientEmail): array
+    {
+        $recipientEmail = strtolower(trim($recipientEmail));
+        $apiBase = rtrim((string)($_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'), '/');
+        $result = [
+            'success' => false,
+            'messages' => [],
+            'error' => '',
+            'base_url' => $apiBase,
+            'pages_fetched' => 0,
+            'total_pages' => 0,
+        ];
+
+        if ($recipientEmail === '') {
+            $result['error'] = 'Email calon tidak valid.';
+            return $result;
+        }
+
+        $sslContext = [
+            'http' => [
+                'method' => 'GET',
+                'timeout' => 10,
+                'ignore_errors' => true,
+            ],
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true,
+            ],
+        ];
+
+        $maxPages = 30;
+        $page = 1;
+        $totalPages = 1;
+
+        while ($page <= $totalPages && $page <= $maxPages) {
+            $url = $apiBase . '/inbox?page=' . $page;
+            $raw = @file_get_contents($url, false, stream_context_create($sslContext));
+            if ($raw === false) {
+                $result['error'] = 'Tidak dapat terhubung ke server inbox email.';
+                break;
+            }
+
+            $decoded = json_decode((string)$raw, true);
+            if (!is_array($decoded) || empty($decoded['success']) || !isset($decoded['data']) || !is_array($decoded['data'])) {
+                $result['error'] = 'Respons inbox email tidak valid.';
+                break;
+            }
+
+            $data = $decoded['data'];
+            $totalPages = max(1, (int)($data['total_pages'] ?? 1));
+            $messages = $data['messages'] ?? [];
+            if (!is_array($messages)) {
+                $messages = [];
+            }
+
+            foreach ($messages as $message) {
+                if (!is_array($message)) {
+                    continue;
+                }
+
+                $toEmail = strtolower(trim((string)($message['to_email'] ?? '')));
+                if ($toEmail !== $recipientEmail) {
+                    continue;
+                }
+
+                if (!empty($message['deleted_at'])) {
+                    continue;
+                }
+
+                $result['messages'][] = $message;
+            }
+
+            $result['pages_fetched'] = $page;
+            $page++;
+        }
+
+        if (!empty($result['messages'])) {
+            usort($result['messages'], static function (array $a, array $b): int {
+                $aTs = strtotime((string)($a['created_at'] ?? '')) ?: 0;
+                $bTs = strtotime((string)($b['created_at'] ?? '')) ?: 0;
+                return $bTs <=> $aTs;
+            });
+            $result['success'] = true;
+        } elseif ($result['error'] === '') {
+            $result['success'] = true;
+        }
+
+        $result['total_pages'] = $totalPages;
+        return $result;
+    }
+
+    private function enforcePanitiaActiveSeleksiAccess(int $requestedSeleksiId, bool $jsonResponse = false): array|false
+    {
+        if ($this->isAdminPpdbAccess()) {
+            if ($requestedSeleksiId > 0) {
+                return $this->seleksiModel->findById($requestedSeleksiId);
+            }
+
+            return $this->seleksiModel->getCurrentOrLatest();
+        }
+
+        $activeSeleksi = $this->getActiveSeleksiForPanitia();
+        if (!$activeSeleksi) {
+            if ($jsonResponse) {
+                http_response_code(403);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Tidak ada periode seleksi aktif. Panitia hanya dapat mengakses periode aktif.',
+                ]));
+            }
+
+            $this->setFlash('error', 'Tidak ada periode seleksi aktif. Panitia hanya dapat mengakses periode aktif.');
+            $this->redirect('/admin/ppdb/seleksi');
+            return false;
+        }
+
+        $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+        if ($requestedSeleksiId > 0 && $requestedSeleksiId !== $activeSeleksiId) {
+            if ($jsonResponse) {
+                http_response_code(403);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Akses ditolak. Panitia hanya dapat mengakses data pada periode seleksi aktif.',
+                ]));
+            }
+
+            $this->setFlash('error', 'Akses ditolak. Panitia hanya dapat mengakses data pada periode seleksi aktif.');
+            $this->redirect('/admin/ppdb/calon-siswa?seleksi_id=' . $activeSeleksiId);
+            return false;
+        }
+
+        return $activeSeleksi;
+    }
+
+    private function enforcePanitiaActiveCalonAccess(int $calonId, bool $jsonResponse = false): bool
+    {
+        if ($this->isAdminPpdbAccess()) {
+            return true;
+        }
+
+        $activeSeleksi = $this->getActiveSeleksiForPanitia();
+        if (!$activeSeleksi) {
+            if ($jsonResponse) {
+                http_response_code(403);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Tidak ada periode seleksi aktif. Panitia hanya dapat mengakses periode aktif.',
+                ]));
+            }
+
+            $this->setFlash('error', 'Tidak ada periode seleksi aktif. Panitia hanya dapat mengakses periode aktif.');
+            $this->redirect('/admin/ppdb/seleksi');
+            return false;
+        }
+
+        $calonSeleksi = $this->calonModel->getSeleksiByCalonId($calonId);
+        $calonSeleksiId = (int)($calonSeleksi['id'] ?? 0);
+        $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+
+        if ($calonSeleksiId <= 0 || $calonSeleksiId !== $activeSeleksiId) {
+            if ($jsonResponse) {
+                http_response_code(403);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Akses ditolak. Panitia hanya dapat mengakses calon pada periode seleksi aktif.',
+                ]));
+            }
+
+            $this->setFlash('error', 'Akses ditolak. Panitia hanya dapat mengakses calon pada periode seleksi aktif.');
+            $this->redirect('/admin/ppdb/calon-siswa?seleksi_id=' . $activeSeleksiId);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Beranda publik PPDB (tanpa login)
+     * Route: GET /ppdb
+     */
+    public function showPublicHome(): void
+    {
+        $seleksiAktif = $this->seleksiModel->getActiveGlobal();
+        $registrationOpen = $seleksiAktif !== false;
+        $nextSeleksi = $registrationOpen
+            ? false
+            : $this->seleksiModel->getNextOpenPeriodGlobal();
+
+        $this->view('ppdb/home', [
+            'title' => 'Beranda PPDB',
+            'registrationOpen' => $registrationOpen,
+            'seleksiAktif' => $seleksiAktif,
+            'nextSeleksi' => $nextSeleksi,
+            'registrationInfoMessage' => $registrationOpen ? '' : $this->buildNextPeriodMessage($nextSeleksi),
+            'breadcrumbs' => [
+                ['label' => 'Beranda PPDB', 'url' => null],
+            ],
+        ]);
     }
 
     /**
@@ -56,49 +468,65 @@ class PpdbController extends Controller
             return;
         }
 
-        // Get tahun ajaran aktif
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        if (!$tahunAjaranAktif) {
-            $this->view('errors/404', [
-                'title' => 'Pendaftaran Tidak Tersedia',
-                'message' => 'Periode pendaftaran belum dimulai',
-            ]);
-            return;
-        }
+        // Informasi periode pada halaman daftar mengikuti periode pendaftaran yang sedang berjalan.
+        $seleksiAktifByStatus = $this->resolvePublicRegistrationSeleksi();
+        $registrationOpen = $seleksiAktifByStatus !== false
+            && $this->isSeleksiInRegistrationWindow($seleksiAktifByStatus);
 
-        // Get periode seleksi aktif
-        $seleksi = $this->seleksiModel->getActive($tahunAjaranAktif['id']);
+        $nextSeleksi = false;
+        $infoSeleksi = $seleksiAktifByStatus;
+        $registrationInfoMessage = '';
 
-        // CEK apakah periode masih buka
-        $registrationOpen = false;
-        if ($seleksi && !empty($seleksi['tanggal_mulai']) && !empty($seleksi['tanggal_selesai'])) {
-            try {
-                // Parse tanggal dengan timezone UTC untuk konsistensi
-                $today = new DateTime('now', new DateTimeZone('UTC'));
-                $mulai = new DateTime($seleksi['tanggal_mulai'], new DateTimeZone('UTC'));
-                $selesai = new DateTime($seleksi['tanggal_selesai'], new DateTimeZone('UTC'));
-                
-                // Perbaiki: selesai harus sampai akhir hari (23:59:59)
-                $selesai->setTime(23, 59, 59);
-                
-                // CEK: today >= mulai AND today <= selesai
-                $registrationOpen = $today >= $mulai && $today <= $selesai;
-            } catch (Exception $e) {
-                // Jika ada error parsing date, default tertutup
-                $registrationOpen = false;
-                error_log('PPDB Date Parse Error: ' . $e->getMessage());
+        if (!$registrationOpen) {
+            if ($seleksiAktifByStatus) {
+                $tanggalMulaiLabel = !empty($seleksiAktifByStatus['tanggal_mulai'])
+                    ? date('d M Y', strtotime((string)$seleksiAktifByStatus['tanggal_mulai']))
+                    : '-';
+                $tanggalSelesaiLabel = !empty($seleksiAktifByStatus['tanggal_selesai'])
+                    ? date('d M Y', strtotime((string)$seleksiAktifByStatus['tanggal_selesai']))
+                    : '-';
+
+                $today = date('Y-m-d');
+                $tanggalMulai = (string)($seleksiAktifByStatus['tanggal_mulai'] ?? '');
+                if ($tanggalMulai !== '' && $today < $tanggalMulai) {
+                    $registrationInfoMessage = 'Periode seleksi aktif belum dibuka. Pendaftaran dibuka pada ' . $tanggalMulaiLabel . '.';
+                } else {
+                    $registrationInfoMessage = 'Pendaftaran untuk periode seleksi aktif ditutup pada ' . $tanggalSelesaiLabel . '.';
+                }
+            } else {
+                $nextSeleksi = $this->seleksiModel->getNextOpenPeriodGlobal();
+                $infoSeleksi = $nextSeleksi;
+                $registrationInfoMessage = $this->buildNextPeriodMessage($nextSeleksi);
             }
         }
 
+        $tahunAjaran = [];
+        $tahunAjaranId = (int)($infoSeleksi['tahun_ajaran_id'] ?? 0);
+        if ($tahunAjaranId > 0) {
+            $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
+        }
+
+        // Koordinat sekolah untuk marker peta domisili
+        $pengaturanModel = new PengaturanModel();
+        $allSettings = $pengaturanModel->getAllPengaturan();
+        $sekolahLat  = (float)($allSettings['latitude_sekolah']  ?? 0);
+        $sekolahLon  = (float)($allSettings['longitude_sekolah'] ?? 0);
+        $sekolahNama = $allSettings['nama_sekolah'] ?? 'Sekolah';
+
         $this->view('ppdb/register', [
             'title' => 'Pendaftaran Siswa Baru (PPDB)',
-            'tahunAjaran' => $tahunAjaranAktif,
-            'seleksi' => $seleksi,
+            'tahunAjaran' => $tahunAjaran,
+            'seleksi' => $infoSeleksi,
             'registrationOpen' => $registrationOpen,
+            'registrationInfoMessage' => $registrationInfoMessage,
+            'sekolahLat' => $sekolahLat,
+            'sekolahLon' => $sekolahLon,
+            'sekolahNama' => $sekolahNama,
+            'extraScripts' => $registrationOpen ? ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'] : [],
             'breadcrumbs' => [
                 ['label' => 'Pendaftaran PPDB', 'url' => null],
             ],
-        ], ['ppdb-register']);
+        ], $registrationOpen ? ['ppdb-register'] : []);
     }
 
     /**
@@ -111,10 +539,17 @@ class PpdbController extends Controller
         // Check CSRF
         $this->validateCsrf();
 
-        // Get tahun ajaran aktif
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        if (!$tahunAjaranAktif) {
-            $this->jsonError('Periode pendaftaran tidak tersedia', 400);
+        // Server-side guard: registrasi hanya boleh saat periode pendaftaran berjalan.
+        $seleksiAktif = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
+        if (!$seleksiAktif) {
+            $nextSeleksi = $this->seleksiModel->getNextOpenPeriodGlobal();
+            $this->jsonError($this->buildNextPeriodMessage($nextSeleksi), 403);
+            return;
+        }
+
+        $tahunAjaranId = (int)($seleksiAktif['tahun_ajaran_id'] ?? 0);
+        if ($tahunAjaranId <= 0) {
+            $this->jsonError('Konfigurasi periode PPDB belum lengkap (tahun ajaran tidak valid)', 400);
             return;
         }
 
@@ -125,7 +560,19 @@ class PpdbController extends Controller
         $namaLengkap = trim($this->getPost('nama_lengkap', ''));
         $noHp = trim($this->getPost('no_hp', ''));
         $tanggalLahir = $this->getPost('tanggal_lahir', '');
-        $tempatLahir = trim($this->getPost('tempat_lahir', ''));
+        $tempatLahirInput = trim($this->getPost('tempat_lahir', ''));
+        $provinsiLahir = trim($this->getPost('provinsi_lahir', ''));
+        $kotaLahir = trim($this->getPost('kabupaten_lahir', $this->getPost('kota_lahir', '')));
+        $kecamatanLahir = trim($this->getPost('kecamatan_lahir', ''));
+        $desaLahir = trim($this->getPost('desa_lahir', ''));
+
+        // Fallback agar tetap terisi walau hidden input tempat_lahir tidak tersedia di form.
+        $tempatLahir = $tempatLahirInput;
+        if ($tempatLahir === '') {
+            $tempatLahir = $desaLahir !== ''
+                ? $desaLahir
+                : ($kotaLahir !== '' ? $kotaLahir : $provinsiLahir);
+        }
         $jenisKelamin = $this->getPost('jenis_kelamin', '');
         $agama = $this->getPost('agama', '');
         $alamat = trim($this->getPost('alamat', ''));
@@ -137,9 +584,35 @@ class PpdbController extends Controller
         $kotaDomisili = trim($this->getPost('kota_domisili', ''));
         $kecamatanDomisili = trim($this->getPost('kecamatan_domisili', ''));
         $desaDomisili = trim($this->getPost('desa_domisili', ''));
+        $latDomisiliRaw = trim($this->getPost('lat_domisili', ''));
+        $lonDomisiliRaw = trim($this->getPost('lon_domisili', ''));
+        $latDomisili = null;
+        $lonDomisili = null;
 
         // Validasi
         $errors = [];
+
+        if ($latDomisiliRaw !== '') {
+            if (!is_numeric($latDomisiliRaw)) {
+                $errors['lat_domisili'] = 'Format latitude domisili tidak valid';
+            } else {
+                $latDomisili = (float)$latDomisiliRaw;
+                if ($latDomisili < -90 || $latDomisili > 90) {
+                    $errors['lat_domisili'] = 'Latitude domisili harus di antara -90 sampai 90';
+                }
+            }
+        }
+
+        if ($lonDomisiliRaw !== '') {
+            if (!is_numeric($lonDomisiliRaw)) {
+                $errors['lon_domisili'] = 'Format longitude domisili tidak valid';
+            } else {
+                $lonDomisili = (float)$lonDomisiliRaw;
+                if ($lonDomisili < -180 || $lonDomisili > 180) {
+                    $errors['lon_domisili'] = 'Longitude domisili harus di antara -180 sampai 180';
+                }
+            }
+        }
 
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Email tidak valid';
@@ -197,6 +670,10 @@ class PpdbController extends Controller
                 'no_hp' => $noHp,
                 'tanggal_lahir' => $tanggalLahir,
                 'tempat_lahir' => $tempatLahir,
+                'provinsi_lahir' => $provinsiLahir,
+                'kota_lahir' => $kotaLahir,
+                'kecamatan_lahir' => $kecamatanLahir,
+                'desa_lahir' => $desaLahir,
                 'jenis_kelamin' => $jenisKelamin,
                 'agama' => $agama,
                 'alamat' => $alamat,
@@ -205,7 +682,9 @@ class PpdbController extends Controller
                 'kota_domisili' => $kotaDomisili,
                 'kecamatan_domisili' => $kecamatanDomisili,
                 'desa_domisili' => $desaDomisili,
-                'tahun_ajaran_id' => $tahunAjaranAktif['id'],
+                'lat_domisili' => $latDomisili,
+                'lon_domisili' => $lonDomisili,
+                'tahun_ajaran_id' => $tahunAjaranId,
                 'status' => 'draft',
                 'status_pembayaran' => 'belum',
             ]);
@@ -243,6 +722,61 @@ class PpdbController extends Controller
             log_error('PPDB Register Error: ' . $e->getMessage());
             $this->jsonError('Pendaftaran gagal, coba lagi nanti', 500);
         }
+    }
+
+    private function buildNextPeriodMessage(array|false $nextSeleksi): string
+    {
+        if (!$nextSeleksi || empty($nextSeleksi['nama']) || empty($nextSeleksi['tanggal_mulai']) || empty($nextSeleksi['tanggal_selesai'])) {
+            return 'Periode pendaftaran berikut belum tersedia. Silakan hubungi panitia PPDB.';
+        }
+
+        return sprintf(
+            'Periode pendaftaran berikut adalah %s, dibuka mulai %s hingga %s.',
+            (string)$nextSeleksi['nama'],
+            date('d M Y', strtotime((string)$nextSeleksi['tanggal_mulai'])),
+            date('d M Y', strtotime((string)$nextSeleksi['tanggal_selesai']))
+        );
+    }
+
+    private function hasAllMandatoryUploads(int $calonId): bool
+    {
+        foreach (self::JENIS_BERKAS_WAJIB_NILAI_AUTO_SEED as $jenisBerkasWajib) {
+            if (!$this->berkasModel->findByJenis($calonId, $jenisBerkasWajib)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function resolveSeleksiIdForCalon(int $calonId): int
+    {
+        $calon = $this->calonModel->findById($calonId);
+        $tahunAjaranId = (int)($calon['tahun_ajaran_id'] ?? 0);
+
+        $activeGlobal = $this->seleksiModel->getActiveGlobal();
+        if ($activeGlobal && !empty($activeGlobal['id'])) {
+            return (int)$activeGlobal['id'];
+        }
+
+        $currentOrLatest = $this->seleksiModel->getCurrentOrLatest();
+        if ($currentOrLatest && !empty($currentOrLatest['id'])) {
+            return (int)$currentOrLatest['id'];
+        }
+
+        if ($tahunAjaranId > 0) {
+            $activeByTahun = $this->seleksiModel->getActive($tahunAjaranId);
+            if ($activeByTahun && !empty($activeByTahun['id'])) {
+                return (int)$activeByTahun['id'];
+            }
+
+            $listByTahun = $this->seleksiModel->getByTahunAjaran($tahunAjaranId);
+            if (!empty($listByTahun[0]['id'])) {
+                return (int)$listByTahun[0]['id'];
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -343,10 +877,22 @@ class PpdbController extends Controller
 
         activity_log('PPDB Login', 'calon_siswa', $userId, 'login');
 
+        // Cek apakah ada intended redirect (mis. dari /ppdb/offer/{token})
+        $redirectUrl = '/ppdb/dashboard';
+        if (!empty($_SESSION['ppdb_post_login_redirect'])) {
+            $pending = (string)$_SESSION['ppdb_post_login_redirect'];
+            // Hanya izinkan redirect ke URL internal /ppdb/* untuk mencegah open redirect
+            if (str_starts_with($pending, '/ppdb/offer/')) {
+                $redirectUrl = $pending;
+            }
+            unset($_SESSION['ppdb_post_login_redirect']);
+        }
+
         // Return JSON untuk AJAX, redirect untuk form biasa
         if ($this->isAjaxRequest()) {
             $this->jsonSuccess([
                 'message' => 'Login berhasil',
+                'redirect_url' => $redirectUrl,
                 'user' => [
                     'id' => $_SESSION['user']['id'],
                     'email' => $_SESSION['user']['email'],
@@ -354,7 +900,7 @@ class PpdbController extends Controller
                 ]
             ]);
         } else {
-            $this->redirect('/ppdb/dashboard');
+            $this->redirect($redirectUrl);
         }
     }
 
@@ -390,6 +936,11 @@ class PpdbController extends Controller
 
             // Check if already verified
             if (!empty($calon['email_verified_at'])) {
+                // Sinkronisasi data lama: email sudah verified tetapi status masih draft.
+                if (($calon['status'] ?? '') === 'draft') {
+                    $this->calonModel->updateStatus((int)$calon['id'], 'lengkap');
+                }
+
                 $this->view('ppdb/verify-success', [
                     'title' => 'Email Sudah Terverifikasi',
                     'message' => 'Email Anda sudah diverifikasi sebelumnya. Silakan login untuk melanjutkan.',
@@ -426,6 +977,122 @@ class PpdbController extends Controller
     }
 
     /**
+     * Terima penawaran seleksi lanjutan dari email.
+     * Route: GET /ppdb/offer/{token}
+     * Access: Hanya calon siswa yang login dengan akun yang bersangkutan.
+     */
+    public function acceptSelectionOffer(string $token = ''): void
+    {
+        if ($token === '') {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Penawaran Tidak Valid',
+                'message' => 'Link penawaran tidak valid.',
+            ]);
+            return;
+        }
+
+        // Harus login sebagai calon_siswa
+        if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? '') !== 'calon_siswa') {
+            // Simpan intended URL di session supaya setelah login langsung diteruskan
+            $_SESSION['ppdb_post_login_redirect'] = '/ppdb/offer/' . $token;
+            $this->setFlash('error', 'Silakan login dengan akun Anda untuk melanjutkan penawaran seleksi.');
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $pengaturanModel = new PengaturanModel();
+        $settingKey = 'ppdb_offer_token_' . $token;
+        $raw = (string)$pengaturanModel->getValue($settingKey, '');
+        if ($raw === '') {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Penawaran Tidak Ditemukan',
+                'message' => 'Link penawaran tidak ditemukan atau sudah tidak berlaku.',
+            ]);
+            return;
+        }
+
+        $payload = json_decode($raw, true);
+        if (!is_array($payload)) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Penawaran Tidak Valid',
+                'message' => 'Data link penawaran tidak valid.',
+            ]);
+            return;
+        }
+
+        // Pastikan calon yang login adalah penerima penawaran ini
+        $payloadCalonId = (int)($payload['calon_id'] ?? 0);
+        $sessionCalonId = (int)($_SESSION['user']['id'] ?? 0);
+        if ($payloadCalonId > 0 && $sessionCalonId !== $payloadCalonId) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Akses Ditolak',
+                'message' => 'Link penawaran ini bukan untuk akun Anda. Pastikan Anda login dengan email yang menerima penawaran.',
+            ]);
+            return;
+        }
+
+        $expiresAt = (string)($payload['expires_at'] ?? '');
+        if ($expiresAt !== '' && strtotime($expiresAt) !== false && time() > strtotime($expiresAt)) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Penawaran Kadaluarsa',
+                'message' => 'Link penawaran sudah kadaluarsa.',
+            ]);
+            return;
+        }
+
+        if (!empty($payload['used_at'])) {
+            $this->view('ppdb/verify-success', [
+                'title' => 'Penawaran Sudah Diproses',
+                'message' => 'Link penawaran ini sudah pernah digunakan.',
+                'email' => (string)($payload['email'] ?? ''),
+            ]);
+            return;
+        }
+
+        $targetSeleksiId = (int)($payload['target_seleksi_id'] ?? 0);
+        $sourceHasilId = (int)($payload['source_hasil_id'] ?? 0);
+        if ($targetSeleksiId <= 0 || $sourceHasilId <= 0) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Penawaran Tidak Valid',
+                'message' => 'Data penawaran tidak lengkap.',
+            ]);
+            return;
+        }
+
+        $targetSeleksi = $this->seleksiModel->findById($targetSeleksiId);
+        if (!$targetSeleksi) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Periode Tujuan Tidak Ditemukan',
+                'message' => 'Periode seleksi tujuan tidak ditemukan.',
+            ]);
+            return;
+        }
+
+        $duplicateResult = $this->hasilModel->duplicateResultToSeleksiByHasilId($sourceHasilId, $targetSeleksiId);
+        if ($duplicateResult === false) {
+            $this->view('ppdb/verify-failed', [
+                'title' => 'Gagal Memproses Penawaran',
+                'message' => 'Terjadi kendala saat memproses penawaran. Silakan hubungi panitia PPDB.',
+            ]);
+            return;
+        }
+
+        $payload['used_at'] = date('Y-m-d H:i:s');
+        $payload['result_status'] = !empty($duplicateResult['already_exists']) ? 'already_exists' : 'created';
+        $pengaturanModel->setValue($settingKey, (string)json_encode($payload));
+
+        $message = !empty($duplicateResult['already_exists'])
+            ? 'Data Anda sudah terdaftar pada seleksi ' . (string)($targetSeleksi['nama'] ?? '-') . '.'
+            : 'Nama Anda berhasil didaftarkan ke seleksi ' . (string)($targetSeleksi['nama'] ?? '-') . '.';
+
+        $this->view('ppdb/verify-success', [
+            'title' => 'Penawaran Berhasil Diproses',
+            'message' => $message,
+            'email' => (string)($payload['email'] ?? ''),
+        ]);
+    }
+
+    /**
      * Dashboard calon siswa
      * Route: GET /ppdb/dashboard
      */
@@ -447,6 +1114,7 @@ class PpdbController extends Controller
 
         // Get berkas calon
         $berkas = $this->berkasModel->getByCalonId($calonId);
+        $masterPrestasi = $this->prestasiCalonModel->getMasterJenisPrestasi();
         $berkasLengkap = $this->berkasModel->isLengkap($calonId);
 
         // Daftar jenis berkas yang sudah diverifikasi (untuk disable di select)
@@ -454,6 +1122,9 @@ class PpdbController extends Controller
             array_filter($berkas, fn($b) => ($b['status'] ?? '') === 'verified'),
             'jenis_berkas'
         );
+        $berkasPrestasi = array_values(array_filter($berkas, function (array $row): bool {
+            return in_array((string)($row['jenis_berkas'] ?? ''), self::JENIS_BERKAS_PRESTASI, true);
+        }));
 
         // Get hasil seleksi
         $hasilSeleksi = null;
@@ -468,19 +1139,381 @@ class PpdbController extends Controller
             $pembayaran = $this->pembayaranModel->getByCalon($calonId, $seleksi['id']);
         }
 
+        $missingProfileFields = [];
+        $requiredProfileFields = [
+            'tempat_lahir',
+            'provinsi_lahir',
+            'kota_lahir',
+            'kecamatan_lahir',
+            'desa_lahir',
+            'kewarganegaraan',
+            'alamat',
+            'no_kk',
+            'provinsi_domisili',
+            'kota_domisili',
+            'kecamatan_domisili',
+            'desa_domisili',
+        ];
+        foreach ($requiredProfileFields as $field) {
+            $value = trim((string)($calon[$field] ?? ''));
+            if ($value === '') {
+                $missingProfileFields[] = $field;
+            }
+        }
+
+        // Form edit dikunci jika PPDB sudah read-only DAN data sudah lengkap
+        $isPersonalDataLocked = $this->isPpdbReadOnlyNow() && empty($missingProfileFields);
+
         $this->view('ppdb/dashboard', [
             'title' => 'Dashboard PPDB',
             'calon' => $calon,
             'berkas' => $berkas,
             'berkasLengkap' => $berkasLengkap,
             'verifiedJenis' => $verifiedJenis,
+            'berkasPrestasi' => $berkasPrestasi,
+            'jenisBerkasPrestasi' => self::JENIS_BERKAS_PRESTASI,
             'hasilSeleksi' => $hasilSeleksi,
             'pembayaran' => $pembayaran,
             'seleksi' => $seleksi,
+            'missingProfileFields' => $missingProfileFields,
+            'isPersonalDataLocked' => $isPersonalDataLocked,
             'breadcrumbs' => [
                 ['label' => 'Dashboard PPDB', 'url' => null],
             ],
         ], ['ppdb']);
+    }
+
+    /**
+     * Halaman Dokumen Persyaratan calon siswa.
+     * Route: GET /ppdb/dokumen
+     */
+    public function dokumen(): void
+    {
+        if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        $calon   = $this->calonModel->getWithTahunAjaran($calonId);
+        if (!$calon) {
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $berkas       = $this->berkasModel->getByCalonId($calonId);
+        $berkasLengkap = $this->berkasModel->isLengkap($calonId);
+        $verifiedJenis = array_column(
+            array_filter($berkas, fn($b) => ($b['status'] ?? '') === 'verified'),
+            'jenis_berkas'
+        );
+        $berkasPrestasi = array_values(array_filter($berkas, function (array $row): bool {
+            return in_array((string)($row['jenis_berkas'] ?? ''), self::JENIS_BERKAS_PRESTASI, true);
+        }));
+
+        $this->view('ppdb/dokumen', [
+            'title'              => 'Dokumen Persyaratan',
+            'calon'              => $calon,
+            'berkas'             => $berkas,
+            'berkasLengkap'      => $berkasLengkap,
+            'verifiedJenis'      => $verifiedJenis,
+            'berkasPrestasi'     => $berkasPrestasi,
+            'jenisBerkasPrestasi'=> self::JENIS_BERKAS_PRESTASI,
+            'breadcrumbs'        => [
+                ['label' => 'Dashboard', 'url' => url('/ppdb/dashboard')],
+                ['label' => 'Dokumen Persyaratan', 'url' => null],
+            ],
+        ], ['ppdb']);
+    }
+
+    /**
+     * Inbox email calon terintegrasi dari TempEmail (server 8901).
+     * Route: GET /ppdb/email-temp
+     */
+    public function tempEmailInbox(): void
+    {
+        if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        if ($calonId <= 0) {
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $calon = $this->calonModel->findById($calonId);
+        if (!$calon) {
+            $this->setFlash('error', 'Data calon tidak ditemukan.');
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
+
+        $recipientEmail = trim((string)($calon['email'] ?? ''));
+        $inboxResult = $this->fetchTempEmailInboxForRecipient($recipientEmail);
+
+        $this->view('ppdb/tempemail-inbox', [
+            'title' => 'Inbox Email PPDB',
+            'calon' => $calon,
+            'recipientEmail' => $recipientEmail,
+            'messages' => $inboxResult['messages'] ?? [],
+            'inboxError' => (string)($inboxResult['error'] ?? ''),
+            'inboxApiBaseUrl' => (string)($inboxResult['base_url'] ?? ''),
+            'pagesFetched' => (int)($inboxResult['pages_fetched'] ?? 0),
+            'totalPages' => (int)($inboxResult['total_pages'] ?? 0),
+            'breadcrumbs' => [
+                ['label' => 'Dashboard PPDB', 'url' => '/ppdb/dashboard'],
+                ['label' => 'Inbox Email', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Proxy: ambil detail satu pesan dari server TempEmail (8901), validasi kepemilikan.
+     * Route: GET /ppdb/email-view?id={message_id}
+     */
+    public function tempEmailView(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Tidak terautentikasi.']);
+            return;
+        }
+
+        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        $calon = $this->calonModel->findById($calonId);
+        if (!$calon) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Data calon tidak ditemukan.']);
+            return;
+        }
+
+        $recipientEmail = strtolower(trim((string)($calon['email'] ?? '')));
+        $msgId = trim((string)($_GET['id'] ?? ''));
+
+        if ($msgId === '' || !preg_match('/^[a-zA-Z0-9_\-]+$/', $msgId)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'ID pesan tidak valid.']);
+            return;
+        }
+
+        $apiBase = rtrim((string)($_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'), '/');
+        $url = $apiBase . '/messages/' . $msgId;
+
+        $sslContext = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'timeout' => 10,
+                'ignore_errors' => true,
+            ],
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true,
+            ],
+        ]);
+
+        $raw = @file_get_contents($url, false, $sslContext);
+        if ($raw === false) {
+            http_response_code(502);
+            echo json_encode(['success' => false, 'message' => 'Tidak dapat terhubung ke server email.']);
+            return;
+        }
+
+        $decoded = json_decode((string)$raw, true);
+        if (!is_array($decoded)) {
+            http_response_code(502);
+            echo json_encode(['success' => false, 'message' => 'Respons server email tidak valid.']);
+            return;
+        }
+
+        // Beberapa TempEmail server returnkan pesan langsung, beberapa di dalam data.success
+        $message = $decoded['data'] ?? $decoded['message'] ?? (isset($decoded['id']) ? $decoded : null);
+
+        if (!is_array($message)) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Pesan tidak ditemukan.']);
+            return;
+        }
+
+        // Validasi kepemilikan — pastikan pesan ini milik calon yang sedang login
+        $msgToEmail = strtolower(trim((string)($message['to_email'] ?? '')));
+        if ($msgToEmail !== $recipientEmail) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak. Pesan ini bukan milik Anda.']);
+            return;
+        }
+
+        // Kembalikan hanya field yang diperlukan (tidak eksposes data sensitif lain)
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'id'         => (string)($message['id'] ?? ''),
+                'subject'    => (string)($message['subject'] ?? '(Tidak ada subjek)'),
+                'from_email' => (string)($message['from_email'] ?? '-'),
+                'to_email'   => (string)($message['to_email'] ?? '-'),
+                'created_at' => (string)($message['created_at'] ?? '-'),
+                'is_read'    => (int)($message['is_read'] ?? 0),
+                'body_html'  => (string)($message['body_html'] ?? $message['html'] ?? $message['body'] ?? ''),
+                'body_text'  => (string)($message['body_text'] ?? $message['text'] ?? $message['plain'] ?? ''),
+            ],
+        ]);
+    }
+
+    /**
+     * Lengkapi data pribadi calon dari dashboard
+     * Route: POST /ppdb/dashboard/personal-data
+     */
+    public function completePersonalData(): void
+    {
+        if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        if ($calonId <= 0) {
+            $this->setFlash('error', 'Sesi calon tidak valid. Silakan login ulang.');
+            $this->redirect('/ppdb/login');
+            return;
+        }
+
+        // Cek read-only — bypass HANYA jika data belum lengkap DAN calon punya offer
+        if ($this->isPpdbReadOnlyNow()) {
+            // Hitung apakah data masih ada yang kosong
+            $requiredProfileFields = [
+                'tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir',
+                'kewarganegaraan', 'alamat', 'no_kk',
+                'provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili',
+            ];
+            $calonForCheck = $this->calonModel->findById($calonId);
+            $stillMissing = false;
+            foreach ($requiredProfileFields as $f) {
+                if (trim((string)($calonForCheck[$f] ?? '')) === '') {
+                    $stillMissing = true;
+                    break;
+                }
+            }
+
+            if (!$stillMissing) {
+                // Data sudah lengkap — kunci tanpa bypass
+                $this->setFlash('error', 'Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). Semua proses perubahan data dikunci.');
+                $this->redirect('/ppdb/dashboard');
+                return;
+            }
+
+            // Data belum lengkap — izinkan jika punya offer
+            $pengaturanModel = new PengaturanModel();
+            $hasPendingOffer = $pengaturanModel->getPendingOfferByCalon($calonId) !== null;
+            $hasAcceptedOffer = false;
+            if (!$hasPendingOffer) {
+                $currentSeleksi = $this->seleksiModel->getCurrentOrLatest();
+                if ($currentSeleksi) {
+                    $hasAcceptedOffer = $this->hasilModel->getOtherSeleksiResultForCalon($calonId, (int)$currentSeleksi['id']) !== false;
+                }
+            }
+            if (!$hasPendingOffer && !$hasAcceptedOffer) {
+                $this->setFlash('error', 'Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). Semua proses perubahan data dikunci.');
+                $this->redirect('/ppdb/dashboard');
+                return;
+            }
+        }
+
+        $calon = $this->calonModel->findById($calonId);
+        if (!$calon) {
+            $this->setFlash('error', 'Data calon tidak ditemukan.');
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
+
+        $allowedFields = [
+            'tempat_lahir',
+            'provinsi_lahir',
+            'kota_lahir',
+            'kecamatan_lahir',
+            'desa_lahir',
+            'kewarganegaraan',
+            'alamat',
+            'no_kk',
+            'provinsi_domisili',
+            'kota_domisili',
+            'kecamatan_domisili',
+            'desa_domisili',
+        ];
+
+        $updates = [];
+        $errors = [];
+
+        foreach ($allowedFields as $field) {
+            $incomingValue = trim((string)$this->getPost($field, ''));
+            if ($incomingValue === '') {
+                continue;
+            }
+
+            // Untuk field yang sudah terisi, hanya update jika nilai berbeda
+            $currentValue = trim((string)($calon[$field] ?? ''));
+            if ($currentValue === $incomingValue) {
+                continue;
+            }
+
+            if ($field === 'no_kk') {
+                if (!preg_match('/^[0-9]{16}$/', $incomingValue)) {
+                    $errors[$field] = 'No. KK harus 16 digit angka.';
+                    continue;
+                }
+            }
+
+            if (mb_strlen($incomingValue) > 255) {
+                $errors[$field] = 'Nilai terlalu panjang.';
+                continue;
+            }
+
+            $updates[$field] = $incomingValue;
+        }
+
+        // tempat_lahir mengikuti desa_lahir (baru dikirim atau sudah ada di DB)
+        $desaLahirForTempat = trim((string)($updates['desa_lahir'] ?? ($calon['desa_lahir'] ?? '')));
+        if ($desaLahirForTempat !== '') {
+            $desaChanged = isset($updates['desa_lahir']);
+            $tempatEmpty = trim((string)($calon['tempat_lahir'] ?? '')) === '';
+            if ($desaChanged || $tempatEmpty) {
+                $updates['tempat_lahir'] = $desaLahirForTempat;
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setFlash('error', implode(' ', array_values($errors)));
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
+
+        if (empty($updates)) {
+            $this->setFlash('warning', 'Tidak ada data baru untuk disimpan.');
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
+
+        try {
+            $this->calonModel->update($calonId, $updates);
+
+            activity_log('PPDB Lengkapi Data Pribadi', 'calon_siswa', $calonId, 'update', null, [
+                'fields' => array_values(array_keys($updates)),
+            ]);
+
+            $this->setFlash('success', 'Data pribadi berhasil dilengkapi.');
+            $this->redirect('/ppdb/dashboard');
+            return;
+        } catch (Exception $e) {
+            log_error('PPDB Complete Personal Data Error: ' . $e->getMessage());
+            $this->setFlash('error', 'Gagal menyimpan data pribadi. Silakan coba lagi.');
+            $this->redirect('/ppdb/dashboard');
+            return;
+        }
     }
 
     /**
@@ -489,6 +1522,10 @@ class PpdbController extends Controller
      */
     public function uploadBerkas(): void
     {
+
+                if (!$this->enforcePpdbWritable(true)) {
+                    return;
+                }
         $this->requireAuth();
         if (($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
             $this->jsonError('Unauthorized', 403);
@@ -501,7 +1538,10 @@ class PpdbController extends Controller
         $jenisBerkas = $this->getPost('jenis_berkas', '');
 
         // Validasi jenis berkas
-        $jenisValid = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu', 'pas_foto'];
+        $jenisValid = array_merge(
+            ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu', 'pas_foto'],
+            self::JENIS_BERKAS_PRESTASI
+        );
         if (!in_array($jenisBerkas, $jenisValid)) {
             $this->jsonError('Jenis berkas tidak valid', 400);
             return;
@@ -580,6 +1620,21 @@ class PpdbController extends Controller
                 'status' => 'pending',
             ]);
 
+            $nilaiAutoSeeded = false;
+            if ($this->hasAllMandatoryUploads($calonId)) {
+                $seleksiId = $this->resolveSeleksiIdForCalon($calonId);
+                if ($seleksiId > 0) {
+                    $nilaiAutoSeeded = $this->nilaiCalonModel->ensureInitialZeroRow($calonId, $seleksiId);
+                    if ($nilaiAutoSeeded) {
+                        activity_log('PPDB Auto Seed Nilai Awal', 'nilai_calon_ppdb', 0, 'create', null, [
+                            'calon_id' => $calonId,
+                            'seleksi_id' => $seleksiId,
+                            'trigger_jenis_berkas' => $jenisBerkas,
+                        ]);
+                    }
+                }
+            }
+
             activity_log('PPDB Upload Berkas', 'berkas_calon', $berkasId, 'create', null, [
                 'jenis' => $jenisBerkas,
                 'calon_id' => $calonId,
@@ -588,6 +1643,13 @@ class PpdbController extends Controller
             $this->jsonSuccess([
                 'message' => 'Berkas berhasil diupload dan menunggu verifikasi',
                 'berkas_id' => $berkasId,
+                'jenis_berkas' => $jenisBerkas,
+                'status' => 'pending',
+                'uploaded_at' => date('Y-m-d H:i:s'),
+                'verified_at' => null,
+                'mime_type' => $file['type'],
+                'view_url' => url('/ppdb/berkas/' . $berkasId),
+                'nilai_auto_seeded' => $nilaiAutoSeeded,
             ], 201);
             return;
         } catch (Exception $e) {
@@ -612,28 +1674,52 @@ class PpdbController extends Controller
             $calon = $this->calonModel->getWithTahunAjaran($calonId);
         }
 
-        // Get tahun ajaran aktif
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        if (!$tahunAjaranAktif) {
+        // Pengumuman berbasis periode seleksi PPDB global, bukan tahun ajaran aktif.
+        $seleksi = $this->seleksiModel->getCurrentOrLatest();
+        if (!$seleksi) {
             $this->view('errors/404', [
                 'title' => 'Pengumuman Tidak Tersedia',
-                'message' => 'Periode pengumuman belum dimulai',
+                'message' => 'Periode seleksi PPDB belum tersedia',
             ]);
             return;
         }
 
-        // Get periode seleksi
-        $seleksi = $this->seleksiModel->getActive($tahunAjaranAktif['id']);
-        if (!$seleksi) {
-            $seleksi = $this->seleksiModel->getByTahunAjaran($tahunAjaranAktif['id'])[0] ?? null;
+        $tahunAjaran = [];
+        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
+        if ($tahunAjaranId > 0) {
+            $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
         }
 
         // Get hasil seleksi calon
         $hasilSeleksi = null;
+        $offerTargetSeleksiName = null;
+        $offerIsPending = false;
         if ($calonId && $seleksi) {
             // Check apakah sudah sampai tanggal pengumuman
             if ($this->seleksiModel->isAnnounced($seleksi['id'])) {
                 $hasilSeleksi = $this->hasilModel->getWithCalonData($calonId, $seleksi['id']);
+
+                // Jika cadangan, cek apakah sudah menerima penawaran ke seleksi lain
+                if ($hasilSeleksi && ($hasilSeleksi['status_seleksi'] ?? '') === 'cadangan') {
+                    $otherResult = $this->hasilModel->getOtherSeleksiResultForCalon($calonId, $seleksi['id']);
+                    if ($otherResult) {
+                        $offerTargetSeleksiName = (string)($otherResult['seleksi_nama'] ?? '');
+                    } else {
+                        // Belum accept offer — cek apakah ada pending offer token
+                        $pengaturanModel = new PengaturanModel();
+                        $pendingOffer = $pengaturanModel->getPendingOfferByCalon($calonId);
+                        if ($pendingOffer) {
+                            $targetSeleksiId = (int)($pendingOffer['target_seleksi_id'] ?? 0);
+                            if ($targetSeleksiId > 0) {
+                                $targetSeleksi = $this->seleksiModel->findById($targetSeleksiId);
+                                if ($targetSeleksi) {
+                                    $offerTargetSeleksiName = (string)($targetSeleksi['nama'] ?? '');
+                                    $offerIsPending = true;
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -653,8 +1739,10 @@ class PpdbController extends Controller
             'calonSiswa' => $calon,
             'seleksi' => $seleksi,
             'hasilSeleksi' => $hasilSeleksi,
+            'offerTargetSeleksiName' => $offerTargetSeleksiName,
+            'offerIsPending' => $offerIsPending,
             'statePengumuman' => $statePengumuman,
-            'tahunAjaran' => $tahunAjaranAktif['tahun'] ?? '-',
+            'tahunAjaran' => $tahunAjaran['tahun'] ?? '-',
             'tanggalPengumuman' => $seleksi['tanggal_pengumuman'] ?? '-',
             'breadcrumbs' => [
                 ['label' => 'Pengumuman PPDB', 'url' => null],
@@ -784,41 +1872,56 @@ class PpdbController extends Controller
         $this->requireAuth();
         $this->requireRole('admin', 'panitia_ppdb', 'guru');
 
-        // Get tahun ajaran aktif
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        if (!$tahunAjaranAktif) {
+        // Dashboard analytics wajib mengikuti periode seleksi aktif/berjalan.
+        $seleksi = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
+        if (!$seleksi) {
+            $seleksi = $this->seleksiModel->getLatestActiveByStatusGlobal();
+        }
+
+        if (!$seleksi) {
             $this->view('errors/404', [
-                'title' => 'Tahun Ajaran Tidak Ditemukan',
-                'message' => 'Tidak ada tahun ajaran aktif',
+                'title' => 'Periode PPDB Tidak Ditemukan',
+                'message' => 'Tidak ada periode PPDB yang dapat digunakan untuk dashboard',
             ]);
             return;
         }
 
-        $tahunAjaranId = $tahunAjaranAktif['id'];
+        $seleksiList = [$seleksi];
+
+        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
+        $tanggalMulai = (string)($seleksi['tanggal_mulai'] ?? '');
+        $tanggalSelesai = (string)($seleksi['tanggal_selesai'] ?? '');
+        $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
 
         // Get analytics data
         $analytics = [
-            'unique_visitors' => $this->calonModel->getUniqueVisitors(),
-            'unique_registrants' => $this->calonModel->getAnalyticsRegistrants($tahunAjaranId),
-            'verified' => $this->calonModel->getAnalyticsVerified($tahunAjaranId),
-            'with_login' => $this->calonModel->getAnalyticsWithLogin($tahunAjaranId),
-            'incomplete_berkas'        => $this->berkasModel->getAnalyticsIncompleteBerkas($tahunAjaranId),
-            'uploaded_not_verified'    => $this->berkasModel->getAnalyticsUploadedNotVerified($tahunAjaranId),
-            'complete_berkas'          => $this->berkasModel->getAnalyticsCompleteBerkas($tahunAjaranId),
+            'unique_visitors' => $this->calonModel->getUniqueVisitors($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'unique_registrants' => $this->calonModel->getAnalyticsRegistrants($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'verified' => $this->calonModel->getAnalyticsVerified($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'with_login' => $this->calonModel->getAnalyticsWithLogin($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'status_stats'             => $this->calonModel->getStatisticByStatus($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'draft'                    => $this->calonModel->getAnalyticsByStatus($tahunAjaranId, 'draft', $tanggalMulai, $tanggalSelesai),
+            'incomplete_berkas'        => $this->berkasModel->getAnalyticsIncompleteBerkas($tahunAjaranId, [], $tanggalMulai, $tanggalSelesai),
+            'uploaded_not_verified'    => $this->berkasModel->getAnalyticsUploadedNotVerified($tahunAjaranId, [], $tanggalMulai, $tanggalSelesai),
+            'complete_berkas'          => $this->berkasModel->getAnalyticsCompleteBerkas($tahunAjaranId, [], $tanggalMulai, $tanggalSelesai),
         ];
 
         // Get daily trend data
         $dailyTrends = [
-            'cumulative' => $this->calonModel->getDailyAnalyticsTrend($tahunAjaranId),
-            'daily_registrants' => $this->calonModel->getDailyRegistrants($tahunAjaranId),
-            'berkas' => $this->berkasModel->getDailyBerkasTrend($tahunAjaranId),
-            'berkas_approved' => $this->berkasModel->getDailyBerkasApprovedByGender($tahunAjaranId),
-            'berkas_by_day'   => $this->berkasModel->getBerkasVerifiedByDay($tahunAjaranId),
+            'cumulative' => $this->calonModel->getDailyAnalyticsTrend($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'daily_registrants' => $this->calonModel->getDailyRegistrants($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'berkas' => $this->berkasModel->getDailyBerkasTrend($tahunAjaranId, [], $tanggalMulai, $tanggalSelesai),
+            'berkas_approved' => $this->berkasModel->getDailyBerkasApprovedByGender($tahunAjaranId, [], $tanggalMulai, $tanggalSelesai),
+            'berkas_by_day'   => $this->berkasModel->getBerkasVerifiedByDay($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'accumulation' => $this->berkasModel->getAccumulationVerifiedByJenis($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
+            'prestasi_stats' => $this->berkasModel->getPrestasiUploadStatistics($tahunAjaranId, $tanggalMulai, $tanggalSelesai),
         ];
 
-        $distribusiProvinsi = $this->calonModel->getDistribusiProvinsi($tahunAjaranId);
-        $distribusiProvinsiDomisili = $this->calonModel->getDistribusiProvinsiDomisili($tahunAjaranId);
-        $domisiliPoints = $this->calonModel->getDomisiliCoordinates($tahunAjaranId);
+        $distribusiProvinsi = $this->calonModel->getDistribusiProvinsi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $distribusiKabupatenLahir = $this->calonModel->getDistribusiKabupatenLahir($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $distribusiProvinsiDomisili = $this->calonModel->getDistribusiProvinsiDomisili($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $distribusiKecamatanDomisili = $this->calonModel->getDistribusiKecamatanDomisili($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $domisiliPoints = $this->calonModel->getDomisiliCoordinates($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
 
         // Koordinat sekolah dari pengaturan
         $pengaturanModel = new PengaturanModel();
@@ -829,11 +1932,15 @@ class PpdbController extends Controller
 
         $this->view('admin/ppdb/dashboard', [
             'title' => 'Dashboard Analytics PPDB',
-            'tahunAjaran' => $tahunAjaranAktif,
+            'tahunAjaran' => $tahunAjaran,
+            'seleksi' => $seleksi,
+            'seleksiList' => $seleksiList,
             'analytics' => $analytics,
             'dailyTrends' => $dailyTrends,
             'distribusiProvinsi' => $distribusiProvinsi,
+            'distribusiKabupatenLahir' => $distribusiKabupatenLahir,
             'distribusiProvinsiDomisili' => $distribusiProvinsiDomisili,
+            'distribusiKecamatanDomisili' => $distribusiKecamatanDomisili,
             'domisiliPoints' => $domisiliPoints,
             'sekolahLat'  => $sekolahLat,
             'sekolahLon'  => $sekolahLon,
@@ -852,32 +1959,136 @@ class PpdbController extends Controller
      */
     public function adminListCalon(): void
     {
-        $this->requireAuth();
-        $this->requireRole('admin', 'panitia_ppdb');
+        $this->requirePpdbPanitiaAccess();
 
-        // Get filter params
-        $status        = $this->getQuery('status', '');
-        $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
-        $seleksiId     = (int) $this->getQuery('seleksi_id', 0);
-        $search        = trim($this->getQuery('search', ''));
-        $page          = max(1, (int) $this->getQuery('page', 1));
-        $limit         = 25;
+        $isAdminPpdb = $this->isAdminPpdbAccess();
+        $activeSeleksi = null;
+        $activeSeleksiId = 0;
+        if (!$isAdminPpdb) {
+            $activeSeleksi = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
+            if (!$activeSeleksi) {
+                $activeSeleksi = $this->seleksiModel->getLatestActiveByStatusGlobal();
+            }
+            if (!$activeSeleksi) {
+                $this->setFlash('error', 'Belum ada periode seleksi aktif. Panitia hanya dapat mengakses periode aktif.');
+                $this->redirect('/admin/ppdb/seleksi');
+                return;
+            }
+
+            $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+        }
+
+        $allowedStatus = ['', 'draft', 'lengkap', 'seleksi', 'diterima', 'ditolak', 'aktif'];
+        $allowedBerkasFilter = ['', 'incomplete', 'uploaded_not_verified'];
+        $allowedEmailFilter = ['', 'unverified'];
+        $allowedLoginFilter = ['', 'never_login'];
+
+        $defaultFilters = [
+            'status' => '',
+            'seleksi_id' => 0,
+            'search' => '',
+            'jenis_berkas_pending' => '',
+            'berkas_filter' => '',
+            'email_filter' => '',
+            'login_filter' => '',
+        ];
+
+        $resetFilters = ((string)$this->getQuery('reset', '0') === '1');
+        if ($resetFilters) {
+            unset($_SESSION['filters']['ppdb']['calon-siswa']);
+        }
+
+        $hasIncomingFilter =
+            isset($_GET['status']) ||
+            isset($_GET['seleksi_id']) ||
+            isset($_GET['search']) ||
+            isset($_GET['jenis_berkas_pending']) ||
+            isset($_GET['berkas_filter']) ||
+            isset($_GET['email_filter']) ||
+            isset($_GET['login_filter']);
+
+        if ($hasIncomingFilter) {
+            $incoming = [
+                'status' => trim((string)$this->getQuery('status', '')),
+                'seleksi_id' => max(0, (int)$this->getQuery('seleksi_id', 0)),
+                'search' => trim((string)$this->getQuery('search', '')),
+                'jenis_berkas_pending' => trim((string)$this->getQuery('jenis_berkas_pending', '')),
+                'berkas_filter' => trim((string)$this->getQuery('berkas_filter', '')),
+                'email_filter' => trim((string)$this->getQuery('email_filter', '')),
+                'login_filter' => trim((string)$this->getQuery('login_filter', '')),
+            ];
+
+            if (!in_array($incoming['status'], $allowedStatus, true)) {
+                $incoming['status'] = '';
+            }
+            if (!in_array($incoming['berkas_filter'], $allowedBerkasFilter, true)) {
+                $incoming['berkas_filter'] = '';
+            }
+            if (!in_array($incoming['email_filter'], $allowedEmailFilter, true)) {
+                $incoming['email_filter'] = '';
+            }
+            if (!in_array($incoming['login_filter'], $allowedLoginFilter, true)) {
+                $incoming['login_filter'] = '';
+            }
+
+            if (!$isAdminPpdb) {
+                $incoming['seleksi_id'] = $activeSeleksiId;
+            }
+
+            $_SESSION['filters']['ppdb']['calon-siswa'] = $incoming;
+            $filters = $incoming;
+        } else {
+            $stored = $_SESSION['filters']['ppdb']['calon-siswa'] ?? $defaultFilters;
+            $filters = [
+                'status' => trim((string)($stored['status'] ?? '')),
+                'seleksi_id' => max(0, (int)($stored['seleksi_id'] ?? 0)),
+                'search' => trim((string)($stored['search'] ?? '')),
+                'jenis_berkas_pending' => trim((string)($stored['jenis_berkas_pending'] ?? '')),
+                'berkas_filter' => trim((string)($stored['berkas_filter'] ?? '')),
+                'email_filter' => trim((string)($stored['email_filter'] ?? '')),
+                'login_filter' => trim((string)($stored['login_filter'] ?? '')),
+            ];
+
+            if (!in_array($filters['status'], $allowedStatus, true)) {
+                $filters['status'] = '';
+            }
+            if (!in_array($filters['berkas_filter'], $allowedBerkasFilter, true)) {
+                $filters['berkas_filter'] = '';
+            }
+            if (!in_array($filters['email_filter'], $allowedEmailFilter, true)) {
+                $filters['email_filter'] = '';
+            }
+            if (!in_array($filters['login_filter'], $allowedLoginFilter, true)) {
+                $filters['login_filter'] = '';
+            }
+
+            if (!$isAdminPpdb) {
+                $filters['seleksi_id'] = $activeSeleksiId;
+            }
+        }
+
+        // Get filter params (from incoming or session)
+        $status               = $filters['status'];
+        $seleksiId            = $filters['seleksi_id'];
+        $search               = $filters['search'];
+        $jenisBerkasNotVerify = $filters['jenis_berkas_pending'];
+        $berkasFilter         = $filters['berkas_filter'];
+        $emailFilter          = $filters['email_filter'];
+        $loginFilter          = $filters['login_filter'];
+        $page                 = max(1, (int) $this->getQuery('page', 1));
+        $limit                = 25;
 
         // Data
-        $result     = $this->calonModel->paginateWithSeleksi($page, $limit, $tahunAjaranId, $status, $search, $seleksiId);
+        $result     = $this->calonModel->paginateWithSeleksi($page, $limit, 0, $status, $search, $seleksiId, $jenisBerkasNotVerify, $berkasFilter, $emailFilter, $loginFilter);
         $calon      = $result['data']      ?? [];
         $total      = $result['total']     ?? 0;
         $totalPages = $result['last_page'] ?? 1;
 
-        // Get tahun ajaran list
-        $tahunAjaranList = $this->tahunAjaranModel->getAll();
-
-        // Daftar periode seleksi — filter by tahun_ajaran_id jika dipilih
-        $seleksiModel = new SeleksiModel();
-        if ($tahunAjaranId > 0) {
-            $seleksiList = $seleksiModel->getByTahunAjaran($tahunAjaranId);
+        // Daftar periode seleksi lintas tahun ajaran
+        if ($isAdminPpdb) {
+            $seleksiList = $this->seleksiModel->getAll([], 'tanggal_mulai DESC');
         } else {
-            $seleksiList = $seleksiModel->getAll([], 'tanggal_mulai DESC');
+            $seleksiList = $activeSeleksi ? [$activeSeleksi] : [];
         }
 
         // Get status options
@@ -891,24 +2102,537 @@ class PpdbController extends Controller
         ];
 
         $this->view('ppdb/admin-list-calon', [
-            'title'          => 'Data Pendaftar PPDB',
-            'calon'          => $calon,
-            'total'          => $total,
-            'page'           => $page,
-            'limit'          => $limit,
-            'totalPages'     => $totalPages,
-            'status'         => $status,
-            'tahunAjaranId'  => $tahunAjaranId,
-            'seleksiId'      => $seleksiId,
-            'search'         => $search,
-            'tahunAjaranList' => $tahunAjaranList,
-            'seleksiList'    => $seleksiList,
-            'statusOptions'  => $statusOptions,
-            'breadcrumbs'    => [
+            'title'                => 'Data Pendaftar PPDB',
+            'calon'                => $calon,
+            'total'                => $total,
+            'page'                 => $page,
+            'limit'                => $limit,
+            'totalPages'           => $totalPages,
+            'status'               => $status,
+            'seleksiId'            => $seleksiId,
+            'search'               => $search,
+            'jenisBerkasNotVerify' => $jenisBerkasNotVerify,
+            'berkasFilter'         => $berkasFilter,
+            'emailFilter'          => $emailFilter,
+            'loginFilter'          => $loginFilter,
+            'seleksiList'          => $seleksiList,
+            'isAdminPpdb'          => $isAdminPpdb,
+            'statusOptions'        => $statusOptions,
+            'breadcrumbs'          => [
                 ['label' => 'PPDB', 'url' => '/admin/ppdb'],
                 ['label' => 'Data Pendaftar', 'url' => null],
             ],
+        ], ['ppdb-admin-list-calon']);
+    }
+
+    /**
+     * Halaman input nilai komponen PPDB oleh panitia
+     * Route: GET /admin/ppdb/nilai
+     * Access: Admin + Panitia PPDB
+     */
+    public function adminNilaiCalon(): void
+    {
+        $this->requirePpdbPanitiaAccess();
+
+        $allowedStatus = ['', 'draft', 'lengkap', 'seleksi', 'diterima', 'ditolak', 'aktif'];
+        $defaultFilters = [
+            'seleksi_id' => 0,
+            'search' => '',
+            'status' => '',
+            'has_prestasi' => 0,
+            'has_belum_input' => 0,
+        ];
+
+        $resetFilters = ((string)$this->getQuery('reset', '0') === '1');
+        if ($resetFilters) {
+            unset($_SESSION['filters']['ppdb']['nilai']);
+        }
+
+        $hasIncomingFilter =
+            isset($_GET['seleksi_id']) ||
+            isset($_GET['search']) ||
+            isset($_GET['status']) ||
+            isset($_GET['has_prestasi']) ||
+            isset($_GET['has_belum_input']);
+
+        if ($hasIncomingFilter) {
+            $incoming = [
+                'seleksi_id' => max(0, (int)$this->getQuery('seleksi_id', 0)),
+                'search' => trim((string)$this->getQuery('search', '')),
+                'status' => trim((string)$this->getQuery('status', '')),
+                'has_prestasi' => (int)$this->getQuery('has_prestasi', 0) === 1 ? 1 : 0,
+                'has_belum_input' => (int)$this->getQuery('has_belum_input', 0) === 1 ? 1 : 0,
+            ];
+
+            if (!in_array($incoming['status'], $allowedStatus, true)) {
+                $incoming['status'] = '';
+            }
+
+            $_SESSION['filters']['ppdb']['nilai'] = $incoming;
+            $filters = $incoming;
+        } else {
+            $stored = $_SESSION['filters']['ppdb']['nilai'] ?? $defaultFilters;
+            $filters = [
+                'seleksi_id' => max(0, (int)($stored['seleksi_id'] ?? 0)),
+                'search' => trim((string)($stored['search'] ?? '')),
+                'status' => trim((string)($stored['status'] ?? '')),
+                'has_prestasi' => ((int)($stored['has_prestasi'] ?? 0) === 1) ? 1 : 0,
+                'has_belum_input' => ((int)($stored['has_belum_input'] ?? 0) === 1) ? 1 : 0,
+            ];
+
+            if (!in_array($filters['status'], $allowedStatus, true)) {
+                $filters['status'] = '';
+            }
+        }
+
+        $search = $filters['search'];
+        $status = $filters['status'];
+        $hasPrestasi = ((int)$filters['has_prestasi'] === 1);
+        $hasBelumInput = ((int)$filters['has_belum_input'] === 1);
+        $selectedSeleksiId = max(0, (int)($filters['seleksi_id'] ?? 0));
+        $page = max(1, (int)$this->getQuery('page', 1));
+        $limit = 25;
+
+        $activeSeleksi = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
+        if (!$activeSeleksi) {
+            $activeSeleksi = $this->seleksiModel->getLatestActiveByStatusGlobal();
+        }
+
+        if ($this->isAdminPpdbAccess()) {
+            $seleksiList = $this->seleksiModel->getAll([], 'tanggal_mulai DESC');
+        } else {
+            $seleksiReadable = $this->getReadableSeleksiForPanitiaList();
+            $seleksiList = $seleksiReadable ? [$seleksiReadable] : [];
+        }
+
+        if ($selectedSeleksiId <= 0) {
+            if (!empty($activeSeleksi['id'])) {
+                $selectedSeleksiId = (int)$activeSeleksi['id'];
+            } elseif (!empty($seleksiList[0]['id'])) {
+                $selectedSeleksiId = (int)$seleksiList[0]['id'];
+            }
+        }
+
+        $seleksi = $this->enforcePanitiaActiveSeleksiAccess($selectedSeleksiId);
+
+        if (!$seleksi) {
+            $this->setFlash('error', 'Belum ada periode seleksi aktif. Halaman nilai hanya menampilkan data periode aktif.');
+            $this->redirect('/admin/ppdb/seleksi');
+            return;
+        }
+
+        $selectedSeleksiId = (int)($seleksi['id'] ?? 0);
+        $_SESSION['filters']['ppdb']['nilai']['seleksi_id'] = $selectedSeleksiId;
+        $isSeleksiClosed = $this->isSeleksiClosedForNilai($seleksi);
+
+        $tahunAjaran = [];
+        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
+        if ($tahunAjaranId > 0) {
+            $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
+        }
+
+        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int)$seleksi['id']);
+        $result = $this->nilaiCalonModel->getListWithCalon((int)$seleksi['id'], $page, $limit, $search, $status, $hasPrestasi, $hasBelumInput);
+        $belumInputResult = $this->nilaiCalonModel->getListWithCalon((int)$seleksi['id'], 1, 1, $search, $status, $hasPrestasi, true);
+        $totalBelumInput = (int)($belumInputResult['total'] ?? 0);
+        $statusOptions = [
+            '' => 'Semua Status',
+            'draft' => 'Draft',
+            'lengkap' => 'Lengkap',
+            'seleksi' => 'Dalam Seleksi',
+            'diterima' => 'Diterima',
+            'ditolak' => 'Ditolak',
+            'aktif' => 'Aktif',
+        ];
+
+        $this->view('ppdb/admin-nilai-calon', [
+            'title' => 'Input Nilai PPDB',
+            'seleksi' => $seleksi,
+            'tahunAjaran' => $tahunAjaran,
+            'rows' => $result['data'] ?? [],
+            'total' => $result['total'] ?? 0,
+            'page' => $result['page'] ?? 1,
+            'limit' => $result['limit'] ?? $limit,
+            'totalPages' => $result['last_page'] ?? 1,
+            'seleksiId' => $selectedSeleksiId,
+            'seleksiList' => $seleksiList,
+            'isSeleksiClosed' => $isSeleksiClosed,
+            'search' => $search,
+            'status' => $status,
+            'hasPrestasi' => $hasPrestasi,
+            'hasBelumInput' => $hasBelumInput,
+            'totalBelumInput' => $totalBelumInput,
+            'statusOptions' => $statusOptions,
+            'breadcrumbs' => [
+                ['label' => 'PPDB', 'url' => '/admin/ppdb'],
+                ['label' => 'Input Nilai', 'url' => null],
+            ],
+        ], ['ppdb-admin-nilai']);
+    }
+
+    /**
+     * Panel penilaian khusus bukti prestasi
+     * Route: GET /admin/ppdb/prestasi
+     * Access: Admin + Panitia PPDB + Guru
+     */
+    public function adminPrestasiPanel(): void
+    {
+        $this->requirePpdbPanitiaAccess();
+
+        $search = trim($this->getQuery('search', ''));
+
+        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
+        $seleksi = $this->enforcePanitiaActiveSeleksiAccess($seleksiId);
+        if (!$seleksi) {
+            $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
+            $this->redirect('/admin/ppdb/seleksi');
+            return;
+        }
+
+        $rows = $this->prestasiCalonModel->getBuktiPanelRows((int)$seleksi['id'], $search);
+        $master = $this->prestasiCalonModel->getMasterJenisPrestasi();
+
+        $this->view('ppdb/admin-prestasi-panel', [
+            'title' => 'Panel Nilai Khusus Prestasi PPDB',
+            'seleksi' => $seleksi,
+            'rows' => $rows,
+            'search' => $search,
+            'masterPrestasi' => $master,
+            'breadcrumbs' => [
+                ['label' => 'PPDB', 'url' => '/admin/ppdb'],
+                ['label' => 'Panel Prestasi', 'url' => null],
+            ],
         ]);
+    }
+
+    /**
+     * Simpan penilaian khusus bukti prestasi
+     * Route: POST /admin/ppdb/prestasi/nilai
+     * Access: Admin + Panitia PPDB + Guru
+     */
+    public function saveNilaiPrestasiKhusus(): void
+    {
+        $this->requirePpdbPanitiaAccess();
+        $this->validateCsrf();
+
+        if (!$this->enforcePpdbWritable(false, '/admin/ppdb/prestasi')) {
+            return;
+        }
+
+        $berkasId = (int)$this->getPost('berkas_id', 0);
+        $seleksiId = (int)$this->getPost('seleksi_id', 0);
+        $jenisPrestasi = trim((string)$this->getPost('jenis_prestasi', ''));
+        $tingkat = trim((string)$this->getPost('tingkat', ''));
+        $peringkat = trim((string)$this->getPost('peringkat', ''));
+        $poinPrestasi = (int)$this->getPost('poin_prestasi', -1);
+        $catatan = trim((string)$this->getPost('catatan_verifikasi', ''));
+        $tanggal = trim((string)$this->getPost('tanggal_pencapaian', ''));
+
+        $tingkatValid = ['kabupaten', 'provinsi', 'nasional', 'internasional'];
+        $peringkatValid = ['1st', '2nd', '3rd', 'peserta'];
+
+        if ($berkasId <= 0 || $seleksiId <= 0) {
+            $this->setFlash('error', 'Data berkas/seleksi tidak valid.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+
+        if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId)) {
+            return;
+        }
+        if (!$this->enforceSeleksiNilaiWritable($seleksiId, false, '/admin/ppdb/prestasi')) {
+            return;
+        }
+        if ($jenisPrestasi === '' || $tingkat === '' || $peringkat === '') {
+            $this->setFlash('error', 'Jenis prestasi, tingkat, dan peringkat wajib diisi.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+        if (!in_array($tingkat, $tingkatValid, true)) {
+            $this->setFlash('error', 'Tingkat prestasi tidak valid.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+        if (!in_array($peringkat, $peringkatValid, true)) {
+            $this->setFlash('error', 'Peringkat prestasi tidak valid.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+        if ($poinPrestasi < 0 || $poinPrestasi > 100) {
+            $this->setFlash('error', 'Poin prestasi harus dalam rentang 0-100.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+
+        $auth = $this->authUser();
+        $ok = $this->prestasiCalonModel->upsertNilaiKhususByBerkas(
+            $berkasId,
+            $jenisPrestasi,
+            $tingkat,
+            $peringkat,
+            $poinPrestasi,
+            $catatan,
+            (int)($auth['id'] ?? 0),
+            $tanggal !== '' ? $tanggal : null
+        );
+
+        if (!$ok) {
+            $this->setFlash('error', 'Gagal menyimpan nilai khusus bukti prestasi.');
+            $this->redirect('/admin/ppdb/prestasi');
+            return;
+        }
+
+        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi($seleksiId);
+
+        $search = trim((string)$this->getPost('search', ''));
+        $redirectUrl = '/admin/ppdb/prestasi?seleksi_id=' . $seleksiId;
+        if ($search !== '') {
+            $redirectUrl .= '&search=' . urlencode($search);
+        }
+
+        $this->setFlash('success', 'Nilai khusus bukti prestasi berhasil disimpan dan disinkronkan ke Input Nilai PPDB.');
+        $this->redirect($redirectUrl);
+    }
+
+    /**
+     * API update nilai komponen calon PPDB
+     * Route: PUT /api/ppdb/nilai-calon/{id}
+     */
+    public function updateNilaiCalon(string $id = ''): void
+    {
+        $this->requirePpdbPanitiaAccess(true);
+        $this->validateCsrf();
+        header('Content-Type: application/json');
+
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
+
+        $calonId = (int)$id;
+        if ($calonId <= 0) {
+            http_response_code(400);
+            exit(json_encode(['success' => false, 'message' => 'ID calon tidak valid']));
+        }
+
+        $input = $this->getAllPost();
+        $seleksiId = (int)($input['seleksi_id'] ?? 0);
+        $nilaiInternal = (float)($input['nilai_ujian_internal'] ?? -1);
+        $nilaiTka = (float)($input['nilai_tka'] ?? -1);
+        $nilaiRapor = (float)($input['nilai_rapor_8_9'] ?? -1);
+
+        $errors = [];
+        if ($seleksiId <= 0) {
+            $errors['seleksi_id'] = 'Seleksi harus dipilih';
+        }
+        if ($nilaiInternal < 0 || $nilaiInternal > 100) {
+            $errors['nilai_ujian_internal'] = 'Nilai ujian internal harus pada rentang 0-100';
+        }
+        if ($nilaiTka < 0 || $nilaiTka > 100) {
+            $errors['nilai_tka'] = 'Nilai TKA harus pada rentang 0-100';
+        }
+        if ($nilaiRapor < 0 || $nilaiRapor > 100) {
+            $errors['nilai_rapor_8_9'] = 'Nilai rapor harus pada rentang 0-100';
+        }
+        if (!empty($errors)) {
+            http_response_code(422);
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $errors,
+            ]));
+        }
+
+        $seleksiAkses = $this->enforcePanitiaActiveSeleksiAccess($seleksiId, true);
+        if (!$seleksiAkses) {
+            return;
+        }
+        if (!$this->enforceSeleksiNilaiWritable($seleksiId, true)) {
+            return;
+        }
+
+        $authUser = $this->authUser();
+        $ok = $this->nilaiCalonModel->updateKomponenNilai(
+            $calonId,
+            $seleksiId,
+            [
+                'nilai_ujian_internal' => $nilaiInternal,
+                'nilai_tka' => $nilaiTka,
+                'nilai_rapor_8_9' => $nilaiRapor,
+            ],
+            (int)($authUser['id'] ?? 0)
+        );
+
+        if (!$ok) {
+            http_response_code(500);
+            exit(json_encode(['success' => false, 'message' => 'Gagal menyimpan nilai calon']));
+        }
+
+        $rankingData = $this->nilaiCalonModel->getNilaiDanRankingByCalon($calonId, $seleksiId);
+
+        exit(json_encode([
+            'success' => true,
+            'message' => 'Nilai calon berhasil diperbarui',
+            'data' => [
+                'calon_id' => $calonId,
+                'seleksi_id' => $seleksiId,
+                'nilai_akhir_komposit' => isset($rankingData['nilai_akhir_komposit']) ? (float)$rankingData['nilai_akhir_komposit'] : null,
+                'ranking_global' => isset($rankingData['ranking_global']) ? (int)$rankingData['ranking_global'] : null,
+            ],
+        ]));
+    }
+
+    /**
+     * Export CSV nilai komponen calon PPDB
+     * Route: GET /admin/ppdb/nilai/export
+     */
+    public function exportNilaiCalonCsv(): void
+    {
+        $this->requirePpdbPanitiaAccess();
+
+        $search = trim($this->getQuery('search', ''));
+        $status = trim($this->getQuery('status', ''));
+        $hasPrestasi = (bool)(int)$this->getQuery('has_prestasi', 0);
+        $hasBelumInput = (bool)(int)$this->getQuery('has_belum_input', 0);
+
+        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
+        $seleksi = $this->enforcePanitiaActiveSeleksiAccess($seleksiId);
+        if (!$seleksi) {
+            $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
+            $this->redirect('/admin/ppdb/nilai');
+            return;
+        }
+
+        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int)$seleksi['id']);
+        $rows = $this->nilaiCalonModel->getExportRows((int)$seleksi['id'], $search, $status, $hasPrestasi, $hasBelumInput);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="nilai-calon-ppdb-' . date('Ymd-His') . '.csv"');
+
+        $out = fopen('php://output', 'w');
+        fputcsv($out, [
+            'calon_id', 'nama_lengkap', 'email', 'no_hp', 'status',
+            'nilai_ujian_internal', 'nilai_tka', 'nilai_rapor_8_9',
+            'poin_prestasi_raw', 'nilai_prestasi', 'nilai_akhir_komposit', 'updated_at'
+        ]);
+
+        foreach ($rows as $row) {
+            fputcsv($out, [
+                $row['calon_id'] ?? '',
+                $row['nama_lengkap'] ?? '',
+                $row['email'] ?? '',
+                $row['no_hp'] ?? '',
+                $row['status'] ?? '',
+                $row['nilai_ujian_internal'] ?? '',
+                $row['nilai_tka'] ?? '',
+                $row['nilai_rapor_8_9'] ?? '',
+                $row['poin_prestasi_raw'] ?? '',
+                $row['nilai_prestasi'] ?? '',
+                $row['nilai_akhir_komposit'] ?? '',
+                $row['updated_at'] ?? '',
+            ]);
+        }
+
+        fclose($out);
+        exit;
+    }
+
+    /**
+     * API riwayat perubahan nilai calon PPDB
+     * Route: GET /api/ppdb/nilai-calon/{id}/history
+     */
+    public function getNilaiCalonHistory(string $id = ''): void
+    {
+        $this->requirePpdbPanitiaAccess(true);
+        header('Content-Type: application/json');
+
+        $calonId = (int)$id;
+        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
+        $limit = (int)$this->getQuery('limit', 30);
+
+        if ($calonId <= 0 || $seleksiId <= 0) {
+            http_response_code(422);
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Parameter calon_id / seleksi_id tidak valid',
+            ]));
+        }
+
+        $seleksiAkses = $this->enforcePanitiaActiveSeleksiAccess($seleksiId, true);
+        if (!$seleksiAkses) {
+            return;
+        }
+
+        $rows = $this->nilaiCalonModel->getHistoryByCalon($calonId, $seleksiId, $limit);
+
+        exit(json_encode([
+            'success' => true,
+            'data' => $rows,
+            'total' => count($rows),
+        ]));
+    }
+
+    /**
+     * API generate nilai massal PPDB
+     * Route: POST /api/ppdb/nilai-calon/generate
+     */
+    public function generateNilaiCalon(): void
+    {
+        $this->requirePpdbPanitiaAccess(true);
+        $this->validateCsrf();
+        header('Content-Type: application/json');
+
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
+
+        if (!$this->isAdminPpdbAccess()) {
+            http_response_code(403);
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Akses ditolak. Generate nilai massal hanya untuk admin.',
+            ]));
+        }
+
+        $input = $this->getAllPost();
+        $force = !empty($input['force']);
+        $seleksiId = (int)($input['seleksi_id'] ?? 0);
+
+        if ($seleksiId > 0) {
+            if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId, true)) {
+                return;
+            }
+            if (!$this->enforceSeleksiNilaiWritable($seleksiId, true)) {
+                return;
+            }
+        }
+
+        $scriptPath = ROOT_PATH . '/generator_ppdb_nilai.php';
+        if (!file_exists($scriptPath)) {
+            http_response_code(500);
+            exit(json_encode(['success' => false, 'message' => 'Script generator_ppdb_nilai.php tidak ditemukan']));
+        }
+
+        $phpBin = PHP_BINARY ?: 'php';
+        $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($scriptPath) . ($force ? ' --force' : '');
+
+        $output = [];
+        $exitCode = 0;
+        exec($cmd . ' 2>&1', $output, $exitCode);
+
+        if ($exitCode !== 0) {
+            http_response_code(500);
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Generate nilai gagal',
+                'output' => $output,
+            ]));
+        }
+
+        exit(json_encode([
+            'success' => true,
+            'message' => 'Generate nilai selesai',
+            'output' => $output,
+        ]));
     }
 
     /**
@@ -918,10 +2642,17 @@ class PpdbController extends Controller
      */
     public function detailCalon(string $id = ''): void
     {
-        $this->requireAuth();
-        $this->requireRole('admin', 'panitia_ppdb');
+        $this->requirePpdbPanitiaAccess();
 
         $calonId = (int)$id;
+        if ($calonId <= 0) {
+            $this->redirect('/admin/ppdb/calon-siswa');
+            return;
+        }
+
+        if (!$this->enforcePanitiaActiveCalonAccess($calonId)) {
+            return;
+        }
 
         $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
@@ -930,6 +2661,7 @@ class PpdbController extends Controller
         }
 
         $berkas = $this->berkasModel->getByCalonId($calonId);
+        $masterPrestasi = $this->prestasiCalonModel->getMasterJenisPrestasi();
 
         $statusOptions = [
             'draft'   => 'Draft',
@@ -951,6 +2683,7 @@ class PpdbController extends Controller
             'title'         => 'Detail Calon Siswa',
             'calon'         => $calon,
             'berkas'        => $berkas,
+            'masterPrestasi'=> $masterPrestasi,
             'statusOptions' => $statusOptions,
             'sekolahLat'    => $sekolahLat,
             'sekolahLon'    => $sekolahLon,
@@ -970,10 +2703,17 @@ class PpdbController extends Controller
      */
     public function editCalon(string $id = ''): void
     {
-        $this->requireAuth();
-        $this->requireRole('admin', 'panitia_ppdb');
+        $this->requirePpdbPanitiaAccess();
 
         $calonId = (int)$id;
+        if ($calonId <= 0) {
+            $this->redirect('/admin/ppdb/calon-siswa');
+            return;
+        }
+
+        if (!$this->enforcePanitiaActiveCalonAccess($calonId)) {
+            return;
+        }
         
         $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
@@ -1021,11 +2761,22 @@ class PpdbController extends Controller
      */
     public function updateCalon(string $id = ''): void
     {
-        $this->requireAuth();
-        $this->requireRole('admin', 'panitia_ppdb');
+        $this->requirePpdbPanitiaAccess(true);
         header('Content-Type: application/json');
 
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
+
         $calonId = (int)$id;
+        if ($calonId <= 0) {
+            http_response_code(422);
+            exit(json_encode(['success' => false, 'message' => 'ID calon tidak valid']));
+        }
+
+        if (!$this->enforcePanitiaActiveCalonAccess($calonId, true)) {
+            return;
+        }
         
         $calon = $this->calonModel->findById($calonId);
         if (!$calon) {
@@ -1053,6 +2804,11 @@ class PpdbController extends Controller
         if ($latDomisili !== null && ($latDomisili < -11.0 || $latDomisili > 6.0)) { $latDomisili = null; $lonDomisili = null; }
         if ($lonDomisili !== null && ($lonDomisili < 95.0  || $lonDomisili > 141.0)) { $latDomisili = null; $lonDomisili = null; }
 
+        $provinsiLahir  = trim($input['provinsi_lahir']  ?? '');
+        $kotaLahir      = trim($input['kota_lahir']      ?? '');
+        $kecamatanLahir = trim($input['kecamatan_lahir'] ?? '');
+        $desaLahir      = trim($input['desa_lahir']      ?? '');
+
         // Validation
         $errors = [];
         if (empty($nama)) {
@@ -1077,6 +2833,11 @@ class PpdbController extends Controller
             $updateData['no_hp'] = $noHp;
         }
 
+        $alamat = trim($input['alamat'] ?? '');
+        if ($alamat !== '') {
+            $updateData['alamat'] = $alamat;
+        }
+
         if (!empty($statusPembayaran)) {
             $updateData['status_pembayaran'] = $statusPembayaran;
         }
@@ -1090,6 +2851,18 @@ class PpdbController extends Controller
                 $updateData['lat_domisili'] = $latDomisili;
                 $updateData['lon_domisili'] = $lonDomisili;
             }
+        }
+
+        if ($provinsiLahir !== '') {
+            $updateData['provinsi_lahir']  = $provinsiLahir;
+            $updateData['kota_lahir']      = $kotaLahir;
+            $updateData['kecamatan_lahir'] = $kecamatanLahir;
+            $updateData['desa_lahir']      = $desaLahir;
+        }
+
+        $tempatLahirInput = trim($input['tempat_lahir'] ?? '');
+        if ($tempatLahirInput !== '') {
+            $updateData['tempat_lahir'] = $tempatLahirInput;
         }
 
         // Update database
@@ -1128,9 +2901,8 @@ class PpdbController extends Controller
             return;
         }
 
-        // Get active seleksi untuk pembayaran
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        $seleksiAktif = $tahunAjaranAktif ? $this->seleksiModel->getActive($tahunAjaranAktif['id']) : null;
+        // Pembayaran berbasis periode seleksi PPDB global.
+        $seleksiAktif = $this->seleksiModel->getCurrentOrLatest();
 
         // Get pembayaran
         $pembayaran = ($seleksiAktif)
@@ -1160,6 +2932,10 @@ class PpdbController extends Controller
         $this->validateCsrf();
         header('Content-Type: application/json');
 
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
+
         $calonId = $_SESSION['user']['id'] ?? null;
         $metode = $_POST['metode'] ?? null;
 
@@ -1168,9 +2944,8 @@ class PpdbController extends Controller
             exit(json_encode(['success' => false, 'message' => 'Metode pembayaran tidak valid']));
         }
 
-        // Get seleksi aktif untuk mendapatkan seleksi_id
-        $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
-        $seleksiAktif = $tahunAjaranAktif ? $this->seleksiModel->getActive($tahunAjaranAktif['id']) : null;
+        // Ambil periode seleksi global untuk mendapatkan seleksi_id.
+        $seleksiAktif = $this->seleksiModel->getCurrentOrLatest();
 
         if (!$seleksiAktif) {
             http_response_code(404);
@@ -1250,6 +3025,10 @@ class PpdbController extends Controller
         $this->requireAuth();
         $this->validateCsrf();
         header('Content-Type: application/json');
+
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
 
         $calonId = $_SESSION['user']['id'] ?? null;
         $kelasId = (int)($_POST['kelas_id'] ?? 0);
@@ -1353,6 +3132,10 @@ class PpdbController extends Controller
         header('Content-Type: application/json');
         $this->validateCsrf();
 
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
+
         $berkasId = (int)$id;
         if ($berkasId <= 0) {
             http_response_code(400);
@@ -1367,11 +3150,71 @@ class PpdbController extends Controller
 
         $authUser = $this->authUser();
         $catatan  = trim($this->getPost('catatan', ''));
+
+        $isBerkasPrestasi = in_array((string)($berkas['jenis_berkas'] ?? ''), self::JENIS_BERKAS_PRESTASI, true);
+        if ($isBerkasPrestasi) {
+            $jenisPrestasi = trim((string)$this->getPost('jenis_prestasi', ''));
+            $tingkat = trim((string)$this->getPost('tingkat', ''));
+            $peringkat = trim((string)$this->getPost('peringkat', ''));
+            $poinPrestasi = (int)$this->getPost('poin_prestasi', -1);
+            $tanggalPencapaian = trim((string)$this->getPost('tanggal_pencapaian', ''));
+
+            $tingkatValid = ['kabupaten', 'provinsi', 'nasional', 'internasional'];
+            $peringkatValid = ['1st', '2nd', '3rd', 'peserta'];
+
+            if ($jenisPrestasi === '' || $tingkat === '' || $peringkat === '' || $poinPrestasi < 0) {
+                http_response_code(422);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Verifikasi berkas prestasi wajib disertai penilaian jenis, tingkat, peringkat, dan poin.',
+                ]));
+            }
+            if (!in_array($tingkat, $tingkatValid, true) || !in_array($peringkat, $peringkatValid, true)) {
+                http_response_code(422);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Nilai tingkat/peringkat prestasi tidak valid.',
+                ]));
+            }
+
+            $okPrestasi = $this->prestasiCalonModel->upsertNilaiKhususByBerkas(
+                $berkasId,
+                $jenisPrestasi,
+                $tingkat,
+                $peringkat,
+                $poinPrestasi,
+                $catatan,
+                (int)$authUser['id'],
+                $tanggalPencapaian !== '' ? $tanggalPencapaian : null
+            );
+            if (!$okPrestasi) {
+                http_response_code(500);
+                exit(json_encode([
+                    'success' => false,
+                    'message' => 'Gagal menyimpan nilai prestasi dari berkas.',
+                ]));
+            }
+        }
+
         $ok = $this->berkasModel->verify($berkasId, (int)$authUser['id'], $catatan ?: null);
 
         if (!$ok) {
             http_response_code(500);
             exit(json_encode(['success' => false, 'message' => 'Gagal memverifikasi berkas']));
+        }
+
+        if ($isBerkasPrestasi) {
+            $calon = $this->calonModel->findById((int)$berkas['calon_id']);
+            $tahunAjaranId = (int)($calon['tahun_ajaran_id'] ?? 0);
+            if ($tahunAjaranId > 0) {
+                $seleksiAktif = $this->seleksiModel->getActive($tahunAjaranId);
+                if (!$seleksiAktif) {
+                    $seleksiAktif = $this->seleksiModel->getByTahunAjaran($tahunAjaranId)[0] ?? null;
+                }
+                if ($seleksiAktif) {
+                    $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int)$seleksiAktif['id']);
+                }
+            }
         }
 
         activity_log('PPDB Verifikasi Berkas', 'berkas_calon', $berkasId, 'verify');
@@ -1388,6 +3231,10 @@ class PpdbController extends Controller
         $this->requireRole('admin', 'panitia_ppdb');
         header('Content-Type: application/json');
         $this->validateCsrf();
+
+        if (!$this->enforcePpdbWritable(true)) {
+            return;
+        }
 
         $berkasId = (int)$id;
         if ($berkasId <= 0) {

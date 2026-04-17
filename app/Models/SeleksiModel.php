@@ -57,6 +57,130 @@ class SeleksiModel extends Model
     }
 
     /**
+     * Get periode seleksi berikutnya (yang akan datang) untuk tahun ajaran tertentu.
+     */
+    public function getNextOpenPeriod(int $tahunAjaranId): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            WHERE tahun_ajaran_id = :tahun_ajaran_id
+              AND status IN ('draft', 'aktif')
+              AND tanggal_mulai > DATE(NOW())
+            ORDER BY tanggal_mulai ASC, created_at ASC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
+     * Get periode seleksi aktif global (tidak terikat tahun ajaran tertentu).
+     */
+    public function getActiveGlobal(): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            WHERE status = 'aktif'
+              AND DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai
+            ORDER BY tanggal_mulai DESC, created_at DESC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
+     * Get periode pendaftaran yang sedang berjalan berdasarkan rentang tanggal.
+     * Prioritaskan status aktif bila ada lebih dari satu periode di rentang yang sama.
+     */
+    public function getCurrentRegistrationPeriodGlobal(): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            WHERE DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai
+              AND status IN ('aktif', 'draft')
+            ORDER BY
+                CASE WHEN status = 'aktif' THEN 0 ELSE 1 END,
+                tanggal_mulai DESC,
+                created_at DESC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
+     * Get periode seleksi terbaru yang berstatus aktif (tanpa filter tanggal).
+     */
+    public function getLatestActiveByStatusGlobal(): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            WHERE status = 'aktif'
+            ORDER BY tanggal_mulai DESC, created_at DESC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
+     * Get periode seleksi berikutnya global (yang akan datang).
+     */
+    public function getNextOpenPeriodGlobal(): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            WHERE status IN ('draft', 'aktif')
+              AND tanggal_mulai > DATE(NOW())
+            ORDER BY tanggal_mulai ASC, created_at ASC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
+     * Ambil periode PPDB yang sedang berjalan; jika tidak ada, fallback ke periode terbaru.
+     * Tidak bergantung pada tahun ajaran aktif.
+     */
+    public function getCurrentOrLatest(): array|false
+    {
+        $sql = "
+            SELECT *
+            FROM {$this->table}
+            ORDER BY
+                CASE
+                    WHEN status = 'aktif' AND DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai THEN 0
+                    WHEN status = 'aktif' THEN 1
+                    ELSE 2
+                END,
+                tanggal_mulai DESC,
+                created_at DESC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
      * Update status periode seleksi
      * @param int $seleksiId
      * @param string $status 'draft', 'aktif', 'selesai'
@@ -101,6 +225,39 @@ class SeleksiModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Get semua periode seleksi dengan calon count lintas tahun ajaran.
+     * Tidak memfilter berdasarkan tahun ajaran.
+     */
+    public function getAllWithCalonCount(): array
+    {
+        $sql = "
+            SELECT
+                sp.*,
+                CONCAT(ta.tahun, ' - Semester ', ta.semester) as tahun_ajaran,
+                (
+                    SELECT COUNT(*)
+                    FROM calon_siswa cs
+                    WHERE cs.deleted_at IS NULL
+                      AND cs.tahun_ajaran_id = sp.tahun_ajaran_id
+                      AND DATE(cs.created_at) BETWEEN sp.tanggal_mulai AND sp.tanggal_selesai
+                ) as total_calon,
+                COUNT(hs.id) as total_hasil,
+                SUM(CASE WHEN hs.status_seleksi = 'diterima' THEN 1 ELSE 0 END) as diterima,
+                SUM(CASE WHEN hs.status_seleksi = 'ditolak' THEN 1 ELSE 0 END) as ditolak,
+                SUM(CASE WHEN hs.status_seleksi = 'cadangan' THEN 1 ELSE 0 END) as cadangan
+            FROM {$this->table} sp
+            LEFT JOIN tahun_ajaran ta ON sp.tahun_ajaran_id = ta.id
+            LEFT JOIN hasil_seleksi hs ON sp.id = hs.seleksi_id
+            GROUP BY sp.id
+            ORDER BY sp.tanggal_mulai DESC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

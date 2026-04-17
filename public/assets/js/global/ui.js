@@ -29,13 +29,34 @@ const UI = {
     },
     
     /**
-     * Tampilkan toast notification
-     * 
-     * @param {string} type - 'success' | 'error' | 'warning' | 'info'
-     * @param {string} message - Pesan yang akan ditampilkan
+     * Tampilkan toast notification.
+     * Kompatibel dengan 2 pola pemanggilan:
+     * - toast(type, message)
+     * - toast(message, type)
+     *
+     * @param {string} firstArg
+     * @param {string} secondArg
      * @param {number} duration - Durasi dalam ms (default: 3000)
      */
-    toast(type, message, duration = 3000) {
+    toast(firstArg, secondArg, duration = 3000) {
+        const allowedTypes = ['success', 'error', 'warning', 'info'];
+        let type = 'info';
+        let message = '';
+
+        if (allowedTypes.includes(String(firstArg))) {
+            type = String(firstArg);
+            message = String(secondArg ?? '');
+        } else if (allowedTypes.includes(String(secondArg))) {
+            type = String(secondArg);
+            message = String(firstArg ?? '');
+        } else {
+            message = String(firstArg ?? secondArg ?? '');
+        }
+
+        if (message.trim() === '') {
+            message = type === 'error' ? 'Terjadi kesalahan' : 'Informasi';
+        }
+
         // Buat container jika belum ada
         let container = document.getElementById('toast-container');
         if (!container) {

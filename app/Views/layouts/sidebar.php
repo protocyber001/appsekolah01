@@ -374,40 +374,61 @@ function isActive($path)
                 </li>
                 
                 <?php
-                // Tampilkan menu PPDB jika guru ini adalah Panitia PPDB
+                // Status panitia disinkronkan di Controller::view; view tidak query DB.
                 $isPanitiaSession = ($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
-                // Fallback: cek DB jika session belum punya ppdb_role (guru ditambahkan setelah login)
-                if (!$isPanitiaSession) {
-                    $panitiaModelSidebar = new PanitiaModel();
-                    $isPanitiaSession    = $panitiaModelSidebar->isPanitia((int)($_SESSION['user']['id'] ?? 0));
-                    if ($isPanitiaSession) {
-                        $_SESSION['user']['ppdb_role'] = 'panitia_ppdb'; // sync session
-                    }
-                }
-                if ($isPanitiaSession):
+
+                $_ppdbAccessIsPanitia = $isPanitiaSession;
+                include APP_PATH . '/Views/partials/ppdb_access_state.php';
                 ?>
-                <li class="nav-divider">PPDB (Panitia)</li>
+                <li class="nav-divider"><?= $isPanitiaSession ? 'PPDB (Panitia)' : 'PPDB (Terbatas)' ?></li>
 
-                <li class="<?= isActive('/admin/ppdb/calon-siswa') ?>">
-                    <a href="/admin/ppdb/calon-siswa">
-                        <i class="fas fa-users"></i>
-                        <span>Data Pendaftar</span>
+                <li class="<?= $isPanitiaSession && isActive('/admin/ppdb/calon-siswa') ? 'active' : '' ?>">
+                    <a href="<?= $isPanitiaSession ? '/admin/ppdb/calon-siswa' : '#' ?>"
+                       <?= $isPanitiaSession ? '' : 'aria-disabled="true" tabindex="-1" style="opacity:.65;pointer-events:none;" title="' . htmlspecialchars($_ppdbAccessLockTitle, ENT_QUOTES, 'UTF-8') . '"' ?>>
+                        <i class="<?= $isPanitiaSession ? 'fas fa-users' : 'fas fa-lock' ?>"></i>
+                        <span>Data Pendaftar<?= $isPanitiaSession ? '' : ' (Panitia)' ?></span>
                     </a>
                 </li>
 
-                <li class="<?= isActive('/admin/ppdb/dashboard') ?>">
-                    <a href="/admin/ppdb/dashboard">
-                        <i class="fas fa-chart-pie"></i>
-                        <span>Dashboard Analitik</span>
+                <li class="<?= $isPanitiaSession && isActive('/admin/ppdb/dashboard') ? 'active' : '' ?>">
+                    <a href="<?= $isPanitiaSession ? '/admin/ppdb/dashboard' : '#' ?>"
+                       <?= $isPanitiaSession ? '' : 'aria-disabled="true" tabindex="-1" style="opacity:.65;pointer-events:none;" title="' . htmlspecialchars($_ppdbAccessLockTitle, ENT_QUOTES, 'UTF-8') . '"' ?>>
+                        <i class="<?= $isPanitiaSession ? 'fas fa-chart-pie' : 'fas fa-lock' ?>"></i>
+                        <span>Dashboard Analitik<?= $isPanitiaSession ? '' : ' (Panitia)' ?></span>
                     </a>
                 </li>
 
-                <li class="<?= isActive('/admin/ppdb/seleksi') ?>">
-                    <a href="/admin/ppdb/seleksi">
-                        <i class="fas fa-list-check"></i>
-                        <span>Periode Seleksi</span>
+                <li class="<?= $isPanitiaSession && isActive('/admin/ppdb/seleksi') ? 'active' : '' ?>">
+                    <a href="<?= $isPanitiaSession ? '/admin/ppdb/seleksi' : '#' ?>"
+                       <?= $isPanitiaSession ? '' : 'aria-disabled="true" tabindex="-1" style="opacity:.65;pointer-events:none;" title="' . htmlspecialchars($_ppdbAccessLockTitle, ENT_QUOTES, 'UTF-8') . '"' ?>>
+                        <i class="<?= $isPanitiaSession ? 'fas fa-list-check' : 'fas fa-lock' ?>"></i>
+                        <span>Periode Seleksi<?= $isPanitiaSession ? '' : ' (Panitia)' ?></span>
                     </a>
                 </li>
+
+                <li class="<?= $isPanitiaSession && isActive('/admin/ppdb/nilai') ? 'active' : '' ?>">
+                    <a href="<?= $isPanitiaSession ? '/admin/ppdb/nilai' : '#' ?>"
+                       <?= $isPanitiaSession ? '' : 'aria-disabled="true" tabindex="-1" style="opacity:.65;pointer-events:none;" title="' . htmlspecialchars($_ppdbAccessLockTitle, ENT_QUOTES, 'UTF-8') . '"' ?>>
+                        <i class="<?= $isPanitiaSession ? 'fas fa-clipboard-check' : 'fas fa-lock' ?>"></i>
+                        <span>Input Nilai PPDB<?= $isPanitiaSession ? '' : ' (Panitia)' ?></span>
+                    </a>
+                </li>
+
+                <li class="<?= $isPanitiaSession && isActive('/admin/ppdb/prestasi') ? 'active' : '' ?>">
+                    <a href="<?= $isPanitiaSession ? '/admin/ppdb/prestasi' : '#' ?>"
+                       <?= $isPanitiaSession ? '' : 'aria-disabled="true" tabindex="-1" style="opacity:.65;pointer-events:none;" title="' . htmlspecialchars($_ppdbAccessLockTitle, ENT_QUOTES, 'UTF-8') . '"' ?>>
+                        <i class="<?= $isPanitiaSession ? 'fas fa-award' : 'fas fa-lock' ?>"></i>
+                        <span>Nilai Prestasi PPDB<?= $isPanitiaSession ? '' : ' (Panitia)' ?></span>
+                    </a>
+                </li>
+
+                <?php if (!$isPanitiaSession): ?>
+                    <li>
+                        <a href="#" aria-disabled="true" tabindex="-1" style="opacity:.8;pointer-events:none;">
+                            <i class="fas fa-info-circle text-warning"></i>
+                            <span><?= htmlspecialchars($_ppdbAccessInfoText, ENT_QUOTES, 'UTF-8') ?></span>
+                        </a>
+                    </li>
                 <?php endif; ?>
                 
             <?php elseif ($userRole === 'siswa') : ?>
@@ -509,44 +530,36 @@ function isActive($path)
             <?php elseif ($userRole === 'calon' || $userRole === 'calon_siswa') : ?>
                 <!-- Menu Calon Siswa (Peserta PPDB) -->
                 <li class="nav-divider">PPDB</li>
-                
-                <li class="<?= isActive('/ppdb/dashboard') ?>">
-                    <a href="/ppdb/dashboard">
-                        <i class="fas fa-home"></i>
-                        <span>Dashboard PPDB</span>
-                    </a>
-                </li>
-                
-                <li class="<?= isActive('/ppdb/berkas') ?>">
-                    <a href="/ppdb/dashboard" style="padding-left:2.2rem">
-                        <i class="fas fa-file-upload"></i>
-                        <span>↳ Dokumen Persyaratan</span>
-                    </a>
-                </li>
-                
-                <li class="<?= isActive('/ppdb/pengumuman') ?>">
-                    <a href="/ppdb/pengumuman" style="padding-left:2.2rem">
-                        <i class="fas fa-bell"></i>
-                        <span>↳ Hasil Seleksi</span>
-                    </a>
-                </li>
-                
-                <li class="<?= isActive('/ppdb/pembayaran') ?>">
-                    <a href="/ppdb/pembayaran" style="padding-left:2.2rem">
-                        <i class="fas fa-wallet"></i>
-                        <span>↳ Pembayaran</span>
-                    </a>
-                </li>
-                
-                <li class="<?= isActive('/ppdb/registrasi-ulang') ?>">
-                    <a href="/ppdb/registrasi-ulang" style="padding-left:2.2rem">
-                        <i class="fas fa-pen-fancy"></i>
-                        <span>↳ Registrasi Ulang</span>
-                    </a>
-                </li>
-                
-            <?php endif; ?>
 
+                <li class="<?= isActive('/ppdb') && !isActive('/ppdb/dashboard') && !isActive('/ppdb/dokumen') && !isActive('/ppdb/pengumuman') ? 'active' : '' ?>">
+                    <a href="<?= url('/ppdb') ?>">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/ppdb/dashboard') ?>">
+                    <a href="<?= url('/ppdb/dashboard') ?>">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/ppdb/dokumen') ?>">
+                    <a href="<?= url('/ppdb/dokumen') ?>">
+                        <i class="fas fa-file-upload"></i>
+                        <span>Dokumen Persyaratan</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/ppdb/pengumuman') ?>">
+                    <a href="<?= url('/ppdb/pengumuman') ?>">
+                        <i class="fas fa-bell"></i>
+                        <span>Pengumuman</span>
+                    </a>
+                </li>
+
+            <?php endif; ?>
             <?php if ($userRole !== 'calon_siswa' && $userRole !== 'calon'): ?>
             <li class="<?= isActive('/pesan') ?>">
                 <a href="/pesan">
@@ -601,7 +614,7 @@ function isActive($path)
                 <div class="user-role"><?= htmlspecialchars(ucfirst($userRole)) ?></div>
             </div>
         </div>
-        <a href="/logout" class="btn-logout" title="Logout">
+        <a href="<?= ($userRole ?? '') === 'calon_siswa' ? url('/ppdb/logout') : url('/logout') ?>" class="btn-logout" title="Logout">
             <i class="fas fa-sign-out-alt"></i>
             <span>Keluar</span>
         </a>

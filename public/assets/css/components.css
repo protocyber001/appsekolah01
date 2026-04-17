@@ -237,6 +237,311 @@
     background: var(--bg);
 }
 
+/* ── PPDB Admin List Calon ─────────────────────────────────────────────── */
+.ppdb-calon-filter {
+    border: 1px solid #e0e0e0;
+    background-color: #fafafa;
+}
+
+.ppdb-calon-filter .form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    margin-bottom: 0.35rem;
+}
+
+.ppdb-calon-filter-form.row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+}
+
+.ppdb-calon-filter-form > .ppdb-filter-item {
+    min-width: 0;
+}
+
+.ppdb-calon-filter-form > [class*="col-"] {
+    width: auto;
+    max-width: none;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.ppdb-calon-filter-form .form-select,
+.ppdb-calon-filter-form .form-control,
+.ppdb-calon-filter-form .btn {
+    width: 100%;
+    max-width: 100%;
+}
+
+.email-copy-link {
+    cursor: pointer;
+}
+
+.copy-flash-tooltip {
+    position: fixed;
+    z-index: 2000;
+    background: #198754;
+    color: #fff;
+    font-size: 0.8125rem;
+    border-radius: 6px;
+    padding: 6px 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    pointer-events: none;
+}
+
+.copy-flash-tooltip.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ── PPDB Admin Nav ───────────────────────────────────────────────────── */
+.ppdb-admin-nav-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.ppdb-admin-nav-title {
+    letter-spacing: 0.05em;
+}
+
+.ppdb-admin-nav-links {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem 0.55rem;
+}
+
+.ppdb-admin-nav-links > a {
+    width: 100%;
+    text-align: left;
+}
+
+.ppdb-admin-nav-info {
+    align-self: flex-start;
+}
+
+/* ── PPDB Public Home ─────────────────────────────────────────────────── */
+.ppdb-home-wrap {
+    --ppdb-home-primary: #0f4c81;
+    --ppdb-home-soft: #eef6ff;
+}
+
+.ppdb-home-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(125deg, #0f4c81 0%, #1672b8 54%, #2a9ad9 100%);
+    box-shadow: 0 14px 34px rgba(15, 76, 129, 0.28);
+}
+
+.ppdb-home-hero-content {
+    position: relative;
+    padding: 2rem;
+    color: #ffffff;
+}
+
+.ppdb-home-hero-tag {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.ppdb-home-hero-title {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.ppdb-home-hero-subtitle {
+    margin: 0;
+    max-width: 760px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.ppdb-home-cta-group {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.ppdb-home-alert {
+    border: 0;
+    border-radius: 12px;
+}
+
+.ppdb-home-stage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.ppdb-home-stage-card {
+    border: 1px solid #d9e9f8;
+    border-radius: 12px;
+    padding: 0.95rem;
+    background: #f9fcff;
+}
+
+.ppdb-home-stage-index {
+    margin: 0 0 0.2rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #4f6f8d;
+    font-weight: 700;
+}
+
+.ppdb-home-stage-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #173b5e;
+    font-weight: 700;
+}
+
+.ppdb-home-stage-percent {
+    margin: 0.2rem 0 0.5rem;
+    color: #0f4c81;
+    font-weight: 700;
+}
+
+.ppdb-home-requirements-list li {
+    margin-bottom: 0.3rem;
+}
+
+.ppdb-home-footer-cta {
+    border: 1px dashed #b7d5ef;
+    background: var(--ppdb-home-soft);
+}
+
+@media (max-width: 991.98px) {
+    .ppdb-home-stage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ppdb-home-hero-content {
+        padding: 1.25rem;
+    }
+
+    .ppdb-home-hero-title {
+        font-size: 1.45rem;
+    }
+
+    .ppdb-home-stage-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ppdb-home-cta-group .btn {
+        width: 100%;
+    }
+}
+
+@media (min-width: 401px) {
+    .ppdb-admin-nav-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 601px) {
+    .ppdb-admin-nav-links {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .ppdb-admin-nav-links > a {
+        width: auto;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 600px) {
+    .ppdb-calon-filter-form.row {
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
+        gap: 0.6rem 0.8rem;
+    }
+
+    .ppdb-calon-filter-form .ppdb-filter-item--search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ppdb-calon-filter .ppdb-calon-filter-spacer {
+        display: none !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .ppdb-calon-filter .row.g-3 {
+        --bs-gutter-x: 0.8rem;
+        --bs-gutter-y: 0.55rem;
+    }
+
+    .ppdb-calon-filter .card-body {
+        padding: 0.95rem 1rem;
+    }
+
+    .ppdb-calon-filter-form.row {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .ppdb-calon-filter-form .ppdb-filter-item--status,
+    .ppdb-calon-filter-form .ppdb-filter-item--seleksi,
+    .ppdb-calon-filter-form .ppdb-filter-item--email,
+    .ppdb-calon-filter-form .ppdb-filter-item--login,
+    .ppdb-calon-filter-form .ppdb-filter-item--spacer,
+    .ppdb-calon-filter-form .ppdb-filter-item--submit,
+    .ppdb-calon-filter-form .ppdb-filter-item--reset {
+        grid-column: span 3;
+    }
+
+    .ppdb-calon-filter-form .ppdb-filter-item--search {
+        grid-column: span 6;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .ppdb-calon-filter .row.g-3 {
+        --bs-gutter-x: 0.5rem;
+        --bs-gutter-y: 0.35rem;
+    }
+
+    .ppdb-calon-filter .card-body {
+        padding: 0.75rem;
+    }
+
+    .ppdb-calon-filter .form-label {
+        font-size: 0.8rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .ppdb-calon-filter .form-select,
+    .ppdb-calon-filter .form-control,
+    .ppdb-calon-filter .btn {
+        min-height: 36px;
+        font-size: 0.9rem;
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
+    }
+}
+
 /* ── Button Group ──────────────────────────────────────────────────────── */
 .btn-group {
     display: inline-flex;
@@ -672,6 +977,55 @@ select.form-control {
     font-weight: 600;
 }
 
+.detail-photo-block {
+    max-width: 340px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.detail-photo-lg {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.detail-photo-placeholder {
+    width: 100%;
+    min-height: 220px;
+    border-radius: 12px;
+    background: var(--bg-light);
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.detail-photo-caption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.detail-inline-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-inline-title {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.detail-inline-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
 @media (max-width: 768px) {
     .detail-section {
         padding: 20px;
@@ -797,7 +1151,7 @@ select.form-control {
 /* Only allow min-width on desktop (> 992px) */
 @media (min-width: 992px) {
     .table-responsive .data-table {
-        min-width: 800px;
+        /* min-width: 800px; */
     }
 }
 
@@ -1551,6 +1905,87 @@ select.form-control {
 }
 
 /* ── Detail Tabs ────────────────────────────────────────────────────────── */
+.detail-page {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.detail-page .page-header {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.detail-page .detail-container,
+.detail-page .detail-tabs,
+.detail-page .detail-section,
+.detail-page .table-responsive,
+.detail-page .detail-table,
+.detail-page .data-table {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.detail-page .detail-section {
+    margin: 0;
+}
+
+.detail-page .detail-container {
+    gap: 20px;
+}
+
+.detail-page .detail-meta-block {
+    margin-top: 8px;
+}
+
+.detail-page .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.detail-page .detail-foto {
+    width: 120px;
+    height: 120px;
+    flex: 0 0 120px;
+}
+
+.detail-page .detail-foto img {
+    width: 120px;
+    height: 120px;
+    max-width: none;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.detail-page .detail-info {
+    flex: 1;
+    min-width: 240px;
+}
+
+.detail-page .detail-info h2 {
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+
+.detail-page .detail-subtitle {
+    margin-bottom: 10px;
+}
+
+.detail-page .detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.detail-page .mapel-section-gudang {
+    margin-top: 16px;
+}
+
 .detail-tabs {
     margin-top: 24px;
     background: white;
@@ -1603,6 +2038,26 @@ select.form-control {
 
 /* ── Responsive Grid ────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
+    .detail-page .detail-header {
+        align-items: flex-start;
+    }
+
+    .detail-page .detail-foto,
+    .detail-page .detail-foto img {
+        width: 96px;
+        height: 96px;
+        flex-basis: 96px;
+    }
+
+    .detail-page .detail-section,
+    .detail-page .detail-tabs .tab-pane {
+        padding: 16px;
+    }
+
+    .detail-page .table-responsive {
+        margin: 0;
+    }
+
     .col-2,
     .col-3,
     .col-4,
@@ -1713,4 +2168,94 @@ select.form-control {
     justify-content: flex-end;
     flex: 1;
     margin-left: auto;
+}
+
+/* ── Detail Page Final Normalization (Siswa/Guru/Kelas/Mapel) ───────────── */
+.detail-page {
+    width: 100%;
+    max-width: 100%;
+}
+
+.detail-page .detail-container,
+.detail-page .detail-tabs,
+.detail-page .detail-section,
+.detail-page .tab-pane,
+.detail-page .table-responsive,
+.detail-page .detail-table {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.detail-page .detail-section {
+    padding: 24px;
+    margin: 0;
+}
+
+.detail-page .detail-tabs .tab-pane {
+    padding: 24px;
+}
+
+.detail-page .detail-table {
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.detail-page .detail-table tr {
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-page .detail-table th,
+.detail-page .detail-table td {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    padding: 14px 16px;
+    vertical-align: top;
+}
+
+.detail-page .detail-table th {
+    width: 32% !important;
+    background: var(--bg-light);
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.detail-page .detail-table td {
+    width: 68% !important;
+    background: var(--surface);
+}
+
+@media (max-width: 768px) {
+    .detail-page .detail-section,
+    .detail-page .detail-tabs .tab-pane {
+        padding: 16px;
+    }
+
+    .detail-page .detail-table,
+    .detail-page .detail-table tbody,
+    .detail-page .detail-table tr,
+    .detail-page .detail-table th,
+    .detail-page .detail-table td {
+        display: block;
+        width: 100% !important;
+    }
+
+    .detail-page .detail-table tr {
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+    }
+
+    .detail-page .detail-table th,
+    .detail-page .detail-table td {
+        padding: 8px 0;
+        background: transparent;
+    }
+
+    .detail-page .detail-table th {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+    }
 }

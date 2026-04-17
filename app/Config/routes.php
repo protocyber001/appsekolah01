@@ -124,6 +124,7 @@ Router::add('GET', '/wali-kelas/nilai', 'WaliKelasController', 'nilai', ['auth',
 Router::add('GET', '/mapel', 'MapelController', 'index', ['auth', 'role:admin']);
 Router::add('GET', '/mapel/tambah', 'MapelController', 'create', ['auth', 'role:admin']);
 Router::add('POST', '/mapel/tambah', 'MapelController', 'store', ['auth', 'role:admin']);
+Router::add('GET', '/mapel/{id}', 'MapelController', 'show', ['auth', 'role:admin']);
 Router::add('GET', '/mapel/{id}/edit', 'MapelController', 'edit', ['auth', 'role:admin']);
 Router::add('POST', '/mapel/{id}/edit', 'MapelController', 'update', ['auth', 'role:admin']);
 Router::add('POST', '/mapel/{id}/hapus', 'MapelController', 'destroy', ['auth', 'role:admin']);
@@ -258,6 +259,7 @@ Router::add('GET', '/api/locations/kabupaten/{provinsiCode}', 'LocationControlle
 Router::add('GET', '/api/locations/kecamatan/{kabupatenCode}', 'LocationController', 'kecamatan', []);
 Router::add('GET', '/api/locations/desa/{kecamatanCode}', 'LocationController', 'desa', []);
 Router::add('GET', '/api/locations/search', 'LocationController', 'search', []);
+Router::add('GET', '/api/locations/geocode', 'LocationController', 'geocode', []);
 Router::add('GET', '/api/locations/hierarchy/{code}', 'LocationController', 'hierarchy', []);
 Router::add('GET', '/api/locations/verify/{code}', 'LocationController', 'verify', []);
 // ── API: Absensi ─────────────────────────────────────────────────────────────
@@ -421,16 +423,22 @@ Router::add('GET', '/api/peminjaman',               'PeminjamanController', 'api
 // ═══════════════════════════════════════════════════════════════════════════════
 
 // ── PPDB: Public Pendaftaran Calon Siswa ──────────────────────────────────────
+Router::add('GET',  '/ppdb',                        'PpdbController', 'showPublicHome',    []);
 Router::add('GET',  '/ppdb/daftar',                 'PpdbController', 'showRegisterForm',  []);
 Router::add('POST', '/ppdb/register',               'PpdbController', 'register',          []);
 Router::add('GET',  '/ppdb/login',                  'PpdbController', 'showLoginForm',     []);
 Router::add('POST', '/ppdb/auth',                   'PpdbController', 'login',             []);
 Router::add('GET',  '/ppdb/verify/{token}',          'PpdbController', 'verify',            []);
+Router::add('GET',  '/ppdb/offer/{token}',           'PpdbController', 'acceptSelectionOffer', []);
 Router::add('GET',  '/ppdb/logout',                 'PpdbController', 'logout',            []);
 Router::add('GET',  '/ppdb/api/csrf-token',         'PpdbController', 'getCsrfToken',      []);
 
 // ── PPDB: Dashboard & Berkas (Calon Siswa Login) ────────────────────────────────
 Router::add('GET',  '/ppdb/dashboard',              'PpdbController', 'dashboard',         ['auth']);
+Router::add('GET',  '/ppdb/dokumen',                'PpdbController', 'dokumen',           ['auth']);
+Router::add('GET',  '/ppdb/email-temp',             'PpdbController', 'tempEmailInbox',    ['auth']);
+Router::add('GET',  '/ppdb/email-view',             'PpdbController', 'tempEmailView',     ['auth']);
+Router::add('POST', '/ppdb/dashboard/personal-data','PpdbController', 'completePersonalData', ['auth']);
 Router::add('POST', '/ppdb/berkas/upload',          'PpdbController', 'uploadBerkas',      ['auth']);
 Router::add('GET',  '/ppdb/berkas/{id}',            'PpdbController', 'viewBerkas',        ['auth']);
 
@@ -449,12 +457,21 @@ Router::add('POST', '/admin/ppdb/berkas/{id}/verify',   'PpdbController',    've
 Router::add('POST', '/admin/ppdb/berkas/{id}/reject',   'PpdbController',    'rejectBerkas',     ['auth', 'role:admin,panitia_ppdb']);
 
 // ── PPDB ADMIN: Daftar Calon Siswa (Admin + Panitia PPDB) ────────────────────────
-Router::add('GET',  '/admin/ppdb/calon-siswa',                    'PpdbController', 'adminListCalon',    ['auth', 'role:admin,panitia_ppdb']);
-Router::add('GET',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'detailCalon',       ['auth', 'role:admin,panitia_ppdb']);
-Router::add('GET',  '/admin/ppdb/calon-siswa/{id}/edit',        'PpdbController', 'editCalon',        ['auth', 'role:admin,panitia_ppdb']);
-Router::add('PUT',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'updateCalon',      ['auth', 'role:admin,panitia_ppdb']);
+Router::add('GET',  '/admin/ppdb/calon-siswa',                    'PpdbController', 'adminListCalon',    ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'detailCalon',       ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/admin/ppdb/calon-siswa/{id}/edit',        'PpdbController', 'editCalon',        ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('PUT',  '/admin/ppdb/calon-siswa/{id}',             'PpdbController', 'updateCalon',      ['auth', 'role:admin,panitia_ppdb,guru']);
 Router::add('POST', '/admin/ppdb/calon-siswa/{id}/login-as',    'PpdbController', 'loginAsCalon',     ['auth', 'role:admin']);
 Router::add('POST', '/admin/ppdb/exit-impersonate',             'PpdbController', 'exitImpersonate',  []);
+
+// ── PPDB ADMIN: Input Nilai Komponen (Admin + Panitia PPDB + Guru Panitia) ──
+Router::add('GET',  '/admin/ppdb/nilai',                         'PpdbController', 'adminNilaiCalon',  ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/admin/ppdb/nilai/export',                  'PpdbController', 'exportNilaiCalonCsv', ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/api/ppdb/nilai-calon/{id}/history',       'PpdbController', 'getNilaiCalonHistory', ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('PUT',  '/api/ppdb/nilai-calon/{id}',               'PpdbController', 'updateNilaiCalon', ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('POST', '/api/ppdb/nilai-calon/generate',           'PpdbController', 'generateNilaiCalon',['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('GET',  '/admin/ppdb/prestasi',                     'PpdbController', 'adminPrestasiPanel', ['auth', 'role:admin,panitia_ppdb,guru']);
+Router::add('POST', '/admin/ppdb/prestasi/nilai',               'PpdbController', 'saveNilaiPrestasiKhusus', ['auth', 'role:admin,panitia_ppdb,guru']);
 
 // ── PPDB ADMIN: Manajemen Periode Seleksi (Admin + Panitia PPDB) ───────────────
 Router::add('GET',  '/admin/ppdb/seleksi',          'SeleksiController', 'index',           ['auth', 'role:admin,panitia_ppdb']);
@@ -467,7 +484,10 @@ Router::add('GET',  '/admin/ppdb/seleksi/{id}/calon','SeleksiController', 'showC
 Router::add('GET',  '/admin/ppdb/seleksi/{id}/proses','SeleksiController', 'showProcessForm',['auth', 'role:admin,panitia_ppdb']);
 Router::add('POST', '/admin/ppdb/seleksi/{id}/proses','SeleksiController', 'processSeleksi', ['auth', 'role:admin,panitia_ppdb']);
 Router::add('GET',  '/admin/ppdb/seleksi/{id}/hasil','SeleksiController', 'showHasil',      ['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/seleksi/{id}/set-top-diterima','SeleksiController', 'setTopDiterima', ['auth', 'role:admin,panitia_ppdb']);
+Router::add('POST', '/admin/ppdb/seleksi/{id}/offer-cadangan','SeleksiController', 'offerCadangan', ['auth', 'role:admin,panitia_ppdb']);
 Router::add('POST', '/admin/ppdb/seleksi/{id}/announce','SeleksiController', 'announce',    ['auth', 'role:admin']);
+Router::add('POST', '/admin/ppdb/seleksi/{id}/preferensi','SeleksiController', 'savePreference', ['auth', 'role:admin']);
 
 // ── PPDB: Pembayaran (Calon Siswa Login) ───────────────────────────────────────
 Router::add('GET',  '/ppdb/pembayaran',              'PpdbController', 'showPembayaran',   ['auth']);

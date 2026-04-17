@@ -85,11 +85,19 @@ function url(string $path = ''): string
         $path = substr($path, strlen('index.php'));
         $path = ltrim($path, '/');
     }
-    
-    $baseUrl = isset($_SESSION['is_from_lan']) && $_SESSION['is_from_lan']
-        ? (defined('APP_URL_LAN') ? APP_URL_LAN : APP_URL)
-        : APP_URL;
-    
+
+    // Selalu ikuti origin request aktif (localhost / IP LAN)
+    // agar URL form/upload tidak hardcoded ke host lain.
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+
+    $baseUrl = !empty($host)
+        ? $scheme . '://' . $host
+        : (defined('APP_URL') ? APP_URL : '');
+
     return rtrim($baseUrl, '/') . '/' . $path;
 }
 
@@ -103,20 +111,18 @@ function url(string $path = ''): string
 function urlCurrent(string $path = ''): string
 {
     $path = ltrim($path, '/');
-    
-    // Detect apakah request dari IP atau localhost
+
+    // Ikuti host aktif request saat ini.
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $scheme = $isHttps ? 'https' : 'http';
     $host = $_SERVER['HTTP_HOST'] ?? '';
-    $isLocalhost = strpos($host, 'localhost') === 0 || strpos($host, '127.0.0.1') === 0;
-    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    
-    // Jika desktop akses via IP (bukan localhost/127.0.0.1), gunakan IP
-    // Jika HP akses, juga gunakan IP dari current request
-    if (!$isLocalhost && !empty($_ENV['APP_URL_LAN'])) {
-        $baseUrl = $_ENV['APP_URL_LAN'];
-    } else {
-        $baseUrl = APP_URL;
-    }
-    
+
+    $baseUrl = !empty($host)
+        ? $scheme . '://' . $host
+        : (defined('APP_URL') ? APP_URL : '');
+
     return rtrim($baseUrl, '/') . '/' . $path;
 }
 

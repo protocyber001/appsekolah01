@@ -6,7 +6,7 @@
  * Data from controller:
  * - $registrationOpen: bool - apakah periode pendaftaran masih buka
  * - $seleksi: array - periode seleksi yang aktif
- * - $tahunAjaran: array - tahun ajaran aktif
+* - $tahunAjaran: array - metadata tahun ajaran untuk periode seleksi yang dipakai
  * - $flash: string - pesan flash (success/error)
  */
 ?>
@@ -61,11 +61,12 @@
             <?php if (!$registrationOpen): ?>
             <div class="alert alert-warning" role="alert">
                 <i class="fas fa-info-circle"></i>
-                <strong>Informasi:</strong> Periode pendaftaran sedang ditutup. Silakan cek kembali di kemudian hari.
+                <strong>Informasi:</strong> <?= htmlspecialchars($registrationInfoMessage ?? 'Periode pendaftaran berikut belum tersedia.', ENT_QUOTES, 'UTF-8') ?>
             </div>
             <?php endif; ?>
 
             <!-- Form Pendaftaran -->
+            <?php if ($registrationOpen): ?>
             <div class="card card-body">
                 <form id="formRegister" method="POST" action="/ppdb/register" novalidate>
                     <!-- CSRF Token -->
@@ -341,6 +342,69 @@
                         <div class="invalid-feedback" id="error-alamat"></div>
                     </div>
 
+                    <!-- Hidden koordinat domisili -->
+                    <input type="hidden" id="lat_domisili" name="lat_domisili" value="" />
+                    <input type="hidden" id="lon_domisili" name="lon_domisili" value="" />
+
+                    <!-- Peta Interaktif Domisili -->
+                    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+                    <div class="mb-3 mt-2">
+                        <label class="form-label fw-bold">Lokasi Domisili di Peta</label>
+                        <div class="input-group mb-2">
+                            <input
+                                type="text"
+                                id="domisili-map-search"
+                                class="form-control form-control-sm"
+                                placeholder="Cari alamat / nama tempat..."
+                                autocomplete="off"
+                                <?= $registrationOpen ? '' : 'disabled' ?>
+                            >
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                id="domisili-map-search-btn"
+                                <?= $registrationOpen ? '' : 'disabled' ?>
+                            >
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-info"
+                                id="domisili-map-gps-btn"
+                                title="Gunakan lokasi GPS"
+                                <?= $registrationOpen ? '' : 'disabled' ?>
+                            >
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                id="domisili-map-route-btn"
+                                title="Tampilkan rute menuju sekolah"
+                                <?= $registrationOpen ? '' : 'disabled' ?>
+                            >
+                                <i class="fas fa-route"></i> Rute
+                            </button>
+                        </div>
+                        <div id="domisili-map-dropdown" class="list-group" style="display:none;position:absolute;z-index:9999;max-width:500px;"></div>
+                        <div
+                            id="domisili-map"
+                            data-sekolah-lat="<?= htmlspecialchars((string)($sekolahLat ?? 0), ENT_QUOTES, 'UTF-8') ?>"
+                            data-sekolah-lon="<?= htmlspecialchars((string)($sekolahLon ?? 0), ENT_QUOTES, 'UTF-8') ?>"
+                            data-sekolah-nama="<?= htmlspecialchars((string)($sekolahNama ?? 'Sekolah'), ENT_QUOTES, 'UTF-8') ?>"
+                            style="height:300px;border-radius:8px;border:1px solid #dee2e6;"
+                        ></div>
+                        <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                            <span class="text-muted small">
+                                <i class="fas fa-map-pin"></i>
+                                Koordinat: <strong id="domisili-coords-display">Belum diatur</strong>
+                            </span>
+                            <div id="geocode-status" class="form-text" style="display:none"></div>
+                        </div>
+                        <div id="domisili-route-info" style="display:none;margin-top:6px;padding:6px 10px;background:#eaf4fd;border:1px solid #b8d9f0;border-radius:6px;font-size:13px;"></div>
+                        <div class="form-text">Klik peta atau geser marker untuk mengubah koordinat.</div>
+                    </div>
+
                     <!-- No KK -->
                     <div class="mb-3">
                         <label for="no_kk" class="form-label fw-bold">Nomor Kartu Keluarga</label>
@@ -389,6 +453,7 @@
                     </p>
                 </form>
             </div>
+            <?php endif; ?>
 
             <!-- Info Box -->
             <div class="card card-info mt-4">

@@ -95,6 +95,56 @@
                     <div class="invalid-feedback" id="error-no_hp"></div>
                 </div>
 
+                <!-- Tempat Lahir -->
+                <hr class="my-3">
+                <h6 class="text-muted mb-3"><i class="fas fa-map-pin"></i> Tempat Lahir</h6>
+
+                <!-- Data PHP untuk pre-fill JS lahir -->
+                <div id="lahirData"
+                     data-provinsi="<?= htmlspecialchars($calon['provinsi_lahir'] ?? '', ENT_QUOTES) ?>"
+                     data-kota="<?= htmlspecialchars($calon['kota_lahir'] ?? '', ENT_QUOTES) ?>"
+                     data-kecamatan="<?= htmlspecialchars($calon['kecamatan_lahir'] ?? '', ENT_QUOTES) ?>"
+                     data-desa="<?= htmlspecialchars($calon['desa_lahir'] ?? '', ENT_QUOTES) ?>"
+                     style="display:none"></div>
+
+                <div class="mb-3">
+                    <label for="provinsi_lahir" class="form-label">
+                        <strong>Provinsi Lahir</strong>
+                    </label>
+                    <select class="form-select" id="provinsi_lahir" name="provinsi_lahir">
+                        <option value="">-- Pilih Provinsi --</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="kota_lahir" class="form-label">
+                            <strong>Kabupaten/Kota Lahir</strong>
+                        </label>
+                        <select class="form-select" id="kota_lahir" name="kota_lahir">
+                            <option value="">-- Pilih Kabupaten/Kota --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="kecamatan_lahir" class="form-label">
+                            <strong>Kecamatan Lahir</strong>
+                        </label>
+                        <select class="form-select" id="kecamatan_lahir" name="kecamatan_lahir">
+                            <option value="">-- Pilih Kecamatan --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="desa_lahir" class="form-label">
+                        <strong>Desa/Kelurahan Lahir</strong>
+                    </label>
+                    <select class="form-select" id="desa_lahir" name="desa_lahir">
+                        <option value="">-- Pilih Desa/Kelurahan --</option>
+                    </select>
+                    <small class="text-muted">Saat disimpan, kolom <strong>Tempat Lahir</strong> akan diperbarui mengikuti nilai Desa/Kelurahan ini. Tersimpan saat ini: <strong><?= htmlspecialchars($calon['tempat_lahir'] ?? '-') ?></strong></small>
+                </div>
+
                 <!-- Domisili -->
                 <hr class="my-3">
                 <h6 class="text-muted mb-3"><i class="fas fa-map-marker-alt"></i> Domisili</h6>
@@ -192,6 +242,22 @@
                          style="display:none;margin-top:6px;padding:6px 10px;background:#eaf4fd;border:1px solid #b8d9f0;border-radius:6px;font-size:13px;">
                     </div>
                     <div class="form-text">Klik peta atau geser marker untuk mengubah koordinat.</div>
+                </div>
+
+                <!-- Alamat Domisili -->
+                <div class="mb-3">
+                    <label for="alamat" class="form-label">
+                        <strong>Alamat</strong>
+                    </label>
+                    <textarea
+                        class="form-control"
+                        id="alamat"
+                        name="alamat"
+                        rows="3"
+                        placeholder="Nama jalan, nomor rumah, dll."
+                    ><?= htmlspecialchars($calon['alamat'] ?? '') ?></textarea>
+                    <div class="form-text text-muted"><i class="fas fa-info-circle me-1"></i>RT RW DUSUN &mdash; sesuai KTP</div>
+                    <div class="invalid-feedback" id="error-alamat"></div>
                 </div>
 
                 <hr class="my-3">
@@ -399,7 +465,7 @@ const _AdminEditCalonInlineOld = {
                 });
                 sel.innerHTML = html;
                 const opt = this._selectByName(sel, preSelectName);
-                if (opt && opt.dataset.code && curKecamatan) {
+                if (opt && opt.dataset.code) {
                     await this._loadKecamatan(opt.dataset.code, curKecamatan, curDesa);
                 }
             }
@@ -417,7 +483,7 @@ const _AdminEditCalonInlineOld = {
                 });
                 sel.innerHTML = html;
                 const opt = this._selectByName(sel, preSelectName);
-                if (opt && opt.dataset.code && curDesa) {
+                if (opt && opt.dataset.code) {
                     await this._loadDesa(opt.dataset.code, curDesa);
                 }
             }
@@ -655,23 +721,47 @@ const _AdminEditCalonInlineOld = {
     // ── Reverse Geocode → Auto-fill Cascade Selects (Nominatim zoom=14) ────
     var geocodeStatusEl = document.getElementById('geocode-status');
 
+    function _levenshtein(a, b) {
+        var m = a.length, n = b.length, d = [], i, j;
+        for (i = 0; i <= m; i++) { d[i] = [i]; }
+        for (j = 0; j <= n; j++) { d[0][j] = j; }
+        for (i = 1; i <= m; i++) {
+            for (j = 1; j <= n; j++) {
+                d[i][j] = a[i-1] === b[j-1]
+                    ? d[i-1][j-1]
+                    : 1 + Math.min(d[i-1][j], d[i][j-1], d[i-1][j-1]);
+            }
+        }
+        return d[m][n];
+    }
+
     function _selectBestOption(select, name) {
         if (!name) return null;
         var lower = name.toLowerCase().trim();
-        var opts  = Array.prototype.slice.call(select.options);
-        // 1 – exact match
+        var opts  = Array.prototype.slice.call(select.options).filter(function(o) { return o.value; });
+        var stripPfx = function(s) { return s.replace(/^(kabupaten|kota|kecamatan|kec\.?|kelurahan|kel\.?|desa)\s+/i, '').trim(); };
+        // 1 – exact lowercase match
         var opt = opts.find(function(o) { return o.value.toLowerCase() === lower; });
         if (opt) { opt.selected = true; return opt; }
-        // 2 – strip common prefixes then retry exact
-        var stripped = lower.replace(/^(kabupaten|kota|kecamatan|kec\.?|kelurahan|kel\.?|desa)\s+/i, '').trim();
-        opt = opts.find(function(o) { return o.value.toLowerCase().replace(/^(kabupaten|kota|kecamatan|kec\.?|kelurahan|kel\.?|desa)\s+/i, '').trim() === stripped; });
+        // 2 – strip common prefixes, exact
+        var stripped = stripPfx(lower);
+        opt = opts.find(function(o) { return stripPfx(o.value.toLowerCase()) === stripped; });
         if (opt) { opt.selected = true; return opt; }
         // 3 – substring match
         opt = opts.find(function(o) {
-            var v = o.value.toLowerCase();
-            return v.includes(lower) || lower.includes(v) || v.includes(stripped) || stripped.includes(v);
+            var v = o.value.toLowerCase(), vs = stripPfx(v);
+            return v.includes(lower) || lower.includes(vs) || vs.includes(stripped) || stripped.includes(vs);
         });
         if (opt) { opt.selected = true; return opt; }
+        // 4 – fuzzy: Levenshtein distance ≤ max(1, floor(len*0.2)) — catches spelling variants like Hulusobo/Hulosobo
+        var best = null, bestDist = Infinity;
+        opts.forEach(function(o) {
+            var vs = stripPfx(o.value.toLowerCase());
+            var maxAllowed = Math.max(1, Math.floor(Math.max(stripped.length, vs.length) * 0.2));
+            var dist = _levenshtein(stripped, vs);
+            if (dist <= maxAllowed && dist < bestDist) { bestDist = dist; best = o; }
+        });
+        if (best) { best.selected = true; return best; }
         return null;
     }
 
@@ -750,7 +840,13 @@ const _AdminEditCalonInlineOld = {
                                     if (kecOpt) kecCode = kecOpt.dataset.code;
                                 }
                                 if (!kecCode) {
-                                    if (geocodeStatusEl) geocodeStatusEl.textContent = '⚠️ Kecamatan "' + kecamatan + '" tidak ditemukan dalam daftar.';
+                                    if (geocodeStatusEl) {
+                                        if (!kecamatan) {
+                                            geocodeStatusEl.textContent = 'ℹ️ Kecamatan tidak terdeteksi dari koordinat. Silakan pilih kecamatan secara manual.';
+                                        } else {
+                                            geocodeStatusEl.textContent = '⚠️ Kecamatan "' + kecamatan + '" tidak ditemukan dalam daftar.';
+                                        }
+                                    }
                                     return;
                                 }
 
@@ -796,13 +892,11 @@ const _AdminEditCalonInlineOld = {
                 var ll = e.target.getLatLng();
                 updateCoords(ll.lat, ll.lng);
                 if (sekolahLat && sekolahLon) drawRoute(ll.lat, ll.lng);
-                reverseGeocodeToSelects(ll.lat, ll.lng);
             });
         }
         map.setView(latlng, Math.max(map.getZoom(), 15));
         updateCoords(latlng.lat, latlng.lng);
         if (sekolahLat && sekolahLon) drawRoute(latlng.lat, latlng.lng);
-        if (!skipGeocode) reverseGeocodeToSelects(latlng.lat, latlng.lng);
     }
 
     if (initLat !== null) {
@@ -884,6 +978,9 @@ const _AdminEditCalonInlineOld = {
     }
 
     // Expose placeMarker so the module file can call it after Nominatim geocoding
-    window._domisiliMapPlaceMarker = placeMarker;
+        window._domisiliMapPlaceMarker = function (latlng, options) {
+            var skipGeocode = !!(options && options.skipGeocode);
+            placeMarker(latlng, skipGeocode);
+        };
 })();
 </script>

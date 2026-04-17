@@ -401,6 +401,15 @@ class AuthController extends Controller
             'nama' => $user['nama_lengkap'],
             'role' => $user['role'],
         ];
+
+        // Jika user guru adalah panitia PPDB, sinkronkan ke session.
+        if ($user['role'] === 'guru') {
+            $panitiaModel = new PanitiaModel();
+            if ($panitiaModel->isPanitia((int)$user['id'])) {
+                $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
+            }
+        }
+
         $_SESSION['last_activity'] = time();
 // Update last_login
         $userModel->update($user['id'], ['last_login' => date('Y-m-d H:i:s')]);

@@ -45,6 +45,9 @@
             </p>
         </div>
         <div class="col-md-4 text-end">
+            <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary me-2">
+                <i class="fas fa-envelope"></i> Inbox Email Saya
+            </a>
             <form method="GET" action="<?= url('/ppdb/logout') ?>" style="display: inline;">
                 <button type="submit" class="btn btn-sm btn-outline-danger">
                     <i class="fas fa-sign-out-alt"></i> Logout
@@ -117,6 +120,17 @@
                         <div class="col-md-6">
                             <p class="small text-muted">Tempat Lahir</p>
                             <p class="fw-bold"><?= htmlspecialchars($calon['tempat_lahir'] ?? '-') ?></p>
+                            <?php
+                                $lahirParts = array_filter([
+                                    $calon['desa_lahir']      ?? '',
+                                    $calon['kecamatan_lahir'] ?? '',
+                                    $calon['kota_lahir']      ?? '',
+                                    $calon['provinsi_lahir']  ?? '',
+                                ]);
+                                if (!empty($lahirParts)):
+                            ?>
+                            <p class="small text-muted mb-0"><i class="fas fa-map-pin me-1"></i><?= htmlspecialchars(implode(', ', $lahirParts)) ?></p>
+                            <?php endif; ?>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Jenis Kelamin</p>
@@ -150,7 +164,184 @@
                 </div>
             </div>
 
-            <!-- 2. Upload Berkas -->
+            <?php
+                $fieldLabels = [
+                    'kewarganegaraan' => 'Kewarganegaraan',
+                    'alamat' => 'Alamat Lengkap (DUSUN RT/RW)',
+                    'no_kk' => 'No. KK',
+                    // domisili fields ditangani sebagai cascading selects — jangan render sebagai text input
+                ];
+
+                $allProfileFields = [
+                    'tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir',
+                    'kewarganegaraan', 'alamat', 'no_kk',
+                    'provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili',
+                ];
+
+                $birthFields = ['tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir'];
+                $showBirthCompletion = true; // selalu tampilkan
+
+                $domisiliFields = ['provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili'];
+                $showDomisiliCompletion = true; // selalu tampilkan
+
+                $hasAnyMissing = !empty($missingProfileFields ?? []);
+                $isLocked = $isPersonalDataLocked ?? false;
+            ?>
+            <?php if ($isLocked): ?>
+            <div class="card mb-4 border-secondary">
+                <div class="card-header bg-secondary-subtle">
+                    <h5 class="mb-0"><i class="fas fa-lock me-2"></i>Data Pribadi Terkunci</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-secondary mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Data pribadi Anda sudah lengkap dan telah dikunci sejak tanggal pengumuman.
+                        Hubungi panitia PPDB jika perlu melakukan perubahan.
+                    </div>
+                </div>
+            </div>
+            <?php else: ?>
+            <div class="card mb-4 border-<?= $hasAnyMissing ? 'warning' : 'primary' ?>">
+                <div class="card-header bg-<?= $hasAnyMissing ? 'warning-subtle' : 'primary-subtle' ?>">
+                    <h5 class="mb-0"><i class="fas fa-user-edit"></i> <?= $hasAnyMissing ? 'Lengkapi Data Pribadi' : 'Edit Data Pribadi' ?></h5>
+                </div>
+                <div class="card-body">
+                    <?php if ($hasAnyMissing): ?>
+                    <div class="alert alert-warning mb-3">
+                        Beberapa data Anda masih <strong>Belum diisi</strong>. Lengkapi data berikut agar proses seleksi berjalan lancar.
+                    </div>
+                    <?php endif; ?>
+
+                    <form id="formCompletePersonalData" method="POST" action="<?= htmlspecialchars(url('/ppdb/dashboard/personal-data'), ENT_QUOTES, 'UTF-8') ?>" class="row g-3">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+                        <?php if ($showBirthCompletion): ?>
+                            <div class="col-12">
+                                <hr class="my-1">
+                                <p class="small text-muted fw-bold mb-2"><i class="fas fa-map-pin me-1"></i>Tempat Lahir</p>
+                            </div>
+
+                            <div id="lahirDataDashboard"
+                                 data-provinsi="<?= htmlspecialchars((string)($calon['provinsi_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-kota="<?= htmlspecialchars((string)($calon['kota_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-kecamatan="<?= htmlspecialchars((string)($calon['kecamatan_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-desa="<?= htmlspecialchars((string)($calon['desa_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 style="display:none"></div>
+
+                            <div class="col-md-6">
+                                <label for="provinsi_lahir" class="form-label">Provinsi Lahir <span class="text-danger">*</span></label>
+                                <select id="provinsi_lahir" name="provinsi_lahir" class="form-select" required>
+                                    <option value="">-- Pilih Provinsi --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="kota_lahir" class="form-label">Kabupaten/Kota Lahir <span class="text-danger">*</span></label>
+                                <select id="kota_lahir" name="kota_lahir" class="form-select" required>
+                                    <option value="">-- Pilih Kabupaten/Kota --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="kecamatan_lahir" class="form-label">Kecamatan Lahir <span class="text-danger">*</span></label>
+                                <select id="kecamatan_lahir" name="kecamatan_lahir" class="form-select" required>
+                                    <option value="">-- Pilih Kecamatan --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="desa_lahir" class="form-label">Desa/Kelurahan Lahir <span class="text-danger">*</span></label>
+                                <select id="desa_lahir" name="desa_lahir" class="form-select" required>
+                                    <option value="">-- Pilih Desa/Kelurahan --</option>
+                                </select>
+                            </div>
+
+                            <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars((string)($calon['tempat_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+
+                            <div class="col-12">
+                                <div class="form-text">
+                                    Kolom <strong>Tempat Lahir</strong> akan otomatis mengikuti pilihan Desa/Kelurahan Lahir.
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($showDomisiliCompletion): ?>
+                            <div class="col-12">
+                                <hr class="my-1">
+                                <p class="small text-muted fw-bold mb-2"><i class="fas fa-home me-1"></i>Alamat Domisili</p>
+                            </div>
+
+                            <div id="domisiliDataDashboard"
+                                 data-provinsi="<?= htmlspecialchars((string)($calon['provinsi_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-kota="<?= htmlspecialchars((string)($calon['kota_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-kecamatan="<?= htmlspecialchars((string)($calon['kecamatan_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-desa="<?= htmlspecialchars((string)($calon['desa_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 style="display:none"></div>
+
+                            <div class="col-md-6">
+                                <label for="provinsi_domisili" class="form-label">Provinsi Domisili <span class="text-danger">*</span></label>
+                                <select id="provinsi_domisili" name="provinsi_domisili" class="form-select" required>
+                                    <option value="">-- Pilih Provinsi --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="kota_domisili" class="form-label">Kabupaten/Kota Domisili <span class="text-danger">*</span></label>
+                                <select id="kota_domisili" name="kota_domisili" class="form-select" required>
+                                    <option value="">-- Pilih Kabupaten/Kota --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="kecamatan_domisili" class="form-label">Kecamatan Domisili <span class="text-danger">*</span></label>
+                                <select id="kecamatan_domisili" name="kecamatan_domisili" class="form-select" required>
+                                    <option value="">-- Pilih Kecamatan --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="desa_domisili" class="form-label">Desa/Kelurahan Domisili <span class="text-danger">*</span></label>
+                                <select id="desa_domisili" name="desa_domisili" class="form-select" required>
+                                    <option value="">-- Pilih Desa/Kelurahan --</option>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php foreach ($fieldLabels as $field => $label): ?>
+                            <div class="col-md-6">
+                                <label for="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>" class="form-label">
+                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?> <span class="text-danger">*</span>
+                                </label>
+                                <input
+                                    id="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>"
+                                    type="text"
+                                    class="form-control"
+                                    name="<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>"
+                                    maxlength="255"
+                                    value="<?= htmlspecialchars((string)($calon[$field] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                    <?= $field === 'no_kk' ? 'inputmode="numeric" pattern="[0-9]{16}"' : '' ?>
+                                    required
+                                >
+                                <?php if ($field === 'no_kk'): ?>
+                                    <div class="form-text">Masukkan 16 digit angka.</div>
+                                <?php endif; ?>
+                                <?php if ($field === 'alamat'): ?>
+                                    <div class="form-text">DUSUN RT/RW</div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-<?= $hasAnyMissing ? 'warning' : 'primary' ?>">
+                                <i class="fas fa-save"></i> <?= $hasAnyMissing ? 'Simpan Data Pelengkap' : 'Simpan Perubahan' ?>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <!-- 2. Link ke Dokumen Persyaratan -->
             <div class="card mb-4">
                 <div class="card-header">
                     <h5 class="mb-0">
@@ -161,137 +352,17 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <?php if (count($berkas) === 0): ?>
-                    <p class="text-muted mb-3">Belum ada berkas yang diupload. Silakan upload dokumen persyaratan di bawah.</p>
-                    <?php else: ?>
-                    <div class="table-responsive mb-3">
-                        <table class="table table-sm table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Jenis Berkas</th>
-                                    <th>Status</th>
-                                    <th>Tanggal Upload</th>
-                                    <th>Tanggal Disahkan</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($berkas as $b): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($b['jenis_berkas']) ?></td>
-                                    <td>
-                                        <?php
-                                        $badgeClass = match ($b['status']) {
-                                            'verified' => 'bg-success',
-                                            'rejected' => 'bg-danger',
-                                            default => 'bg-warning',
-                                        };
-                                        ?>
-                                        <span class="badge <?= $badgeClass ?>">
-                                            <?= ucfirst(htmlspecialchars($b['status'])) ?>
-                                        </span>
-                                    </td>
-                                    <td><?= date('d-m-Y H:i', strtotime($b['uploaded_at'])) ?></td>
-                                    <td>
-                                        <?php if (!empty($b['verified_at'])): ?>
-                                            <small><?= date('d-m-Y', strtotime($b['verified_at'])) ?></small><br>
-                                            <small class="text-muted"><?= date('H:i', strtotime($b['verified_at'])) ?></small>
-                                        <?php else: ?>
-                                            <span class="text-muted">-</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-primary btn-lihat-berkas"
-                                                data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . $b['id']), ENT_QUOTES) ?>"
-                                                data-nama="<?php
-                                                    $labelBerkas = [
-                                                        'ijazah'         => 'Ijazah',
-                                                        'akta_kelahiran' => 'Akta Kelahiran',
-                                                        'pas_foto'       => 'Pas Foto',
-                                                        'rapor'          => 'Rapor',
-                                                        'kk'             => 'Kartu Keluarga',
-                                                        'ktp_ortu'       => 'KTP Orang Tua',
-                                                    ];
-                                                    echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
-                                                ?>"
-                                                data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>">
-                                            <i class="fas fa-eye"></i> Lihat
-                                        </button>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                    <?php endif; ?>
-
-                    <!-- Upload Form -->
-                    <div class="alert alert-info mb-3">
-                        <p class="small mb-0">
-                            <strong>Dokumen yang wajib diunggah:</strong>
-                            Ijazah, Akta Kelahiran, Rapor, Kartu Keluarga, KTP Orang Tua
-                        </p>
-                    </div>
-                    <form id="formUploadBerkas" enctype="multipart/form-data" class="row g-2 align-items-end">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
-                        <div class="col-md-6">
-                            <label class="form-label">Jenis Berkas <span class="text-danger">*</span></label>
-                            <select name="jenis_berkas" class="form-select" required>
-                                <option value="">-- Pilih Jenis Berkas --</option>
-                                <?php
-                                $optionsJenis = [
-                                    'ijazah'         => 'Ijazah',
-                                    'akta_kelahiran' => 'Akta Kelahiran',
-                                    'rapor'          => 'Rapor',
-                                    'kk'             => 'Kartu Keluarga',
-                                    'ktp_ortu'       => 'KTP Orang Tua',
-                                    'pas_foto'       => 'Pas Foto (PNG, min 4000×6000 px)',
-                                ];
-                                foreach ($optionsJenis as $val => $label):
-                                    $isVerified = in_array($val, $verifiedJenis ?? []);
-                                ?>
-                                    <option value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"<?= $isVerified ? ' disabled' : '' ?>>
-                                        <?= htmlspecialchars($label, ENT_QUOTES) ?><?= $isVerified ? ' ✓ (Terverifikasi)' : '' ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" id="labelFileBerkas">File (PDF/JPG/PNG, max 5MB)</label>
-                            <input type="file" name="file" id="inputFileBerkas" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required />
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-upload"></i> Upload
-                            </button>
-                        </div>
-                        <!-- Preview area -->
-                        <div class="col-12" id="previewBerkasWrap" style="display:none;">
-                            <div class="border rounded p-2 bg-light d-flex align-items-start gap-3" style="min-height:80px;">
-                                <!-- Image preview -->
-                                <img id="previewBerkasImg"
-                                     src="" alt="Preview"
-                                     style="max-height:160px;max-width:220px;object-fit:contain;display:none;border-radius:4px;border:1px solid #dee2e6;">
-                                <!-- PDF preview -->
-                                <div id="previewBerkasPdf" style="display:none;">
-                                    <i class="fas fa-file-pdf fa-3x text-danger"></i>
-                                </div>
-                                <!-- Info -->
-                                <div id="previewBerkasInfo" class="small text-muted"></div>
-                                <!-- Clear button -->
-                                <button type="button" id="btnClearBerkas"
-                                        class="btn btn-sm btn-outline-secondary ms-auto"
-                                        title="Hapus pilihan">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                    <p class="text-muted mb-3">
+                        Upload dan kelola dokumen persyaratan serta bukti prestasi Anda.
+                    </p>
+                    <a href="<?= htmlspecialchars(url('/ppdb/dokumen'), ENT_QUOTES) ?>" class="btn btn-primary">
+                        <i class="fas fa-folder-open"></i> Kelola Dokumen
+                    </a>
                 </div>
             </div>
 
-            <!-- 3. Hasil Seleksi -->
+
+            <!-- 4. Hasil Seleksi -->
             <?php if ($hasilSeleksi): ?>
             <div class="card mb-4">
                 <div class="card-header">
@@ -464,146 +535,3 @@
 }
 </style>
 
-<script>
-(function () {
-    const inputFile   = document.getElementById('inputFileBerkas');
-    const wrap        = document.getElementById('previewBerkasWrap');
-    const imgEl       = document.getElementById('previewBerkasImg');
-    const pdfEl       = document.getElementById('previewBerkasPdf');
-    const infoEl      = document.getElementById('previewBerkasInfo');
-    const clearBtn    = document.getElementById('btnClearBerkas');
-
-    if (!inputFile) return;
-
-    function formatBytes(bytes) {
-        if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-        return (bytes / 1048576).toFixed(2) + ' MB';
-    }
-
-    function clearPreview() {
-        wrap.style.display  = 'none';
-        imgEl.style.display = 'none';
-        imgEl.src           = '';
-        pdfEl.style.display = 'none';
-        infoEl.textContent  = '';
-        inputFile.value     = '';
-    }
-
-    inputFile.addEventListener('change', function () {
-        const file = this.files[0];
-        if (!file) { clearPreview(); return; }
-
-        const isImage = file.type.startsWith('image/');
-        const isPdf   = file.type === 'application/pdf';
-
-        wrap.style.display  = 'block';
-        imgEl.style.display = 'none';
-        pdfEl.style.display = 'none';
-
-        if (isImage) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                imgEl.src           = e.target.result;
-                imgEl.style.display = 'block';
-            };
-            reader.readAsDataURL(file);
-        } else if (isPdf) {
-            pdfEl.style.display = 'block';
-        }
-
-        infoEl.innerHTML = '<strong>' + file.name + '</strong><br>' + formatBytes(file.size);
-    });
-
-    clearBtn.addEventListener('click', clearPreview);
-
-    // Reset preview after successful upload
-    const form = document.getElementById('formUploadBerkas');
-    if (form) {
-        form.addEventListener('reset', clearPreview);
-    }
-
-    // Pas Foto: ubah accept filter & label saat jenis_berkas berubah
-    const selectJenis  = form ? form.querySelector('select[name="jenis_berkas"]') : null;
-    const labelFile    = document.getElementById('labelFileBerkas');
-
-    if (selectJenis && inputFile && labelFile) {
-        selectJenis.addEventListener('change', function () {
-            if (this.value === 'pas_foto') {
-                inputFile.accept = '.png';
-                labelFile.innerHTML = 'File <strong class="text-danger">PNG saja</strong>, min 4000&times;6000px, max 10MB';
-                inputFile.setAttribute('data-maxsize', 10 * 1024 * 1024);
-            } else {
-                inputFile.accept = '.pdf,.jpg,.jpeg,.png';
-                labelFile.innerHTML = 'File (PDF/JPG/PNG, max 5MB)';
-                inputFile.setAttribute('data-maxsize', 5 * 1024 * 1024);
-            }
-            clearPreview();
-        });
-    }
-})();
-</script>
-
-<!-- Modal Lihat Berkas -->
-<div class="modal fade" id="modalLihatBerkas" tabindex="-1" aria-labelledby="modalLihatBerkasLabel" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
-        <div class="modal-content">
-            <div class="modal-header py-2">
-                <h6 class="modal-title mb-0" id="modalLihatBerkasLabel">
-                    <i class="fas fa-file me-2"></i><span id="judulBerkas"></span>
-                </h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-            </div>
-            <div class="modal-body p-0" style="overflow:hidden;">
-                <embed id="embedBerkas" src="" type="application/pdf"
-                       style="width:100%;height:100%;border:none;display:none;">
-                <div id="imgWrapBerkas" style="display:none;height:100%;overflow:auto;text-align:center;padding:1rem;">
-                    <img id="imgBerkas" src="" alt="Berkas" style="max-width:100%;object-fit:contain;">
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-(function () {
-    document.querySelectorAll('.btn-lihat-berkas').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const url   = this.dataset.url;
-            const nama  = this.dataset.nama || 'Berkas';
-            const mime  = this.dataset.mime || '';
-            const isPdf = mime === 'application/pdf' || url.endsWith('.pdf');
-
-            document.getElementById('judulBerkas').textContent = nama;
-
-            const embed   = document.getElementById('embedBerkas');
-            const imgWrap = document.getElementById('imgWrapBerkas');
-            const img     = document.getElementById('imgBerkas');
-
-            // Reset
-            embed.removeAttribute('src');
-            embed.style.display   = 'none';
-            imgWrap.style.display = 'none';
-            img.src               = '';
-
-            if (isPdf) {
-                embed.src           = url;
-                embed.style.display = 'block';
-            } else {
-                img.src               = url;
-                imgWrap.style.display = 'block';
-            }
-
-            new bootstrap.Modal(document.getElementById('modalLihatBerkas')).show();
-        });
-    });
-
-    // Bersihkan sumber saat modal ditutup agar browser berhenti load
-    document.getElementById('modalLihatBerkas').addEventListener('hidden.bs.modal', function () {
-        const embed = document.getElementById('embedBerkas');
-        embed.removeAttribute('src');
-        embed.style.display = 'none';
-        document.getElementById('imgBerkas').src = '';
-    });
-})();
-</script>

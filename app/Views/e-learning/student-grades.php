@@ -179,7 +179,7 @@
                             ?>
                             <?php foreach (array_slice($submissions, 0, 20) as $sub) :
                                 ?>
-                                <a href="/submission/{$sub['id']}" 
+                                          <a href="<?= url('/submission/' . (int)$sub['id']) ?>" 
                                    class="list-group-item list-group-item-action">
                                     <div class="d-flex w-100 justify-content-between">
                                         <h6 class="mb-1">

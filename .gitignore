@@ -327,6 +327,7 @@ storage/uploads/
 storage/messages/
 storage/forum/
 storage/submissions/
+storage/tmp_*.php
 storage/tmp_*.out
 
 # File konfigurasi server lokal

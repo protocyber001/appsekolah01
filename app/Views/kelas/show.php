@@ -8,6 +8,7 @@
 
 ?>
 
+<div class="detail-page">
 <div class="page-header">
     <div class="page-header-left">
         <h1>Detail Data Kelas</h1>
@@ -16,7 +17,7 @@
         <!-- Badge: Tahun Ajaran Aktif -->
         <?php if ($tahun_ajaran_aktif) :
             ?>
-            <div style="margin-top: 8px;">
+            <div class="detail-meta-block">
                 <span class="badge badge-info">
                     📅 Tahun Ajaran: <?= htmlspecialchars($tahun_ajaran_aktif['tahun'], ENT_QUOTES, 'UTF-8') ?>
                     (Semester <?= htmlspecialchars($tahun_ajaran_aktif['semester'], ENT_QUOTES, 'UTF-8') ?>)
@@ -25,18 +26,18 @@
             <?php
         else :
             ?>
-            <div style="margin-top: 8px;">
+            <div class="detail-meta-block">
                 <span class="badge badge-warning">⚠️ Tidak Ada Tahun Ajaran Aktif</span>
             </div>
             <?php
         endif; ?>
     </div>
     <div class="page-header-right">
-        <a href="/kelas/{$kelas['id']}/edit" class="btn btn-primary">
-            ✏️ Edit
+        <a href="<?= url('/kelas/' . (int)$kelas['id'] . '/edit') ?>" class="btn btn-primary">
+            Edit
         </a>
-        <a href="/kelas" class="btn btn-outline">
-            ← Kembali
+        <a href="<?= url('/kelas') ?>" class="btn btn-outline">
+            Kembali
         </a>
     </div>
 </div>
@@ -82,25 +83,17 @@
                 <th>Wali Kelas</th>
                 <td>
                     <?php if ($wali_kelas) : ?>
-                        <div style="display: flex; align-items: center; gap: 12px;">
-                            <div>
-                                <div style="font-weight: 500;">
-                                    👨‍🏫 <?= htmlspecialchars($wali_kelas['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>
+                                <div class="detail-inline-block">
+                                    <div class="detail-inline-title"><?= htmlspecialchars($wali_kelas['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <?php if (!empty($wali_kelas['email'])) : ?>
+                                        <div class="detail-inline-subtitle"><?= htmlspecialchars($wali_kelas['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($wali_kelas['no_hp_guru'])) : ?>
+                                        <div class="detail-inline-subtitle"><?= htmlspecialchars($wali_kelas['no_hp_guru'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <?php endif; ?>
                                 </div>
-                                <?php if (!empty($wali_kelas['email'])) : ?>
-                                    <div style="font-size: 0.9em; color: #666;">
-                                        📧 <?= htmlspecialchars($wali_kelas['email'], ENT_QUOTES, 'UTF-8') ?>
-                                    </div>
-                                <?php endif; ?>
-                                <?php if (!empty($wali_kelas['no_hp_guru'])) : ?>
-                                    <div style="font-size: 0.9em; color: #666;">
-                                        📱 <?= htmlspecialchars($wali_kelas['no_hp_guru'], ENT_QUOTES, 'UTF-8') ?>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
-                        </div>
                     <?php else : ?>
-                        <span style="color: #999;">—  Belum ditentukan</span>
+                        <span class="text-muted">Belum ditentukan</span>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -152,7 +145,7 @@
                                 <td><?= htmlspecialchars($s['nama_lengkap'] ?? $s['nama'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= ($s['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : 'Perempuan' ?></td>
                                 <td>
-                                    <a href="/siswa/{$s['id']}"
+                                    <a href="<?= url('/siswa/' . (int)$s['id']) ?>"
                                        class="btn-icon btn-info"
                                        title="Detail Siswa">
                                         👁️
@@ -171,4 +164,5 @@
             <?php
         endif; ?>
     </div>
+</div>
 </div>

@@ -7,36 +7,36 @@
 
 ?>
 
+<div class="detail-page">
 <div class="page-header">
     <div class="page-header-left">
         <h1>Detail Siswa</h1>
-        <p>Data: <strong><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></strong></p>
+        <p>Informasi lengkap siswa <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></p>
     </div>
     <div class="page-header-right">
-        <a href="/siswa/{$siswa['id']}/edit" class="btn btn-primary">
-            ✏️ Edit Data
+        <a href="<?= url('/siswa/' . (int)$siswa['id'] . '/edit') ?>" class="btn btn-primary">
+            Edit
         </a>
-        <a href="/siswa" class="btn btn-outline">&larr; Kembali</a>
+        <a href="<?= url('/siswa') ?>" class="btn btn-outline">Kembali</a>
     </div>
 </div>
 
-<div class="detail-card">
-    <div class="form-tabs">
+<div class="detail-tabs">
         <div class="tab-nav">
             <button type="button" class="tab-btn active" data-tab="akun">
-                📋 Informasi Akun Login
+                Informasi Akun
             </button>
             <button type="button" class="tab-btn" data-tab="data-siswa">
-                👤 Data Siswa
+                Data Siswa
             </button>
             <button type="button" class="tab-btn" data-tab="orang-tua">
-                👨‍👩‍👧 Data Orang Tua
+                Data Orang Tua
             </button>
             <button type="button" class="tab-btn" data-tab="foto">
-                📷 Foto Siswa
+                Foto
             </button>
             <button type="button" class="tab-btn" data-tab="tambahan">
-                ℹ️ Informasi Tambahan
+                Informasi Tambahan
             </button>
         </div>
 
@@ -146,15 +146,17 @@
 
         <!-- Tab 4: Foto Siswa -->
         <div class="tab-pane" data-tab="foto">
-            <div class="detail-foto-display">
-                <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) : '#' ?>" 
-                     alt="Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>" 
-                     class="foto-detail" style="max-width: 300px; margin: 0 auto; display: <?= empty($siswa['foto']) ? 'none' : 'block' ?>;"
-                     onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='block'; this.style.display='none';">
-                <div class="foto-placeholder" style="width: 200px; height: 200px; margin: 0 auto; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; <?= empty($siswa['foto']) ? '' : 'display:none;' ?>">
-                    <span style="font-size: 64px; color: #ddd;">📷</span>
+            <div class="detail-photo-block">
+                <?php if (!empty($siswa['foto'])) : ?>
+                    <img src="<?= htmlspecialchars(fotoUrl((string)$siswa['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') ?>"
+                         alt="Foto <?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>"
+                         class="detail-photo-lg"
+                         onerror="this.style.display='none'; document.getElementById('siswa-photo-fallback').style.display='flex';">
+                <?php endif; ?>
+                <div id="siswa-photo-fallback" class="detail-photo-placeholder" style="<?= !empty($siswa['foto']) ? 'display:none;' : '' ?>">
+                    <span>Foto belum diunggah</span>
                 </div>
-                <p style="text-align: center; margin-top: 10px; color: <?= empty($siswa['foto']) ? '#999' : '#666' ?>; font-size: 14px;">
+                <p class="detail-photo-caption">
                     <?= !empty($siswa['foto']) ? 'Foto ' . htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') : 'Foto belum diunggah' ?>
                 </p>
             </div>
@@ -183,14 +185,17 @@
                 </table>
             </div>
         </div>
-    </div>
+</div>
 </div>
 
 <!-- JavaScript untuk Tab Navigation -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const tabButtons = document.querySelectorAll('.tab-btn');
-        const tabPanes = document.querySelectorAll('.tab-pane');
+        const detailPage = document.querySelector('.detail-page');
+        if (!detailPage) return;
+
+        const tabButtons = detailPage.querySelectorAll('.tab-btn');
+        const tabPanes = detailPage.querySelectorAll('.tab-pane');
 
         tabButtons.forEach(button => {
             button.addEventListener('click', function() {
@@ -202,7 +207,10 @@
 
                 // Tambah active ke yang dipilih
                 this.classList.add('active');
-                document.querySelector(`.tab-pane[data-tab="${targetTab}"]`).classList.add('active');
+                const targetPane = detailPage.querySelector(`.tab-pane[data-tab="${targetTab}"]`);
+                if (targetPane) {
+                    targetPane.classList.add('active');
+                }
             });
         });
     });

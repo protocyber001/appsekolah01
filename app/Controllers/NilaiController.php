@@ -59,6 +59,12 @@ class NilaiController extends Controller
         // Ambil tahun ajaran list
         $tahunAjaran = $this->model->getTahunAjaranList();
 
+        // Filter tersimpan per sesi (agar list tetap sama setelah kembali dari edit)
+        $savedFilter = $_SESSION['nilai_filter'] ?? [];
+        $savedKelasId = (int)($savedFilter['kelas_id'] ?? 0);
+        $savedMapelId = (int)($savedFilter['mapel_id'] ?? 0);
+        $savedTahunAjaranId = (int)($savedFilter['tahun_ajaran_id'] ?? 0);
+
         $this->view('nilai/index', [
             'activePage'       => 'nilai',
             'pageTitle'        => 'Kelola Nilai Siswa',
@@ -66,6 +72,9 @@ class NilaiController extends Controller
             'mapel'            => $mapel,
             'tahunAjaran'      => $tahunAjaran,
             'tahunAjaranAktif' => $tahunAjaranAktif,
+            'savedKelasId'     => $savedKelasId,
+            'savedMapelId'     => $savedMapelId,
+            'savedTahunAjaranId' => $savedTahunAjaranId,
             'isAdmin'          => $userRole === 'admin',
             'scripts'          => ['nilai'],
             'breadcrumbs'      => [
@@ -149,11 +158,21 @@ class NilaiController extends Controller
         // Ambil data siswa + nilai
         $siswaList = $this->model->getNilaiSiswaByKelasMapel($kelasId, $mapelId, $tahunAjaranId);
 
+        // Data switch kelas/mapel di halaman input
+        $kelasList = $this->kelasModel->getAll();
+        if ($userRole === 'admin') {
+            $mapelList = $this->mapelModel->getAll();
+        } else {
+            $mapelList = $this->guruModel->getMapelByGuruUserId($userId);
+        }
+
         $this->view('nilai/input', [
             'activePage'       => 'nilai',
             'pageTitle'        => 'Input Nilai - ' . $kelas['nama_kelas'] . ' - ' . $mapel['nama'],
             'kelas'            => $kelas,
+            'kelasList'        => $kelasList,
             'mapel'            => $mapel,
+            'mapelList'        => $mapelList,
             'tahunAjaran'      => $tahunAjaranAktif,
             'bobot'            => $bobot,
             'kkm'              => $kkm,
@@ -377,7 +396,9 @@ class NilaiController extends Controller
         $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
 
         if (!$kelasId || !$mapelId || !$tahunAjaranId) {
-            Response::error('Parameter tidak lengkap.', 422);
+            // Digunakan saat klik Reset filter di halaman index
+            unset($_SESSION['nilai_filter']);
+            Response::success('Filter nilai direset.', []);
             return;
         }
 
@@ -394,6 +415,13 @@ class NilaiController extends Controller
         }
 
         try {
+            // Simpan filter aktif ke session
+            $_SESSION['nilai_filter'] = [
+                'kelas_id' => $kelasId,
+                'mapel_id' => $mapelId,
+                'tahun_ajaran_id' => $tahunAjaranId,
+            ];
+
             $data = $this->model->getNilaiSiswaByKelasMapel($kelasId, $mapelId, $tahunAjaranId);
             Response::success('Data nilai berhasil diambil.', $data);
         } catch (\Exception $e) {

@@ -5,6 +5,18 @@
  * 
  * Display list of all PPDB applicants with filters
  */
+
+$userRole = $_SESSION['user']['role'] ?? '';
+$ppdbRole = $_SESSION['user']['ppdb_role'] ?? '';
+$canManageCalon = in_array($userRole, ['admin', 'panitia_ppdb'], true) || $ppdbRole === 'panitia_ppdb';
+$isAdminPpdb = (bool)($isAdminPpdb ?? false);
+$hasActiveCopyFilter =
+    trim((string)($status ?? '')) !== '' ||
+    trim((string)($search ?? '')) !== '' ||
+    trim((string)($berkasFilter ?? '')) !== '' ||
+    trim((string)($emailFilter ?? '')) !== '' ||
+    trim((string)($loginFilter ?? '')) !== '' ||
+    (int)($seleksiId ?? 0) > 0;
 ?>
 
 <div class="container-fluid mt-4">
@@ -17,20 +29,46 @@
                 <i class="fas fa-users"></i> Data Pendaftar PPDB
             </h2>
             <p class="text-muted mt-2">Total: <strong><?= number_format($total) ?></strong> pendaftar</p>
+            <?php if ($userRole === 'panitia_ppdb' || $ppdbRole === 'panitia_ppdb'): ?>
+                <span class="badge bg-info text-dark">Mode Panitia: dapat Lihat Data dan Edit Data</span>
+            <?php elseif ($userRole === 'guru'): ?>
+                <span class="badge bg-secondary">Mode Guru: akses baca data pendaftar</span>
+            <?php elseif ($userRole === 'admin'): ?>
+                <span class="badge bg-primary">Mode Admin: akses penuh data pendaftar</span>
+            <?php endif; ?>
         </div>
         <div class="col-md-4 text-md-end">
-            <a href="/admin/ppdb/calon-siswa" class="btn btn-sm btn-outline-secondary">
+            <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?reset=1', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary">
                 <i class="fas fa-redo"></i> Reset Filter
             </a>
         </div>
+        <?php if (!empty($berkasFilter ?? '')): ?>
+        <div class="col-12 mt-2">
+            <span class="badge bg-info text-dark">
+                Filter Berkas Aktif:
+                <?= htmlspecialchars(($berkasFilter ?? '') === 'incomplete' ? 'Berkas Belum Lengkap' : 'Berkas Lengkap & Belum Terverifikasi') ?>
+            </span>
+        </div>
+        <?php endif; ?>
+        <?php if (($emailFilter ?? '') === 'unverified'): ?>
+        <div class="col-12 mt-2">
+            <span class="badge bg-warning text-dark">Filter Email Aktif: Belum Terverifikasi</span>
+        </div>
+        <?php endif; ?>
+        <?php if (($loginFilter ?? '') === 'never_login'): ?>
+        <div class="col-12 mt-2">
+            <span class="badge bg-secondary">Filter Login Aktif: Belum Pernah Login</span>
+        </div>
+        <?php endif; ?>
     </div>
 
     <!-- Card Filter -->
-    <div class="card card-filter mb-4">
+    <div class="card card-filter ppdb-calon-filter mb-4" id="ppdbCalonFilterCard" data-login-as-base="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa'), ENT_QUOTES, 'UTF-8') ?>" data-has-active-copy-filter="<?= $hasActiveCopyFilter ? '1' : '0' ?>">
         <div class="card-body">
-            <form method="GET" action="/admin/ppdb/calon-siswa" class="row g-3">
+            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa'), ENT_QUOTES, 'UTF-8') ?>" class="row g-3 align-items-end ppdb-calon-filter-form">
+                <input type="hidden" name="berkas_filter" value="<?= htmlspecialchars($berkasFilter ?? '') ?>">
                 <!-- Status Filter -->
-                <div class="col-md-2">
+                <div class="col-12 col-md-6 col-lg-4 ppdb-filter-item ppdb-filter-item--status">
                     <label for="status" class="form-label">Status</label>
                     <select name="status" id="status" class="form-select">
                         <option value="">Semua Status</option>
@@ -42,24 +80,16 @@
                     </select>
                 </div>
 
-                <!-- Tahun Ajaran Filter -->
-                <div class="col-md-2">
-                    <label for="tahun_ajaran_id" class="form-label">Tahun Ajaran</label>
-                    <select name="tahun_ajaran_id" id="tahun_ajaran_id" class="form-select">
-                        <option value="">Semua Tahun</option>
-                        <?php foreach ($tahunAjaranList ?? [] as $ta): ?>
-                            <option value="<?= (int)$ta['id'] ?>" <?= $tahunAjaranId === (int)$ta['id'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($ta['tahun'] ?? '') ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
                 <!-- Periode Seleksi Filter -->
-                <div class="col-md-3">
-                    <label for="seleksi_id" class="form-label">Periode Seleksi</label>
+                <div class="col-12 col-md-6 col-lg-4 ppdb-filter-item ppdb-filter-item--seleksi">
+                    <label for="seleksi_id" class="form-label">
+                        <span class="d-none d-sm-inline">Periode Seleksi</span>
+                        <span class="d-sm-none">Periode</span>
+                    </label>
                     <select name="seleksi_id" id="seleksi_id" class="form-select">
-                        <option value="">Semua Periode</option>
+                        <?php if ($isAdminPpdb): ?>
+                            <option value="">Semua Periode</option>
+                        <?php endif; ?>
                         <?php foreach ($seleksiList ?? [] as $sel): ?>
                             <option value="<?= (int)$sel['id'] ?>" <?= ($seleksiId ?? 0) === (int)$sel['id'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($sel['nama'] ?? '') ?>
@@ -67,21 +97,54 @@
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (!$isAdminPpdb): ?>
+                        <small class="text-muted">Mode panitia: akses dibatasi periode aktif (dengan masa transisi sampai sebelum periode berikut dimulai).</small>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Search -->
-                <div class="col-md-3">
-                    <label for="search" class="form-label">Cari (Nama/Email/HP)</label>
-                    <input type="text" name="search" id="search" class="form-control" 
-                           placeholder="Masukkan nama, email, atau nomor HP..." 
+                <div class="col-12 col-md-12 col-lg-4 ppdb-filter-item ppdb-filter-item--search">
+                    <label for="search" class="form-label">
+                        <span class="d-none d-sm-inline">Cari (Nama/Email/HP)</span>
+                        <span class="d-sm-none">Cari Data</span>
+                    </label>
+                    <input type="text" name="search" id="search" class="form-control"
+                              placeholder="Nama, email, atau HP"
                            value="<?= htmlspecialchars($search ?? '') ?>">
                 </div>
 
-                <!-- Button -->
-                <div class="col-md-2 d-flex align-items-end">
+                <!-- Email Filter -->
+                <div class="col-12 col-md-6 col-lg-3 ppdb-filter-item ppdb-filter-item--email">
+                    <label for="email_filter" class="form-label">Email</label>
+                    <select name="email_filter" id="email_filter" class="form-select">
+                        <option value="">Semua</option>
+                        <option value="unverified" <?= ($emailFilter ?? '') === 'unverified' ? 'selected' : '' ?>>Belum Terverifikasi</option>
+                    </select>
+                </div>
+
+                <!-- Login Filter -->
+                <div class="col-12 col-md-6 col-lg-3 ppdb-filter-item ppdb-filter-item--login">
+                    <label for="login_filter" class="form-label">Login</label>
+                    <select name="login_filter" id="login_filter" class="form-select">
+                        <option value="">Semua</option>
+                        <option value="never_login" <?= ($loginFilter ?? '') === 'never_login' ? 'selected' : '' ?>>Belum Pernah Login</option>
+                    </select>
+                </div>
+
+                <!-- Spacer desktop -->
+                <div class="d-none d-lg-block col-lg-3 ppdb-calon-filter-spacer ppdb-filter-item ppdb-filter-item--spacer"></div>
+
+                <!-- Action Buttons -->
+                <div class="col-12 col-md-6 col-lg-3 ppdb-filter-item ppdb-filter-item--submit">
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="fas fa-search"></i> Cari
+                        <i class="fas fa-search"></i> Terapkan Filter
                     </button>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3 ppdb-filter-item ppdb-filter-item--reset">
+                    <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?reset=1', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-redo"></i> Reset Filter
+                    </a>
                 </div>
             </form>
         </div>
@@ -119,16 +182,43 @@
                             <tr>
                                 <td><?= $no++ ?></td>
                                 <td>
-                                    <strong><?= htmlspecialchars($c['nama_lengkap'] ?? '') ?></strong>
+                                    <button type="button"
+                                            class="btn btn-link p-0 align-baseline text-start text-decoration-none js-copy-value"
+                                            data-copy-value="<?= htmlspecialchars($c['nama_lengkap'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-copy-label="Nama lengkap"
+                                            title="Klik untuk copy nama lengkap">
+                                        <strong><?= htmlspecialchars($c['nama_lengkap'] ?? '') ?></strong>
+                                        <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i>
+                                    </button>
                                     <br>
                                     <small class="text-muted">ID: <?= (int)$c['id'] ?></small>
                                 </td>
                                 <td>
-                                    <a href="mailto:<?= htmlspecialchars($c['email'] ?? '') ?>">
+                                    <a href="#"
+                                       class="js-copy-value"
+                                       data-copy-value="<?= htmlspecialchars($c['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                       data-copy-label="Email"
+                                       title="Klik untuk copy email"
+                                       aria-label="Copy email">
                                         <?= htmlspecialchars($c['email'] ?? '') ?>
+                                        <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i>
                                     </a>
                                 </td>
-                                <td><?= htmlspecialchars($c['no_hp'] ?? '-') ?></td>
+                                <td>
+                                    <?php $nomorHp = trim((string)($c['no_hp'] ?? '')); ?>
+                                    <?php if ($nomorHp !== '' && $nomorHp !== '-'): ?>
+                                        <button type="button"
+                                                class="btn btn-link p-0 align-baseline text-start text-decoration-none js-copy-value"
+                                                data-copy-value="<?= htmlspecialchars($nomorHp, ENT_QUOTES, 'UTF-8') ?>"
+                                                data-copy-label="No. HP"
+                                                title="Klik untuk copy nomor HP">
+                                            <?= htmlspecialchars($nomorHp) ?>
+                                            <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i>
+                                        </button>
+                                    <?php else: ?>
+                                        <?= htmlspecialchars($c['no_hp'] ?? '-') ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="text-center">
                                     <?php
                                     $jk = $c['jenis_kelamin'] ?? '';
@@ -189,14 +279,16 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm" role="group">
-                                        <a href="/admin/ppdb/calon-siswa/<?= (int)$c['id'] ?>" 
-                                           class="btn btn-outline-primary" title="Lihat Detail">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <a href="/admin/ppdb/calon-siswa/<?= (int)$c['id'] ?>/edit" 
-                                           class="btn btn-outline-warning" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
+                                        <?php if ($canManageCalon): ?>
+                                            <a href="/admin/ppdb/calon-siswa/<?= (int)$c['id'] ?>" 
+                                               class="btn btn-outline-primary" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="/admin/ppdb/calon-siswa/<?= (int)$c['id'] ?>/edit" 
+                                               class="btn btn-outline-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        <?php endif; ?>
                                         <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
                                         <button type="button"
                                                 class="btn btn-outline-info btn-login-as"
@@ -224,9 +316,11 @@
         <?php
         $paginBase = http_build_query(array_filter([
             'status'         => $status,
-            'tahun_ajaran_id'=> $tahunAjaranId ?: '',
             'seleksi_id'     => $seleksiId ?? '',
             'search'         => $search,
+            'berkas_filter'  => $berkasFilter ?? '',
+            'email_filter'   => $emailFilter ?? '',
+            'login_filter'   => $loginFilter ?? '',
         ]));
         $paginUrl = fn(int $p) => '/admin/ppdb/calon-siswa?page=' . $p . ($paginBase ? '&' . $paginBase : '');
         ?>
@@ -257,7 +351,7 @@
 </div>
 
 <!-- Hidden form untuk Login As (POST dengan CSRF) -->
-<form id="formLoginAs" method="POST" action="" style="display:none;">
+<form id="formLoginAs" method="POST" action="" class="d-none">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
 </form>
 
@@ -286,44 +380,3 @@
         </div>
     </div>
 </div>
-
-<style>
-.card-filter {
-    border: 1px solid #e0e0e0;
-    background-color: #fafafa;
-}
-.card-filter .form-label {
-    font-weight: 600;
-    font-size: 0.875rem;
-    margin-bottom: 0.5rem;
-}
-.page-title {
-    font-size: 1.75rem;
-    font-weight: 600;
-    color: #1a1a1a;
-}
-.table-hover tbody tr:hover {
-    background-color: #f5f5f5;
-}
-</style>
-
-<script>
-(function () {
-    let targetCalonId = null;
-
-    document.querySelectorAll('.btn-login-as').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            targetCalonId = this.dataset.id;
-            document.getElementById('modalCalonNama').textContent = this.dataset.nama;
-            new bootstrap.Modal(document.getElementById('modalLoginAs')).show();
-        });
-    });
-
-    document.getElementById('btnConfirmLoginAs').addEventListener('click', function () {
-        if (!targetCalonId) return;
-        const form = document.getElementById('formLoginAs');
-        form.action = '/admin/ppdb/calon-siswa/' + targetCalonId + '/login-as';
-        form.submit();
-    });
-})();
-</script>

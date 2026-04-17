@@ -298,7 +298,7 @@
             <div class="tab-pane" data-tab="foto">
                 <div class="form-group">
                     <div class="foto-current">
-                        <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'], ENT_QUOTES, 'UTF-8')) : '#' ?>" 
+                        <img src="<?= !empty($siswa['foto']) ? htmlspecialchars(fotoUrl((string)$siswa['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') : '#' ?>" 
                              alt="Foto siswa" class="foto-thumbnail" id="current-foto"
                              style="<?= empty($siswa['foto']) ? 'display:none;' : '' ?>"
                              onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='block'; this.style.display='none';">

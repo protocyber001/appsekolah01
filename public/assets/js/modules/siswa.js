@@ -51,8 +51,36 @@ const SiswaModule = {
 
         if (isIndexPage) {
             this.bindIndexEvents();
-            // Don't auto-load data - show empty state instead
-            this.showEmptyState();
+            
+            // Load saved filters dari session jika ada
+            const savedSearch = (app?.dataset.savedSearch || '').trim();
+            const savedKelasId = parseInt(app?.dataset.savedKelasId || 0);
+            const savedTahunAjaranId = parseInt(app?.dataset.savedTahunAjaranId || 0);
+            
+            // Check if ada saved filters
+            const hasSavedFilters = savedSearch || savedKelasId > 0 || savedTahunAjaranId > 0;
+            
+            if (hasSavedFilters) {
+                // Apply saved filters to form
+                const searchInput = document.getElementById('search-siswa');
+                const filterKelas = document.getElementById('filter-kelas');
+                const filterTahunAjaran = document.getElementById('filter-tahun-ajaran');
+                
+                if (searchInput && savedSearch) searchInput.value = savedSearch;
+                if (filterKelas && savedKelasId > 0) filterKelas.value = savedKelasId;
+                if (filterTahunAjaran && savedTahunAjaranId > 0) filterTahunAjaran.value = savedTahunAjaranId;
+                
+                // Set module state
+                this.currentSearch = savedSearch;
+                this.currentKelasId = savedKelasId;
+                this.currentTahunAjaranId = savedTahunAjaranId;
+                
+                // Load data dengan saved filters
+                this.loadSiswa(1);
+            } else {
+                // No saved filters - show empty state
+                this.showEmptyState();
+            }
         }
 
         if (isFormPage) {
@@ -109,11 +137,11 @@ const SiswaModule = {
             btnReset.addEventListener('click', () => {
                 if (searchInput) searchInput.value = '';
                 if (filterKelas) filterKelas.value = '';
-                if (filterTahunAjaran) filterTahunAjaran.value = this.tahunAjaranAktif || '';
+                if (filterTahunAjaran) filterTahunAjaran.value = '';
                 
                 this.currentSearch = '';
                 this.currentKelasId = '';
-                this.currentTahunAjaranId = this.tahunAjaranAktif || '';
+                this.currentTahunAjaranId = '';
                 this.currentPage = 1;
                 this.loadSiswa(1);
             });
@@ -916,9 +944,10 @@ const SiswaModule = {
             if (response && response.success === true) {
                 UI.toast(response.message || 'Data berhasil disimpan', 'success');
                 
-                // Redirect ke index setelah 1.5 detik
+                // Redirect ke detail setelah 1.5 detik
                 setTimeout(() => {
-                    window.location.href = `${App.BASE_URL}/siswa`;
+                    const fallbackRedirect = action.replace(/\/edit\/?$/, '');
+                    window.location.href = response.data?.redirect || fallbackRedirect;
                 }, 1500);
             } else {
                 // Handle validation errors atau error lainnya

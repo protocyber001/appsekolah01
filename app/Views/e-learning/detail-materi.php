@@ -64,7 +64,7 @@
                             <h5>Dokumen</h5>
                             <?php if ($materi['file_path']) :
                                 ?>
-                                <a href="{$materi['file_path']}" 
+                                          <a href="<?= htmlspecialchars((string)$materi['file_path'], ENT_QUOTES, 'UTF-8') ?>" 
                                    class="btn btn-primary" target="_blank">
                                     <i class="fas fa-download"></i> Unduh Dokumen
                                 </a>
@@ -239,13 +239,13 @@
                             endif; ?>
 
                             <div class="d-flex gap-2">
-                                <a href="/submission/{$student_submission['id']}" 
+                                          <a href="<?= url('/submission/' . (int)$student_submission['id']) ?>" 
                                    class="btn btn-info btn-sm flex-grow-1">
                                     <i class="fas fa-eye"></i> Lihat Detail
                                 </a>
                                 <?php if ($student_submission['status'] === 'draft' || $student_submission['status'] === 'revise_requested') :
                                     ?>
-                                    <a href="/submission/{$student_submission['id']}/edit" 
+                                                <a href="<?= url('/submission/' . (int)$student_submission['id'] . '/edit') ?>" 
                                        class="btn btn-warning btn-sm flex-grow-1">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
@@ -258,7 +258,7 @@
                             <!-- No Submission Yet - Only for Siswa -->
                             <?php if ($_SESSION['user']['role'] === 'siswa') :
                                 ?>
-                                <form action="/e-learning/<?= $materi['id'] ?>/submit" 
+                                  <form action="<?= url('/e-learning/' . (int)$materi['id'] . '/submit') ?>" 
                                       method="POST" enctype="multipart/form-data" id="submit-form">
                                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
 
@@ -330,7 +330,7 @@
                         ?>
                         <!-- Guru View -->
                         <div class="mb-3">
-                            <a href="/e-learning/{$materi['id']}/submissions" 
+                                     <a href="<?= url('/e-learning/' . (int)$materi['id'] . '/submissions') ?>" 
                                class="btn btn-primary w-100">
                                 <i class="fas fa-list"></i> Lihat Pengumpulan
                             </a>
@@ -339,7 +339,7 @@
                         <?php if ($user_role === 'guru' && $materi['guru_user_id'] == $_SESSION['user']['id']) :
                             ?>
                             <div class="d-flex gap-2">
-                                <a href="/e-learning/{$materi['id']}/edit" 
+                                          <a href="<?= url('/e-learning/' . (int)$materi['id'] . '/edit') ?>" 
                                    class="btn btn-warning btn-sm flex-grow-1">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>

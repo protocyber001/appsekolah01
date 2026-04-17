@@ -291,7 +291,7 @@ class BerkasModel extends Model
      * @param array $jenisWajib Jenis berkas yang wajib (default: ijazah, akta_kelahiran, rapor, kk, ktp_ortu)
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsIncompleteBerkas(int $tahunAjaranId, array $jenisWajib = []): array
+    public function getAnalyticsIncompleteBerkas(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
@@ -309,6 +309,8 @@ class BerkasModel extends Model
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id NOT IN (
                 SELECT DISTINCT calon_id
                 FROM {$this->table}
@@ -321,7 +323,11 @@ class BerkasModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -338,7 +344,7 @@ class BerkasModel extends Model
      * @param array $jenisWajib Jenis berkas yang wajib
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsUploadedNotVerified(int $tahunAjaranId, array $jenisWajib = []): array
+    public function getAnalyticsUploadedNotVerified(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
@@ -356,6 +362,8 @@ class BerkasModel extends Model
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id IN (
                   -- sudah upload semua jenis (status apapun)
                   SELECT calon_id
@@ -378,7 +386,11 @@ class BerkasModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -395,7 +407,7 @@ class BerkasModel extends Model
      * @param array $jenisWajib Jenis berkas yang wajib
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsCompleteBerkas(int $tahunAjaranId, array $jenisWajib = []): array
+    public function getAnalyticsCompleteBerkas(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
@@ -413,6 +425,8 @@ class BerkasModel extends Model
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id IN (
                 SELECT DISTINCT calon_id
                 FROM {$this->table}
@@ -425,7 +439,11 @@ class BerkasModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -441,7 +459,7 @@ class BerkasModel extends Model
      * @param array $jenisWajib Jenis berkas yang wajib
      * @return array Array dengan keys: dates[], incomplete[], complete[]
      */
-    public function getDailyBerkasTrend(int $tahunAjaranId, array $jenisWajib = []): array
+    public function getDailyBerkasTrend(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
@@ -469,12 +487,18 @@ class BerkasModel extends Model
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
             GROUP BY DATE(cs.created_at)
             ORDER BY DATE(cs.created_at) ASC
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $dates = [];
@@ -501,7 +525,7 @@ class BerkasModel extends Model
      * @param int $tahunAjaranId
      * @return array {dates: {lusa, kemarin, hari_ini}, rows: [...], totals: {lusa, kemarin, hari_ini}}
      */
-    public function getBerkasVerifiedByDay(int $tahunAjaranId): array
+    public function getBerkasVerifiedByDay(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $labelMap = [
             'ijazah'        => 'Ijazah',
@@ -521,6 +545,8 @@ class BerkasModel extends Model
             FROM {$this->table} b
             JOIN calon_siswa cs ON b.calon_id = cs.id
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND b.status = 'verified'
               AND b.verified_at IS NOT NULL
               AND b.deleted_at IS NULL
@@ -530,7 +556,11 @@ class BerkasModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $rawRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Build keyed map from DB result
@@ -582,35 +612,51 @@ class BerkasModel extends Model
      * @param array $jenisWajib Jenis berkas yang wajib
      * @return array [dates, laki, perempuan, total_count]
      */
-    public function getDailyBerkasApprovedByGender(int $tahunAjaranId, array $jenisWajib = []): array
+    public function getDailyBerkasApprovedByGender(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
         $jenisStr = implode("','", array_map(function($x) { return addslashes($x); }, $jenisWajib));
+        $jenisCount = count($jenisWajib);
 
-        // Get daily progression of berkas yang sudah diverifikasi (disetujui)
-        // Hitung unik calon per jenis kelamin per hari untuk berkas yang sudah verified
+        // Hitung calon yang SEMUA berkas wajibnya sudah diverifikasi (full approval).
+        // Tanggal = hari terakhir berkas wajib calon tersebut diverifikasi.
+        // Satu calon hanya muncul tepat 1 kali (tidak double-count).
         $sql = "
             SELECT 
-                DATE(b.verified_at) as tgl,
-                COUNT(DISTINCT CASE WHEN cs.jenis_kelamin = 'Laki-laki' THEN cs.id END) as laki_count,
-                COUNT(DISTINCT CASE WHEN cs.jenis_kelamin = 'Perempuan' THEN cs.id END) as perempuan_count
-            FROM {$this->table} b
-            JOIN calon_siswa cs ON b.calon_id = cs.id
-            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
-              AND b.jenis_berkas IN ('$jenisStr')
-              AND b.status = 'verified'
-              AND b.verified_at IS NOT NULL
-              AND b.deleted_at IS NULL
-              AND cs.deleted_at IS NULL
-            GROUP BY DATE(b.verified_at)
-            ORDER BY DATE(b.verified_at) ASC
+                tgl,
+                SUM(CASE WHEN jenis_kelamin = 'L' THEN 1 ELSE 0 END) as laki_count,
+                SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as perempuan_count
+            FROM (
+                SELECT 
+                    cs.id,
+                    cs.jenis_kelamin,
+                    DATE(MAX(b.verified_at)) as tgl
+                FROM {$this->table} b
+                JOIN calon_siswa cs ON b.calon_id = cs.id
+                WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
+                                      AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                                      AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+                  AND b.jenis_berkas IN ('$jenisStr')
+                  AND b.status = 'verified'
+                  AND b.verified_at IS NOT NULL
+                  AND b.deleted_at IS NULL
+                  AND cs.deleted_at IS NULL
+                GROUP BY cs.id, cs.jenis_kelamin
+                HAVING COUNT(DISTINCT b.jenis_berkas) >= $jenisCount
+            ) t
+            GROUP BY tgl
+            ORDER BY tgl ASC
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $dates = [];
@@ -630,5 +676,183 @@ class BerkasModel extends Model
             'total_count' => count($dates),
         ];
     }
+
+    /**
+     * Akumulasi berkas terverifikasi per jenis sejak awal periode
+     * Digunakan untuk section analitik akumulasi di dashboard
+     * 
+     * @param int $tahunAjaranId
+     * @return array [rows => [...], totals => [...]]
+     */
+    public function getAccumulationVerifiedByJenis(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
+    {
+        $labelMap = [
+            'ijazah'         => 'Ijazah',
+            'akta_kelahiran' => 'Akta Kelahiran',
+            'rapor'          => 'Rapor',
+            'kk'             => 'Kartu Keluarga',
+            'ktp_ortu'       => 'KTP Orang Tua',
+            'pas_foto'       => 'Pas Foto',
+            'prestasi_olimpiade'       => 'Bukti Mengikuti Olimpiade',
+            'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
+            'prestasi_lomba_provinsi'  => 'Bukti Lomba Provinsi',
+            'prestasi_lomba_nasional'  => 'Bukti Lomba Nasional',
+            'prestasi_pelatihan'       => 'Bukti Pelatihan',
+            'prestasi_kursus_bahasa'   => 'Bukti Kursus Bahasa',
+        ];
+
+        $sql = "
+            SELECT
+                b.jenis_berkas,
+                COUNT(DISTINCT b.id) as total_berkas,
+                COUNT(DISTINCT CASE WHEN b.status = 'verified' THEN b.id ELSE NULL END) as verified_count
+            FROM {$this->table} b
+            JOIN calon_siswa cs ON b.calon_id = cs.id
+            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND b.deleted_at IS NULL
+              AND cs.deleted_at IS NULL
+            GROUP BY b.jenis_berkas
+            ORDER BY b.jenis_berkas ASC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
+        $rawRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Build map dari DB result
+        $dataMap = [];
+        foreach ($rawRows as $row) {
+            $dataMap[$row['jenis_berkas']] = [
+                'total_berkas' => (int)$row['total_berkas'],
+                'verified_count' => (int)$row['verified_count'],
+            ];
+        }
+
+        // Build complete rows for all known jenis (even those with 0)
+        $rows = [];
+        $totalBerkas = 0;
+        $totalVerified = 0;
+
+        foreach ($labelMap as $key => $label) {
+            $total = $dataMap[$key]['total_berkas'] ?? 0;
+            $verified = $dataMap[$key]['verified_count'] ?? 0;
+            $percent = $total > 0 ? round(($verified / $total) * 100, 1) : 0;
+
+            $rows[] = [
+                'jenis' => $key,
+                'label' => $label,
+                'total_berkas' => $total,
+                'verified_count' => $verified,
+                'percent' => $percent,
+            ];
+
+            $totalBerkas += $total;
+            $totalVerified += $verified;
+        }
+
+        $totalPercent = $totalBerkas > 0 ? round(($totalVerified / $totalBerkas) * 100, 1) : 0;
+
+        return [
+            'rows' => $rows,
+            'totals' => [
+                'total_berkas' => $totalBerkas,
+                'verified_count' => $totalVerified,
+                'percent' => $totalPercent,
+            ],
+        ];
+    }
+
+    /**
+     * Statistik pendaftar yang mengupload berkas prestasi per kategori
+     * Breakdown berdasarkan jenis prestasi dan status verifikasi
+     * 
+     * @param int $tahunAjaranId
+     * @return array ['rows' => [...], 'totals' => [...]]
+     */
+    public function getPrestasiUploadStatistics(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
+    {
+        $labelMap = [
+            'prestasi_olimpiade'       => 'Olimpiade',
+            'prestasi_lomba_kabupaten' => 'Lomba Kabupaten',
+            'prestasi_lomba_provinsi'  => 'Lomba Provinsi',
+            'prestasi_lomba_nasional'  => 'Lomba Nasional',
+            'prestasi_pelatihan'       => 'Pelatihan',
+            'prestasi_kursus_bahasa'   => 'Kursus Bahasa',
+        ];
+
+        $sql = "
+            SELECT
+                b.jenis_berkas,
+                b.status,
+                COUNT(DISTINCT b.calon_id) as jumlah_calon
+            FROM {$this->table} b
+            JOIN calon_siswa cs ON b.calon_id = cs.id
+            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
+                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND b.jenis_berkas IN ('prestasi_olimpiade', 'prestasi_lomba_kabupaten', 'prestasi_lomba_provinsi', 
+                                      'prestasi_lomba_nasional', 'prestasi_pelatihan', 'prestasi_kursus_bahasa')
+              AND b.deleted_at IS NULL
+              AND cs.deleted_at IS NULL
+            GROUP BY b.jenis_berkas, b.status
+            ORDER BY b.jenis_berkas ASC, b.status ASC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
+        $rawRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Build map dari DB result: jenis => status => count
+        $dataMap = [];
+        foreach ($rawRows as $row) {
+            $jenis = $row['jenis_berkas'];
+            $status = $row['status'] ?? 'pending';
+            $count = (int)$row['jumlah_calon'];
+
+            if (!isset($dataMap[$jenis])) {
+                $dataMap[$jenis] = ['pending' => 0, 'verified' => 0, 'rejected' => 0];
+            }
+            $dataMap[$jenis][$status] = $count;
+        }
+
+        // Build complete rows for all known jenis prestasi
+        $rows = [];
+        $totals = ['pending' => 0, 'verified' => 0, 'rejected' => 0, 'total' => 0];
+
+        foreach ($labelMap as $key => $label) {
+            $statusBreakdown = $dataMap[$key] ?? ['pending' => 0, 'verified' => 0, 'rejected' => 0];
+            $totalThisJenis = $statusBreakdown['pending'] + $statusBreakdown['verified'] + $statusBreakdown['rejected'];
+
+            $rows[] = [
+                'jenis' => $key,
+                'label' => $label,
+                'pending' => $statusBreakdown['pending'],
+                'verified' => $statusBreakdown['verified'],
+                'rejected' => $statusBreakdown['rejected'],
+                'total' => $totalThisJenis,
+            ];
+
+            $totals['pending'] += $statusBreakdown['pending'];
+            $totals['verified'] += $statusBreakdown['verified'];
+            $totals['rejected'] += $statusBreakdown['rejected'];
+            $totals['total'] += $totalThisJenis;
+        }
+
+        return [
+            'rows' => $rows,
+            'totals' => $totals,
+        ];
+    }
 }
+
 

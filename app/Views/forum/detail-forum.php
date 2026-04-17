@@ -448,7 +448,7 @@ const ForumDetailModule = {
 
         const formData = new FormData(this.addCommentForm);
         
-        fetch(`/forum/{$forum['id']}/komentar`, {
+        fetch('<?= url('/forum/' . (int)$forum['id'] . '/komentar') ?>', {
             method: 'POST',
             body: formData
         })
@@ -467,14 +467,14 @@ const ForumDetailModule = {
 
 // Helper functions
 function editForum(forumId) {
-    window.location.href = `/forum/${forumId}/edit`;
+    window.location.href = `<?= url('/forum') ?>/${forumId}/edit`;
 }
 
 function deleteForum(forumId) {
     if (confirm('Yakin ingin menghapus forum ini?')) {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = `/forum/${forumId}/delete`;
+        form.action = `<?= url('/forum') ?>/${forumId}/delete`;
         
         const csrf = document.createElement('input');
         csrf.type = 'hidden';
@@ -510,7 +510,7 @@ function deleteComment(commentId) {
     if (confirm('Yakin ingin menghapus komentar ini?')) {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = `/forum/komentar/${commentId}/delete`;
+        form.action = `<?= url('/forum/komentar') ?>/${commentId}/delete`;
         
         const csrf = document.createElement('input');
         csrf.type = 'hidden';
@@ -547,7 +547,7 @@ function submitReply(event, commentId) {
     formData.set('parent_id', commentId);
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
-    fetch(`/forum/{$forum['id']}/komentar`, {
+    fetch('<?= url('/forum/' . (int)$forum['id'] . '/komentar') ?>', {
         method: 'POST',
         body: formData
     })
@@ -641,7 +641,7 @@ function submitEditComment() {
     formData.append('konten', konten);
     
     // Submit via POST to update
-    fetch(`/forum/komentar/${commentId}/edit`, {
+    fetch(`<?= url('/forum/komentar') ?>/${commentId}/edit`, {
         method: 'POST',
         body: formData
     })

@@ -34,16 +34,25 @@ class SiswaController extends Controller
         $this->requireRole('admin');
         $siswaList = $this->model->getAllWithKelas();
         $kelasList = $this->kelasModel->getAll();
-// Ambil tahun ajaran
+        // Ambil tahun ajaran
         $tahunAjaranModel = new TahunAjaranModel();
         $tahunAjaranList = $tahunAjaranModel->getAll();
         $tahunAjaranAktif = $tahunAjaranModel->getAktif();
+        
+        // Baca filter tersimpan dari session
+        $savedFilters = [
+            'search' => $_SESSION['siswa_filter_search'] ?? '',
+            'kelas_id' => $_SESSION['siswa_filter_kelas_id'] ?? 0,
+            'tahun_ajaran_id' => $_SESSION['siswa_filter_tahun_ajaran_id'] ?? 0
+        ];
+        
         $this->view('siswa/index', [
             'title'           => 'Data Siswa',
             'siswa'           => $siswaList,
             'kelas'           => $kelasList,
             'tahunAjaran'     => $tahunAjaranList,
             'tahunAjaranAktif' => $tahunAjaranAktif,
+            'savedFilters'    => $savedFilters,
             'flash'           => $this->getFlash('success') ?? $this->getFlash('error'),
             'breadcrumbs'     => [
                 ['label' => 'Data Siswa', 'url' => null]
@@ -444,10 +453,12 @@ class SiswaController extends Controller
 // Has full detail including user fields
             ActivityLogger::updated('siswa', $id, $allOldData, $allUpdateData);
             if ($this->isAjaxRequest()) {
-                Response::success('Data siswa berhasil diperbarui.');
+                Response::success('Data siswa berhasil diperbarui.', [
+                    'redirect' => url('/siswa/' . $id)
+                ]);
             } else {
                 $_SESSION['flash_success'] = 'Data siswa berhasil diperbarui.';
-                $this->redirect('/siswa/' . $id . '/edit');
+                $this->redirect('/siswa/' . $id);
             }
         } catch (Exception $e) {
             error_log("SiswaController::update error: " . $e->getMessage());
@@ -577,6 +588,12 @@ class SiswaController extends Controller
             $excludeTahunAjaranId  = (int) $this->getQuery('exclude_tahun_ajaran_id', 0);
             $page                  = max(1, (int) $this->getQuery('page', 1));
             $perPage               = max(1, min(100, (int) $this->getQuery('per_page', 10)));
+            
+            // Simpan filter state ke session
+            $_SESSION['siswa_filter_search'] = $search;
+            $_SESSION['siswa_filter_kelas_id'] = $kelasId;
+            $_SESSION['siswa_filter_tahun_ajaran_id'] = $tahunAjaranId;
+            
         // Fetch data with SQL-level filtering
             if (!empty($search)) {
                 $data = $this->model->search($search, $kelasId, $tahunAjaranId);

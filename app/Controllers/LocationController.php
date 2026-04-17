@@ -149,6 +149,107 @@ class LocationController extends Controller
     }
 
     /**
+     * Geocode alamat via proxy server (hindari CORS dari browser)
+     * Route: GET /api/locations/geocode?q=alamat
+     * Response: { "success": true, "data": { "lat": "...", "lon": "...", "display_name": "..." } }
+     */
+    public function geocode(): void
+    {
+        $query = trim((string)$this->getQuery('q', ''));
+
+        if ($query === '' || mb_strlen($query) < 3) {
+            Response::json([
+                'success' => false,
+                'message' => 'Query minimal 3 karakter',
+            ], 400);
+            return;
+        }
+
+        $url = 'https://nominatim.openstreetmap.org/search?'
+             . http_build_query([
+                 'q' => $query,
+                 'format' => 'json',
+                 'limit' => 1,
+                 'countrycodes' => 'id',
+             ]);
+
+        $responseBody = false;
+        $statusCode = 0;
+
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT => 10,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_HTTPHEADER => [
+                    'Accept: application/json',
+                    'Accept-Language: id',
+                    'User-Agent: app-manajemen-sekolah/1.0 (admin geocode proxy)'
+                ],
+            ]);
+            $responseBody = curl_exec($ch);
+            $statusCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+        } else {
+            $context = stream_context_create([
+                'http' => [
+                    'method' => 'GET',
+                    'timeout' => 10,
+                    'header' => "Accept: application/json\r\n"
+                              . "Accept-Language: id\r\n"
+                              . "User-Agent: app-manajemen-sekolah/1.0 (admin geocode proxy)\r\n",
+                ],
+            ]);
+            $responseBody = @file_get_contents($url, false, $context);
+            $statusCode = $responseBody === false ? 0 : 200;
+        }
+
+        if ($responseBody === false || $statusCode >= 400 || $statusCode === 0) {
+            $message = ($statusCode === 429)
+                ? 'Layanan geocode sedang sibuk (rate limit). Coba lagi beberapa saat.'
+                : 'Gagal menghubungi layanan geocode.';
+
+            Response::json([
+                'success' => false,
+                'message' => $message,
+            ]);
+            return;
+        }
+
+        $decoded = json_decode((string)$responseBody, true);
+        if (!is_array($decoded) || empty($decoded)) {
+            Response::json([
+                'success' => false,
+                'message' => 'Lokasi tidak ditemukan',
+            ]);
+            return;
+        }
+
+        $first = $decoded[0] ?? null;
+        if (!is_array($first) || !isset($first['lat'], $first['lon'])) {
+            Response::json([
+                'success' => false,
+                'message' => 'Respons geocode tidak valid',
+            ]);
+            return;
+        }
+
+        Response::json([
+            'success' => true,
+            'data' => [
+                'lat' => (string)$first['lat'],
+                'lon' => (string)$first['lon'],
+                'display_name' => (string)($first['display_name'] ?? ''),
+            ],
+        ]);
+    }
+
+    /**
      * Get hierarchy dari lokasi (untuk show full path)
      * Route: GET /api/locations/hierarchy/{code}
      * Response: { "success": true, "data": [provinsi, kabupaten, kecamatan, desa] }

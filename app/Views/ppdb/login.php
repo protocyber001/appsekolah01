@@ -92,7 +92,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Safe toast fallback if global UI script didn't load
     const showToast = (msg, type) => {
         if (typeof UI !== 'undefined' && UI.toast) {
             UI.toast(msg, type);
@@ -102,129 +101,127 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     const form = document.getElementById('formLogin');
+    if (!form) return;
+
     const btnLogin = document.getElementById('btnLogin');
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
     const csrfInput = form.querySelector('input[name="csrf_token"]');
-    
-    console.log('✅ Form scripts loaded');
-    console.log('Form ID:', form.id);
-    console.log('Form action:', form.action);
-    console.log('Initial CSRF token:', csrfInput.value.substring(0, 30));
-    
+
+    async function refreshCsrfToken() {
+        const tokenResp = await fetch('/ppdb/api/csrf-token', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        if (!tokenResp.ok) {
+            throw new Error('Gagal mengambil CSRF token terbaru');
+        }
+
+        const tokenData = await tokenResp.json();
+        const token = String(tokenData?.token || '');
+        if (!token) {
+            throw new Error('CSRF token kosong dari server');
+        }
+
+        if (csrfInput) csrfInput.value = token;
+        const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+        if (metaCsrf) metaCsrf.setAttribute('content', token);
+
+        return token;
+    }
+
+    async function getValidCsrfToken() {
+        const fromInput = String(csrfInput?.value || '').trim();
+        if (fromInput) return fromInput;
+
+        const fromMeta = String(document.querySelector('meta[name="csrf-token"]')?.content || '').trim();
+        if (fromMeta) {
+            if (csrfInput) csrfInput.value = fromMeta;
+            return fromMeta;
+        }
+
+        return refreshCsrfToken();
+    }
+
+    async function submitLogin(token) {
+        const data = new FormData(form);
+        data.set('csrf_token', token);
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: data,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': token,
+                'Accept': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch (err) {
+            result = {
+                success: false,
+                message: 'Respons server tidak valid. Silakan coba lagi.'
+            };
+        }
+
+        return { response, result };
+    }
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        console.log('\n========== LOGIN ATTEMPT START ==========');
-        
-        // Clear previous errors
-        document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
-        
-        // Disable button
+
+        document.querySelectorAll('.invalid-feedback').forEach((el) => {
+            el.textContent = '';
+        });
+
         btnLogin.disabled = true;
         const originalHtml = btnLogin.innerHTML;
         btnLogin.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memasuki...';
-        
+
         try {
-            // Get input values
-            const email = emailInput.value.trim();
-            const password = passwordInput.value;
-            
-            console.log('Email:', email);
-            console.log('Password length:', password.length);
-            console.log('CSRF token (before refresh):', csrfInput.value.substring(0, 30));
-            
-            // Try to get fresh token
-            console.log('\n--- Attempting to refresh CSRF token ---');
+            // Selalu refresh token sebelum submit untuk menghindari mismatch token lama.
+            let token = '';
             try {
-                const tokenResp = await fetch('/ppdb/api/csrf-token', {
-                    method: 'GET',
-                    credentials: 'same-origin'
-                });
-                
-                console.log('Token endpoint response:', tokenResp.status);
-                
-                if (tokenResp.ok) {
-                    const tokenData = await tokenResp.json();
-                    console.log('Token data received:', tokenData);
-                    
-                    if (tokenData.token) {
-                        csrfInput.value = tokenData.token;
-                        console.log('✓ Token refreshed:', csrfInput.value.substring(0, 30));
-                    }
-                }
-            } catch (e) {
-                console.log('⚠️ Token refresh failed:', e.message);
+                token = await refreshCsrfToken();
+            } catch (err) {
+                token = await getValidCsrfToken();
             }
-            
-            // Now submit with simple POST
-            console.log('\n--- Submitting form with POST ---');
-            console.log('CSRF token (final):', csrfInput.value.substring(0, 30));
-            
-            // Create form data manually
-            const data = new FormData();
-            data.append('email', email);
-            data.append('password', password);
-            data.append('csrf_token', csrfInput.value);
-            
-            // Log what we're sending
-            console.log('Form fields being sent:');
-            for (let [key, value] of data.entries()) {
-                const val = key === 'password' ? '*'.repeat(value.length) : 
-                           key === 'csrf_token' ? value.substring(0, 30) : value;
-                console.log('  -', key, ':', val);
+            let { response, result } = await submitLogin(token);
+
+            // Retry sekali khusus untuk kegagalan CSRF agar user tidak perlu refresh manual.
+            if (response.status === 403 && /csrf/i.test(String(result.message || ''))) {
+                token = await refreshCsrfToken();
+                ({ response, result } = await submitLogin(token));
             }
-            
-            // STEP 4: Send login request
-            console.log('Sending POST to:', form.action);
-            const loginResponse = await fetch(form.action, {
-                method: 'POST',
-                body: data,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                credentials: 'same-origin'
-            });
-            
-            console.log('Response status:', loginResponse.status, loginResponse.statusText);
-            
-            // ALWAYS read response body, even on 403/401/500
-            // Server sends JSON with error message on all status codes
-            const result = await loginResponse.json();
-            console.log('Response body:', result);
-            
+
             if (result.success) {
-                console.log('✅ LOGIN SUCCESSFUL');
-                showToast('✓ Login berhasil!', 'success');
+                showToast('Login berhasil', 'success');
                 setTimeout(() => {
-                    window.location.href = '/ppdb/dashboard';
-                }, 1000);
-            } else {
-                // Auth failed - show error
-                console.log('❌ AUTH FAILED:', result.message);
-                btnLogin.disabled = false;
-                btnLogin.innerHTML = originalHtml;
-                
-                showToast(result.message || 'Login gagal', 'error');
-                
-                // Show field errors
-                if (result.errors) {
-                    Object.entries(result.errors).forEach(([field, msg]) => {
-                        const el = document.getElementById('error-' + field);
-                        if (el) el.textContent = msg;
-                    });
-                }
+                    window.location.href = result.redirect_url || '/ppdb/dashboard';
+                }, 800);
+                return;
             }
-            
+
+            showToast(result.message || 'Login gagal', 'error');
+            if (result.errors) {
+                Object.entries(result.errors).forEach(([field, msg]) => {
+                    const el = document.getElementById('error-' + field);
+                    if (el) el.textContent = msg;
+                });
+            }
         } catch (error) {
-            console.error('EXCEPTION:', error.message);
-            console.error('Stack:', error.stack);
-            
+            console.error('PPDB login error:', error);
+            showToast('Terjadi kesalahan saat login. Silakan coba lagi.', 'error');
+        } finally {
             btnLogin.disabled = false;
             btnLogin.innerHTML = originalHtml;
-            showToast('❌ Error: ' + error.message, 'error');
         }
-        
-        console.log('========== LOGIN ATTEMPT END ==========\n');
     });
 });
 </script>

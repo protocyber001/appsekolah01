@@ -1,18 +1,14 @@
 <?php
 
-namespace App\Controllers;
-
-use App\Models\CalonSiswaModel;
-use App\Models\HasilSeleksiModel;
-use App\Models\RegistrasiUlangModel;
-use App\Models\PembayaranPendaftaranModel;
+require_once __DIR__ . '/../Core/Controller.php';
 
 /**
  * API Controller untuk PPDB
  * Menangani AJAX request dari admin panel dan calon siswa
  */
-class ApiPpdbController extends BaseController
+class ApiPpdbController extends Controller
 {
+    protected PDO $pdo;
     protected CalonSiswaModel $calonModel;
     protected HasilSeleksiModel $hasilModel;
     protected RegistrasiUlangModel $registrasiModel;
@@ -20,15 +16,53 @@ class ApiPpdbController extends BaseController
 
     public function __construct()
     {
-        parent::__construct();
-        
         $this->calonModel = new CalonSiswaModel();
         $this->hasilModel = new HasilSeleksiModel();
         $this->registrasiModel = new RegistrasiUlangModel();
         $this->pembayaranModel = new PembayaranPendaftaranModel();
+        $this->pdo = $this->calonModel->getPdo();
         
         // Require authentication
         $this->requireAuth();
+    }
+
+    protected function isPpdbReadOnlyNow(): bool
+    {
+        try {
+            $stmt = $this->pdo->query("\n                SELECT tanggal_pengumuman\n                FROM seleksi_ppdb\n                ORDER BY\n                    CASE\n                        WHEN status = 'aktif' AND DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai THEN 0\n                        WHEN status = 'aktif' THEN 1\n                        ELSE 2\n                    END,\n                    tanggal_mulai DESC,\n                    created_at DESC\n                LIMIT 1\n            ");
+            $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+            if (!$row) {
+                return false;
+            }
+
+            $tanggalPengumuman = trim((string)($row['tanggal_pengumuman'] ?? ''));
+            if ($tanggalPengumuman === '') {
+                return false;
+            }
+
+            $pengumumanTs = strtotime($tanggalPengumuman);
+            if ($pengumumanTs === false) {
+                return false;
+            }
+
+            $freezeAt = strtotime(date('Y-m-d 00:00:00', $pengumumanTs));
+            if ($freezeAt === false) {
+                return false;
+            }
+
+            return time() >= $freezeAt;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    protected function enforcePpdbWritable()
+    {
+        if (!$this->isPpdbReadOnlyNow()) {
+            return null;
+        }
+
+        return $this->errorResponse('Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). Semua proses perubahan data dikunci.', 423);
     }
 
     /**
@@ -62,7 +96,19 @@ class ApiPpdbController extends BaseController
     public function getHasilDetail($hasilId)
     {
         try {
-            $hasil = $this->hasilModel->findById((int)$hasilId);
+            $stmt = $this->pdo->prepare(
+                "SELECT
+                    hs.*,
+                    hs.status_seleksi AS status,
+                    hs.nilai_akhir AS nilai_tes,
+                    cs.nama_lengkap
+                FROM hasil_seleksi hs
+                LEFT JOIN calon_siswa cs ON cs.id = hs.calon_id
+                WHERE hs.id = :id
+                LIMIT 1"
+            );
+            $stmt->execute([':id' => (int)$hasilId]);
+            $hasil = $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
             
             if (!$hasil) {
                 return $this->errorResponse('Hasil seleksi tidak ditemukan', 404);
@@ -103,8 +149,6 @@ class ApiPpdbController extends BaseController
             // Update
             $updateData = [];
             if (isset($data['status'])) $updateData['status'] = $data['status'];
-            if (isset($data['nilai_tes'])) $updateData['nilai_tes'] = $data['nilai_tes'];
-            if (isset($data['urutan_rangking'])) $updateData['urutan_rangking'] = $data['urutan_rangking'];
             if (isset($data['catatan'])) $updateData['catatan'] = $data['catatan'];
             
             if (empty($updateData)) {
@@ -113,9 +157,7 @@ class ApiPpdbController extends BaseController
             
             $stmt = $this->pdo->prepare("
                 UPDATE hasil_seleksi
-                SET status = :status,
-                    nilai_tes = :nilai_tes,
-                    urutan_rangking = :urutan_rangking,
+                SET status_seleksi = :status,
                     catatan = :catatan,
                     updated_at = NOW()
                 WHERE id = :id
@@ -124,12 +166,10 @@ class ApiPpdbController extends BaseController
             $stmt->execute([
                 ':id' => (int)$hasilId,
                 ':status' => $updateData['status'] ?? null,
-                ':nilai_tes' => $updateData['nilai_tes'] ?? null,
-                ':urutan_rangking' => $updateData['urutan_rangking'] ?? null,
                 ':catatan' => $updateData['catatan'] ?? null,
             ]);
             
-            activity_log('update', 'hasil_seleksi', (int)$hasilId, $updateData);
+            activity_log('update', 'hasil_seleksi', (int)$hasilId, null, null, $updateData);
             
             return $this->successResponse(null, 'Hasil seleksi berhasil diupdate');
         } catch (\Exception $e) {
@@ -144,6 +184,11 @@ class ApiPpdbController extends BaseController
     public function generateNisn()
     {
         try {
+            $readOnlyResponse = $this->enforcePpdbWritable();
+            if ($readOnlyResponse !== null) {
+                return $readOnlyResponse;
+            }
+
             $this->requireAuth();
             
             $calonId = $_SESSION['user']['id'] ?? null;
@@ -173,6 +218,11 @@ class ApiPpdbController extends BaseController
     public function generateNis()
     {
         try {
+            $readOnlyResponse = $this->enforcePpdbWritable();
+            if ($readOnlyResponse !== null) {
+                return $readOnlyResponse;
+            }
+
             $this->requireAuth();
             
             $data = $this->getJsonInput();
@@ -198,6 +248,11 @@ class ApiPpdbController extends BaseController
     public function processPembayaran()
     {
         try {
+            $readOnlyResponse = $this->enforcePpdbWritable();
+            if ($readOnlyResponse !== null) {
+                return $readOnlyResponse;
+            }
+
             $this->requireAuth();
             
             $data = $this->getJsonInput();
@@ -257,6 +312,11 @@ class ApiPpdbController extends BaseController
     public function paymentCallback()
     {
         try {
+            $readOnlyResponse = $this->enforcePpdbWritable();
+            if ($readOnlyResponse !== null) {
+                return $readOnlyResponse;
+            }
+
             // Get input (bisa dari POST atau JSON)
             $data = $_POST ?: $this->getJsonInput();
             
@@ -312,11 +372,16 @@ class ApiPpdbController extends BaseController
     /**
      * Helper: Require specific role
      */
-    protected function requireRole($role)
+    protected function requireRole(string ...$roles): void
     {
-        if ($_SESSION['user']['role'] !== $role) {
-            http_response_code(403);
-            exit(json_encode(['success' => false, 'message' => 'Akses ditolak']));
+        $userRole = (string)($_SESSION['user']['role'] ?? '');
+        $ppdbRole = (string)($_SESSION['user']['ppdb_role'] ?? '');
+
+        $hasAccess = in_array($userRole, $roles, true)
+            || ($ppdbRole !== '' && in_array($ppdbRole, $roles, true));
+
+        if (!$hasAccess) {
+            $this->errorResponse('Akses ditolak', 403);
         }
     }
 
@@ -327,5 +392,33 @@ class ApiPpdbController extends BaseController
     {
         $input = file_get_contents('php://input');
         return json_decode($input, true) ?? [];
+    }
+
+    /**
+     * Helper: Response sukses JSON dengan format standar proyek
+     */
+    protected function successResponse($data = null, string $message = 'Berhasil', int $status = 200): never
+    {
+        $payload = [
+            'success' => true,
+            'data' => $data,
+            'message' => $message,
+        ];
+
+        $this->json($payload, $status);
+    }
+
+    /**
+     * Helper: Response error JSON dengan format standar proyek
+     */
+    protected function errorResponse(string $message, int $status = 400, array $errors = []): never
+    {
+        $payload = [
+            'success' => false,
+            'message' => $message,
+            'errors' => (object) $errors,
+        ];
+
+        $this->json($payload, $status);
     }
 }

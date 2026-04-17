@@ -15,7 +15,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2>📱 <?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES) ?></h2>
-        <a href="/absensi/perangkat-scan" class="btn btn-outline-secondary">
+        <a href="<?= url('/absensi/perangkat-scan') ?>" class="btn btn-outline-secondary">
             ← Kembali ke Daftar
         </a>
     </div>

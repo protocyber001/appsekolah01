@@ -8,14 +8,46 @@
             <h1>📝 Input Nilai</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/nilai">Kelola Nilai</a></li>
+                    <li class="breadcrumb-item"><a href="<?= url('/nilai') ?>">Kelola Nilai</a></li>
                     <li class="breadcrumb-item active">Input Nilai</li>
                 </ol>
             </nav>
         </div>
-        <a href="/nilai" class="btn btn-outline-secondary">
+        <a href="<?= url('/nilai') ?>" class="btn btn-outline-secondary">
             ← Kembali
         </a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="switch-kelas" class="form-label">Ganti Kelas</label>
+                    <select id="switch-kelas" class="form-select">
+                        <?php foreach ($kelasList as $k) : ?>
+                            <option value="<?= (int)$k['id'] ?>" <?= (int)$k['id'] === (int)$kelasId ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($k['nama_kelas']) ?> - Kelas <?= htmlspecialchars($k['tingkat']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="switch-mapel" class="form-label">Ganti Mata Pelajaran</label>
+                    <select id="switch-mapel" class="form-select">
+                        <?php foreach ($mapelList as $m) : ?>
+                            <option value="<?= (int)$m['id'] ?>" <?= (int)$m['id'] === (int)$mapelId ? 'selected' : '' ?>>
+                                [<?= htmlspecialchars($m['kode']) ?>] <?= htmlspecialchars($m['nama']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="button" id="btn-switch-kelas-mapel" class="btn btn-outline-primary">
+                        🔀 Buka
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Info Card -->
@@ -97,15 +129,15 @@
                                     <tr data-siswa-id="<?= $siswa['siswa_id'] ?>">
                                         <td class="text-center"><?= $idx + 1 ?></td>
                                         <td class="text-center">
-                                            <img src="<?= !empty($siswa['foto']) ? url('/uploads/foto_siswa/' . htmlspecialchars($siswa['foto'])) : '#' ?>" 
+                                            <img src="<?= !empty($siswa['foto']) ? htmlspecialchars(fotoUrl((string)$siswa['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') : '#' ?>" 
                                                  alt="Foto" 
                                                  class="rounded-circle" 
                                                  width="40" 
                                                  height="40"
                                                  style="object-fit: cover; <?= empty($siswa['foto']) ? 'display:none;' : '' ?>"
-                                                 onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; this.style.display='none';">
-                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
-                                                 style="width:40px;height:40px;color:white; <?= empty($siswa['foto']) ? '' : 'display:none;' ?>">
+                                                onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex'; this.style.display='none';">
+                                            <div class="rounded-circle bg-secondary align-items-center justify-content-center" 
+                                                style="width:40px;height:40px;color:white; <?= empty($siswa['foto']) ? 'display:inline-flex;' : 'display:none;' ?>">
                                                 <?= strtoupper(substr($siswa['nama_lengkap'], 0, 1)) ?>
                                             </div>
                                         </td>

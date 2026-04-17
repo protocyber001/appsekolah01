@@ -438,7 +438,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                         ?>
                         <div class="current-foto">
                             <label class="form-label">Foto Saat Ini:</label><br>
-                            <img src="<?= url('/uploads/foto_guru/' . $guru['foto']) ?>" 
+                            <img src="<?= htmlspecialchars(fotoUrl((string)$guru['foto'], 'guru'), ENT_QUOTES, 'UTF-8') ?>" 
                                  alt="Foto Guru" 
                                  class="foto-preview-img">
                         </div>

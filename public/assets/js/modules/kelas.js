@@ -346,9 +346,10 @@ const KelasModule = {
             if (response && response.success === true) {
                 UI.toast(response.message || 'Data berhasil disimpan', 'success');
 
-                // Redirect ke index setelah 1.5 detik
+                // Redirect ke detail setelah 1.5 detik
                 setTimeout(() => {
-                    window.location.href = `${App.BASE_URL}/kelas`;
+                    const fallbackRedirect = action.replace(/\/edit\/?$/, '');
+                    window.location.href = response.data?.redirect || fallbackRedirect;
                 }, 1500);
             } else {
                 // Handle validation errors

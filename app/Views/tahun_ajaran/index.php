@@ -87,7 +87,7 @@
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
                                             <!-- Edit -->
-                                            <a href="/tahun-ajaran/{$ta['id']}/edit" class="btn btn-outline-primary" title="Edit">
+                                            <a href="/tahun-ajaran/<?= (int)$ta['id'] ?>/edit" class="btn btn-outline-primary" title="Edit">
                                                 ✏️
                                             </a>
 

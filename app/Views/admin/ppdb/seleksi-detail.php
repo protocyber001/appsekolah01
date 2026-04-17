@@ -3,6 +3,9 @@
  * View: Detail Seleksi PPDB (Admin)
  * Path: app/Views/admin/ppdb/seleksi-detail.php
  */
+
+$namaTahap = strtolower(trim((string)($seleksi['nama'] ?? '')));
+$isAfirmasi = str_contains($namaTahap, 'afirmasi');
 ?>
 
 <div class="container-fluid mt-4">
@@ -68,6 +71,18 @@
                         <p><?= nl2br(htmlspecialchars($seleksi['keterangan'])) ?></p>
                     </div>
                     <?php endif; ?>
+
+                    <hr />
+                    <div>
+                        <label class="form-label text-muted small fw-bold">Konfigurasi Kuota</label>
+                        <p class="mb-1">Kebutuhan tahap: <strong><?= (int)($seleksi['persentase_kebutuhan'] ?? 100) ?>%</strong></p>
+                        <?php if ($isAfirmasi): ?>
+                        <p class="mb-0">Tahap ini: <strong>Afirmasi</strong> (tanpa pengetatan domisili).</p>
+                        <?php else: ?>
+                        <p class="mb-1">Domisili dalam radius: <strong><?= (int)($seleksi['persentase_domisili'] ?? 90) ?>%</strong></p>
+                        <p class="mb-0">Radius domisili: <strong><?= htmlspecialchars((string)($seleksi['radius_domisili_km'] ?? '15')) ?> km</strong></p>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </div>
@@ -180,6 +195,43 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
+                        <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
+                        <div class="col-md-6 mb-3">
+                            <div class="card card-action h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-3"><i class="fas fa-sliders-h text-primary"></i> Preferensi Seleksi</h6>
+                                    <form id="formPreferensiSeleksi" novalidate>
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold" for="prefMaxLolos">Jumlah pendaftar yang dibutuhkan</label>
+                                            <input type="number" min="0" class="form-control" id="prefMaxLolos" name="max_lolos" value="<?= (int)($prefilledMaxLolos ?? 0) ?>" />
+                                            <small class="text-muted d-block mt-1">Nilai awal mengikuti <?= (int)($persentaseKebutuhan ?? 0) ?>% dari total kapasitas kelas 10.</small>
+                                            <small class="text-muted d-block mt-2">Jumlah kursi saat ini yang tersedia untuk kelas 10 adalah:</small>
+                                            <?php if (!empty($kelasSepuluhList ?? [])): ?>
+                                            <ul class="mb-2 mt-1 small">
+                                                <?php foreach (($kelasSepuluhList ?? []) as $kelasSepuluh): ?>
+                                                <li><?= htmlspecialchars((string)($kelasSepuluh['nama_kelas'] ?? '-')) ?> (kapasitas: <?= (int)($kelasSepuluh['kapasitas'] ?? 0) ?>)</li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                            <small class="text-muted d-block">Total kapasitas kelas 10: <strong><?= (int)($totalKapasitasKelasSepuluh ?? 0) ?></strong></small>
+                                            <?php else: ?>
+                                            <small class="text-muted d-block">Belum ada data kelas 10 yang aktif.</small>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold" for="prefPrestasiTop">Auto-lolos prestasi di urutan top-N</label>
+                                            <input type="number" min="0" class="form-control" id="prefPrestasiTop" name="prestasi_auto_top" value="<?= (int)($preference['prestasi_auto_top'] ?? 20) ?>" />
+                                            <small class="text-muted">Contoh 20: calon dengan berkas prestasi di urutan 1-20 otomatis lolos.</small>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-primary" id="btnSavePreferensiSeleksi">
+                                            Simpan Preferensi
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
                         <!-- View Calon -->
                         <div class="col-md-3 mb-3">
                             <div class="card card-action h-100">
@@ -288,6 +340,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const btnAnnounce = document.getElementById('btnAnnounce');
+    const formPreferensiSeleksi = document.getElementById('formPreferensiSeleksi');
     
     if (btnAnnounce && !btnAnnounce.disabled) {
         btnAnnounce.addEventListener('click', async function() {
@@ -313,6 +366,39 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.error('Error:', error);
                     UI.toast('Terjadi kesalahan', 'error');
                     announceBtn.disabled = false;
+                }
+            }
+        });
+    }
+
+    if (formPreferensiSeleksi) {
+        formPreferensiSeleksi.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btnSave = document.getElementById('btnSavePreferensiSeleksi');
+            const oldText = btnSave ? btnSave.innerHTML : '';
+
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = 'Menyimpan...';
+            }
+
+            try {
+                const formData = new FormData(formPreferensiSeleksi);
+                const response = await Api.postForm('<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/preferensi') ?>', formData);
+
+                if (response.success) {
+                    UI.toast('Preferensi seleksi tersimpan', 'success');
+                } else {
+                    UI.toast(response.message || 'Gagal menyimpan preferensi', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                UI.toast('Terjadi kesalahan saat menyimpan preferensi', 'error');
+            } finally {
+                if (btnSave) {
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = oldText;
                 }
             }
         });

@@ -82,7 +82,7 @@
                     <?php if ($submission['tipe'] === 'dokumen' || $submission['tipe'] === 'tugas'): ?>
                         <?php if ($submission['file_path']): ?>
                             <p class="mb-2"><strong>File yang di-upload:</strong></p>
-                            <a href="/submission/{$submission['id']}/download" 
+                                     <a href="<?= url('/submission/' . (int)$submission['id'] . '/download') ?>" 
                                class="btn btn-primary" target="_blank">
                                 <i class="fas fa-download"></i> Download
                             </a>
@@ -184,20 +184,20 @@
             <!-- Action Buttons -->
             <div class="d-flex gap-2 mb-4">
                 <?php if ($can_edit): ?>
-                    <a href="/submission/{$submission['id']}/edit" 
+                          <a href="<?= url('/submission/' . (int)$submission['id'] . '/edit') ?>" 
                        class="btn btn-warning">
                         <i class="fas fa-edit"></i> Edit Pengumpulan
                     </a>
                 <?php endif; ?>
 
                 <?php if ($can_grade): ?>
-                    <a href="/submission/{$submission['id']}/grade" 
+                          <a href="<?= url('/submission/' . (int)$submission['id'] . '/grade') ?>" 
                        class="btn btn-primary">
                         <i class="fas fa-star"></i> Beri Nilai
                     </a>
                 <?php endif; ?>
 
-                <a href="/e-learning/{$submission['materi_id']}" 
+                <a href="<?= url('/e-learning/' . (int)$submission['materi_id']) ?>" 
                    class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> Kembali
                 </a>

@@ -43,7 +43,7 @@
                     endif; ?>
 
                     <!-- Edit Form -->
-                    <form action="/submission/<?= $submission['id'] ?>/resubmit" 
+                      <form action="<?= url('/submission/' . (int)$submission['id'] . '/resubmit') ?>" 
                           method="POST" enctype="multipart/form-data" id="edit-form">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
 
@@ -129,7 +129,7 @@
                             <button type="submit" class="btn btn-primary flex-grow-1" id="btn-submit">
                                 <i class="fas fa-check"></i> Simpan & Kumpulkan Ulang
                             </button>
-                            <a href="/submission/{$submission['id']}" 
+                            <a href="<?= url('/submission/' . (int)$submission['id']) ?>" 
                                class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
@@ -159,7 +159,7 @@ document.getElementById('edit-form').addEventListener('submit', function(e) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            window.location.href = data.redirect || '/e-learning';
+            window.location.href = data.redirect || '<?= url('/e-learning') ?>';
         } else {
             alert(data.message || 'Terjadi kesalahan');
             btn.disabled = false;

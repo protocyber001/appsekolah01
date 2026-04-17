@@ -43,6 +43,11 @@ const NilaiModule = {
     initIndexPage() {
         console.log('📝 NilaiModule: Index page init');
 
+        const indexApp = document.getElementById('nilai-app');
+        const savedKelasId = parseInt(indexApp?.dataset?.savedKelasId || '0', 10);
+        const savedMapelId = parseInt(indexApp?.dataset?.savedMapelId || '0', 10);
+        const savedTahunAjaranId = parseInt(indexApp?.dataset?.savedTahunAjaranId || '0', 10);
+
         // Load bobot untuk tab pengaturan (hanya untuk admin)
         const formBobot = document.getElementById('form-bobot');
         if (formBobot) {
@@ -70,6 +75,20 @@ const NilaiModule = {
         const btnReset = document.getElementById('btn-reset-filter');
         if (btnReset) {
             btnReset.addEventListener('click', () => this.resetFilter());
+        }
+
+        // Apply saved filter otomatis agar list tetap konsisten setelah kembali dari edit
+        if (savedKelasId > 0 && savedMapelId > 0) {
+            const kelasSelect = document.getElementById('filter-kelas');
+            const mapelSelect = document.getElementById('filter-mapel');
+            if (kelasSelect) kelasSelect.value = String(savedKelasId);
+            if (mapelSelect) mapelSelect.value = String(savedMapelId);
+
+            this.loadDaftarNilai({
+                kelas_id: savedKelasId,
+                mapel_id: savedMapelId,
+                tahun_ajaran_id: savedTahunAjaranId > 0 ? savedTahunAjaranId : 1
+            });
         }
 
         // Event: Form Bobot (attach listeners, form already checked above)
@@ -136,10 +155,21 @@ const NilaiModule = {
     resetFilter() {
         document.getElementById('filter-kelas').value = '';
         document.getElementById('filter-mapel').value = '';
+        this.currentKelasId = null;
+        this.currentMapelId = null;
+
+        // Clear filter di session backend
+        Api.get('/api/nilai', {
+            kelas_id: 0,
+            mapel_id: 0,
+            tahun_ajaran_id: 0
+        }).catch(() => {
+            // no-op: reset UI tetap berjalan walau request clear session gagal
+        });
 
         const tbody = document.getElementById('tbody-daftar-nilai');
         if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Pilih filter kelas dan mapel untuk melihat data</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Pilih filter kelas dan mapel untuk melihat data</td></tr>';
         }
         
         // Hide summary info
@@ -205,7 +235,7 @@ const NilaiModule = {
         if (!this.currentKelasId || !this.currentMapelId) {
             console.warn('📝 Filters not applied - currentKelasId:', this.currentKelasId, 'currentMapelId:', this.currentMapelId);
             tbody.innerHTML = `<tr>
-                <td colspan="6" class="text-center text-muted">
+                <td colspan="5" class="text-center text-muted">
                     ⚠️ Pilih kelas dan mata pelajaran terlebih dahulu
                 </td>
             </tr>`;
@@ -214,6 +244,12 @@ const NilaiModule = {
             if (summaryInfo) {
                 summaryInfo.classList.add('d-none');
             }
+
+            const summaryInputBtn = document.getElementById('summary-input-btn');
+            if (summaryInputBtn) {
+                summaryInputBtn.style.display = 'none';
+                summaryInputBtn.setAttribute('href', '#');
+            }
             return;
         }
 
@@ -221,7 +257,7 @@ const NilaiModule = {
         if (!data || !Array.isArray(data) || data.length === 0) {
             console.log('📝 No data to render');
             tbody.innerHTML = `<tr>
-                <td colspan="6" class="text-center text-muted">
+                <td colspan="5" class="text-center text-muted">
                     Tidak ada siswa di kelas ini
                 </td>
             </tr>`;
@@ -230,6 +266,12 @@ const NilaiModule = {
             const summaryInfo = document.getElementById('summary-info');
             if (summaryInfo) {
                 summaryInfo.classList.add('d-none');
+            }
+
+            const summaryInputBtn = document.getElementById('summary-input-btn');
+            if (summaryInputBtn) {
+                summaryInputBtn.style.display = 'none';
+                summaryInputBtn.setAttribute('href', '#');
             }
             return;
         }
@@ -245,9 +287,14 @@ const NilaiModule = {
             const sudah = siswa.nilai && typeof siswa.nilai === 'object' && Object.keys(siswa.nilai).length > 0;
             if (sudah) sudahInput++;
 
-            // Foto URL with fallback
-            const fotoUrl = siswa.foto
-                ? `${App.BASE_URL}/uploads/foto_siswa/${siswa.foto}`
+            // Foto URL with fallback (support filename or full uploads path)
+            const fotoPath = siswa.foto
+                ? (String(siswa.foto).includes('uploads/')
+                    ? `/${String(siswa.foto).replace(/^\/+/, '')}`
+                    : `/uploads/foto_siswa/${siswa.foto}`)
+                : '';
+            const fotoUrl = fotoPath
+                ? `${App.BASE_URL}${fotoPath}`
                 : `${App.BASE_URL}/assets/img/avatar-placeholder.png`;
 
             html += `<tr>
@@ -265,13 +312,6 @@ const NilaiModule = {
                     <span class="badge ${sudah ? 'bg-success' : 'bg-warning'}">
                         ${sudah ? '✓ Sudah' : '○ Belum'}
                     </span>
-                </td>
-                <td>
-                    <a href="${App.BASE_URL}/nilai/kelas/${this.currentKelasId}/mapel/${this.currentMapelId}/siswa/${siswa.siswa_id}"
-                       class="btn btn-sm btn-primary"
-                       title="Input nilai untuk ${Utils.escapeHtml(siswa.nama_lengkap)}">
-                        📝 Input Nilai
-                    </a>
                 </td>
             </tr>`;
         });
@@ -293,6 +333,12 @@ const NilaiModule = {
         // Show summary bar if it exists
         if (summaryInfo) {
             summaryInfo.classList.remove('d-none');
+        }
+
+        const summaryInputBtn = document.getElementById('summary-input-btn');
+        if (summaryInputBtn && this.currentKelasId && this.currentMapelId) {
+            summaryInputBtn.setAttribute('href', `${App.BASE_URL}/nilai/kelas/${this.currentKelasId}/mapel/${this.currentMapelId}`);
+            summaryInputBtn.style.display = 'inline-block';
         }
     },
 
@@ -504,6 +550,23 @@ const NilaiModule = {
         console.log('📝 Bobot:', this.bobot);
         console.log('📝 KKM:', this.kkm);
 
+        const btnSwitch = document.getElementById('btn-switch-kelas-mapel');
+        if (btnSwitch) {
+            btnSwitch.addEventListener('click', () => {
+                const kelasSelect = document.getElementById('switch-kelas');
+                const mapelSelect = document.getElementById('switch-mapel');
+                const kelasId = parseInt(kelasSelect?.value || '0', 10);
+                const mapelId = parseInt(mapelSelect?.value || '0', 10);
+
+                if (!kelasId || !mapelId) {
+                    UI.toast('warning', 'Pilih kelas dan mata pelajaran terlebih dahulu');
+                    return;
+                }
+
+                window.location.href = `${App.BASE_URL}/nilai/kelas/${kelasId}/mapel/${mapelId}`;
+            });
+        }
+
         // Event: Input nilai berubah → hitung ulang nilai akhir
         const nilaiInputs = form.querySelectorAll('.nilai-input');
         nilaiInputs.forEach(input => {
@@ -541,7 +604,7 @@ const NilaiModule = {
         // Update display
         const badgeEl = row.querySelector('.nilai-akhir');
         if (badgeEl) {
-            badgeEl.textContent = nilaiAkhir > 0 ? nilaiAkhir.toFixed(2) : '-';
+            badgeEl.textContent = nilaiAkhir > 0 ? nilaiAkhir.toFixed(4) : '-';
 
             // Color coding
             badgeEl.classList.remove('bg-success', 'bg-danger', 'bg-secondary');

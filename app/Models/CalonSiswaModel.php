@@ -178,7 +178,11 @@ class CalonSiswaModel extends Model
         int    $tahunAjaranId = 0,
         string $status        = '',
         string $keyword       = '',
-        int    $seleksiId     = 0
+        int    $seleksiId     = 0,
+        string $jenisBerkasNotVerify = '',
+        string $berkasFilter = '',
+        string $emailFilter = '',
+        string $loginFilter = ''
     ): array {
         $page   = max(1, $page);
         $offset = ($page - 1) * $perPage;
@@ -205,24 +209,102 @@ class CalonSiswaModel extends Model
 
         // Filter per periode seleksi: cari tanggal_mulai/selesai dari tabel seleksi_ppdb
         $seleksiJoinType = 'LEFT';
-        if ($seleksiId > 0) {
-            $where[]              = "sp_filter.id = :seleksi_id";
-            $params[':seleksi_id'] = $seleksiId;
-            $seleksiJoinType       = 'INNER'; // hanya calon yang masuk periode ini
+        // Note: $seleksiId dipakai sebagai literal integer di SQL JOIN (bukan named param)
+        // untuk menghindari HY093 pada PDO wrapped COUNT query.
+
+        // Filter untuk berkas jenis tidak terverifikasi
+        if (!empty($jenisBerkasNotVerify)) {
+            $where[] = "EXISTS (
+                SELECT 1 FROM berkas_calon b 
+                WHERE b.calon_id = cs.id 
+                  AND b.jenis_berkas = :jenis_berkas_nv
+                  AND b.status != 'verified'
+                  AND b.deleted_at IS NULL
+            )";
+            $params[':jenis_berkas_nv'] = $jenisBerkasNotVerify;
+        }
+
+                $jenisWajib = "'ijazah','akta_kelahiran','rapor','kk','ktp_ortu'";
+                $jumlahWajib = 5;
+                if ($berkasFilter === 'incomplete') {
+                        $where[] = "cs.email_verified_at IS NOT NULL";
+                        $where[] = "cs.id NOT IN (
+                                SELECT calon_id
+                                FROM berkas_calon
+                                WHERE jenis_berkas IN ($jenisWajib)
+                                    AND status = 'verified'
+                                    AND deleted_at IS NULL
+                                GROUP BY calon_id
+                                HAVING COUNT(DISTINCT jenis_berkas) = $jumlahWajib
+                        )";
+                } elseif ($berkasFilter === 'uploaded_not_verified') {
+                        $where[] = "cs.email_verified_at IS NOT NULL";
+                        $where[] = "cs.id IN (
+                                SELECT calon_id
+                                FROM berkas_calon
+                                WHERE jenis_berkas IN ($jenisWajib)
+                                    AND deleted_at IS NULL
+                                GROUP BY calon_id
+                                HAVING COUNT(DISTINCT jenis_berkas) = $jumlahWajib
+                        )";
+                        $where[] = "cs.id NOT IN (
+                                SELECT calon_id
+                                FROM berkas_calon
+                                WHERE jenis_berkas IN ($jenisWajib)
+                                    AND status = 'verified'
+                                    AND deleted_at IS NULL
+                                GROUP BY calon_id
+                                HAVING COUNT(DISTINCT jenis_berkas) = $jumlahWajib
+                        )";
+                }
+
+        if ($emailFilter === 'unverified') {
+            $where[] = "cs.email_verified_at IS NULL";
+        }
+
+        if ($loginFilter === 'never_login') {
+            $where[] = "cs.id NOT IN (
+                SELECT DISTINCT calon_id
+                FROM berkas_calon
+                WHERE deleted_at IS NULL
+            )";
         }
 
         $whereStr = implode(' AND ', $where);
 
-        $joinSql = "
-            SELECT cs.*,
-                   sp_filter.id   AS seleksi_id,
-                   sp_filter.nama AS seleksi_nama
-            FROM {$this->table} cs
-            {$seleksiJoinType} JOIN seleksi_ppdb sp_filter
-                   ON sp_filter.tahun_ajaran_id = cs.tahun_ajaran_id
-                  AND DATE(cs.created_at) BETWEEN sp_filter.tanggal_mulai AND sp_filter.tanggal_selesai
-            WHERE $whereStr
-        ";
+        if ($seleksiId > 0) {
+            // Untuk periode terpilih, sertakan calon yang terhubung lewat hasil_seleksi
+            // agar data penawaran/duplikasi antarseleksi juga muncul di daftar calon.
+            // Gunakan literal integer (sudah di-cast) di JOIN ON untuk menghindari HY093.
+            $sid = (int)$seleksiId;
+            $joinSql = "
+                SELECT cs.*,
+                       sp_filter.id   AS seleksi_id,
+                       sp_filter.nama AS seleksi_nama
+                FROM {$this->table} cs
+                INNER JOIN seleksi_ppdb sp_filter
+                        ON sp_filter.id = {$sid}
+                LEFT JOIN hasil_seleksi hs_filter
+                        ON hs_filter.calon_id = cs.id
+                       AND hs_filter.seleksi_id = {$sid}
+                WHERE $whereStr
+                  AND (
+                        DATE(cs.created_at) BETWEEN sp_filter.tanggal_mulai AND sp_filter.tanggal_selesai
+                        OR hs_filter.id IS NOT NULL
+                  )
+            ";
+        } else {
+            $joinSql = "
+                SELECT cs.*,
+                       sp_filter.id   AS seleksi_id,
+                       sp_filter.nama AS seleksi_nama
+                FROM {$this->table} cs
+                {$seleksiJoinType} JOIN seleksi_ppdb sp_filter
+                       ON sp_filter.tahun_ajaran_id = cs.tahun_ajaran_id
+                      AND DATE(cs.created_at) BETWEEN sp_filter.tanggal_mulai AND sp_filter.tanggal_selesai
+                WHERE $whereStr
+            ";
+        }
 
         // count
         $countStmt = $this->pdo->prepare("SELECT COUNT(*) FROM ({$joinSql}) _c");
@@ -433,7 +515,11 @@ class CalonSiswaModel extends Model
         $sql = "
             UPDATE {$this->table} 
             SET email_verified_at = NOW(),
-                email_verification_token = NULL
+                email_verification_token = NULL,
+                status = CASE
+                    WHEN status = 'draft' THEN 'lengkap'
+                    ELSE status
+                END
             WHERE id = :id AND deleted_at IS NULL
         ";
         $stmt = $this->pdo->prepare($sql);
@@ -464,22 +550,94 @@ class CalonSiswaModel extends Model
     }
 
     /**
+     * Ambil periode seleksi yang memuat tanggal daftar calon.
+     * Dipakai untuk guard akses role panitia pada detail/edit data calon.
+     */
+    public function getSeleksiByCalonId(int $calonId): array|false
+    {
+        $sql = "
+            SELECT
+                sp.id,
+                sp.nama,
+                sp.tahun_ajaran_id,
+                sp.tanggal_mulai,
+                sp.tanggal_selesai,
+                sp.status
+            FROM {$this->table} cs
+            INNER JOIN seleksi_ppdb sp
+                    ON sp.tahun_ajaran_id = cs.tahun_ajaran_id
+                   AND DATE(cs.created_at) BETWEEN sp.tanggal_mulai AND sp.tanggal_selesai
+            WHERE cs.id = :calon_id
+              AND cs.deleted_at IS NULL
+            ORDER BY sp.tanggal_mulai DESC, sp.created_at DESC
+            LIMIT 1
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':calon_id' => $calonId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
+    }
+
+    /**
      * Statistik calon siswa per status
      * @param int $tahunAjaranId
      * @return array [status => count]
      */
-    public function getStatisticByStatus(int $tahunAjaranId): array
+    public function getStatisticByStatus(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT status, COUNT(*) as total
             FROM {$this->table}
             WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+              AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+              AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
             GROUP BY status
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    /**
+     * Statistik calon siswa per status dengan breakdown gender.
+     * @param int $tahunAjaranId
+     * @param string $status
+     * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
+     */
+    public function getAnalyticsByStatus(int $tahunAjaranId, string $status, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
+    {
+        $sql = "
+            SELECT
+                COUNT(*) as total,
+                SUM(CASE WHEN jenis_kelamin = 'L' THEN 1 ELSE 0 END) as laki,
+                SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as perempuan
+            FROM {$this->table}
+            WHERE tahun_ajaran_id = :tahun_ajaran_id
+              AND status = :status
+              AND deleted_at IS NULL
+              AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+              AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':status' => $status,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'total' => (int)($result['total'] ?? 0),
+            'laki' => (int)($result['laki'] ?? 0),
+            'perempuan' => (int)($result['perempuan'] ?? 0),
+        ];
     }
 
     /**
@@ -511,7 +669,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsRegistrants(int $tahunAjaranId): array
+    public function getAnalyticsRegistrants(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT
@@ -520,10 +678,16 @@ class CalonSiswaModel extends Model
                 SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as perempuan
             FROM {$this->table}
             WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+              AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+              AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -538,7 +702,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsVerified(int $tahunAjaranId): array
+    public function getAnalyticsVerified(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT
@@ -549,10 +713,16 @@ class CalonSiswaModel extends Model
             WHERE tahun_ajaran_id = :tahun_ajaran_id 
               AND email_verified_at IS NOT NULL
               AND deleted_at IS NULL
+                            AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+                            AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -568,7 +738,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsWithLogin(int $tahunAjaranId): array
+    public function getAnalyticsWithLogin(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT
@@ -583,10 +753,16 @@ class CalonSiswaModel extends Model
             )
             AND cs.tahun_ajaran_id = :tahun_ajaran_id 
             AND cs.deleted_at IS NULL
+            AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+            AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -597,21 +773,26 @@ class CalonSiswaModel extends Model
     }
 
     /**
-     * Jumlah pengunjung unik ke halaman PPDB (dari activity_log)
+     * Jumlah pengunjung unik (proxy: total calon) untuk periode PPDB terpilih.
      * @return int
      */
-    public function getUniqueVisitors(): int
+    public function getUniqueVisitors(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): int
     {
-        // Count distinct calon_siswa registrations (from any tahun ajaran)
-        // as proxy for unique visitors/registrants to PPDB
         $sql = "
             SELECT COUNT(*) as total
             FROM calon_siswa
             WHERE deleted_at IS NULL
+              AND tahun_ajaran_id = :tahun_ajaran_id
+              AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+              AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute();
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return (int)($result['total'] ?? 0);
@@ -622,7 +803,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId
      * @return array Array dengan keys: dates[], registrants[], verified[], with_login[]
      */
-    public function getDailyAnalyticsTrend(int $tahunAjaranId): array
+    public function getDailyAnalyticsTrend(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT 
@@ -631,13 +812,19 @@ class CalonSiswaModel extends Model
                 SUM(CASE WHEN email_verified_at IS NOT NULL THEN 1 ELSE 0 END) as verified_count,
                 SUM(CASE WHEN id IN (SELECT DISTINCT calon_id FROM berkas_calon WHERE deleted_at IS NULL) THEN 1 ELSE 0 END) as active_count
             FROM {$this->table}
-            WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+                        WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+                            AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+                            AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
             GROUP BY DATE(created_at)
             ORDER BY DATE(created_at) ASC
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Transform to cumulative counts for trend visualization
@@ -674,7 +861,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId
      * @return array Array dengan keys: dates[], daily_counts[]
      */
-    public function getDailyRegistrants(int $tahunAjaranId): array
+    public function getDailyRegistrants(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $sql = "
             SELECT 
@@ -682,13 +869,19 @@ class CalonSiswaModel extends Model
                 jenis_kelamin,
                 COUNT(*) as cnt
             FROM {$this->table}
-            WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+                        WHERE tahun_ajaran_id = :tahun_ajaran_id AND deleted_at IS NULL
+                            AND DATE(created_at) >= COALESCE(:tanggal_mulai, DATE(created_at))
+                            AND DATE(created_at) <= COALESCE(:tanggal_selesai, DATE(created_at))
             GROUP BY DATE(created_at), jenis_kelamin
             ORDER BY DATE(created_at) ASC, jenis_kelamin ASC
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
+        $stmt->execute([
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tanggal_mulai' => $tanggalMulai,
+            ':tanggal_selesai' => $tanggalSelesai,
+        ]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $dates = [];
@@ -721,29 +914,70 @@ class CalonSiswaModel extends Model
     }
 
     /**
-     * Distribusi pendaftar per provinsi, dengan breakdown jenis kelamin
+     * Distribusi pendaftar per provinsi lahir, dengan breakdown jenis kelamin
      * @param int $tahunAjaranId (0 = semua tahun ajaran)
      * @return array [{provinsi, total, laki, perempuan}] ordered by total DESC
      */
-    public function getDistribusiProvinsi(int $tahunAjaranId = 0): array
+    public function getDistribusiProvinsi(int $tahunAjaranId = 0, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
-        $where  = "deleted_at IS NULL AND provinsi IS NOT NULL AND provinsi <> ''";
+        $where  = "deleted_at IS NULL AND provinsi_lahir IS NOT NULL AND provinsi_lahir <> ''";
         $params = [];
 
         if ($tahunAjaranId > 0) {
             $where   .= ' AND tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
         }
+        if ($tanggalMulai !== null && $tanggalSelesai !== null) {
+            $where .= ' AND DATE(created_at) BETWEEN :tanggal_mulai AND :tanggal_selesai';
+            $params[':tanggal_mulai'] = $tanggalMulai;
+            $params[':tanggal_selesai'] = $tanggalSelesai;
+        }
 
         $stmt = $this->pdo->prepare("
             SELECT
-                provinsi,
+                provinsi_lahir AS provinsi,
                 COUNT(*) AS total,
                 SUM(jenis_kelamin = 'L') AS laki,
                 SUM(jenis_kelamin = 'P') AS perempuan
             FROM {$this->table}
             WHERE {$where}
-            GROUP BY provinsi
+            GROUP BY provinsi_lahir
+            ORDER BY total DESC
+        ");
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Distribusi pendaftar per kabupaten lahir, dengan breakdown jenis kelamin
+     * @param int $tahunAjaranId (0 = semua tahun ajaran)
+     * @return array [{kabupaten, provinsi, total, laki, perempuan}] ordered by total DESC
+     */
+    public function getDistribusiKabupatenLahir(int $tahunAjaranId = 0, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
+    {
+        $where  = "deleted_at IS NULL AND kota_lahir IS NOT NULL AND kota_lahir <> ''";
+        $params = [];
+
+        if ($tahunAjaranId > 0) {
+            $where   .= ' AND tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = $tahunAjaranId;
+        }
+        if ($tanggalMulai !== null && $tanggalSelesai !== null) {
+            $where .= ' AND DATE(created_at) BETWEEN :tanggal_mulai AND :tanggal_selesai';
+            $params[':tanggal_mulai'] = $tanggalMulai;
+            $params[':tanggal_selesai'] = $tanggalSelesai;
+        }
+
+        $stmt = $this->pdo->prepare("
+            SELECT
+                kota_lahir      AS kabupaten,
+                provinsi_lahir  AS provinsi,
+                COUNT(*) AS total,
+                SUM(jenis_kelamin = 'L') AS laki,
+                SUM(jenis_kelamin = 'P') AS perempuan
+            FROM {$this->table}
+            WHERE {$where}
+            GROUP BY kota_lahir, provinsi_lahir
             ORDER BY total DESC
         ");
         $stmt->execute($params);
@@ -755,7 +989,7 @@ class CalonSiswaModel extends Model
      * @param int $tahunAjaranId (0 = semua tahun ajaran)
      * @return array [{provinsi, total, laki, perempuan}] ordered by total DESC
      */
-    public function getDistribusiProvinsiDomisili(int $tahunAjaranId = 0): array
+    public function getDistribusiProvinsiDomisili(int $tahunAjaranId = 0, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $where  = "deleted_at IS NULL AND provinsi_domisili IS NOT NULL AND provinsi_domisili <> ''";
         $params = [];
@@ -763,6 +997,11 @@ class CalonSiswaModel extends Model
         if ($tahunAjaranId > 0) {
             $where   .= ' AND tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
+        }
+        if ($tanggalMulai !== null && $tanggalSelesai !== null) {
+            $where .= ' AND DATE(created_at) BETWEEN :tanggal_mulai AND :tanggal_selesai';
+            $params[':tanggal_mulai'] = $tanggalMulai;
+            $params[':tanggal_selesai'] = $tanggalSelesai;
         }
 
         $stmt = $this->pdo->prepare("
@@ -781,9 +1020,45 @@ class CalonSiswaModel extends Model
     }
 
     /**
+     * Distribusi pendaftar per kecamatan domisili, dengan breakdown jenis kelamin
+     * @param int $tahunAjaranId (0 = semua tahun ajaran)
+     * @return array [{kecamatan, kota, total, laki, perempuan}] ordered by total DESC
+     */
+    public function getDistribusiKecamatanDomisili(int $tahunAjaranId = 0, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
+    {
+        $where  = "deleted_at IS NULL AND kecamatan_domisili IS NOT NULL AND kecamatan_domisili <> ''";
+        $params = [];
+
+        if ($tahunAjaranId > 0) {
+            $where   .= ' AND tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = $tahunAjaranId;
+        }
+        if ($tanggalMulai !== null && $tanggalSelesai !== null) {
+            $where .= ' AND DATE(created_at) BETWEEN :tanggal_mulai AND :tanggal_selesai';
+            $params[':tanggal_mulai'] = $tanggalMulai;
+            $params[':tanggal_selesai'] = $tanggalSelesai;
+        }
+
+        $stmt = $this->pdo->prepare("
+            SELECT
+                kecamatan_domisili AS kecamatan,
+                kota_domisili      AS kota,
+                COUNT(*)           AS total,
+                SUM(jenis_kelamin = 'L') AS laki,
+                SUM(jenis_kelamin = 'P') AS perempuan
+            FROM {$this->table}
+            WHERE {$where}
+            GROUP BY kecamatan_domisili, kota_domisili
+            ORDER BY total DESC
+        ");
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Ambil koordinat domisili individual per pendaftar (yang memiliki lat/lon).
      */
-    public function getDomisiliCoordinates(int $tahunAjaranId = 0): array
+    public function getDomisiliCoordinates(int $tahunAjaranId = 0, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
     {
         $where  = "deleted_at IS NULL
                    AND lat_domisili IS NOT NULL AND lat_domisili <> 0
@@ -793,6 +1068,11 @@ class CalonSiswaModel extends Model
         if ($tahunAjaranId > 0) {
             $where .= ' AND tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
+        }
+        if ($tanggalMulai !== null && $tanggalSelesai !== null) {
+            $where .= ' AND DATE(created_at) BETWEEN :tanggal_mulai AND :tanggal_selesai';
+            $params[':tanggal_mulai'] = $tanggalMulai;
+            $params[':tanggal_selesai'] = $tanggalSelesai;
         }
 
         $stmt = $this->pdo->prepare("

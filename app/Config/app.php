@@ -214,19 +214,38 @@ function fotoUrl(string $fotoField = '', string $defaultType = 'guru'): string
         return '';
     }
 
-    // SMART HOST DETECTION: use urlCurrent() instead of APP_URL
-    $baseUrl = urlCurrent('');
+    $baseUrl = rtrim(urlCurrent(''), '/');
+    $fallback = $baseUrl . '/assets/img/avatar-placeholder.png';
 
-    // If foto already contains a full path starting with /uploads, prepend base URL
-    if (str_starts_with($fotoField, '/uploads/')) {
-        return $baseUrl . $fotoField;
+    $raw = trim($fotoField);
+    if ($raw === '') {
+        return $fallback;
     }
 
-    // Check if it has /uploads in the middle (e.g., "uploads/profile/foto.jpg")
-    if (str_contains($fotoField, '/uploads/')) {
-        return $baseUrl . '/' . ltrim($fotoField, '/');
+    // URL absolut dari storage eksternal
+    if (preg_match('/^https?:\/\//i', $raw)) {
+        return $raw;
     }
 
-    // Otherwise, assume it's just a filename and construct the path based on type
-    return $baseUrl . '/uploads/foto_' . $defaultType . '/' . $fotoField;
+    // Normalisasi separator + double slash (kecuali schema URL)
+    $normalized = str_replace('\\', '/', $raw);
+    $normalized = preg_replace('#(?<!:)/{2,}#', '/', $normalized) ?? $normalized;
+
+    // Jika value mengandung path uploads dalam bentuk apapun,
+    // ambil dari kemunculan TERAKHIR untuk mencegah duplikasi
+    // contoh rusak: /uploads/foto_siswa//uploads/foto_siswa/file.jpg
+    $uploadsPos = strripos($normalized, 'uploads/');
+    if ($uploadsPos !== false) {
+        $relative = substr($normalized, $uploadsPos);
+        $relative = ltrim($relative, '/');
+        return $baseUrl . '/' . $relative;
+    }
+
+    // Selain itu anggap filename murni
+    $filename = basename($normalized);
+    if ($filename === '' || $filename === '.' || $filename === '..') {
+        return $fallback;
+    }
+
+    return $baseUrl . '/uploads/foto_' . $defaultType . '/' . $filename;
 }

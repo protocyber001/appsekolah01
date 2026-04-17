@@ -74,6 +74,21 @@ abstract class Controller
      */
     protected function view(string $viewPath, array $data = [], array $scripts = []): void
     {
+        // Sinkronisasi role panitia PPDB untuk user guru agar view tidak perlu query DB.
+        if (isset($_SESSION['user']) && (string)($_SESSION['user']['role'] ?? '') === 'guru') {
+            $hasPpdbRole = (string)($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
+            if (!$hasPpdbRole && !empty($_SESSION['user']['id'])) {
+                try {
+                    $panitiaModel = new PanitiaModel();
+                    if ($panitiaModel->isPanitia((int)$_SESSION['user']['id'])) {
+                        $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
+                    }
+                } catch (Exception $e) {
+                    // Biarkan default non-panitia jika sinkronisasi gagal.
+                }
+            }
+        }
+
         // Auto-detect if guru is wali kelas (for sidebar menu)
         if (!isset($data['isWaliKelas']) && isset($_SESSION['user'])) {
             $user = $_SESSION['user'];

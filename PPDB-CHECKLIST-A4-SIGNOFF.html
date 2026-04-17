@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form Checklist PPDB - A4 Signoff</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #666;
+      --border: #333;
+      --bg-head: #f2f2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.35;
+      font-size: 12px;
+    }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 10mm 10mm 12mm;
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    .official-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 24mm 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .official-logo {
+      width: 22mm;
+      height: 22mm;
+      object-fit: contain;
+      border: 1px solid #999;
+      padding: 1.5mm;
+    }
+
+    .official-title {
+      text-align: center;
+    }
+
+    .official-title .line-1 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .official-title .line-2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .official-title .line-3,
+    .official-title .line-4 {
+      font-size: 10px;
+      color: #333;
+      margin-top: 1px;
+    }
+
+    .doc-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    .meta {
+      margin: 4px 0 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .meta-row .label {
+      width: 48mm;
+      font-weight: 600;
+    }
+
+    .meta-row .line {
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+      height: 16px;
+    }
+
+    .note {
+      margin: 6px 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-head);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .section-title {
+      margin: 10px 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .decision {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+
+    .decision-row {
+      margin: 3px 0;
+    }
+
+    .line-block {
+      border: 1px solid var(--border);
+      min-height: 24px;
+      margin-top: 4px;
+    }
+
+    .signatures {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sign-card {
+      border: 1px solid var(--border);
+      padding: 6px;
+      min-height: 86px;
+    }
+
+    .sign-card .title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sign-line {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      height: 18px;
+    }
+
+    .toolbar {
+      width: 210mm;
+      margin: 10px auto;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid #222;
+      background: #fff;
+      color: #111;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .prio {
+      display: inline-block;
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      padding: 0 4px;
+      margin-right: 4px;
+      font-size: 11px;
+      line-height: 1.25;
+      vertical-align: baseline;
+    }
+
+    .prio-high {
+      color: #7f1d1d;
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .prio-medium {
+      color: #78350f;
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .prio-low {
+      color: #14532d;
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      .toolbar {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .sheet {
+        margin: 0;
+        width: auto;
+        min-height: auto;
+        padding: 0;
+      }
+
+      th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" onclick="window.print()">Print A4</button>
+  </div>
+
+  <main class="sheet">
+    <header class="official-header">
+      <img
+        src="/assets/uploads/logo_1773188870_0001%20(1).jpg"
+        alt="Logo Sekolah"
+        class="official-logo"
+      >
+      <div class="official-title">
+        <div class="line-1">Formulir Operasional Resmi PPDB</div>
+        <div class="line-2">SMA N 1 PURWOREJO</div>
+        <div class="line-3">JALAN JENDERAL SOEDIRMAN | Telp: 081222333444 | Email: info@sman1purworejo.sch.id.test</div>
+        <div class="line-4">Website: https://sman1purworejo.sch.id.test</div>
+      </div>
+    </header>
+
+    <h1 class="doc-title">Checklist PPDB - A4 Signoff</h1>
+
+    <div class="meta">
+      <div class="meta-row"><div class="label">Periode Seleksi</div><div class="line"></div></div>
+      <div class="meta-row"><div class="label">Tanggal Cetak</div><div class="line"></div></div>
+      <div class="meta-row"><div class="label">Ketua Panitia</div><div class="line"></div></div>
+      <div class="meta-row"><div class="label">Admin Penanggung Jawab</div><div class="line"></div></div>
+    </div>
+
+    <div class="note">Status item: [ ] Belum, [x] Selesai. Isi PIC, jam selesai, dan paraf pada setiap item. Label prioritas: [H] Tinggi, [M] Menengah, [L] Rendah.</div>
+
+    <div class="section-title">Checklist Operasional (H-3 s.d H0)</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%">Fase</th>
+          <th style="width: 48%">Item Kontrol</th>
+          <th style="width: 9%">Status</th>
+          <th style="width: 11%">PIC</th>
+          <th style="width: 12%">Jam</th>
+          <th style="width: 10%">Paraf</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>H-3</td><td>Cek duplikat calon (email/no_kk/identitas)</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-3</td><td>Cek kelengkapan berkas wajib</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-3</td><td>Daftar isu calon bermasalah dikirim ke admin</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-3</td><td>Validasi akses data hanya periode yang benar</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-2</td><td>Semua berkas pending diputuskan (verified/rejected)</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-2</td><td>Berkas prestasi memiliki poin final</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-2</td><td>Validasi nilai komponen 0-100 selesai</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-2</td><td>Sinkron nilai akhir per seleksi selesai</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-1</td><td>Proses ranking resmi dijalankan</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-1</td><td>Cek tie-breaker dan borderline case</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-1</td><td>Kuota diterima/cadangan/ditolak tervalidasi</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H-1</td><td>Ringkasan final diserahkan ke admin</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td>Tepat 00:00 modul PPDB read-only aktif</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td>Tidak ada mutasi nilai/edit/upload/verifikasi/proses seleksi</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td>Halaman pengumuman tampil konsisten</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td>Notifikasi hasil terkirim sesuai target</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-high">H</span>Snapshot backup database sebelum publish tersimpan</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-high">H</span>Export rekap final calon/nilai/hasil seleksi tersimpan</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-high">H</span>Uji role admin/panitia/calon berhasil</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-high">H</span>Uji endpoint mutasi tertolak saat read-only</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-medium">M</span>PIC on-call pasca publish ditetapkan</td><td>[ ]</td><td></td><td></td><td></td></tr>
+        <tr><td>H0</td><td><span class="prio prio-medium">M</span>Arsip persetujuan final admin-panitia lengkap</td><td>[ ]</td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">Kontrol Role</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 70%">Kontrol Akses</th>
+          <th style="width: 10%">Status</th>
+          <th style="width: 12%">Verifikator</th>
+          <th style="width: 8%">Paraf</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Admin dapat melihat semua periode seleksi</td><td>[ ]</td><td></td><td></td></tr>
+        <tr><td>Panitia PPDB hanya akses periode aktif/transisi yang diizinkan</td><td>[ ]</td><td></td><td></td></tr>
+        <tr><td>Guru non-panitia tidak dapat mutasi PPDB</td><td>[ ]</td><td></td><td></td></tr>
+        <tr><td>Calon siswa hanya akses sesuai fase status</td><td>[ ]</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">Gate GO / NO-GO Pengumuman</div>
+    <table>
+      <thead>
+        <tr><th>Kriteria</th><th style="width: 18%">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Semua berkas final</td><td>[ ]</td></tr>
+        <tr><td>Semua nilai final</td><td>[ ]</td></tr>
+        <tr><td>Ranking final approved admin</td><td>[ ]</td></tr>
+        <tr><td>Jadwal pengumuman tervalidasi</td><td>[ ]</td></tr>
+        <tr><td>Read-only tervalidasi</td><td>[ ]</td></tr>
+      </tbody>
+    </table>
+
+    <div class="decision">
+      <div class="decision-row">Keputusan akhir: [ ] GO (boleh publish) &nbsp;&nbsp; [ ] NO-GO (tunda publish)</div>
+      <div class="decision-row">Alasan jika NO-GO:</div>
+      <div class="line-block"></div>
+    </div>
+
+    <div class="signatures">
+      <section class="sign-card">
+        <div class="title">Panitia PPDB</div>
+        <div>Nama:</div>
+        <div class="sign-line"></div>
+        <div>Tanda tangan:</div>
+        <div class="sign-line"></div>
+        <div>Tanggal/Jam:</div>
+        <div class="sign-line"></div>
+      </section>
+      <section class="sign-card">
+        <div class="title">Admin</div>
+        <div>Nama:</div>
+        <div class="sign-line"></div>
+        <div>Tanda tangan:</div>
+        <div class="sign-line"></div>
+        <div>Tanggal/Jam:</div>
+        <div class="sign-line"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

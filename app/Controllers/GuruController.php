@@ -426,11 +426,13 @@ class GuruController extends Controller
                 }
 
                 if ($this->isAjaxRequest()) {
-                    Response::success('Data guru berhasil diperbarui.');
+                    Response::success('Data guru berhasil diperbarui.', [
+                        'redirect' => url('/guru/' . $id)
+                    ]);
                     return;
                 } else {
                     $_SESSION['flash_success'] = 'Data guru berhasil diperbarui.';
-                    $this->redirect('/guru/' . $id . '/edit');
+                    $this->redirect('/guru/' . $id);
                     return;
                 }
             }

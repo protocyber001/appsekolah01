@@ -40,6 +40,34 @@ $ef = static function (mixed $val, ?callable $transform = null): string {
 
 $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
           || ($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
+
+$jenisBerkasPrestasi = [
+    'prestasi_olimpiade',
+    'prestasi_lomba_kabupaten',
+    'prestasi_lomba_provinsi',
+    'prestasi_lomba_nasional',
+    'prestasi_pelatihan',
+    'prestasi_kursus_bahasa'
+];
+
+$masterPrestasiRows = $masterPrestasi ?? [];
+$masterPrestasiMap = [];
+$masterJenis = [];
+$masterJenisLabel = [];
+foreach ($masterPrestasiRows as $m) {
+    $j = (string)($m['jenis_prestasi'] ?? '');
+    $t = (string)($m['tingkat'] ?? '');
+    $p = (int)($m['poin_base'] ?? 0);
+    if ($j === '' || $t === '') {
+        continue;
+    }
+    if (!isset($masterPrestasiMap[$j])) {
+        $masterPrestasiMap[$j] = [];
+        $masterJenis[] = $j;
+        $masterJenisLabel[$j] = ucwords(str_replace('_', ' ', $j));
+    }
+    $masterPrestasiMap[$j][$t] = $p;
+}
 ?>
 
 <div class="container-fluid mt-4">
@@ -80,7 +108,7 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
                     <h5 class="mb-0"><i class="fas fa-id-card"></i> Data Pribadi</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-borderless table-sm mb-0">
+                    <table class="table table-borderless table-sm mb-0 js-copy-personal-data">
                         <tbody>
                             <tr>
                                 <th class="text-muted" style="width:40%">ID Pendaftar</th>
@@ -110,7 +138,23 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
                             </tr>
                             <tr>
                                 <th class="text-muted">Tempat Lahir</th>
-                                <td><?= $ef($calon['tempat_lahir'] ?? null) ?></td>
+                                <td>
+                                    <?= $ef($calon['tempat_lahir'] ?? null) ?>
+                                    <?php
+                                        $lahirParts = array_filter([
+                                            $calon['desa_lahir']      ?? '',
+                                            $calon['kecamatan_lahir'] ?? '',
+                                            $calon['kota_lahir']      ?? '',
+                                            $calon['provinsi_lahir']  ?? '',
+                                        ]);
+                                        if (!empty($lahirParts)):
+                                    ?>
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-map-pin me-1"></i>
+                                        <?= htmlspecialchars(implode(', ', $lahirParts)) ?>
+                                    </div>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Jenis Kelamin</th>
@@ -271,6 +315,18 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
             fill: true, fillColor: '#f39c12', fillOpacity: 0.06,
             dashArray: '6, 4', interactive: false
         }).bindTooltip('Radius 10 km dari Sekolah', { sticky: true }).addTo(map);
+        L.circle([sekolahLat, sekolahLon], {
+            radius: 15000,
+            color: '#27ae60', weight: 2, opacity: 0.6,
+            fill: true, fillColor: '#2ecc71', fillOpacity: 0.04,
+            dashArray: '8, 5', interactive: false
+        }).bindTooltip('Radius 15 km dari Sekolah', { sticky: true }).addTo(map);
+        L.circle([sekolahLat, sekolahLon], {
+            radius: 20000,
+            color: '#2980b9', weight: 2, opacity: 0.5,
+            fill: true, fillColor: '#3498db', fillOpacity: 0.03,
+            dashArray: '10, 6', interactive: false
+        }).bindTooltip('Radius 20 km dari Sekolah', { sticky: true }).addTo(map);
 
         // Gambar rute otomatis via OSRM
         var routeInfoEl = document.getElementById('domisili-view-route-info');
@@ -307,7 +363,7 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
     </div>
 
     <!-- Berkas / Dokumen -->
-    <div class="card mb-4">
+    <div class="card mb-4" id="berkas-section">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="fas fa-file-alt"></i> Berkas/Dokumen Persyaratan</h5>
             <span class="badge bg-secondary"><?= count($berkas ?? []) ?> berkas</span>
@@ -397,14 +453,47 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
                                                         echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
                                                     ?>"
                                                     data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>"
+                                                    data-file-name="<?= htmlspecialchars((string)($b['nama_file_original'] ?? '-'), ENT_QUOTES) ?>"
                                                     title="Lihat file">
                                                 <i class="fas fa-eye"></i>
                                             </button>
                                             <?php if ($canVerify): ?>
-                                                <?php if (in_array($bStatus, ['pending', 'rejected'])): ?>
+                                                <?php 
+                                                    $isPrestasi = in_array($b['jenis_berkas'] ?? '', $jenisBerkasPrestasi);
+                                                    $canVerifyButton = in_array($bStatus, ['pending', 'rejected']) 
+                                                                     || ($isPrestasi && $bStatus === 'verified');
+                                                ?>
+                                                <?php if ($canVerifyButton): ?>
+                                                <?php 
+                                                    $isVerifiedPrestasi = $isPrestasi && $bStatus === 'verified';
+                                                    $verifyBtnTitle = $isVerifiedPrestasi ? 'Edit Verifikasi' : 'Verifikasi';
+                                                    $verifyBtnIcon = $isVerifiedPrestasi ? 'fa-edit' : 'fa-check';
+                                                ?>
                                                 <button class="btn btn-sm btn-success btn-verify-berkas"
-                                                        data-id="<?= (int)$b['id'] ?>" title="Verifikasi">
-                                                    <i class="fas fa-check"></i>
+                                                        data-id="<?= (int)$b['id'] ?>"
+                                                        data-jenis-berkas="<?= htmlspecialchars((string)($b['jenis_berkas'] ?? ''), ENT_QUOTES) ?>"
+                                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int)$b['id']), ENT_QUOTES) ?>"
+                                                        data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>"
+                                                        data-jenis-label="<?php
+                                                            $labelBerkas = [
+                                                                'ijazah'         => 'Ijazah',
+                                                                'akta_kelahiran' => 'Akta Kelahiran',
+                                                                'pas_foto'       => 'Pas Foto',
+                                                                'rapor'          => 'Rapor',
+                                                                'kk'             => 'Kartu Keluarga',
+                                                                'ktp_ortu'       => 'KTP Orang Tua',
+                                                                'prestasi_olimpiade'       => 'Bukti Mengikuti Olimpiade',
+                                                                'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
+                                                                'prestasi_lomba_provinsi'  => 'Bukti Lomba Provinsi',
+                                                                'prestasi_lomba_nasional'  => 'Bukti Lomba Nasional',
+                                                                'prestasi_pelatihan'       => 'Bukti Pelatihan',
+                                                                'prestasi_kursus_bahasa'   => 'Bukti Kursus Bahasa',
+                                                            ];
+                                                            echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
+                                                        ?>"
+                                                        data-file-name="<?= htmlspecialchars((string)($b['nama_file_original'] ?? '-'), ENT_QUOTES) ?>"
+                                                        title="<?= htmlspecialchars($verifyBtnTitle) ?>">
+                                                    <i class="fas <?= $verifyBtnIcon ?>"></i>
                                                 </button>
                                                 <?php endif; ?>
                                                 <?php if (in_array($bStatus, ['pending', 'verified'])): ?>
@@ -426,6 +515,96 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
     </div>
 
 </div><!-- end container-fluid -->
+
+<style>
+.js-copy-personal-data td {
+    cursor: copy;
+    transition: background-color .15s ease-in-out;
+}
+
+.js-copy-personal-data td:hover {
+    background-color: #f8f9fa;
+}
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    var table = document.querySelector('.js-copy-personal-data');
+    if (!table) return;
+
+    function showCopyFeedback(message, isError) {
+        var toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.position = 'fixed';
+        toast.style.right = '16px';
+        toast.style.bottom = '16px';
+        toast.style.zIndex = '1060';
+        toast.style.padding = '8px 12px';
+        toast.style.borderRadius = '6px';
+        toast.style.fontSize = '13px';
+        toast.style.boxShadow = '0 4px 14px rgba(0,0,0,0.15)';
+        toast.style.background = isError ? '#dc3545' : '#198754';
+        toast.style.color = '#fff';
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .15s ease-in-out';
+        document.body.appendChild(toast);
+
+        requestAnimationFrame(function () { toast.style.opacity = '1'; });
+        setTimeout(function () {
+            toast.style.opacity = '0';
+            setTimeout(function () {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 160);
+        }, 1200);
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        return new Promise(function (resolve, reject) {
+            var temp = document.createElement('textarea');
+            temp.value = text;
+            temp.setAttribute('readonly', 'readonly');
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                var ok = document.execCommand('copy');
+                document.body.removeChild(temp);
+                ok ? resolve() : reject(new Error('Copy failed'));
+            } catch (e) {
+                document.body.removeChild(temp);
+                reject(e);
+            }
+        });
+    }
+
+    table.addEventListener('click', function (event) {
+        var td = event.target.closest('td');
+        if (!td || !table.contains(td)) return;
+
+        if (event.target.closest('a')) {
+            event.preventDefault();
+        }
+
+        var text = (td.innerText || td.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!text || text === 'Belum diisi') return;
+
+        copyText(text)
+            .then(function () {
+                showCopyFeedback('Data berhasil disalin', false);
+            })
+            .catch(function () {
+                showCopyFeedback('Gagal menyalin data', true);
+            });
+    });
+})();
+</script>
 
 <!-- Modal Lihat Berkas -->
 <div class="modal fade" id="modalLihatBerkas" tabindex="-1" aria-labelledby="modalLihatBerkasLabel" aria-hidden="true">
@@ -488,6 +667,88 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
 </script>
 
 <?php if ($canVerify): ?>
+<!-- Modal: Verifikasi Berkas Prestasi + Penilaian -->
+<div class="modal fade" id="modalVerifyPrestasi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 92vw;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-award text-success me-2"></i>Verifikasi Bukti Prestasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2">
+                    Nilai poin mengikuti data master pada tabel <strong>poin_prestasi_master</strong>.
+                </div>
+                <div class="border rounded p-2 mb-3 bg-light">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="small"><strong>Jenis Berkas:</strong> <span id="verifyJenisBerkasLabel">-</span></div>
+                        <div class="small"><strong>Nama File:</strong> <span id="verifyNamaFileLabel">-</span></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="btnViewBerkasInVerify">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </div>
+                    <div id="verifyInlinePreviewWrap" class="mt-2" style="display:none;">
+                        <embed id="verifyInlinePreviewPdf" src="" type="application/pdf"
+                               style="width:100%;height:420px;border:1px solid #dee2e6;border-radius:6px;display:none;">
+                        <div id="verifyInlinePreviewImgWrap" style="display:none;max-height:420px;overflow:auto;text-align:center;border:1px solid #dee2e6;border-radius:6px;padding:8px;background:#fff;">
+                            <img id="verifyInlinePreviewImg" src="" alt="Preview Berkas" style="max-width:100%;object-fit:contain;">
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Jenis Prestasi <span class="text-danger">*</span></label>
+                        <select id="verifyJenisPrestasi" class="form-select">
+                            <option value="">-- Pilih Jenis --</option>
+                            <?php foreach ($masterJenis as $jenis): ?>
+                                <option value="<?= htmlspecialchars($jenis, ENT_QUOTES) ?>"><?= htmlspecialchars($masterJenisLabel[$jenis] ?? $jenis) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tingkat <span class="text-danger">*</span></label>
+                        <select id="verifyTingkatPrestasi" class="form-select">
+                            <option value="">-- Pilih Tingkat --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Peringkat <span class="text-danger">*</span></label>
+                        <select id="verifyPeringkatPrestasi" class="form-select">
+                            <option value="1st">Juara 1</option>
+                            <option value="2nd">Juara 2</option>
+                            <option value="3rd">Juara 3</option>
+                            <option value="peserta">Peserta</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Poin Dasar Master</label>
+                        <input type="number" id="verifyPoinBase" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Poin Prestasi Final</label>
+                        <input type="number" id="verifyPoinFinal" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tanggal Pencapaian</label>
+                        <input type="date" id="verifyTanggalPrestasi" class="form-control" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Catatan Verifikasi</label>
+                        <input type="text" id="verifyCatatanPrestasi" class="form-control" maxlength="255" placeholder="Opsional">
+                    </div>
+                </div>
+                <div id="verifyPrestasiError" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" id="btnKonfirmasiVerifyPrestasi" class="btn btn-success">
+                    <i class="fas fa-check"></i> Verifikasi + Simpan Nilai
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal: Tolak Berkas -->
 <div class="modal fade" id="modalTolakBerkas" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -517,6 +778,31 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
 <script>
 (function () {
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    const masterMap = <?= json_encode($masterPrestasiMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+    const jenisPrestasiBerkas = new Set([
+        'prestasi_olimpiade',
+        'prestasi_lomba_kabupaten',
+        'prestasi_lomba_provinsi',
+        'prestasi_lomba_nasional',
+        'prestasi_pelatihan',
+        'prestasi_kursus_bahasa'
+    ]);
+    const peringkatMultiplier = {
+        '1st': 1.00,
+        '2nd': 0.80,
+        '3rd': 0.60,
+        'peserta': 0.30
+    };
+    const defaultPresetByBerkas = {
+        prestasi_olimpiade: { jenisCandidates: ['olimpiade_sains', 'kompetisi_akademik'], tingkat: 'nasional', peringkat: '1st' },
+        prestasi_lomba_kabupaten: { jenisCandidates: ['kompetisi_akademik', 'lomba_inovasi', 'prestasi_olahraga'], tingkat: 'kabupaten', peringkat: '1st' },
+        prestasi_lomba_provinsi: { jenisCandidates: ['kompetisi_akademik', 'lomba_inovasi', 'prestasi_olahraga'], tingkat: 'provinsi', peringkat: '1st' },
+        prestasi_lomba_nasional: { jenisCandidates: ['kompetisi_akademik', 'lomba_inovasi', 'prestasi_olahraga'], tingkat: 'nasional', peringkat: '1st' },
+        prestasi_pelatihan: { jenisCandidates: ['sertifikat_keahlian', 'penghargaan_sekolah'], tingkat: 'nasional', peringkat: 'peserta' },
+        prestasi_kursus_bahasa: { jenisCandidates: ['sertifikat_kursus', 'sertifikat_keahlian'], tingkat: 'nasional', peringkat: 'peserta' }
+    };
+    let verifyPrestasiId = null;
+    let verifyPreviewCtx = { url: '', mime: '', jenisLabel: '-', fileName: '-' };
 
     async function doPost(url, extra) {
         const fd = new FormData();
@@ -531,16 +817,138 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
     }
 
     function notify(type, msg) {
-        if (window.UI?.toast) { UI.toast(msg, type); return; }
+        if (window.UI?.toast) { UI.toast(type, msg); return; }
         alert(msg);
     }
+
+    function renderVerifyInlinePreview() {
+        const url = verifyPreviewCtx.url || '';
+        const mime = verifyPreviewCtx.mime || '';
+        if (!url) return;
+
+        const previewWrap = document.getElementById('verifyInlinePreviewWrap');
+        const previewPdf = document.getElementById('verifyInlinePreviewPdf');
+        const previewImgWrap = document.getElementById('verifyInlinePreviewImgWrap');
+        const previewImg = document.getElementById('verifyInlinePreviewImg');
+
+        const isPdf = mime === 'application/pdf' || /\.pdf($|\?)/i.test(url);
+        previewWrap.style.display = '';
+        if (isPdf) {
+            previewPdf.src = url;
+            previewPdf.style.display = 'block';
+            previewImgWrap.style.display = 'none';
+            previewImg.removeAttribute('src');
+        } else {
+            previewImg.src = url;
+            previewImgWrap.style.display = 'block';
+            previewPdf.style.display = 'none';
+            previewPdf.removeAttribute('src');
+        }
+    }
+
+    function refillTingkatOptions(jenis) {
+        const select = document.getElementById('verifyTingkatPrestasi');
+        select.innerHTML = '<option value="">-- Pilih Tingkat --</option>';
+        const levels = masterMap[jenis] ? Object.keys(masterMap[jenis]) : [];
+        levels.forEach(function (lv) {
+            const opt = document.createElement('option');
+            opt.value = lv;
+            opt.textContent = lv.charAt(0).toUpperCase() + lv.slice(1);
+            select.appendChild(opt);
+        });
+    }
+
+    function recalcPoin() {
+        const jenis = document.getElementById('verifyJenisPrestasi').value;
+        const tingkat = document.getElementById('verifyTingkatPrestasi').value;
+        const peringkat = document.getElementById('verifyPeringkatPrestasi').value;
+        const base = (masterMap[jenis] && typeof masterMap[jenis][tingkat] !== 'undefined')
+            ? Number(masterMap[jenis][tingkat])
+            : 0;
+        const mult = peringkatMultiplier[peringkat] ?? 0;
+        const finalPoin = Math.round(base * mult);
+
+        document.getElementById('verifyPoinBase').value = String(base);
+        document.getElementById('verifyPoinFinal').value = String(finalPoin);
+    }
+
+    function pickFirstMasterJenis() {
+        const keys = Object.keys(masterMap || {});
+        return keys.length > 0 ? keys[0] : '';
+    }
+
+    function chooseJenisFromCandidates(candidates) {
+        for (const c of (candidates || [])) {
+            if (masterMap[c]) return c;
+        }
+        return pickFirstMasterJenis();
+    }
+
+    function setDefaultPrestasiByBerkas(jenisBerkas) {
+        const preset = defaultPresetByBerkas[jenisBerkas] || null;
+        const jenis = preset
+            ? chooseJenisFromCandidates(preset.jenisCandidates)
+            : pickFirstMasterJenis();
+
+        document.getElementById('verifyJenisPrestasi').value = jenis;
+        refillTingkatOptions(jenis);
+
+        const tingkatSelect = document.getElementById('verifyTingkatPrestasi');
+        const desiredTingkat = preset?.tingkat || '';
+        if (desiredTingkat && masterMap[jenis] && typeof masterMap[jenis][desiredTingkat] !== 'undefined') {
+            tingkatSelect.value = desiredTingkat;
+        } else {
+            tingkatSelect.value = tingkatSelect.options.length > 1 ? tingkatSelect.options[1].value : '';
+        }
+
+        document.getElementById('verifyPeringkatPrestasi').value = preset?.peringkat || '1st';
+        recalcPoin();
+    }
+
+    document.getElementById('verifyJenisPrestasi')?.addEventListener('change', function () {
+        refillTingkatOptions(this.value);
+        recalcPoin();
+    });
+    document.getElementById('verifyTingkatPrestasi')?.addEventListener('change', recalcPoin);
+    document.getElementById('verifyPeringkatPrestasi')?.addEventListener('change', recalcPoin);
 
     // ── Verifikasi ──────────────────────────────────────────────────────────
     document.querySelectorAll('.btn-verify-berkas').forEach(btn => {
         btn.addEventListener('click', async function () {
-            if (!confirm('Verifikasi berkas ini sebagai sah?')) return;
+            const jenisBerkas = this.dataset.jenisBerkas || '';
             const id   = this.dataset.id;
             const self = this;
+            if (jenisPrestasiBerkas.has(jenisBerkas)) {
+                verifyPrestasiId = id;
+                verifyPreviewCtx = {
+                    url: this.dataset.url || '',
+                    mime: this.dataset.mime || '',
+                    jenisLabel: this.dataset.jenisLabel || jenisBerkas || '-',
+                    fileName: this.dataset.fileName || '-',
+                };
+
+                document.getElementById('verifyJenisBerkasLabel').textContent = verifyPreviewCtx.jenisLabel;
+                document.getElementById('verifyNamaFileLabel').textContent = verifyPreviewCtx.fileName;
+
+                const previewWrap = document.getElementById('verifyInlinePreviewWrap');
+                const previewPdf = document.getElementById('verifyInlinePreviewPdf');
+                const previewImgWrap = document.getElementById('verifyInlinePreviewImgWrap');
+                const previewImg = document.getElementById('verifyInlinePreviewImg');
+                previewWrap.style.display = 'none';
+                previewPdf.style.display = 'none';
+                previewPdf.removeAttribute('src');
+                previewImgWrap.style.display = 'none';
+                previewImg.removeAttribute('src');
+
+                document.getElementById('verifyPrestasiError').style.display = 'none';
+                document.getElementById('verifyCatatanPrestasi').value = '';
+                setDefaultPrestasiByBerkas(jenisBerkas);
+                new bootstrap.Modal(document.getElementById('modalVerifyPrestasi')).show();
+                renderVerifyInlinePreview();
+                return;
+            }
+
+            if (!confirm('Verifikasi berkas ini sebagai sah?')) return;
             self.disabled = true;
             try {
                 const res = await doPost('/admin/ppdb/berkas/' + id + '/verify', {});
@@ -556,6 +964,52 @@ $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
                 self.disabled = false;
             }
         });
+    });
+
+    document.getElementById('btnViewBerkasInVerify')?.addEventListener('click', function () {
+        renderVerifyInlinePreview();
+    });
+
+    document.getElementById('btnKonfirmasiVerifyPrestasi')?.addEventListener('click', async function () {
+        const jenis = document.getElementById('verifyJenisPrestasi').value;
+        const tingkat = document.getElementById('verifyTingkatPrestasi').value;
+        const peringkat = document.getElementById('verifyPeringkatPrestasi').value;
+        const poin = Number(document.getElementById('verifyPoinFinal').value || '0');
+        const tanggal = document.getElementById('verifyTanggalPrestasi').value;
+        const catatan = document.getElementById('verifyCatatanPrestasi').value.trim();
+        const err = document.getElementById('verifyPrestasiError');
+
+        if (!verifyPrestasiId) return;
+        if (!jenis || !tingkat || !peringkat || poin < 0) {
+            err.textContent = 'Jenis, tingkat, peringkat, dan poin prestasi wajib valid.';
+            err.style.display = '';
+            return;
+        }
+
+        this.disabled = true;
+        try {
+            const res = await doPost('/admin/ppdb/berkas/' + verifyPrestasiId + '/verify', {
+                jenis_prestasi: jenis,
+                tingkat: tingkat,
+                peringkat: peringkat,
+                poin_prestasi: String(poin),
+                tanggal_pencapaian: tanggal,
+                catatan: catatan
+            });
+            if (res.success) {
+                bootstrap.Modal.getInstance(document.getElementById('modalVerifyPrestasi')).hide();
+                notify('success', res.message);
+                setTimeout(() => location.reload(), 900);
+            } else {
+                err.textContent = res.message ?? 'Gagal memverifikasi berkas prestasi.';
+                err.style.display = '';
+                this.disabled = false;
+            }
+        } catch (_) {
+            err.textContent = 'Terjadi kesalahan jaringan.';
+            err.style.display = '';
+            this.disabled = false;
+        }
     });
 
     // ── Tolak (buka modal) ──────────────────────────────────────────────────

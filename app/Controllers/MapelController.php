@@ -54,6 +54,36 @@ class MapelController extends Controller
     }
 
     /**
+     * Halaman detail mata pelajaran
+    */
+    public function show(int $id): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+
+        $mapel = $this->model->findById($id);
+        if (!$mapel) {
+            $this->setFlash('error', 'Mata pelajaran tidak ditemukan');
+            $this->redirect('/mapel');
+            return;
+        }
+
+        $pengampu = $this->model->getGuruByMapel($id);
+        $usageCount = $this->model->countUsageInJadwal($id);
+
+        $this->view('mapel/show', [
+            'title' => 'Detail Mata Pelajaran',
+            'mapel' => $mapel,
+            'pengampu' => $pengampu,
+            'usageCount' => $usageCount,
+            'breadcrumbs' => [
+                ['label' => 'Mata Pelajaran', 'url' => url('/mapel')],
+                ['label' => htmlspecialchars($mapel['nama'] ?? 'Detail'), 'url' => null]
+            ]
+        ], ['mapel']);
+    }
+
+    /**
      * Proses simpan mata pelajaran baru
 */
     public function store(): void
@@ -243,11 +273,11 @@ class MapelController extends Controller
                 $this->model->syncGuruPengampu($id, $guruIds);
                 if ($this->isAjaxRequest()) {
                     Response::success('Mata pelajaran berhasil diupdate', [
-                    'redirect' => url('/mapel')
+                    'redirect' => url('/mapel/' . $id)
                     ]);
                 } else {
                     $this->setFlash('success', 'Mata pelajaran berhasil diupdate');
-                    $this->redirect('/mapel');
+                    $this->redirect('/mapel/' . $id);
                 }
             } else {
                 if ($this->isAjaxRequest()) {

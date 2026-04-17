@@ -71,19 +71,37 @@
                     <!-- Status Badge -->
                     <div class="mb-4 text-center">
                         <?php 
-                        $statusBadge = match($hasilSeleksi['status']) {
-                            'diterima' => ['success', 'DITERIMA', 'fas fa-check-circle'],
-                            'ditolak' => ['danger', 'DITOLAK', 'fas fa-times-circle'],
-                            'cadangan' => ['warning', 'CADANGAN', 'fas fa-hourglass-half'],
-                            default => ['secondary', $hasilSeleksi['status'], 'fas fa-circle']
-                        };
+                        $targetSeleksiName = $offerTargetSeleksiName ?? '';
+                        $isPending = $offerIsPending ?? false;
+                        if ($hasilSeleksi['status_seleksi'] === 'cadangan' && $targetSeleksiName !== '' && $isPending) {
+                            $statusBadge = ['warning', 'Ditawari untuk menjadi Calon Peserta Test ' . $targetSeleksiName, 'fas fa-envelope-open-text'];
+                        } elseif ($hasilSeleksi['status_seleksi'] === 'cadangan' && $targetSeleksiName !== '') {
+                            $statusBadge = ['info', 'Calon Peserta Test ' . $targetSeleksiName, 'fas fa-user-check'];
+                        } else {
+                            $statusBadge = match($hasilSeleksi['status_seleksi']) {
+                                'diterima' => ['success', 'DITERIMA', 'fas fa-check-circle'],
+                                'ditolak'  => ['danger',  'DITOLAK',  'fas fa-times-circle'],
+                                'cadangan' => ['warning', 'CADANGAN', 'fas fa-hourglass-half'],
+                                default    => ['secondary', $hasilSeleksi['status_seleksi'], 'fas fa-circle']
+                            };
+                        }
                         ?>
                         <div class="badge badge-<?= $statusBadge[0] ?> badge-lg p-3 mb-3">
                             <i class="<?= $statusBadge[2] ?> me-2"></i>
-                            <span style="font-size: 18px; font-weight: bold;">
+                            <span style="font-size: 18px; font-weight: bold; white-space: normal;">
                                 <?= $statusBadge[1] ?>
                             </span>
                         </div>
+                        <?php if ($isPending && $targetSeleksiName !== ''): ?>
+                        <div class="mt-1">
+                            <small class="text-muted">
+                                Jika ingin menerima tawaran ini silahkan
+                                <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES) ?>">
+                                    <i class="fas fa-inbox me-1"></i>Buka Inbox
+                                </a>
+                            </small>
+                        </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Info Detail -->
@@ -99,8 +117,8 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold text-muted">Nilai Tes</label>
                             <p class="h6">
-                                <?php if ($hasilSeleksi['nilai_tes'] !== null): ?>
-                                    <strong><?= number_format($hasilSeleksi['nilai_tes'], 2) ?></strong>
+                                <?php if (($hasilSeleksi['nilai_akhir'] ?? null) !== null): ?>
+                                    <strong><?= number_format((float)$hasilSeleksi['nilai_akhir'], 2) ?></strong>
                                 <?php else: ?>
                                     <span class="text-muted">-</span>
                                 <?php endif; ?>
@@ -131,7 +149,7 @@
             </div>
 
             <!-- Langkah Selanjutnya -->
-            <?php if ($hasilSeleksi !== null && $hasilSeleksi['status'] === 'diterima'): ?>
+            <?php if ($hasilSeleksi !== null && ($hasilSeleksi['status_seleksi'] ?? '') === 'diterima'): ?>
             <div class="card">
                 <div class="card-header bg-white border-bottom">
                     <h5 class="mb-0">Langkah Selanjutnya</h5>

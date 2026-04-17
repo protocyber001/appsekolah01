@@ -27,7 +27,7 @@
             <div class="card">
                 <div class="card-body">
                     <form id="form-tahun-ajaran" 
-                          data-action="<?= url("/tahun-ajaran/{$tahunAjaran['id']}/edit") ?>"
+                          data-action="<?= url("/tahun-ajaran/" . (int)$tahunAjaran['id'] . "/edit") ?>"
                           method="POST">
                         
                         <!-- CSRF Token -->
