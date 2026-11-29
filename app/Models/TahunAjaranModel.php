@@ -47,9 +47,10 @@ class TahunAjaranModel extends Model
     /**
      * Set tahun ajaran sebagai aktif (hanya satu yang aktif)
      *
-     * @param  int $id ID tahun ajaran
+     * @param int $id ID tahun ajaran
+     *
      * @return bool TRUE jika berhasil
-*/
+     */
     public function setAktif(int $id): bool
     {
         try {
@@ -81,9 +82,10 @@ class TahunAjaranModel extends Model
     /**
      * Cek apakah tahun ajaran sudah dipakai di modul lain
      *
-     * @param  int $id ID tahun ajaran
+     * @param int $id ID tahun ajaran
+     *
      * @return array Jumlah penggunaan per tabel
-*/
+     */
     public function isUsed(int $id): array
     {
         $result = [
@@ -115,7 +117,8 @@ class TahunAjaranModel extends Model
             $stmt->execute([':id' => $id]);
             $result['jadwal'] = (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
         // Total
-            $result['total'] = $result['spp'] + $result['nilai'] + $result['absensi'] + $result['jadwal'];
+            $result['total'] = $result['spp'] + $result['nilai']
+                + $result['absensi'] + $result['jadwal'];
         } catch (\Exception $e) {
         // Jika table tidak ada, return 0
             return $result;
@@ -127,11 +130,12 @@ class TahunAjaranModel extends Model
     /**
      * Cek apakah kombinasi tahun + semester sudah ada (unique)
      *
-     * @param  string $tahun Format: "2025/2026"
-     * @param  string $semester "1" atau "2"
-     * @param  int $exceptId Exclude ID tertentu (untuk update)
+     * @param string $tahun Format: "2025/2026"
+     * @param string $semester "1" atau "2"
+     * @param int $exceptId Exclude ID tertentu (untuk update)
+     *
      * @return bool TRUE jika unique (belum ada), FALSE jika sudah ada
-*/
+     */
     public function isUnique(string $tahun, string $semester, int $exceptId = 0): bool
     {
         $sql = "
@@ -154,13 +158,15 @@ class TahunAjaranModel extends Model
     /**
      * Insert tahun ajaran baru
      *
-     * @param  array $data Data tahun ajaran (tahun, semester, tanggal_mulai, tanggal_selesai)
+     * @param array $data Data tahun ajaran (tahun, semester, tanggal_mulai, tanggal_selesai)
+     *
      * @return int ID tahun ajaran yang baru dibuat
-*/
+     */
     public function insertTahunAjaran(array $data): int
     {
         $sql = "
-            INSERT INTO tahun_ajaran (tahun, semester, tanggal_mulai, tanggal_selesai, is_active, created_at, updated_at)
+            INSERT INTO tahun_ajaran (tahun, semester, tanggal_mulai,
+                tanggal_selesai, is_active, created_at, updated_at)
             VALUES (:tahun, :semester, :tanggal_mulai, :tanggal_selesai, 0, NOW(), NOW())
         ";
         $stmt = $this->pdo->prepare($sql);
@@ -176,10 +182,11 @@ class TahunAjaranModel extends Model
     /**
      * Update tahun ajaran
      *
-     * @param  int $id ID tahun ajaran
-     * @param  array $data Data yang akan diupdate
+     * @param int $id ID tahun ajaran
+     * @param array $data Data yang akan diupdate
+     *
      * @return bool TRUE jika berhasil
-*/
+     */
     public function updateTahunAjaran(int $id, array $data): bool
     {
         $sql = "
@@ -205,9 +212,10 @@ class TahunAjaranModel extends Model
     /**
      * Delete tahun ajaran (hard delete - tidak soft delete)
      *
-     * @param  int $id ID tahun ajaran
+     * @param int $id ID tahun ajaran
+     *
      * @return bool TRUE jika berhasil
-*/
+     */
     public function deleteTahunAjaran(int $id): bool
     {
         $sql = "DELETE FROM tahun_ajaran WHERE id = :id";

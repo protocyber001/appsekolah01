@@ -12,7 +12,7 @@ class PanitiaModel extends Model
 {
     protected string $table    = 'ppdb_panitia';
     protected string $pk       = 'id';
-    protected bool   $softDelete = true;
+    protected bool $softDelete = true;
 
     /**
      * Ambil semua panitia aktif beserta data guru dan user

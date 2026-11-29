@@ -18,8 +18,10 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Get pembayaran calon untuk seleksi tertentu
+     *
      * @param int $calonId
      * @param int $seleksiId
+     *
      * @return array|false
      */
     public function getByCalon(int $calonId, int $seleksiId): array|false
@@ -38,7 +40,9 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Get riwayat pembayaran calon (semua periode)
+     *
      * @param int $calonId
+     *
      * @return array
      */
     public function getHistoryByCalon(int $calonId): array
@@ -57,8 +61,10 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Get pembayaran dengan status pending
+     *
      * @param int $page
      * @param int $perPage
+     *
      * @return array
      */
     public function getPending(int $page = 1, int $perPage = 20): array
@@ -69,6 +75,7 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Get pembayaran pending kadaluarsa (expired)
+     *
      * @return array
      */
     public function getExpired(): array
@@ -90,8 +97,10 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Verify pembayaran
+     *
      * @param int $pembayaranId
      * @param int $verifiedById User ID yang verify
+     *
      * @return bool
      */
     public function verify(int $pembayaranId, int $verifiedById): bool
@@ -111,8 +120,10 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Update status pembayaran
+     *
      * @param int $pembayaranId
      * @param string $status 'pending', 'verified', 'expired', 'refunded', 'gratis'
+     *
      * @return bool
      */
     public function updateStatus(int $pembayaranId, string $status): bool
@@ -129,9 +140,11 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Update status pembayaran dari gateway callback
+     *
      * @param int $pembayaranId
      * @param string $noReferensi Transaction/Invoice ID dari gateway
      * @param string $status Payment status dari gateway
+     *
      * @return bool
      */
     public function updateFromGateway(int $pembayaranId, string $noReferensi, string $status): bool
@@ -166,7 +179,9 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Get pembayaran dengan detail calon
+     *
      * @param int $pembayaranId
+     *
      * @return array|false
      */
     public function getWithCalonData(int $pembayaranId): array|false
@@ -195,7 +210,9 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Hitung total pembayaran per status
+     *
      * @param int $seleksiId
+     *
      * @return array [status => count]
      */
     public function countByStatus(int $seleksiId): array
@@ -214,8 +231,10 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Hitung total nominal pembayaran (untuk laporan)
+     *
      * @param int $seleksiId
      * @param string $status 'verified', atau '' untuk semua
+     *
      * @return float
      */
     public function getTotalNominal(int $seleksiId, string $status = 'verified'): float
@@ -243,7 +262,9 @@ class PembayaranPendaftaranModel extends Model
 
     /**
      * Mark expired pembayaran
+     *
      * @param int $pembayaranId
+     *
      * @return bool
      */
     public function markExpired(int $pembayaranId): bool
