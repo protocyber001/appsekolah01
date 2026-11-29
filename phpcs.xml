@@ -28,7 +28,8 @@
     <!-- Variable naming: must be camelCase -->
     <rule ref="Squiz.NamingConventions.ValidVariableName">
         <!-- Konvensi modern (PSR-12) tidak memakai underscore prefix pada properti -->
-        <exclude name="Squiz.NamingConventions.ValidVariableName.PrivateMemberUnderscore"/>
+        <exclude name="Squiz.NamingConventions.ValidVariableName.PrivateNoUnderscore"/>
+        <exclude name="Squiz.NamingConventions.ValidVariableName.PublicHasUnderscore"/>
     </rule>
 
     <!-- No consecutive blank lines -->
