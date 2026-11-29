@@ -354,8 +354,10 @@ class HasilSeleksiModel extends Model
         $schoolLat = $schoolCoords['lat'];
         $schoolLon = $schoolCoords['lon'];
 
-        if ($applyDomisili && $remainingAcceptedQuota > 0 && $radiusDomisiliKm > 0
-            && $schoolLat !== null && $schoolLon !== null) {
+        if (
+            $applyDomisili && $remainingAcceptedQuota > 0 && $radiusDomisiliKm > 0
+            && $schoolLat !== null && $schoolLon !== null
+        ) {
             $withinRadius = [];
             $outsideRadius = [];
 
@@ -364,12 +366,14 @@ class HasilSeleksiModel extends Model
                     continue;
                 }
 
-                if ($this->isWithinRadius(
-                    $row,
-                    (float)$schoolLat,
-                    (float)$schoolLon,
-                    $radiusDomisiliKm
-                )) {
+                if (
+                    $this->isWithinRadius(
+                        $row,
+                        (float)$schoolLat,
+                        (float)$schoolLon,
+                        $radiusDomisiliKm
+                    )
+                ) {
                     $withinRadius[] = $row;
                 } else {
                     $outsideRadius[] = $row;

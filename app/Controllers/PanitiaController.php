@@ -70,7 +70,10 @@ class PanitiaController extends Controller
         // Cek sudah ada belum (aktif)
         if ($this->panitiaModel->isAlreadyPanitia($userId)) {
             http_response_code(422);
-            exit(json_encode(['success' => false, 'message' => 'Guru ini sudah menjadi Panitia PPDB']));
+            exit(json_encode([
+                'success' => false,
+                'message' => 'Guru ini sudah menjadi Panitia PPDB',
+            ]));
         }
 
         $authUser = $this->authUser();
@@ -81,7 +84,10 @@ class PanitiaController extends Controller
             exit(json_encode(['success' => false, 'message' => 'Gagal menyimpan data']));
         }
 
-        exit(json_encode(['success' => true, 'message' => 'Guru berhasil ditambahkan sebagai Panitia PPDB']));
+        exit(json_encode([
+            'success' => true,
+            'message' => 'Guru berhasil ditambahkan sebagai Panitia PPDB',
+        ]));
     }
 
     /**
