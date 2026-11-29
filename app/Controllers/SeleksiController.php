@@ -54,7 +54,10 @@ class SeleksiController extends Controller
 
         return [
             'max_lolos' => max(0, (int)$this->pengaturanModel->getValue($keys['max_lolos'], '0')),
-            'prestasi_auto_top' => max(0, (int)$this->pengaturanModel->getValue($keys['prestasi_auto_top'], '20')),
+            'prestasi_auto_top' => max(
+                0,
+                (int)$this->pengaturanModel->getValue($keys['prestasi_auto_top'], '20')
+            ),
         ];
     }
 
@@ -89,7 +92,8 @@ class SeleksiController extends Controller
             return true;
         }
 
-        $message = 'Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). Semua proses perubahan data dikunci.';
+        $message = 'Modul PPDB sedang read-only sejak tanggal pengumuman (00:00). '
+            . 'Semua proses perubahan data dikunci.';
 
         if ($jsonResponse) {
             $this->jsonError($message, 423);
@@ -263,13 +267,14 @@ class SeleksiController extends Controller
             $this->getPost('persentase_kebutuhan', ''),
             $this->resolveDefaultPersentaseKebutuhan($nama)
         );
-        $persentaseDomisili = $this->normalizePercentage($this->getPost('persentase_domisili', ''), 90);
-        $radiusDomisiliKm = $this->normalizeRadiusKm($this->getPost('radius_domisili_km', ''), 15.0);
-
-        // Debug logging
-        error_log('[SeleksiController::store] Received POST data: tahun_ajaran_id=' . $tahunAjaranId . 
-                  ', nama=' . $nama . ', tanggal_mulai=' . $tanggalMulai . 
-                  ', tanggal_selesai=' . $tanggalSelesai . ', tanggal_pengumuman=' . $tanggalPengumuman);
+        $persentaseDomisili = $this->normalizePercentage(
+            $this->getPost('persentase_domisili', ''),
+            90
+        );
+        $radiusDomisiliKm = $this->normalizeRadiusKm(
+            $this->getPost('radius_domisili_km', ''),
+            15.0
+        );
 
         // Validasi
         $errors = [];
@@ -362,8 +367,14 @@ class SeleksiController extends Controller
             $this->getPost('persentase_kebutuhan', ''),
             $this->resolveDefaultPersentaseKebutuhan($nama)
         );
-        $persentaseDomisili = $this->normalizePercentage($this->getPost('persentase_domisili', ''), 90);
-        $radiusDomisiliKm = $this->normalizeRadiusKm($this->getPost('radius_domisili_km', ''), 15.0);
+        $persentaseDomisili = $this->normalizePercentage(
+            $this->getPost('persentase_domisili', ''),
+            90
+        );
+        $radiusDomisiliKm = $this->normalizeRadiusKm(
+            $this->getPost('radius_domisili_km', ''),
+            15.0
+        );
 
         // Validasi
         $errors = [];
@@ -445,21 +456,30 @@ class SeleksiController extends Controller
         // Get tahun ajaran for formatting
         $tahunAjaranModel = new TahunAjaranModel();
         $tahunAjaran = $tahunAjaranModel->findById((int)$seleksi['tahun_ajaran_id']);
-        
+
         // Add formatted tahun_ajaran to seleksi array
         if ($tahunAjaran) {
-            $seleksi['tahun_ajaran'] = "{$tahunAjaran['tahun']} - Semester {$tahunAjaran['semester']}";
+            $seleksi['tahun_ajaran'] = $tahunAjaran['tahun'] . ' - Semester '
+                . $tahunAjaran['semester'];
         } else {
             $seleksi['tahun_ajaran'] = 'N/A';
         }
 
         // Get statistik calon — filter berdasarkan tanggal periode seleksi
         $tahunAjaranId  = (int) $seleksi['tahun_ajaran_id'];
-        $tanggalMulai   = $seleksi['tanggal_mulai']   ?? '';
+        $tanggalMulai   = $seleksi['tanggal_mulai'] ?? '';
         $tanggalSelesai = $seleksi['tanggal_selesai'] ?? date('Y-m-d');
 
-        $totalCalon     = $this->calonModel->countBySeleksi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
-        $statistikCalon = $this->calonModel->getStatisticBySeleksi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $totalCalon = $this->calonModel->countBySeleksi(
+            $tahunAjaranId,
+            $tanggalMulai,
+            $tanggalSelesai
+        );
+        $statistikCalon = $this->calonModel->getStatisticBySeleksi(
+            $tahunAjaranId,
+            $tanggalMulai,
+            $tanggalSelesai
+        );
 
         // Get statistik hasil seleksi
         $statistikHasil = $this->hasilModel->countByStatus($seleksiId);
@@ -483,8 +503,14 @@ class SeleksiController extends Controller
 
         $preference = $this->getSelectionPreference($seleksiId);
         $persentaseKebutuhan = max(0, min(100, (int)($seleksi['persentase_kebutuhan'] ?? 100)));
-        $defaultMaxLolosByKebutuhan = (int) floor(($totalKapasitasKelasSepuluh * $persentaseKebutuhan) / 100);
-        if ($defaultMaxLolosByKebutuhan < 1 && $totalKapasitasKelasSepuluh > 0 && $persentaseKebutuhan > 0) {
+        $defaultMaxLolosByKebutuhan = (int) floor(
+            ($totalKapasitasKelasSepuluh * $persentaseKebutuhan) / 100
+        );
+        if (
+            $defaultMaxLolosByKebutuhan < 1
+            && $totalKapasitasKelasSepuluh > 0
+            && $persentaseKebutuhan > 0
+        ) {
             $defaultMaxLolosByKebutuhan = 1;
         }
 
@@ -527,7 +553,10 @@ class SeleksiController extends Controller
 
         $keys = $this->getPreferenceKeys($seleksiId);
         $ok1 = $this->pengaturanModel->setValue($keys['max_lolos'], (string)$maxLolos);
-        $ok2 = $this->pengaturanModel->setValue($keys['prestasi_auto_top'], (string)$prestasiAutoTop);
+        $ok2 = $this->pengaturanModel->setValue(
+            $keys['prestasi_auto_top'],
+            (string)$prestasiAutoTop
+        );
 
         if (!$ok1 || !$ok2) {
             $this->jsonError('Gagal menyimpan preferensi seleksi', 500);
@@ -562,7 +591,7 @@ class SeleksiController extends Controller
         }
 
         $tahunAjaranId  = $seleksi['tahun_ajaran_id'];
-        $tanggalMulai   = $seleksi['tanggal_mulai']   ?? '';
+        $tanggalMulai   = $seleksi['tanggal_mulai'] ?? '';
         $tanggalSelesai = $seleksi['tanggal_selesai'] ?? date('Y-m-d');
 
         // Get filter
@@ -574,7 +603,12 @@ class SeleksiController extends Controller
         // Get daftar calon — difilter berdasarkan tanggal periode seleksi
         if ($search !== '') {
             $allMatched = $this->calonModel->searchBySeleksi(
-                $tahunAjaranId, $tanggalMulai, $tanggalSelesai, $search, 1, 9999
+                $tahunAjaranId,
+                $tanggalMulai,
+                $tanggalSelesai,
+                $search,
+                1,
+                9999
             );
             $totalCalon    = count($allMatched);
             $offset        = ($page - 1) * $perPage;
@@ -582,16 +616,24 @@ class SeleksiController extends Controller
             $totalPage     = (int) ceil($totalCalon / $perPage) ?: 1;
         } else {
             $paginatedResult = $this->calonModel->getAllBySeleksi(
-                $tahunAjaranId, $tanggalMulai, $tanggalSelesai, $statusFilter, $page, $perPage
+                $tahunAjaranId,
+                $tanggalMulai,
+                $tanggalSelesai,
+                $statusFilter,
+                $page,
+                $perPage
             );
-            $calonListData = $paginatedResult['data']      ?? [];
-            $totalCalon    = $paginatedResult['total']     ?? 0;
-            $totalPage     = $paginatedResult['last_page'] ?? (int) ceil($totalCalon / $perPage) ?: 1;
+            $calonListData = $paginatedResult['data'] ?? [];
+            $totalCalon = $paginatedResult['total'] ?? 0;
+            $totalPage = $paginatedResult['last_page']
+                ?? ((int) ceil($totalCalon / $perPage) ?: 1);
         }
 
         // Enrich dengan data berkas & hasil seleksi
         foreach ($calonListData as &$calon) {
-            if (!is_array($calon)) { continue; }
+            if (!is_array($calon)) {
+                continue;
+            }
             if (!empty($calon['id'])) {
                 $calon['berkas_count']  = count($this->berkasModel->getByCalonId($calon['id']));
                 $calon['hasil_seleksi'] = $this->hasilModel->getByCalon($calon['id'], $seleksiId);
@@ -603,7 +645,8 @@ class SeleksiController extends Controller
         unset($calon);
 
         // Get tahun ajaran data
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0) ?? ['nama' => 'N/A'];
+        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0)
+            ?? ['nama' => 'N/A'];
 
         // Build pagination links
         $baseUrl   = url('/admin/ppdb/seleksi/' . $seleksiId . '/calon');
@@ -611,11 +654,23 @@ class SeleksiController extends Controller
         $buildUrl  = fn(int $p) => $baseUrl . '?page=' . $p . ($queryBase ? '&' . $queryBase : '');
 
         $pagination = [];
-        $pagination[] = ['label' => '&laquo;', 'url' => $page > 1 ? $buildUrl($page - 1) : null, 'active' => false];
+        $pagination[] = [
+            'label' => '&laquo;',
+            'url' => $page > 1 ? $buildUrl($page - 1) : null,
+            'active' => false,
+        ];
         for ($i = max(1, $page - 2); $i <= min($totalPage, $page + 2); $i++) {
-            $pagination[] = ['label' => (string)$i, 'url' => $buildUrl($i), 'active' => $i === $page];
+            $pagination[] = [
+                'label' => (string)$i,
+                'url' => $buildUrl($i),
+                'active' => $i === $page,
+            ];
         }
-        $pagination[] = ['label' => '&raquo;', 'url' => $page < $totalPage ? $buildUrl($page + 1) : null, 'active' => false];
+        $pagination[] = [
+            'label' => '&raquo;',
+            'url' => $page < $totalPage ? $buildUrl($page + 1) : null,
+            'active' => false,
+        ];
 
         $this->view('admin/ppdb/seleksi-calon', [
             'title'              => 'Daftar Calon Siswa',
@@ -654,8 +709,16 @@ class SeleksiController extends Controller
         $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
         $tanggalMulai = (string)($seleksi['tanggal_mulai'] ?? '');
         $tanggalSelesai = (string)($seleksi['tanggal_selesai'] ?? date('Y-m-d'));
-        $totalCalonCount = $this->calonModel->countBySeleksi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
-        $statistikCalon = $this->calonModel->getStatisticBySeleksi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $totalCalonCount = $this->calonModel->countBySeleksi(
+            $tahunAjaranId,
+            $tanggalMulai,
+            $tanggalSelesai
+        );
+        $statistikCalon = $this->calonModel->getStatisticBySeleksi(
+            $tahunAjaranId,
+            $tanggalMulai,
+            $tanggalSelesai
+        );
         $calonLengkapCount = (int)($statistikCalon['lengkap'] ?? 0);
         $calonDenganNilaiCount = (int)($statistikCalon['sudah_nilai'] ?? 0);
         $preference = $this->getSelectionPreference($seleksiId);
@@ -708,7 +771,11 @@ class SeleksiController extends Controller
         $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
         $tanggalMulai = (string)($seleksi['tanggal_mulai'] ?? '');
         $tanggalSelesai = (string)($seleksi['tanggal_selesai'] ?? date('Y-m-d'));
-        $totalCalon = $this->calonModel->countBySeleksi($tahunAjaranId, $tanggalMulai, $tanggalSelesai);
+        $totalCalon = $this->calonModel->countBySeleksi(
+            $tahunAjaranId,
+            $tanggalMulai,
+            $tanggalSelesai
+        );
         $preference = $this->getSelectionPreference($seleksiId);
 
         if ($maxDiterima <= 0 && (int)$preference['max_lolos'] > 0) {
@@ -717,7 +784,9 @@ class SeleksiController extends Controller
 
         if ($maxDiterima <= 0) {
             $persentaseKebutuhan = (int)($seleksi['persentase_kebutuhan'] ?? 100);
-            $maxDiterima = (int) floor(($totalCalon * max(1, min(100, $persentaseKebutuhan))) / 100);
+            $maxDiterima = (int) floor(
+                ($totalCalon * max(1, min(100, $persentaseKebutuhan))) / 100
+            );
             if ($maxDiterima < 1 && $totalCalon > 0) {
                 $maxDiterima = 1;
             }
@@ -814,7 +883,12 @@ class SeleksiController extends Controller
         $perPage = $useDisplayLimit ? $displayLimit : 20;
 
         // Get hasil seleksi
-        $hasilList = $this->hasilModel->getDetailBySeleksi($seleksiId, $statusFilter, $page, $perPage);
+        $hasilList = $this->hasilModel->getDetailBySeleksi(
+            $seleksiId,
+            $statusFilter,
+            $page,
+            $perPage
+        );
 
         // Get statistik
         $statistikHasil = $this->hasilModel->countByStatus($seleksiId);
@@ -831,20 +905,40 @@ class SeleksiController extends Controller
         }
 
         if (!$useDisplayLimit) {
-            $hasilList = $this->hasilModel->getDetailBySeleksi($seleksiId, $statusFilter, $page, $perPage);
+            $hasilList = $this->hasilModel->getDetailBySeleksi(
+                $seleksiId,
+                $statusFilter,
+                $page,
+                $perPage
+            );
         }
 
         $baseUrl = url('/admin/ppdb/seleksi/' . $seleksiId . '/hasil');
-        $queryBase = http_build_query(array_filter(['status' => $statusFilter], static fn($v) => $v !== ''));
-        $buildUrl = fn(int $p): string => $baseUrl . '?page=' . $p . ($queryBase !== '' ? '&' . $queryBase : '');
+        $queryBase = http_build_query(
+            array_filter(['status' => $statusFilter], static fn($v) => $v !== '')
+        );
+        $buildUrl = fn(int $p): string => $baseUrl . '?page=' . $p
+            . ($queryBase !== '' ? '&' . $queryBase : '');
 
         $pagination = [];
         if (!$useDisplayLimit && $totalPage > 1) {
-            $pagination[] = ['label' => '&laquo;', 'url' => $page > 1 ? $buildUrl($page - 1) : null, 'active' => false];
+            $pagination[] = [
+                'label' => '&laquo;',
+                'url' => $page > 1 ? $buildUrl($page - 1) : null,
+                'active' => false,
+            ];
             for ($i = max(1, $page - 2); $i <= min($totalPage, $page + 2); $i++) {
-                $pagination[] = ['label' => (string)$i, 'url' => $buildUrl($i), 'active' => $i === $page];
+                $pagination[] = [
+                    'label' => (string)$i,
+                    'url' => $buildUrl($i),
+                    'active' => $i === $page,
+                ];
             }
-            $pagination[] = ['label' => '&raquo;', 'url' => $page < $totalPage ? $buildUrl($page + 1) : null, 'active' => false];
+            $pagination[] = [
+                'label' => '&raquo;',
+                'url' => $page < $totalPage ? $buildUrl($page + 1) : null,
+                'active' => false,
+            ];
         }
 
         $offerTargetSeleksiList = [];
@@ -869,7 +963,8 @@ class SeleksiController extends Controller
             ), static fn(int $id): bool => $id > 0));
 
             if (!empty($hasilIds)) {
-                $offerTargetIdsByHasilId = $this->pengaturanModel->getOfferTargetIdsBySourceHasilIds($seleksiId, $hasilIds);
+                $offerTargetIdsByHasilId = $this->pengaturanModel
+                    ->getOfferTargetIdsBySourceHasilIds($seleksiId, $hasilIds);
                 foreach ($offerTargetIdsByHasilId as $hasilId => $targetIds) {
                     $names = [];
                     foreach ($targetIds as $targetId) {
@@ -880,14 +975,18 @@ class SeleksiController extends Controller
                     }
 
                     if (!empty($names)) {
-                        $offerTargetByHasilId[(int)$hasilId] = implode(', ', array_values(array_unique($names)));
+                        $offerTargetByHasilId[(int)$hasilId] = implode(
+                            ', ',
+                            array_values(array_unique($names))
+                        );
                     }
                 }
             }
         }
 
         // Get tahun ajaran untuk display
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0) ?? ['nama' => 'N/A'];
+        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0)
+            ?? ['nama' => 'N/A'];
 
         $this->view('admin/ppdb/seleksi-hasil', [
             'title' => 'Hasil Seleksi & Ranking',
@@ -982,12 +1081,28 @@ class SeleksiController extends Controller
             $this->pengaturanModel->setValue($settingKey, (string)json_encode($payload));
 
             $offerLink = url('/ppdb/offer/' . $token);
-            $subject = 'Penawaran Seleksi PPDB - ' . (string)($targetSeleksi['nama'] ?? 'Periode Lanjutan');
-            $body = '<p>Halo ' . htmlspecialchars((string)($candidate['nama_lengkap'] ?? 'Calon Siswa'), ENT_QUOTES, 'UTF-8') . ',</p>'
-                . '<p>Anda mendapatkan penawaran untuk melanjutkan ke seleksi <strong>' . htmlspecialchars((string)($targetSeleksi['nama'] ?? '-'), ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
+            $subject = 'Penawaran Seleksi PPDB - '
+                . (string)($targetSeleksi['nama'] ?? 'Periode Lanjutan');
+            $targetNama = htmlspecialchars(
+                (string)($targetSeleksi['nama'] ?? '-'),
+                ENT_QUOTES,
+                'UTF-8'
+            );
+            $body = '<p>Halo '
+                . htmlspecialchars(
+                    (string)($candidate['nama_lengkap'] ?? 'Calon Siswa'),
+                    ENT_QUOTES,
+                    'UTF-8'
+                )
+                . ',</p>'
+                . '<p>Anda mendapatkan penawaran untuk melanjutkan ke seleksi '
+                . '<strong>' . $targetNama . '</strong>.</p>'
                 . '<p>Klik link berikut untuk konfirmasi:</p>'
-                . '<p><a href="' . htmlspecialchars($offerLink, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($offerLink, ENT_QUOTES, 'UTF-8') . '</a></p>'
-                . '<p>Link berlaku hingga ' . htmlspecialchars((string)$payload['expires_at'], ENT_QUOTES, 'UTF-8') . '.</p>';
+                . '<p><a href="' . htmlspecialchars($offerLink, ENT_QUOTES, 'UTF-8') . '">'
+                . htmlspecialchars($offerLink, ENT_QUOTES, 'UTF-8') . '</a></p>'
+                . '<p>Link berlaku hingga '
+                . htmlspecialchars((string)$payload['expires_at'], ENT_QUOTES, 'UTF-8')
+                . '.</p>';
 
             if (EmailHelper::send($email, $subject, $body)) {
                 $sentCount++;
@@ -1001,7 +1116,8 @@ class SeleksiController extends Controller
         ]);
 
         $this->jsonSuccess([
-            'message' => 'Telah dikirimkan email untuk penawaran ke seleksi ' . (string)($targetSeleksi['nama'] ?? '-'),
+            'message' => 'Telah dikirimkan email untuk penawaran ke seleksi '
+                . (string)($targetSeleksi['nama'] ?? '-'),
             'sent_count' => $sentCount,
         ]);
     }
@@ -1058,7 +1174,11 @@ class SeleksiController extends Controller
         }
 
         try {
-            $result = $this->hasilModel->setTopNonDiterimaToDiterima($seleksiId, $topCount, $displayLimit);
+            $result = $this->hasilModel->setTopNonDiterimaToDiterima(
+                $seleksiId,
+                $topCount,
+                $displayLimit
+            );
             if ($result === false) {
                 $this->jsonError('Gagal memperbarui status pendaftar', 500);
                 return;
