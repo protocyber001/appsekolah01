@@ -19,7 +19,9 @@ class BerkasModel extends Model
 
     /**
      * Get semua berkas calon
+     *
      * @param int $calonId
+     *
      * @return array
      */
     public function getByCalonId(int $calonId): array
@@ -40,8 +42,10 @@ class BerkasModel extends Model
 
     /**
      * Cari berkas spesifik calon
+     *
      * @param int $calonId
      * @param string $jenisBerkas
+     *
      * @return array|false
      */
     public function findByJenis(int $calonId, string $jenisBerkas): array|false
@@ -62,7 +66,9 @@ class BerkasModel extends Model
 
     /**
      * Hitung jumlah berkas per jenis
+     *
      * @param int $calonId
+     *
      * @return array [jenis_berkas => count]
      */
     public function countByJenis(int $calonId): array
@@ -81,9 +87,11 @@ class BerkasModel extends Model
 
     /**
      * Verify berkas (marking as verified)
+     *
      * @param int $berkasId
      * @param int $verifiedById User ID yang verifikasi
      * @param string|null $catatan Catatan jika ada
+     *
      * @return bool
      */
     public function verify(int $berkasId, int $verifiedById, ?string $catatan = null): bool
@@ -107,9 +115,11 @@ class BerkasModel extends Model
 
     /**
      * Reject berkas dengan catatan alasan penolakan
+     *
      * @param int $berkasId
      * @param int $rejectedById
      * @param string $alasan Alasan penolakan
+     *
      * @return bool
      */
     public function reject(int $berkasId, int $rejectedById, string $alasan): bool
@@ -133,8 +143,10 @@ class BerkasModel extends Model
 
     /**
      * Get berkas dengan status tertentu per calon
+     *
      * @param int $calonId
      * @param string $status 'pending', 'verified', 'rejected'
+     *
      * @return array
      */
     public function getByStatus(int $calonId, string $status): array
@@ -153,7 +165,9 @@ class BerkasModel extends Model
 
     /**
      * Hitung berkas verified (kelengkapan dokumen)
+     *
      * @param int $calonId
+     *
      * @return int
      */
     public function countVerified(int $calonId): int
@@ -172,8 +186,10 @@ class BerkasModel extends Model
 
     /**
      * Check kelengkapan dokumen (minimum berkas tertentu harus verified)
+     *
      * @param int $calonId
      * @param array $jenisWajib List jenis berkas yang wajib ada
+     *
      * @return bool true jika semua berkas wajib verified
      */
     public function isLengkap(int $calonId, array $jenisWajib = []): bool
@@ -207,7 +223,9 @@ class BerkasModel extends Model
 
     /**
      * Get berkas dengan join ke calon_siswa
+     *
      * @param int $berkasId
+     *
      * @return array|false
      */
     public function getWithCalonData(int $berkasId): array|false
@@ -232,7 +250,9 @@ class BerkasModel extends Model
 
     /**
      * Hitung total berkas pending verifikasi per tahun ajaran
+     *
      * @param int $tahunAjaranId
+     *
      * @return int
      */
     public function countPendingVerification(int $tahunAjaranId): int
@@ -287,18 +307,25 @@ class BerkasModel extends Model
     /**
      * Jumlah calon dengan berkas belum lengkap breakdown gender
      * Hanya menghitung calon yang sudah terverifikasi email untuk analisis
+     *
      * @param int $tahunAjaranId
-     * @param array $jenisWajib Jenis berkas yang wajib (default: ijazah, akta_kelahiran, rapor, kk, ktp_ortu)
+     * @param array $jenisWajib Jenis berkas yang wajib
+     *                           (default: ijazah, akta_kelahiran, rapor, kk, ktp_ortu)
+     *
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsIncompleteBerkas(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getAnalyticsIncompleteBerkas(
+        int $tahunAjaranId,
+        array $jenisWajib = [],
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
         // Build IN clause with proper quotes
-        $jenisStr = implode("','", array_map(function($x) { return addslashes($x); }, $jenisWajib));
+        $jenisStr = implode("','", array_map(fn ($x) => addslashes($x), $jenisWajib));
 
         $sql = "
             SELECT
@@ -306,11 +333,11 @@ class BerkasModel extends Model
                 COALESCE(SUM(CASE WHEN cs.jenis_kelamin = 'L' THEN 1 ELSE 0 END), 0) as laki,
                 COALESCE(SUM(CASE WHEN cs.jenis_kelamin = 'P' THEN 1 ELSE 0 END), 0) as perempuan
             FROM calon_siswa cs
-            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
+            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id NOT IN (
                 SELECT DISTINCT calon_id
                 FROM {$this->table}
@@ -340,12 +367,18 @@ class BerkasModel extends Model
     /**
      * Jumlah calon yang sudah upload semua berkas TAPI belum semua terverifikasi
      * = calon dengan semua jenis terupload (status apapun) minus yang sudah fully verified
+     *
      * @param int $tahunAjaranId
      * @param array $jenisWajib Jenis berkas yang wajib
+     *
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsUploadedNotVerified(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getAnalyticsUploadedNotVerified(
+        int $tahunAjaranId,
+        array $jenisWajib = [],
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
@@ -362,8 +395,8 @@ class BerkasModel extends Model
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id IN (
                   -- sudah upload semua jenis (status apapun)
                   SELECT calon_id
@@ -394,27 +427,33 @@ class BerkasModel extends Model
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
-            'total'     => (int)($result['total']     ?? 0),
-            'laki'      => (int)($result['laki']       ?? 0),
-            'perempuan' => (int)($result['perempuan']  ?? 0),
+            'total'     => (int)($result['total'] ?? 0),
+            'laki'      => (int)($result['laki'] ?? 0),
+            'perempuan' => (int)($result['perempuan'] ?? 0),
         ];
     }
 
     /**
      * Jumlah calon dengan berkas lengkap breakdown gender
      * Hanya menghitung calon yang sudah terverifikasi email untuk analisis
+     *
      * @param int $tahunAjaranId
      * @param array $jenisWajib Jenis berkas yang wajib
+     *
      * @return array ['total' => int, 'laki' => int, 'perempuan' => int]
      */
-    public function getAnalyticsCompleteBerkas(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getAnalyticsCompleteBerkas(
+        int $tahunAjaranId,
+        array $jenisWajib = [],
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
         // Build IN clause with proper quotes
-        $jenisStr = implode("','", array_map(function($x) { return addslashes($x); }, $jenisWajib));
+        $jenisStr = implode("','", array_map(fn ($x) => addslashes($x), $jenisWajib));
 
         $sql = "
             SELECT
@@ -422,11 +461,11 @@ class BerkasModel extends Model
                 COALESCE(SUM(CASE WHEN cs.jenis_kelamin = 'L' THEN 1 ELSE 0 END), 0) as laki,
                 COALESCE(SUM(CASE WHEN cs.jenis_kelamin = 'P' THEN 1 ELSE 0 END), 0) as perempuan
             FROM calon_siswa cs
-            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
+            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND cs.id IN (
                 SELECT DISTINCT calon_id
                 FROM {$this->table}
@@ -455,23 +494,29 @@ class BerkasModel extends Model
 
     /**
      * Daily trend: Jumlah calon dengan berkas lengkap/belum lengkap per hari
+     *
      * @param int $tahunAjaranId
      * @param array $jenisWajib Jenis berkas yang wajib
+     *
      * @return array Array dengan keys: dates[], incomplete[], complete[]
      */
-    public function getDailyBerkasTrend(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getDailyBerkasTrend(
+        int $tahunAjaranId,
+        array $jenisWajib = [],
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
-        $jenisStr = implode("','", array_map(function($x) { return addslashes($x); }, $jenisWajib));
+        $jenisStr = implode("','", array_map(fn ($x) => addslashes($x), $jenisWajib));
 
         // Get daily progression of complete berkas
         $sql = "
-            SELECT 
+            SELECT
                 DATE(cs.created_at) as tgl,
-                COUNT(DISTINCT CASE 
+                COUNT(DISTINCT CASE
                     WHEN cs.id IN (
                         SELECT DISTINCT calon_id
                         FROM {$this->table}
@@ -480,15 +525,15 @@ class BerkasModel extends Model
                           AND deleted_at IS NULL
                         GROUP BY calon_id
                         HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . "
-                    ) THEN cs.id 
+                    ) THEN cs.id
                 END) as complete_count,
                 COUNT(DISTINCT cs.id) as total_verified
             FROM calon_siswa cs
-            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
+            WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND cs.email_verified_at IS NOT NULL
               AND cs.deleted_at IS NULL
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
             GROUP BY DATE(cs.created_at)
             ORDER BY DATE(cs.created_at) ASC
         ";
@@ -504,7 +549,7 @@ class BerkasModel extends Model
         $dates = [];
         $incomplete = [];
         $complete = [];
-        
+
         foreach ($rows as $row) {
             $dates[] = $row['tgl'];
             $complete[] = (int)$row['complete_count'];
@@ -523,10 +568,15 @@ class BerkasModel extends Model
      * Digunakan oleh tabel ringkasan harian di dashboard admin PPDB
      *
      * @param int $tahunAjaranId
-     * @return array {dates: {lusa, kemarin, hari_ini}, rows: [...], totals: {lusa, kemarin, hari_ini}}
+     *
+     * @return array {dates: {lusa, kemarin, hari_ini}, rows: [...],
+     *                 totals: {lusa, kemarin, hari_ini}}
      */
-    public function getBerkasVerifiedByDay(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getBerkasVerifiedByDay(
+        int $tahunAjaranId,
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         $labelMap = [
             'ijazah'        => 'Ijazah',
             'akta_kelahiran' => 'Akta Kelahiran',
@@ -539,14 +589,16 @@ class BerkasModel extends Model
         $sql = "
             SELECT
                 b.jenis_berkas,
-                SUM(CASE WHEN DATE(b.verified_at) = DATE_SUB(CURDATE(), INTERVAL 2 DAY) THEN 1 ELSE 0 END) AS lusa,
-                SUM(CASE WHEN DATE(b.verified_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) THEN 1 ELSE 0 END) AS kemarin,
+                SUM(CASE WHEN DATE(b.verified_at) = DATE_SUB(CURDATE(), INTERVAL 2 DAY)
+                    THEN 1 ELSE 0 END) AS lusa,
+                SUM(CASE WHEN DATE(b.verified_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+                    THEN 1 ELSE 0 END) AS kemarin,
                 SUM(CASE WHEN DATE(b.verified_at) = CURDATE() THEN 1 ELSE 0 END) AS hari_ini
             FROM {$this->table} b
             JOIN calon_siswa cs ON b.calon_id = cs.id
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND b.status = 'verified'
               AND b.verified_at IS NOT NULL
               AND b.deleted_at IS NULL
@@ -607,38 +659,45 @@ class BerkasModel extends Model
     /**
      * Get daily trend berkas yang sudah disetujui (verified) dengan breakdown gender
      * Menghitung berkas yang sudah di-verify per hari
-     * 
+     *
      * @param int $tahunAjaranId
      * @param array $jenisWajib Jenis berkas yang wajib
+     *
      * @return array [dates, laki, perempuan, total_count]
      */
-    public function getDailyBerkasApprovedByGender(int $tahunAjaranId, array $jenisWajib = [], ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getDailyBerkasApprovedByGender(
+        int $tahunAjaranId,
+        array $jenisWajib = [],
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         if (empty($jenisWajib)) {
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
-        $jenisStr = implode("','", array_map(function($x) { return addslashes($x); }, $jenisWajib));
+        $jenisStr = implode("','", array_map(fn ($x) => addslashes($x), $jenisWajib));
         $jenisCount = count($jenisWajib);
 
         // Hitung calon yang SEMUA berkas wajibnya sudah diverifikasi (full approval).
         // Tanggal = hari terakhir berkas wajib calon tersebut diverifikasi.
         // Satu calon hanya muncul tepat 1 kali (tidak double-count).
         $sql = "
-            SELECT 
+            SELECT
                 tgl,
-                SUM(CASE WHEN jenis_kelamin = 'L' THEN 1 ELSE 0 END) as laki_count,
-                SUM(CASE WHEN jenis_kelamin = 'P' THEN 1 ELSE 0 END) as perempuan_count
+                SUM(CASE WHEN jenis_kelamin = 'L'
+                    THEN 1 ELSE 0 END) as laki_count,
+                SUM(CASE WHEN jenis_kelamin = 'P'
+                    THEN 1 ELSE 0 END) as perempuan_count
             FROM (
-                SELECT 
+                SELECT
                     cs.id,
                     cs.jenis_kelamin,
                     DATE(MAX(b.verified_at)) as tgl
                 FROM {$this->table} b
                 JOIN calon_siswa cs ON b.calon_id = cs.id
-                WHERE cs.tahun_ajaran_id = :tahun_ajaran_id 
-                                      AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                                      AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+                WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
                   AND b.jenis_berkas IN ('$jenisStr')
                   AND b.status = 'verified'
                   AND b.verified_at IS NOT NULL
@@ -662,7 +721,7 @@ class BerkasModel extends Model
         $dates = [];
         $laki = [];
         $perempuan = [];
-        
+
         foreach ($rows as $row) {
             $dates[] = $row['tgl'];
             $laki[] = (int)$row['laki_count'];
@@ -680,12 +739,16 @@ class BerkasModel extends Model
     /**
      * Akumulasi berkas terverifikasi per jenis sejak awal periode
      * Digunakan untuk section analitik akumulasi di dashboard
-     * 
+     *
      * @param int $tahunAjaranId
+     *
      * @return array [rows => [...], totals => [...]]
      */
-    public function getAccumulationVerifiedByJenis(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getAccumulationVerifiedByJenis(
+        int $tahunAjaranId,
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         $labelMap = [
             'ijazah'         => 'Ijazah',
             'akta_kelahiran' => 'Akta Kelahiran',
@@ -705,12 +768,13 @@ class BerkasModel extends Model
             SELECT
                 b.jenis_berkas,
                 COUNT(DISTINCT b.id) as total_berkas,
-                COUNT(DISTINCT CASE WHEN b.status = 'verified' THEN b.id ELSE NULL END) as verified_count
+                COUNT(DISTINCT CASE WHEN b.status = 'verified'
+                    THEN b.id ELSE NULL END) as verified_count
             FROM {$this->table} b
             JOIN calon_siswa cs ON b.calon_id = cs.id
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
               AND b.deleted_at IS NULL
               AND cs.deleted_at IS NULL
             GROUP BY b.jenis_berkas
@@ -771,12 +835,16 @@ class BerkasModel extends Model
     /**
      * Statistik pendaftar yang mengupload berkas prestasi per kategori
      * Breakdown berdasarkan jenis prestasi dan status verifikasi
-     * 
+     *
      * @param int $tahunAjaranId
+     *
      * @return array ['rows' => [...], 'totals' => [...]]
      */
-    public function getPrestasiUploadStatistics(int $tahunAjaranId, ?string $tanggalMulai = null, ?string $tanggalSelesai = null): array
-    {
+    public function getPrestasiUploadStatistics(
+        int $tahunAjaranId,
+        ?string $tanggalMulai = null,
+        ?string $tanggalSelesai = null
+    ): array {
         $labelMap = [
             'prestasi_olimpiade'       => 'Olimpiade',
             'prestasi_lomba_kabupaten' => 'Lomba Kabupaten',
@@ -794,10 +862,13 @@ class BerkasModel extends Model
             FROM {$this->table} b
             JOIN calon_siswa cs ON b.calon_id = cs.id
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
-                              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
-                              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
-              AND b.jenis_berkas IN ('prestasi_olimpiade', 'prestasi_lomba_kabupaten', 'prestasi_lomba_provinsi', 
-                                      'prestasi_lomba_nasional', 'prestasi_pelatihan', 'prestasi_kursus_bahasa')
+              AND DATE(cs.created_at) >= COALESCE(:tanggal_mulai, DATE(cs.created_at))
+              AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
+              AND b.jenis_berkas IN (
+                  'prestasi_olimpiade', 'prestasi_lomba_kabupaten',
+                  'prestasi_lomba_provinsi', 'prestasi_lomba_nasional',
+                  'prestasi_pelatihan', 'prestasi_kursus_bahasa'
+              )
               AND b.deleted_at IS NULL
               AND cs.deleted_at IS NULL
             GROUP BY b.jenis_berkas, b.status
@@ -831,7 +902,8 @@ class BerkasModel extends Model
 
         foreach ($labelMap as $key => $label) {
             $statusBreakdown = $dataMap[$key] ?? ['pending' => 0, 'verified' => 0, 'rejected' => 0];
-            $totalThisJenis = $statusBreakdown['pending'] + $statusBreakdown['verified'] + $statusBreakdown['rejected'];
+            $totalThisJenis = $statusBreakdown['pending'] + $statusBreakdown['verified']
+                + $statusBreakdown['rejected'];
 
             $rows[] = [
                 'jenis' => $key,
@@ -854,5 +926,3 @@ class BerkasModel extends Model
         ];
     }
 }
-
-
