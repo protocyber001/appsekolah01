@@ -1548,12 +1548,16 @@ class PpdbController extends Controller
         }
 
         // Check file upload
-        if (!isset($_FILES['file'])) {
+        if (!isset($_FILES['file']) || ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             $this->jsonError('File tidak ada', 400);
             return;
         }
 
         $file = $_FILES['file'];
+
+        // Deteksi MIME dari isi file (bukan dari header yang dikirim client)
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $detectedMime = (string)$finfo->file($file['tmp_name']);
 
         // Validasi file — pas_foto hanya PNG, max 10MB; yang lain PDF/JPG/PNG, max 5MB
         if ($jenisBerkas === 'pas_foto') {
@@ -1562,7 +1566,7 @@ class PpdbController extends Controller
                 $this->jsonError('Ukuran file Pas Foto maksimal 10MB', 400);
                 return;
             }
-            if ($file['type'] !== 'image/png') {
+            if ($detectedMime !== 'image/png') {
                 $this->jsonError('Pas Foto harus berformat PNG', 400);
                 return;
             }
@@ -1573,14 +1577,21 @@ class PpdbController extends Controller
                 return;
             }
             $mimeValid = ['application/pdf', 'image/jpeg', 'image/png'];
-            if (!in_array($file['type'], $mimeValid)) {
+            if (!in_array($detectedMime, $mimeValid, true)) {
                 $this->jsonError('Tipe file hanya PDF, JPG, PNG', 400);
                 return;
             }
         }
 
+        // Whitelist ekstensi agar nama file yang disimpan tidak bisa dieksekusi server
+        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        if (!in_array($extension, ['pdf', 'jpg', 'jpeg', 'png'], true)) {
+            $this->jsonError('Format file tidak didukung', 400);
+            return;
+        }
+
         // Generate filename unik
-        $filename = 'calon_' . $calonId . '_' . $jenisBerkas . '_' . time() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = 'calon_' . $calonId . '_' . $jenisBerkas . '_' . time() . '.' . $extension;
         $uploadPath = STORAGE_PATH . '/uploads/berkas/';
 
         // Create folder jika belum ada
@@ -1616,7 +1627,7 @@ class PpdbController extends Controller
                 'file_path' => $filename,
                 'nama_file_original' => $file['name'],
                 'ukuran' => $file['size'],
-                'mime_type' => $file['type'],
+                'mime_type' => $detectedMime,
                 'status' => 'pending',
             ]);
 
@@ -1647,7 +1658,7 @@ class PpdbController extends Controller
                 'status' => 'pending',
                 'uploaded_at' => date('Y-m-d H:i:s'),
                 'verified_at' => null,
-                'mime_type' => $file['type'],
+                'mime_type' => $detectedMime,
                 'view_url' => url('/ppdb/berkas/' . $berkasId),
                 'nilai_auto_seeded' => $nilaiAutoSeeded,
             ], 201);
@@ -3301,15 +3312,15 @@ class PpdbController extends Controller
                 http_response_code(403);
                 exit('Akses ditolak');
             }
-        } elseif (!in_array($role, ['admin', 'guru', 'siswa', 'ortu'], true) && $ppdbRole !== 'panitia_ppdb') {
-            http_response_code(403);
-            exit('Akses ditolak');
-        }
+        } else {
+            $isPanitia = $ppdbRole === 'panitia_ppdb'
+                || ($role === 'guru' && $sessionId > 0 && $this->panitiaModel->isPanitia($sessionId));
 
-        // Guru hanya boleh akses sebagai panitia_ppdb
-        if ($role === 'guru' && $ppdbRole !== 'panitia_ppdb') {
-            http_response_code(403);
-            exit('Akses ditolak');
+            // Hanya admin dan panitia PPDB aktif yang boleh melihat berkas calon lain
+            if ($role !== 'admin' && !$isPanitia) {
+                http_response_code(403);
+                exit('Akses ditolak');
+            }
         }
 
         $filePath = STORAGE_PATH . '/uploads/berkas/' . basename($berkas['file_path']);

@@ -328,7 +328,22 @@ class ApiPpdbController extends Controller
                 return $this->errorResponse('Data callback tidak lengkap', 400);
             }
             
-            // Update pembayaran status
+            $pembayaran = $this->pembayaranModel->findById((int)$pembayaranId);
+            if (!$pembayaran) {
+                return $this->errorResponse('Data pembayaran tidak ditemukan', 404);
+            }
+            
+            // Kepemilikan: hanya calon pemilik pembayaran yang boleh memicu callback simulasi ini
+            $userId = (int)($_SESSION['user']['id'] ?? 0);
+            if ((int)($pembayaran['calon_id'] ?? 0) !== $userId) {
+                return $this->errorResponse('Akses ditolak', 403);
+            }
+            
+            // Idempoten: pembayaran yang sudah verified tidak dapat diproses ulang
+            if (($pembayaran['status'] ?? '') === 'verified') {
+                return $this->successResponse(null, 'Pembayaran sudah diverifikasi sebelumnya');
+            }
+            
             if ($status === 'success' || $status === 'verified') {
                 $stmt = $this->pdo->prepare("
                     UPDATE pembayaran_pendaftaran
@@ -346,10 +361,7 @@ class ApiPpdbController extends Controller
                 activity_log('verify', 'pembayaran_pendaftaran', (int)$pembayaranId, ['status' => 'verified']);
                 
                 // Update calon status
-                $pembayaran = $this->pembayaranModel->findById((int)$pembayaranId);
-                if ($pembayaran) {
-                    $this->calonModel->updateStatusPembayaran($pembayaran['calon_id'], 'verified');
-                }
+                $this->calonModel->updateStatusPembayaran((int)$pembayaran['calon_id'], 'verified');
             } elseif ($status === 'failed' || $status === 'expired') {
                 $stmt = $this->pdo->prepare("
                     UPDATE pembayaran_pendaftaran
@@ -361,6 +373,8 @@ class ApiPpdbController extends Controller
                     ':id' => (int)$pembayaranId,
                     ':status' => $status === 'expired' ? 'expired' : 'pending',
                 ]);
+            } else {
+                return $this->errorResponse('Status pembayaran tidak valid', 400);
             }
             
             return $this->successResponse(null, 'Callback berhasil diproses');
