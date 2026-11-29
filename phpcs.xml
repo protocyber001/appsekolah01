@@ -36,7 +36,11 @@
     </rule>
 
     <!-- Ensure proper spacing around operators -->
-    <rule ref="Squiz.WhiteSpace.OperatorSpacing"/>
+    <rule ref="Squiz.WhiteSpace.OperatorSpacing">
+        <properties>
+            <property name="ignoreNewlines" value="true"/>
+        </properties>
+    </rule>
 
     <!-- Ensure no trailing whitespace -->
     <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace.StartFile">
@@ -54,5 +58,18 @@
 
     <!-- Forbid short opening tags -->
     <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+
+    <!-- Codebase convention: kelas tanpa namespace (autoloader classmap),
+         jadi sniff PSR-1 ini dinonaktifkan secara sadar -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
+        <severity>0</severity>
+    </rule>
+
+    <!-- Controller adalah entry point yang menjalankan logika aplikasi,
+         sehingga mencampur deklarasi simbol dan side effect memang wajar -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>*/Controllers/*</exclude-pattern>
+        <exclude-pattern>*/public/index.php</exclude-pattern>
+    </rule>
 
 </ruleset>
