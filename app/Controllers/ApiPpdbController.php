@@ -156,8 +156,10 @@ class ApiPpdbController extends Controller
 
             // Validate
             $errors = [];
-            if (isset($data['status'])
-                && !in_array($data['status'], ['diterima', 'ditolak', 'cadangan'])) {
+            if (
+                isset($data['status'])
+                && !in_array($data['status'], ['diterima', 'ditolak', 'cadangan'])
+            ) {
                 $errors['status'] = 'Status tidak valid';
             }
 
@@ -440,8 +442,7 @@ class ApiPpdbController extends Controller
         $data = null,
         string $message = 'Berhasil',
         int $status = 200
-    ): never
-    {
+    ): never {
         $payload = [
             'success' => true,
             'data' => $data,

@@ -26,7 +26,10 @@
     <rule ref="PSR1.Methods.CamelCapsMethodName"/>
 
     <!-- Variable naming: must be camelCase -->
-    <rule ref="Squiz.NamingConventions.ValidVariableName"/>
+    <rule ref="Squiz.NamingConventions.ValidVariableName">
+        <!-- Konvensi modern (PSR-12) tidak memakai underscore prefix pada properti -->
+        <exclude name="Squiz.NamingConventions.ValidVariableName.PrivateMemberUnderscore"/>
+    </rule>
 
     <!-- No consecutive blank lines -->
     <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace">
