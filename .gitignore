@@ -11,6 +11,12 @@
 .env.*.local
 .env.backup
 
+# Sertifikat SSL/TLS lokal (private key, jangan pernah di-commit)
+*.pem
+*.key
+*.crt
+*.csr
+
 # ========== 2. VENDOR & DEPENDENCIES ==========
 vendor/
 composer.lock
