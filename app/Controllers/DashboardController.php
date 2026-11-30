@@ -56,7 +56,7 @@ class DashboardController extends Controller
 
                 // Get analytics data
                 $analytics = $dashboardModel->getAdminAnalytics();
-                
+
                 // Get user preferences untuk dashboard analytics
                 require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
                 $preferencesModel = new DashboardPreferencesModel();
@@ -89,25 +89,27 @@ class DashboardController extends Controller
                     $data['forumAnalytics'] = $analytics['forumAnalytics'] ?? [];
                 }
                 if ($preferences['show_gc_analytics'] ?? 1) {
-                    $data['googleClassroomAnalytics'] = $analytics['googleClassroomAnalytics'] ?? [];
+                    $data['googleClassroomAnalytics'] =
+                        $analytics['googleClassroomAnalytics'] ?? [];
                 }
                 if ($preferences['show_activity_analytics'] ?? 1) {
-                    $data['accountActivityAnalytics'] = $analytics['accountActivityAnalytics'] ?? [];
+                    $data['accountActivityAnalytics'] =
+                        $analytics['accountActivityAnalytics'] ?? [];
                 }
 
                 break;
             case 'guru':
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $guruData = $dashboardModel->getGuruDashboard((int)$user['id']);
+                $guruData = $dashboardModel->getGuruDashboard((int)$user['id']);
                 $data = array_merge($data, $guruData);
 
                 break;
             case 'siswa':
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $siswaData = $dashboardModel->getSiswaDashboard((int)$user['id']);
+                $siswaData = $dashboardModel->getSiswaDashboard((int)$user['id']);
                 $data = array_merge($data, $siswaData);
 
                 break;
             case 'ortu':
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $ortuData = $dashboardModel->getOrtuDashboard((int)$user['id']);
+                $ortuData = $dashboardModel->getOrtuDashboard((int)$user['id']);
                 $data = array_merge($data, $ortuData);
 
                 break;
@@ -169,7 +171,7 @@ class DashboardController extends Controller
 
         require_once APP_PATH . '/Models/BroadcastAuditLog.php';
         require_once APP_PATH . '/Models/UserModel.php';
-        
+
         $auditLog = new BroadcastAuditLog();
         $userModel = new UserModel();
 
@@ -257,7 +259,7 @@ class DashboardController extends Controller
         $auditLog = new BroadcastAuditLog();
 
         $days = (int) ($_GET['days'] ?? 30);
-        
+
         // Get stats
         $stats = $auditLog->getStatistics(days: $days);
 
@@ -323,12 +325,14 @@ class DashboardController extends Controller
 
             require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
             $preferencesModel = new DashboardPreferencesModel();
-            
+
             $result = $preferencesModel->updatePreferences((int)$user['id'], $data);
 
             Response::json([
                 'success' => $result,
-                'message' => $result ? 'Preferences updated successfully' : 'Failed to update preferences'
+                'message' => $result
+                    ? 'Preferences updated successfully'
+                    : 'Failed to update preferences',
             ]);
         } else {
             http_response_code(405);
@@ -355,10 +359,10 @@ class DashboardController extends Controller
 
         require_once APP_PATH . '/Models/DashboardModel.php';
         require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
-        
+
         $dashboardModel = new DashboardModel();
         $preferencesModel = new DashboardPreferencesModel();
-        
+
         $preferences = $preferencesModel->getByUserId((int)$user['id']);
         $analytics = $dashboardModel->getAdminAnalytics();
 

@@ -128,7 +128,10 @@ class PrestasiCalonSiswaModel extends Model
         $judul = $this->mapJudulFromJenisBerkas((string)$bukti['jenis_berkas']);
         $deskripsi = 'Penilaian khusus bukti prestasi oleh panitia/guru PPDB';
 
-        $existing = $this->findPrestasiByCalonAndFile((int)$bukti['calon_id'], (string)$bukti['file_path']);
+        $existing = $this->findPrestasiByCalonAndFile(
+            (int)$bukti['calon_id'],
+            (string)$bukti['file_path']
+        );
 
         if ($existing) {
             $sql = "

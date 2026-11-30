@@ -17,7 +17,9 @@ class SeleksiModel extends Model
 
     /**
      * Get semua periode seleksi dengan optional filter tahun ajaran
+     *
      * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getByTahunAjaran(int $tahunAjaranId): array
@@ -36,7 +38,9 @@ class SeleksiModel extends Model
 
     /**
      * Get periode seleksi aktif
+     *
      * @param int $tahunAjaranId
+     *
      * @return array|false
      */
     public function getActive(int $tahunAjaranId): array|false
@@ -166,7 +170,8 @@ class SeleksiModel extends Model
             FROM {$this->table}
             ORDER BY
                 CASE
-                    WHEN status = 'aktif' AND DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai THEN 0
+                    WHEN status = 'aktif'
+                      AND DATE(NOW()) BETWEEN tanggal_mulai AND tanggal_selesai THEN 0
                     WHEN status = 'aktif' THEN 1
                     ELSE 2
                 END,
@@ -182,8 +187,10 @@ class SeleksiModel extends Model
 
     /**
      * Update status periode seleksi
+     *
      * @param int $seleksiId
      * @param string $status 'draft', 'aktif', 'selesai'
+     *
      * @return bool
      */
     public function updateStatus(int $seleksiId, string $status): bool
@@ -195,7 +202,9 @@ class SeleksiModel extends Model
 
     /**
      * Get periode seleksi dengan calon count
+     *
      * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getWithCalonCount(int $tahunAjaranId): array
@@ -263,7 +272,9 @@ class SeleksiModel extends Model
 
     /**
      * Check apakah sudah melewati periode pendaftaran
+     *
      * @param int $seleksiId
+     *
      * @return bool
      */
     public function isRegistrationClosed(int $seleksiId): bool
@@ -282,7 +293,9 @@ class SeleksiModel extends Model
 
     /**
      * Check apakah sudah sampai tanggal pengumuman
+     *
      * @param int $seleksiId
+     *
      * @return bool
      */
     public function isAnnounced(int $seleksiId): bool

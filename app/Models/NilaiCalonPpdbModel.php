@@ -54,7 +54,11 @@ class NilaiCalonPpdbModel extends Model
 
         $insertSql = "
             INSERT INTO {$this->table}
-                (calon_id, seleksi_id, nilai_ujian_internal, nilai_tka, nilai_rapor_8_9, poin_prestasi_raw, nilai_prestasi, nilai_akhir_komposit, input_at, catatan)
+                (
+                    calon_id, seleksi_id, nilai_ujian_internal, nilai_tka,
+                    nilai_rapor_8_9, poin_prestasi_raw, nilai_prestasi,
+                    nilai_akhir_komposit, input_at, catatan
+                )
             SELECT
                 :calon_id, :seleksi_id, 0, 0, 0, 0, 0, 0, NOW(), :catatan
             FROM DUAL
@@ -116,14 +120,23 @@ class NilaiCalonPpdbModel extends Model
         $checked = true;
     }
 
-    public function getListWithCalon(int $seleksiId, int $page = 1, int $limit = 25, string $search = '', string $status = '', bool $hasPrestasi = false, bool $hasBelumInput = false): array
-    {
+    public function getListWithCalon(
+        int $seleksiId,
+        int $page = 1,
+        int $limit = 25,
+        string $search = '',
+        string $status = '',
+        bool $hasPrestasi = false,
+        bool $hasBelumInput = false
+    ): array {
         $offset = max(0, ($page - 1) * $limit);
         $params = [':seleksi_id' => $seleksiId];
 
-        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL AND csn.seleksi_id = :seleksi_id";
+        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL "
+            . "AND csn.seleksi_id = :seleksi_id";
         if ($search !== '') {
-            $where .= " AND (cs.nama_lengkap LIKE :search_nama OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
+            $where .= " AND (cs.nama_lengkap LIKE :search_nama "
+                . "OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
             $searchLike = '%' . $search . '%';
             $params[':search_nama'] = $searchLike;
             $params[':search_email'] = $searchLike;
@@ -134,10 +147,14 @@ class NilaiCalonPpdbModel extends Model
             $params[':status'] = $status;
         }
         if ($hasPrestasi) {
-            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' AND b.deleted_at IS NULL)";
+            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b "
+                . "WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' "
+                . "AND b.deleted_at IS NULL)";
         }
         if ($hasBelumInput) {
-            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 AND COALESCE(csn.nilai_tka, 0) = 0 AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
+            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 "
+                . "AND COALESCE(csn.nilai_tka, 0) = 0 "
+                . "AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
         }
 
         $countSql = "
@@ -204,13 +221,20 @@ class NilaiCalonPpdbModel extends Model
         ];
     }
 
-    public function getExportRows(int $seleksiId, string $search = '', string $status = '', bool $hasPrestasi = false, bool $hasBelumInput = false): array
-    {
+    public function getExportRows(
+        int $seleksiId,
+        string $search = '',
+        string $status = '',
+        bool $hasPrestasi = false,
+        bool $hasBelumInput = false
+    ): array {
         $params = [':seleksi_id' => $seleksiId];
-        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL AND csn.seleksi_id = :seleksi_id";
+        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL "
+            . "AND csn.seleksi_id = :seleksi_id";
 
         if ($search !== '') {
-            $where .= " AND (cs.nama_lengkap LIKE :search_nama OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
+            $where .= " AND (cs.nama_lengkap LIKE :search_nama "
+                . "OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
             $searchLike = '%' . $search . '%';
             $params[':search_nama'] = $searchLike;
             $params[':search_email'] = $searchLike;
@@ -221,10 +245,14 @@ class NilaiCalonPpdbModel extends Model
             $params[':status'] = $status;
         }
         if ($hasPrestasi) {
-            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' AND b.deleted_at IS NULL)";
+            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b "
+                . "WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' "
+                . "AND b.deleted_at IS NULL)";
         }
         if ($hasBelumInput) {
-            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 AND COALESCE(csn.nilai_tka, 0) = 0 AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
+            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 "
+                . "AND COALESCE(csn.nilai_tka, 0) = 0 "
+                . "AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
         }
 
         $sql = "
@@ -290,7 +318,8 @@ class NilaiCalonPpdbModel extends Model
                     (n.nilai_ujian_internal * COALESCE(n.bobot_internal, 0.30)) +
                     (n.nilai_tka * COALESCE(n.bobot_tka, 0.30)) +
                     (n.nilai_rapor_8_9 * COALESCE(n.bobot_rapor, 0.30)) +
-                    (LEAST(100, GREATEST(0, COALESCE(p.total_poin, 0))) * COALESCE(n.bobot_prestasi, 0.10))
+                    (LEAST(100, GREATEST(0, COALESCE(p.total_poin, 0)))
+                    * COALESCE(n.bobot_prestasi, 0.10))
                 , 2),
                 n.updated_at = NOW()
             WHERE n.seleksi_id = :seleksi_id
@@ -302,7 +331,10 @@ class NilaiCalonPpdbModel extends Model
 
         // Sinkronkan ke hasil_seleksi (nilai_akhir)
         $syncSql = "
-            INSERT INTO hasil_seleksi (calon_id, seleksi_id, status_seleksi, nilai_akhir, urutan_rangking, catatan, created_at, updated_at)
+            INSERT INTO hasil_seleksi (
+                calon_id, seleksi_id, status_seleksi, nilai_akhir,
+                urutan_rangking, catatan, created_at, updated_at
+            )
             SELECT
                 n.calon_id,
                 n.seleksi_id,
@@ -325,8 +357,12 @@ class NilaiCalonPpdbModel extends Model
         $this->rerankSeleksi($seleksiId);
     }
 
-    public function updateKomponenNilai(int $calonId, int $seleksiId, array $nilaiData, ?int $inputBy = null): bool
-    {
+    public function updateKomponenNilai(
+        int $calonId,
+        int $seleksiId,
+        array $nilaiData,
+        ?int $inputBy = null
+    ): bool {
         $bobotInternal = 0.30;
         $bobotTka = 0.30;
         $bobotRapor = 0.30;
@@ -528,13 +564,17 @@ class NilaiCalonPpdbModel extends Model
         $sql = "
             INSERT INTO nilai_calon_ppdb_history (
                 nilai_calon_ppdb_id, calon_id, seleksi_id, changed_by, changed_at,
-                old_nilai_ujian_internal, old_nilai_tka, old_nilai_rapor_8_9, old_poin_prestasi_raw, old_nilai_prestasi, old_nilai_akhir_komposit,
-                new_nilai_ujian_internal, new_nilai_tka, new_nilai_rapor_8_9, new_poin_prestasi_raw, new_nilai_prestasi, new_nilai_akhir_komposit,
+                old_nilai_ujian_internal, old_nilai_tka, old_nilai_rapor_8_9,
+                old_poin_prestasi_raw, old_nilai_prestasi, old_nilai_akhir_komposit,
+                new_nilai_ujian_internal, new_nilai_tka, new_nilai_rapor_8_9,
+                new_poin_prestasi_raw, new_nilai_prestasi, new_nilai_akhir_komposit,
                 note
             ) VALUES (
                 :nilai_calon_ppdb_id, :calon_id, :seleksi_id, :changed_by, NOW(),
-                :old_nilai_internal, :old_nilai_tka, :old_nilai_rapor, :old_poin_prestasi_raw, :old_nilai_prestasi, :old_nilai_akhir,
-                :new_nilai_internal, :new_nilai_tka, :new_nilai_rapor, :new_poin_prestasi_raw, :new_nilai_prestasi, :new_nilai_akhir,
+                :old_nilai_internal, :old_nilai_tka, :old_nilai_rapor,
+                :old_poin_prestasi_raw, :old_nilai_prestasi, :old_nilai_akhir,
+                :new_nilai_internal, :new_nilai_tka, :new_nilai_rapor,
+                :new_poin_prestasi_raw, :new_nilai_prestasi, :new_nilai_akhir,
                 :note
             )
         ";
@@ -565,9 +605,11 @@ class NilaiCalonPpdbModel extends Model
     {
         $sql = "
             INSERT INTO hasil_seleksi (
-                calon_id, seleksi_id, status_seleksi, nilai_akhir, urutan_rangking, catatan, created_at, updated_at
+                calon_id, seleksi_id, status_seleksi, nilai_akhir,
+                urutan_rangking, catatan, created_at, updated_at
             ) VALUES (
-                :calon_id, :seleksi_id, 'cadangan', :nilai_akhir, NULL, 'Sync dari nilai_calon_ppdb', NOW(), NOW()
+                :calon_id, :seleksi_id, 'cadangan', :nilai_akhir, NULL,
+                'Sync dari nilai_calon_ppdb', NOW(), NOW()
             )
             ON DUPLICATE KEY UPDATE
                 nilai_akhir = VALUES(nilai_akhir),
@@ -584,7 +626,7 @@ class NilaiCalonPpdbModel extends Model
 
     private function rerankSeleksi(int $seleksiId): void
     {
-        $stmt = $this->pdo->prepare(" 
+        $stmt = $this->pdo->prepare("
             SELECT id
             FROM hasil_seleksi
             WHERE seleksi_id = :seleksi_id
@@ -594,7 +636,7 @@ class NilaiCalonPpdbModel extends Model
         $stmt->execute([':seleksi_id' => $seleksiId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $updateStmt = $this->pdo->prepare(" 
+        $updateStmt = $this->pdo->prepare("
             UPDATE hasil_seleksi
             SET urutan_rangking = :rank,
                 updated_at = NOW()
