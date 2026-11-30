@@ -12,6 +12,10 @@
     <exclude-pattern>storage/</exclude-pattern>
     <exclude-pattern>public/setup/</exclude-pattern>
 
+    <!-- Template HTML/PHP tidak dilint (kebijakan repo):
+         views memang sengaja dikecualikan dari pemeriksaan phpcs -->
+    <exclude-pattern>app/Views/</exclude-pattern>
+
     <!-- Specific Rules -->
     
     <!-- Line length: warn at 100, error at 150 -->
