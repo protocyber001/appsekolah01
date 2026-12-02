@@ -100,7 +100,7 @@ class KalendarAkademikController extends Controller
                                 echo json_encode(
                                     ['success' => false,
                                     'message' => 'Tanggal mulai harus lebih awal '
-                                . 'dari tanggal selesai'],
+                                    . 'dari tanggal selesai'],
                                 );
                 exit;
             }
@@ -214,7 +214,7 @@ class KalendarAkademikController extends Controller
                                 echo json_encode(
                                     ['success' => false,
                                     'message' => 'Tanggal mulai harus lebih awal '
-                                . 'dari tanggal selesai'],
+                                    . 'dari tanggal selesai'],
                                 );
                 exit;
             }
