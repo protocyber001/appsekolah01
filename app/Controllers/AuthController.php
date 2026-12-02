@@ -82,7 +82,7 @@ class AuthController extends Controller
         // Check if account is locked (failed login attempts)
         $lockStatus = $tracker->isLocked($email, $clientIp);
         if ($lockStatus['locked']) {
-            $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan ' .
+            $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan '
                 . 'login gagal.' .
                                        'Coba lagi setelah 15 menit atau gunakan QR Code Login.';
             // Log failed login attempt

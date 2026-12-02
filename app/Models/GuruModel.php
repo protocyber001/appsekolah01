@@ -294,7 +294,7 @@ class GuruModel extends Model
     public function isEmailExists(string $email, ?int $excludeUserId = null): bool
     {
         if ($excludeUserId !== null) {
-            $sql = 'SELECT id FROM users WHERE email = :email AND id != :user_id AND ' .
+            $sql = 'SELECT id FROM users WHERE email = :email AND id != :user_id AND '
                 . 'deleted_at IS NULL LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':user_id' => $excludeUserId]);
@@ -358,7 +358,7 @@ class GuruModel extends Model
             $guruId = (int) $this->pdo->lastInsertId();
         // 3. Insert relasi guru_mapel
             if (!empty($mapelIds)) {
-                $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES ' .
+                $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES '
                     . '(:guru_id, :mapel_id, NOW())';
                 $stmtMapel = $this->pdo->prepare($sqlMapel);
                 foreach ($mapelIds as $mapelId) {
@@ -494,7 +494,7 @@ class GuruModel extends Model
                         $stmtDelMapel->execute([':guru_id' => $id]);
 
                         // Insert relasi baru
-                        $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) ' .
+                        $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) '
                             . 'VALUES (:guru_id, :mapel_id, NOW())';
                         $stmtMapel = $this->pdo->prepare($sqlMapel);
                         foreach ($mapelIds as $mapelId) {

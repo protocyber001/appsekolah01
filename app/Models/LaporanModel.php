@@ -217,7 +217,7 @@ class LaporanModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, ' .
+        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, '
             . 'semester ASC';
         return $this->rawQuery($sql);
     }
@@ -229,7 +229,7 @@ class LaporanModel extends Model
      */
     public function getActiveTahunAjaran(): array
     {
-        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE is_active = 1 ' .
+        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE is_active = 1 '
             . 'LIMIT 1';
         $result = $this->rawQuery($sql);
         return $result[0] ?? [];

@@ -629,7 +629,7 @@ class ProfilController extends Controller
         if ($result) {
             Response::json([
                 'success' => true,
-                'message' => 'Password berhasil diubah. Silakan login kembali dengan ' .
+                'message' => 'Password berhasil diubah. Silakan login kembali dengan '
                     . 'password baru Anda.'
             ]);
         } else {

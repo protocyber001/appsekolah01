@@ -341,7 +341,7 @@ class MapelModel extends Model
             $stmtDelete->execute([':mapel_id' => $mapelId]);
 // Insert relasi baru (jika ada)
             if (!empty($guruIds)) {
-                $sqlInsert = 'INSERT INTO guru_mapel (guru_id, mapel_id) VALUES (:guru_id, ' .
+                $sqlInsert = 'INSERT INTO guru_mapel (guru_id, mapel_id) VALUES (:guru_id, '
                     . ':mapel_id)';
                 $stmtInsert = $this->pdo->prepare($sqlInsert);
                 foreach ($guruIds as $guruId) {

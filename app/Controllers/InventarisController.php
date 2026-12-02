@@ -448,7 +448,7 @@ class InventarisController extends Controller
         if (empty($data['kode_barang'])) {
             $errors['kode_barang'] = 'Kode barang wajib diisi.';
         } elseif (!preg_match('/^[A-Za-z0-9\-_]{3,50}$/', $data['kode_barang'])) {
-            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, ' .
+            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, '
                 . 'underscore (3-50 karakter).';
         }
 

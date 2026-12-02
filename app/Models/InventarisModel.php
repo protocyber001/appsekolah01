@@ -202,7 +202,7 @@ class InventarisModel extends Model
      */
     public function isKodeBarangExists(string $kode, int $exceptId = 0): bool
     {
-        $sql    = 'SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at ' .
+        $sql    = 'SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at '
             . 'IS NULL';
         $params = [':kode' => $kode];
         if ($exceptId > 0) {

@@ -647,7 +647,7 @@ class NilaiModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $stmt = $this->pdo->query('SELECT id, tahun, semester, is_active FROM tahun_ajaran ' .
+        $stmt = $this->pdo->query('SELECT id, tahun, semester, is_active FROM tahun_ajaran '
             . 'ORDER BY tahun DESC, semester DESC');
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

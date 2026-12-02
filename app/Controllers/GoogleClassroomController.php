@@ -941,14 +941,14 @@ class GoogleClassroomController extends Controller
                     'success'      => false,
                     'needs_reauth' => true,
                     'auth_url'     => $this->getAuthorizationUrl(),
-                    'message'      => 'Token Google Classroom tidak memiliki izin menulis. ' .
-                        . 'Anda akan diarahkan ulang ke Google untuk memberikan ' .
+                    'message'      => 'Token Google Classroom tidak memiliki izin menulis. '
+                        . 'Anda akan diarahkan ulang ke Google untuk memberikan '
                         . 'izin...',
                 ], 403);
             } elseif ($err['http_code'] === 403) {
                 Response::error(
-                    'Akses ditolak Google: ' . ($errMsg ?: 'Pastikan akun Google Anda ' .
-                        . 'terdaftar sebagai Teacher di ' .
+                    'Akses ditolak Google: ' . ($errMsg ?: 'Pastikan akun Google Anda '
+                        . 'terdaftar sebagai Teacher di '
                         . 'Google Classroom.'),
                     403
                 );

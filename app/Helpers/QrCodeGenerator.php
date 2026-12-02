@@ -167,7 +167,7 @@ class QrCodeGenerator
                 'url' => self::$urlBase . '/' . basename($filepath),
                 'data_uri' => 'data:image/png;base64,' . $base64,
                 'size' => $filesize,
-                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code ' .
+                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code '
                     . 'for true QR codes'
             ];
         } catch (Exception $e) {

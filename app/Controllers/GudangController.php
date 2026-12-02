@@ -489,7 +489,7 @@ class GudangController extends Controller
     private function tableExists(string $tabel): bool
     {
         try {
-            $query = 'SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ' .
+            $query = 'SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '
                 . 'DATABASE() AND TABLE_NAME = :tabel LIMIT 1';
             $stmt = getDbConnection()->prepare($query);
             $stmt->bindValue(':tabel', $tabel);
@@ -541,7 +541,7 @@ class GudangController extends Controller
 */
     private function getUserInfo(int $userId): array
     {
-        $query = 'SELECT id, nama_lengkap, email FROM users WHERE id = :id AND deleted_at IS ' .
+        $query = 'SELECT id, nama_lengkap, email FROM users WHERE id = :id AND deleted_at IS '
             . 'NULL LIMIT 1';
         $stmt = getDbConnection()->prepare($query);
         $stmt->bindValue(':id', $userId, PDO::PARAM_INT);

@@ -70,7 +70,7 @@ class WaliKelasController extends Controller
         if (!$waliKelas) {
             http_response_code(403);
             $this->view('errors/403', [
-                'message' => 'Anda bukan wali kelas atau tidak memiliki kelas yang diampu di ' .
+                'message' => 'Anda bukan wali kelas atau tidak memiliki kelas yang diampu di '
                     . 'tahun ajaran aktif'
             ]);
             return;

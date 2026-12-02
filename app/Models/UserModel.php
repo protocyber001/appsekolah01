@@ -102,7 +102,7 @@ class UserModel extends Model
         $where  = ['u.deleted_at IS NULL'];
         $filterParams = [];
         if (!empty($search)) {
-            $where[]                    = '(u.nama_lengkap LIKE :search_name OR u.email LIKE ' .
+            $where[]                    = '(u.nama_lengkap LIKE :search_name OR u.email LIKE '
                 . ':search_email)';
             $filterParams[':search_name']  = '%' . $search . '%';
             $filterParams[':search_email'] = '%' . $search . '%';
@@ -295,7 +295,7 @@ class UserModel extends Model
     public function isEmailExists(string $email, ?int $excludeId = null): bool
     {
         if ($excludeId) {
-            $sql  = 'SELECT id FROM users WHERE email = :email AND id != :exclude AND ' .
+            $sql  = 'SELECT id FROM users WHERE email = :email AND id != :exclude AND '
                 . 'deleted_at IS NULL LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':exclude' => $excludeId]);

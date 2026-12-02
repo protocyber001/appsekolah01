@@ -245,7 +245,7 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'QR_INVALID',
-                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di ' .
+                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di '
                     . 'sekolah ini.',
             ], 404);
         }

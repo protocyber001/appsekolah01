@@ -656,7 +656,7 @@ class MateriController extends Controller
         ) {
             Response::json([
                 'success' => false,
-                'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus ' .
+                'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus '
                     . 'materi lama terlebih dahulu jika ingin menduplikasi.'
             ], 409);
             return;

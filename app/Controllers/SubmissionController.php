@@ -216,7 +216,7 @@ class SubmissionController extends Controller
                 $submissionData['status'] = 'submitted';
                 $submissionData['skor'] = (int)$_POST['quiz_score'];
                 $submissionData['feedback'] = sprintf(
-                    'Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian ' .
+                    'Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian '
                         . 'manual oleh guru.',
                     (int)$_POST['quiz_score']
                 );

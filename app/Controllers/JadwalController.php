@@ -208,7 +208,7 @@ class JadwalController extends Controller
             if ($this->isAjaxRequest()) {
                 Response::json([
                     'success' => false,
-                    'message' => 'Kelas sudah memiliki jadwal pada hari dan jam tersebut. ' .
+                    'message' => 'Kelas sudah memiliki jadwal pada hari dan jam tersebut. '
                         . 'Silakan pilih waktu lain.',
                     'errors'  => ['field' => 'jam_mulai', 'type' => 'benturan_kelas']
                 ]);
@@ -226,7 +226,7 @@ class JadwalController extends Controller
             if ($this->isAjaxRequest()) {
                 Response::json([
                     'success' => false,
-                    'message' => 'Guru sudah mengajar kelas lain pada hari dan jam tersebut. ' .
+                    'message' => 'Guru sudah mengajar kelas lain pada hari dan jam tersebut. '
                         . 'Silakan pilih guru atau waktu lain.',
                     'errors'  => ['field' => 'guru_id', 'type' => 'benturan_guru']
                 ]);
@@ -405,8 +405,8 @@ class JadwalController extends Controller
                 if ($this->isAjaxRequest()) {
                         Response::json([
                                         'success' => false,
-                                        'message' => 'Kelas sudah memiliki jadwal pada hari ' .
-                                            . 'dan jam tersebut. Silakan pilih waktu ' .
+                                        'message' => 'Kelas sudah memiliki jadwal pada hari '
+                                            . 'dan jam tersebut. Silakan pilih waktu '
                                             . 'lain.',
                                         'errors'  => [
                                             'field' => 'jam_mulai',
@@ -415,7 +415,7 @@ class JadwalController extends Controller
                             ]);
                         return;
                 }
-                $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam ' .
+                $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam '
                     . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
                 return;
@@ -436,8 +436,8 @@ class JadwalController extends Controller
                 if ($this->isAjaxRequest()) {
                         Response::json([
                                         'success' => false,
-                                        'message' => 'Guru sudah mengajar kelas lain pada ' .
-                                            . 'hari dan jam tersebut. Silakan pilih ' .
+                                        'message' => 'Guru sudah mengajar kelas lain pada '
+                                            . 'hari dan jam tersebut. Silakan pilih '
                                             . 'guru atau waktu lain.',
                                         'errors'  => [
                                             'field' => 'guru_id',
@@ -446,7 +446,7 @@ class JadwalController extends Controller
                             ]);
                         return;
                 }
-                $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam ' .
+                $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam '
                     . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
                 return;

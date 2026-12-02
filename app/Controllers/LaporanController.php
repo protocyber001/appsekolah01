@@ -433,7 +433,7 @@ class LaporanController extends Controller
             if (!$hasRequiredFilters) {
                 http_response_code(400);
                 $this->view('errors/validation', [
-                    'message' => '❌ Tahun Ajaran, Kelas, dan Mata Pelajaran WAJIB dipilih ' .
+                    'message' => '❌ Tahun Ajaran, Kelas, dan Mata Pelajaran WAJIB dipilih '
                         . 'sebelum export.',
                     'backUrl' => url('/laporan/nilai?' . http_build_query([]))
                 ]);
@@ -559,7 +559,7 @@ class LaporanController extends Controller
                     'tidak_lulus' => (int)($stats['jumlah_tidak_lulus'] ?? 0),
                 ],
             ]), ENT_QUOTES) : null,
-            'extraScripts'        => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart ' .
+            'extraScripts'        => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart '
                 . '.min.js'],
             'breadcrumbs'         => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
@@ -621,7 +621,7 @@ class LaporanController extends Controller
                 'authUser' => $this->authUser(),
                 'breadcrumbs' => [
                     ['label' => 'Laporan', 'url' => url('/laporan')],
-                                        ['label' => 'Laporan Nilai', 'url' => url('/laporan/n ' .
+                                        ['label' => 'Laporan Nilai', 'url' => url('/laporan/n '
                                             . 'ilai?' . http_build_query(
                         ['tahun_ajaran_id' => $tahunAjaranId,
                         'kelas_id' => $kelasId,
@@ -738,7 +738,7 @@ class LaporanController extends Controller
             if (!$waliKelas) {
                 http_response_code(403);
                 $this->view('errors/403', [
-                    'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini ' .
+                    'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini '
                         . 'hanya tersedia untuk wali kelas.',
                     'backUrl' => url('/laporan/nilai')
                 ]);

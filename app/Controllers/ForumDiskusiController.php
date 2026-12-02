@@ -638,7 +638,7 @@ class ForumDiskusiController extends Controller
             $replyCount = $this->komentarModel->countReplies($id);
             if ($replyCount > 0) {
                 Response::error(
-                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa ' .
+                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa '
                         . 'mengedit atau menambah versi baru.',
                     403
                 );

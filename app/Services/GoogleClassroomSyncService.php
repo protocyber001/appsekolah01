@@ -408,10 +408,10 @@ class GoogleClassroomSyncService
             return null;
         }
 
-        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM " .
-            . "google_classroom_students\n            WHERE " .
-            . "google_classroom_mapping_id = :mapping_id\n             " .
-            . "AND google_user_id = :google_user_id\n            LIMIT " .
+        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM "
+            . "google_classroom_students\n            WHERE "
+            . "google_classroom_mapping_id = :mapping_id\n             "
+            . "AND google_user_id = :google_user_id\n            LIMIT "
             . "1\n");
         $stmt->execute([
             ':mapping_id' => $mappingId,
@@ -428,14 +428,14 @@ class GoogleClassroomSyncService
      */
     private function findNextUnmappedSiswaIdInMapping(int $kelasId, int $mappingId): ?int
     {
-        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM " .
-            . "siswa s\n            INNER JOIN siswa_kelas sk ON " .
-            . "sk.siswa_id = s.id\n            WHERE sk.kelas_id = " .
-            . ":kelas_id\n              AND s.deleted_at IS NULL\n     " .
-            . "AND NOT EXISTS (\n                    SELECT 1\n        " .
-            . "FROM google_classroom_students gcs\n                    " .
-            . "WHERE gcs.google_classroom_mapping_id = :mapping_id\n   " .
-            . "AND gcs.siswa_id = s.id\n              )\n            " .
+        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM "
+            . "siswa s\n            INNER JOIN siswa_kelas sk ON "
+            . "sk.siswa_id = s.id\n            WHERE sk.kelas_id = "
+            . ":kelas_id\n              AND s.deleted_at IS NULL\n     "
+            . "AND NOT EXISTS (\n                    SELECT 1\n        "
+            . "FROM google_classroom_students gcs\n                    "
+            . "WHERE gcs.google_classroom_mapping_id = :mapping_id\n   "
+            . "AND gcs.siswa_id = s.id\n              )\n            "
             . "ORDER BY s.id ASC\n            LIMIT 1\n");
         $stmt->execute([
             ':kelas_id' => $kelasId,
@@ -509,7 +509,7 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola ' .
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola '
                         . 'anggota kelas.'
                         . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
@@ -596,7 +596,7 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola ' .
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola '
                         . 'anggota kelas.'
                         . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
