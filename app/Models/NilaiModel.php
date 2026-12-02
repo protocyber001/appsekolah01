@@ -524,7 +524,11 @@ class NilaiModel extends Model
             $nilaiDetail = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
             // Hitung nilai akhir
-            $nilaiAkhir = $this->getNilaiAkhirSiswaMapel($siswaId, $mapel['mapel_id'], $tahunAjaranId);
+            $nilaiAkhir = $this->getNilaiAkhirSiswaMapel(
+                $siswaId,
+                $mapel['mapel_id'],
+                $tahunAjaranId,
+            );
 
             // Ambil KKM
             $kkmModel = new KkmModel();
@@ -569,8 +573,10 @@ class NilaiModel extends Model
 
             $sql = "
                 INSERT INTO {$this->table} 
-                (siswa_id, mapel_id, tahun_ajaran_id, jenis_nilai, nilai, keterangan, created_at, updated_at)
-                VALUES (:siswa_id, :mapel_id, :tahun_ajaran_id, :jenis_nilai, :nilai, :keterangan, NOW(), NOW())
+                (siswa_id, mapel_id, tahun_ajaran_id, jenis_nilai, nilai,
+                    keterangan, created_at, updated_at)
+                VALUES (:siswa_id, :mapel_id, :tahun_ajaran_id, :jenis_nilai,
+                    :nilai, :keterangan, NOW(), NOW())
                 ON DUPLICATE KEY UPDATE 
                     nilai = VALUES(nilai),
                     keterangan = VALUES(keterangan),
@@ -641,7 +647,8 @@ class NilaiModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $stmt = $this->pdo->query("SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, semester DESC");
+        $stmt = $this->pdo->query('SELECT id, tahun, semester, is_active FROM tahun_ajaran ' .
+            . 'ORDER BY tahun DESC, semester DESC');
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
@@ -790,7 +797,8 @@ class NilaiModel extends Model
             FROM siswa s
             JOIN users u ON s.user_id = u.id
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
-            LEFT JOIN wali_kelas wk ON sk.kelas_id = wk.kelas_id AND wk.tahun_ajaran_id = ? AND wk.deleted_at IS NULL
+            LEFT JOIN wali_kelas wk ON sk.kelas_id = wk.kelas_id AND
+                wk.tahun_ajaran_id = ? AND wk.deleted_at IS NULL
             LEFT JOIN guru g ON wk.guru_id = g.id AND g.deleted_at IS NULL
             LEFT JOIN users gu ON g.user_id = gu.id
             LEFT JOIN users gu2 ON g.user_id = gu2.id
@@ -853,7 +861,8 @@ class NilaiModel extends Model
             FROM kelas k
             LEFT JOIN siswa_kelas sk ON k.id = sk.kelas_id AND sk.tahun_ajaran_id = ?
             LEFT JOIN siswa s ON sk.siswa_id = s.id AND s.deleted_at IS NULL AND s.status = 'aktif'
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE k.deleted_at IS NULL
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
@@ -885,7 +894,8 @@ class NilaiModel extends Model
             JOIN users u ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
             JOIN kelas k ON sk.kelas_id = k.id
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE s.deleted_at IS NULL
             AND s.status = 'aktif'
             GROUP BY s.id, u.nama_lengkap, s.nisn, k.nama_kelas
@@ -920,7 +930,8 @@ class NilaiModel extends Model
             JOIN users u ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
             JOIN kelas k ON sk.kelas_id = k.id
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE s.deleted_at IS NULL
             AND s.status = 'aktif'
             GROUP BY s.id, u.nama_lengkap, s.nisn, k.nama_kelas
@@ -947,14 +958,18 @@ class NilaiModel extends Model
         $sql = "
             SELECT 
                 k.nama_kelas,
-                SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS lulus,
-                SUM(CASE WHEN (ns.nilai < k.kkm AND k.kkm > 0) OR (ns.nilai < 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS tidak_lulus,
-                ROUND(SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) * 100.0 / 
+                SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >=
+                    75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS lulus,
+                SUM(CASE WHEN (ns.nilai < k.kkm AND k.kkm > 0) OR (ns.nilai <
+                    75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS tidak_lulus,
+                ROUND(SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR
+                    (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) * 100.0 / 
                     NULLIF(COUNT(DISTINCT ns.id), 0), 2) AS persentase_lulus
             FROM kelas k
             LEFT JOIN siswa_kelas sk ON k.id = sk.kelas_id AND sk.tahun_ajaran_id = :tahun_ajaran_id
             LEFT JOIN siswa s ON sk.siswa_id = s.id AND s.deleted_at IS NULL AND s.status = 'aktif'
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = :tahun_ajaran_id AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                :tahun_ajaran_id AND ns.nilai > 0
             WHERE k.deleted_at IS NULL
             AND k.tahun_ajaran_id = :tahun_ajaran_id
             GROUP BY k.id, k.nama_kelas
@@ -991,8 +1006,10 @@ class NilaiModel extends Model
                 u.nama_lengkap,
                 s.nis,
                 s.nisn,
-                COUNT(DISTINCT jp.mapel_id)                                            AS total_mapel,
-                (COUNT(DISTINCT jp.mapel_id) * 5)                                      AS total_expected,
+                COUNT(DISTINCT jp.mapel_id)
+                           AS total_mapel,
+                (COUNT(DISTINCT jp.mapel_id) * 5)
+                           AS total_expected,
                                 COUNT(
                     DISTINCT CONCAT(ns.mapel_id,
                     '|',

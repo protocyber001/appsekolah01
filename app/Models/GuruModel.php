@@ -68,7 +68,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
@@ -139,7 +140,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
@@ -292,7 +294,8 @@ class GuruModel extends Model
     public function isEmailExists(string $email, ?int $excludeUserId = null): bool
     {
         if ($excludeUserId !== null) {
-            $sql = "SELECT id FROM users WHERE email = :email AND id != :user_id AND deleted_at IS NULL LIMIT 1";
+            $sql = 'SELECT id FROM users WHERE email = :email AND id != :user_id AND ' .
+                . 'deleted_at IS NULL LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':user_id' => $excludeUserId]);
         } else {
@@ -355,7 +358,8 @@ class GuruModel extends Model
             $guruId = (int) $this->pdo->lastInsertId();
         // 3. Insert relasi guru_mapel
             if (!empty($mapelIds)) {
-                $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
+                $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES ' .
+                    . '(:guru_id, :mapel_id, NOW())';
                 $stmtMapel = $this->pdo->prepare($sqlMapel);
                 foreach ($mapelIds as $mapelId) {
                         $stmtMapel->execute([
@@ -389,7 +393,9 @@ class GuruModel extends Model
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmtGet = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL");
+            $stmtGet = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL"
+            );
             $stmtGet->execute([':id' => $id]);
             $guru = $stmtGet->fetch();
             if (!$guru) {
@@ -445,7 +451,11 @@ class GuruModel extends Model
             ";
         // Tambahkan update foto jika ada
             if (isset($guruData['foto'])) {
-                $sqlGuru = str_replace('updated_at = NOW()', 'foto = :foto, updated_at = NOW()', $sqlGuru);
+                $sqlGuru = str_replace(
+                    'updated_at = NOW()',
+                    'foto = :foto, updated_at = NOW()',
+                    $sqlGuru,
+                );
             }
 
                     $paramsGuru = [
@@ -478,11 +488,14 @@ class GuruModel extends Model
         // Jika mapel_ids kosong (tidak dikirim), pertahankan relasi yang sudah ada
                     if (!empty($mapelIds)) {
                         // Hard delete relasi lama (ini boleh karena tabel relasi, bukan data utama)
-                        $stmtDelMapel = $this->pdo->prepare("DELETE FROM guru_mapel WHERE guru_id = :guru_id");
+                        $stmtDelMapel = $this->pdo->prepare(
+                            "DELETE FROM guru_mapel WHERE guru_id = :guru_id"
+                        );
                         $stmtDelMapel->execute([':guru_id' => $id]);
 
                         // Insert relasi baru
-                        $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
+                        $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) ' .
+                            . 'VALUES (:guru_id, :mapel_id, NOW())';
                         $stmtMapel = $this->pdo->prepare($sqlMapel);
                         foreach ($mapelIds as $mapelId) {
                             $stmtMapel->execute([
@@ -514,7 +527,9 @@ class GuruModel extends Model
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmt = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL"
+            );
             $stmt->execute([':id' => $id]);
             $guru = $stmt->fetch();
             if (!$guru) {
@@ -559,7 +574,9 @@ class GuruModel extends Model
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmt = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NOT NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NOT NULL"
+            );
             $stmt->execute([':id' => $id]);
             $guru = $stmt->fetch();
             if (!$guru) {
@@ -641,7 +658,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id

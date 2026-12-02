@@ -103,7 +103,8 @@ class ConversationModel extends Model
     public function createGroup(int $creatorId, string $title, string $description = ''): ?int
     {
         $stmt = $this->pdo->prepare("
-            INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+            INSERT INTO conversations (conversation_type, title, description,
+                created_by, created_at)
             VALUES ('group', :title, :description, :creator_id, NOW())
         ");
 

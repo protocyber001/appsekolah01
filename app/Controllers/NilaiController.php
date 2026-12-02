@@ -552,7 +552,9 @@ class NilaiController extends Controller
 
         try {
             // Cari tahun ajaran sebelumnya yang memiliki KKM
-            $sourceTahunAjaranId = $this->kkmModel->findPreviousTahunAjaranWithKkm($targetTahunAjaranId);
+            $sourceTahunAjaranId = $this->kkmModel->findPreviousTahunAjaranWithKkm(
+                $targetTahunAjaranId
+            );
 
             if (!$sourceTahunAjaranId) {
                 Response::error('Tidak ada tahun ajaran sebelumnya dengan data KKM.', 404);
@@ -560,7 +562,10 @@ class NilaiController extends Controller
             }
 
             // Duplikasi KKM dari source ke target
-            $count = $this->kkmModel->duplicateKkmFromTahunAjaran($sourceTahunAjaranId, $targetTahunAjaranId);
+            $count = $this->kkmModel->duplicateKkmFromTahunAjaran(
+                $sourceTahunAjaranId,
+                $targetTahunAjaranId,
+            );
 
             Response::success("KKM berhasil diduplikasi. {$count} mapel ditambahkan.", [
                 'source_tahun_ajaran_id' => $sourceTahunAjaranId,
@@ -683,7 +688,8 @@ class NilaiController extends Controller
         $logoHtml = '';
         if ($logoBase64) {
             $logoHtml = <<<'LOGO'
-            <img src="{$logoBase64}" alt="Logo Sekolah" style="height: 60px; display: inline-block; margin-right: 12px;">
+            <img src="{$logoBase64}" alt="Logo Sekolah" style="height: 60px;
+                display: inline-block; margin-right: 12px;">
 LOGO;
             $logoHtml = str_replace('{$logoBase64}', $logoBase64, $logoHtml);
         }
@@ -842,7 +848,8 @@ LOGO;
     </div>
 
     <!-- ── Judul ── -->
-    <div style="text-align:center; font-size:13px; font-weight:bold; color:#1a3a52; margin-bottom:6px;">
+    <div style="text-align:center; font-size:13px; font-weight:bold; color:#1a3a52;
+        margin-bottom:6px;">
         RAPORT NILAI SISWA
     </div>
     <div style="text-align:right; font-size:8.5px; color:#555; margin-bottom:10px;">
@@ -906,9 +913,11 @@ HTML;
                 <td style="text-align:center;">{$no}</td>
                 <td>{$n['nama_mapel']}</td>
                 <td style="text-align:center; font-weight:bold;">{$n['nilai_akhir']}</td>
-                <td style="text-align:center; font-weight:bold; color:{$gradeColor};">{$n['grade']}</td>
+                <td style="text-align:center; font-weight:bold;
+                    color:{$gradeColor};">{$n['grade']}</td>
                 <td>{$n['predikat']}</td>
-                <td style="text-align:center; font-weight:bold; color:{$statusColor};">{$statusText}</td>
+                <td style="text-align:center; font-weight:bold;
+                    color:{$statusColor};">{$statusText}</td>
             </tr>
 HTML;
             $no++;
@@ -959,7 +968,8 @@ HTML;
     </table>
 
     <div class="note">
-        Catatan: Raport ini adalah dokumen resmi. Hubungi pihak sekolah jika terdapat kekeliruan data.
+        Catatan: Raport ini adalah dokumen resmi. Hubungi pihak sekolah jika terdapat
+            kekeliruan data.
     </div>
 
 </body>

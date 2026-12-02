@@ -224,7 +224,8 @@ class SppModel extends Model
                            THEN sp.nominal ELSE 0 END) as total_pemasukan
             FROM spp_payments sp
             LEFT JOIN siswa s ON s.id = sp.siswa_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                sp.tahun_ajaran_id
             WHERE {$where}
         ";
         $stmt = $this->pdo->prepare($sqlBulanIni);
@@ -235,7 +236,8 @@ class SppModel extends Model
             SELECT SUM(sp.nominal) as total_tunggakan
             FROM spp_payments sp
             LEFT JOIN siswa s ON s.id = sp.siswa_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                sp.tahun_ajaran_id
             WHERE sp.bulan = :bulan
             AND sp.tahun = :tahun
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
@@ -389,7 +391,8 @@ class SppModel extends Model
             $sqlInsert = "
                 INSERT IGNORE INTO spp_payments
                 (siswa_id, tahun_ajaran_id, bulan, tahun, nominal, status, created_at, updated_at)
-                VALUES (:siswa_id, :tahun_ajaran_id, :bulan, :tahun, :nominal, 'belum', NOW(), NOW())
+                VALUES (:siswa_id, :tahun_ajaran_id, :bulan, :tahun, :nominal,
+                    'belum', NOW(), NOW())
             ";
             $stmt = $this->pdo->prepare($sqlInsert);
             $jumlahDibuat = 0;

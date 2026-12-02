@@ -197,12 +197,16 @@ class EmailBlastService
                 <meta charset='UTF-8'>
                 <style>
                     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                    .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
-                    .header { background: #007bff; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+                    .container { max-width: 600px; margin: 0 auto; padding:
+                        20px; background: #f9f9f9; }
+                    .header { background: #007bff; color: white; padding:
+                        20px; border-radius: 8px 8px 0 0; }
                     .header h1 { margin: 0; font-size: 24px; }
                     .content { background: white; padding: 20px; }
-                    .footer { background: #f0f0f0; padding: 15px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
-                    .btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+                    .footer { background: #f0f0f0; padding: 15px; text-align: center;
+                        font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
+                    .btn { display: inline-block; padding: 10px 20px; background: #007bff;
+                        color: white; text-decoration: none; border-radius: 4px; }
                 </style>
             </head>
             <body>

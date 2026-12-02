@@ -1,9 +1,9 @@
 ﻿<?php
 
 /**
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
  * SiswaController â€” CRUD Data Siswa
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
  * Menangani semua operasi terkait data siswa untuk role admin.
  *
  * ATURAN:
@@ -11,7 +11,7 @@
  * âœ— Tidak ada HTML output langsung
  * âœ“ Semua query via SiswaModel
  * âœ“ Semua output via view() atau Response::json()
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
 */
 
 class SiswaController extends Controller
@@ -501,7 +501,8 @@ class SiswaController extends Controller
     // Log soft delete to gudang
                 ActivityLogger::deleted('siswa', $id, $namaSiswa);
                 if ($this->isAjaxRequest()) {
-                    Response::success("Siswa {$namaSiswa} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
+                    Response::success('Siswa ' . $namaSiswa . 'dipindahkan ke Gudang. Data dapat '
+                        . 'dikembalikan kapan saja.');
                     return;
                 } else {
                     $_SESSION['flash_success'] = "Siswa {$namaSiswa} dipindahkan ke Gudang.";
@@ -730,7 +731,11 @@ class SiswaController extends Controller
             // Hapus record siswa_kelas lama untuk tahun ajaran ini
                 $this->model->deleteSiswaKelas($siswaId, $tahunAjaranId);
 // Insert baru
-                $result = $this->model->insertSiswaKelas($siswaId, $kelasDetail['kelas_id'], $tahunAjaranId);
+                $result = $this->model->insertSiswaKelas(
+                    $siswaId,
+                    $kelasDetail['kelas_id'],
+                    $tahunAjaranId,
+                );
                 if ($result) {
                     $updated++;
                 }

@@ -76,7 +76,10 @@ class JadwalController extends Controller
             $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
             $kelasData = null;
             if ($tahunAjaranAktif) {
-                $kelasData = $this->siswaModel->getKelasByUserId($_SESSION['user']['id'], $tahunAjaranAktif['id']);
+                $kelasData = $this->siswaModel->getKelasByUserId(
+                    $_SESSION['user']['id'],
+                    $tahunAjaranAktif['id'],
+                );
             }
 
             // Fallback: gunakan getKelasCurrent jika tidak ditemukan via tahun ajaran aktif
@@ -90,7 +93,9 @@ class JadwalController extends Controller
 
             if ($kelasData) {
                 $filter['kelas_id']        = (int) $kelasData['kelas_id'];
-                $filter['tahun_ajaran_id'] = (int) ($tahunAjaranAktif['id'] ?? $kelasData['tahun_ajaran_id']);
+                $filter['tahun_ajaran_id'] = (int) (
+                    $tahunAjaranAktif['id'] ?? $kelasData['tahun_ajaran_id']
+                );
             }
         } else {
             $this->requireRole('admin', 'guru');
@@ -178,7 +183,15 @@ class JadwalController extends Controller
         $jamSelesai    = trim($this->getPost('jam_selesai', ''));
         $ruang         = trim($this->getPost('ruang', ''));
 // Validasi server-side
-        $errors = $this->validateJadwalInput($kelasId, $mapelId, $guruId, $tahunAjaranId, $hari, $jamMulai, $jamSelesai);
+        $errors = $this->validateJadwalInput(
+            $kelasId,
+            $mapelId,
+            $guruId,
+            $tahunAjaranId,
+            $hari,
+            $jamMulai,
+            $jamSelesai,
+        );
 // Jika ada error validasi
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
@@ -195,7 +208,8 @@ class JadwalController extends Controller
             if ($this->isAjaxRequest()) {
                 Response::json([
                     'success' => false,
-                    'message' => 'Kelas sudah memiliki jadwal pada hari dan jam tersebut. Silakan pilih waktu lain.',
+                    'message' => 'Kelas sudah memiliki jadwal pada hari dan jam tersebut. ' .
+                        . 'Silakan pilih waktu lain.',
                     'errors'  => ['field' => 'jam_mulai', 'type' => 'benturan_kelas']
                 ]);
                 return;
@@ -212,7 +226,8 @@ class JadwalController extends Controller
             if ($this->isAjaxRequest()) {
                 Response::json([
                     'success' => false,
-                    'message' => 'Guru sudah mengajar kelas lain pada hari dan jam tersebut. Silakan pilih guru atau waktu lain.',
+                    'message' => 'Guru sudah mengajar kelas lain pada hari dan jam tersebut. ' .
+                        . 'Silakan pilih guru atau waktu lain.',
                     'errors'  => ['field' => 'guru_id', 'type' => 'benturan_guru']
                 ]);
                 return;
@@ -350,10 +365,19 @@ class JadwalController extends Controller
             ]));
         // Validasi server-side
                     error_log('JadwalController::update - Starting validation...');
-            $errors = $this->validateJadwalInput($kelasId, $mapelId, $guruId, $tahunAjaranId, $hari, $jamMulai, $jamSelesai);
+            $errors = $this->validateJadwalInput(
+                $kelasId,
+                $mapelId,
+                $guruId,
+                $tahunAjaranId,
+                $hari,
+                $jamMulai,
+                $jamSelesai,
+            );
         // Jika ada error validasi
             if (!empty($errors)) {
-                error_log("JadwalController::update - Validation FAILED with errors: " . json_encode($errors));
+                error_log("JadwalController::update - Validation FAILED with errors: "
+                    . json_encode($errors));
                 if ($this->isAjaxRequest()) {
                         Response::error('Validasi gagal: ' . implode('; ', $errors), 422, $errors);
                         return;
@@ -363,39 +387,67 @@ class JadwalController extends Controller
                 return;
             }
 
-                    error_log('JadwalController::update - Validation PASSED - checking benturan...');
+                    error_log(
+                        'JadwalController::update - Validation PASSED - checking benturan...'
+                    );
         // Cek benturan jadwal kelas (exclude jadwal sendiri)
             if (
-                $this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)
+                $this->model->cekBenturan(
+                    $kelasId,
+                    $hari,
+                    $jamMulai,
+                    $jamSelesai,
+                    $tahunAjaranId,
+                    $id,
+                )
             ) {
                 error_log('BENTURAN: Kelas conflict detected');
                 if ($this->isAjaxRequest()) {
                         Response::json([
                                         'success' => false,
-                                        'message' => 'Kelas sudah memiliki jadwal pada hari dan jam tersebut. Silakan pilih waktu lain.',
-                                        'errors'  => ['field' => 'jam_mulai', 'type' => 'benturan_kelas']
+                                        'message' => 'Kelas sudah memiliki jadwal pada hari ' .
+                                            . 'dan jam tersebut. Silakan pilih waktu ' .
+                                            . 'lain.',
+                                        'errors'  => [
+                                            'field' => 'jam_mulai',
+                                            'type' => 'benturan_kelas',
+                                        ]
                             ]);
                         return;
                 }
-                $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam tersebut.';
+                $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam ' .
+                    . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
                 return;
             }
 
                     // Cek benturan jadwal guru (exclude jadwal sendiri)
             if (
-                $this->model->cekBenturanGuru($guruId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)
+                $this->model->cekBenturanGuru(
+                    $guruId,
+                    $hari,
+                    $jamMulai,
+                    $jamSelesai,
+                    $tahunAjaranId,
+                    $id,
+                )
             ) {
                 error_log('BENTURAN: Guru conflict detected');
                 if ($this->isAjaxRequest()) {
                         Response::json([
                                         'success' => false,
-                                        'message' => 'Guru sudah mengajar kelas lain pada hari dan jam tersebut. Silakan pilih guru atau waktu lain.',
-                                        'errors'  => ['field' => 'guru_id', 'type' => 'benturan_guru']
+                                        'message' => 'Guru sudah mengajar kelas lain pada ' .
+                                            . 'hari dan jam tersebut. Silakan pilih ' .
+                                            . 'guru atau waktu lain.',
+                                        'errors'  => [
+                                            'field' => 'guru_id',
+                                            'type' => 'benturan_guru',
+                                        ]
                             ]);
                         return;
                 }
-                $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam tersebut.';
+                $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam ' .
+                    . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
                 return;
             }
@@ -556,7 +608,10 @@ class JadwalController extends Controller
             $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
             $kelasData = null;
             if ($tahunAjaranAktif) {
-                $kelasData = $this->siswaModel->getKelasByUserId($_SESSION['user']['id'], $tahunAjaranAktif['id']);
+                $kelasData = $this->siswaModel->getKelasByUserId(
+                    $_SESSION['user']['id'],
+                    $tahunAjaranAktif['id'],
+                );
             }
 
             // Fallback: gunakan getKelasCurrent jika tidak ditemukan via tahun ajaran aktif
@@ -570,7 +625,9 @@ class JadwalController extends Controller
             if ($kelasData) {
         // Paksa override apapun yang dikirim client
                 $filter['kelas_id']        = (int) $kelasData['kelas_id'];
-                $filter['tahun_ajaran_id'] = (int) ($tahunAjaranAktif['id'] ?? $kelasData['tahun_ajaran_id']);
+                $filter['tahun_ajaran_id'] = (int) (
+                    $tahunAjaranAktif['id'] ?? $kelasData['tahun_ajaran_id']
+                );
             } else {
     // Tidak ada kelas — kembalikan kosong daripada semua jadwal
                 Response::success('Data jadwal berhasil diambil', []);
@@ -613,7 +670,10 @@ class JadwalController extends Controller
                 // Ambil kelas siswa untuk tahun ajaran aktif
                 $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
                 if ($tahunAjaranAktif) {
-                    $kelasData = $this->siswaModel->getKelasByUserId($_SESSION['user']['id'], $tahunAjaranAktif['id']);
+                    $kelasData = $this->siswaModel->getKelasByUserId(
+                        $_SESSION['user']['id'],
+                        $tahunAjaranAktif['id'],
+                    );
                 // Jika jadwal tidak untuk kelas siswa, tolak akses
                     if (
                         !$kelasData
@@ -794,7 +854,9 @@ class JadwalController extends Controller
             error_log('- Normalized value: "' . $cleanJamMulai . '"');
             if (!preg_match('/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/', $cleanJamMulai)) {
                 $errors['jam_mulai'] = 'Format jam mulai harus HH:MM (contoh: 08:00)';
-                error_log('VALIDATION ERROR: jam_mulai invalid format - normalized: "' . $cleanJamMulai . '"');
+                error_log('VALIDATION ERROR: jam_mulai invalid format - normalized: "'
+                    . $cleanJamMulai
+                    . '"');
             } else {
                 $jamMulai = $cleanJamMulai;
                 error_log('jam_mulai validation PASSED: "' . $jamMulai . '"');
@@ -820,7 +882,9 @@ class JadwalController extends Controller
             error_log('- Normalized value: "' . $cleanJamSelesai . '"');
             if (!preg_match('/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/', $cleanJamSelesai)) {
                 $errors['jam_selesai'] = 'Format jam selesai harus HH:MM (contoh: 09:30)';
-                error_log('VALIDATION ERROR: jam_selesai invalid format - normalized: "' . $cleanJamSelesai . '"');
+                error_log('VALIDATION ERROR: jam_selesai invalid format - normalized: "'
+                    . $cleanJamSelesai
+                    . '"');
             } else {
                 $jamSelesai = $cleanJamSelesai;
                 error_log('jam_selesai validation PASSED: "' . $jamSelesai . '"');
@@ -836,7 +900,15 @@ class JadwalController extends Controller
         ) {
             $mulai = strtotime($jamMulai);
             $selesai = strtotime($jamSelesai);
-            error_log('Time comparison - jam_mulai: "' . $jamMulai . '" (' . $mulai . '), jam_selesai: "' . $jamSelesai . '" (' . $selesai . ')');
+            error_log('Time comparison - jam_mulai: "'
+                . $jamMulai
+                . '" ('
+                . $mulai
+                . '), jam_selesai: "'
+                . $jamSelesai
+                . '" ('
+                . $selesai
+                . ')');
             if ($selesai <= $mulai) {
                 $errors['jam_selesai'] = 'Jam selesai harus lebih besar dari jam mulai';
                 error_log('VALIDATION ERROR: jam_selesai <= jam_mulai');
@@ -869,7 +941,8 @@ class JadwalController extends Controller
             $errors['database'] = 'Terjadi kesalahan validasi database';
         }
 
-        error_log('Validation result: ' . (empty($errors) ? 'PASSED' : 'FAILED with ' . count($errors) . ' errors'));
+        error_log('Validation result: '
+            . (empty($errors) ? 'PASSED' : 'FAILED with ' . count($errors) . ' errors'));
         if (!empty($errors)) {
             error_log('Validation errors: ' . json_encode($errors));
         }
@@ -907,24 +980,52 @@ class JadwalController extends Controller
 
             // Cek benturan jadwal dengan kelas yang dipilih
             if (
-                $this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+                $this->model->cekBenturan(
+                    $kelasId,
+                    $hari,
+                    $jamMulai,
+                    $jamSelesai,
+                    $jadwal['tahun_ajaran_id'],
+                    $jadwalId,
+                )
             ) {
                 Response::json([
                     'success' => false,
                     'message' => 'Terdapat benturan jadwal pada hari dan jam tersebut.',
-                    'benturan' => $this->model->ambilBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+                    'benturan' => $this->model->ambilBenturan(
+                        $kelasId,
+                        $hari,
+                        $jamMulai,
+                        $jamSelesai,
+                        $jadwal['tahun_ajaran_id'],
+                        $jadwalId,
+                    )
                 ]);
                 return;
             }
 
             // Cek benturan guru
             if (
-                $this->model->cekBenturanGuru($jadwal['guru_id'], $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+                $this->model->cekBenturanGuru(
+                    $jadwal['guru_id'],
+                    $hari,
+                    $jamMulai,
+                    $jamSelesai,
+                    $jadwal['tahun_ajaran_id'],
+                    $jadwalId,
+                )
             ) {
                 Response::json([
                     'success' => false,
                     'message' => 'Guru sudah mengajar pada hari dan jam tersebut.',
-                    'benturan' => $this->model->ambilBenturanGuru($jadwal['guru_id'], $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+                    'benturan' => $this->model->ambilBenturanGuru(
+                        $jadwal['guru_id'],
+                        $hari,
+                        $jamMulai,
+                        $jamSelesai,
+                        $jadwal['tahun_ajaran_id'],
+                        $jadwalId,
+                    )
                 ]);
                 return;
             }
@@ -967,7 +1068,14 @@ class JadwalController extends Controller
             $benturan = [];
         // Cek benturan dengan jadwal lain jika ada kelas_id
             if ($kelasId > 0) {
-                $benturan = $this->model->ambilBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $excludeId);
+                $benturan = $this->model->ambilBenturan(
+                    $kelasId,
+                    $hari,
+                    $jamMulai,
+                    $jamSelesai,
+                    $tahunAjaranId,
+                    $excludeId,
+                );
             }
 
             Response::success('Validasi benturan berhasil.', [

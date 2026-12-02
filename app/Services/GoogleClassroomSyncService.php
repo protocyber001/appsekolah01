@@ -206,7 +206,8 @@ class GoogleClassroomSyncService
             // Upsert — UNIQUE(siswa_id, google_classroom_mapping_id)
             $stmt = $this->pdo->prepare("
                 INSERT INTO google_classroom_students
-                    (google_classroom_mapping_id, siswa_id, google_user_id, google_email, enrollment_state, synced_at)
+                    (google_classroom_mapping_id, siswa_id, google_user_id,
+                        google_email, enrollment_state, synced_at)
                 VALUES (?, ?, ?, ?, 'ACTIVE', NOW())
                 ON DUPLICATE KEY UPDATE
                     google_user_id   = VALUES(google_user_id),
@@ -407,7 +408,11 @@ class GoogleClassroomSyncService
             return null;
         }
 
-        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM google_classroom_students\n            WHERE google_classroom_mapping_id = :mapping_id\n              AND google_user_id = :google_user_id\n            LIMIT 1\n        ");
+        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM " .
+            . "google_classroom_students\n            WHERE " .
+            . "google_classroom_mapping_id = :mapping_id\n             " .
+            . "AND google_user_id = :google_user_id\n            LIMIT " .
+            . "1\n");
         $stmt->execute([
             ':mapping_id' => $mappingId,
             ':google_user_id' => $googleUserId,
@@ -423,7 +428,15 @@ class GoogleClassroomSyncService
      */
     private function findNextUnmappedSiswaIdInMapping(int $kelasId, int $mappingId): ?int
     {
-        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM siswa s\n            INNER JOIN siswa_kelas sk ON sk.siswa_id = s.id\n            WHERE sk.kelas_id = :kelas_id\n              AND s.deleted_at IS NULL\n              AND NOT EXISTS (\n                    SELECT 1\n                    FROM google_classroom_students gcs\n                    WHERE gcs.google_classroom_mapping_id = :mapping_id\n                      AND gcs.siswa_id = s.id\n              )\n            ORDER BY s.id ASC\n            LIMIT 1\n        ");
+        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM " .
+            . "siswa s\n            INNER JOIN siswa_kelas sk ON " .
+            . "sk.siswa_id = s.id\n            WHERE sk.kelas_id = " .
+            . ":kelas_id\n              AND s.deleted_at IS NULL\n     " .
+            . "AND NOT EXISTS (\n                    SELECT 1\n        " .
+            . "FROM google_classroom_students gcs\n                    " .
+            . "WHERE gcs.google_classroom_mapping_id = :mapping_id\n   " .
+            . "AND gcs.siswa_id = s.id\n              )\n            " .
+            . "ORDER BY s.id ASC\n            LIMIT 1\n");
         $stmt->execute([
             ':kelas_id' => $kelasId,
             ':mapping_id' => $mappingId,
@@ -496,7 +509,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. '
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola ' .
+                        . 'anggota kelas.'
                         . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
@@ -505,7 +519,8 @@ class GoogleClassroomSyncService
                 if ($res || ($lastError['http_code'] ?? 0) === 409) {
                     $stmt = $this->pdo->prepare("
                         INSERT INTO google_classroom_students
-                            (siswa_id, google_classroom_mapping_id, google_email, enrollment_state, synced_at)
+                            (siswa_id, google_classroom_mapping_id,
+                                google_email, enrollment_state, synced_at)
                         VALUES
                             (:siswa_id, :mapping_id, :google_email, 'ACTIVE', NOW())
                         ON DUPLICATE KEY UPDATE
@@ -581,7 +596,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. '
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola ' .
+                        . 'anggota kelas.'
                         . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
@@ -710,7 +726,10 @@ class GoogleClassroomSyncService
         foreach ($works as $work) {
             try {
                 // Fetch all GC student submissions for this coursework
-                $gcSubmissions = $this->api->listSubmissions($courseId, $work['google_coursework_id']);
+                $gcSubmissions = $this->api->listSubmissions(
+                    $courseId,
+                    $work['google_coursework_id'],
+                );
                 if (!$gcSubmissions || !isset($gcSubmissions['studentSubmissions'])) {
                     continue;
                 }
@@ -793,7 +812,8 @@ class GoogleClassroomSyncService
                         $gradesSynced++;
                     } else {
                         $lastError = $this->api->getLastError();
-                        $errors[] = "Gagal push nilai coursework {$work['google_coursework_id']} (HTTP "
+                        $errors[] = 'Gagal push nilai coursework ' . $work['google_coursework_id']
+                            . '(HTTP '
                                   . ($lastError['http_code'] ?? 0) . ")";
                     }
                 }

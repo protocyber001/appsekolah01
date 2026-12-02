@@ -229,7 +229,8 @@ class KkmModel extends Model
     {
         // Insert KKM dari source ke target, abaikan yang sudah ada
         $sql = "
-            INSERT IGNORE INTO {$this->table} (mapel_id, tahun_ajaran_id, nilai_kkm, created_at, updated_at)
+            INSERT IGNORE INTO {$this->table} (mapel_id, tahun_ajaran_id,
+                nilai_kkm, created_at, updated_at)
             SELECT mapel_id, :target_tahun_ajaran_id, nilai_kkm, NOW(), NOW()
             FROM {$this->table}
             WHERE tahun_ajaran_id = :source_tahun_ajaran_id

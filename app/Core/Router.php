@@ -117,7 +117,9 @@ class Router
 
                 // Cek method exist
                 if (!method_exists($controller, $action)) {
-                    throw new Exception("Method '{$action}' tidak ditemukan di controller '{$controllerClass}'.");
+                    throw new Exception(
+                        "Method '{$action}' tidak ditemukan di controller '{$controllerClass}'."
+                    );
                 }
 
                 // Panggil controller method dengan parameter
@@ -211,7 +213,8 @@ class Router
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Halaman Tidak Ditemukan</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px;
+            background: #f5f5f5; }
         h1 { font-size: 72px; margin: 0; color: #333; }
         p { font-size: 18px; color: #666; }
         a { color: #007bff; text-decoration: none; }

@@ -50,7 +50,10 @@ class MarkdownHelper
 
                 // Validasi URL (block javascript:, data:, dll)
                 if (preg_match('/^(https?:\/\/|\/)/i', $href)) {
-                    return '<a href="' . htmlspecialchars($href, ENT_QUOTES) . '" target="_blank">' . $linkText . '</a>';
+                    return '<a href="' . htmlspecialchars(
+                        $href,
+                        ENT_QUOTES,
+                    ) . '" target="_blank">' . $linkText . '</a>';
                 }
                 // Jika URL invalid, return text aja
                 return $linkText;

@@ -139,7 +139,12 @@ class SppController extends Controller
         }
 
         try {
-            $jumlah = $this->model->generateTagihanBulanan($bulan, $tahun, $tahunAjaranId, $nominal);
+            $jumlah = $this->model->generateTagihanBulanan(
+                $bulan,
+                $tahun,
+                $tahunAjaranId,
+                $nominal,
+            );
             Response::success("Berhasil membuat $jumlah tagihan SPP");
         } catch (\Exception $e) {
             Response::error('Gagal generate tagihan: ' . $e->getMessage(), 500);
@@ -326,7 +331,10 @@ class SppController extends Controller
         // Validasi akses siswa/ortu
         if (in_array($_SESSION['user']['role'], ['siswa', 'ortu'])) {
             $userData = new SiswaModel();
-            $siswaId = $userData->getSiswaIdFromUser($_SESSION['user']['id'], $_SESSION['user']['role']);
+            $siswaId = $userData->getSiswaIdFromUser(
+                $_SESSION['user']['id'],
+                $_SESSION['user']['role'],
+            );
             if ($spp['siswa_id'] != $siswaId) {
                 $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke data ini.']);
                 return;
@@ -375,7 +383,21 @@ class SppController extends Controller
         $sppRaw = $this->model->getBySiswa($siswaId, $tahunAjaranId);
 // Transform data: map database columns to view expectations
         // Add tanggal_jatuh_tempo dan status_bayar
-        $bulanNama = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $bulanNama = [
+            '',
+            'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember',
+        ];
         $spp = [];
         foreach ($sppRaw as $row) {
             $tanggalJatuhTempo = $row['tahun']
@@ -459,7 +481,12 @@ class SppController extends Controller
 
         try {
             $data = $this->model->getByBulanTahun($bulan, $tahun, $tahunAjaranId, $kelasId);
-            $statistik = $this->model->getStatistikDashboard($tahunAjaranId, $bulan, $tahun, $kelasId);
+            $statistik = $this->model->getStatistikDashboard(
+                $tahunAjaranId,
+                $bulan,
+                $tahun,
+                $kelasId,
+            );
             Response::success('Data SPP berhasil diambil', [
                 'spp' => $data,
                 'statistik' => $statistik
@@ -486,7 +513,12 @@ class SppController extends Controller
         }
 
         try {
-            $statistik = $this->model->getStatistikDashboard($tahunAjaranId, $bulan, $tahun, $kelasId);
+            $statistik = $this->model->getStatistikDashboard(
+                $tahunAjaranId,
+                $bulan,
+                $tahun,
+                $kelasId,
+            );
             Response::success('Statistik berhasil diambil', $statistik);
         } catch (\Exception $e) {
             Response::error('Gagal mengambil statistik: ' . $e->getMessage(), 500);
@@ -549,7 +581,8 @@ class SppController extends Controller
         $html = $this->buildKwitansiHtml($payment);
 // Download PDF
         require_once APP_PATH . '/Helpers/PdfHelper.php';
-        $filename = "Kwitansi_SPP_{$payment['nama_lengkap']}_{$payment['bulan']}_{$payment['tahun']}";
+        $filename = 'Kwitansi_SPP_' . $payment['nama_lengkap'] . '_' . $payment['bulan'] . '_'
+            . $payment['tahun'];
         PdfHelper::download($html, $filename, 'portrait', 'A5');
     }
 
@@ -570,7 +603,21 @@ class SppController extends Controller
         $qrResult = QrCodeGenerator::generate($qrData, "kwitansi_spp_{$payment['id']}", 150);
         $qrUrl = $qrResult['url'] ?? '';
 // Format bulan
-        $bulanList = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $bulanList = [
+            '',
+            'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember',
+        ];
         $bulanNama = $bulanList[$payment['bulan']] ?? 'Bulan ' . $payment['bulan'];
 // School info
         $sekolahNama = getenv('SEKOLAH_NAMA') ?? 'SMK/SMA Negeri';
@@ -858,7 +905,21 @@ HTML;
 
         // Generate Snap transaction
         require_once APP_PATH . '/Helpers/PaymentGatewayHelper.php';
-        $bulanList = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $bulanList = [
+            '',
+            'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember',
+        ];
         $bulanNama = $bulanList[$payment['bulan']] ?? 'Bulan ' . $payment['bulan'];
         $orderId = 'SPP-' . date('Ymd') . '-' . str_pad($paymentId, 6, '0', STR_PAD_LEFT);
         $snapParams = [
@@ -944,7 +1005,11 @@ HTML;
             ]);
 // Log activity
             if (function_exists('logActivity')) {
-                logActivity('spp_payment', 'Pembayaran SPP automatic via ' . ($paymentType ?: 'Midtrans'), $payment['siswa_id']);
+                logActivity(
+                    'spp_payment',
+                    'Pembayaran SPP automatic via ' . ($paymentType ?: 'Midtrans'),
+                    $payment['siswa_id'],
+                );
             }
         } elseif ($status === 'gagal') {
             $this->model->updatePaymentStatus($payment['id'], 'gagal', [

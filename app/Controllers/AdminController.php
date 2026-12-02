@@ -67,7 +67,10 @@ class AdminController
 
         Response::json([
             'success' => true,
-            'message' => 'Berhasil login sebagai ' . ($targetUser['nama_lengkap'] ?? $targetUser['nama'] ?? 'user'),
+            'message' => 'Berhasil login sebagai '
+                . ($targetUser['nama_lengkap']
+                ?? $targetUser['nama']
+                ?? 'user'),
             'redirectUrl' => $redirectUrl
         ]);
     }

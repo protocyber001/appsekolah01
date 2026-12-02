@@ -65,7 +65,10 @@ class QrCodeGenerator
     private static function generateWithBacon(string $text, string $filepath, int $size): array
     {
         try {
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size), new \BaconQrCode\Renderer\Image\ImagickImageBackend());
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size),
+                new \BaconQrCode\Renderer\Image\ImagickImageBackend(),
+            );
             $writer = new \BaconQrCode\Writer($renderer);
             $writer->writeFile($text, $filepath);
 // Read file dan convert to base64
@@ -164,7 +167,8 @@ class QrCodeGenerator
                 'url' => self::$urlBase . '/' . basename($filepath),
                 'data_uri' => 'data:image/png;base64,' . $base64,
                 'size' => $filesize,
-                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code for true QR codes'
+                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code ' .
+                    . 'for true QR codes'
             ];
         } catch (Exception $e) {
             error_log("GD QR Generation failed: " . $e->getMessage());

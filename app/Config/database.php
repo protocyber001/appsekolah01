@@ -31,7 +31,8 @@ if (!function_exists('getDbConnection')) {
         $required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_PORT'];
         foreach ($required as $const) {
             if (!defined($const)) {
-                throw new Exception("Konstanta {$const} belum didefinisikan. Pastikan app/Config/app.php sudah di-load.");
+                throw new Exception('Konstanta ' . $const . 'belum didefinisikan. Pastikan '
+                    . 'app/Config/app.php sudah di-load.');
             }
         }
 
@@ -48,10 +49,14 @@ if (!function_exists('getDbConnection')) {
             // Opsi PDO untuk keamanan dan performa
             $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,   // Throw exception pada error
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,         // Fetch sebagai array asosiatif
-            PDO::ATTR_EMULATE_PREPARES   => false,                    // Native prepared statement (lebih aman)
-            PDO::ATTR_PERSISTENT         => false,                    // Non-persistent (hindari connection leak)
-            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci", // Force UTF-8
+            // Fetch sebagai array asosiatif
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            // Native prepared statement (lebih aman)
+                        PDO::ATTR_EMULATE_PREPARES   => false,
+            // Non-persistent (hindari connection leak)
+                        PDO::ATTR_PERSISTENT         => false,
+            // Paksa UTF-8
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
             ];
 
             // Buat koneksi PDO
@@ -86,7 +91,9 @@ if (!function_exists('getDbConnection')) {
                 throw new Exception("Database connection failed: " . $e->getMessage());
             } else {
                 // Production: pesan generik saja
-                throw new Exception("Tidak dapat terhubung ke database. Silakan hubungi administrator.");
+                throw new Exception(
+                    "Tidak dapat terhubung ke database. Silakan hubungi administrator."
+                );
             }
         }
     }

@@ -479,7 +479,8 @@ class GuruController extends Controller
     // Log soft delete to gudang
                 ActivityLogger::deleted('guru', $id, $namaGuru);
                 if ($this->isAjaxRequest()) {
-                    Response::success("Guru {$namaGuru} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
+                    Response::success('Guru ' . $namaGuru . 'dipindahkan ke Gudang. Data dapat '
+                        . 'dikembalikan kapan saja.');
                     return;
                 } else {
                     $_SESSION['flash_success'] = "Guru {$namaGuru} dipindahkan ke Gudang.";

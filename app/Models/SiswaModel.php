@@ -316,7 +316,11 @@ class SiswaModel extends Model
             ";
         // Tambahkan update foto jika ada
             if (isset($siswaData['foto'])) {
-                $sqlSiswa = str_replace('updated_at = NOW()', 'foto = :foto, updated_at = NOW()', $sqlSiswa);
+                $sqlSiswa = str_replace(
+                    'updated_at = NOW()',
+                    'foto = :foto, updated_at = NOW()',
+                    $sqlSiswa,
+                );
             }
 
                     $paramsSiswa = [
@@ -365,7 +369,8 @@ class SiswaModel extends Model
                         if (!empty($siswaData['kelas_id'])) {
                             $sqlInsKelas = "
                         INSERT INTO siswa_kelas (siswa_id, kelas_id, tahun_ajaran_id)
-                        SELECT :siswa_id, :kelas_id, id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1
+                        SELECT :siswa_id, :kelas_id, id FROM
+                            tahun_ajaran WHERE is_active = 1 LIMIT 1
                     ";
                             $stmtIns = $this->pdo->prepare($sqlInsKelas);
                             $stmtIns->execute([
@@ -396,7 +401,9 @@ class SiswaModel extends Model
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari siswa
-            $stmt = $this->pdo->prepare("SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NULL"
+            );
             $stmt->execute([':id' => $id]);
             $siswa = $stmt->fetch();
             if (!$siswa) {
@@ -441,7 +448,9 @@ class SiswaModel extends Model
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari siswa
-            $stmt = $this->pdo->prepare("SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NOT NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NOT NULL"
+            );
             $stmt->execute([':id' => $id]);
             $siswa = $stmt->fetch();
             if (!$siswa) {

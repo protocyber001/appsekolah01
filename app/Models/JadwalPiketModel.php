@@ -172,16 +172,23 @@ class JadwalPiketModel extends Model
     {
         // Cek duplikat: guru yang sama, hari yang sama, sesi yang sama, tahun ajaran yang sama
         if (
-            $this->isDuplicate($data['guru_id'], $data['tahun_ajaran_id'], $data['hari'], $data['sesi'])
+            $this->isDuplicate(
+                $data['guru_id'],
+                $data['tahun_ajaran_id'],
+                $data['hari'],
+                $data['sesi'],
+            )
         ) {
             return 0;
         }
 
         $stmt = $this->pdo->prepare("
             INSERT INTO jadwal_piket
-                (guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai, is_active, catatan, created_at, updated_at)
+                (guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai,
+                    is_active, catatan, created_at, updated_at)
             VALUES
-                (:guru_id, :ta_id, :hari, :sesi, :jam_mulai, :jam_selesai, 1, :catatan, NOW(), NOW())
+                (:guru_id, :ta_id, :hari, :sesi, :jam_mulai, :jam_selesai, 1,
+                    :catatan, NOW(), NOW())
         ");
         $stmt->execute([
             ':guru_id'    => (int)$data['guru_id'],

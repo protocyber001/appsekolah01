@@ -116,9 +116,11 @@ class KalendarAkademikModel extends Model
     {
         $sql = "
             INSERT INTO kalender_akademik 
-            (tahun_ajaran_id, judul, deskripsi, tanggal_mulai, tanggal_selesai, tipe, warna, created_by)
+            (tahun_ajaran_id, judul, deskripsi, tanggal_mulai, tanggal_selesai,
+                tipe, warna, created_by)
             VALUES
-            (:tahun_ajaran_id, :judul, :deskripsi, :tanggal_mulai, :tanggal_selesai, :tipe, :warna, :created_by)
+            (:tahun_ajaran_id, :judul, :deskripsi, :tanggal_mulai,
+                :tanggal_selesai, :tipe, :warna, :created_by)
         ";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([

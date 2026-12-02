@@ -69,7 +69,8 @@ class PemeliharaanModel extends Model
         $whereClause = implode(' AND ', $where);
 
         // Total count
-        $totalSql = "SELECT COUNT(*) as cnt FROM {$this->table} p JOIN inventaris i ON p.inventaris_id = i.id WHERE {$whereClause}";
+        $totalSql = 'SELECT COUNT(*) as cnt FROM ' . $this->table . 'p JOIN inventaris i ON '
+            . 'p.inventaris_id = i.id WHERE ' . $whereClause;
         $totalStmt = $this->pdo->prepare($totalSql);
         $totalStmt->execute($params);
         $total = (int)$totalStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
@@ -225,7 +226,8 @@ class PemeliharaanModel extends Model
     ): void
     {
         $sql = "
-            INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama, status_baru, user_id, keterangan, created_at)
+            INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama,
+                status_baru, user_id, keterangan, created_at)
             VALUES (:id, :lama, :baru, :user, :ket, NOW())
         ";
 

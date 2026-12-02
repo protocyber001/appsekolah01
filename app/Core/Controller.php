@@ -108,7 +108,10 @@ abstract class Controller
                     if ($guruData) {
                         $tahunAktif = $tahunAjaranModel->getAktif();
                         if ($tahunAktif) {
-                            $waliKelasData = $waliKelasModel->getWaliKelasForGuru($guruData['id'], $tahunAktif['id']);
+                            $waliKelasData = $waliKelasModel->getWaliKelasForGuru(
+                                $guruData['id'],
+                                $tahunAktif['id'],
+                            );
                             $data['isWaliKelas'] = !empty($waliKelasData);
                         }
                     }
@@ -328,7 +331,11 @@ abstract class Controller
 
         if (!hash_equals($sessionToken, $token)) {
             error_log('❌ CSRF VALIDATION FAILED');
-            error_log('   Request: [' . $_SERVER['REQUEST_METHOD'] . '] ' . $_SERVER['REQUEST_URI'] ?? '');
+            error_log('   Request: ['
+                . $_SERVER['REQUEST_METHOD']
+                . '] '
+                . $_SERVER['REQUEST_URI']
+                ?? '');
             error_log('   Token empty: ' . (empty($token) ? 'YES' : 'NO'));
             error_log('   Session token empty: ' . (empty($sessionToken) ? 'YES' : 'NO'));
             if ($this->isAjaxRequest()) {

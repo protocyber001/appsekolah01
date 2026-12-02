@@ -38,7 +38,10 @@ class UserModel extends Model
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($user) {
         // Prioritaskan alamat dari tabel role-specific
-            $user['alamat_lengkap'] = $user['alamat_siswa'] ?? $user['alamat_guru'] ?? $user['alamat_lengkap'] ?? null;
+            $user['alamat_lengkap'] = $user['alamat_siswa']
+                ?? $user['alamat_guru']
+                ?? $user['alamat_lengkap']
+                ?? null;
         }
 
         return $user;
@@ -99,7 +102,8 @@ class UserModel extends Model
         $where  = ['u.deleted_at IS NULL'];
         $filterParams = [];
         if (!empty($search)) {
-            $where[]                    = '(u.nama_lengkap LIKE :search_name OR u.email LIKE :search_email)';
+            $where[]                    = '(u.nama_lengkap LIKE :search_name OR u.email LIKE ' .
+                . ':search_email)';
             $filterParams[':search_name']  = '%' . $search . '%';
             $filterParams[':search_email'] = '%' . $search . '%';
         }
@@ -174,9 +178,19 @@ class UserModel extends Model
     public function createUser(array $data): int
     {
         $sql = "INSERT INTO users
-                    (email, password, nama_lengkap, role, is_active, nomor_telp, created_at, updated_at)
+                    (email, password, nama_lengkap, role, is_active,
+                        nomor_telp, created_at, updated_at)
                 VALUES
-                    (:email, :password, :nama_lengkap, :role, :is_active, :nomor_telp, NOW(), NOW())";
+                    (
+                        :email,
+                        :password,
+                        :nama_lengkap,
+                        :role,
+                        :is_active,
+                        :nomor_telp,
+                        NOW(),
+                        NOW(),
+                    )";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':email'        => $data['email'],
@@ -281,7 +295,8 @@ class UserModel extends Model
     public function isEmailExists(string $email, ?int $excludeId = null): bool
     {
         if ($excludeId) {
-            $sql  = "SELECT id FROM users WHERE email = :email AND id != :exclude AND deleted_at IS NULL LIMIT 1";
+            $sql  = 'SELECT id FROM users WHERE email = :email AND id != :exclude AND ' .
+                . 'deleted_at IS NULL LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':exclude' => $excludeId]);
         } else {

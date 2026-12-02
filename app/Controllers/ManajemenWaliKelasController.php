@@ -159,14 +159,17 @@ class ManajemenWaliKelasController extends Controller
             $conflict = $this->model->checkGuruTahunConflict($guruId, $tahunAjaranId);
             if ($conflict) {
                 $guru = $this->guruModel->findById($guruId);
-                $errors['guru_id'] = "Guru {$this->getGuruDisplayName($guru, $guruId)} sudah menjadi wali kelas {$conflict['nama_kelas']} untuk tahun ini";
+                $errors['guru_id'] = 'Guru {' . $this . '->getGuruDisplayName(' . $guru . ', '
+                    . $guruId . ')} sudah menjadi wali kelas ' . $conflict['nama_kelas'] . 'untuk '
+                    . 'tahun ini';
             }
         }
 
         if (empty($errors)) {
             $kelasConflict = $this->model->checkKelasTahunConflict($kelasId, $tahunAjaranId);
             if ($kelasConflict) {
-                $errors['kelas_id'] = "Kelas {$kelasConflict['nama_kelas']} sudah memiliki wali kelas aktif ({$kelasConflict['guru_nama']}) untuk tahun ini";
+                $errors['kelas_id'] = 'Kelas ' . $kelasConflict['nama_kelas'] . 'sudah memiliki '
+                    . 'wali kelas aktif (' . $kelasConflict['guru_nama'] . ') untuk tahun ini';
             }
         }
 
@@ -192,7 +195,10 @@ class ManajemenWaliKelasController extends Controller
             $kelas = $this->kelasModel->findById($kelasId);
             $guruName = $this->getGuruDisplayName($guru, $guruId);
             $kelasName = (string)($kelas['nama_kelas'] ?? 'kelas terpilih');
-            $this->setFlash('success', "✅ Wali Kelas {$guruName} untuk {$kelasName} berhasil ditambahkan");
+            $this->setFlash(
+                'success',
+                "✅ Wali Kelas {$guruName} untuk {$kelasName} berhasil ditambahkan",
+            );
             $this->redirect('/manajemen/wali-kelas');
         } else {
             http_response_code(500);
@@ -266,12 +272,18 @@ class ManajemenWaliKelasController extends Controller
 
         // Check conflict with new teacher
         if ($guruIdBaru !== $wali['guru_id']) {
-            $conflict = $this->model->checkGuruTahunConflict($guruIdBaru, $wali['tahun_ajaran_id'], $id);
+            $conflict = $this->model->checkGuruTahunConflict(
+                $guruIdBaru,
+                $wali['tahun_ajaran_id'],
+                $id,
+            );
             if ($conflict) {
                 $guru = $this->guruModel->findById($guruIdBaru);
                 http_response_code(422);
                 $this->view('errors/validation', [
-                    'message' => "❌ Guru {$this->getGuruDisplayName($guru, $guruIdBaru)} sudah menjadi wali kelas {$conflict['nama_kelas']} untuk tahun ini",
+                    'message' => '❌ Guru {' . $this . '->getGuruDisplayName(' . $guru . ', '
+                        . $guruIdBaru . ')} sudah menjadi wali kelas ' . $conflict['nama_kelas']
+                        . 'untuk tahun ini',
                     'backUrl' => url("/manajemen/wali-kelas/{$id}/edit")
                 ]);
                 return;
@@ -282,7 +294,8 @@ class ManajemenWaliKelasController extends Controller
         $success = $this->model->update($id, ['guru_id' => $guruIdBaru]);
         if ($success) {
             $guru = $this->guruModel->findById($guruIdBaru);
-            $this->setFlash('success', "✅ Wali Kelas berhasil diganti menjadi {$this->getGuruDisplayName($guru, $guruIdBaru)}");
+            $this->setFlash('success', '✅ Wali Kelas berhasil diganti menjadi {' . $this
+                . '->getGuruDisplayName(' . $guru . ', ' . $guruIdBaru . ')}');
             $this->redirect('/manajemen/wali-kelas');
         } else {
             http_response_code(500);
@@ -310,7 +323,10 @@ class ManajemenWaliKelasController extends Controller
 
         $success = $this->model->delete($id);
         if ($success) {
-            $this->setFlash('success', "✅ Wali Kelas {$wali['guru_nama']} berhasil dihapus dan disimpan di Gudang");
+            $this->setFlash(
+                'success',
+                "✅ Wali Kelas {$wali['guru_nama']} berhasil dihapus dan disimpan di Gudang",
+            );
             $this->redirect('/manajemen/wali-kelas');
         } else {
             http_response_code(500);

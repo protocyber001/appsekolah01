@@ -156,7 +156,9 @@ class QuizOptionModel extends Model
      */
     public function deleteByQuestion(int $questionId): bool
     {
-        $stmt = $this->pdo->prepare("DELETE FROM quiz_options WHERE pertanyaan_id = :pertanyaan_id");
+        $stmt = $this->pdo->prepare(
+            "DELETE FROM quiz_options WHERE pertanyaan_id = :pertanyaan_id"
+        );
         return $stmt->execute([':pertanyaan_id' => $questionId]);
     }
 

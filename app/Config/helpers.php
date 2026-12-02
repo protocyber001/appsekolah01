@@ -38,7 +38,8 @@ function activity_log(
 
         // Log ke file atau database (opsional)
         $timestamp = date('Y-m-d H:i:s');
-        error_log("[{$timestamp}] ACTION: {$action} | MODULE: {$module} | ENTITY: {$entityId} | USER: {$userId} ({$userRole}) | IP: {$ipAddress}");
+        error_log('[' . $timestamp . '] ACTION: ' . $action . '| MODULE: ' . $module . '| ENTITY: '
+            . $entityId . '| USER: ' . $userId . '(' . $userRole . ') | IP: ' . $ipAddress);
     } catch (Exception $e) {
         error_log('Activity log error: ' . $e->getMessage());
     }

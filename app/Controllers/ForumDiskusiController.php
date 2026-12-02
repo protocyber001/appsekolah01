@@ -483,8 +483,10 @@ class ForumDiskusiController extends Controller
                     if (move_uploaded_file($file['tmp_name'], $dest)) {
                         $relPath = 'forum/' . date('Y/m/d') . '/' . $safeName;
                         $this->forumModel->getPdo()->prepare("
-                            INSERT INTO forum_attach (forum_id, komentar_id, nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
-                            VALUES (:forum_id, :komentar_id, :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
+                            INSERT INTO forum_attach (forum_id, komentar_id,
+                                nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
+                            VALUES (:forum_id, :komentar_id,
+                                :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
                         ")->execute([
                             ':forum_id'    => $id,
                             ':komentar_id' => $komentarId,
@@ -636,7 +638,8 @@ class ForumDiskusiController extends Controller
             $replyCount = $this->komentarModel->countReplies($id);
             if ($replyCount > 0) {
                 Response::error(
-                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa mengedit atau menambah versi baru.',
+                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa ' .
+                        . 'mengedit atau menambah versi baru.',
                     403
                 );
                 return;
@@ -830,7 +833,11 @@ class ForumDiskusiController extends Controller
         $disposition = str_starts_with($mime, 'image/') ? 'inline' : 'attachment';
 
         header('Content-Type: ' . $mime);
-        header('Content-Disposition: ' . $disposition . '; filename="' . addslashes(basename($filePath)) . '"');
+        header('Content-Disposition: '
+            . $disposition
+            . '; filename="'
+            . addslashes(basename($filePath))
+            . '"');
         header('Content-Length: ' . filesize($filePath));
         header('Cache-Control: no-store');
         readfile($filePath);

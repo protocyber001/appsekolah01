@@ -298,19 +298,24 @@ class PeminjamanModel extends Model
         $stats = [];
 
         // Total peminjaman
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE deleted_at IS NULL");
+        $result = $this->pdo->query(
+            "SELECT COUNT(*) as cnt FROM {$this->table} WHERE deleted_at IS NULL"
+        );
         $stats['total'] = (int)$result->fetchColumn();
 
         // Masih dipinjam
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'dipinjam' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'dipinjam\' AND deleted_at IS NULL');
         $stats['dipinjam'] = (int)$result->fetchColumn();
 
         // Dikembalikan
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'dikembalikan' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'dikembalikan\' AND deleted_at IS NULL');
         $stats['dikembalikan'] = (int)$result->fetchColumn();
 
         // Hilang
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'hilang' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'hilang\' AND deleted_at IS NULL');
         $stats['hilang'] = (int)$result->fetchColumn();
 
         return $stats;

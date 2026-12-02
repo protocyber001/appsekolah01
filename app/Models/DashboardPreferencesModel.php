@@ -50,7 +50,8 @@ class DashboardPreferencesModel extends Model
     {
         $stmt = $this->pdo->prepare("
             INSERT INTO {$this->table} 
-            (user_id, show_asset_analytics, show_elearning_analytics, show_forum_analytics, show_gc_analytics, show_activity_analytics)
+            (user_id, show_asset_analytics, show_elearning_analytics,
+                show_forum_analytics, show_gc_analytics, show_activity_analytics)
             VALUES (:user_id, 1, 1, 1, 1, 1)
             ON DUPLICATE KEY UPDATE user_id = user_id
         ");

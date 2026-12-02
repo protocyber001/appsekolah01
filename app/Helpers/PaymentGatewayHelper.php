@@ -169,7 +169,12 @@ class PaymentGatewayHelper
 
             // Verify signature
             if (
-                !self::verifySignature($notification['order_id'], $notification['status_code'], $notification['gross_amount'], $notification['signature_key'])
+                !self::verifySignature(
+                    $notification['order_id'],
+                    $notification['status_code'],
+                    $notification['gross_amount'],
+                    $notification['signature_key'],
+                )
             ) {
                 return [
                     'success' => false,

@@ -165,14 +165,18 @@ class RoleMiddleware
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>403 - Akses Ditolak</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
-        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px;
+            background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 40px;
+            border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { font-size: 72px; margin: 0; color: #dc3545; }
         h2 { color: #333; margin: 20px 0; }
         p { font-size: 16px; color: #666; line-height: 1.6; }
-        .info { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; text-align: left; }
+        .info { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px;
+            margin: 20px 0; text-align: left; }
         .info strong { color: #856404; }
-        a { display: inline-block; margin-top: 20px; padding: 12px 24px; background: #007bff; color: #fff; text-decoration: none; border-radius: 4px; }
+        a { display: inline-block; margin-top: 20px; padding: 12px 24px; background:
+            #007bff; color: #fff; text-decoration: none; border-radius: 4px; }
         a:hover { background: #0056b3; }
     </style>
 </head>

@@ -64,7 +64,10 @@ class AuthController extends Controller
         // optional "Remember me"
 
         // Debug: Log login attempt
-        error_log('[LOGIN ATTEMPT] Email: ' . $email . ', Session redirect_after_login: ' . ($redirect_after_login = $_SESSION['redirect_after_login'] ?? 'NOT SET'));
+        error_log('[LOGIN ATTEMPT] Email: '
+            . $email
+            . ', Session redirect_after_login: '
+            . ($redirect_after_login = $_SESSION['redirect_after_login'] ?? 'NOT SET'));
 
         // Validasi input
         if (empty($email) || empty($password)) {
@@ -79,7 +82,8 @@ class AuthController extends Controller
         // Check if account is locked (failed login attempts)
         $lockStatus = $tracker->isLocked($email, $clientIp);
         if ($lockStatus['locked']) {
-            $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan login gagal. ' .
+            $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan ' .
+                . 'login gagal.' .
                                        'Coba lagi setelah 15 menit atau gunakan QR Code Login.';
             // Log failed login attempt
             ActivityLogger::log(
@@ -151,7 +155,11 @@ class AuthController extends Controller
         // Cek status aktif
         if (!$user['is_active']) {
             $_SESSION['flash_error'] = 'Akun Anda tidak aktif. Hubungi administrator.';
-            error_log('[LOGIN FAILED] User inactive: ' . $email . ' (is_active = ' . $user['is_active'] . ')');
+            error_log('[LOGIN FAILED] User inactive: '
+                . $email
+                . ' (is_active = '
+                . $user['is_active']
+                . ')');
             $this->redirect('/login');
         }
 
@@ -185,7 +193,10 @@ class AuthController extends Controller
         // Session timeout sudah diset di public/index.php SEBELUM session_start()
         // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
         error_log('[LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP')
-                . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
+
+                    . ' (smartphone: '
+                    . ($isSmartphone ? 'yes' : 'no')
+                    . '), session timeout auto-set sesuai device type');
 
         // Simpan data user ke session
         $_SESSION['user_id'] = $user['id'];
@@ -398,7 +409,10 @@ class AuthController extends Controller
         // Session timeout sudah diset di public/index.php SEBELUM session_start()
         // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
         error_log('[QR LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP')
-                . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
+
+                    . ' (smartphone: '
+                    . ($isSmartphone ? 'yes' : 'no')
+                    . '), session timeout auto-set sesuai device type');
 
         // Set session user (sama seperti login manual)
         $_SESSION['user_id'] = $user['id'];

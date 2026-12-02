@@ -310,8 +310,13 @@ class KalendarAkademikController extends Controller
             $startDate = substr($start, 0, 10);
         // Ambil first 10 chars (YYYY-MM-DD)
             $endDate = substr($end, 0, 10);
-            error_log("DEBUG: apiEvents called with tahunAjaranId=$tahunAjaranId, startDate=$startDate, endDate=$endDate");
-            $events = $this->kalendarModel->getEventsByDateRange($tahunAjaranId, $startDate, $endDate);
+            error_log('DEBUG: apiEvents called with tahunAjaranId=' . $tahunAjaranId . ', '
+                . 'startDate=' . $startDate . ', endDate=' . $endDate);
+            $events = $this->kalendarModel->getEventsByDateRange(
+                $tahunAjaranId,
+                $startDate,
+                $endDate,
+            );
             error_log("DEBUG: getEventsByDateRange returned " . count($events) . " events");
         // Format untuk fullcalendar
             $formatted = array_map(function ($event) {
@@ -326,7 +331,11 @@ class KalendarAkademikController extends Controller
                     'extendedProps' => [
                         'type' => $event['event_type'],
                         'tipe' => $event['tipe'],
-                        'description' => htmlspecialchars($event['description'] ?? '', ENT_QUOTES, 'UTF-8')
+                        'description' => htmlspecialchars(
+                            $event['description'] ?? '',
+                            ENT_QUOTES,
+                            'UTF-8',
+                        )
                     ]
                 ];
             }, $events);

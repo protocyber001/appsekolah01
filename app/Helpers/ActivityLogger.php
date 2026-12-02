@@ -67,7 +67,16 @@ class ActivityLogger
     {
         try {
 // Validasi aksi
-            $validAksi = ['login', 'logout', 'create', 'update', 'soft_delete', 'restore', 'export', 'purge'];
+            $validAksi = [
+                'login',
+                'logout',
+                'create',
+                'update',
+                'soft_delete',
+                'restore',
+                'export',
+                'purge',
+            ];
             if (!in_array($aksi, $validAksi)) {
                 return;
             // Fail silently untuk aksi invalid
@@ -97,16 +106,22 @@ class ActivityLogger
             // Prepare query
             $query = "
                 INSERT INTO activity_log
-                    (user_id, aksi, modul, record_id, data_lama, data_baru, keterangan, ip_address, user_agent, created_at)
+                    (user_id, aksi, modul, record_id, data_lama, data_baru,
+                        keterangan, ip_address, user_agent, created_at)
                 VALUES
-                    (:user_id, :aksi, :modul, :record_id, :data_lama, :data_baru, :keterangan, :ip_address, :user_agent, NOW())
+                    (:user_id, :aksi, :modul, :record_id, :data_lama,
+                        :data_baru, :keterangan, :ip_address, :user_agent, NOW())
             ";
             $stmt = $pdo->prepare($query);
 // Bind parameters
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindValue(':aksi', $aksi, PDO::PARAM_STR);
             $stmt->bindValue(':modul', $modul, PDO::PARAM_STR);
-            $stmt->bindValue(':record_id', $recordId, is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL);
+            $stmt->bindValue(
+                ':record_id',
+                $recordId,
+                is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL,
+            );
                         $stmt->bindValue(
                 ':data_lama', $dataLama ? json_encode($dataLama,
                 JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR,

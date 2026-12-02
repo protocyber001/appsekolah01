@@ -96,16 +96,38 @@ class LaporanDinasController extends Controller
                 ];
             }
             // Footer total
-            $rows[] = ['', 'TOTAL', '', '', (int)$totals['laki'], (int)$totals['perempuan'], (int)$totals['total']];
+            $rows[] = [
+                '',
+                'TOTAL',
+                '',
+                '',
+                (int)$totals['laki'],
+                (int)$totals['perempuan'],
+                (int)$totals['total'],
+            ];
             $meta = $this->buildDinasMeta('Rekap Jumlah Siswa', $selectedTa);
-            ExcelHelper::download($headers, $rows, 'rekap-siswa-dinas', 'Rekap Jumlah Siswa — Dinas Pendidikan', $meta);
+            ExcelHelper::download(
+                $headers,
+                $rows,
+                'rekap-siswa-dinas',
+                'Rekap Jumlah Siswa — Dinas Pendidikan',
+                $meta,
+            );
         }
 
         if ($format === 'csv' && $tahunAjaranId) {
             $headers = ['No', 'Kelas', 'Tingkat', 'Jurusan', 'Laki-laki', 'Perempuan', 'Total'];
             $rows = [];
             foreach ($rekap as $i => $r) {
-                $rows[] = [$i + 1, $r['nama_kelas'], $r['tingkat'], $r['jurusan'] ?? '-', (int)$r['laki'], (int)$r['perempuan'], (int)$r['total']];
+                $rows[] = [
+                    $i + 1,
+                    $r['nama_kelas'],
+                    $r['tingkat'],
+                    $r['jurusan'] ?? '-',
+                    (int)$r['laki'],
+                    (int)$r['perempuan'],
+                    (int)$r['total'],
+                ];
             }
             ExcelHelper::downloadCsv($headers, $rows, 'rekap-siswa-dinas');
         }
@@ -169,7 +191,16 @@ class LaporanDinasController extends Controller
         }
 
         if ($format === 'excel' && $tahunAjaranId) {
-            $headers = ['No', 'Kelas', 'Tingkat', 'Jml Siswa', 'Rata-rata Nilai', 'Jml Lulus', 'Total Nilai', '% Lulus'];
+            $headers = [
+                'No',
+                'Kelas',
+                'Tingkat',
+                'Jml Siswa',
+                'Rata-rata Nilai',
+                'Jml Lulus',
+                'Total Nilai',
+                '% Lulus',
+            ];
             $rows = [];
             foreach ($ringkasan as $i => $r) {
                 $persen = $r['total_nilai'] > 0
@@ -187,7 +218,13 @@ class LaporanDinasController extends Controller
                 ];
             }
             $meta = $this->buildDinasMeta('Rekap Akademik', $selectedTa);
-            ExcelHelper::download($headers, $rows, 'rekap-akademik-dinas', 'Rekap Akademik — Dinas Pendidikan', $meta);
+            ExcelHelper::download(
+                $headers,
+                $rows,
+                'rekap-akademik-dinas',
+                'Rekap Akademik — Dinas Pendidikan',
+                $meta,
+            );
         }
 
         if ($format === 'csv' && $tahunAjaranId) {
@@ -197,9 +234,10 @@ class LaporanDinasController extends Controller
                 $persen = $r['total_nilai'] > 0
                     ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1)
                     : 0;
-                                $rows[] = [
-                    $i + 1, $r['nama_kelas'], $r['tingkat'], (int)$r['jumlah_siswa'], number_format((float)$r['rata_rata_sekolah'],
-                    2), $persen . '%',
+                $rows[] = [
+                    $i + 1, $r['nama_kelas'], $r['tingkat'],
+                    (int)$r['jumlah_siswa'], number_format((float)$r['rata_rata_sekolah'], 2),
+                    $persen . '%',
                 ];
             }
             ExcelHelper::downloadCsv($headers, $rows, 'rekap-akademik-dinas');
@@ -249,7 +287,11 @@ class LaporanDinasController extends Controller
 
         $rekap = [];
         if ($tahunAjaranId) {
-            $rekap = $model->getRekapKehadiranPerKelas($tahunAjaranId, $bulan ?: null, $tahun ?: null);
+            $rekap = $model->getRekapKehadiranPerKelas(
+                $tahunAjaranId,
+                $bulan ?: null,
+                $tahun ?: null,
+            );
         }
 
         // ── Export ──────────────────────────────────────────────────
@@ -259,7 +301,17 @@ class LaporanDinasController extends Controller
         }
 
         if ($format === 'excel' && $tahunAjaranId) {
-            $headers = ['No', 'Kelas', 'Tingkat', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total', '% Hadir'];
+            $headers = [
+                'No',
+                'Kelas',
+                'Tingkat',
+                'Hadir',
+                'Sakit',
+                'Izin',
+                'Alpa',
+                'Total',
+                '% Hadir',
+            ];
             $rows = [];
             foreach ($rekap as $i => $r) {
                 $rows[] = [
@@ -275,20 +327,48 @@ class LaporanDinasController extends Controller
                 ];
             }
             $meta = $this->buildDinasMeta('Rekap Kehadiran', $selectedTa);
-            ExcelHelper::download($headers, $rows, 'rekap-kehadiran-dinas', 'Rekap Kehadiran — Dinas Pendidikan', $meta);
+            ExcelHelper::download(
+                $headers,
+                $rows,
+                'rekap-kehadiran-dinas',
+                'Rekap Kehadiran — Dinas Pendidikan',
+                $meta,
+            );
         }
 
         if ($format === 'csv' && $tahunAjaranId) {
-            $headers = ['No', 'Kelas', 'Tingkat', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total', '% Hadir'];
+            $headers = [
+                'No',
+                'Kelas',
+                'Tingkat',
+                'Hadir',
+                'Sakit',
+                'Izin',
+                'Alpa',
+                'Total',
+                '% Hadir',
+            ];
             $rows = [];
             foreach ($rekap as $i => $r) {
-                $rows[] = [$i + 1, $r['nama_kelas'], $r['tingkat'], (int)$r['total_hadir'], (int)$r['total_sakit'], (int)$r['total_izin'], (int)$r['total_alpa'], (int)$r['total_hari'], number_format((float)$r['persen_hadir'], 1) . '%'];
+                $rows[] = [
+                    $i + 1,
+                    $r['nama_kelas'],
+                    $r['tingkat'],
+                    (int)$r['total_hadir'],
+                    (int)$r['total_sakit'],
+                    (int)$r['total_izin'],
+                    (int)$r['total_alpa'],
+                    (int)$r['total_hari'],
+                    number_format((float)$r['persen_hadir'], 1) . '%',
+                ];
             }
             ExcelHelper::downloadCsv($headers, $rows, 'rekap-kehadiran-dinas');
         }
 
-        $bulanNama = $bulan ? ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][$bulan] : 'Semua Bulan';
+        $bulanNama = $bulan
+            ? ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][$bulan]
+            : 'Semua Bulan';
 
         $this->view('laporan/dinas/rekap_kehadiran', [
             'title'           => 'Rekap Kehadiran — Dinas Pendidikan',
@@ -390,7 +470,11 @@ class LaporanDinasController extends Controller
                 <td align="center">' . htmlspecialchars($r['tingkat'], ENT_QUOTES) . '</td>
                 <td align="center">' . (int)$r['jumlah_siswa'] . '</td>
                 <td align="center">' . number_format((float)$r['rata_rata_sekolah'], 2) . '</td>
-                <td align="center">' . (int)$r['jumlah_lulus'] . ' / ' . (int)$r['total_nilai'] . '</td>
+                <td align="center">'
+                    . (int)$r['jumlah_lulus']
+                    . ' / '
+                    . (int)$r['total_nilai']
+                    . '</td>
                 <td align="center">' . $persen . '%</td>
             </tr>';
         }

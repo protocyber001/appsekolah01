@@ -69,7 +69,9 @@ class WaliKelasMiddleware
         $view403 = APP_PATH . '/Views/errors/403.php';
         if (file_exists($view403)) {
             $data = [
-                'userName' => $_SESSION['user']['nama'] ?? $_SESSION['user']['nama_lengkap'] ?? 'User',
+                'userName' => $_SESSION['user']['nama']
+                    ?? $_SESSION['user']['nama_lengkap']
+                    ?? 'User',
                 'userRole' => $_SESSION['user']['role'] ?? 'guest',
                 'allowedRoles' => ['guru + assignment wali_kelas aktif'],
                 'message' => $message,
@@ -79,7 +81,11 @@ class WaliKelasMiddleware
             require_once $view403;
             require_once APP_PATH . '/Views/layouts/footer.php';
         } else {
-            echo '<h1>403 Forbidden</h1><p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>';
+            echo '<h1>403 Forbidden</h1><p>' . htmlspecialchars(
+                $message,
+                ENT_QUOTES,
+                'UTF-8',
+            ) . '</p>';
         }
 
         exit;

@@ -153,7 +153,8 @@ class RegistrasiUlangModel extends Model
      */
     public function updateStatus(int $registrasiId, string $status): bool
     {
-        $sql = "UPDATE {$this->table} SET status = :status, updated_at = NOW() WHERE id = :id AND deleted_at IS NULL";
+        $sql = 'UPDATE ' . $this->table . 'SET status = :status, updated_at = NOW() WHERE id = :id '
+            . 'AND deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':status' => $status, ':id' => $registrasiId]);
     }
@@ -188,7 +189,8 @@ class RegistrasiUlangModel extends Model
     public function nisnExists(string $nisn): bool
     {
         // Check di tabel registrasi_ulang
-        $sql1 = "SELECT COUNT(*) as cnt FROM {$this->table} WHERE nisn = :nisn AND deleted_at IS NULL";
+        $sql1 = 'SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE nisn = :nisn AND deleted_at '
+            . 'IS NULL';
         $stmt1 = $this->pdo->prepare($sql1);
         $stmt1->execute([':nisn' => $nisn]);
         $result1 = $stmt1->fetch(PDO::FETCH_ASSOC);
@@ -216,7 +218,8 @@ class RegistrasiUlangModel extends Model
     public function nisExists(string $nis): bool
     {
         // Check di tabel registrasi_ulang
-        $sql1 = "SELECT COUNT(*) as cnt FROM {$this->table} WHERE nis = :nis AND deleted_at IS NULL";
+        $sql1 = 'SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE nis = :nis AND deleted_at '
+            . 'IS NULL';
         $stmt1 = $this->pdo->prepare($sql1);
         $stmt1->execute([':nis' => $nis]);
         $result1 = $stmt1->fetch(PDO::FETCH_ASSOC);

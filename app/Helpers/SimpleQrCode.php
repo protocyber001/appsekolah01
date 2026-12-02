@@ -111,7 +111,10 @@ class SimpleQrCode
     {
         try {
 // Use bacon library for proper QR encoding
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(10), new \BaconQrCode\Renderer\Image\GdImageBackend());
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(10),
+                new \BaconQrCode\Renderer\Image\GdImageBackend(),
+            );
             $writer = new \BaconQrCode\Writer($renderer);
             $image = $writer->writeString($text);
 // Return as image resource for rendering
@@ -403,7 +406,14 @@ class SimpleQrCode
                     $color = $white;
                 }
 
-                imagefilledrectangle($image, $x * $moduleSize, $y * $moduleSize, ($x + 1) * $moduleSize - 1, ($y + 1) * $moduleSize - 1, $color);
+                imagefilledrectangle(
+                    $image,
+                    $x * $moduleSize,
+                    $y * $moduleSize,
+                    ($x + 1) * $moduleSize - 1,
+                    ($y + 1) * $moduleSize - 1,
+                    $color,
+                );
             }
         }
 

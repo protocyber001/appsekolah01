@@ -36,7 +36,11 @@ class Mail
 // Email subject
             $subject = "Pemberitahuan Perubahan Password - {$schoolName}";
 // Email body (HTML)
-            $body = self::generatePasswordChangeEmailBody($recipientName, $newPassword, $schoolName);
+            $body = self::generatePasswordChangeEmailBody(
+                $recipientName,
+                $newPassword,
+                $schoolName,
+            );
 // Send email
             $result = mail($email, $subject, $body, $headers);
             if ($result) {
@@ -79,17 +83,25 @@ class Mail
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 8px 8px 0 0; text-align: center; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:
+            white; padding: 30px; border-radius: 8px 8px 0 0; text-align: center; }
         .header h1 { margin: 0; font-size: 24px; }
-        .content { background: #f9f9f9; padding: 30px; border: 1px solid #ddd; border-radius: 0 0 8px 8px; }
+        .content { background: #f9f9f9; padding: 30px; border: 1px solid #ddd;
+            border-radius: 0 0 8px 8px; }
         .greeting { font-size: 16px; margin-bottom: 20px; }
-        .password-box { background: #fff; border: 2px solid #667eea; border-radius: 4px; padding: 20px; margin: 20px 0; }
-        .password-label { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
-        .password { font-size: 18px; font-weight: bold; color: #333; font-family: monospace; letter-spacing: 2px; }
-        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        .password-box { background: #fff; border: 2px solid #667eea; border-radius:
+            4px; padding: 20px; margin: 20px 0; }
+        .password-label { font-size: 12px; color: #999; text-transform: uppercase;
+            letter-spacing: 1px; }
+        .password { font-size: 18px; font-weight: bold; color: #333; font-family:
+            monospace; letter-spacing: 2px; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px;
+            margin: 20px 0; border-radius: 4px; }
         .warning-title { font-weight: bold; color: #cc8800; margin-bottom: 8px; }
-        .footer { text-align: center; color: #999; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; }
-        .action-button { display: inline-block; background: #667eea; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; margin: 15px 0; }
+        .footer { text-align: center; color: #999; font-size: 12px; margin-top: 30px;
+            padding-top: 20px; border-top: 1px solid #ddd; }
+        .action-button { display: inline-block; background: #667eea; color: white;
+            padding: 12px 30px; border-radius: 4px; text-decoration: none; margin: 15px 0; }
     </style>
 </head>
 <body>

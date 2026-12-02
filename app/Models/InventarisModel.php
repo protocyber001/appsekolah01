@@ -202,7 +202,8 @@ class InventarisModel extends Model
      */
     public function isKodeBarangExists(string $kode, int $exceptId = 0): bool
     {
-        $sql    = "SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at IS NULL";
+        $sql    = 'SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at ' .
+            . 'IS NULL';
         $params = [':kode' => $kode];
         if ($exceptId > 0) {
             $sql             .= " AND id != :except_id";
@@ -378,9 +379,11 @@ class InventarisModel extends Model
     ): void {
         $stmt = $this->pdo->prepare("
             INSERT INTO inventaris_kondisi_log
-                (inventaris_id, kondisi_lama, kondisi_baru, status_lama, status_baru, keterangan, user_id)
+                (inventaris_id, kondisi_lama, kondisi_baru, status_lama,
+                    status_baru, keterangan, user_id)
             VALUES
-                (:inventaris_id, :kondisi_lama, :kondisi_baru, :status_lama, :status_baru, :keterangan, :user_id)
+                (:inventaris_id, :kondisi_lama, :kondisi_baru, :status_lama,
+                    :status_baru, :keterangan, :user_id)
         ");
         $stmt->execute([
             ':inventaris_id' => $inventarisId,

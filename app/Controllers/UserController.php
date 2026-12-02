@@ -333,7 +333,14 @@ class UserController extends Controller
 
         $this->model->toggleStatus($id);
         $newStatus = $user['is_active'] ? 'nonaktif' : 'aktif';
-        ActivityLogger::log('user_status_changed', 'users', $id, json_encode(['is_active' => $user['is_active']]), json_encode(['is_active' => !$user['is_active']]), "Admin mengubah status user {$user['nama_lengkap']} menjadi {$newStatus}");
+        ActivityLogger::log(
+            'user_status_changed',
+            'users',
+            $id,
+            json_encode(['is_active' => $user['is_active']]),
+            json_encode(['is_active' => !$user['is_active']]),
+            "Admin mengubah status user {$user['nama_lengkap']} menjadi {$newStatus}",
+        );
         Response::json([
             'success'    => true,
             'message'    => "Status user diubah menjadi {$newStatus}.",
@@ -371,7 +378,14 @@ class UserController extends Controller
 
         $hashed = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
         $this->model->resetPassword($id, $hashed);
-        ActivityLogger::log('user_password_reset', 'users', $id, null, null, "Admin mereset password user: {$user['nama_lengkap']} ({$user['email']})");
+        ActivityLogger::log(
+            'user_password_reset',
+            'users',
+            $id,
+            null,
+            null,
+            "Admin mereset password user: {$user['nama_lengkap']} ({$user['email']})",
+        );
         Response::json([
             'success' => true,
             'message' => "Password user \"{$user['nama_lengkap']}\" berhasil direset.",

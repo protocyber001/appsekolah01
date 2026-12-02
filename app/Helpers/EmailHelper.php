@@ -123,7 +123,8 @@ class EmailHelper
             // Also send to TempEmail if configured
             $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
             if ($provider === 'tempemail') {
-                $apiUrl = $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+                _URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+                                $apiUrl = $_ENV['TEMPEMAIL_API
                 $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
                 self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail);
             }
@@ -187,7 +188,8 @@ class EmailHelper
         // Try TempEmail API (development)
         $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
         if ($provider === 'tempemail') {
-            $apiUrl = $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+            _URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+                        $apiUrl = $_ENV['TEMPEMAIL_API
             $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
 
             if (self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail)) {
@@ -250,7 +252,12 @@ class EmailHelper
 
             error_log("PPDB Verification email logged for: $to");
         } catch (\Throwable $e) {
-            error_log("Failed to log verification email: " . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
+            error_log("Failed to log verification email: "
+                . $e->getMessage()
+                . ' | '
+                . $e->getFile()
+                . ':'
+                . $e->getLine());
         }
     }
 
@@ -485,10 +492,12 @@ class EmailHelper
         <div class="content">
             <div class="greeting">
                 <strong>Terima kasih telah mendaftar!</strong>
-                Kami menerima permintaan pendaftaran dari email <strong>{$email}</strong> untuk Pendaftaran Peserta Didik Baru (PPDB).
+                Kami menerima permintaan pendaftaran dari email
+                    <strong>{$email}</strong> untuk Pendaftaran Peserta Didik Baru (PPDB).
             </div>
 
-            <p>Klik tombol di bawah untuk memverifikasi email Anda dan menyelesaikan pendaftaran:</p>
+            <p>Klik tombol di bawah untuk memverifikasi email Anda dan
+                menyelesaikan pendaftaran:</p>
 
             <!-- Verification Box -->
             <div class="verification-box">
@@ -507,7 +516,8 @@ class EmailHelper
             <!-- Warning -->
             <div class="warning">
                 <div class="warning-title">⏰ Link berlaku 24 jam</div>
-                Link verifikasi akan kadaluarsa dalam 24 jam. Jika sudah kadaluarsa, silakan lakukan pendaftaran ulang.
+                Link verifikasi akan kadaluarsa dalam 24 jam. Jika sudah
+                    kadaluarsa, silakan lakukan pendaftaran ulang.
             </div>
 
             <p>Pertanyaan? Hubungi kami di admin@sekolah.local</p>
@@ -634,7 +644,8 @@ HTML;
             </div>
 
             <div class="warning">
-                <strong>Keamanan:</strong> Link ini akan kadaluarsa dalam 1 jam. Jika Anda tidak meminta reset password, abaikan email ini.
+                <strong>Keamanan:</strong> Link ini akan kadaluarsa dalam 1
+                    jam. Jika Anda tidak meminta reset password, abaikan email ini.
             </div>
 
             <p>Pertanyaan? Hubungi kami di admin@sekolah.local</p>

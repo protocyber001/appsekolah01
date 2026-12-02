@@ -24,7 +24,10 @@ class LocationHelper
     public static function init(): void
     {
         if (empty(self::$archivePath)) {
-            self::$archivePath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.archive' . DIRECTORY_SEPARATOR;
+            self::$archivePath = dirname(
+                __DIR__,
+                2,
+            ) . DIRECTORY_SEPARATOR . '.archive' . DIRECTORY_SEPARATOR;
         }
     }
 

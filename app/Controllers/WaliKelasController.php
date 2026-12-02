@@ -70,13 +70,17 @@ class WaliKelasController extends Controller
         if (!$waliKelas) {
             http_response_code(403);
             $this->view('errors/403', [
-                'message' => 'Anda bukan wali kelas atau tidak memiliki kelas yang diampu di tahun ajaran aktif'
+                'message' => 'Anda bukan wali kelas atau tidak memiliki kelas yang diampu di ' .
+                    . 'tahun ajaran aktif'
             ]);
             return;
         }
 
         // Count students in class
-        $siswaCount = $this->waliKelasModel->countStudentsInClass($waliKelas['kelas_id'], $waliKelas['tahun_ajaran_id']);
+        $siswaCount = $this->waliKelasModel->countStudentsInClass(
+            $waliKelas['kelas_id'],
+            $waliKelas['tahun_ajaran_id'],
+        );
 // Get today's attendance stats (simplified)
         $absensiHariIni = [
             'hadir' => 0,
@@ -124,15 +128,25 @@ class WaliKelasController extends Controller
         $cari = trim($this->getQuery('cari', ''));
 // Get students
         if ($cari !== '') {
-            $allSiswa = $this->siswaModel->search($cari, $waliKelas['kelas_id'], $waliKelas['tahun_ajaran_id']);
+            $allSiswa = $this->siswaModel->search(
+                $cari,
+                $waliKelas['kelas_id'],
+                $waliKelas['tahun_ajaran_id'],
+            );
         } else {
-            $allSiswa = $this->siswaModel->getByKelas($waliKelas['kelas_id'], $waliKelas['tahun_ajaran_id']);
+            $allSiswa = $this->siswaModel->getByKelas(
+                $waliKelas['kelas_id'],
+                $waliKelas['tahun_ajaran_id'],
+            );
         }
         $totalSiswa = count($allSiswa);
         $siswaList = array_slice($allSiswa, ($page - 1) * $perPage, $perPage);
         $totalPages = (int)ceil($totalSiswa / $perPage);
         $this->view('wali-kelas/siswa', [
-            'title' => '👥 Daftar Siswa Kelas ' . htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES),
+            'title' => '👥 Daftar Siswa Kelas ' . htmlspecialchars(
+                $waliKelas['nama_kelas'],
+                ENT_QUOTES,
+            ),
             'waliKelas' => $waliKelas,
             'siswaList' => $siswaList,
             'totalSiswa' => $totalSiswa,
@@ -169,7 +183,10 @@ class WaliKelasController extends Controller
         }
 
         // Get absensi stats for this student
-        $absensiStats = $this->absensiModel->getSiswaStatistik($siswaId, $waliKelas['tahun_ajaran_id']);
+        $absensiStats = $this->absensiModel->getSiswaStatistik(
+            $siswaId,
+            $waliKelas['tahun_ajaran_id'],
+        );
         if (!$absensiStats) {
             $absensiStats = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alfa' => 0];
         }
@@ -224,7 +241,12 @@ class WaliKelasController extends Controller
         $bulan = (int)$this->getQuery('bulan', date('m'));
         $tahun = (int)$this->getQuery('tahun', date('Y'));
 // Get absensi data for class
-        $absensiData = $this->absensiModel->getRekapBulanan($waliKelas['kelas_id'], $bulan, $tahun, $waliKelas['tahun_ajaran_id']);
+        $absensiData = $this->absensiModel->getRekapBulanan(
+            $waliKelas['kelas_id'],
+            $bulan,
+            $tahun,
+            $waliKelas['tahun_ajaran_id'],
+        );
         $this->view('wali-kelas/absensi', [
             'title' => '📋 Absensi Kelas ' . htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES),
             'waliKelas' => $waliKelas,
@@ -256,14 +278,24 @@ class WaliKelasController extends Controller
         $mapelId = (int)$this->getQuery('mapel_id', 0);
 // Get nilai data for class
         if ($mapelId > 0) {
-            $nilaiData = $this->nilaiModel->getNilaiSiswaByKelasMapel($waliKelas['kelas_id'], $mapelId, $waliKelas['tahun_ajaran_id']);
+            $nilaiData = $this->nilaiModel->getNilaiSiswaByKelasMapel(
+                $waliKelas['kelas_id'],
+                $mapelId,
+                $waliKelas['tahun_ajaran_id'],
+            );
         } else {
-            $nilaiData = $this->nilaiModel->getRekapNilaiKelas($waliKelas['kelas_id'], $waliKelas['tahun_ajaran_id']);
+            $nilaiData = $this->nilaiModel->getRekapNilaiKelas(
+                $waliKelas['kelas_id'],
+                $waliKelas['tahun_ajaran_id'],
+            );
         }
 
         // Get mapel list — hanya mapel yang diajarkan di kelas ini
         $mapelModel = new MapelModel();
-        $mapelList = $mapelModel->getMapelByKelas($waliKelas['kelas_id'], $waliKelas['tahun_ajaran_id']);
+        $mapelList = $mapelModel->getMapelByKelas(
+            $waliKelas['kelas_id'],
+            $waliKelas['tahun_ajaran_id'],
+        );
         $this->view('wali-kelas/nilai', [
             'title' => '📊 Nilai Kelas ' . htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES),
             'waliKelas' => $waliKelas,

@@ -218,7 +218,11 @@ class GoogleClassroomSettingsModel extends Model
             $payload = $this->decodeSyncLogMessage((string)($log['message'] ?? ''));
             $log['action_label'] = $this->formatSyncActionLabel((string)($log['action'] ?? ''));
             $log['status_label'] = $this->formatSyncStatusLabel((string)($log['status'] ?? ''));
-            $log['summary_message'] = $this->formatSyncLogSummary((string)($log['action'] ?? ''), $payload, (string)($log['message'] ?? ''));
+            $log['summary_message'] = $this->formatSyncLogSummary(
+                (string)($log['action'] ?? ''),
+                $payload,
+                (string)($log['message'] ?? ''),
+            );
             $log['summary_records'] = $this->formatSyncLogRecords(
                 (string)($log['action'] ?? ''),
                 $payload,
@@ -389,7 +393,13 @@ class GoogleClassroomSettingsModel extends Model
             $synced = (int)($payload['grades_synced'] ?? 0);
             $skipped = (int)($payload['grades_skipped'] ?? 0);
 
-            return sprintf('%d total • %d push • %d skip • %d fail', $processed, $synced, $skipped, $failed);
+            return sprintf(
+                '%d total • %d push • %d skip • %d fail',
+                $processed,
+                $synced,
+                $skipped,
+                $failed,
+            );
         }
 
         return sprintf('%d/%d', $processed, $failed);

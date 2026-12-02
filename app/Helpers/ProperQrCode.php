@@ -346,7 +346,14 @@ class ProperQrCode
                     $color = $white;
                 }
 
-                imagefilledrectangle($image, $x * $moduleSize, $y * $moduleSize, ($x + 1) * $moduleSize - 1, ($y + 1) * $moduleSize - 1, $color);
+                imagefilledrectangle(
+                    $image,
+                    $x * $moduleSize,
+                    $y * $moduleSize,
+                    ($x + 1) * $moduleSize - 1,
+                    ($y + 1) * $moduleSize - 1,
+                    $color,
+                );
             }
         }
 

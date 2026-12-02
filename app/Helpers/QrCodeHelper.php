@@ -34,7 +34,8 @@ class QrCodeHelper
         // Opsi 1: Generate via external API (cepat, tanpa library)
         // Menggunakan qr-server.com (free & public)
         $encodedData = urlencode($data);
-        $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size={$size}x{$size}&data={$encodedData}";
+        $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' . $size . 'x' . $size
+            . '&data=' . $encodedData;
 // Return HTML yang bisa langsung embed
         return '<img src="' . htmlspecialchars($qrUrl) . '" alt="QR Code" class="qr-code-image" />';
 // Opsi 2: Generate HTML dengan JavaScript (client-side)

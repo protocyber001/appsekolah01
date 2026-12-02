@@ -107,7 +107,9 @@ class LaporanController extends Controller
 
         $stats = $model->getSiswaStats($filter);
         $tahunAjaranList = $model->getTahunAjaranList();
-        $kelasList = $model->getKelasList($this->authUser()['role'] === 'guru' ? $this->getGuruId() : null);
+        $kelasList = $model->getKelasList(
+            $this->authUser()['role'] === 'guru' ? $this->getGuruId() : null
+        );
 // ─────────────────────────────────────────────────────────
         // Export handling (BEFORE rendering view)
         // ─────────────────────────────────────────────────────────
@@ -156,8 +158,9 @@ class LaporanController extends Controller
                 'JK',
                 'Tgl Lahir',
                 'Alamat',
-                'No HP Ortu'], $rows, 'laporan-siswa', 'Laporan Data Siswa', $this->buildMeta('Laporan Data Siswa',
-                $filter),
+                'No HP Ortu'],
+                $rows, 'laporan-siswa', 'Laporan Data Siswa',
+                $this->buildMeta('Laporan Data Siswa', $filter),
             );
         }
 
@@ -249,7 +252,9 @@ class LaporanController extends Controller
             $dataAvailable = true;
         }
 
-        $kelasList = $model->getKelasList($this->authUser()['role'] === 'guru' ? $this->getGuruId() : null);
+        $kelasList = $model->getKelasList(
+            $this->authUser()['role'] === 'guru' ? $this->getGuruId() : null
+        );
 // ─────────────────────────────────────────────────────────
         // Export handling
         // ─────────────────────────────────────────────────────────
@@ -300,8 +305,9 @@ class LaporanController extends Controller
                 'Izin',
                 'Alpha',
                 'Total',
-                '% Hadir'], $rows, 'laporan-absensi', 'Laporan Absensi', $this->buildMeta('Laporan Absensi',
-                $filter),
+                '% Hadir'],
+                $rows, 'laporan-absensi', 'Laporan Absensi',
+                $this->buildMeta('Laporan Absensi', $filter),
             );
         }
 
@@ -395,7 +401,12 @@ class LaporanController extends Controller
         // 3. Build mapelList sekarang (sebelum auto-fill mapel_id)
         //    Guru → jadwal_pelajaran (tampil walau belum ada nilai)
         //    Admin → nilai_siswa (behaviour lama)
-        $mapelList = ($isGuru && $guruId && !empty($filter['kelas_id'])) ? $model->getMapelByKelasAndGuru($filter['kelas_id'], $filter['tahun_ajaran_id'] ?: null, $guruId) : $model->getMapelByKelas($filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null);
+        $mapelList = ($isGuru
+            && $guruId
+            && !empty($filter['kelas_id'])) ? $model->getMapelByKelasAndGuru($filter['kelas_id']
+            $filter['tahun_ajaran_id'] ?: null
+            $guruId) : $model->getMapelByKelas($filter['kelas_id'] ?: null
+            $filter['tahun_ajaran_id'] ?: null);
 // 4. Auto-select mapel pertama yang diampu guru (jika belum dipilih & bukan reload mapel)
         if (
             $isGuru
@@ -422,7 +433,8 @@ class LaporanController extends Controller
             if (!$hasRequiredFilters) {
                 http_response_code(400);
                 $this->view('errors/validation', [
-                    'message' => '❌ Tahun Ajaran, Kelas, dan Mata Pelajaran WAJIB dipilih sebelum export.',
+                    'message' => '❌ Tahun Ajaran, Kelas, dan Mata Pelajaran WAJIB dipilih ' .
+                        . 'sebelum export.',
                     'backUrl' => url('/laporan/nilai?' . http_build_query([]))
                 ]);
                 return;
@@ -496,8 +508,9 @@ class LaporanController extends Controller
                 'Tugas',
                 'Praktik',
                 'Rata-rata',
-                'Status'], $rows, 'laporan-nilai', 'Laporan Nilai', $this->buildMeta('Laporan Nilai',
-                $filter),
+                'Status'],
+                $rows, 'laporan-nilai', 'Laporan Nilai',
+                $this->buildMeta('Laporan Nilai', $filter),
             );
         }
 
@@ -529,7 +542,8 @@ class LaporanController extends Controller
             'mapelList'           => $mapelList,
             'hasRequiredFilters'  => $hasRequiredFilters,
             'authUser'            => $this->authUser(),
-            'chartData'           => ($hasRequiredFilters && !empty($laporan)) ? htmlspecialchars(json_encode([
+            'chartData'           => ($hasRequiredFilters
+                && !empty($laporan)) ? htmlspecialchars(json_encode([
                 'labels'        => array_column($laporan, 'nama_lengkap'),
                 'nilai_rata'    => array_map(fn($r) => (float)($r['nilai_rata'] ?? 0), $laporan),
                 'nilai_uh'      => array_map(fn($r) => (float)($r['nilai_uh'] ?? 0), $laporan),
@@ -545,7 +559,8 @@ class LaporanController extends Controller
                     'tidak_lulus' => (int)($stats['jumlah_tidak_lulus'] ?? 0),
                 ],
             ]), ENT_QUOTES) : null,
-            'extraScripts'        => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'],
+            'extraScripts'        => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart ' .
+                . '.min.js'],
             'breadcrumbs'         => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
                 ['label' => 'Laporan Nilai', 'url' => null]
@@ -606,7 +621,8 @@ class LaporanController extends Controller
                 'authUser' => $this->authUser(),
                 'breadcrumbs' => [
                     ['label' => 'Laporan', 'url' => url('/laporan')],
-                                        ['label' => 'Laporan Nilai', 'url' => url('/laporan/nilai?' . http_build_query(
+                                        ['label' => 'Laporan Nilai', 'url' => url('/laporan/n ' .
+                                            . 'ilai?' . http_build_query(
                         ['tahun_ajaran_id' => $tahunAjaranId,
                         'kelas_id' => $kelasId,
                         'mapel_id' => $mapelId],
@@ -670,7 +686,7 @@ class LaporanController extends Controller
             'authUser' => $this->authUser(),
             'breadcrumbs' => [
                 ['label' => 'Laporan', 'url' => url('/laporan')],
-                                ['label' => 'Laporan Nilai', 'url' => url('/laporan/nilai?' . http_build_query(
+                ['label' => 'Laporan Nilai', 'url' => url('/laporan/nilai?' . http_build_query(
                     ['tahun_ajaran_id' => $tahunAjaranId,
                     'kelas_id' => $kelasId,
                     'mapel_id' => $mapelId],
@@ -722,7 +738,8 @@ class LaporanController extends Controller
             if (!$waliKelas) {
                 http_response_code(403);
                 $this->view('errors/403', [
-                    'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini hanya tersedia untuk wali kelas.',
+                    'message' => '❌ Anda bukan wali kelas di tahun ajaran aktif. Fitur ini ' .
+                        . 'hanya tersedia untuk wali kelas.',
                     'backUrl' => url('/laporan/nilai')
                 ]);
                 return;

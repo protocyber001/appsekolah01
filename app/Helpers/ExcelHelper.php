@@ -44,7 +44,9 @@ class ExcelHelper
             ->setCreator(APP_NAME ?? 'Sekolah')
             ->setDescription($title);
 // Calculate last column letter based on header count
-        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(count($headers));
+        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(
+            count($headers)
+        );
 // ─────────────────────────────────────────────────────────
         // Row 1: Nama sekolah (merged A1:lastCol)
         // ─────────────────────────────────────────────────────────
@@ -53,7 +55,9 @@ class ExcelHelper
         $sheet->mergeCells('A1:' . $lastCol . '1');
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal('center');
-        $sheet->getStyle('A1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+        $sheet->getStyle('A1')->getFill()->setFillType(
+            \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID
+        )
             ->getStartColor()->setARGB('FF2C3E50');
         $sheet->getStyle('A1')->getFont()->getColor()->setARGB('FFFFFFFF');
         $sheet->getRowDimension(1)->setRowHeight(18);
@@ -88,10 +92,16 @@ class ExcelHelper
         foreach ($headers as $col => $header) {
             $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1);
             $sheet->setCellValue($colLetter . $headerRow, $header);
-            $sheet->getStyle($colLetter . $headerRow)->getFont()->setBold(true)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFFFF'));
-            $sheet->getStyle($colLetter . $headerRow)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+            $sheet->getStyle($colLetter . $headerRow)->getFont()->setBold(true)->setColor(
+                new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFFFF')
+            );
+            $sheet->getStyle(
+                $colLetter . $headerRow
+            )->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()->setARGB('FF2C3E50');
-            $sheet->getStyle($colLetter . $headerRow)->getAlignment()->setHorizontal('center')->setWrapText(true)->setVertical('center');
+            $sheet->getStyle(
+                $colLetter . $headerRow
+            )->getAlignment()->setHorizontal('center')->setWrapText(true)->setVertical('center');
         // Add border to header cells
             $sheet->getStyle($colLetter . $headerRow)->getBorders()->getAllBorders()
                 ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)
@@ -104,11 +114,14 @@ class ExcelHelper
         foreach ($rows as $rowIdx => $rowData) {
             $excelRow = $headerRow + 1 + $rowIdx;
             foreach ($rowData as $col => $value) {
-                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1);
+                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate
+                    ::stringFromColumnIndex($col + 1);
                 $sheet->setCellValue($colLetter . $excelRow, $value);
             // Alternating row colors
                 if ($rowIdx % 2 === 0) {
-                    $sheet->getStyle($colLetter . $excelRow)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                    $sheet->getStyle(
+                        $colLetter . $excelRow
+                    )->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()->setARGB('FFF8F9FA');
                 }
 
@@ -117,7 +130,8 @@ class ExcelHelper
                     ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)
                     ->getColor()->setARGB('FFCCCCCC');
             // Alignment - left align untuk text columns
-                $sheet->getStyle($colLetter . $excelRow)->getAlignment()->setHorizontal('left')->setVertical('top');
+                $sheet->getStyle($colLetter
+                    . $excelRow)->getAlignment()->setHorizontal('left')->setVertical('top');
             }
         }
 
@@ -150,7 +164,8 @@ class ExcelHelper
             }
 
             // Alignment untuk header: center
-            $sheet->getStyle($colLetter . $headerRow)->getAlignment()->setHorizontal('center')->setVertical('center');
+            $sheet->getStyle($colLetter
+                . $headerRow)->getAlignment()->setHorizontal('center')->setVertical('center');
         }
 
         // Adjust row heights untuk wrapped text
@@ -167,7 +182,9 @@ class ExcelHelper
         // Output
         // ─────────────────────────────────────────────────────────
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment; filename="' . self::sanitizeFilename($filename) . '.xlsx"');
+        header('Content-Disposition: attachment; filename="'
+            . self::sanitizeFilename($filename)
+            . '.xlsx"');
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;
@@ -185,7 +202,9 @@ class ExcelHelper
     public static function downloadCsv(array $headers, array $rows, string $filename): void
     {
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . self::sanitizeFilename($filename) . '.csv"');
+        header('Content-Disposition: attachment; filename="'
+            . self::sanitizeFilename($filename)
+            . '.csv"');
         $output = fopen('php://output', 'w');
 // BOM UTF-8 — agar Excel baca encoding dengan benar
         fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));

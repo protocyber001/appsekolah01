@@ -152,7 +152,11 @@ class ScanPortalController extends Controller
                 ],
                 'tahun_ajaran'        => [
                     'id'    => $tahunAjaranId,
-                    'label' => ($tahunAjaran['tahun'] ?? '') . ' Sem ' . ($tahunAjaran['semester'] ?? ''),
+                    'label' => ($tahunAjaran['tahun']
+                        ?? '')
+                        . ' Sem '
+                        . ($tahunAjaran['semester']
+                        ?? ''),
                 ],
                 'piket_hari_ini'      => $piketHariIni,
                 'hari'                => JadwalPiketModel::getHariIndonesia(),
@@ -241,7 +245,8 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'QR_INVALID',
-                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di sekolah ini.',
+                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di ' .
+                    . 'sekolah ini.',
             ], 404);
         }
 
@@ -249,7 +254,9 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'SISWA_INACTIVE',
-                'message' => ($siswa['nama_lengkap'] ?? 'Siswa') . ' sudah tidak aktif sebagai siswa.',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' sudah tidak aktif sebagai siswa.',
             ], 422);
         }
 
@@ -268,7 +275,9 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'NO_KELAS',
-                'message' => ($siswa['nama_lengkap'] ?? 'Siswa') . ' belum memiliki kelas untuk tahun ajaran ini.',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' belum memiliki kelas untuk tahun ajaran ini.',
             ], 422);
         }
 
@@ -277,12 +286,18 @@ class ScanPortalController extends Controller
         $settings   = PengaturanModel::getCached();
         $expiryDays = (int)($settings['qr_card_expiry'] ?? 0);
         if ($expiryDays > 0) {
-            $isValid = QrTokenHelper::isTokenValid($siswa['qr_token_generated_at'] ?? null, $expiryDays);
+            $isValid = QrTokenHelper::isTokenValid(
+                $siswa['qr_token_generated_at'] ?? null,
+                $expiryDays,
+            );
             if (!$isValid) {
                 $this->json([
                     'success' => false,
                     'code'    => 'TOKEN_EXPIRED',
-                    'message' => 'Kartu QR ' . ($siswa['nama_lengkap'] ?? '') . ' sudah kedaluwarsa. '
+                    'message' => 'Kartu QR '
+                        . ($siswa['nama_lengkap']
+                        ?? '')
+                        . ' sudah kedaluwarsa. '
                                . 'Admin perlu mencetak ulang kartu QR siswa.',
                 ], 422);
             }

@@ -180,7 +180,10 @@ class InventarisController extends Controller
             'sumberDana'   => InventarisModel::SUMBER_DANA,
             'breadcrumbs'  => [
                 ['label' => 'Inventaris',                          'url' => url('/inventaris')],
-                ['label' => htmlspecialchars($item['nama_barang']), 'url' => url('/inventaris/' . $id)],
+                [
+                    'label' => htmlspecialchars($item['nama_barang']),
+                    'url' => url('/inventaris/' . $id),
+                ],
                 ['label' => 'Edit',                                'url' => null],
             ],
         ], ['inventaris']);
@@ -445,7 +448,8 @@ class InventarisController extends Controller
         if (empty($data['kode_barang'])) {
             $errors['kode_barang'] = 'Kode barang wajib diisi.';
         } elseif (!preg_match('/^[A-Za-z0-9\-_]{3,50}$/', $data['kode_barang'])) {
-            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, underscore (3-50 karakter).';
+            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, ' .
+                . 'underscore (3-50 karakter).';
         }
 
         if (empty($data['nama_barang']) || strlen($data['nama_barang']) < 3) {

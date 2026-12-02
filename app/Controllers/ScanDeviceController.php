@@ -101,7 +101,10 @@ class ScanDeviceController extends Controller
         }
 
         $this->view('absensi/perangkat-scan/show', [
-            'title'      => 'Detail Perangkat: ' . htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES),
+            'title'      => 'Detail Perangkat: ' . htmlspecialchars(
+                $perangkat['nama_perangkat'],
+                ENT_QUOTES,
+            ),
             'perangkat'  => $perangkat,
             'isPaired'   => $isPaired,
             'pairingUrl' => $pairingUrl,

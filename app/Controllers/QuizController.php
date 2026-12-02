@@ -124,7 +124,11 @@ class QuizController
 
             foreach ($answers as $questionId => $studentAnswer) {
                 // Save answer
-                $answerId = $this->answerModel->saveAnswer($submissionId, (int)$questionId, $studentAnswer);
+                $answerId = $this->answerModel->saveAnswer(
+                    $submissionId,
+                    (int)$questionId,
+                    $studentAnswer,
+                );
 
                 // Find question details
                 $question = null;
@@ -142,7 +146,8 @@ class QuizController
                 // Auto-grade MCQ & True/False
                 if (in_array($question['question_type'], ['multiple_choice', 'true_false'])) {
                     $correctOption = $this->optionModel->getCorrectOption((int)$questionId);
-                    $isCorrect = ($correctOption && $correctOption['option_letter'] === strtoupper($studentAnswer));
+                    $isCorrect = ($correctOption
+                        && $correctOption['option_letter'] === strtoupper($studentAnswer));
                     $pointsEarned = $isCorrect ? $question['points'] : 0;
 
                     $this->answerModel->gradeAnswer(
@@ -239,7 +244,10 @@ class QuizController
 
             // Calculate percentage
             if ($results['total_points'] > 0) {
-                $results['percentage'] = round(($results['earned_points'] / $results['total_points']) * 100, 2);
+                $results['percentage'] = round(
+                    ($results['earned_points'] / $results['total_points']) * 100,
+                    2,
+                );
             }
 
             return $results;

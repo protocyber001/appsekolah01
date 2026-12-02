@@ -217,7 +217,8 @@ class LaporanModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $sql = "SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, semester ASC";
+        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, ' .
+            . 'semester ASC';
         return $this->rawQuery($sql);
     }
 
@@ -228,7 +229,8 @@ class LaporanModel extends Model
      */
     public function getActiveTahunAjaran(): array
     {
-        $sql = "SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE is_active = 1 LIMIT 1";
+        $sql = 'SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE is_active = 1 ' .
+            . 'LIMIT 1';
         $result = $this->rawQuery($sql);
         return $result[0] ?? [];
     }
@@ -485,7 +487,8 @@ class LaporanModel extends Model
             FROM nilai_siswa n
             JOIN siswa s ON s.id = n.siswa_id
             JOIN users u ON u.id = s.user_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                n.tahun_ajaran_id
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             JOIN mapel m ON m.id = n.mapel_id
             LEFT JOIN kkm km ON km.mapel_id = n.mapel_id AND km.tahun_ajaran_id = n.tahun_ajaran_id
@@ -545,14 +548,16 @@ class LaporanModel extends Model
                 MAX(CASE WHEN n.jenis_nilai = 'UTS' THEN n.nilai ELSE NULL END) AS nilai_uts,
                 MAX(CASE WHEN n.jenis_nilai = 'UAS' THEN n.nilai ELSE NULL END) AS nilai_uas,
                 MAX(CASE WHEN n.jenis_nilai = 'Tugas' THEN n.nilai ELSE NULL END) AS nilai_tugas,
-                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL END) AS nilai_praktik,
+                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL
+                    END) AS nilai_praktik,
                 ROUND(AVG(n.nilai), 1) AS nilai_rata,
                 MAX(CASE WHEN n.nilai >= COALESCE(km.nilai_kkm, 0) THEN 1 ELSE 0 END) AS lulus
             FROM nilai_siswa n
             INNER JOIN siswa s ON s.id = n.siswa_id
             INNER JOIN users u ON u.id = s.user_id
             INNER JOIN mapel m ON m.id = n.mapel_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                n.tahun_ajaran_id
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             LEFT JOIN kkm km ON km.mapel_id = n.mapel_id AND km.tahun_ajaran_id = n.tahun_ajaran_id
             WHERE {$where}
@@ -612,7 +617,8 @@ class LaporanModel extends Model
             FROM nilai_siswa n
             JOIN siswa s ON s.id = n.siswa_id
             JOIN users u ON u.id = s.user_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                n.tahun_ajaran_id
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             JOIN mapel m ON m.id = n.mapel_id
             LEFT JOIN kkm km ON km.mapel_id = n.mapel_id AND km.tahun_ajaran_id = n.tahun_ajaran_id
@@ -660,7 +666,8 @@ class LaporanModel extends Model
             FROM nilai_siswa n
             JOIN siswa s ON s.id = n.siswa_id
             JOIN users u ON u.id = s.user_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                n.tahun_ajaran_id
             JOIN mapel m ON m.id = n.mapel_id
             LEFT JOIN kkm km ON km.mapel_id = n.mapel_id AND km.tahun_ajaran_id = n.tahun_ajaran_id
             WHERE {$where}
@@ -721,7 +728,8 @@ class LaporanModel extends Model
             JOIN users u ON u.id = s.user_id
             JOIN mapel m ON m.id = n.mapel_id
             JOIN tahun_ajaran ta ON ta.id = n.tahun_ajaran_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = n.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                n.tahun_ajaran_id
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             LEFT JOIN kkm km ON km.mapel_id = n.mapel_id AND km.tahun_ajaran_id = n.tahun_ajaran_id
             WHERE {$where}
@@ -753,7 +761,8 @@ class LaporanModel extends Model
                 MAX(CASE WHEN n.jenis_nilai = 'UTS'     THEN n.nilai ELSE NULL END) AS nilai_uts,
                 MAX(CASE WHEN n.jenis_nilai = 'UAS'     THEN n.nilai ELSE NULL END) AS nilai_uas,
                 MAX(CASE WHEN n.jenis_nilai = 'Tugas'   THEN n.nilai ELSE NULL END) AS nilai_tugas,
-                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL END) AS nilai_praktik,
+                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL
+                    END) AS nilai_praktik,
                 SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) AS nilai_rata,
                 COALESCE(km.nilai_kkm, 0) AS kkm,
                 SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) >= COALESCE(km.nilai_kkm, 0) AS lulus
@@ -800,7 +809,8 @@ class LaporanModel extends Model
                 MAX(CASE WHEN n.jenis_nilai = 'UTS'     THEN n.nilai ELSE NULL END) AS nilai_uts,
                 MAX(CASE WHEN n.jenis_nilai = 'UAS'     THEN n.nilai ELSE NULL END) AS nilai_uas,
                 MAX(CASE WHEN n.jenis_nilai = 'Tugas'   THEN n.nilai ELSE NULL END) AS nilai_tugas,
-                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL END) AS nilai_praktik,
+                MAX(CASE WHEN n.jenis_nilai = 'Praktik' THEN n.nilai ELSE NULL
+                    END) AS nilai_praktik,
                 SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) AS nilai_rata,
                 COALESCE(km.nilai_kkm, 0) AS kkm,
                 SUM(n.nilai * COALESCE(bn.bobot, 0) / 100) >= COALESCE(km.nilai_kkm, 0) AS lulus
@@ -979,8 +989,10 @@ class LaporanModel extends Model
                 SUM(sp.nominal) AS total_tagihan,
                 SUM(CASE WHEN sp.status = 'lunas' THEN sp.nominal ELSE 0 END) AS total_terbayar,
                 SUM(CASE WHEN sp.status != 'lunas' THEN sp.nominal ELSE 0 END) AS total_tunggakan,
-                COUNT(DISTINCT CASE WHEN sp.status = 'lunas' THEN sp.siswa_id END) AS jumlah_siswa_lunas,
-                COUNT(DISTINCT CASE WHEN sp.status != 'lunas' THEN sp.siswa_id END) AS jumlah_siswa_belum,
+                COUNT(DISTINCT CASE WHEN sp.status = 'lunas' THEN sp.siswa_id
+                    END) AS jumlah_siswa_lunas,
+                COUNT(DISTINCT CASE WHEN sp.status != 'lunas' THEN sp.siswa_id
+                    END) AS jumlah_siswa_belum,
                 ROUND(
                     SUM(CASE WHEN sp.status = 'lunas' THEN sp.nominal ELSE 0 END) / 
                     SUM(sp.nominal) * 100, 1
@@ -1169,7 +1181,10 @@ class LaporanModel extends Model
 
         $where = implode(" AND ", $conditions);
 // Get total count
-        $countSql = "SELECT COUNT(DISTINCT s.id) as total FROM siswa s JOIN users u ON u.id = s.user_id LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id LEFT JOIN kelas k ON sk.kelas_id = k.id LEFT JOIN tahun_ajaran ta ON ta.id = sk.tahun_ajaran_id WHERE {$where}";
+        $countSql = 'SELECT COUNT(DISTINCT s.id) as total FROM siswa s JOIN users u ON u.id = '
+            . 's.user_id LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id LEFT JOIN kelas k ON '
+            . 'sk.kelas_id = k.id LEFT JOIN tahun_ajaran ta ON ta.id = sk.tahun_ajaran_id WHERE '
+            . $where;
         $countResult = $this->rawQuery($countSql, $params);
         $total = (int)($countResult[0]['total'] ?? 0);
         $pages = ceil($total / $limit);

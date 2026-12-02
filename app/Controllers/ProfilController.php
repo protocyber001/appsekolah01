@@ -120,7 +120,11 @@ class ProfilController extends Controller
         $profileData = [
             'id'           => $user['id'],
             'email'        => $user['email'],
-            'nama_lengkap' => $roleData['nama_lengkap'] ?? $freshUser['nama_lengkap'] ?? $user['nama_lengkap'] ?? $user['nama'] ?? 'User',
+            'nama_lengkap' => $roleData['nama_lengkap']
+                ?? $freshUser['nama_lengkap']
+                ?? $user['nama_lengkap']
+                ?? $user['nama']
+                ?? 'User',
             'role'         => $user['role'],
             'created_at'   => $freshUser['created_at'] ?? $user['created_at'] ?? null,
             'alamat_lengkap' => $roleData['alamat'] ?? '',
@@ -164,8 +168,16 @@ class ProfilController extends Controller
 
         // Validasi CSRF token
         $csrf = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
-        file_put_contents(STORAGE_PATH . '/logs/app.log', "CSRF Token Received: " . $csrf . "\n", FILE_APPEND);
-        file_put_contents(STORAGE_PATH . '/logs/app.log', "CSRF Token Session: " . $_SESSION['csrf_token'] . "\n", FILE_APPEND);
+        file_put_contents(
+            STORAGE_PATH . '/logs/app.log',
+            "CSRF Token Received: " . $csrf . "\n",
+            FILE_APPEND,
+        );
+        file_put_contents(
+            STORAGE_PATH . '/logs/app.log',
+            "CSRF Token Session: " . $_SESSION['csrf_token'] . "\n",
+            FILE_APPEND,
+        );
         if (!$csrf || !hash_equals($_SESSION['csrf_token'], $csrf)) {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'CSRF token invalid']);
@@ -364,7 +376,14 @@ class ProfilController extends Controller
         ]);
         if ($roleUpdateResult || $userUpdateResult) {
         // Log activity
-            ActivityLogger::log('update', 'profil', $user['id'], null, $updateData, 'Update profil user');
+            ActivityLogger::log(
+                'update',
+                'profil',
+                $user['id'],
+                null,
+                $updateData,
+                'Update profil user',
+            );
         // Update session data
             $_SESSION['user']['nama_lengkap'] = $updateData['nama_lengkap'];
             Response::json([
@@ -592,7 +611,11 @@ class ProfilController extends Controller
         }
 
         // Hash password baru
-        $passwordHash = password_hash(trim($data['password_baru']), PASSWORD_BCRYPT, ['cost' => 12]);
+        $passwordHash = password_hash(
+            trim($data['password_baru']),
+            PASSWORD_BCRYPT,
+            ['cost' => 12],
+        );
 // Update password di database
         $stmt = $this->userModel->getPdo()->prepare("
             UPDATE users 
@@ -606,7 +629,8 @@ class ProfilController extends Controller
         if ($result) {
             Response::json([
                 'success' => true,
-                'message' => 'Password berhasil diubah. Silakan login kembali dengan password baru Anda.'
+                'message' => 'Password berhasil diubah. Silakan login kembali dengan ' .
+                    . 'password baru Anda.'
             ]);
         } else {
             Response::json(['success' => false, 'message' => 'Gagal mengubah password']);

@@ -59,11 +59,16 @@ class QrLoginController extends Controller
         // Rate limiting check
         $maxAttempts = (int) (getenv('QR_LOGIN_MAX_ATTEMPTS') ?: 10);
         $windowSeconds = (int) (getenv('RATE_LIMIT_WINDOW') ?: 60);
-        $rateLimitResult = RateLimitHelper::checkRateLimit('qr_generate', $maxAttempts, $windowSeconds);
+        $rateLimitResult = RateLimitHelper::checkRateLimit(
+            'qr_generate',
+            $maxAttempts,
+            $windowSeconds,
+        );
         if (!$rateLimitResult['allowed']) {
             $this->json([
                 'success' => false,
-                'message' => "Terlalu banyak percobaan. Coba lagi dalam {$rateLimitResult['reset_in_seconds']} detik.",
+                'message' => 'Terlalu banyak percobaan. Coba lagi dalam '
+                    . $rateLimitResult['reset_in_seconds'] . 'detik.',
                 'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000
             ], 429);
             // Too Many Requests
@@ -281,7 +286,10 @@ class QrLoginController extends Controller
             $redirectUrl = urlCurrent('/dashboard');
         }
 
-        error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST=' . $httpHost . ', redirectUrl=' . $redirectUrl);
+        error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST='
+            . $httpHost
+            . ', redirectUrl='
+            . $redirectUrl);
 
         $this->json([
             'success' => true,

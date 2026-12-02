@@ -112,9 +112,11 @@ class SubmissionModel extends Model
         if ($isAutoGraded) {
             $stmt = $this->pdo->prepare("
                 INSERT INTO submissions (
-                    materi_id, siswa_id, file_path, jawaban_text, status, skor, feedback, submitted_at, graded_at
+                    materi_id, siswa_id, file_path, jawaban_text, status,
+                        skor, feedback, submitted_at, graded_at
                 ) VALUES (
-                    :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(
+                    :materi_id, :siswa_id, :file_path, :jawaban_text,
+                        :status, :skor, :feedback, NOW(
                         (,
                     )
                         ),
@@ -279,7 +281,9 @@ class SubmissionModel extends Model
      */
     private function updateGradebook(int $materiId): void
     {
-        $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id")->execute([':id' => $materiId]);
+        $materi = $this->pdo->prepare(
+            "SELECT * FROM materi WHERE id = :id"
+        )->execute([':id' => $materiId]);
         $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id");
         $materi->execute([':id' => $materiId]);
         $materiData = $materi->fetch(PDO::FETCH_ASSOC);

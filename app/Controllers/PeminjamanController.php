@@ -255,7 +255,9 @@ class PeminjamanController extends Controller
             echo '<div style="padding: 2rem; background: #f8f9fa; margin: 2rem;">
                     <h2>403 - Akses Ditolak</h2>
                     <p>Hanya admin/operator yang dapat mengedit peminjaman.</p>
-                    <a href="' . url('/peminjaman') . '" style="display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px;">← Kembali ke List Peminjaman</a>
+                    <a href="' . url('/peminjaman') . '" style="
+                    display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white;
+                    text-decoration: none; border-radius: 4px;">← Kembali ke List Peminjaman</a>
                   </div>';
             exit;
         }
@@ -267,7 +269,9 @@ class PeminjamanController extends Controller
             echo '<div style="padding: 2rem; background: #f8f9fa; margin: 2rem;">
                     <h2>404 - Peminjaman Tidak Ditemukan</h2>
                     <p>Data peminjaman tidak ada atau sudah dihapus.</p>
-                    <a href="' . url('/peminjaman') . '" style="display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px;">← Kembali ke List Peminjaman</a>
+                    <a href="' . url('/peminjaman') . '" style="
+                    display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white;
+                    text-decoration: none; border-radius: 4px;">← Kembali ke List Peminjaman</a>
                   </div>';
             exit;
         }
@@ -277,9 +281,16 @@ class PeminjamanController extends Controller
             http_response_code(403);
             echo '<div style="padding: 2rem; background: #f8f9fa; margin: 2rem;">
                     <h2>403 - Tidak Bisa Diedit</h2>
-                    <p>Aset sudah ' . htmlspecialchars($this->getStatusLabel($detail['status'])) . ' dan tidak bisa diedit lagi.</p>
-                    <a href="' . url('/peminjaman/' . $detail['id'] . '/show') . '" style="display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px;">← Lihat Detail</a>
-                    <a href="' . url('/peminjaman') . '" style="display: inline-block; margin-left: 0.5rem; padding: 0.5rem 1rem; background: #6c757d; color: white; text-decoration: none; border-radius: 4px;">← Kembali ke List</a>
+                    <p>Aset sudah '
+                        . htmlspecialchars($this->getStatusLabel($detail['status']))
+                        . ' dan tidak bisa diedit lagi.</p>
+                    <a href="' . url('/peminjaman/' . $detail['id'] . '/show') . '" style="
+                    display: inline-block; padding: 0.5rem 1rem; background: #007bff; color: white;
+                    text-decoration: none; border-radius: 4px;">← Lihat Detail</a>
+                    <a href="' . url('/peminjaman') . '" style="
+                    display: inline-block; margin-left: 0.5rem;
+                    padding: 0.5rem 1rem; background: #6c757d; color: white;
+                    text-decoration: none; border-radius: 4px;">← Kembali ke List</a>
                   </div>';
             exit;
         }
@@ -376,7 +387,8 @@ class PeminjamanController extends Controller
         if (in_array($detail['status'], ['dikembalikan', 'hilang', 'ditahan'])) {
             return Response::json([
                 'success' => false,
-                'message' => 'Tidak bisa diedit - aset sudah ' . $this->getStatusLabel($detail['status']),
+                'message' => 'Tidak bisa diedit - aset sudah '
+                    . $this->getStatusLabel($detail['status']),
             ], 403);
         }
 
@@ -401,7 +413,8 @@ class PeminjamanController extends Controller
                 $guruModel = new GuruModel();
                 $peminjam = $guruModel->findByIdWithDetail((int)$data['peminjam_id']);
                 if ($peminjam) {
-                    $data['peminjam_nama']      = $peminjam['nama_lengkap_gelar'] ?? $peminjam['nama_lengkap'];
+                    $data['peminjam_nama']      = $peminjam['nama_lengkap_gelar']
+                        ?? $peminjam['nama_lengkap'];
                     $data['peminjam_keterangan'] = 'Guru';
                 }
             } else {
@@ -416,12 +429,14 @@ class PeminjamanController extends Controller
             if (!$peminjam) {
                 // If peminjam not found, keep existing values as fallback
                 $data['peminjam_nama']      = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
-                $data['peminjam_keterangan'] = $data['peminjam_keterangan'] ?? $detail['peminjam_keterangan'];
+                $data['peminjam_keterangan'] = $data['peminjam_keterangan']
+                    ?? $detail['peminjam_keterangan'];
             }
         } else {
             // If no peminjam_id provided, keep existing
             $data['peminjam_nama']      = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
-            $data['peminjam_keterangan'] = $data['peminjam_keterangan'] ?? $detail['peminjam_keterangan'];
+            $data['peminjam_keterangan'] = $data['peminjam_keterangan']
+                ?? $detail['peminjam_keterangan'];
         }
 
         try {

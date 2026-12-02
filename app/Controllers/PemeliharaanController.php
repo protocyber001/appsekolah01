@@ -110,7 +110,13 @@ class PemeliharaanController extends Controller
 
         try {
             $id = $this->model->createPemeliharaan($data);
-            $this->model->addRiwayat($id, null, $data['status'] ?? 'terjadwal', $_SESSION['user']['id'], 'Pemeliharaan dibuat');
+            $this->model->addRiwayat(
+                $id,
+                null,
+                $data['status'] ?? 'terjadwal',
+                $_SESSION['user']['id'],
+                'Pemeliharaan dibuat',
+            );
 
             return Response::json([
                 'success' => true,
@@ -289,7 +295,14 @@ class PemeliharaanController extends Controller
         $page = (int)($_GET['page'] ?? 1);
         $perPage = (int)($_GET['per_page'] ?? 15);
 
-        $result = $this->model->getFiltered($search, $status, $tipe, $inventaris_id, $page, $perPage);
+        $result = $this->model->getFiltered(
+            $search,
+            $status,
+            $tipe,
+            $inventaris_id,
+            $page,
+            $perPage,
+        );
 
         return Response::json([
             'success' => true,

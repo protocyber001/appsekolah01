@@ -216,7 +216,10 @@ class PengumumanController extends Controller
 // Sanitasi nama
             $fileLampiran = uniqid() . '_' . $baseName;
             if (
-                !move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)
+                !move_uploaded_file(
+                    $_FILES['file_lampiran']['tmp_name'],
+                    $uploadDir . '/' . $fileLampiran,
+                )
             ) {
                 Response::error('Gagal upload file', 500);
             }
@@ -292,7 +295,10 @@ class PengumumanController extends Controller
         // Siswa/ortu: hanya bisa lihat yang status 'publish'
             if ($pengumuman['status'] !== 'publish') {
                 http_response_code(403);
-                $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke pengumuman ini']);
+                $this->view(
+                    'errors/403',
+                    ['message' => 'Anda tidak memiliki akses ke pengumuman ini'],
+                );
                 return;
             }
         }
@@ -455,7 +461,10 @@ class PengumumanController extends Controller
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
             $fileLampiran = uniqid() . '_' . $baseName;
             if (
-                !move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)
+                !move_uploaded_file(
+                    $_FILES['file_lampiran']['tmp_name'],
+                    $uploadDir . '/' . $fileLampiran,
+                )
             ) {
                 Response::error('Gagal upload file', 500);
             }
@@ -679,7 +688,8 @@ class PengumumanController extends Controller
                         "Pengumuman Terbaru: {$judul}",
                         "<p><strong>{$judul}</strong></p>
                         <p>{$ringkasan}</p>
-                        <p><a href='" . url("/pengumuman/detail/{$pengumumanId}") . "'>Baca Selengkapnya</a></p>"
+                        <p><a href='" . url("/pengumuman/detail/{$pengumumanId}")
+                        . "'>Baca Selengkapnya</a></p>"
                     );
                 }
 

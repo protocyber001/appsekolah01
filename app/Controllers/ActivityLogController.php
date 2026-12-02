@@ -159,7 +159,16 @@ class ActivityLogController extends Controller
 
         // Ambil daftar modul & aksi untuk dropdown filter
         $modulList = $this->getModuleList();
-        $aksiList = ['login', 'logout', 'create', 'update', 'soft_delete', 'restore', 'export', 'purge'];
+        $aksiList = [
+            'login',
+            'logout',
+            'create',
+            'update',
+            'soft_delete',
+            'restore',
+            'export',
+            'purge',
+        ];
         $this->view('activity-log/index', [
             'title' => 'Activity Log — Audit Trail',
             'logs' => $logs,
@@ -312,7 +321,9 @@ class ActivityLogController extends Controller
         $logs = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
 // Generate CSV
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="activity-log-' . date('Y-m-d-His') . '.csv"');
+        header('Content-Disposition: attachment; filename="activity-log-'
+            . date('Y-m-d-His')
+            . '.csv"');
         header('Pragma: no-cache');
         header('Expires: 0');
         $output = fopen('php://output', 'w');
@@ -487,7 +498,16 @@ class ActivityLogController extends Controller
         ";
         $stmt = $this->pdo->query($query);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
-        $stats = ['login' => 0, 'logout' => 0, 'create' => 0, 'update' => 0, 'soft_delete' => 0, 'restore' => 0, 'export' => 0, 'purge' => 0];
+        $stats = [
+            'login' => 0,
+            'logout' => 0,
+            'create' => 0,
+            'update' => 0,
+            'soft_delete' => 0,
+            'restore' => 0,
+            'export' => 0,
+            'purge' => 0,
+        ];
         foreach ($results as $row) {
             $stats[$row['aksi']] = $row['total'];
         }

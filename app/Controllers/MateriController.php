@@ -97,7 +97,10 @@ class MateriController extends Controller
         } elseif ($user['role'] === 'guru' && !empty($materi['tingkat'])) {
             // Get parallel classes for duplication (guru only)
             // Only if materi has tingkat set (via kelas relationship)
-            $kelasSederajat = (new KelasModel())->getKelasSederajat($materi['tingkat'], $materi['kelas_id']);
+            $kelasSederajat = (new KelasModel())->getKelasSederajat(
+                $materi['tingkat'],
+                $materi['kelas_id'],
+            );
         }
 
         // Load quiz questions if this is a quiz materi
@@ -289,7 +292,8 @@ class MateriController extends Controller
                         $quizData = json_decode($data['quiz_json'], true);
                         $this->quizController->store((int)$id, $quizData);
                     } catch (\Exception $e) {
-                        error_log('[MateriController::store] Quiz storage error: ' . $e->getMessage());
+                        error_log('[MateriController::store] Quiz storage error: '
+                            . $e->getMessage());
                         // Don't fail materi creation if quiz storage fails
                     }
                 }
@@ -303,7 +307,10 @@ class MateriController extends Controller
                 Response::json(['success' => false, 'message' => 'Gagal membuat materi'], 500);
             }
         } catch (\Exception $e) {
-            error_log('[MateriController::store] Exception: ' . $e->getMessage() . '\n' . $e->getTraceAsString());
+            error_log('[MateriController::store] Exception: '
+                . $e->getMessage()
+                . '\n'
+                . $e->getTraceAsString());
             Response::json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
@@ -345,7 +352,10 @@ class MateriController extends Controller
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
-                ['label' => htmlspecialchars($materi['judul']), 'url' => url('/e-learning/' . $materi['id'])],
+                [
+                    'label' => htmlspecialchars($materi['judul']),
+                    'url' => url('/e-learning/' . $materi['id']),
+                ],
                 ['label' => 'Edit', 'url' => null]
             ]
         ]);
@@ -500,13 +510,19 @@ class MateriController extends Controller
                 Response::json(['success' => false, 'message' => 'Gagal memperbarui materi'], 500);
             }
         } catch (\Exception $e) {
-            error_log('[MateriController::update] Exception: ' . $e->getMessage() . '\n' . $e->getTraceAsString());
+            error_log('[MateriController::update] Exception: '
+                . $e->getMessage()
+                . '\n'
+                . $e->getTraceAsString());
             Response::json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
             ], 500);
         } catch (\Throwable $t) {
-            error_log('[MateriController::update] Fatal Error: ' . $t->getMessage() . '\n' . $t->getTraceAsString());
+            error_log('[MateriController::update] Fatal Error: '
+                . $t->getMessage()
+                . '\n'
+                . $t->getTraceAsString());
             Response::json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan fatal server'
@@ -573,12 +589,19 @@ class MateriController extends Controller
             return;
         }
 
-        $kelasSederajat = (new KelasModel())->getKelasSederajat($materi['tingkat'], $materi['kelas_id']);
+        $kelasSederajat = (new KelasModel())->getKelasSederajat(
+            $materi['tingkat'],
+            $materi['kelas_id'],
+        );
 // Check which ones have the same material
         $conflictingClasses = [];
         foreach ($kelasSederajat as $kelas) {
             if (
-                $this->materiModel->isDuplicateInKelas($materi['judul'], $kelas['id'], $materi['id'])
+                $this->materiModel->isDuplicateInKelas(
+                    $materi['judul'],
+                    $kelas['id'],
+                    $materi['id'],
+                )
             ) {
                 $conflictingClasses[] = $kelas['id'];
             }
@@ -633,7 +656,8 @@ class MateriController extends Controller
         ) {
             Response::json([
                 'success' => false,
-                'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus materi lama terlebih dahulu jika ingin menduplikasi.'
+                'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus ' .
+                    . 'materi lama terlebih dahulu jika ingin menduplikasi.'
             ], 409);
             return;
         }
@@ -671,7 +695,14 @@ class MateriController extends Controller
             error_log("New materi ID: " . $newMateriId);
             if ($newMateriId) {
             // Log activity - 'create' action for new duplicated material
-                ActivityLogger::log('create', 'materi', $newMateriId, null, null, 'Duplikasi dari materi ID ' . $id . ' ke kelas ' . $targetKelasId);
+                ActivityLogger::log(
+                    'create',
+                    'materi',
+                    $newMateriId,
+                    null,
+                    null,
+                    'Duplikasi dari materi ID ' . $id . ' ke kelas ' . $targetKelasId,
+                );
                 Response::json([
                     'success' => true,
                     'message' => 'Materi berhasil diduplikasi ke kelas tujuan',

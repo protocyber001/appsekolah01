@@ -306,7 +306,10 @@ class WaliKelasModel extends Model
         // Return 0 instead of false to match parent signature
         }
 
-        $kelasConflict = $this->checkKelasTahunConflict($data['kelas_id'], $data['tahun_ajaran_id']);
+        $kelasConflict = $this->checkKelasTahunConflict(
+            $data['kelas_id'],
+            $data['tahun_ajaran_id'],
+        );
         if ($kelasConflict) {
             return 0;
         }
@@ -353,7 +356,11 @@ class WaliKelasModel extends Model
         if (!empty($data['guru_id'])) {
             $guruIdBaru = (int)$data['guru_id'];
 // Check new teacher doesn't conflict (1 guru = 1 wali per tahun)
-            $conflict = $this->checkGuruTahunConflict($guruIdBaru, $existing['tahun_ajaran_id'], $id);
+            $conflict = $this->checkGuruTahunConflict(
+                $guruIdBaru,
+                $existing['tahun_ajaran_id'],
+                $id,
+            );
             if ($conflict) {
                 return false;
             }
