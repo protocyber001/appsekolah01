@@ -401,12 +401,11 @@ class LaporanController extends Controller
         // 3. Build mapelList sekarang (sebelum auto-fill mapel_id)
         //    Guru → jadwal_pelajaran (tampil walau belum ada nilai)
         //    Admin → nilai_siswa (behaviour lama)
-        $mapelList = ($isGuru
-            && $guruId
-            && !empty($filter['kelas_id'])) ? $model->getMapelByKelasAndGuru($filter['kelas_id']
-            $filter['tahun_ajaran_id'] ?: null
-            $guruId) : $model->getMapelByKelas($filter['kelas_id'] ?: null
-            $filter['tahun_ajaran_id'] ?: null);
+        $mapelList = ($isGuru && $guruId && !empty($filter['kelas_id']))
+            ? $model->getMapelByKelasAndGuru(
+                $filter['kelas_id'], $filter['tahun_ajaran_id'] ?: null, $guruId
+            )
+            : $model->getMapelByKelas($filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null);
 // 4. Auto-select mapel pertama yang diampu guru (jika belum dipilih & bukan reload mapel)
         if (
             $isGuru
