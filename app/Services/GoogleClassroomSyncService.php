@@ -486,8 +486,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi . '
-                        . 'Ulang (Update Izin) lalu login ulang Google.'
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. '
+                        . 'Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
                     break;
                 }
 
@@ -496,8 +496,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. . '
-                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.'
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. '
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
 
@@ -571,8 +571,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi . '
-                        . 'Ulang (Update Izin) lalu login ulang Google.'
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. '
+                        . 'Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
                     break;
                 }
 
@@ -581,8 +581,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. . '
-                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.'
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. '
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
 

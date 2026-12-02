@@ -115,6 +115,8 @@ class SubmissionModel extends Model
                     materi_id, siswa_id, file_path, jawaban_text, status, skor, feedback, submitted_at, graded_at
                 ) VALUES (
                     :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(
+                        (,
+                    )
                         ),
                         NOW(,
                     ))
