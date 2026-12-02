@@ -15,7 +15,8 @@ class BobotModel extends Model
     /**
      * Ambil semua bobot untuk tahun ajaran tertentu
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getByTahunAjaran(int $tahunAjaranId): array
@@ -37,7 +38,8 @@ class BobotModel extends Model
      * Hitung total bobot untuk tahun ajaran tertentu
      * Total HARUS = 100
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return float
      */
     public function getTotalBobot(int $tahunAjaranId): float
@@ -59,8 +61,9 @@ class BobotModel extends Model
      * Update bobot nilai dengan validasi
      * Transaction: loop per jenis_nilai
      *
-     * @param  int $tahunAjaranId
-     * @param  array $bobotData ['UH' => 20, 'UTS' => 30, ...]
+     * @param int $tahunAjaranId
+     * @param array $bobotData ['UH' => 20, 'UTS' => 30, ...]
+     *
      * @return bool
      * @throws \Exception jika total != 100
      */
@@ -132,7 +135,8 @@ class BobotModel extends Model
     /**
      * Inisialisasi bobot untuk tahun ajaran baru
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return bool
      */
     public function initBobotTahunAjaran(int $tahunAjaranId): bool

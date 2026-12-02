@@ -15,10 +15,11 @@ class QuizAnswerModel extends Model
 
     /**
      * Save student answer
-     * 
+     *
      * @param int $submissionId
      * @param int $questionId
      * @param string $studentAnswer
+     *
      * @return int Answer ID
      */
     public function saveAnswer(int $submissionId, int $questionId, string $studentAnswer): int
@@ -57,9 +58,10 @@ class QuizAnswerModel extends Model
 
     /**
      * Get student answer for a question
-     * 
+     *
      * @param int $submissionId
      * @param int $questionId
+     *
      * @return array|null
      */
     public function getAnswer(int $submissionId, int $questionId): ?array
@@ -83,8 +85,9 @@ class QuizAnswerModel extends Model
 
     /**
      * Get all answers for a submission
-     * 
+     *
      * @param int $submissionId
+     *
      * @return array
      */
     public function getBySubmission(int $submissionId): array
@@ -104,11 +107,12 @@ class QuizAnswerModel extends Model
 
     /**
      * Grade answer (auto or manual)
-     * 
+     *
      * @param int $answerId
      * @param bool $isCorrect
      * @param int|null $pointsEarned
      * @param int|null $gradedBy
+     *
      * @return bool
      */
     public function gradeAnswer(int $answerId, bool $isCorrect, ?int $pointsEarned = null, ?int $gradedBy = null): bool
@@ -132,9 +136,10 @@ class QuizAnswerModel extends Model
 
     /**
      * Auto-grade MCQ answer
-     * 
+     *
      * @param int $questionId
      * @param string $studentAnswer (letter: A, B, C, D)
+     *
      * @return array ['is_correct' => bool, 'points' => int]
      */
     public function autoGradeMcq(int $questionId, string $studentAnswer): array
@@ -170,8 +175,9 @@ class QuizAnswerModel extends Model
 
     /**
      * Get submission score summary
-     * 
+     *
      * @param int $submissionId
+     *
      * @return array
      */
     public function getSubmissionScore(int $submissionId): array
@@ -194,8 +200,9 @@ class QuizAnswerModel extends Model
 
     /**
      * Count answered questions in submission
-     * 
+     *
      * @param int $submissionId
+     *
      * @return int
      */
     public function countAnswered(int $submissionId): int
@@ -210,8 +217,9 @@ class QuizAnswerModel extends Model
 
     /**
      * Count graded answers in submission
-     * 
+     *
      * @param int $submissionId
+     *
      * @return int
      */
     public function countGraded(int $submissionId): int
@@ -227,8 +235,9 @@ class QuizAnswerModel extends Model
 
     /**
      * Check if submission is fully graded
-     * 
+     *
      * @param int $submissionId
+     *
      * @return bool
      */
     public function isFullyGraded(int $submissionId): bool

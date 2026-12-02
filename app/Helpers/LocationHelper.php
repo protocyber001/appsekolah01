@@ -36,7 +36,7 @@ class LocationHelper
         self::init();
 
         $property = $type;
-        
+
         // Return jika sudah di-cache
         if (self::$$property !== null) {
             return self::$$property;

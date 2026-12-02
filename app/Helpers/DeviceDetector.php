@@ -18,6 +18,7 @@ class DeviceDetector
 {
     /**
      * User-Agent dari $_SERVER['HTTP_USER_AGENT']
+     *
      * @var string
      */
     private static string $userAgent = '';
@@ -26,6 +27,7 @@ class DeviceDetector
      * Initialize dengan User-Agent (untuk testing)
      *
      * @param string|null $userAgent Jika null, gunakan dari $_SERVER
+     *
      * @return void
      */
     public static function setUserAgent(?string $userAgent = null): void
@@ -58,7 +60,7 @@ class DeviceDetector
     public static function isMobile(): bool
     {
         $ua = self::getUserAgent();
-        
+
         // Pattern untuk mendeteksi mobile/smartphone
         $mobileKeywords = [
             'Android',
@@ -95,7 +97,6 @@ class DeviceDetector
 
     /**
      * Check if request is from smartphone (NOT tablet)
-     *
      * Perbedaan:
      * - Smartphone: iPhone, Pixel, Samsung Galaxy, etc.
      * - Tablet: iPad, Android Tablet, etc.

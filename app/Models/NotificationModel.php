@@ -85,7 +85,7 @@ class NotificationModel extends Model
 
         $sql = "INSERT INTO notifications (" . implode(', ', $columns) . ") 
                 VALUES (" . implode(', ', $placeholders) . ")";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $result = $stmt->execute($values);
         return $result ? (int)$this->pdo->lastInsertId() : 0;

@@ -700,15 +700,16 @@ class JadwalController extends Controller
     /**
      * Validasi input jadwal
      *
-     * @param  int $kelasId
-     * @param  int $mapelId
-     * @param  int $guruId
-     * @param  int $tahunAjaranId
-     * @param  string $hari
-     * @param  string $jamMulai
-     * @param  string $jamSelesai
+     * @param int $kelasId
+     * @param int $mapelId
+     * @param int $guruId
+     * @param int $tahunAjaranId
+     * @param string $hari
+     * @param string $jamMulai
+     * @param string $jamSelesai
+     *
      * @return array
-*/
+     */
     private function validateJadwalInput(int $kelasId, int $mapelId, int $guruId, int $tahunAjaranId, string $hari, string $jamMulai, string $jamSelesai): array
     {
         $errors = [];
@@ -951,9 +952,10 @@ class JadwalController extends Controller
     /**
      * Hitung statistik jadwal
      *
-     * @param  array $jadwalList Data jadwal dari getAllWithDetail
+     * @param array $jadwalList Data jadwal dari getAllWithDetail
+     *
      * @return array ['total_pelajaran' => N, 'jam_per_hari' => [...], 'total_jam', 'kelas_per_hari' => [...], 'total_kelas', 'pelajaran_per_hari' => [...]]
-*/
+     */
     private function calculateJadwalStatistics(array $jadwalList): array
     {
         $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];

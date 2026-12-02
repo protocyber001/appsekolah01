@@ -14,11 +14,12 @@ class Mail
     /**
      * Send password change notification email
      *
-     * @param  string $email Recipient email
-     * @param  string $recipientName Full name of recipient
-     * @param  string $newPassword New password (plain text)
+     * @param string $email Recipient email
+     * @param string $recipientName Full name of recipient
+     * @param string $newPassword New password (plain text)
+     *
      * @return bool Success or failure
-*/
+     */
     public static function sendPasswordChangeNotification(string $email, string $recipientName, string $newPassword): bool
     {
         try {
@@ -50,11 +51,12 @@ class Mail
     /**
      * Generate HTML body for password change email
      *
-     * @param  string $recipientName Full name of recipient
-     * @param  string $newPassword New password
-     * @param  string $schoolName School name
+     * @param string $recipientName Full name of recipient
+     * @param string $newPassword New password
+     * @param string $schoolName School name
+     *
      * @return string HTML email body
-*/
+     */
     private static function generatePasswordChangeEmailBody(string $recipientName, string $newPassword, string $schoolName): string
     {
         $currentYear = date('Y');
@@ -137,12 +139,13 @@ HTML;
     /**
      * Send generic notification email
      *
-     * @param  string $email Recipient email
-     * @param  string $subject Email subject
-     * @param  string $body Email body (plain text or HTML)
-     * @param  bool $isHtml Is body HTML or plain text
+     * @param string $email Recipient email
+     * @param string $subject Email subject
+     * @param string $body Email body (plain text or HTML)
+     * @param bool $isHtml Is body HTML or plain text
+     *
      * @return bool Success or failure
-*/
+     */
     public static function send(string $email, string $subject, string $body, bool $isHtml = true): bool
     {
         try {

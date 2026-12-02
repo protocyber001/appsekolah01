@@ -34,7 +34,7 @@ class AuthController extends Controller
         if (isset($_SESSION['redirect_after_login'])) {
             $redirect = $_SESSION['redirect_after_login'];
             $excludePaths = ['/logout', '/login', '/api/qr-login', '/qr-scan'];
-            
+
             foreach ($excludePaths as $path) {
                 if ($redirect === $path || strpos($redirect, $path) === 0) {
                     error_log('[LOGIN PAGE] Clearing stale redirect_after_login: ' . $redirect);
@@ -157,13 +157,13 @@ class AuthController extends Controller
         $tracker->resetAttempts($email, $clientIp);
         // Login berhasil - regenerate session ID untuk keamanan
         session_regenerate_id(true);
-        
+
         // ── Detect device type (mobile/desktop) ──────────────────────────────────
         // Gunakan DeviceDetector untuk mendeteksi smartphone/tablet
         DeviceDetector::setUserAgent();
         $isMobile = DeviceDetector::isMobile();
         $isSmartphone = DeviceDetector::isSmartphone();
-        
+
         // Simpan device info ke session
         $_SESSION['device_mobile'] = $isMobile;
         $_SESSION['device_smartphone'] = $isSmartphone;
@@ -176,13 +176,13 @@ class AuthController extends Controller
             'os' => DeviceDetector::getOS(),
             'browser' => DeviceDetector::getBrowser(),
         ];
-        
+
         // Device info sudah tersimpan di $_SESSION
         // Session timeout sudah diset di public/index.php SEBELUM session_start()
         // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
-        error_log('[LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP') 
+        error_log('[LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP')
                 . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
-        
+
         // Simpan data user ke session
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
@@ -225,7 +225,7 @@ class AuthController extends Controller
      * Logout dan hapus session
      * Route: GET /logout
      * Middleware: auth
-     * 
+     *
      * Setelah logout, user akan di-redirect ke halaman yang sedang diakses sebelum logout.
      * Contoh: logout dari /absensi/rekap → di-redirect ke /login → login → kembali ke /absensi/rekap
 */
@@ -237,21 +237,21 @@ class AuthController extends Controller
         // Capture referer (halaman yang user visit sebelum klik logout)
         // Ini lebih akurat daripada REQUEST_URI yang selalu /logout
         $currentUrl = '/dashboard'; // default
-        
+
         if (!empty($_SERVER['HTTP_REFERER'])) {
             $referer = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
-            
+
             // Safety: Jangan set redirect_after_login ke endpoints auth/sensitif
             $excludePaths = ['/logout', '/login', '/api/qr-login', '/qr-scan'];
             $shouldExclude = false;
-            
+
             foreach ($excludePaths as $path) {
                 if ($referer === $path || strpos($referer, $path) === 0) {
                     $shouldExclude = true;
                     break;
                 }
             }
-            
+
             if (!$shouldExclude && !empty($referer)) {
                 $currentUrl = $referer;
                 error_log('[LOGOUT] Captured referer: ' . $referer . ' for post-login redirect');
@@ -288,12 +288,12 @@ class AuthController extends Controller
     public function getCsrfToken(): void
     {
         header('Content-Type: application/json');
-        
+
         // Ensure CSRF token exists in session
         if (!isset($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
-        
+
         exit(json_encode([
             'success' => true,
             'token' => $_SESSION['csrf_token']
@@ -367,13 +367,13 @@ class AuthController extends Controller
 
         // Regenerate session ID untuk keamanan
         session_regenerate_id(true);
-        
+
         // ── Detect device type (mobile/desktop) ──────────────────────────────────
         // Gunakan DeviceDetector untuk mendeteksi smartphone/tablet
         DeviceDetector::setUserAgent();
         $isMobile = DeviceDetector::isMobile();
         $isSmartphone = DeviceDetector::isSmartphone();
-        
+
         // Simpan device info ke session
         $_SESSION['device_mobile'] = $isMobile;
         $_SESSION['device_smartphone'] = $isSmartphone;
@@ -386,13 +386,13 @@ class AuthController extends Controller
             'os' => DeviceDetector::getOS(),
             'browser' => DeviceDetector::getBrowser(),
         ];
-        
+
         // Device info sudah tersimpan di $_SESSION
         // Session timeout sudah diset di public/index.php SEBELUM session_start()
         // ✓ JANGAN panggil ini_set() di sini — akan error "Session ini settings cannot be changed"
-        error_log('[QR LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP') 
+        error_log('[QR LOGIN DEVICE] Device type: ' . ($isMobile ? 'MOBILE' : 'DESKTOP')
                 . ' (smartphone: ' . ($isSmartphone ? 'yes' : 'no') . '), session timeout auto-set sesuai device type');
-        
+
         // Set session user (sama seperti login manual)
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [

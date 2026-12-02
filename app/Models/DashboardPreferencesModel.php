@@ -16,7 +16,8 @@ class DashboardPreferencesModel extends Model
      * Get preferences untuk user tertentu
      * Jika belum ada, create default preferences
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return array Preferences data
      */
     public function getByUserId(int $userId): array
@@ -41,7 +42,8 @@ class DashboardPreferencesModel extends Model
     /**
      * Create default preferences untuk user baru
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return bool
      */
     public function createDefault(int $userId): bool
@@ -52,15 +54,16 @@ class DashboardPreferencesModel extends Model
             VALUES (:user_id, 1, 1, 1, 1, 1)
             ON DUPLICATE KEY UPDATE user_id = user_id
         ");
-        
+
         return $stmt->execute([':user_id' => $userId]);
     }
 
     /**
      * Update preferensi user
      *
-     * @param  int $userId User ID
-     * @param  array $preferences Array of preferences to update
+     * @param int $userId User ID
+     * @param array $preferences Array of preferences to update
+     *
      * @return bool
      */
     public function updatePreferences(int $userId, array $preferences): bool
@@ -95,7 +98,7 @@ class DashboardPreferencesModel extends Model
 
         // Tambah updated_at
         $set_clause_str = implode(', ', $set_clauses) . ', updated_at = NOW()';
-        
+
         $stmt = $this->pdo->prepare("
             UPDATE {$this->table}
             SET $set_clause_str
@@ -108,9 +111,10 @@ class DashboardPreferencesModel extends Model
     /**
      * Toggle specific analytics visibility
      *
-     * @param  int $userId User ID
-     * @param  string $analyticsType Type of analytics (asset, elearning, forum, gc, activity)
-     * @param  bool $show Show or hide
+     * @param int $userId User ID
+     * @param string $analyticsType Type of analytics (asset, elearning, forum, gc, activity)
+     * @param bool $show Show or hide
+     *
      * @return bool
      */
     public function toggleAnalytics(int $userId, string $analyticsType, bool $show): bool
@@ -143,7 +147,8 @@ class DashboardPreferencesModel extends Model
     /**
      * Get analytics yang enabled untuk user
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return array List of enabled analytics
      */
     public function getEnabledAnalytics(int $userId): array

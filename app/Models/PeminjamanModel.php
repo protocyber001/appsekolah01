@@ -3,7 +3,7 @@
 /**
  * PeminjamanModel
  * Model untuk mengelola peminjaman inventaris
- * 
+ *
  * Routes:
  *   GET  /peminjaman                    → index (list semua peminjaman)
  *   GET  /peminjaman/tambah             → create (form tambah)
@@ -12,7 +12,7 @@
  *   GET  /peminjaman/{id}/edit          → edit (form edit)
  *   POST /peminjaman/{id}/edit          → update (simpan perubahan)
  *   POST /peminjaman/{id}/kembali       → returnitem (update status kembali)
- *   
+ *
  *   API:
  *   GET  /api/peminjaman                → apiIndex (list + filter)
  *   POST /api/peminjaman/{id}/kembali   → apiReturn (mark as returned)
@@ -33,10 +33,12 @@ class PeminjamanModel extends Model
 
     /**
      * Get filtered peminjaman dengan pagination
+     *
      * @param string $search - Cari by peminjam_nama, keperluan
      * @param string $status - Filter by status
      * @param int $page
      * @param int $perPage
+     *
      * @return array ['data' => [...], 'total' => int]
      */
     public function getFiltered(

@@ -276,7 +276,7 @@ class CommunicationSettingsController extends Controller
         require_once APP_PATH . '/Models/PengaturanModel.php';
         $pengaturanModel = new PengaturanModel();
         $pengaturanModel->updatePengaturan($settingsToSave);
-        
+
         error_log('[saveSettings] Settings saved successfully');
     }
 }

@@ -62,7 +62,8 @@ class RoleMiddleware
     /**
      * Handle forbidden access (role tidak sesuai)
      *
-     * @param  array $allowedRoles List role yang diizinkan
+     * @param array $allowedRoles List role yang diizinkan
+     *
      * @return never
      */
     private function handleForbidden(array $allowedRoles): never
@@ -142,9 +143,10 @@ class RoleMiddleware
     /**
      * Fallback HTML untuk 403 error (jika view file tidak ada)
      *
-     * @param  string $userName Nama user
-     * @param  string $userRole Role user saat ini
-     * @param  array $allowedRoles List role yang diizinkan
+     * @param string $userName Nama user
+     * @param string $userRole Role user saat ini
+     * @param array $allowedRoles List role yang diizinkan
+     *
      * @return string HTML content
      */
     private function fallback403Html(string $userName, string $userRole, array $allowedRoles): string

@@ -27,7 +27,7 @@ class NotificationController extends Controller
     {
         $this->requireAuth();
         $user = $this->authUser();
-        
+
         $notifications = $this->notificationModel->getUnreadByUser($user['id']);
         $unreadCount = count($notifications);
 
@@ -48,12 +48,12 @@ class NotificationController extends Controller
     {
         $this->requireAuth();
         $user = $this->authUser();
-        
+
         $limit = (int)($_GET['limit'] ?? 50);
         $limit = min($limit, 100); // Max 100
-        
+
         $notifications = $this->notificationModel->getByUser($user['id'], $limit);
-        
+
         Response::json([
             'success' => true,
             'data' => $notifications,
@@ -70,12 +70,12 @@ class NotificationController extends Controller
     {
         $this->requireAuth();
         $this->validateCsrf();
-        
+
         // Verify notification belongs to authenticated user
         // (optional for security)
-        
+
         $marked = $this->notificationModel->markAsRead($notificationId);
-        
+
         if ($marked) {
             Response::json([
                 'success' => true,
@@ -95,10 +95,10 @@ class NotificationController extends Controller
     {
         $this->requireAuth();
         $this->validateCsrf();
-        
+
         $user = $this->authUser();
         $marked = $this->notificationModel->markAllAsRead($user['id']);
-        
+
         if ($marked) {
             Response::json([
                 'success' => true,

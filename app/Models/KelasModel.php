@@ -18,11 +18,12 @@ class KelasModel extends Model
     protected string $pk = 'id';
     protected bool $softDelete = true;
 /**
-     * Ambil semua kelas dengan jumlah siswa (filter tahun ajaran AKTIF)
-     *
-     * @param  int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
-     * @return array
-*/
+ * Ambil semua kelas dengan jumlah siswa (filter tahun ajaran AKTIF)
+ *
+ * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+ *
+ * @return array
+ */
     public function getAllWithJumlahSiswa(?int $tahunAjaranId = null): array
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
@@ -63,7 +64,7 @@ class KelasModel extends Model
      * Ambil daftar tahun ajaran
      *
      * @return array
-*/
+     */
     public function getTahunAjaranList(): array
     {
         $sql = "
@@ -80,7 +81,7 @@ class KelasModel extends Model
      * Ambil tahun ajaran aktif
      *
      * @return array|false
-*/
+     */
     public function getTahunAjaranAktif(): array|false
     {
         $sql = "
@@ -97,10 +98,11 @@ class KelasModel extends Model
     /**
      * Hitung jumlah siswa di sebuah kelas (untuk tahun ajaran AKTIF)
      *
-     * @param  int $kelasId
-     * @param  int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     * @param int $kelasId
+     * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     *
      * @return int
-*/
+     */
     public function countSiswaPerKelas(int $kelasId, ?int $tahunAjaranId = null): int
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
@@ -133,10 +135,11 @@ class KelasModel extends Model
     /**
      * Ambil daftar siswa di kelas (untuk tahun ajaran AKTIF)
      *
-     * @param  int $kelasId
-     * @param  int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     * @param int $kelasId
+     * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     *
      * @return array
-*/
+     */
     public function getSiswaByKelas(int $kelasId, ?int $tahunAjaranId = null): array
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
@@ -178,11 +181,12 @@ class KelasModel extends Model
     /**
      * Cek duplikat nama kelas (per tingkat)
      *
-     * @param  string $namaKelas
-     * @param  string $tingkat
-     * @param  int|null $excludeId ID kelas yang dikecualikan (untuk update)
+     * @param string $namaKelas
+     * @param string $tingkat
+     * @param int|null $excludeId ID kelas yang dikecualikan (untuk update)
+     *
      * @return bool
-*/
+     */
     public function isDuplicate(string $namaKelas, string $tingkat, ?int $excludeId = null): bool
     {
         $sql = "
@@ -210,7 +214,7 @@ class KelasModel extends Model
      * Hitung total kelas aktif (tidak dihapus)
      *
      * @return int
-*/
+     */
     public function countAktifKelas(): int
     {
         $sql = "SELECT COUNT(*) AS total FROM kelas WHERE deleted_at IS NULL";
@@ -222,9 +226,10 @@ class KelasModel extends Model
     /**
      * Search kelas berdasarkan nama atau jurusan
      *
-     * @param  string $keyword
+     * @param string $keyword
+     *
      * @return array
-*/
+     */
     public function searchKelas(string $keyword): array
     {
         $sql = "
@@ -256,10 +261,11 @@ class KelasModel extends Model
      * Get kelas sederajat (same level/parallel classes)
      * Digunakan untuk duplikasi materi ke kelas yang setara
      *
-     * @param  string $tingkat Tingkat kelas (e.g. '10', '11', '12')
-     * @param  int|null $excludeKelasId ID kelas yang dikecualikan (biasanya kelas materi sumber)
+     * @param string $tingkat Tingkat kelas (e.g. '10', '11', '12')
+     * @param int|null $excludeKelasId ID kelas yang dikecualikan (biasanya kelas materi sumber)
+     *
      * @return array
-*/
+     */
     public function getKelasSederajat(string $tingkat, ?int $excludeKelasId = null): array
     {
         $sql = "
@@ -283,12 +289,13 @@ class KelasModel extends Model
     /**
      * Paginate kelas dengan jumlah siswa (filter tahun ajaran AKTIF)
      *
-     * @param  int $page
-     * @param  int $perPage
-     * @param  string|null $search Keyword pencarian
-     * @param  int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     * @param int $page
+     * @param int $perPage
+     * @param string|null $search Keyword pencarian
+     * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     *
      * @return array
-*/
+     */
     public function paginateWithJumlahSiswa(int $page = 1, int $perPage = 20, ?string $search = null, ?int $tahunAjaranId = null): array
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
@@ -372,10 +379,11 @@ class KelasModel extends Model
      * Get kelas taught by a specific guru (via wali_kelas) for active tahun ajaran
      * Used to show which classes a guru can create forums/materials for
      *
-     * @param  int $guruId ID of the guru/teacher
-     * @param  int|null $tahunAjaranId Specific academic year (null = use active year)
+     * @param int $guruId ID of the guru/teacher
+     * @param int|null $tahunAjaranId Specific academic year (null = use active year)
+     *
      * @return array List of classes with id, nama_kelas, tingkat, jurusan, kapasitas
-    */
+     */
     public function getAllByGuru(int $guruId, ?int $tahunAjaranId = null): array
     {
         // If tahun ajaran not provided, use the active one

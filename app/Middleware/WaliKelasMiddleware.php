@@ -21,7 +21,7 @@ class WaliKelasMiddleware
      * Handle validasi akses wali kelas.
      *
      * @return void
-*/
+     */
     public function handle(): void
     {
         $user = $_SESSION['user'] ?? null;
@@ -55,9 +55,10 @@ class WaliKelasMiddleware
     /**
      * Handle forbidden access untuk web/API.
      *
-     * @param  string $message
+     * @param string $message
+     *
      * @return never
-*/
+     */
     private function handleForbidden(string $message): never
     {
         if ($this->isAjaxRequest() || $this->isApiRequest()) {

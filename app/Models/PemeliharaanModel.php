@@ -36,12 +36,12 @@ class PemeliharaanModel extends Model
      * Ambil semua pemeliharaan dengan filter & paginasi
      */
     public function getFiltered(
-        string $search   = '',
-        string $status   = '',
-        string $tipe     = '',
-        int    $inventaris_id = 0,
-        int    $page     = 1,
-        int    $perPage  = 15
+        string $search = '',
+        string $status = '',
+        string $tipe = '',
+        int $inventaris_id = 0,
+        int $page = 1,
+        int $perPage = 15
     ): array {
         $where  = ['p.deleted_at IS NULL'];
         $params = [];

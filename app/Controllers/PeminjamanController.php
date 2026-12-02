@@ -50,9 +50,9 @@ class PeminjamanController extends Controller
 
         // Ambil list siswa untuk dropdown peminjam
         $siswaRaw = $this->siswaModel->getAllWithKelas();
-        
+
         // Format siswa data dengan type indicator
-        $siswa = array_map(function($s) {
+        $siswa = array_map(function ($s) {
             return [
                 'id' => $s['id'],
                 'nama' => $s['nama'],
@@ -64,9 +64,9 @@ class PeminjamanController extends Controller
         // Ambil list guru untuk dropdown peminjam
         $guruModel = new GuruModel();
         $guruRaw = $guruModel->getAllGuru();
-        
+
         // Format guru data dengan type indicator
-        $guru = array_map(function($g) {
+        $guru = array_map(function ($g) {
             return [
                 'id' => $g['id'],
                 'nama' => $g['nama_lengkap_gelar'] ?? $g['nama_lengkap'],
@@ -163,14 +163,14 @@ class PeminjamanController extends Controller
             // Add detail items
             foreach ($inventarisItems as $item) {
                 $invId = null;
-                
+
                 // Handle both id and inventaris_id keys
                 if (is_array($item)) {
                     $invId = $item['inventaris_id'] ?? $item['id'] ?? null;
                 } else {
                     $invId = (int)$item;
                 }
-                
+
                 if ($invId) {
                     $this->model->addDetailItem($peminjamanId, [
                         'inventaris_id'      => $invId,
@@ -201,7 +201,7 @@ class PeminjamanController extends Controller
     {
         $this->requireAuth();
         $userRole = $this->authUserRole();
-        
+
         $detail = $this->model->getDetail((int)$id);
 
         if (!$detail) {
@@ -214,7 +214,7 @@ class PeminjamanController extends Controller
         if ($userRole === 'siswa') {
             $siswaModel = new SiswaModel();
             $siswa = $siswaModel->getByUserId($this->authUserId());
-            
+
             if (!$siswa || (int)$detail['peminjam_id'] !== (int)$siswa['id']) {
                 http_response_code(403);
                 $this->view('errors/403', [
@@ -247,7 +247,7 @@ class PeminjamanController extends Controller
     {
         $this->requireAuth();
         $this->requireRole('admin', 'operator');  // Only admin/operator can edit
-        
+
         // Double-check: Prevent guru/siswa from accessing edit form (force protection)
         $userRole = $this->authUserRole();
         if (!in_array($userRole, ['admin', 'operator'])) {
@@ -285,12 +285,12 @@ class PeminjamanController extends Controller
         }
 
         $items = $this->model->getDetailItems((int)$id);
-        
+
         // Ambil list siswa untuk dropdown peminjam
         $siswaRaw = $this->siswaModel->getAllWithKelas();
-        
+
         // Format siswa data dengan type indicator
-        $siswa = array_map(function($s) {
+        $siswa = array_map(function ($s) {
             return [
                 'id' => $s['id'],
                 'nama' => $s['nama'],
@@ -302,9 +302,9 @@ class PeminjamanController extends Controller
         // Ambil list guru untuk dropdown peminjam
         $guruModel = new GuruModel();
         $guruRaw = $guruModel->getAllGuru();
-        
+
         // Format guru data dengan type indicator
-        $guru = array_map(function($g) {
+        $guru = array_map(function ($g) {
             return [
                 'id' => $g['id'],
                 'nama' => $g['nama_lengkap_gelar'] ?? $g['nama_lengkap'],
@@ -315,7 +315,7 @@ class PeminjamanController extends Controller
 
         // Gabungkan siswa dan guru
         $peminjam = array_merge($siswa, $guru);
-        
+
         $inventaris = $this->inventarisModel->getFiltered(page: 1, perPage: 999);
 
         $this->view('peminjaman/edit', [
@@ -336,7 +336,7 @@ class PeminjamanController extends Controller
      */
     private function getStatusLabel($status): string
     {
-        return match($status) {
+        return match ($status) {
             'dikembalikan' => 'dikembalikan',
             'hilang' => 'hilang',
             'ditahan' => 'ditahan',
@@ -354,7 +354,7 @@ class PeminjamanController extends Controller
         $this->requireAuth();
         $this->requireRole('admin', 'operator');  // Only admin/operator can update
         $this->validateCsrf();
-        
+
         // Double-check: Prevent guru/siswa from updating (force protection)
         $userRole = $this->authUserRole();
         if (!in_array($userRole, ['admin', 'operator'])) {
@@ -412,7 +412,7 @@ class PeminjamanController extends Controller
                     $data['peminjam_keterangan'] = $peminjam['nama_kelas'] ?? null;
                 }
             }
-            
+
             if (!$peminjam) {
                 // If peminjam not found, keep existing values as fallback
                 $data['peminjam_nama']      = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
@@ -441,7 +441,7 @@ class PeminjamanController extends Controller
                 // Get current items
                 $currentItems = $this->model->getDetailItems((int)$id);
                 $currentIds = array_column($currentItems, 'inventaris_id');
-                $newIds = array_map(function($item) {
+                $newIds = array_map(function ($item) {
                     return is_array($item) ? ($item['id'] ?? $item['inventaris_id'] ?? 0) : (int)$item;
                 }, $newItems);
 
@@ -489,7 +489,7 @@ class PeminjamanController extends Controller
         $this->requirePost();
         $this->requireAuth();
         $this->validateCsrf();
-        
+
         // PREVENT: Hanya admin/operator yang boleh kembalikan aset
         $userRole = $this->authUserRole();
         if (!in_array($userRole, ['admin', 'operator'])) {
@@ -550,7 +550,7 @@ class PeminjamanController extends Controller
         $this->requireAuth();
         $this->requireRole('admin', 'operator');  // Only admin/operator can delete
         $this->validateCsrf();
-        
+
         // Double-check: Prevent guru/siswa from deleting (force protection)
         $userRole = $this->authUserRole();
         if (!in_array($userRole, ['admin', 'operator'])) {

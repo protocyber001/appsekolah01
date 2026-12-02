@@ -35,18 +35,18 @@ class QrCodeGenerator
     /**
      * Generate QR Code dan save ke file
      * Return URL untuk serve image
-     *
      * Menggunakan smart priority:
      * 1. endroid/qr-code (jika installed)
      * 2. bacon/bacon-qr-code (jika installed)
      * 3. ProperQrCode (pure PHP fallback)
      * 4. SimpleQrCode (basic fallback)
      *
-     * @param  string $text Text/URL untuk di-encode ke QR
-     * @param  string $filename Nama file (tanpa extension)
-     * @param  int $size Ukuran QR dalam pixel
+     * @param string $text Text/URL untuk di-encode ke QR
+     * @param string $filename Nama file (tanpa extension)
+     * @param int $size Ukuran QR dalam pixel
+     *
      * @return array ['file_path' => '...', 'url' => '...', 'data_uri' => '...']
-*/
+     */
     public static function generate(string $text, string $filename = null, int $size = 250): array
     {
         // Priority 1: endroid/qr-code

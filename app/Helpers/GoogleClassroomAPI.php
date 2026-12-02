@@ -13,7 +13,9 @@ class GoogleClassroomAPI
     private string $accessToken;
     private static string $apiEndpoint = 'https://classroom.googleapis.com/v1';
 
-    /** Last raw error from the API (HTTP code + body) */
+    /**
+ * Last raw error from the API (HTTP code + body)
+*/
     private array $lastError = ['http_code' => 0, 'body' => ''];
 
     public function __construct(string $accessToken)
@@ -170,6 +172,7 @@ class GoogleClassroomAPI
      * Create a new course (classroom) on Google Classroom
      *
      * @param array $courseData {name, section?, description?, room?, ownerId?}
+     *
      * @return array|null  Full Course resource returned by API, or null on failure
      */
     public function createCourse(array $courseData): ?array
@@ -201,7 +204,7 @@ class GoogleClassroomAPI
     public function createCoursework(string $courseId, array $courseworkData): ?array
     {
         $url = self::$apiEndpoint . "/courses/$courseId/courseWork";
-        
+
         $payload = [
             'title' => $courseworkData['title'],
             'description' => $courseworkData['description'] ?? '',
@@ -278,6 +281,7 @@ class GoogleClassroomAPI
 
     /**
      * Return details of the last failed API request
+     *
      * @return array{http_code: int, body: string}
      */
     public function getLastError(): array
@@ -341,6 +345,7 @@ class GoogleClassroomAPI
      * Check whether current access token has all required scopes.
      *
      * @param string[] $requiredScopes
+     *
      * @return array{ok: bool, missing: array}
      */
     public function hasRequiredScopes(array $requiredScopes): array

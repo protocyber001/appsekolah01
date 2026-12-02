@@ -29,9 +29,10 @@ class LaporanModel extends Model
     /**
      * Ambil data siswa dengan filter opsional
      *
-     * @param  array $filter Filter: kelas_id, tahun_ajaran_id, jenis_kelamin, siswa_id
+     * @param array $filter Filter: kelas_id, tahun_ajaran_id, jenis_kelamin, siswa_id
+     *
      * @return array Data siswa
-*/
+     */
     public function getSiswaReport(array $filter = []): array
     {
         $conditions = [
@@ -80,9 +81,10 @@ class LaporanModel extends Model
     /**
      * Ambil statistik siswa
      *
-     * @param  array $filter Filter sama dengan getSiswaReport
+     * @param array $filter Filter sama dengan getSiswaReport
+     *
      * @return array Statistik [total_siswa, total_laki, total_perempuan, per_kelas]
-*/
+     */
     public function getSiswaStats(array $filter = []): array
     {
         // Query 1: Total keseluruhan - gunakan subquery untuk menghindari duplikasi
@@ -148,9 +150,10 @@ class LaporanModel extends Model
     /**
      * Ambil detail absensi dengan filter
      *
-     * @param  array $filter Filter: kelas_id, siswa_id, bulan, tahun, status
+     * @param array $filter Filter: kelas_id, siswa_id, bulan, tahun, status
+     *
      * @return array Data absensi
-*/
+     */
     public function getAbsensiReport(array $filter = [], int $limit = 25, int $offset = 0): array
     {
         $conditions = [
@@ -211,7 +214,7 @@ class LaporanModel extends Model
      * Ambil daftar tahun ajaran
      *
      * @return array List tahun ajaran dengan columns: id, tahun, semester, is_active
-*/
+     */
     public function getTahunAjaranList(): array
     {
         $sql = "SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, semester ASC";
@@ -222,7 +225,7 @@ class LaporanModel extends Model
      * Ambil tahun ajaran aktif
      *
      * @return array Single record tahun ajaran yang aktif
-*/
+     */
     public function getActiveTahunAjaran(): array
     {
         $sql = "SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE is_active = 1 LIMIT 1";
@@ -233,11 +236,12 @@ class LaporanModel extends Model
     /**
      * Ambil rekap absensi per siswa dengan pagination
      *
-     * @param  array $filter Filter sama dengan getAbsensiReport (tanpa status)
-     * @param  int $limit Jumlah records per halaman (default: 25)
-     * @param  int $offset Offset untuk pagination (default: 0)
+     * @param array $filter Filter sama dengan getAbsensiReport (tanpa status)
+     * @param int $limit Jumlah records per halaman (default: 25)
+     * @param int $offset Offset untuk pagination (default: 0)
+     *
      * @return array Rekap siswa dengan jml_hadir, jml_sakit, jml_izin, jml_alpha, total_hari, persen_hadir
-*/
+     */
     public function getAbsensiRekap(array $filter = [], int $limit = 25, int $offset = 0): array
     {
         $conditions = [
@@ -305,9 +309,10 @@ class LaporanModel extends Model
     /**
      * Hitung total record untuk pagination
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return int Total records
-*/
+     */
     public function countAbsensiRekap(array $filter = []): int
     {
         $conditions = [
@@ -356,9 +361,10 @@ class LaporanModel extends Model
     /**
      * Ambil statistik absensi keseluruhan
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return array Statistik [total_hadir, total_sakit, total_izin, total_alpha, total_hari, persen_hadir_rata]
-*/
+     */
     public function getAbsensiStats(array $filter = []): array
     {
         $conditions = [
@@ -424,9 +430,10 @@ class LaporanModel extends Model
     /**
      * Ambil detail nilai dengan filter
      *
-     * @param  array $filter Filter: kelas_id, siswa_id, mapel_id, tahun_ajaran_id, semester, jenis
+     * @param array $filter Filter: kelas_id, siswa_id, mapel_id, tahun_ajaran_id, semester, jenis
+     *
      * @return array Data nilai
-*/
+     */
     public function getNilaiReport(array $filter = []): array
     {
         $conditions = [
@@ -484,9 +491,10 @@ class LaporanModel extends Model
      * Ambil nilai dengan pivot jenis_nilai menjadi kolom
      * Untuk tab "Detail per Nilai" — 1 baris per siswa+mapel, kolom jenis_nilai (UH, UTS, UAS, dll)
      *
-     * @param  array $filter Filter: kelas_id, siswa_id, mapel_id, tahun_ajaran_id
+     * @param array $filter Filter: kelas_id, siswa_id, mapel_id, tahun_ajaran_id
+     *
      * @return array Data pivoted
-*/
+     */
     public function getNilaiReportPivoted(array $filter = []): array
     {
         $conditions = [
@@ -549,9 +557,10 @@ class LaporanModel extends Model
     /**
      * Ambil rekap nilai per siswa
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return array Rekap dengan rata_nilai, nilai_tertinggi, nilai_terendah, jml_lulus, jml_nilai
-*/
+     */
     public function getNilaiRekap(array $filter = []): array
     {
         $conditions = [
@@ -609,9 +618,10 @@ class LaporanModel extends Model
     /**
      * Ambil statistik nilai keseluruhan
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return array Statistik [rata_kelas, nilai_tertinggi, nilai_terendah, jumlah_lulus, total_nilai]
-*/
+     */
     public function getNilaiStats(array $filter = []): array
     {
         $conditions = [
@@ -653,10 +663,11 @@ class LaporanModel extends Model
     /**
      * Ambil raport lengkap (semua nilai per mapel) untuk siswa tertentu
      *
-     * @param  int $siswaId ID Siswa
-     * @param  int $tahunAjaranId ID Tahun Ajaran (opsional)
+     * @param int $siswaId ID Siswa
+     * @param int $tahunAjaranId ID Tahun Ajaran (opsional)
+     *
      * @return array Data raport siswa dengan semua nilai per mapel
-*/
+     */
     public function getNilaiRaportBySiswa(int $siswaId, ?int $tahunAjaranId = null): array
     {
         $params = [':siswa_id' => $siswaId];
@@ -714,10 +725,11 @@ class LaporanModel extends Model
      * Ambil riwayat nilai siswa di satu kelas sepanjang masa
      * (untuk wali kelas melihat progress siswa)
      *
-     * @param  int $siswaId
-     * @param  int $kelasId    Kelas yang diampu sebagai wali kelas
+     * @param int $siswaId
+     * @param int $kelasId    Kelas yang diampu sebagai wali kelas
+     *
      * @return array Nilai dikelompok per tahun_ajaran + mapel
-*/
+     */
     public function getNilaiHistoryBySiswaAndKelas(int $siswaId, int $kelasId): array
     {
         $sql = "
@@ -759,7 +771,8 @@ class LaporanModel extends Model
     /**
      * Ambil history nilai siswa (tanpa filter kelas) — untuk admin access
      *
-     * @param  int $siswaId ID siswa
+     * @param int $siswaId ID siswa
+     *
      * @return array Nilai history siswa
      */
     public function getNilaiHistoryBySiswa(int $siswaId): array
@@ -808,9 +821,10 @@ class LaporanModel extends Model
     /**
      * Ambil detail SPP dengan filter
      *
-     * @param  array $filter Filter: kelas_id, siswa_id, bulan, tahun, status
+     * @param array $filter Filter: kelas_id, siswa_id, bulan, tahun, status
+     *
      * @return array Data SPP
-*/
+     */
     public function getSppReport(array $filter = []): array
     {
         $conditions = [
@@ -865,9 +879,10 @@ class LaporanModel extends Model
     /**
      * Ambil rekap SPP per siswa
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return array Rekap dengan total_tagihan, total_bayar, tunggakan, jml_lunas, total_tagihan_bulan
-*/
+     */
     public function getSppRekap(array $filter = []): array
     {
         $conditions = [
@@ -920,9 +935,10 @@ class LaporanModel extends Model
     /**
      * Ambil statistik SPP keseluruhan
      *
-     * @param  array $filter
+     * @param array $filter
+     *
      * @return array Statistik [total_tagihan, total_terbayar, total_tunggakan, jumlah_siswa_lunas, jumlah_siswa_belum, persen_lunas]
-*/
+     */
     public function getSppStats(array $filter = []): array
     {
         $conditions = [
@@ -976,9 +992,10 @@ class LaporanModel extends Model
      * Ambil daftar kelas
      * Jika $guruId: hanya kelas yang guru tersebut mengajar
      *
-     * @param  ?int $guruId
+     * @param ?int $guruId
+     *
      * @return array
-*/
+     */
     public function getKelasList(?int $guruId = null): array
     {
         if ($guruId !== null) {
@@ -1002,9 +1019,10 @@ class LaporanModel extends Model
     /**
      * Ambil daftar siswa per kelas
      *
-     * @param  int $kelasId
+     * @param int $kelasId
+     *
      * @return array
-*/
+     */
     public function getSiswaByKelas(int $kelasId): array
     {
         $sql = "
@@ -1022,10 +1040,11 @@ class LaporanModel extends Model
      * Ambil daftar mapel berdasarkan kelas (dan opsional tahun ajaran)
      * Sumber: nilai_siswa → siswa_kelas (bukan jadwal_pelajaran yg bisa kosong)
      *
-     * @param  ?int $kelasId
-     * @param  ?int $tahunAjaranId
+     * @param ?int $kelasId
+     * @param ?int $tahunAjaranId
+     *
      * @return array
-*/
+     */
     public function getMapelByKelas(?int $kelasId = null, ?int $tahunAjaranId = null): array
     {
         if ($kelasId !== null) {
@@ -1061,11 +1080,12 @@ class LaporanModel extends Model
      * Ambil mapel yang diajarkan guru di kelas & tahun ajaran tertentu
      * Sumber: jadwal_pelajaran (lebih reliable — tidak perlu nilai_siswa dulu)
      *
-     * @param  int      $kelasId
-     * @param  int|null $tahunAjaranId
-     * @param  int      $guruId
+     * @param int      $kelasId
+     * @param int|null $tahunAjaranId
+     * @param int      $guruId
+     *
      * @return array
-*/
+     */
     public function getMapelByKelasAndGuru(int $kelasId, ?int $tahunAjaranId, int $guruId): array
     {
         $params = [
@@ -1094,11 +1114,12 @@ class LaporanModel extends Model
     /**
      * Ambil laporan siswa dengan pagination
      *
-     * @param  array  $filter Filter conditions
-     * @param  int    $page   Nomor halaman (1-indexed)
-     * @param  int    $limit  Jumlah item per halaman
+     * @param array  $filter Filter conditions
+     * @param int    $page   Nomor halaman (1-indexed)
+     * @param int    $limit  Jumlah item per halaman
+     *
      * @return array Array dengan keys: data, total, page, limit, pages
-*/
+     */
     public function getSiswaReportPaginated(array $filter = [], int $page = 1, int $limit = 30): array
     {
         // Validasi

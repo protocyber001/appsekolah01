@@ -38,14 +38,14 @@ class SiswaController extends Controller
         $tahunAjaranModel = new TahunAjaranModel();
         $tahunAjaranList = $tahunAjaranModel->getAll();
         $tahunAjaranAktif = $tahunAjaranModel->getAktif();
-        
+
         // Baca filter tersimpan dari session
         $savedFilters = [
             'search' => $_SESSION['siswa_filter_search'] ?? '',
             'kelas_id' => $_SESSION['siswa_filter_kelas_id'] ?? 0,
             'tahun_ajaran_id' => $_SESSION['siswa_filter_tahun_ajaran_id'] ?? 0
         ];
-        
+
         $this->view('siswa/index', [
             'title'           => 'Data Siswa',
             'siswa'           => $siswaList,
@@ -588,12 +588,12 @@ class SiswaController extends Controller
             $excludeTahunAjaranId  = (int) $this->getQuery('exclude_tahun_ajaran_id', 0);
             $page                  = max(1, (int) $this->getQuery('page', 1));
             $perPage               = max(1, min(100, (int) $this->getQuery('per_page', 10)));
-            
+
             // Simpan filter state ke session
             $_SESSION['siswa_filter_search'] = $search;
             $_SESSION['siswa_filter_kelas_id'] = $kelasId;
             $_SESSION['siswa_filter_tahun_ajaran_id'] = $tahunAjaranId;
-            
+
         // Fetch data with SQL-level filtering
             if (!empty($search)) {
                 $data = $this->model->search($search, $kelasId, $tahunAjaranId);
@@ -637,9 +637,10 @@ class SiswaController extends Controller
     /**
      * Handle upload foto siswa
      *
-     * @param  array $file $_FILES['foto']
+     * @param array $file $_FILES['foto']
+     *
      * @return string|array String filename jika sukses, array error jika gagal
-*/
+     */
     private function handleFotoUpload(array $file): string|array
     {
         // Validasi error upload

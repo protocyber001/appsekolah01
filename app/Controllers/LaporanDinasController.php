@@ -12,7 +12,9 @@
 
 class LaporanDinasController extends Controller
 {
-    /** Default breadcrumb */
+    /**
+ * Default breadcrumb
+*/
     private function baseBreadcrumb(): array
     {
         return [
@@ -322,7 +324,9 @@ class LaporanDinasController extends Controller
         ];
     }
 
-    /** Build HTML PDF untuk Rekap Siswa */
+    /**
+ * Build HTML PDF untuk Rekap Siswa
+*/
     private function buildPdfRekapSiswa(array $rekap, array $totals, ?array $ta): string
     {
         $rows = '';
@@ -363,7 +367,9 @@ class LaporanDinasController extends Controller
         );
     }
 
-    /** Build HTML PDF untuk Rekap Akademik */
+    /**
+ * Build HTML PDF untuk Rekap Akademik
+*/
     private function buildPdfRekapAkademik(array $ringkasan, ?array $ta): string
     {
         $rows = '';
@@ -398,7 +404,9 @@ class LaporanDinasController extends Controller
         );
     }
 
-    /** Build HTML PDF untuk Rekap Kehadiran */
+    /**
+ * Build HTML PDF untuk Rekap Kehadiran
+*/
     private function buildPdfRekapKehadiran(array $rekap, ?array $ta, int $bulan, int $tahun): string
     {
         $rows = '';

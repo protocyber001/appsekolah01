@@ -14,12 +14,13 @@ class SiswaModel extends Model
     protected string $table = 'siswa';
     protected string $pk = 'id';
 /**
-     * Ambil semua siswa dengan data user dan kelas
-     * Optionally filter by tahun_ajaran_id
-     *
-     * @param  int $tahunAjaranId Optional tahun_ajaran_id to filter
-     * @return array
-*/
+ * Ambil semua siswa dengan data user dan kelas
+ * Optionally filter by tahun_ajaran_id
+ *
+ * @param int $tahunAjaranId Optional tahun_ajaran_id to filter
+ *
+ * @return array
+ */
     public function getAllWithKelas(int $tahunAjaranId = 0): array
     {
         $sql = "
@@ -66,7 +67,7 @@ class SiswaModel extends Model
 
         $sql .= " ORDER BY u.nama_lengkap ASC";
         $stmt = $this->pdo->prepare($sql);
-        
+
         if ($tahunAjaranId > 0) {
             $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         } else {
@@ -79,9 +80,10 @@ class SiswaModel extends Model
     /**
      * Ambil detail siswa by ID dengan semua relasi
      *
-     * @param  int $id ID siswa
+     * @param int $id ID siswa
+     *
      * @return array|false
-*/
+     */
     public function findByIdWithDetail(int $id): array|false
     {
         $sql = "
@@ -110,9 +112,10 @@ class SiswaModel extends Model
     /**
      * Cari siswa berdasarkan NISN
      *
-     * @param  string $nisn
+     * @param string $nisn
+     *
      * @return array|false
-*/
+     */
     public function findByNisn(string $nisn): array|false
     {
         $sql = "SELECT * FROM siswa WHERE nisn = :nisn LIMIT 1";
@@ -124,9 +127,10 @@ class SiswaModel extends Model
     /**
      * Cari siswa berdasarkan NIS
      *
-     * @param  string $nis
+     * @param string $nis
+     *
      * @return array|false
-*/
+     */
     public function findByNis(string $nis): array|false
     {
         $sql = "SELECT * FROM siswa WHERE nis = :nis LIMIT 1";
@@ -138,10 +142,11 @@ class SiswaModel extends Model
     /**
      * Cek apakah email sudah terdaftar di tabel users
      *
-     * @param  string $email Email yang akan dicek
-     * @param  int|null $excludeUserId Kecualikan user_id tertentu (untuk update)
+     * @param string $email Email yang akan dicek
+     * @param int|null $excludeUserId Kecualikan user_id tertentu (untuk update)
+     *
      * @return bool
-*/
+     */
     public function isEmailExists(string $email, ?int $excludeUserId = null): bool
     {
         if ($excludeUserId !== null) {
@@ -159,10 +164,11 @@ class SiswaModel extends Model
     /**
      * Buat siswa baru (INSERT ke users dan siswa dalam transaksi)
      *
-     * @param  array $data Data lengkap siswa dan user
+     * @param array $data Data lengkap siswa dan user
+     *
      * @return int ID siswa yang baru dibuat
      * @throws Exception Jika gagal
-*/
+     */
     public function createSiswa(array $data): int
     {
         $this->pdo->beginTransaction();
@@ -236,12 +242,13 @@ class SiswaModel extends Model
     /**
      * Update data siswa dan user
      *
-     * @param  int $id ID siswa
-     * @param  array $siswaData Data tabel siswa
-     * @param  array $userData Data tabel users
+     * @param int $id ID siswa
+     * @param array $siswaData Data tabel siswa
+     * @param array $userData Data tabel users
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function updateSiswa(int $id, array $siswaData, array $userData): bool
     {
         $this->pdo->beginTransaction();
@@ -379,10 +386,11 @@ class SiswaModel extends Model
     /**
      * Soft Delete siswa beserta user account-nya
      *
-     * @param  int $id ID siswa
+     * @param int $id ID siswa
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function deleteSiswa(int $id): bool
     {
         $this->pdo->beginTransaction();
@@ -423,10 +431,11 @@ class SiswaModel extends Model
     /**
      * Restore siswa yang sudah di-soft delete
      *
-     * @param  int $id ID siswa
+     * @param int $id ID siswa
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function restoreSiswa(int $id): bool
     {
         $this->pdo->beginTransaction();
@@ -466,7 +475,7 @@ class SiswaModel extends Model
      * Ambil semua siswa yang sudah dihapus (untuk Gudang)
      *
      * @return array
-*/
+     */
     public function getTrashedSiswa(): array
     {
         $sql = "
@@ -498,11 +507,12 @@ class SiswaModel extends Model
     /**
      * Cari siswa berdasarkan keyword (nama atau NISN)
      *
-     * @param  string $keyword
-     * @param  int $kelasId Filter by kelas (0 = semua)
-     * @param  int $tahunAjaranId Filter by tahun ajaran (0 = semua)
+     * @param string $keyword
+     * @param int $kelasId Filter by kelas (0 = semua)
+     * @param int $tahunAjaranId Filter by tahun ajaran (0 = semua)
+     *
      * @return array
-*/
+     */
     public function search(string $keyword, int $kelasId = 0, int $tahunAjaranId = 0): array
     {
         $sql = "
@@ -558,10 +568,11 @@ class SiswaModel extends Model
      * Ambil siswa by kelas
      * Optionally filter by tahun_ajaran_id
      *
-     * @param  int $kelasId
-     * @param  int $tahunAjaranId Optional tahun_ajaran_id to filter
+     * @param int $kelasId
+     * @param int $tahunAjaranId Optional tahun_ajaran_id to filter
+     *
      * @return array
-*/
+     */
     public function getByKelas(int $kelasId, int $tahunAjaranId = 0): array
     {
         $sql = "
@@ -610,7 +621,7 @@ class SiswaModel extends Model
      * Hitung total siswa (tidak dihapus)
      *
      * @return int
-*/
+     */
     public function countAktifSiswa(): int
     {
         $sql = "SELECT COUNT(*) as total FROM siswa WHERE deleted_at IS NULL";
@@ -623,7 +634,7 @@ class SiswaModel extends Model
      * Hitung jumlah siswa per kelas (untuk dashboard)
      *
      * @return array [['kelas_nama' => 'X-A', 'jumlah' => 30], ...]
-*/
+     */
     public function countByKelas(): array
     {
         $sql = "
@@ -645,9 +656,10 @@ class SiswaModel extends Model
     /**
      * Hitung jumlah siswa di suatu kelas untuk tahun ajaran aktif
      *
-     * @param  int $kelasId
+     * @param int $kelasId
+     *
      * @return int
-*/
+     */
     public function countSiswaByKelas(int $kelasId): int
     {
         $sql = "
@@ -668,9 +680,10 @@ class SiswaModel extends Model
      * Ambil data siswa berdasarkan user_id
      * Digunakan untuk halaman /absensi/saya (siswa/ortu)
      *
-     * @param  int $userId user_id dari session
+     * @param int $userId user_id dari session
+     *
      * @return array|false Data siswa dengan detail user dan kelas, atau false jika tidak ditemukan
-*/
+     */
     public function getByUserId(int $userId): array|false
     {
         $sql = "
@@ -742,9 +755,10 @@ class SiswaModel extends Model
      * Ambil kelas siswa dengan fallback ke tahun ajaran terakhir
      * Mencoba tahun ajaran aktif terlebih dahulu, jika tidak ada coba tahun ajaran terakhir
      *
-     * @param  int $userId ID user/siswa
+     * @param int $userId ID user/siswa
+     *
      * @return array|false
-*/
+     */
     public function getKelasCurrent(int $userId): array|false
     {
         // First try: get from active tahun_ajaran
@@ -796,9 +810,10 @@ class SiswaModel extends Model
     /**
      * Ambil kelas siswa dari siswa_kelas (tahun ajaran manapun - ambil record pertama)
      *
-     * @param  int $siswaId
+     * @param int $siswaId
+     *
      * @return array|false
-*/
+     */
     public function getKelasBySiswaId(int $siswaId)
     {
         $sql = "
@@ -819,10 +834,11 @@ class SiswaModel extends Model
     /**
      * Hapus siswa dari kelas untuk tahun ajaran tertentu
      *
-     * @param  int $siswaId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $tahunAjaranId
+     *
      * @return int Banyak baris yang dihapus
-*/
+     */
     public function deleteSiswaKelas(int $siswaId, int $tahunAjaranId): int
     {
         $sql = "
@@ -841,11 +857,12 @@ class SiswaModel extends Model
     /**
      * Assign siswa ke kelas untuk tahun ajaran tertentu
      *
-     * @param  int $siswaId
-     * @param  int $kelasId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $kelasId
+     * @param int $tahunAjaranId
+     *
      * @return bool
-*/
+     */
     public function insertSiswaKelas(int $siswaId, int $kelasId, int $tahunAjaranId): bool
     {
         $sql = "
@@ -867,10 +884,11 @@ class SiswaModel extends Model
      * Exclude siswa yang sudah memiliki tahun_ajaran_id tertentu
      * Gunakan untuk "get all siswa NOT in this tahun_ajaran"
      *
-     * @param  array $siswaData Array siswa dari query
-     * @param  int $excludeTahunAjaranId tahun_ajaran_id untuk di-exclude
+     * @param array $siswaData Array siswa dari query
+     * @param int $excludeTahunAjaranId tahun_ajaran_id untuk di-exclude
+     *
      * @return array Filtered data without siswa in exclude tahun_ajaran
-*/
+     */
     public function excludeByTahunAjaran(array $siswaData, int $excludeTahunAjaranId): array
     {
         if ($excludeTahunAjaranId <= 0) {
@@ -905,10 +923,11 @@ class SiswaModel extends Model
     /**
      * Filter siswa data by tahun_ajaran_id
      *
-     * @param  array $siswaData Array of siswa data (from getAllWithKelas, getByKelas, or search)
-     * @param  int $tahunAjaranId tahun_ajaran_id to filter by
+     * @param array $siswaData Array of siswa data (from getAllWithKelas, getByKelas, or search)
+     * @param int $tahunAjaranId tahun_ajaran_id to filter by
+     *
      * @return array Filtered data with only siswa from specific tahun_ajaran
-*/
+     */
     public function filterByTahunAjaran(array $siswaData, int $tahunAjaranId): array
     {
         if ($tahunAjaranId <= 0) {
@@ -944,9 +963,10 @@ class SiswaModel extends Model
      * Generate & simpan QR token baru untuk satu siswa.
      * Memanggil QrTokenHelper::generateFromSettings() agar ikut pengaturan admin.
      *
-     * @param  int $siswaId
+     * @param int $siswaId
+     *
      * @return string Token yang baru disimpan
-*/
+     */
     public function generateQrToken(int $siswaId): string
     {
         require_once APP_PATH . '/Helpers/QrTokenHelper.php';
@@ -968,9 +988,10 @@ class SiswaModel extends Model
      * Lookup siswa berdasarkan qr_token yang di-scan petugas.
      * Return data lengkap siswa + nama kelas untuk ditampilkan di portal.
      *
-     * @param  string $token  Token hasil scan QR
+     * @param string $token  Token hasil scan QR
+     *
      * @return array|false   false jika tidak ditemukan / siswa sudah dihapus
-*/
+     */
     public function findByQrToken(string $token): array|false
     {
         $stmt = $this->pdo->prepare("
@@ -999,10 +1020,11 @@ class SiswaModel extends Model
      * Ambil kelas aktif siswa untuk tahun ajaran tertentu.
      * Digunakan saat check-in via QR untuk menentukan kelas_id absensi.
      *
-     * @param  int $siswaId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $tahunAjaranId
+     *
      * @return array|false  ['kelas_id', 'nama_kelas', 'tingkat'] atau false
-*/
+     */
     public function getKelasAktif(int $siswaId, int $tahunAjaranId): array|false
     {
         $stmt = $this->pdo->prepare("
@@ -1027,9 +1049,10 @@ class SiswaModel extends Model
      * Pastikan siswa punya qr_token — jika belum, generate otomatis.
      * Dipakai saat admin membuka halaman detail siswa atau cetak kartu.
      *
-     * @param  int $siswaId
+     * @param int $siswaId
+     *
      * @return string Token (existing atau baru)
-*/
+     */
     public function ensureQrToken(int $siswaId): string
     {
         $stmt = $this->pdo->prepare("
@@ -1049,7 +1072,7 @@ class SiswaModel extends Model
      * Dipakai saat admin mengubah setting qr_token_length / qr_token_prefix.
      *
      * @return int Jumlah siswa yang token-nya diperbarui
-*/
+     */
     public function regenerateAllTokens(): int
     {
         require_once APP_PATH . '/Helpers/QrTokenHelper.php';
@@ -1120,7 +1143,7 @@ class SiswaModel extends Model
      * Update data siswa berdasarkan user_id
      *
      * @return bool True jika berhasil, false jika gagal
-*/
+     */
     public function updateByUserId(int $userId, array $data): bool
     {
         if (empty($data)) {

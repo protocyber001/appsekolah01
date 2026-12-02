@@ -11,12 +11,13 @@ class KalendarAkademikModel extends Model
     protected string $table = 'kalender_akademik';
     protected bool $softDelete = true;
 /**
-     * Ambil semua event kalender per tahun ajaran
+ * Ambil semua event kalender per tahun ajaran
  *
-     * @param  int $tahunAjaranId
-     * @param  string $tipe Filter by tipe (null = semua)
-     * @return array
-*/
+ * @param int $tahunAjaranId
+ * @param string $tipe Filter by tipe (null = semua)
+ *
+ * @return array
+ */
     public function getByTahunAjaran(int $tahunAjaranId, ?string $tipe = null): array
     {
         $sql = "
@@ -44,11 +45,12 @@ class KalendarAkademikModel extends Model
     /**
      * Ambil event antara 2 tanggal (untuk calendar view)
      *
-     * @param  int $tahunAjaranId
-     * @param  string $dateStart (format: YYYY-MM-DD)
-     * @param  string $dateEnd
+     * @param int $tahunAjaranId
+     * @param string $dateStart (format: YYYY-MM-DD)
+     * @param string $dateEnd
+     *
      * @return array
-*/
+     */
     public function getEventsByDateRange(int $tahunAjaranId, string $dateStart, string $dateEnd): array
     {
         $sql = "
@@ -99,18 +101,11 @@ class KalendarAkademikModel extends Model
     /**
      * Create event kalender
      *
-     * @param  array $data {
-     *     'tahun_ajaran_id': 1,
-     *     'judul': 'Ujian Akhir Semester',
-     *     'tanggal_mulai': '2026-05-01',
-     *     'tanggal_selesai': '2026-05-15',
-     *     'tipe': 'ujian',
-     *     'deskripsi': '...',
-     *     'warna': '#ffc107'
-     * }
-     * @param  int $userId
+     * @param array $data { 'tahun_ajaran_id': 1, 'judul': 'Ujian Akhir Semester', 'tanggal_mulai': '2026-05-01', 'tanggal_selesai': '2026-05-15', 'tipe': 'ujian', 'deskripsi': '...', 'warna': '#ffc107' }
+     * @param int $userId
+     *
      * @return int Event ID
-*/
+     */
     public function createEvent(array $data, int $userId): int
     {
         $sql = "
@@ -136,10 +131,11 @@ class KalendarAkademikModel extends Model
     /**
      * Update event kalender
      *
-     * @param  int $id
-     * @param  array $data
+     * @param int $id
+     * @param array $data
+     *
      * @return bool
-*/
+     */
     public function updateEvent(int $id, array $data): bool
     {
         $updates = [];
@@ -165,10 +161,11 @@ class KalendarAkademikModel extends Model
     /**
      * Delete event (soft delete)
      *
-     * @param  int $id
-     * @param  int $userId
+     * @param int $id
+     * @param int $userId
+     *
      * @return bool
-*/
+     */
     public function deleteEvent(int $id, int $userId): bool
     {
         $sql = "
@@ -183,9 +180,10 @@ class KalendarAkademikModel extends Model
     /**
      * Restore event (dari soft delete)
      *
-     * @param  int $id
+     * @param int $id
+     *
      * @return bool
-*/
+     */
     public function restoreEvent(int $id): bool
     {
         $sql = "

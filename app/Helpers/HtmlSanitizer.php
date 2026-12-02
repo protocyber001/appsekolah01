@@ -34,7 +34,7 @@ class HtmlSanitizer
         require_once VENDOR_PATH . '/autoload.php';
 
         $config = \HTMLPurifier_Config::createDefault();
-        
+
         // Allow safe block and inline elements
         $config->set('HTML.AllowedElements', [
             'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'mark', 'span', 'a',

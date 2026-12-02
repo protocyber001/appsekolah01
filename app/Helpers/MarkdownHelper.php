@@ -17,7 +17,9 @@ class MarkdownHelper
 {
     /**
      * Parse Markdown syntax dengan XSS protection
+     *
      * @param string $text Teks dengan Markdown syntax
+     *
      * @return string HTML yang sudah di-escape
      */
     public static function parse($text)
@@ -64,8 +66,10 @@ class MarkdownHelper
 
     /**
      * Parse dengan limit length (untuk preview)
+     *
      * @param string $text Teks dengan Markdown syntax
      * @param int $limit Jumlah karakter maksimal (0 = unlimited)
+     *
      * @return string HTML yang sudah di-escape
      */
     public static function parsePreview($text, $limit = 200)

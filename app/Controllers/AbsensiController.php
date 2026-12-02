@@ -89,9 +89,10 @@ class AbsensiController extends Controller
     /**
      * Ambil daftar kelas unik dari jadwal guru hari ini.
      *
-     * @param  array $jadwalHariIni
+     * @param array $jadwalHariIni
+     *
      * @return array
-*/
+     */
     private function extractUniqueKelasFromJadwal(array $jadwalHariIni): array
     {
         $kelasMap = [];

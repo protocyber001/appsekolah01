@@ -28,7 +28,7 @@ class SessionManager
         }
 
         $info = $_SESSION['device_info'];
-        
+
         if ($info['is_smartphone']) {
             return 'smartphone';
         }
@@ -88,7 +88,7 @@ class SessionManager
             $timeouts = $pengaturanModel->getSessionTimeouts();
             return self::isSmartphone() ? $timeouts['smartphone'] : $timeouts['desktop'];
         }
-        
+
         // Fallback ke default jika model tidak available
         return self::isSmartphone() ? 21600 : 3600;
     }
@@ -101,7 +101,7 @@ class SessionManager
     public static function getSessionTimeoutFormatted(): string
     {
         $seconds = self::getSessionTimeout();
-        
+
         if ($seconds === 21600) {
             return '6 jam';
         }

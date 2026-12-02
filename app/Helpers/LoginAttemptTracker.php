@@ -58,10 +58,11 @@ class LoginAttemptTracker
     /**
      * Check apakah email/IP di-lock karena failed attempts
      *
-     * @param  string $email Email user
-     * @param  string $ipAddress IP address user
+     * @param string $email Email user
+     * @param string $ipAddress IP address user
+     *
      * @return array ['locked' => bool, 'reason' => string, 'unlock_at' => datetime]
-*/
+     */
     public function isLocked(string $email, string $ipAddress): array
     {
         try {
@@ -97,10 +98,11 @@ class LoginAttemptTracker
     /**
      * Record failed login attempt
      *
-     * @param  string $email Email yang gagal login
-     * @param  string $ipAddress IP address user
+     * @param string $email Email yang gagal login
+     * @param string $ipAddress IP address user
+     *
      * @return array ['success' => bool, 'locked' => bool, 'attempts' => int]
-*/
+     */
     public function recordFailedAttempt(string $email, string $ipAddress): array
     {
         try {
@@ -141,7 +143,7 @@ class LoginAttemptTracker
      *
      * @param string $email Email user
      * @param string $ipAddress IP address user
-*/
+     */
     public function resetAttempts(string $email, string $ipAddress): void
     {
         try {

@@ -37,6 +37,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync roster for all mapped classes
+     *
      * @return array Results with sync statistics
      */
     public function syncAllRosters(): array
@@ -85,6 +86,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync roster for specific mapping
+     *
      * @return array Results for this mapping
      */
     public function syncRosterForMapping(array $mapping): array
@@ -147,11 +149,12 @@ class GoogleClassroomSyncService
     /**
      * Sync individual student from Google Classroom to local database
      * Fetches the student details (including email) from Google Classroom API
-     * 
+     *
      * @param array $gStudent Google Classroom student object (from listStudents)
      * @param int $mappingId ID of google_classroom_mapping row
      * @param string $courseId Google Classroom course ID (to fetch full student details)
      * @param int $kelasId Local kelas ID to constrain fallback matching
+     *
      * @return bool Success
      */
     private function syncStudent(array $gStudent, int $mappingId, string $courseId, int $kelasId): bool
@@ -220,8 +223,10 @@ class GoogleClassroomSyncService
 
     /**
      * Sync individual teacher from Google Classroom to local database
+     *
      * @param array $gTeacher Google Classroom teacher object
      * @param int $mappingId ID of google_classroom_mapping row
+     *
      * @return bool Success
      */
     private function syncTeacher(array $gTeacher, int $mappingId, string $courseId): bool
@@ -605,6 +610,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync grades from local system to Google Classroom
+     *
      * @return array Results with grade sync statistics
      */
     public function syncAllGrades(): array
@@ -658,6 +664,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync grades for specific mapping — push local grades to Google Classroom
+     *
      * @return array Results for this mapping
      */
     public function syncGradesForMapping(array $mapping): array
@@ -691,7 +698,9 @@ class GoogleClassroomSyncService
                     $gradesSeen++;
                     $gcStudentId = $gcSub['userId'] ?? null;
                     $gcSubId     = $gcSub['id'] ?? null;
-                    if (!$gcStudentId || !$gcSubId) continue;
+                    if (!$gcStudentId || !$gcSubId) {
+                        continue;
+                    }
 
                     // Find local siswa via google_classroom_students mapping
                     $siswaStmt = $this->pdo->prepare("
@@ -701,7 +710,9 @@ class GoogleClassroomSyncService
                     ");
                     $siswaStmt->execute([$gcStudentId, $mappingId]);
                     $studentMap = $siswaStmt->fetch();
-                    if (!$studentMap) continue;
+                    if (!$studentMap) {
+                        continue;
+                    }
 
                     // Get local grade from submissions table
                     $subStmt = $this->pdo->prepare("
@@ -830,9 +841,11 @@ class GoogleClassroomSyncService
 
     /**
      * Push single grade to Google Classroom
+     *
      * @param array $submission Google submission data
      * @param array $coursework Google coursework data
      * @param int $kelasId Local class ID
+     *
      * @return bool Success
      */
     private function syncGradeToGoogle(array $submission, array $coursework, int $mappingId): bool
@@ -901,6 +914,7 @@ class GoogleClassroomSyncService
 
     /**
      * Log sync activity for audit trail
+     *
      * @param string   $action    Sync action type (roster_sync, grades_sync, materials_sync)
      * @param array    $data      Sync result data
      * @param int|null $mappingId google_classroom_mapping.id (null for global syncs)
@@ -1001,6 +1015,7 @@ class GoogleClassroomSyncService
      * Only pushes materi not yet in google_classroom_works for this mapping.
      *
      * @param array $mapping Row from google_classroom_mapping (must include 'kelas_id')
+     *
      * @return array ['pushed' => int, 'errors' => string[]]
      */
     public function syncMaterials(array $mapping): array
@@ -1028,7 +1043,9 @@ class GoogleClassroomSyncService
                 LIMIT 1
             ");
             $existsStmt->execute([$materi['id'], $mappingId]);
-            if ($existsStmt->fetch()) continue;
+            if ($existsStmt->fetch()) {
+                continue;
+            }
 
             try {
                 $courseworkData = [
@@ -1068,7 +1085,7 @@ class GoogleClassroomSyncService
                         $result['id'],
                         $materi['judul'],
                         $materi['deskripsi'] ?? null,
-                        $materi['deadline']  ?? null,
+                        $materi['deadline'] ?? null,
                     ]);
                     $pushed++;
                 } else {

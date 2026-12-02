@@ -72,7 +72,7 @@ class GoogleClassroomController extends Controller
 
         // Get existing settings
         $existing = $this->settingsModel->getCurrent();
-        
+
         if (!$existing) {
             // Create new settings
             $this->settingsModel->initialize([
@@ -237,7 +237,9 @@ class GoogleClassroomController extends Controller
         // Fetch all courses (with pagination)
         do {
             $response = $api->listCourses($pageToken);
-            if (!$response) break;
+            if (!$response) {
+                break;
+            }
 
             $courses = array_merge($courses, $response['courses'] ?? []);
             $pageToken = $response['nextPageToken'] ?? null;
@@ -1009,7 +1011,9 @@ class GoogleClassroomController extends Controller
 
         foreach ($mappings as $m) {
             $gcId  = $m['google_classroom_id'] ?? '';
-            if (!$gcId) continue;
+            if (!$gcId) {
+                continue;
+            }
 
             $course = $api->getCourse($gcId);
             $result[] = [

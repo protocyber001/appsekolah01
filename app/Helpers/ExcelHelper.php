@@ -20,13 +20,14 @@ class ExcelHelper
     /**
      * Download file Excel (.xlsx)
      *
-     * @param  array $headers Daftar header kolom
-     * @param  array $rows Array of arrays: data baris
-     * @param  string $filename Nama file tanpa .xlsx
-     * @param  string $title Judul laporan
-     * @param  array $meta Metadata untuk header
+     * @param array $headers Daftar header kolom
+     * @param array $rows Array of arrays: data baris
+     * @param string $filename Nama file tanpa .xlsx
+     * @param string $title Judul laporan
+     * @param array $meta Metadata untuk header
+     *
      * @return void
-*/
+     */
     public static function download(array $headers, array $rows, string $filename, string $title = 'Laporan', array $meta = []): void
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
@@ -169,11 +170,12 @@ class ExcelHelper
     /**
      * Download file CSV dengan BOM UTF-8
      *
-     * @param  array $headers Daftar header kolom
-     * @param  array $rows Array of arrays: data baris
-     * @param  string $filename Nama file tanpa .csv
+     * @param array $headers Daftar header kolom
+     * @param array $rows Array of arrays: data baris
+     * @param string $filename Nama file tanpa .csv
+     *
      * @return void
-*/
+     */
     public static function downloadCsv(array $headers, array $rows, string $filename): void
     {
         header('Content-Type: text/csv; charset=utf-8');
@@ -204,9 +206,10 @@ class ExcelHelper
     /**
      * Format data siswa untuk Excel
      *
-     * @param  array $data Hasil dari LaporanModel::getSiswaReport()
+     * @param array $data Hasil dari LaporanModel::getSiswaReport()
+     *
      * @return array Array of arrays untuk Excel
-*/
+     */
     public static function formatSiswaRows(array $data): array
     {
         $rows = [];
@@ -228,9 +231,10 @@ class ExcelHelper
     /**
      * Format rekap absensi untuk Excel
      *
-     * @param  array $data Hasil dari LaporanModel::getAbsensiRekap()
+     * @param array $data Hasil dari LaporanModel::getAbsensiRekap()
+     *
      * @return array
-*/
+     */
     public static function formatAbsensiRekapRows(array $data): array
     {
         $rows = [];
@@ -254,9 +258,10 @@ class ExcelHelper
     /**
      * Format data nilai untuk Excel (pivoted)
      *
-     * @param  array $data Hasil dari LaporanModel::getNilaiReportPivoted()
+     * @param array $data Hasil dari LaporanModel::getNilaiReportPivoted()
+     *
      * @return array
-*/
+     */
     public static function formatNilaiRows(array $data): array
     {
         $rows = [];
@@ -283,9 +288,10 @@ class ExcelHelper
     /**
      * Format data SPP untuk Excel
      *
-     * @param  array $data Hasil dari LaporanModel::getSppReport()
+     * @param array $data Hasil dari LaporanModel::getSppReport()
+     *
      * @return array
-*/
+     */
     public static function formatSppRows(array $data): array
     {
         $rows = [];
@@ -315,9 +321,10 @@ class ExcelHelper
     /**
      * Sanitize filename untuk keamanan
      *
-     * @param  string $filename
+     * @param string $filename
+     *
      * @return string
-*/
+     */
     private static function sanitizeFilename(string $filename): string
     {
         // Lowercase

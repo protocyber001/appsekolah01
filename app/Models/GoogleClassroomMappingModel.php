@@ -132,7 +132,7 @@ class GoogleClassroomMappingModel extends Model
                 :kelas_id, :gid, :section_id, :owner_email, :status
             )
         ");
-        
+
         $result = $stmt->execute([
             ':kelas_id' => $data['kelas_id'],
             ':gid' => $data['google_classroom_id'],
@@ -140,7 +140,7 @@ class GoogleClassroomMappingModel extends Model
             ':owner_email' => $data['google_owner_email'] ?? null,
             ':status' => $data['sync_status'] ?? 'pending'
         ]);
-        
+
         return $result ? (int)$this->pdo->lastInsertId() : 0;
     }
 

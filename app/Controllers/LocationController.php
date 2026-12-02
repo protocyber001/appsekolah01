@@ -23,7 +23,7 @@ class LocationController extends Controller
     public function provinsi(): void
     {
         $data = LocationHelper::getProvinsi();
-        
+
         // Urutkan by name
         usort($data, fn($a, $b) => strcmp($a['name'], $b['name']));
 

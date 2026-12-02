@@ -34,9 +34,10 @@ class SMSGatewayHelper
     /**
      * Queue SMS untuk pengiriman
      *
-     * @param  string $phoneNumber Nomor tujuan (+62...)
-     * @param  string $message Isi pesan
-     * @param  array $options Opsi tambahan
+     * @param string $phoneNumber Nomor tujuan (+62...)
+     * @param string $message Isi pesan
+     * @param array $options Opsi tambahan
+     *
      * @return int|false ID queue atau false
      */
     public function queueSMS(
@@ -74,9 +75,10 @@ class SMSGatewayHelper
     /**
      * Queue WhatsApp message
      *
-     * @param  string $phoneNumber Nomor tujuan (+62...)
-     * @param  string $message Isi pesan
-     * @param  array $options Opsi
+     * @param string $phoneNumber Nomor tujuan (+62...)
+     * @param string $message Isi pesan
+     * @param array $options Opsi
+     *
      * @return int|false ID queue
      */
     public function queueWhatsApp(
@@ -92,9 +94,10 @@ class SMSGatewayHelper
     /**
      * Send OTP via SMS
      *
-     * @param  string $phoneNumber Nomor tujuan
-     * @param  string $otp OTP code
-     * @param  string $gateway Gateway (twilio|whatsapp_business)
+     * @param string $phoneNumber Nomor tujuan
+     * @param string $otp OTP code
+     * @param string $gateway Gateway (twilio|whatsapp_business)
+     *
      * @return int|false Queue ID
      */
     public function sendOTP(string $phoneNumber, string $otp, string $gateway = 'twilio')
@@ -110,9 +113,10 @@ class SMSGatewayHelper
     /**
      * Queue bulk SMS to users by role
      *
-     * @param  array $roles Target roles
-     * @param  string $message Message
-     * @param  string $gateway Gateway to use
+     * @param array $roles Target roles
+     * @param string $message Message
+     * @param string $gateway Gateway to use
+     *
      * @return int Count SMS queued
      */
     public function queueBulkToRole(
@@ -152,7 +156,8 @@ class SMSGatewayHelper
     /**
      * Process SMS queue (run via cron/scheduler)
      *
-     * @param  int $limit Max SMS to send per run
+     * @param int $limit Max SMS to send per run
+     *
      * @return array Status hasil
      */
     public function processQueue(int $limit = 50): array
@@ -195,7 +200,8 @@ class SMSGatewayHelper
     /**
      * Send single SMS/WhatsApp message
      *
-     * @param  array $sms SMS record dari database
+     * @param array $sms SMS record dari database
+     *
      * @return bool Success
      */
     private function sendMessage(array $sms): bool
@@ -262,14 +268,15 @@ class SMSGatewayHelper
     /**
      * Send via Twilio API
      *
-     * @param  array $sms SMS record
+     * @param array $sms SMS record
+     *
      * @return string|false External ID atau false
      */
     private function sendViaTwilio(array $sms)
     {
         // Load settings dari DB, fallback ke env vars
         $settings = $this->getSettings();
-        
+
         $accountSid = $settings['twilio_account_sid'] ?? null;
         $authToken = $settings['twilio_auth_token'] ?? null;
         $fromNumber = $settings['twilio_phone'] ?? null;
@@ -309,14 +316,15 @@ class SMSGatewayHelper
     /**
      * Send via WhatsApp Business API
      *
-     * @param  array $sms SMS record (untuk WhatsApp)
+     * @param array $sms SMS record (untuk WhatsApp)
+     *
      * @return string|false External ID atau false
      */
     private function sendViaWhatsApp(array $sms)
     {
         // Load settings dari DB, fallback ke env vars
         $settings = $this->getSettings();
-        
+
         $apiKey = $settings['whatsapp_api_key'] ?? null;
         $fromPhone = $settings['whatsapp_phone'] ?? null;
 
@@ -366,8 +374,9 @@ class SMSGatewayHelper
     /**
      * Mark SMS as sent
      *
-     * @param  int $smsId SMS ID
-     * @param  string $externalId External ID dari provider
+     * @param int $smsId SMS ID
+     * @param string $externalId External ID dari provider
+     *
      * @return bool Success
      */
     private function markAsSent(int $smsId, string $externalId): bool
@@ -390,8 +399,9 @@ class SMSGatewayHelper
     /**
      * Mark SMS as failed
      *
-     * @param  int $smsId SMS ID
-     * @param  string $error Error message
+     * @param int $smsId SMS ID
+     * @param string $error Error message
+     *
      * @return bool Success
      */
     private function markAsFailed(int $smsId, string $error): bool

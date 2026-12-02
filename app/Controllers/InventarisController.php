@@ -141,7 +141,7 @@ class InventarisController extends Controller
             'log'         => $log,
             'kondisiList' => InventarisModel::KONDISI,
             'statusList'  => InventarisModel::STATUS,
-            'kategoriList'=> InventarisModel::KATEGORI,
+            'kategoriList' => InventarisModel::KATEGORI,
             'breadcrumbs' => [
                 ['label' => 'Inventaris',                       'url' => url('/inventaris')],
                 ['label' => htmlspecialchars($item['nama_barang']), 'url' => null],
@@ -265,7 +265,7 @@ class InventarisController extends Controller
 
         // Generate new kode_barang
         $newKode = $this->model->generateKodeBarang();
-        
+
         // Verify kode is unique (should be, but check anyway)
         if ($this->model->isKodeBarangExists($newKode)) {
             Response::error('Gagal membuat kode barang unik. Coba lagi.', 500);
@@ -346,7 +346,7 @@ class InventarisController extends Controller
             'total'      => $result['total'],
             'page'       => $page,
             'per_page'   => $perPage,
-            'total_pages'=> (int) ceil($result['total'] / $perPage),
+            'total_pages' => (int) ceil($result['total'] / $perPage),
         ]);
     }
 
@@ -453,6 +453,7 @@ class InventarisController extends Controller
 
     /**
      * Handle upload foto inventaris
+     *
      * @return string|null|array  filename | null (tidak ada) | ['error' => '...']
      */
     private function handleFotoUpload(): string|array|null
@@ -492,5 +493,4 @@ class InventarisController extends Controller
 
         return $filename;
     }
-
 }

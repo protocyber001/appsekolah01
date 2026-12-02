@@ -72,8 +72,9 @@ abstract class Model
     /**
      * Get all records dengan optional filtering dan sorting
      *
-     * @param  array $conditions Array kondisi WHERE ['column' => 'value']
-     * @param  string $orderBy ORDER BY clause, contoh: 'id DESC' atau 'nama ASC'
+     * @param array $conditions Array kondisi WHERE ['column' => 'value']
+     * @param string $orderBy ORDER BY clause, contoh: 'id DESC' atau 'nama ASC'
+     *
      * @return array Array of records
      */
     public function getAll(array $conditions = [], string $orderBy = 'id DESC'): array
@@ -113,7 +114,8 @@ abstract class Model
     /**
      * Find record by primary key
      *
-     * @param  int $id Primary key value
+     * @param int $id Primary key value
+     *
      * @return array|false Record array atau false jika tidak ditemukan
      */
     public function findById(int $id): array|false
@@ -135,7 +137,8 @@ abstract class Model
     /**
      * Find records dengan kondisi (WHERE dengan AND)
      *
-     * @param  array $conditions Array kondisi ['column' => 'value']
+     * @param array $conditions Array kondisi ['column' => 'value']
+     *
      * @return array Array of records
      */
     public function findWhere(array $conditions): array
@@ -166,7 +169,8 @@ abstract class Model
     /**
      * Find one record dengan kondisi (LIMIT 1)
      *
-     * @param  array $conditions Array kondisi ['column' => 'value']
+     * @param array $conditions Array kondisi ['column' => 'value']
+     *
      * @return array|false Record array atau false jika tidak ditemukan
      */
     public function findOneWhere(array $conditions): array|false
@@ -197,7 +201,8 @@ abstract class Model
     /**
      * Insert new record
      *
-     * @param  array $data Array data ['column' => 'value']
+     * @param array $data Array data ['column' => 'value']
+     *
      * @return int Last inserted ID
      */
     public function create(array $data): int
@@ -226,8 +231,9 @@ abstract class Model
     /**
      * Update record by primary key
      *
-     * @param  int $id Primary key value
-     * @param  array $data Array data yang akan diupdate ['column' => 'value']
+     * @param int $id Primary key value
+     * @param array $data Array data yang akan diupdate ['column' => 'value']
+     *
      * @return bool True jika berhasil
      */
     public function update(int $id, array $data): bool
@@ -253,7 +259,8 @@ abstract class Model
     /**
      * Soft Delete — tandai record sebagai terhapus
      *
-     * @param  int $id Primary key value
+     * @param int $id Primary key value
+     *
      * @return bool True jika berhasil
      */
     public function delete(int $id): bool
@@ -284,7 +291,8 @@ abstract class Model
     /**
      * Restore soft deleted record
      *
-     * @param  int $id Primary key value
+     * @param int $id Primary key value
+     *
      * @return bool True jika berhasil
      */
     public function restore(int $id): bool
@@ -327,7 +335,8 @@ abstract class Model
      * Hard Delete — hapus permanen dari database
      * // HANYA untuk script purge — jangan panggil dari Controller
      *
-     * @param  int $id Primary key value
+     * @param int $id Primary key value
+     *
      * @return bool True jika berhasil
      */
     public function forceDelete(int $id): bool
@@ -340,7 +349,8 @@ abstract class Model
     /**
      * Count records dengan optional kondisi
      *
-     * @param  array $conditions Array kondisi ['column' => 'value']
+     * @param array $conditions Array kondisi ['column' => 'value']
+     *
      * @return int Jumlah record
      */
     public function count(array $conditions = []): int
@@ -375,10 +385,11 @@ abstract class Model
     /**
      * Paginate records
      *
-     * @param  int $page Current page (mulai dari 1)
-     * @param  int $perPage Records per page
-     * @param  array $conditions Optional WHERE conditions
-     * @param  string $orderBy Optional ORDER BY clause
+     * @param int $page Current page (mulai dari 1)
+     * @param int $perPage Records per page
+     * @param array $conditions Optional WHERE conditions
+     * @param string $orderBy Optional ORDER BY clause
+     *
      * @return array ['data' => [], 'total' => n, 'page' => n, 'per_page' => n, 'last_page' => n]
      */
     public function paginate(int $page = 1, int $perPage = 20, array $conditions = [], string $orderBy = 'id DESC'): array
@@ -448,8 +459,9 @@ abstract class Model
      * HANYA digunakan di Model jika method standar tidak cukup
      * WAJIB pakai prepared statement dengan parameter binding
      *
-     * @param  string $sql Query SQL dengan placeholder (:param)
-     * @param  array $params Parameter binding [':param' => value]
+     * @param string $sql Query SQL dengan placeholder (:param)
+     * @param array $params Parameter binding [':param' => value]
+     *
      * @return array Result set
      */
     public function rawQuery(string $sql, array $params = []): array
@@ -462,8 +474,9 @@ abstract class Model
     /**
      * Execute raw SQL command (INSERT/UPDATE/DELETE) tanpa return data
      *
-     * @param  string $sql Query SQL dengan placeholder (:param)
-     * @param  array $params Parameter binding [':param' => value]
+     * @param string $sql Query SQL dengan placeholder (:param)
+     * @param array $params Parameter binding [':param' => value]
+     *
      * @return bool True jika berhasil
      */
     public function execute(string $sql, array $params = []): bool

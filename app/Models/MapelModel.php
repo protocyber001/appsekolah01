@@ -14,12 +14,13 @@ class MapelModel extends Model
     protected string $pk = 'id';
     protected bool $softDelete = true;
 /**
-     * Ambil semua mata pelajaran (dengan filter opsional aktif saja)
-     * Include daftar guru pengampu via GROUP_CONCAT
-     *
-     * @param  bool $aktifSaja Jika true, hanya ambil yang is_active = 1
-     * @return array
-*/
+ * Ambil semua mata pelajaran (dengan filter opsional aktif saja)
+ * Include daftar guru pengampu via GROUP_CONCAT
+ *
+ * @param bool $aktifSaja Jika true, hanya ambil yang is_active = 1
+ *
+ * @return array
+ */
     public function getAllMapel(bool $aktifSaja = false): array
     {
         $sql = "SELECT m.id, m.kode, m.nama, m.deskripsi, m.is_active,
@@ -52,10 +53,11 @@ class MapelModel extends Model
     /**
      * Ambil mapel yang diajarkan di kelas tertentu pada tahun ajaran
      *
-     * @param  int $kelasId ID kelas
-     * @param  int $tahunAjaranId ID tahun ajaran
+     * @param int $kelasId ID kelas
+     * @param int $tahunAjaranId ID tahun ajaran
+     *
      * @return array
-*/
+     */
     public function getMapelByKelas(int $kelasId, int $tahunAjaranId): array
     {
         $sql = "SELECT DISTINCT 
@@ -83,9 +85,10 @@ class MapelModel extends Model
     /**
      * Cari mata pelajaran berdasarkan kode mapel
      *
-     * @param  string $kode Kode mapel (contoh: MTK, IPA, IND)
+     * @param string $kode Kode mapel (contoh: MTK, IPA, IND)
+     *
      * @return array|false
-*/
+     */
     public function findByKode(string $kode): array|false
     {
         $sql = "SELECT * FROM {$this->table}
@@ -100,9 +103,10 @@ class MapelModel extends Model
     /**
      * Cari mata pelajaran berdasarkan keyword
      *
-     * @param  string $keyword Kata kunci pencarian
+     * @param string $keyword Kata kunci pencarian
+     *
      * @return array
-*/
+     */
     public function search(string $keyword): array
     {
         $sql = "SELECT m.*, 
@@ -140,9 +144,10 @@ class MapelModel extends Model
     /**
      * Toggle status aktif/nonaktif mata pelajaran
      *
-     * @param  int $id ID mata pelajaran
+     * @param int $id ID mata pelajaran
+     *
      * @return bool
-*/
+     */
     public function toggleAktif(int $id): bool
     {
         $sql = "UPDATE {$this->table}
@@ -157,9 +162,10 @@ class MapelModel extends Model
     /**
      * Cek apakah mata pelajaran masih digunakan di jadwal
      *
-     * @param  int $id ID mata pelajaran
+     * @param int $id ID mata pelajaran
+     *
      * @return bool
-*/
+     */
     public function isUsedByJadwal(int $id): bool
     {
         $sql = "SELECT COUNT(*) as total
@@ -175,9 +181,10 @@ class MapelModel extends Model
     /**
      * Hitung berapa jadwal yang menggunakan mapel ini
      *
-     * @param  int $id ID mata pelajaran
+     * @param int $id ID mata pelajaran
+     *
      * @return int
-*/
+     */
     public function countUsageInJadwal(int $id): int
     {
         $sql = "SELECT COUNT(*) as total
@@ -194,7 +201,7 @@ class MapelModel extends Model
      * Ambil semua mapel yang aktif (untuk dropdown)
      *
      * @return array
-*/
+     */
     public function getAktif(): array
     {
         return $this->getAllMapel(true);
@@ -203,10 +210,11 @@ class MapelModel extends Model
     /**
      * Cek apakah kode mapel sudah digunakan
      *
-     * @param  string $kode Kode mapel
-     * @param  int|null $excludeId ID yang dikecualikan (untuk update)
+     * @param string $kode Kode mapel
+     * @param int|null $excludeId ID yang dikecualikan (untuk update)
+     *
      * @return bool
-*/
+     */
     public function isKodeExists(string $kode, ?int $excludeId = null): bool
     {
         $sql = "SELECT COUNT(*) as total
@@ -231,9 +239,10 @@ class MapelModel extends Model
     /**
      * Ambil daftar guru yang mengampu mata pelajaran tertentu
      *
-     * @param  int $mapelId ID mata pelajaran
+     * @param int $mapelId ID mata pelajaran
+     *
      * @return array Array of guru with columns: id, nama_lengkap, gelar_depan, gelar_belakang
-*/
+     */
     public function getGuruByMapel(int $mapelId): array
     {
         $sql = "SELECT g.id, u.nama_lengkap,
@@ -259,7 +268,7 @@ class MapelModel extends Model
      * Gunakan untuk form create/edit (show semua guru + mapel_lain)
      *
      * @return array Array of guru with mapel_lain
-*/
+     */
     public function getAllGuruWithMapel(): array
     {
         $sql = "SELECT g.id, u.nama_lengkap,
@@ -290,10 +299,11 @@ class MapelModel extends Model
     /**
      * Ambil mapel yang diampu guru tertentu (exclude mapel tertentu)
      *
-     * @param  int $guruId ID guru
-     * @param  int $excludeMapelId Exclude mapel ID ini (default: 0 = tidak exclude)
+     * @param int $guruId ID guru
+     * @param int $excludeMapelId Exclude mapel ID ini (default: 0 = tidak exclude)
+     *
      * @return array
-*/
+     */
     public function getMapelByGuru(int $guruId, int $excludeMapelId = 0): array
     {
         $sql = "SELECT m.id, m.kode, m.nama
@@ -316,10 +326,11 @@ class MapelModel extends Model
     /**
      * Simpan relasi guru-mapel (replace semua)
      *
-     * @param  int $mapelId ID mata pelajaran
-     * @param  array $guruIds Array of guru IDs
+     * @param int $mapelId ID mata pelajaran
+     * @param array $guruIds Array of guru IDs
+     *
      * @return bool
-*/
+     */
     public function syncGuruPengampu(int $mapelId, array $guruIds): bool
     {
         try {

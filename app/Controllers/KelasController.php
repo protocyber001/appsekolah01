@@ -147,7 +147,7 @@ class KelasController extends Controller
         // Ambil siswa berdasarkan tahun ajaran aktif
         $siswaList   = $this->model->getSiswaByKelas($id, $tahunAjaranId);
         $jumlahSiswa = count($siswaList);
-        
+
         // Ambil wali kelas sekarang
         $waliKelas = null;
         if ($tahunAjaranId) {
@@ -168,7 +168,7 @@ class KelasController extends Controller
             ]);
             $waliKelas = $stmt->fetch();
         }
-        
+
         $this->view('kelas/show', [
             'title'              => 'Detail Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
             'kelas'              => $kelas,
@@ -434,12 +434,13 @@ class KelasController extends Controller
     /**
      * Validasi input kelas (reusable untuk store & update)
      *
-     * @param  string $nama
-     * @param  string $tingkat
-     * @param  string $tahunAjaran
-     * @param  int $kapasitas
+     * @param string $nama
+     * @param string $tingkat
+     * @param string $tahunAjaran
+     * @param int $kapasitas
+     *
      * @return array Error array (kosong jika valid)
-*/
+     */
     private function validateKelasInput(string $namaKelas, string $tingkat, int $kapasitas): array
     {
         $errors = [];

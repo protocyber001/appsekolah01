@@ -24,11 +24,12 @@ class Router
     /**
      * Register route baru
      *
-     * @param  string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
-     * @param  string $path URL path dengan optional dynamic parameter (/user/{id})
-     * @param  string $controller Nama controller class (tanpa namespace)
-     * @param  string $action Method di controller yang akan dipanggil
-     * @param  array $middleware Array middleware yang akan dijalankan sebelum controller
+     * @param string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
+     * @param string $path URL path dengan optional dynamic parameter (/user/{id})
+     * @param string $controller Nama controller class (tanpa namespace)
+     * @param string $action Method di controller yang akan dipanggil
+     * @param array $middleware Array middleware yang akan dijalankan sebelum controller
+     *
      * @return void
      */
     public static function add(string $method, string $path, string $controller, string $action, array $middleware = []): void
@@ -45,7 +46,8 @@ class Router
     /**
      * Dispatch request ke controller yang sesuai
      *
-     * @param  string $url URL dari query string ($_GET['url'])
+     * @param string $url URL dari query string ($_GET['url'])
+     *
      * @return void
      */
     public static function dispatch(string $url): void
@@ -125,7 +127,8 @@ class Router
     /**
      * Jalankan middleware secara berurutan
      *
-     * @param  array $middlewares Array middleware names
+     * @param array $middlewares Array middleware names
+     *
      * @return void
      */
     private static function runMiddleware(array $middlewares): void

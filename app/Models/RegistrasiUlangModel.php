@@ -18,7 +18,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Get registrasi ulang calon
+     *
      * @param int $calonId
+     *
      * @return array|false
      */
     public function getByCalonId(int $calonId): array|false
@@ -37,7 +39,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Get registrasi ulang dengan detail calon & siswa
+     *
      * @param int $registrasiId
+     *
      * @return array|false
      */
     public function getWithDetails(int $registrasiId): array|false
@@ -69,10 +73,12 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Get daftar registrasi ulang per tahun ajaran
+     *
      * @param int $tahunAjaranId
      * @param string $status 'draft', 'selesai', ''
      * @param int $page
      * @param int $perPage
+     *
      * @return array
      */
     public function getByTahunAjaran(int $tahunAjaranId, string $status = '', int $page = 1, int $perPage = 20): array
@@ -108,10 +114,12 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Get registrasi ulang per kelas
+     *
      * @param int $kelasId
      * @param string $status
      * @param int $page
      * @param int $perPage
+     *
      * @return array
      */
     public function getByKelas(int $kelasId, string $status = 'selesai', int $page = 1, int $perPage = 20): array
@@ -126,8 +134,10 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Update status registrasi ulang
+     *
      * @param int $registrasiId
      * @param string $status 'draft', 'selesai', 'dibatalkan'
+     *
      * @return bool
      */
     public function updateStatus(int $registrasiId, string $status): bool
@@ -139,8 +149,10 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Update siswa_id setelah conversion
+     *
      * @param int $registrasiId
      * @param int $siswaId
+     *
      * @return bool
      */
     public function setSiswaId(int $registrasiId, int $siswaId): bool
@@ -157,7 +169,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Check apakah NISN sudah ada (terhindar duplikat)
+     *
      * @param string $nisn
+     *
      * @return bool
      */
     public function nisnExists(string $nisn): bool
@@ -183,7 +197,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Check apakah NIS sudah ada
+     *
      * @param string $nis
+     *
      * @return bool
      */
     public function nisExists(string $nis): bool
@@ -209,6 +225,7 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Generate NISN otomatis (format: 9 digit)
+     *
      * @return string
      */
     public function generateNISN(): string
@@ -223,8 +240,10 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Generate NIS otomatis (format bisa disesuaikan per sekolah)
+     *
      * @param int $kelasId
      * @param int $urutanDiKelas Urutan di kelas (1, 2, 3, ...)
+     *
      * @return string
      */
     public function generateNIS(int $kelasId, int $urutanDiKelas): string
@@ -246,7 +265,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Hitung total registrasi ulang selesai per kelas
+     *
      * @param int $kelasId
+     *
      * @return int
      */
     public function countByKelas(int $kelasId): int
@@ -265,7 +286,9 @@ class RegistrasiUlangModel extends Model
 
     /**
      * Statistik registrasi ulang per status
+     *
      * @param int $tahunAjaranId
+     *
      * @return array [status => count]
      */
     public function getStatisticByStatus(int $tahunAjaranId): array

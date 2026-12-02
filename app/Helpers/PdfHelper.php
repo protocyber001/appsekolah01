@@ -20,12 +20,13 @@ class PdfHelper
      * Download file PDF
      * Menampilkan dialog download ke user
      *
-     * @param  string $html HTML content untuk di-convert ke PDF
-     * @param  string $filename Nama file tanpa .pdf extension
-     * @param  string $orientation 'portrait' or 'landscape'
-     * @param  string $size Ukuran kertas: 'A4', 'Letter', etc
+     * @param string $html HTML content untuk di-convert ke PDF
+     * @param string $filename Nama file tanpa .pdf extension
+     * @param string $orientation 'portrait' or 'landscape'
+     * @param string $size Ukuran kertas: 'A4', 'Letter', etc
+     *
      * @return void
-*/
+     */
     public static function download(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
     {
         $options = new \Dompdf\Options();
@@ -44,12 +45,13 @@ class PdfHelper
     /**
      * Preview PDF di browser (tidak download)
      *
-     * @param  string $html HTML content
-     * @param  string $filename Nama file tanpa .pdf
-     * @param  string $orientation 'portrait' or 'landscape'
-     * @param  string $size Ukuran kertas
+     * @param string $html HTML content
+     * @param string $filename Nama file tanpa .pdf
+     * @param string $orientation 'portrait' or 'landscape'
+     * @param string $size Ukuran kertas
+     *
      * @return void
-*/
+     */
     public static function preview(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
     {
         $options = new \Dompdf\Options();
@@ -68,11 +70,12 @@ class PdfHelper
     /**
      * Build HTML template untuk laporan dengan header standar
      *
-     * @param  string $title Judul laporan
-     * @param  string $content HTML content tabel laporan
-     * @param  array $meta Metadata ['sekolah', 'dicetak_oleh', 'tanggal_cetak', etc]
+     * @param string $title Judul laporan
+     * @param string $content HTML content tabel laporan
+     * @param array $meta Metadata ['sekolah', 'dicetak_oleh', 'tanggal_cetak', etc]
+     *
      * @return string HTML lengkap siap di-convert PDF
-*/
+     */
     public static function buildTemplate(string $title, string $content, array $meta = []): string
     {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
@@ -254,9 +257,10 @@ HTML;
      * Sanitize filename untuk keamanan
      * Lowercase, ganti spasi & karakter dengan dash, tambah timestamp
      *
-     * @param  string $filename
+     * @param string $filename
+     *
      * @return string Filename yang aman
-*/
+     */
     private static function sanitizeFilename(string $filename): string
     {
         // Lowercase

@@ -3,7 +3,7 @@
 /**
  * BroadcastAuditLog Model
  * Model untuk audit logging sistem broadcast (pengumuman & chat)
- * 
+ *
  * Tabel: broadcast_audit_log
  * Melacak setiap aktivitas broadcast:
  * - Pengumuman (announcement)
@@ -24,6 +24,7 @@ class BroadcastAuditLog extends Model
      * @param string $action    'create', 'publish', 'send_email', 'send_sms'
      * @param array $recipients User IDs yang menerima (optional)
      * @param string $details   Detail tambahan (JSON string)
+     *
      * @return bool
      */
     public function logBroadcast(
@@ -35,7 +36,7 @@ class BroadcastAuditLog extends Model
     ): bool {
         try {
             $pdo = $this->pdo;
-            
+
             $stmt = $pdo->prepare("
                 INSERT INTO broadcast_audit_log (
                     user_id,
@@ -82,6 +83,7 @@ class BroadcastAuditLog extends Model
      * @param int $messageId       ID message
      * @param string $action       'send', 'edit', 'delete'
      * @param array $recipients    Member IDs yang menerima
+     *
      * @return bool
      */
     public function logGroupMessage(
@@ -140,6 +142,7 @@ class BroadcastAuditLog extends Model
      * @param string $recipient   Email atau nomor HP
      * @param string $status      'queued', 'sent', 'failed', 'bounced'
      * @param string $details     Error message atau delivery info
+     *
      * @return bool
      */
     public function logDelivery(
@@ -195,6 +198,7 @@ class BroadcastAuditLog extends Model
      * @param int $userId        Filter by user (optional)
      * @param int $days          Days back to query (default 30)
      * @param int $limit         Max results
+     *
      * @return array
      */
     public function getLogs(
@@ -256,6 +260,7 @@ class BroadcastAuditLog extends Model
      * Get summary statistics
      *
      * @param int $days Days back
+     *
      * @return array
      */
     public function getStatistics(int $days = 30): array
@@ -282,4 +287,3 @@ class BroadcastAuditLog extends Model
         }
     }
 }
-?>

@@ -571,9 +571,10 @@ class PengumumanController extends Controller
     /**
      * Helper: Cek apakah user adalah admin atau pemilik resource
      *
-     * @param  int $dibuatOleh ID user pembuat
+     * @param int $dibuatOleh ID user pembuat
+     *
      * @return bool
-*/
+     */
     private function isAdminOrOwner(int $dibuatOleh): bool
     {
         $userRole = $_SESSION['user']['role'] ?? null;
@@ -584,8 +585,9 @@ class PengumumanController extends Controller
     /**
      * Helper: Validasi format tanggal
      *
-     * @param  string $date Tanggal dalam string
-     * @param  string $format Format yang diharapkan (e.g., 'Y-m-d')
+     * @param string $date Tanggal dalam string
+     * @param string $format Format yang diharapkan (e.g., 'Y-m-d')
+     *
      * @return bool
      */
     private function isValidDate(string $date, string $format = 'Y-m-d'): bool
@@ -598,8 +600,9 @@ class PengumumanController extends Controller
      * Broadcast pengumuman notifications to target users
      * Respects user notification preferences
      *
-     * @param  int $pengumumanId
-     * @param  array $data Pengumuman data
+     * @param int $pengumumanId
+     * @param array $data Pengumuman data
+     *
      * @return void
      */
     private function broadcastPengumumanNotification(int $pengumumanId, array $data): void

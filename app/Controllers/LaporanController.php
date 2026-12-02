@@ -259,13 +259,13 @@ class LaporanController extends Controller
                 'labels' => array_column($rekap, 'nama_lengkap'),
                 'hadir'  => array_map(fn($r) => (int)($r['jml_hadir'] ?? 0), $rekap),
                 'sakit'  => array_map(fn($r) => (int)($r['jml_sakit'] ?? 0), $rekap),
-                'izin'   => array_map(fn($r) => (int)($r['jml_izin']  ?? 0), $rekap),
+                'izin'   => array_map(fn($r) => (int)($r['jml_izin'] ?? 0), $rekap),
                 'alpha'  => array_map(fn($r) => (int)($r['jml_alpha'] ?? 0), $rekap),
                 'persen' => array_map(fn($r) => (float)($r['persen_hadir'] ?? 0), $rekap),
                 'totals' => [
                     'hadir' => (int)($stats['total_hadir'] ?? 0),
                     'sakit' => (int)($stats['total_sakit'] ?? 0),
-                    'izin'  => (int)($stats['total_izin']  ?? 0),
+                    'izin'  => (int)($stats['total_izin'] ?? 0),
                     'alpha' => (int)($stats['total_alpha'] ?? 0),
                 ],
             ]), ENT_QUOTES) : null,
@@ -405,17 +405,17 @@ class LaporanController extends Controller
             'authUser'            => $this->authUser(),
             'chartData'           => ($hasRequiredFilters && !empty($laporan)) ? htmlspecialchars(json_encode([
                 'labels'        => array_column($laporan, 'nama_lengkap'),
-                'nilai_rata'    => array_map(fn($r) => (float)($r['nilai_rata']    ?? 0), $laporan),
-                'nilai_uh'      => array_map(fn($r) => (float)($r['nilai_uh']      ?? 0), $laporan),
-                'nilai_uts'     => array_map(fn($r) => (float)($r['nilai_uts']     ?? 0), $laporan),
-                'nilai_uas'     => array_map(fn($r) => (float)($r['nilai_uas']     ?? 0), $laporan),
-                'nilai_tugas'   => array_map(fn($r) => (float)($r['nilai_tugas']   ?? 0), $laporan),
+                'nilai_rata'    => array_map(fn($r) => (float)($r['nilai_rata'] ?? 0), $laporan),
+                'nilai_uh'      => array_map(fn($r) => (float)($r['nilai_uh'] ?? 0), $laporan),
+                'nilai_uts'     => array_map(fn($r) => (float)($r['nilai_uts'] ?? 0), $laporan),
+                'nilai_uas'     => array_map(fn($r) => (float)($r['nilai_uas'] ?? 0), $laporan),
+                'nilai_tugas'   => array_map(fn($r) => (float)($r['nilai_tugas'] ?? 0), $laporan),
                 'nilai_praktik' => array_map(fn($r) => (float)($r['nilai_praktik'] ?? 0), $laporan),
                 'stats' => [
-                    'rata'        => (float)($stats['rata_kelas']        ?? 0),
-                    'tertinggi'   => (float)($stats['nilai_tertinggi']   ?? 0),
-                    'terendah'    => (float)($stats['nilai_terendah']    ?? 0),
-                    'lulus'       => (int)($stats['jumlah_lulus']        ?? 0),
+                    'rata'        => (float)($stats['rata_kelas'] ?? 0),
+                    'tertinggi'   => (float)($stats['nilai_tertinggi'] ?? 0),
+                    'terendah'    => (float)($stats['nilai_terendah'] ?? 0),
+                    'lulus'       => (int)($stats['jumlah_lulus'] ?? 0),
                     'tidak_lulus' => (int)($stats['jumlah_tidak_lulus'] ?? 0),
                 ],
             ]), ENT_QUOTES) : null,
@@ -553,7 +553,7 @@ class LaporanController extends Controller
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
-        
+
         $model = new LaporanModel();
         $activeTa = $model->getActiveTahunAjaran();
         if (empty($activeTa)) {
@@ -570,7 +570,7 @@ class LaporanController extends Controller
         $isGuru = $this->authUserRole() === 'guru';
         $kelasId = null;
         $waliKelas = []; // Initialize as empty array for both roles
-        
+
         // For guru: validate wali kelas and get kelasId
         if ($isGuru) {
             $guruId = $this->getGuruId();
@@ -582,7 +582,7 @@ class LaporanController extends Controller
                 ]);
                 return;
             }
-            
+
             $wkModel = new WaliKelasModel();
             $waliKelas = $wkModel->getWaliKelasForGuru($guruId, (int)$activeTa['id']);
             if (!$waliKelas) {
@@ -618,7 +618,7 @@ class LaporanController extends Controller
         }
 
         $siswaData = $siswa[0];
-        
+
         // For guru: validate siswa is in their kelas
         if ($isGuru) {
             $siswaKelasId = (int)($siswaData['kelas_id'] ?? 0);
@@ -631,7 +631,7 @@ class LaporanController extends Controller
                 return;
             }
         }
-        
+
         // For admin: fetch kelas info for display
         if ($isAdmin && !empty($siswaData['kelas_id'])) {
             $kelasData = $model->rawQuery("
@@ -640,7 +640,7 @@ class LaporanController extends Controller
                 WHERE id = :kelas_id
                 LIMIT 1
             ", [':kelas_id' => (int)$siswaData['kelas_id']]);
-            
+
             if (!empty($kelasData)) {
                 $waliKelas = $kelasData[0];
                 $kelasId = (int)$siswaData['kelas_id'];
@@ -648,8 +648,8 @@ class LaporanController extends Controller
         }
 
         // Ambil riwayat nilai siswa
-        $nilaiHistory = $isAdmin 
-            ? $model->getNilaiHistoryBySiswa($siswaId) 
+        $nilaiHistory = $isAdmin
+            ? $model->getNilaiHistoryBySiswa($siswaId)
             : $model->getNilaiHistoryBySiswaAndKelas($siswaId, $kelasId);
 // Kelompok berdasarkan tahun ajaran
         $historyByTahun = [];
@@ -800,14 +800,14 @@ class LaporanController extends Controller
             'authUser' => $this->authUser(),
             'chartData' => htmlspecialchars(json_encode([
                 'labels'      => array_column($rekap, 'nama_lengkap'),
-                'tunggakan'   => array_map(fn($r) => (float)($r['tunggakan']   ?? 0), $rekap),
+                'tunggakan'   => array_map(fn($r) => (float)($r['tunggakan'] ?? 0), $rekap),
                 'total_bayar' => array_map(fn($r) => (float)($r['total_bayar'] ?? 0), $rekap),
                 'totals' => [
                     'lunas'           => (int)($stats['jumlah_siswa_lunas'] ?? 0),
                     'belum'           => (int)($stats['jumlah_siswa_belum'] ?? 0),
-                    'persen_lunas'    => (float)($stats['persen_lunas']     ?? 0),
-                    'total_terbayar'  => (float)($stats['total_terbayar']   ?? 0),
-                    'total_tunggakan' => (float)($stats['total_tunggakan']  ?? 0),
+                    'persen_lunas'    => (float)($stats['persen_lunas'] ?? 0),
+                    'total_terbayar'  => (float)($stats['total_terbayar'] ?? 0),
+                    'total_tunggakan' => (float)($stats['total_tunggakan'] ?? 0),
                 ],
             ]), ENT_QUOTES),
             'extraScripts' => ['https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'],
@@ -985,11 +985,12 @@ class LaporanController extends Controller
     /**
      * Build HTML table dari data untuk PDF
      *
-     * @param  array $headers
-     * @param  array $rows
-     * @param  string $title
+     * @param array $headers
+     * @param array $rows
+     * @param string $title
+     *
      * @return string HTML string
-*/
+     */
     private function buildTableHtml(array $headers, array $rows, string $title = ''): string
     {
         $html = '<table>';
@@ -1033,10 +1034,11 @@ class LaporanController extends Controller
     /**
      * Build metadata untuk footer PDF/Excel
      *
-     * @param  string $judulLaporan
-     * @param  array $filter Filter dengan tahun_ajaran_id atau tahun
+     * @param string $judulLaporan
+     * @param array $filter Filter dengan tahun_ajaran_id atau tahun
+     *
      * @return array
-*/
+     */
     private function buildMeta(string $judulLaporan, array $filter = []): array
     {
         // Ambil tahun ajaran dari database jika ada tahun_ajaran_id di filter
@@ -1071,7 +1073,7 @@ class LaporanController extends Controller
      * Get guru ID dari user_id (untuk filter kelas guru)
      *
      * @return ?int
-*/
+     */
     private function getGuruId(): ?int
     {
         if (!$this->authUser()) {
@@ -1086,9 +1088,10 @@ class LaporanController extends Controller
     /**
      * Shortcut untuk role check
      *
-     * @param  string ...$roles
+     * @param string ...$roles
+     *
      * @return void
-*/
+     */
     private function requireAdminOrGuru(): void
     {
         $this->requireRole('admin', 'guru');

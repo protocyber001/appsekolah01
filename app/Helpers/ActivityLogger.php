@@ -54,7 +54,7 @@ class ActivityLogger
      * @param string $keterangan  Catatan tambahan (optional)
      *
      * @return void (fail silently jika error)
-*/
+     */
     public static function log(string $aksi, string $modul, ?int $recordId = null, ?array $dataLama = null, ?array $dataBaru = null, string $keterangan = ''): void
     {
         try {
@@ -116,17 +116,19 @@ class ActivityLogger
     /**
      * Log login user
      *
-     * @param  int $userId ID user yang login
+     * @param int $userId ID user yang login
+     *
      * @return void
-*/
+     */
     /**
      * Log user login dengan tipe login (manual atau QR)
      *
-     * @param  int $userId User ID yang login
-     * @param  string $loginType 'manual' (email/password) atau 'qr' (QR code)
-     * @param  string $userEmail Email/username user (untuk tracking siapa yang login)
+     * @param int $userId User ID yang login
+     * @param string $loginType 'manual' (email/password) atau 'qr' (QR code)
+     * @param string $userEmail Email/username user (untuk tracking siapa yang login)
+     *
      * @return void
-*/
+     */
     public static function login(int $userId, string $loginType = 'manual', string $userEmail = ''): void
     {
         $keterangan = match ($loginType) {
@@ -141,7 +143,7 @@ class ActivityLogger
      * Log logout user
      *
      * @return void
-*/
+     */
     public static function logout(): void
     {
         self::log('logout', 'auth', null, null, null, 'Logout');
@@ -150,11 +152,12 @@ class ActivityLogger
     /**
      * Log data yang baru dibuat
      *
-     * @param  string $modul Nama modul (siswa, guru, kelas, dsb)
-     * @param  int $id ID record yang dibuat
-     * @param  array $data Data yang disimpan (akan dihapus field sensitif)
+     * @param string $modul Nama modul (siswa, guru, kelas, dsb)
+     * @param int $id ID record yang dibuat
+     * @param array $data Data yang disimpan (akan dihapus field sensitif)
+     *
      * @return void
-*/
+     */
     public static function created(string $modul, int $id, array $data = []): void
     {
         // Hapus field sensitif dari $data sebelum disimpan
@@ -165,12 +168,13 @@ class ActivityLogger
     /**
      * Log data yang diupdate
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang diupdate
-     * @param  array $dataLama Data sebelum update (original)
-     * @param  array $dataBaru Data setelah update (new)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang diupdate
+     * @param array $dataLama Data sebelum update (original)
+     * @param array $dataBaru Data setelah update (new)
+     *
      * @return void
-*/
+     */
     public static function updated(string $modul, int $id, array $dataLama, array $dataBaru): void
     {
         // Hanya simpan field yang berubah
@@ -194,11 +198,12 @@ class ActivityLogger
     /**
      * Log soft delete (pindah ke gudang)
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang dihapus
-     * @param  string $nama Nama/identifier record (untuk keterangan)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang dihapus
+     * @param string $nama Nama/identifier record (untuk keterangan)
+     *
      * @return void
-*/
+     */
     public static function deleted(string $modul, int $id, string $nama = ''): void
     {
         $keterangan = $nama ? "Gudang: {$nama}" : "Gudang";
@@ -208,11 +213,12 @@ class ActivityLogger
     /**
      * Log restore dari gudang
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang di-restore
-     * @param  string $nama Nama/identifier record (untuk keterangan)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang di-restore
+     * @param string $nama Nama/identifier record (untuk keterangan)
+     *
      * @return void
-*/
+     */
     public static function restored(string $modul, int $id, string $nama = ''): void
     {
         $keterangan = $nama ? "Restore: {$nama}" : "Restore";
@@ -222,10 +228,11 @@ class ActivityLogger
     /**
      * Log export data
      *
-     * @param  string $modul Nama modul yang diexport
-     * @param  string $format Format export (xlsx, csv, pdf, dsb)
+     * @param string $modul Nama modul yang diexport
+     * @param string $format Format export (xlsx, csv, pdf, dsb)
+     *
      * @return void
-*/
+     */
     public static function exported(string $modul, string $format = 'xlsx'): void
     {
         self::log('export', $modul, null, null, null, "Format: {$format}");
@@ -234,10 +241,11 @@ class ActivityLogger
     /**
      * Log purge data (hapus permanen)
      *
-     * @param  string $modul Nama modul
-     * @param  int $count Jumlah record yang dihapus
+     * @param string $modul Nama modul
+     * @param int $count Jumlah record yang dihapus
+     *
      * @return void
-*/
+     */
     public static function purged(string $modul, int $count = 0): void
     {
         $keterangan = $count > 0 ? "Purge {$count} record" : "Purge";
@@ -253,9 +261,10 @@ class ActivityLogger
     /**
      * Hapus field sensitif dari data array
      *
-     * @param  array $data Data yang akan disanitasi
+     * @param array $data Data yang akan disanitasi
+     *
      * @return array Data yang sudah dihapus field sensitif
-*/
+     */
     private static function sanitizeData(array $data): array
     {
         foreach (self::$sensitiveFields as $field) {
@@ -268,7 +277,7 @@ class ActivityLogger
      * Get PDO connection
      *
      * @return PDO|null
-*/
+     */
     private static function getConnection(): ?PDO
     {
         try {

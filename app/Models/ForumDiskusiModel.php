@@ -190,8 +190,10 @@ class ForumDiskusiModel extends Model
 
     /**
      * Soft delete forum topic
+     *
      * @param int $id Forum ID
      * @param int $deletedBy User ID performing deletion
+     *
      * @return bool Success
      */
     public function softDelete(int $id, int $deletedBy): bool
@@ -206,8 +208,10 @@ class ForumDiskusiModel extends Model
 
     /**
      * Update user reading status for forum
+     *
      * @param int $forumId Forum ID
      * @param int $userId User ID
+     *
      * @return bool Success
      */
     public function updateReadingStatus(int $forumId, int $userId): bool

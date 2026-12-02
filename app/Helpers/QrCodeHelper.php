@@ -16,13 +16,13 @@ class QrCodeHelper
     /**
      * Generate QR code image dari data
      * Return sebagai data URL (untuk embed langsung di HTML)
-     *
      * Menggunakan QR server API (fallback, atau local QR generation)
      *
-     * @param  string $data Data untuk di-encode ke QR (biasanya URL)
-     * @param  int $size Size QR code dalam pixel (default 250)
+     * @param string $data Data untuk di-encode ke QR (biasanya URL)
+     * @param int $size Size QR code dalam pixel (default 250)
+     *
      * @return string Data URL PNG atau HTML
-*/
+     */
     public static function generateQrImage(string $data, int $size = 250): string
     {
         // Sanitize data
@@ -47,11 +47,12 @@ class QrCodeHelper
      * Generate QR code HTML dengan JavaScript (client-side rendering)
      * Lebih flexible untuk dynamic update
      *
-     * @param  string $data Data untuk di-encode
-     * @param  string $containerId ID HTML element untuk render QR
-     * @param  int $size Size dalam pixel
+     * @param string $data Data untuk di-encode
+     * @param string $containerId ID HTML element untuk render QR
+     * @param int $size Size dalam pixel
+     *
      * @return string JavaScript code untuk render QR
-*/
+     */
     public static function generateQrImageJs(string $data, string $containerId = 'qrcode', int $size = 250): string
     {
         $data = htmlspecialchars(json_encode($data), ENT_QUOTES, 'UTF-8');
@@ -82,7 +83,7 @@ class QrCodeHelper
      * Gunakan di <script src="..."></script>
      *
      * @return string CDN URL
-*/
+     */
     public static function getQrCodeLibraryUrl(): string
     {
         return 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';

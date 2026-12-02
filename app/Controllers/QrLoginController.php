@@ -158,10 +158,10 @@ class QrLoginController extends Controller
         if (!$this->authUser()) {
             $httpHost = $_SERVER['HTTP_HOST'] ?? '';
             error_log('[QR-Login] showScanConfirm: User not logged in. HTTP_HOST=' . $httpHost);
-            
+
             $_SESSION['flash_error'] = 'Silakan login terlebih dahulu dengan akun HP Anda';
             $_SESSION['redirect_after_login'] = '/qr-scan?token=' . urlencode($token);
-            
+
             // EXPLICIT REDIRECT dengan smart host detection
             // Jika HTTP_HOST non-localhost → gunakan IP-based redirect
             if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
@@ -257,7 +257,7 @@ class QrLoginController extends Controller
 
         // Success
         $httpHost = $_SERVER['HTTP_HOST'] ?? '';
-        
+
         // Build redirect URL dengan smart host detection
         if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
             // IP-based access → use same IP untuk redirect
@@ -267,9 +267,9 @@ class QrLoginController extends Controller
             // Localhost or default → use urlCurrent
             $redirectUrl = urlCurrent('/dashboard');
         }
-        
+
         error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST=' . $httpHost . ', redirectUrl=' . $redirectUrl);
-        
+
         $this->json([
             'success' => true,
             'message' => 'Login berhasil dikonfirmasi!',

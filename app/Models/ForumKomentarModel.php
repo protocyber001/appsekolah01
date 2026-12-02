@@ -78,7 +78,7 @@ class ForumKomentarModel extends Model
 
         $sql = "INSERT INTO forum_komentar (" . implode(', ', $columns) . ") 
                 VALUES (" . implode(', ', $placeholders) . ")";
-        
+
         $stmt = $this->pdo->prepare($sql);
         $result = $stmt->execute($values);
         return $result ? (int)$this->pdo->lastInsertId() : 0;
@@ -153,8 +153,10 @@ class ForumKomentarModel extends Model
 
     /**
      * Soft delete comment
+     *
      * @param int $id Comment ID
      * @param int $deletedBy User ID performing deletion
+     *
      * @return bool Success
      */
     public function softDelete(int $id, int $deletedBy): bool
@@ -169,7 +171,9 @@ class ForumKomentarModel extends Model
 
     /**
      * Count replies to a comment
+     *
      * @param int $parentId Parent comment ID
+     *
      * @return int Number of direct replies
      */
     public function countReplies(int $parentId): int
@@ -187,8 +191,10 @@ class ForumKomentarModel extends Model
     /**
      * Update comment with edit history tracking
      * Appends current content to edit_history before updating
+     *
      * @param int $id Comment ID
      * @param array $data {konten, current_konten, edit_history, edited_by}
+     *
      * @return bool Success
      */
     public function updateWithHistory(int $id, array $data): bool
@@ -225,7 +231,7 @@ class ForumKomentarModel extends Model
                     updated_by = :updated_by,
                     updated_at = NOW()
                 WHERE id = :id";
-        
+
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':konten' => $newKonten,

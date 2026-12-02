@@ -28,7 +28,7 @@ class EmailController extends Controller
     public function inbox()
     {
         $userId = $_SESSION['user']['id'];
-        
+
         $page = (int)($_GET['page'] ?? 1);
         $search = $_GET['search'] ?? '';
         $status = $_GET['status'] ?? '';
@@ -99,7 +99,7 @@ class EmailController extends Controller
     public function sent()
     {
         $userId = $_SESSION['user']['id'];
-        
+
         $page = (int)($_GET['page'] ?? 1);
         $search = $_GET['search'] ?? '';
         $limit = 20;
@@ -164,7 +164,7 @@ class EmailController extends Controller
 
         // Cek apakah user adalah pengirim atau penerima
         $isRecipient = $email['to_user_id'] == $userId;
-        
+
         $data = [
             'email' => $email,
             'isRecipient' => $isRecipient
@@ -190,15 +190,15 @@ class EmailController extends Controller
 
         // Validasi input
         $errors = [];
-        
+
         if (empty($input['to_user_id']) || !is_numeric($input['to_user_id'])) {
             $errors['to_user_id'] = 'Penerima harus dipilih';
         }
-        
+
         if (empty($input['subject']) || strlen($input['subject']) < 5) {
             $errors['subject'] = 'Subject minimal 5 karakter';
         }
-        
+
         if (empty($input['body']) || strlen($input['body']) < 10) {
             $errors['body'] = 'Isi email minimal 10 karakter';
         }

@@ -33,7 +33,7 @@ class GoogleClassroomOAuth
         ];
 
         $scopes = !empty($scopes) ? $scopes : $defaultScopes;
-        
+
         $params = [
             'client_id' => $clientId,
             'redirect_uri' => $redirectUri,
@@ -60,7 +60,7 @@ class GoogleClassroomOAuth
         ];
 
         $response = self::makeRequest('POST', self::$tokenEndpoint, $payload);
-        
+
         if ($response && isset($response['access_token'])) {
             return [
                 'access_token' => $response['access_token'],

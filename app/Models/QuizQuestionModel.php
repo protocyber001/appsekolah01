@@ -15,8 +15,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Get all questions for a quiz/materi
-     * 
+     *
      * @param int $materiId
+     *
      * @return array
      */
     public function getByMateri(int $materiId): array
@@ -34,8 +35,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Get question with all its options
-     * 
+     *
      * @param int $questionId
+     *
      * @return array|null
      */
     public function getWithOptions(int $questionId): ?array
@@ -70,14 +72,15 @@ class QuizQuestionModel extends Model
 
     /**
      * Get all questions for a materi with options
-     * 
+     *
      * @param int $materiId
+     *
      * @return array
      */
     public function getWithOptionsByMateri(int $materiId): array
     {
         $questions = $this->getByMateri($materiId);
-        
+
         foreach ($questions as &$q) {
             $q['options'] = $this->getOptionsForQuestion($q['id']);
         }
@@ -87,8 +90,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Get options for a specific question
-     * 
+     *
      * @param int $questionId
+     *
      * @return array
      */
     public function getOptionsForQuestion(int $questionId): array
@@ -105,8 +109,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Create new question
-     * 
+     *
      * @param array $data
+     *
      * @return int Question ID
      */
     public function create(array $data): int
@@ -137,9 +142,10 @@ class QuizQuestionModel extends Model
 
     /**
      * Update question
-     * 
+     *
      * @param int $id
      * @param array $data
+     *
      * @return bool
      */
     public function update(int $id, array $data): bool
@@ -170,9 +176,10 @@ class QuizQuestionModel extends Model
 
     /**
      * Delete (soft delete) question
-     * 
+     *
      * @param int $id
      * @param int|null $deletedBy
+     *
      * @return bool
      */
     public function delete(int $id, ?int $deletedBy = null): bool
@@ -191,8 +198,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Count questions for a materi
-     * 
+     *
      * @param int $materiId
+     *
      * @return int
      */
     public function countByMateri(int $materiId): int
@@ -209,8 +217,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Get quiz statistics
-     * 
+     *
      * @param int $materiId
+     *
      * @return array
      */
     public function getStatistics(int $materiId): array
@@ -232,8 +241,9 @@ class QuizQuestionModel extends Model
 
     /**
      * Restore deleted question
-     * 
+     *
      * @param int $id
+     *
      * @return bool
      */
     public function restore(int $id): bool

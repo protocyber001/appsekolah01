@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * SubmissionModel — Student Submission & Grading Management
@@ -69,7 +70,7 @@ class SubmissionModel extends Model
             JOIN users u ON si.user_id = u.id
             WHERE s.materi_id = :materi_id AND s.deleted_at IS NULL
         ";
-        
+
         $params = [':materi_id' => $materiId];
 
         if ($status) {
@@ -107,7 +108,7 @@ class SubmissionModel extends Model
     {
         // Determine if this is an auto-graded submission (e.g., quiz)
         $isAutoGraded = isset($data['skor']) && $data['status'] === 'graded';
-        
+
         if ($isAutoGraded) {
             $stmt = $this->pdo->prepare("
                 INSERT INTO submissions (
@@ -276,7 +277,9 @@ class SubmissionModel extends Model
         $materi->execute([':id' => $materiId]);
         $materiData = $materi->fetch(PDO::FETCH_ASSOC);
 
-        if (!$materiData) return;
+        if (!$materiData) {
+            return;
+        }
 
         // Calculate all students' grades for this material
         $stmt = $this->pdo->prepare("

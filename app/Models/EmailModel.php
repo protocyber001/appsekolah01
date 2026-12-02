@@ -74,7 +74,7 @@ class EmailModel extends Model
         }
 
         $stmt = $this->pdo->prepare($query);
-        
+
         if (isset($params[':limit'])) {
             $stmt->bindValue(':limit', $params[':limit'], PDO::PARAM_INT);
             $stmt->bindValue(':offset', $params[':offset'], PDO::PARAM_INT);
@@ -134,7 +134,7 @@ class EmailModel extends Model
         }
 
         $stmt = $this->pdo->prepare($query);
-        
+
         if (isset($params[':limit'])) {
             $stmt->bindValue(':limit', $params[':limit'], PDO::PARAM_INT);
             $stmt->bindValue(':offset', $params[':offset'], PDO::PARAM_INT);
@@ -175,7 +175,7 @@ class EmailModel extends Model
         ]);
 
         $email = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         // Mark as read jika email diterima oleh user
         if ($email && $email['to_user_id'] == $userId && !$email['is_read']) {
             $this->markAsRead($emailId);
@@ -199,7 +199,7 @@ class EmailModel extends Model
         // Validasi user tujuan ada dan tidak dihapus
         $stmt = $this->pdo->prepare("SELECT id FROM users WHERE id = :id AND deleted_at IS NULL");
         $stmt->execute([':id' => $toUserId]);
-        
+
         if (!$stmt->fetch()) {
             return false;
         }
@@ -319,7 +319,7 @@ class EmailModel extends Model
 
         $stmt->execute([':user_id' => $userId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         return (int)($result['count'] ?? 0);
     }
 
