@@ -717,7 +717,7 @@ class GoogleClassroomController extends Controller
                 Response::error(
                     'Token Google Classroom belum memiliki scope grade passback. '
                         . 'Lakukan Otorisasi Ulang (Update Izin). Missing scope: '
-                        . implode(', ', $scopeCheck['missing']),,
+                        . implode(', ', $scopeCheck['missing']),
                     403
                 );
                 return;
