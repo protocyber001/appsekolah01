@@ -174,7 +174,10 @@ class ProfilController extends Controller
 
         // Validasi file upload
         if (!isset($_FILES['foto']) || $_FILES['foto']['error'] !== UPLOAD_ERR_OK) {
-            Response::json(['success' => false, 'message' => 'File tidak ditemukan atau error saat upload']);
+                        Response::json(
+                ['success' => false,
+                'message' => 'File tidak ditemukan atau error saat upload'],
+            );
             return;
         }
 
@@ -185,7 +188,10 @@ class ProfilController extends Controller
         $mimeType = finfo_file($finfo, $file['tmp_name']);
         finfo_close($finfo);
         if (!in_array($mimeType, $allowedMimes)) {
-            Response::json(['success' => false, 'message' => 'Hanya file JPG, PNG, atau WebP yang diizinkan']);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Hanya file JPG, PNG, atau WebP yang diizinkan'],
+            );
             return;
         }
 
@@ -272,7 +278,10 @@ class ProfilController extends Controller
         } else {
         // Delete uploaded file if DB update fails
             @unlink($uploadPath);
-            Response::json(['success' => false, 'message' => 'Gagal menyimpan perubahan ke database']);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Gagal menyimpan perubahan ke database'],
+            );
         }
     }
 
@@ -307,13 +316,23 @@ class ProfilController extends Controller
 
         // Validasi nomor telepon (hanya angka dan +)
         if (!empty($data['nomor_telp'])) {
-            if (!preg_match('/^(\+62|0)[0-9]{9,12}$/', preg_replace('/\s+/', '', $data['nomor_telp']))) {
+            if (
+                !preg_match(
+                    '/^(\+62|0)[0-9]{9,12}$/', preg_replace('/\s+/',
+                    '',
+                    $data['nomor_telp']),
+                )
+            ) {
                 $errors['nomor_telp'] = 'Nomor telepon tidak valid';
             }
         }
 
         if (!empty($errors)) {
-            Response::json(['success' => false, 'message' => 'Validasi gagal', 'errors' => $errors], 422);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $errors], 422,
+            );
             return;
         }
 
@@ -353,7 +372,10 @@ class ProfilController extends Controller
                 'message' => 'Profil berhasil diperbarui'
             ]);
         } else {
-            Response::json(['success' => false, 'message' => 'Tidak ada perubahan untuk disimpan.']);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Tidak ada perubahan untuk disimpan.'],
+            );
         }
     }
 
@@ -407,7 +429,10 @@ class ProfilController extends Controller
         $csrfToken = trim($_SERVER['HTTP_X_CSRF_TOKEN'] ?? $data['csrf_token'] ?? '');
         $sessionToken = trim($_SESSION['csrf_token'] ?? '');
         if (!$csrfToken || !$sessionToken || !hash_equals($sessionToken, $csrfToken)) {
-            Response::json(['success' => false, 'message' => 'Session expired. Please refresh the page and try again.'], 403);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Session expired. Please refresh the page and try again.'], 403,
+            );
             return;
         }
 
@@ -446,7 +471,11 @@ class ProfilController extends Controller
         }
 
         if (!empty($errors)) {
-            Response::json(['success' => false, 'message' => 'Validasi gagal', 'errors' => $errors], 422);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $errors], 422,
+            );
             return;
         }
 
@@ -519,7 +548,10 @@ class ProfilController extends Controller
         $csrfToken = trim($_SERVER['HTTP_X_CSRF_TOKEN'] ?? $data['csrf_token'] ?? '');
         $sessionToken = trim($_SESSION['csrf_token'] ?? '');
         if (!$csrfToken || !$sessionToken || !hash_equals($sessionToken, $csrfToken)) {
-            Response::json(['success' => false, 'message' => 'Session expired. Please refresh the page and try again.'], 403);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Session expired. Please refresh the page and try again.'], 403,
+            );
             return;
         }
 
@@ -551,7 +583,11 @@ class ProfilController extends Controller
         }
 
         if (!empty($errors)) {
-            Response::json(['success' => false, 'message' => 'Validasi gagal', 'errors' => $errors], 422);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $errors], 422,
+            );
             return;
         }
 

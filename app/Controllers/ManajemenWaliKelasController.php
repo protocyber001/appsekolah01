@@ -104,7 +104,10 @@ class ManajemenWaliKelasController extends Controller
         $assignedClassIdsByTahunAjaran = $this->model->getAssignedClassIdsByTahunAjaran();
         $selectedTahunAjaranId = (int)($tahunAjaranAktif['id'] ?? 0);
         $assignedClassIds = $assignedClassIdsByTahunAjaran[$selectedTahunAjaranId] ?? [];
-        $kelasList = array_values(array_filter($allKelasList, static fn(array $kelas): bool => !in_array((int)$kelas['id'], $assignedClassIds, true)));
+                $kelasList = array_values(
+            array_filter($allKelasList,
+            static fn(array $kelas): bool => !in_array((int)$kelas['id'], $assignedClassIds, true)),
+        );
         $this->view('manajemen/wali-kelas/form', [
             'title' => '📝 Tambah Wali Kelas',
             'mode' => 'create',

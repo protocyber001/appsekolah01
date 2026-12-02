@@ -1264,7 +1264,9 @@ class ChatController extends Controller
             }
 
             // Cek permission
-            if (!$this->permissionService->canReadConversation($userId, $message['conversation_id'])) {
+            if (
+                !$this->permissionService->canReadConversation($userId, $message['conversation_id'])
+            ) {
                 return Response::error('Unauthorized', 403);
             }
 

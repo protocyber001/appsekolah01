@@ -135,7 +135,9 @@ class PengumumanController extends Controller
         $prioritas = trim($this->getPost('prioritas', 'normal'));
         $tanggalPublish = trim($this->getPost('tanggal_publish', ''));
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
-        $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
+        $targetKelasId = !empty($this->getPost('target_kelas_id'))
+            ? (int)$this->getPost('target_kelas_id')
+            : null;
 // Validasi input
         $errors = [];
         if (empty($judul) || strlen($judul) > 255) {
@@ -191,7 +193,10 @@ class PengumumanController extends Controller
             // Validasi ekstensi
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
-                Response::error('Tipe file tidak diizinkan. Ekstensi: ' . implode(', ', $allowedExt), 422);
+                                Response::error(
+                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(', ',
+                    $allowedExt), 422,
+                );
             }
 
             // Validasi ukuran
@@ -210,7 +215,9 @@ class PengumumanController extends Controller
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
 // Sanitasi nama
             $fileLampiran = uniqid() . '_' . $baseName;
-            if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
+            if (
+                !move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)
+            ) {
                 Response::error('Gagal upload file', 500);
             }
         }
@@ -362,7 +369,9 @@ class PengumumanController extends Controller
         $prioritas = trim($this->getPost('prioritas', 'normal'));
         $tanggalPublish = trim($this->getPost('tanggal_publish', ''));
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
-        $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
+        $targetKelasId = !empty($this->getPost('target_kelas_id'))
+            ? (int)$this->getPost('target_kelas_id')
+            : null;
         $hapusLampiran = $this->getPost('hapus_lampiran', 0);
 // Validasi input (sama dengan store)
         $errors = [];
@@ -418,7 +427,10 @@ class PengumumanController extends Controller
             $maxSize = 5 * 1024 * 1024;
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
-                Response::error('Tipe file tidak diizinkan. Ekstensi: ' . implode(', ', $allowedExt), 422);
+                                Response::error(
+                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(', ',
+                    $allowedExt), 422,
+                );
             }
 
             if ($_FILES['file_lampiran']['size'] > $maxSize) {
@@ -442,7 +454,9 @@ class PengumumanController extends Controller
             $baseName = basename($_FILES['file_lampiran']['name']);
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
             $fileLampiran = uniqid() . '_' . $baseName;
-            if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
+            if (
+                !move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)
+            ) {
                 Response::error('Gagal upload file', 500);
             }
         } elseif ($hapusLampiran == '1') {

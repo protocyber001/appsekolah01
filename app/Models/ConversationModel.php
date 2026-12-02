@@ -82,7 +82,12 @@ class ConversationModel extends Model
             LIMIT 1
         ");
 
-        $existing->execute([':user1a' => $userId1, ':user2a' => $userId2, ':user1b' => $userId1, ':user2b' => $userId2]);
+                $existing->execute(
+            [':user1a' => $userId1,
+            ':user2a' => $userId2,
+            ':user1b' => $userId1,
+            ':user2b' => $userId2],
+        );
         $result = $existing->fetch();
 
         if ($result) {

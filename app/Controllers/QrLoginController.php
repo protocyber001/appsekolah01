@@ -171,7 +171,9 @@ class QrLoginController extends Controller
                 && !empty($httpHost)
             ) {
                 // HP access via IP → force redirect ke IP
-                $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    ? 'https'
+                    : 'http';
                 $redirectUrl = $protocol . '://' . $httpHost . '/login';
                 error_log('[QR-Login] EXPLICIT REDIRECT: ' . $redirectUrl);
                 header('Location: ' . $redirectUrl);
@@ -270,7 +272,9 @@ class QrLoginController extends Controller
             && !empty($httpHost)
         ) {
             // IP-based access → use same IP untuk redirect
-            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                ? 'https'
+                : 'http';
             $redirectUrl = $protocol . '://' . $httpHost . '/dashboard';
         } else {
             // Localhost or default → use urlCurrent

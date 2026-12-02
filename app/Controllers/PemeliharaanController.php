@@ -102,7 +102,11 @@ class PemeliharaanController extends Controller
         }
 
         $data['created_by'] = $_SESSION['user']['id'];
-        $data['biaya'] = $data['biaya'] ? (float)str_replace(['.', ','], ['', '.'], $data['biaya']) : 0;
+                $data['biaya'] = $data['biaya'] ? (float)str_replace(
+            ['.',
+            ','], ['',
+            '.'], $data['biaya'],
+        ) : 0;
 
         try {
             $id = $this->model->createPemeliharaan($data);
@@ -213,7 +217,11 @@ class PemeliharaanController extends Controller
         }
 
         $data['updated_by'] = $_SESSION['user']['id'];
-        $data['biaya'] = $data['biaya'] ? (float)str_replace(['.', ','], ['', '.'], $data['biaya']) : 0;
+                $data['biaya'] = $data['biaya'] ? (float)str_replace(
+            ['.',
+            ','], ['',
+            '.'], $data['biaya'],
+        ) : 0;
 
         try {
             $this->model->updatePemeliharaan((int)$id, $data);

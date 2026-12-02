@@ -172,7 +172,9 @@ class LaporanDinasController extends Controller
             $headers = ['No', 'Kelas', 'Tingkat', 'Jml Siswa', 'Rata-rata Nilai', 'Jml Lulus', 'Total Nilai', '% Lulus'];
             $rows = [];
             foreach ($ringkasan as $i => $r) {
-                $persen = $r['total_nilai'] > 0 ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1) : 0;
+                $persen = $r['total_nilai'] > 0
+                    ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1)
+                    : 0;
                 $rows[] = [
                     $i + 1,
                     $r['nama_kelas'],
@@ -192,8 +194,13 @@ class LaporanDinasController extends Controller
             $headers = ['No', 'Kelas', 'Tingkat', 'Jml Siswa', 'Rata-rata Nilai', '% Lulus'];
             $rows = [];
             foreach ($ringkasan as $i => $r) {
-                $persen = $r['total_nilai'] > 0 ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1) : 0;
-                $rows[] = [$i + 1, $r['nama_kelas'], $r['tingkat'], (int)$r['jumlah_siswa'], number_format((float)$r['rata_rata_sekolah'], 2), $persen . '%'];
+                $persen = $r['total_nilai'] > 0
+                    ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1)
+                    : 0;
+                                $rows[] = [
+                    $i + 1, $r['nama_kelas'], $r['tingkat'], (int)$r['jumlah_siswa'], number_format((float)$r['rata_rata_sekolah'],
+                    2), $persen . '%',
+                ];
             }
             ExcelHelper::downloadCsv($headers, $rows, 'rekap-akademik-dinas');
         }
@@ -374,7 +381,9 @@ class LaporanDinasController extends Controller
     {
         $rows = '';
         foreach ($ringkasan as $i => $r) {
-            $persen = $r['total_nilai'] > 0 ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1) : 0;
+            $persen = $r['total_nilai'] > 0
+                ? round(($r['jumlah_lulus'] / $r['total_nilai']) * 100, 1)
+                : 0;
             $rows .= '<tr>
                 <td align="center">' . ($i + 1) . '</td>
                 <td>' . htmlspecialchars($r['nama_kelas'], ENT_QUOTES) . '</td>
@@ -407,7 +416,9 @@ class LaporanDinasController extends Controller
     /**
  * Build HTML PDF untuk Rekap Kehadiran
 */
-    private function buildPdfRekapKehadiran(array $rekap, ?array $ta, int $bulan, int $tahun): string
+    private function buildPdfRekapKehadiran(
+        array $rekap, ?array $ta, int $bulan, int $tahun,
+    ): string
     {
         $rows = '';
         foreach ($rekap as $i => $r) {

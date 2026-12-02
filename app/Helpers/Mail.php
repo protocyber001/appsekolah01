@@ -162,7 +162,9 @@ HTML;
     ): bool
     {
         try {
-            $headers = $isHtml ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n" : "";
+            $headers = $isHtml
+                ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n"
+                : "";
             $headers .= "From: noreply@sekolah.test\r\n";
             $headers .= "Reply-To: admin@sekolah.test\r\n";
             $result = mail($email, $subject, $body, $headers);

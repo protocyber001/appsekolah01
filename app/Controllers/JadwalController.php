@@ -206,7 +206,9 @@ class JadwalController extends Controller
         }
 
         // Cek benturan jadwal guru
-        if ($this->model->cekBenturanGuru($guruId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, 0)) {
+        if (
+            $this->model->cekBenturanGuru($guruId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, 0)
+        ) {
             if ($this->isAjaxRequest()) {
                 Response::json([
                     'success' => false,
@@ -363,7 +365,9 @@ class JadwalController extends Controller
 
                     error_log('JadwalController::update - Validation PASSED - checking benturan...');
         // Cek benturan jadwal kelas (exclude jadwal sendiri)
-            if ($this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)) {
+            if (
+                $this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)
+            ) {
                 error_log('BENTURAN: Kelas conflict detected');
                 if ($this->isAjaxRequest()) {
                         Response::json([
@@ -379,7 +383,9 @@ class JadwalController extends Controller
             }
 
                     // Cek benturan jadwal guru (exclude jadwal sendiri)
-            if ($this->model->cekBenturanGuru($guruId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)) {
+            if (
+                $this->model->cekBenturanGuru($guruId, $hari, $jamMulai, $jamSelesai, $tahunAjaranId, $id)
+            ) {
                 error_log('BENTURAN: Guru conflict detected');
                 if ($this->isAjaxRequest()) {
                         Response::json([
@@ -900,7 +906,9 @@ class JadwalController extends Controller
             }
 
             // Cek benturan jadwal dengan kelas yang dipilih
-            if ($this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)) {
+            if (
+                $this->model->cekBenturan($kelasId, $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+            ) {
                 Response::json([
                     'success' => false,
                     'message' => 'Terdapat benturan jadwal pada hari dan jam tersebut.',
@@ -910,7 +918,9 @@ class JadwalController extends Controller
             }
 
             // Cek benturan guru
-            if ($this->model->cekBenturanGuru($jadwal['guru_id'], $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)) {
+            if (
+                $this->model->cekBenturanGuru($jadwal['guru_id'], $hari, $jamMulai, $jamSelesai, $jadwal['tahun_ajaran_id'], $jadwalId)
+            ) {
                 Response::json([
                     'success' => false,
                     'message' => 'Guru sudah mengajar pada hari dan jam tersebut.',

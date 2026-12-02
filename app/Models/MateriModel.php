@@ -156,7 +156,22 @@ class MateriModel extends Model
         $updates = [];
         $params = [':id' => $id];
         foreach ($data as $key => $value) {
-            if (in_array($key, ['mapel_id', 'kelas_id', 'judul', 'deskripsi', 'tipe', 'konten', 'file_path', 'video_url', 'durasi_menit', 'deadline', 'scheduled_publish_date', 'is_published'])) {
+            if (
+                in_array(
+                    $key, ['mapel_id',
+                    'kelas_id',
+                    'judul',
+                    'deskripsi',
+                    'tipe',
+                    'konten',
+                    'file_path',
+                    'video_url',
+                    'durasi_menit',
+                    'deadline',
+                    'scheduled_publish_date',
+                    'is_published'],
+                )
+            ) {
                 $updates[] = "$key = :$key";
                 $params[":$key"] = $value;
             }

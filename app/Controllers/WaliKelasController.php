@@ -198,7 +198,10 @@ class WaliKelasController extends Controller
             'breadcrumbs' => [
                 ['label' => 'Wali Kelas', 'url' => url('/wali-kelas/dashboard')],
                 ['label' => 'Siswa', 'url' => url('/wali-kelas/siswa')],
-                ['label' => 'Detail: ' . htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES), 'url' => null]
+                                [
+                    'label' => 'Detail: ' . htmlspecialchars($siswa['nama_lengkap'],
+                    ENT_QUOTES), 'url' => null,
+                ]
             ]
         ], ['wali-kelas']);
     }

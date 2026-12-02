@@ -107,8 +107,14 @@ class ActivityLogger
             $stmt->bindValue(':aksi', $aksi, PDO::PARAM_STR);
             $stmt->bindValue(':modul', $modul, PDO::PARAM_STR);
             $stmt->bindValue(':record_id', $recordId, is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL);
-            $stmt->bindValue(':data_lama', $dataLama ? json_encode($dataLama, JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR);
-            $stmt->bindValue(':data_baru', $dataBaru ? json_encode($dataBaru, JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR);
+                        $stmt->bindValue(
+                ':data_lama', $dataLama ? json_encode($dataLama,
+                JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR,
+            );
+                        $stmt->bindValue(
+                ':data_baru', $dataBaru ? json_encode($dataBaru,
+                JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR,
+            );
             $stmt->bindValue(':keterangan', $keterangan, PDO::PARAM_STR);
             $stmt->bindValue(':ip_address', $ipAddress, PDO::PARAM_STR);
             $stmt->bindValue(':user_agent', $userAgent, PDO::PARAM_STR);

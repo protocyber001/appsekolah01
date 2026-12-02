@@ -442,7 +442,9 @@ class PeminjamanController extends Controller
                 $currentItems = $this->model->getDetailItems((int)$id);
                 $currentIds = array_column($currentItems, 'inventaris_id');
                 $newIds = array_map(function ($item) {
-                    return is_array($item) ? ($item['id'] ?? $item['inventaris_id'] ?? 0) : (int)$item;
+                    return is_array($item)
+                        ? ($item['id'] ?? $item['inventaris_id'] ?? 0)
+                        : (int)$item;
                 }, $newItems);
 
                 // Remove items not in new list

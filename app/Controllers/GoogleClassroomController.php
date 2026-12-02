@@ -38,7 +38,9 @@ class GoogleClassroomController extends Controller
             'mappings' => $mappings,
             'is_enabled' => $settings && $settings['is_enabled'],
             'reauth_needed' => $reauth_needed,
-            'auth_url' => ($settings && $settings['is_enabled']) ? $this->getAuthorizationUrl() : '',
+            'auth_url' => ($settings && $settings['is_enabled'])
+                ? $this->getAuthorizationUrl()
+                : '',
             'breadcrumbs' => [
                 ['label' => 'Pengaturan', 'url' => url('/pengaturan')],
                 ['label' => 'Google Classroom', 'url' => null]

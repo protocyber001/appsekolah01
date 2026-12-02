@@ -130,7 +130,9 @@ class NilaiModel extends Model
                     $nilaiArray[] = (float)$data['nilai'];
                 }
             }
-            $siswa['nilai_akhir'] = !empty($nilaiArray) ? round(array_sum($nilaiArray) / count($nilaiArray), 2) : 0;
+            $siswa['nilai_akhir'] = !empty($nilaiArray)
+                ? round(array_sum($nilaiArray) / count($nilaiArray), 2)
+                : 0;
         }
         unset($siswa);
 
@@ -991,9 +993,17 @@ class NilaiModel extends Model
                 s.nisn,
                 COUNT(DISTINCT jp.mapel_id)                                            AS total_mapel,
                 (COUNT(DISTINCT jp.mapel_id) * 5)                                      AS total_expected,
-                COUNT(DISTINCT CONCAT(ns.mapel_id, '|', ns.jenis_nilai))               AS total_terisi,
+                                COUNT(
+                    DISTINCT CONCAT(ns.mapel_id,
+                    '|',
+                    ns.jenis_nilai),
+                )               AS total_terisi,
                 ((COUNT(DISTINCT jp.mapel_id) * 5)
-                    - COUNT(DISTINCT CONCAT(ns.mapel_id, '|', ns.jenis_nilai)))        AS jumlah_kosong
+                                        - COUNT(
+                        DISTINCT CONCAT(ns.mapel_id,
+                        '|',
+                        ns.jenis_nilai),
+                    ))        AS jumlah_kosong
             FROM siswa s
             JOIN users u  ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id

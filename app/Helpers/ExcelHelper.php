@@ -280,10 +280,18 @@ class ExcelHelper
                 $item['nama_kelas'] ?? '',
                 $item['nama_mapel'] ?? '',
                 $item['nilai_uh'] > 0 ? number_format((float)$item['nilai_uh'], 2, ',', '.') : '-',
-                $item['nilai_uts'] > 0 ? number_format((float)$item['nilai_uts'], 2, ',', '.') : '-',
-                $item['nilai_uas'] > 0 ? number_format((float)$item['nilai_uas'], 2, ',', '.') : '-',
-                $item['nilai_tugas'] > 0 ? number_format((float)$item['nilai_tugas'], 2, ',', '.') : '-',
-                $item['nilai_praktik'] > 0 ? number_format((float)$item['nilai_praktik'], 2, ',', '.') : '-',
+                $item['nilai_uts'] > 0
+                    ? number_format((float)$item['nilai_uts'], 2, ',', '.')
+                    : '-',
+                $item['nilai_uas'] > 0
+                    ? number_format((float)$item['nilai_uas'], 2, ',', '.')
+                    : '-',
+                $item['nilai_tugas'] > 0
+                    ? number_format((float)$item['nilai_tugas'], 2, ',', '.')
+                    : '-',
+                $item['nilai_praktik'] > 0
+                    ? number_format((float)$item['nilai_praktik'], 2, ',', '.')
+                    : '-',
                 number_format((float)($item['nilai_rata'] ?? 0), 1, ',', '.'),
                 $status,
             ];
@@ -304,7 +312,9 @@ class ExcelHelper
         foreach ($data as $idx => $item) {
             $bulan_tahun = date_create($item['bulan'] ?? '')->format('m/Y') ?? '';
             $nominal = 'Rp ' . number_format((int)($item['jumlah'] ?? 0), 0, ',', '.');
-            $tgl_bayar = $item['tgl_bayar'] ? date_create($item['tgl_bayar'])->format('d/m/Y') : '-';
+            $tgl_bayar = $item['tgl_bayar']
+                ? date_create($item['tgl_bayar'])->format('d/m/Y')
+                : '-';
             $rows[] = [
                 $idx + 1,
                 $item['nis'] ?? '',

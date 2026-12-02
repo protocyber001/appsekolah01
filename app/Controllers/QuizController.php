@@ -52,7 +52,10 @@ class QuizController
                     'question_type' => $q['type'] ?? 'multiple_choice',
                     'points' => $q['points'] ?? 10,
                     'explanation' => $q['explanation'] ?? null,
-                    'is_graded_automatically' => in_array($q['type'] ?? 'multiple_choice', ['multiple_choice', 'true_false']) ? 1 : 0
+                                        'is_graded_automatically' => in_array(
+                        $q['type'] ?? 'multiple_choice', ['multiple_choice',
+                        'true_false'],
+                    ) ? 1 : 0
                 ]);
 
                 if (!$questionId) {

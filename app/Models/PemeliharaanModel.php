@@ -281,7 +281,10 @@ class PemeliharaanModel extends Model
         $status_lama = $old['status'] ?? null;
 
         // Update status
-        $updated = $this->updatePemeliharaan($id, ['status' => $status_baru, 'updated_by' => $user_id]);
+                $updated = $this->updatePemeliharaan(
+            $id, ['status' => $status_baru,
+            'updated_by' => $user_id],
+        );
 
         // Log riwayat
         if ($updated) {

@@ -774,7 +774,19 @@ class GuruModel extends Model
         $params = [':user_id' => $userId];
         foreach ($data as $key => $value) {
         // Whitelist kolom yang boleh diupdate
-            if (in_array($key, ['nip', 'gelar_depan', 'gelar_belakang', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'alamat', 'foto'])) {
+            if (
+                in_array(
+                    $key, ['nip',
+                    'gelar_depan',
+                    'gelar_belakang',
+                    'jenis_kelamin',
+                    'tempat_lahir',
+                    'tanggal_lahir',
+                    'no_hp',
+                    'alamat',
+                    'foto'],
+                )
+            ) {
                 $setClauses[] = "{$key} = :{$key}";
                 $params[":{$key}"] = $value;
             }

@@ -40,7 +40,10 @@ class SubmissionController extends Controller
         $guru = $this->guruModel->getByUserId($_SESSION['user']['id']);
         if (!$guru || $materi['guru_id'] != $guru['id']) {
             http_response_code(403);
-            return Response::json(['success' => false, 'message' => 'Anda tidak memiliki akses ke materi ini']);
+                        return Response::json(
+                ['success' => false,
+                'message' => 'Anda tidak memiliki akses ke materi ini'],
+            );
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
@@ -49,7 +52,10 @@ class SubmissionController extends Controller
             'page_title' => 'Daftar Pengumpulan Tugas',
             'materi' => $materi,
             'submissions' => $submissions,
-            'pending_count' => count(array_filter($submissions, fn($s) => $s['status'] === 'submitted')),
+                        'pending_count' => count(
+                array_filter($submissions,
+                fn($s) => $s['status'] === 'submitted'),
+            ),
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
@@ -739,7 +745,10 @@ class SubmissionController extends Controller
             $guru   = $this->guruModel->getByUserId($_SESSION['user']['id']);
             if (!$guru || !$materi || $materi['guru_id'] != $guru['id']) {
                 http_response_code(403);
-                Response::json(['success' => false, 'message' => 'Anda tidak memiliki akses ke pengumpulan ini']);
+                                Response::json(
+                    ['success' => false,
+                    'message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
+                );
                 return;
             }
         }

@@ -171,7 +171,9 @@ class JadwalPiketModel extends Model
     public function create(array $data): int
     {
         // Cek duplikat: guru yang sama, hari yang sama, sesi yang sama, tahun ajaran yang sama
-        if ($this->isDuplicate($data['guru_id'], $data['tahun_ajaran_id'], $data['hari'], $data['sesi'])) {
+        if (
+            $this->isDuplicate($data['guru_id'], $data['tahun_ajaran_id'], $data['hari'], $data['sesi'])
+        ) {
             return 0;
         }
 

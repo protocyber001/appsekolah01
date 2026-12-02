@@ -387,7 +387,9 @@ class SppController extends Controller
             $spp[] = array_merge($row, [
                 'jumlah'              => $row['nominal'],  // Map nominal → jumlah
                 'tanggal_jatuh_tempo' => $tanggalJatuhTempo,
-                'status_bayar'        => ($row['status'] === 'lunas') ? 'sudah_bayar' : 'belum_bayar',
+                'status_bayar'        => ($row['status'] === 'lunas')
+                    ? 'sudah_bayar'
+                    : 'belum_bayar',
                 'nama_bulan'          => $bulanNama[$row['bulan']] ?? $row['bulan'],
             ]);
         }

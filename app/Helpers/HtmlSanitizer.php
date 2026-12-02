@@ -103,7 +103,9 @@ class HtmlSanitizer
                         function ($colorMatch) {
                             $value = $colorMatch[1];
                             // Only allow valid colors
-                            if (preg_match('/^(#[0-9a-f]{3,6}|rgb\(\d+,\s*\d+,\s*\d+\)|[a-z]+)$/i', $value)) {
+                            if (
+                                preg_match('/^(#[0-9a-f]{3,6}|rgb\(\d+,\s*\d+,\s*\d+\)|[a-z]+)$/i', $value)
+                            ) {
                                 return htmlspecialchars($value, ENT_QUOTES);
                             }
                             return '';

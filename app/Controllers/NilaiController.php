@@ -348,15 +348,24 @@ class NilaiController extends Controller
         // ── Akumulasi nilai semua mapel ──────────────────────────────────
         $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
         $jumlahAda       = count($nilaiAktif);
-        $rataRataAll = $jumlahAda > 0 ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda : 0
+                $rataRataAll = $jumlahAda > 0 ? array_sum(
+            array_column(array_values($nilaiAktif),
+            'nilai_akhir'),
+        ) / $jumlahAda : 0
             . 0;
         $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
 
         $akumulasi = [
             'total_mapel'        => count($nilai),
             'jumlah_ada_nilai'   => $jumlahAda,
-            'jumlah_lulus'       => count(array_filter($nilai, fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0)),
-            'jumlah_tidak_lulus' => count(array_filter($nilai, fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0)),
+                        'jumlah_lulus'       => count(
+                array_filter($nilai,
+                fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0),
+            ),
+                        'jumlah_tidak_lulus' => count(
+                array_filter($nilai,
+                fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0),
+            ),
             'jumlah_belum_nilai' => count(array_filter($nilai, fn($n) => $n['nilai_akhir'] <= 0)),
             'rata_rata'          => round($rataRataAll, 2),
             'grade'              => $gradeAll,
@@ -365,7 +374,9 @@ class NilaiController extends Controller
         ];
 
         // ── Peringkat kelas & setingkat ──────────────────────────────────
-        $peringkat = !empty($nilai) ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId) : null;
+        $peringkat = !empty($nilai)
+            ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId)
+            : null;
 
         $this->view('nilai/siswa', [
             'activePage'       => 'nilai',
@@ -640,7 +651,10 @@ class NilaiController extends Controller
         if (is_dir($logoPath)) {
             $files = glob($logoPath . '/logo_*.{png,jpg,jpeg}', GLOB_BRACE);
             if (!empty($files)) {
-                usort($files, fn($a, $b) => filemtime($b) - filemtime($a)); // Sort by modified time desc
+                                usort(
+                    $files, fn($a,
+                    $b) => filemtime($b) - filemtime($a),
+                ); // Sort by modified time desc
                 $logoFile = $files[0];
                 $logoData = file_get_contents($logoFile);
                 $logoMime = mime_content_type($logoFile);

@@ -291,7 +291,11 @@ class GoogleClassroomAPI
         }
 
         $this->lastError = ['http_code' => $httpCode, 'body' => (string)$response];
-        error_log("Google Classroom API Error: HTTP $httpCode - $curlError - " . substr($response ?? '', 0, 200));
+                error_log(
+            "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr($response ?? '',
+            0,
+            200),
+        );
         return null;
     }
 

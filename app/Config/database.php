@@ -37,7 +37,13 @@ if (!function_exists('getDbConnection')) {
 
         try {
             // Build DSN dengan charset UTF-8
-            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+            $dsn = "mysql:host="
+                . DB_HOST
+                . ";port="
+                . DB_PORT
+                . ";dbname="
+                . DB_NAME
+                . ";charset=utf8mb4";
 
             // Opsi PDO untuk keamanan dan performa
             $options = [
@@ -62,7 +68,13 @@ if (!function_exists('getDbConnection')) {
             $logFile = $logDir . '/db-error.log';
             $timestamp = date('Y-m-d H:i:s');
             $errorMsg = "[{$timestamp}] Database Connection Error: " . $e->getMessage() . "\n";
-            $errorMsg .= "DSN: mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . "\n";
+            $errorMsg .= "DSN: mysql:host="
+                . DB_HOST
+                . ";port="
+                . DB_PORT
+                . ";dbname="
+                . DB_NAME
+                . "\n";
             $errorMsg .= "Stack trace: " . $e->getTraceAsString() . "\n";
             $errorMsg .= str_repeat('-', 80) . "\n";
 

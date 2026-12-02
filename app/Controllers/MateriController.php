@@ -182,7 +182,11 @@ class MateriController extends Controller
             }
 
             if (!empty($errors)) {
-                Response::json(['success' => false, 'message' => 'Validasi gagal', 'errors' => $errors], 422);
+                                Response::json(
+                    ['success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $errors], 422,
+                );
                 return;
             }
 
@@ -193,12 +197,18 @@ class MateriController extends Controller
                 'judul' => trim($data['judul']),
                 'deskripsi' => trim($data['deskripsi'] ?? ''),
                 'tipe' => $data['tipe'],
-                'tipe_pengumpulan' => in_array($data['tipe_tugas'] ?? '', ['file', 'text', 'link']) ? $data['tipe_tugas'] : 'file',
+                                'tipe_pengumpulan' => in_array(
+                    $data['tipe_tugas'] ?? '', ['file',
+                    'text',
+                    'link'],
+                ) ? $data['tipe_tugas'] : 'file',
                 'konten' => '',
                 'video_url' => $data['video_url'] ?? null,
                 'durasi_menit' => !empty($data['durasi_menit']) ? (int)$data['durasi_menit'] : null,
                 'deadline' => !empty($data['deadline']) ? $data['deadline'] : null,
-                'scheduled_publish_date' => !empty($data['scheduled_publish_date']) ? $data['scheduled_publish_date'] : null,
+                'scheduled_publish_date' => !empty($data['scheduled_publish_date'])
+                    ? $data['scheduled_publish_date']
+                    : null,
                 'is_published' => (bool)($data['is_published'] ?? 0),
                 'created_by' => $user['id']
             ];
@@ -208,13 +218,19 @@ class MateriController extends Controller
                 try {
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
-                        Response::json(['success' => false, 'message' => 'Format soal kuis tidak valid'], 422);
+                                                Response::json(
+                            ['success' => false,
+                            'message' => 'Format soal kuis tidak valid'], 422,
+                        );
                         return;
                     }
                     // Store quiz data as JSON in konten field
                     $materiData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
-                    Response::json(['success' => false, 'message' => 'Format JSON soal kuis tidak valid'], 422);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Format JSON soal kuis tidak valid'], 422,
+                    );
                     return;
                 }
             } else {
@@ -236,13 +252,19 @@ class MateriController extends Controller
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
-                    Response::json(['success' => false, 'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400,
+                    );
                     return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
 // 50MB
-                    Response::json(['success' => false, 'message' => 'Ukuran file maksimal 50MB'], 400);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Ukuran file maksimal 50MB'], 400,
+                    );
                     return;
                 }
 
@@ -367,7 +389,11 @@ class MateriController extends Controller
             }
             // Save tipe_pengumpulan if this is a tugas
             if ($materi['tipe'] === 'tugas' && !empty($data['tipe_tugas'])) {
-                $updateData['tipe_pengumpulan'] = in_array($data['tipe_tugas'], ['file', 'text', 'link']) ? $data['tipe_tugas'] : 'file';
+                                $updateData['tipe_pengumpulan'] = in_array(
+                    $data['tipe_tugas'], ['file',
+                    'text',
+                    'link'],
+                ) ? $data['tipe_tugas'] : 'file';
             }
 
             // Handle konten based on tipe
@@ -376,12 +402,18 @@ class MateriController extends Controller
                 try {
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
-                        Response::json(['success' => false, 'message' => 'Format soal kuis tidak valid'], 422);
+                                                Response::json(
+                            ['success' => false,
+                            'message' => 'Format soal kuis tidak valid'], 422,
+                        );
                         return;
                     }
                     $updateData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
-                    Response::json(['success' => false, 'message' => 'Format JSON soal kuis tidak valid'], 422);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Format JSON soal kuis tidak valid'], 422,
+                    );
                     return;
                 }
             } elseif (!empty($data['konten'])) {
@@ -399,7 +431,9 @@ class MateriController extends Controller
                 $updateData['deadline'] = !empty($data['deadline']) ? $data['deadline'] : null;
             }
             if (isset($data['scheduled_publish_date'])) {
-                $updateData['scheduled_publish_date'] = !empty($data['scheduled_publish_date']) ? $data['scheduled_publish_date'] : null;
+                $updateData['scheduled_publish_date'] = !empty($data['scheduled_publish_date'])
+                    ? $data['scheduled_publish_date']
+                    : null;
             }
             if (isset($data['is_published'])) {
                 $updateData['is_published'] = (bool)$data['is_published'];
@@ -419,13 +453,19 @@ class MateriController extends Controller
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
-                    Response::json(['success' => false, 'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400,
+                    );
                     return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
 // 50MB
-                    Response::json(['success' => false, 'message' => 'Ukuran file maksimal 50MB'], 400);
+                                        Response::json(
+                        ['success' => false,
+                        'message' => 'Ukuran file maksimal 50MB'], 400,
+                    );
                     return;
                 }
 
@@ -537,7 +577,9 @@ class MateriController extends Controller
 // Check which ones have the same material
         $conflictingClasses = [];
         foreach ($kelasSederajat as $kelas) {
-            if ($this->materiModel->isDuplicateInKelas($materi['judul'], $kelas['id'], $materi['id'])) {
+            if (
+                $this->materiModel->isDuplicateInKelas($materi['judul'], $kelas['id'], $materi['id'])
+            ) {
                 $conflictingClasses[] = $kelas['id'];
             }
         }
@@ -569,7 +611,10 @@ class MateriController extends Controller
         }
 
         if ($materi['guru_id'] !== $guru['id']) {
-            Response::json(['success' => false, 'message' => 'Tidak diizinkan mengedit materi ini'], 403);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Tidak diizinkan mengedit materi ini'], 403,
+            );
             return;
         }
 
@@ -583,7 +628,9 @@ class MateriController extends Controller
         }
 
         // Check if material with same title already exists in target class
-        if ($this->materiModel->isDuplicateInKelas($materi['judul'], $targetKelasId, $materi['id'])) {
+        if (
+            $this->materiModel->isDuplicateInKelas($materi['judul'], $targetKelasId, $materi['id'])
+        ) {
             Response::json([
                 'success' => false,
                 'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus materi lama terlebih dahulu jika ingin menduplikasi.'
@@ -631,12 +678,18 @@ class MateriController extends Controller
                     'new_materi_id' => $newMateriId
                 ]);
             } else {
-                Response::json(['success' => false, 'message' => 'Gagal membuat duplikat materi'], 500);
+                                Response::json(
+                    ['success' => false,
+                    'message' => 'Gagal membuat duplikat materi'], 500,
+                );
             }
         } catch (Exception $e) {
             error_log("MateriController::duplicate error: " . $e->getMessage());
             error_log("Exception trace: " . $e->getTraceAsString());
-            Response::json(['success' => false, 'message' => 'Terjadi kesalahan saat menduplikasi materi'], 500);
+                        Response::json(
+                ['success' => false,
+                'message' => 'Terjadi kesalahan saat menduplikasi materi'], 500,
+            );
         }
     }
 }

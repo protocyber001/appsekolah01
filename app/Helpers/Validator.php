@@ -152,7 +152,10 @@ class Validator
         if (str_starts_with($rule, 'in:')) {
             $allowed = explode(',', substr($rule, 3));
             if (!empty($value) && !in_array($value, $allowed)) {
-                $this->errors[$field] = $this->getMessage($field, 'in', ['values' => implode(', ', $allowed)]);
+                                $this->errors[$field] = $this->getMessage($field, 'in', [
+                    'values' => implode(', ',
+                    $allowed),
+                ]);
                 return;
             }
         }

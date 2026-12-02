@@ -65,7 +65,9 @@ class PengaturanController extends Controller
             if (in_array($_FILES['logo_sekolah']['type'], $allowedMime)) {
                 $ext      = pathinfo($_FILES['logo_sekolah']['name'], PATHINFO_EXTENSION);
                 $logoName = 'logo_' . time() . '.' . strtolower($ext);
-                if (move_uploaded_file($_FILES['logo_sekolah']['tmp_name'], $uploadDir . $logoName)) {
+                if (
+                    move_uploaded_file($_FILES['logo_sekolah']['tmp_name'], $uploadDir . $logoName)
+                ) {
                     $pengaturanModel->updateLogo('/assets/uploads/' . $logoName);
                 }
             }
@@ -77,7 +79,9 @@ class PengaturanController extends Controller
             if (in_array($_FILES['banner_web']['type'], $allowedMime)) {
                 $ext        = pathinfo($_FILES['banner_web']['name'], PATHINFO_EXTENSION);
                 $bannerName = 'banner_' . time() . '.' . strtolower($ext);
-                if (move_uploaded_file($_FILES['banner_web']['tmp_name'], $uploadDir . $bannerName)) {
+                if (
+                    move_uploaded_file($_FILES['banner_web']['tmp_name'], $uploadDir . $bannerName)
+                ) {
                     $pengaturanModel->updateBanner('/assets/uploads/' . $bannerName);
                 }
             }
@@ -107,7 +111,11 @@ class PengaturanController extends Controller
         $prefix = strtoupper(trim($_POST['qr_token_prefix'] ?? 'SKL'));
         $length = (int)($_POST['qr_token_length'] ?? 32);
         $expiry = max(0, (int)($_POST['qr_card_expiry'] ?? 0));
-        $mode   = in_array($_POST['qr_scan_mode'] ?? '', ['petugas', 'mandiri', 'keduanya']) ? $_POST['qr_scan_mode'] : 'petugas';
+                $mode   = in_array(
+            $_POST['qr_scan_mode'] ?? '', ['petugas',
+            'mandiri',
+            'keduanya'],
+        ) ? $_POST['qr_scan_mode'] : 'petugas';
 
         if (!preg_match('/^[A-Z]{2,5}$/', $prefix)) {
             $_SESSION['flash_error'] = 'Prefix token harus 2–5 huruf kapital (A–Z).';

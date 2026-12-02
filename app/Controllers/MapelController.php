@@ -455,7 +455,9 @@ class MapelController extends Controller
             $success = $this->model->syncGuruPengampu($id, $guruIds);
             if ($success) {
                 $jumlah = count($guruIds);
-                $message = $jumlah > 0 ? "Berhasil menyimpan {$jumlah} guru pengampu" : 'Berhasil menghapus semua guru pengampu';
+                $message = $jumlah > 0
+                    ? "Berhasil menyimpan {$jumlah} guru pengampu"
+                    : 'Berhasil menghapus semua guru pengampu';
                 if ($this->isAjaxRequest()) {
                     Response::success($message);
                 } else {
