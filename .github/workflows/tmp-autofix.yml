@@ -23,10 +23,6 @@ jobs:
       - name: Composer install
         run: composer install --no-interaction --no-progress
 
-      - name: Run phpcbf
-        run: |
-          ./vendor/bin/phpcbf --standard=phpcs.xml || true
-
       - name: PHP syntax check semua file app (gagal bila ada error)
         run: |
           fail=0
