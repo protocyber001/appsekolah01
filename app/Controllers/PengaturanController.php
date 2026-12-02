@@ -112,10 +112,11 @@ class PengaturanController extends Controller
         $length = (int)($_POST['qr_token_length'] ?? 32);
         $expiry = max(0, (int)($_POST['qr_card_expiry'] ?? 0));
                 $mode   = in_array(
-            $_POST['qr_scan_mode'] ?? '', ['petugas',
-            'mandiri',
-            'keduanya'],
-        ) ? $_POST['qr_scan_mode'] : 'petugas';
+                    $_POST['qr_scan_mode'] ?? '',
+                    ['petugas',
+                    'mandiri',
+                    'keduanya'],
+                ) ? $_POST['qr_scan_mode'] : 'petugas';
 
         if (!preg_match('/^[A-Z]{2,5}$/', $prefix)) {
             $_SESSION['flash_error'] = 'Prefix token harus 2–5 huruf kapital (A–Z).';

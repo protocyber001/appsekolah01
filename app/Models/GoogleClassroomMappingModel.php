@@ -92,8 +92,7 @@ class GoogleClassroomMappingModel extends Model
         int $kelasId,
         string $gcId,
         string $syncStatus = 'pending',
-    ): bool
-    {
+    ): bool {
         $stmt = $this->pdo->prepare("
             UPDATE google_classroom_mapping
             SET kelas_id             = :kelas_id,

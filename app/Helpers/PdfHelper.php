@@ -32,8 +32,7 @@ class PdfHelper
         string $filename,
         string $orientation = 'portrait',
         string $size = 'A4',
-    ): void
-    {
+    ): void {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);
         $options->setIsRemoteEnabled(false);
@@ -62,8 +61,7 @@ class PdfHelper
         string $filename,
         string $orientation = 'portrait',
         string $size = 'A4',
-    ): void
-    {
+    ): void {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);
         $options->setIsRemoteEnabled(false);

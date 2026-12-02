@@ -134,8 +134,7 @@ class GoogleClassroomAPI
         string $courseId,
         string $courseworkId,
         ?string $pageToken = null,
-    ): ?array
-    {
+    ): ?array {
         $params = ['pageSize' => 100];
         if ($pageToken) {
             $params['pageToken'] = $pageToken;
@@ -155,8 +154,7 @@ class GoogleClassroomAPI
         string $courseworkId,
         string $submissionId,
         array $gradeData,
-    ): ?array
-    {
+    ): ?array {
         $url = self::$apiEndpoint
              . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId"
              . "?updateMask=draftGrade,assignedGrade";
@@ -177,8 +175,7 @@ class GoogleClassroomAPI
         string $courseId,
         string $courseworkId,
         string $submissionId,
-    ): ?array
-    {
+    ): ?array {
         $url = self::$apiEndpoint
             . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId:return";
         return $this->apiRequest('POST', $url, []);
@@ -292,10 +289,12 @@ class GoogleClassroomAPI
 
         $this->lastError = ['http_code' => $httpCode, 'body' => (string)$response];
                 error_log(
-            "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr($response ?? '',
-            0,
-            200),
-        );
+                    "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr(
+                        $response ?? '',
+                        0,
+                        200
+                    ),
+                );
         return null;
     }
 

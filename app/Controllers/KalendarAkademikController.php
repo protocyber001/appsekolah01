@@ -98,9 +98,10 @@ class KalendarAkademikController extends Controller
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Tanggal mulai harus lebih awal dari tanggal selesai'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Tanggal mulai harus lebih awal '
+                                . 'dari tanggal selesai'],
+                                );
                 exit;
             }
 
@@ -129,15 +130,15 @@ class KalendarAkademikController extends Controller
             ) {
                 http_response_code(409);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Event dengan data yang sama sudah ada'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Event dengan data yang sama sudah ada'],
+                                );
             } else {
                 http_response_code(500);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                );
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -211,9 +212,10 @@ class KalendarAkademikController extends Controller
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Tanggal mulai harus lebih awal dari tanggal selesai'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Tanggal mulai harus lebih awal '
+                                . 'dari tanggal selesai'],
+                                );
                 exit;
             }
 
@@ -237,15 +239,15 @@ class KalendarAkademikController extends Controller
             ) {
                 http_response_code(409);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Event dengan data yang sama sudah ada'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Event dengan data yang sama sudah ada'],
+                                );
             } else {
                 http_response_code(500);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                );
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -432,15 +434,15 @@ class KalendarAkademikController extends Controller
             ) {
                 http_response_code(409);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                                );
             } else {
                 http_response_code(500);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                );
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -493,15 +495,15 @@ class KalendarAkademikController extends Controller
             ) {
                 http_response_code(409);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
-                );
+                                    ['success' => false,
+                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                                );
             } else {
                 http_response_code(500);
                                 echo json_encode(
-                    ['success' => false,
-                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                );
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {

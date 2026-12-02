@@ -34,8 +34,7 @@ class ExcelHelper
         string $filename,
         string $title = 'Laporan',
         array $meta = [],
-    ): void
-    {
+    ): void {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 // Set properties

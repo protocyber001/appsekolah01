@@ -230,8 +230,7 @@ class JadwalModel extends Model
         string $jamSelesai,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): bool
-    {
+    ): bool {
         try {
             $sql = "
                 SELECT COUNT(*) as jumlah
@@ -290,8 +289,7 @@ class JadwalModel extends Model
         string $jamSelesai,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): bool
-    {
+    ): bool {
         try {
             $sql = "
                 SELECT COUNT(*) as jumlah
@@ -496,8 +494,7 @@ class JadwalModel extends Model
         string $hari,
         string $jamMulai,
         string $jamSelesai,
-    ): bool
-    {
+    ): bool {
         $sql = "
             UPDATE jadwal_pelajaran
             SET hari = :hari,
@@ -528,8 +525,7 @@ class JadwalModel extends Model
         string $jamSelesai,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,
@@ -575,8 +571,7 @@ class JadwalModel extends Model
         string $jamSelesai,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,

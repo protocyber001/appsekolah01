@@ -62,8 +62,7 @@ class QrLoginModel extends Model
         string $token,
         int $size = 250,
         string $hostSelection = 'localhost',
-    ): array
-    {
+    ): array {
         if (empty($token)) {
             throw new Exception('Invalid token for QR generation');
         }
@@ -145,8 +144,7 @@ class QrLoginModel extends Model
         int $userId,
         ?string $userAgent = null,
         ?string $ipAddress = null,
-    ): bool
-    {
+    ): bool {
         $hash = hash('sha256', $token);
 // Validasi: token harus exist, pending, dan belum expired
         $session = $this->getByToken($token);

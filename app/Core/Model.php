@@ -397,8 +397,7 @@ abstract class Model
         int $perPage = 20,
         array $conditions = [],
         string $orderBy = 'id DESC',
-    ): array
-    {
+    ): array {
         // Pastikan page minimal 1
         $page = max(1, $page);
 

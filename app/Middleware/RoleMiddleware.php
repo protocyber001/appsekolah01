@@ -153,8 +153,7 @@ class RoleMiddleware
         string $userName,
         string $userRole,
         array $allowedRoles,
-    ): string
-    {
+    ): string {
         $baseUrl = url('/dashboard');
         $rolesText = implode(', ', $allowedRoles);
 

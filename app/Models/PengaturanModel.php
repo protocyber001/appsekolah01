@@ -220,14 +220,16 @@ class PengaturanModel extends Model
      * @return array<int, array<int>> [source_hasil_id => [target_seleksi_id, ...]]
      */
     public function getOfferTargetIdsBySourceHasilIds(
-        int $sourceSeleksiId, array $sourceHasilIds,
-    ): array
-    {
+        int $sourceSeleksiId,
+        array $sourceHasilIds,
+    ): array {
         $sourceHasilIds = array_values(array_unique(array_map('intval', $sourceHasilIds)));
                 $sourceHasilIds = array_values(
-            array_filter($sourceHasilIds,
-            static fn(int $id): bool => $id > 0),
-        );
+                    array_filter(
+                        $sourceHasilIds,
+                        static fn(int $id): bool => $id > 0
+                    ),
+                );
         if ($sourceSeleksiId <= 0 || empty($sourceHasilIds)) {
             return [];
         }

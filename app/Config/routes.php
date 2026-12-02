@@ -1344,7 +1344,11 @@ Router::add(
     ['auth', 'role:admin'],
 );
 Router::add(
-    'POST', '/api/inventaris/{id}/kondisi', 'InventarisController', 'updateKondisi', ['auth',
+    'POST',
+    '/api/inventaris/{id}/kondisi',
+    'InventarisController',
+    'updateKondisi',
+    ['auth',
     'role:admin'],
 );// ── PEMELIHARAAN & PERBAIKAN — Admin Only ────────────────────────────────────
 Router::add('GET', '/pemeliharaan', 'PemeliharaanController', 'index', ['auth', 'role:admin']);

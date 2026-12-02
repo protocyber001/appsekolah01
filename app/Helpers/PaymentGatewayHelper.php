@@ -144,8 +144,7 @@ class PaymentGatewayHelper
         string $statusCode,
         string $grossAmount,
         string $signature,
-    ): bool
-    {
+    ): bool {
         self::init();
 // Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
         $signString = $orderId . $statusCode . $grossAmount . self::$serverKey;

@@ -87,8 +87,7 @@ class RegistrasiUlangModel extends Model
         string $status = '',
         int $page = 1,
         int $perPage = 20,
-    ): array
-    {
+    ): array {
         $conditions = [];
 
         // Join ke calon_siswa untuk get tahun_ajaran_id
@@ -133,8 +132,7 @@ class RegistrasiUlangModel extends Model
         string $status = 'selesai',
         int $page = 1,
         int $perPage = 20,
-    ): array
-    {
+    ): array {
         $conditions = ['kelas_id' => $kelasId];
         if (!empty($status)) {
             $conditions['status'] = $status;

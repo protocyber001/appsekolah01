@@ -349,9 +349,11 @@ class NilaiController extends Controller
         $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
         $jumlahAda       = count($nilaiAktif);
                 $rataRataAll = $jumlahAda > 0 ? array_sum(
-            array_column(array_values($nilaiAktif),
-            'nilai_akhir'),
-        ) / $jumlahAda : 0
+                    array_column(
+                        array_values($nilaiAktif),
+                        'nilai_akhir'
+                    ),
+                ) / $jumlahAda : 0
             . 0;
         $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
 
@@ -359,13 +361,17 @@ class NilaiController extends Controller
             'total_mapel'        => count($nilai),
             'jumlah_ada_nilai'   => $jumlahAda,
                         'jumlah_lulus'       => count(
-                array_filter($nilai,
-                fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0),
-            ),
+                            array_filter(
+                                $nilai,
+                                fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0
+                            ),
+                        ),
                         'jumlah_tidak_lulus' => count(
-                array_filter($nilai,
-                fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0),
-            ),
+                            array_filter(
+                                $nilai,
+                                fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0
+                            ),
+                        ),
             'jumlah_belum_nilai' => count(array_filter($nilai, fn($n) => $n['nilai_akhir'] <= 0)),
             'rata_rata'          => round($rataRataAll, 2),
             'grade'              => $gradeAll,
@@ -657,9 +663,10 @@ class NilaiController extends Controller
             $files = glob($logoPath . '/logo_*.{png,jpg,jpeg}', GLOB_BRACE);
             if (!empty($files)) {
                                 usort(
-                    $files, fn($a,
-                    $b) => filemtime($b) - filemtime($a),
-                ); // Sort by modified time desc
+                                    $files,
+                                    fn($a,
+                                    $b) => filemtime($b) - filemtime($a),
+                                ); // Sort by modified time desc
                 $logoFile = $files[0];
                 $logoData = file_get_contents($logoFile);
                 $logoMime = mime_content_type($logoFile);

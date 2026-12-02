@@ -1147,8 +1147,7 @@ class LaporanModel extends Model
         array $filter = [],
         int $page = 1,
         int $limit = 30,
-    ): array
-    {
+    ): array {
         // Validasi
         $page = max(1, (int)$page);
         $limit = max(1, min(100, (int)$limit));

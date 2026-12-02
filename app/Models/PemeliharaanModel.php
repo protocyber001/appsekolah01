@@ -223,8 +223,7 @@ class PemeliharaanModel extends Model
         string $statusBaru,
         int $userId,
         ?string $keterangan = null,
-    ): void
-    {
+    ): void {
         $sql = "
             INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama,
                 status_baru, user_id, keterangan, created_at)
@@ -276,17 +275,17 @@ class PemeliharaanModel extends Model
         string $statusBaru,
         int $userId,
         ?string $keterangan = null,
-    ): bool
-    {
+    ): bool {
         // Get old status
         $old = $this->getDetail($id);
         $statusLama = $old['status'] ?? null;
 
         // Update status
                 $updated = $this->updatePemeliharaan(
-            $id, ['status' => $statusBaru,
-            'updated_by' => $userId],
-        );
+                    $id,
+                    ['status' => $statusBaru,
+                    'updated_by' => $userId],
+                );
 
         // Log riwayat
         if ($updated) {

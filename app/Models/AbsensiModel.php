@@ -104,8 +104,7 @@ class AbsensiModel extends Model
         int $kelasId,
         string $hari,
         int $tahunAjaranId,
-    ): array|false
-    {
+    ): array|false {
         $sql = "
             SELECT 
                 jp.guru_id,
@@ -148,8 +147,7 @@ class AbsensiModel extends Model
         string $tanggal,
         int $kelasId,
         int $tahunAjaranId,
-    ): array|false
-    {
+    ): array|false {
         $stmt = $this->pdo->prepare("
             SELECT id, status, waktu_check_in, keterangan
             FROM absensi_siswa
@@ -246,8 +244,7 @@ class AbsensiModel extends Model
         string $tanggal,
         int $tahunAjaranId,
         int $inputBy,
-    ): bool
-    {
+    ): bool {
         try {
             $this->pdo->beginTransaction();
 // Soft delete absensi lama hari ini jika ada
@@ -521,8 +518,7 @@ class AbsensiModel extends Model
         int $kelasId,
         string $tanggal,
         int $tahunAjaranId,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT
                 COUNT(CASE WHEN status='Hadir' THEN 1 END) AS hadir,
@@ -567,8 +563,7 @@ class AbsensiModel extends Model
         int $tahun,
         int $tahunAjaranId,
         string $tipe = 'bulanan',
-    ): array
-    {
+    ): array {
         if ($tipe === 'semester') {
 // Rekap semester: tidak filter bulan/tahun
             $sql = "

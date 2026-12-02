@@ -162,8 +162,7 @@ class GoogleClassroomSyncService
         int $mappingId,
         string $courseId,
         int $kelasId,
-    ): bool
-    {
+    ): bool {
         try {
             $googleUserId = $gStudent['userId'] ?? null;
 
@@ -846,8 +845,7 @@ class GoogleClassroomSyncService
         int $materiId,
         int $kelasId,
         array $excludeSubmissionIds = [],
-    ): ?array
-    {
+    ): ?array {
         $whereExclude = '';
         $params = [
             ':materi_id' => $materiId,

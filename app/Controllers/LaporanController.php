@@ -132,50 +132,59 @@ class LaporanController extends Controller
                 ];
             }, $laporan);
                         $tableHtml = $this->buildTableHtml(
-                ['No',
-                'NIS',
-                'Nama Siswa',
-                'Kelas',
-                'JK',
-                'Tgl Lahir',
-                'Alamat',
-                'No HP Ortu'], $formatData,
-            );
+                            ['No',
+                            'NIS',
+                            'Nama Siswa',
+                            'Kelas',
+                            'JK',
+                            'Tgl Lahir',
+                            'Alamat',
+                            'No HP Ortu'],
+                            $formatData,
+                        );
                         $html = PdfHelper::buildTemplate(
-                'Laporan Data Siswa', $tableHtml, $this->buildMeta('Laporan Data Siswa',
-                $filter),
-            );
+                            'Laporan Data Siswa',
+                            $tableHtml,
+                            $this->buildMeta(
+                                'Laporan Data Siswa',
+                                $filter
+                            ),
+                        );
             PdfHelper::download($html, 'laporan-siswa-' . date('Ymd'));
         }
 
         if ($format === 'excel') {
             $rows = ExcelHelper::formatSiswaRows($laporan);
                         ExcelHelper::download(
-                ['No',
-                'NIS',
-                'Nama Siswa',
-                'Kelas',
-                'JK',
-                'Tgl Lahir',
-                'Alamat',
-                'No HP Ortu'],
-                $rows, 'laporan-siswa', 'Laporan Data Siswa',
-                $this->buildMeta('Laporan Data Siswa', $filter),
-            );
+                            ['No',
+                            'NIS',
+                            'Nama Siswa',
+                            'Kelas',
+                            'JK',
+                            'Tgl Lahir',
+                            'Alamat',
+                            'No HP Ortu'],
+                            $rows,
+                            'laporan-siswa',
+                            'Laporan Data Siswa',
+                            $this->buildMeta('Laporan Data Siswa', $filter),
+                        );
         }
 
         if ($format === 'csv') {
             $rows = ExcelHelper::formatSiswaRows($laporan);
                         ExcelHelper::downloadCsv(
-                ['No',
-                'NIS',
-                'Nama Siswa',
-                'Kelas',
-                'JK',
-                'Tgl Lahir',
-                'Alamat',
-                'No HP Ortu'], $rows, 'laporan-siswa',
-            );
+                            ['No',
+                            'NIS',
+                            'Nama Siswa',
+                            'Kelas',
+                            'JK',
+                            'Tgl Lahir',
+                            'Alamat',
+                            'No HP Ortu'],
+                            $rows,
+                            'laporan-siswa',
+                        );
         }
 
         // Default: render view
@@ -275,56 +284,65 @@ class LaporanController extends Controller
                 ];
             }, $rekap);
                         $tableHtml = $this->buildTableHtml(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Hadir',
-                'Sakit',
-                'Izin',
-                'Alpha',
-                'Total',
-                '% Hadir'], $formatData,
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Hadir',
+                            'Sakit',
+                            'Izin',
+                            'Alpha',
+                            'Total',
+                            '% Hadir'],
+                            $formatData,
+                        );
                         $html = PdfHelper::buildTemplate(
-                'Laporan Absensi', $tableHtml, $this->buildMeta('Laporan Absensi',
-                $filter),
-            );
+                            'Laporan Absensi',
+                            $tableHtml,
+                            $this->buildMeta(
+                                'Laporan Absensi',
+                                $filter
+                            ),
+                        );
             PdfHelper::download($html, 'laporan-absensi-' . date('Ymd'));
         }
 
         if ($format === 'excel') {
             $rows = ExcelHelper::formatAbsensiRekapRows($rekap);
                         ExcelHelper::download(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Hadir',
-                'Sakit',
-                'Izin',
-                'Alpha',
-                'Total',
-                '% Hadir'],
-                $rows, 'laporan-absensi', 'Laporan Absensi',
-                $this->buildMeta('Laporan Absensi', $filter),
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Hadir',
+                            'Sakit',
+                            'Izin',
+                            'Alpha',
+                            'Total',
+                            '% Hadir'],
+                            $rows,
+                            'laporan-absensi',
+                            'Laporan Absensi',
+                            $this->buildMeta('Laporan Absensi', $filter),
+                        );
         }
 
         if ($format === 'csv') {
             $rows = ExcelHelper::formatAbsensiRekapRows($rekap);
                         ExcelHelper::downloadCsv(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Hadir',
-                'Sakit',
-                'Izin',
-                'Alpha',
-                'Total',
-                '% Hadir'], $rows, 'laporan-absensi',
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Hadir',
+                            'Sakit',
+                            'Izin',
+                            'Alpha',
+                            'Total',
+                            '% Hadir'],
+                            $rows,
+                            'laporan-absensi',
+                        );
         }
 
         $this->view('laporan/absensi', [
@@ -403,10 +421,13 @@ class LaporanController extends Controller
         //    Admin → nilai_siswa (behaviour lama)
         $mapelList = ($isGuru && $guruId && !empty($filter['kelas_id']))
             ? $model->getMapelByKelasAndGuru(
-                $filter['kelas_id'], $filter['tahun_ajaran_id'] ?: null, $guruId
+                $filter['kelas_id'],
+                $filter['tahun_ajaran_id'] ?: null,
+                $guruId
             )
             : $model->getMapelByKelas(
-                $filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null
+                $filter['kelas_id'] ?: null,
+                $filter['tahun_ajaran_id'] ?: null
             );
 // 4. Auto-select mapel pertama yang diampu guru (jika belum dipilih & bukan reload mapel)
         if (
@@ -475,62 +496,72 @@ class LaporanController extends Controller
                 ];
             }, $laporan);
                         $tableHtml = $this->buildTableHtml(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Mapel',
-                'UH',
-                'UTS',
-                'UAS',
-                'Tugas',
-                'Praktik',
-                'Rata-rata',
-                'Status'], $formatData,
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Mapel',
+                            'UH',
+                            'UTS',
+                            'UAS',
+                            'Tugas',
+                            'Praktik',
+                            'Rata-rata',
+                            'Status'],
+                            $formatData,
+                        );
                         $html = PdfHelper::buildTemplate(
-                'Laporan Nilai', $tableHtml, $this->buildMeta('Laporan Nilai',
-                $filter), 'landscape',
-            );
+                            'Laporan Nilai',
+                            $tableHtml,
+                            $this->buildMeta(
+                                'Laporan Nilai',
+                                $filter
+                            ),
+                            'landscape',
+                        );
             PdfHelper::download($html, 'laporan-nilai-' . date('Ymd'), 'landscape');
         }
 
         if ($format === 'excel') {
             $rows = ExcelHelper::formatNilaiRows($laporan);
                         ExcelHelper::download(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Mapel',
-                'UH',
-                'UTS',
-                'UAS',
-                'Tugas',
-                'Praktik',
-                'Rata-rata',
-                'Status'],
-                $rows, 'laporan-nilai', 'Laporan Nilai',
-                $this->buildMeta('Laporan Nilai', $filter),
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Mapel',
+                            'UH',
+                            'UTS',
+                            'UAS',
+                            'Tugas',
+                            'Praktik',
+                            'Rata-rata',
+                            'Status'],
+                            $rows,
+                            'laporan-nilai',
+                            'Laporan Nilai',
+                            $this->buildMeta('Laporan Nilai', $filter),
+                        );
         }
 
         if ($format === 'csv') {
             $rows = ExcelHelper::formatNilaiRows($laporan);
                         ExcelHelper::downloadCsv(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Mapel',
-                'UH',
-                'UTS',
-                'UAS',
-                'Tugas',
-                'Praktik',
-                'Rata-rata',
-                'Status'], $rows, 'laporan-nilai',
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Mapel',
+                            'UH',
+                            'UTS',
+                            'UAS',
+                            'Tugas',
+                            'Praktik',
+                            'Rata-rata',
+                            'Status'],
+                            $rows,
+                            'laporan-nilai',
+                        );
         }
 
         $this->view('laporan/nilai', [
@@ -624,10 +655,10 @@ class LaporanController extends Controller
                     ['label' => 'Laporan', 'url' => url('/laporan')],
                                         ['label' => 'Laporan Nilai', 'url' => url('/laporan/n '
                                             . 'ilai?' . http_build_query(
-                        ['tahun_ajaran_id' => $tahunAjaranId,
-                        'kelas_id' => $kelasId,
-                        'mapel_id' => $mapelId],
-                    ))],
+                                                ['tahun_ajaran_id' => $tahunAjaranId,
+                                                'kelas_id' => $kelasId,
+                                                'mapel_id' => $mapelId],
+                                            ))],
                     ['label' => 'Raport ' . $siswaData['nama_lengkap'], 'url' => null]
                 ]
             ], ['laporan']);
@@ -931,52 +962,65 @@ class LaporanController extends Controller
                 ];
             }, $laporan);
                         $tableHtml = $this->buildTableHtml(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Bulan',
-                'Nominal',
-                'Status',
-                'Tgl Bayar',
-                'No Kwitansi'], $formatData,
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Bulan',
+                            'Nominal',
+                            'Status',
+                            'Tgl Bayar',
+                            'No Kwitansi'],
+                            $formatData,
+                        );
                         $html = PdfHelper::buildTemplate(
-                'Laporan SPP', $tableHtml, $this->buildMeta('Laporan SPP',
-                $filter),
-            );
+                            'Laporan SPP',
+                            $tableHtml,
+                            $this->buildMeta(
+                                'Laporan SPP',
+                                $filter
+                            ),
+                        );
             PdfHelper::download($html, 'laporan-spp-' . date('Ymd'));
         }
 
         if ($format === 'excel') {
             $rows = ExcelHelper::formatSppRows($laporan);
                         ExcelHelper::download(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Bulan',
-                'Nominal',
-                'Status',
-                'Tgl Bayar',
-                'No Kwitansi'], $rows, 'laporan-spp', 'Laporan SPP', $this->buildMeta('Laporan SPP',
-                $filter),
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Bulan',
+                            'Nominal',
+                            'Status',
+                            'Tgl Bayar',
+                            'No Kwitansi'],
+                            $rows,
+                            'laporan-spp',
+                            'Laporan SPP',
+                            $this->buildMeta(
+                                'Laporan SPP',
+                                $filter
+                            ),
+                        );
         }
 
         if ($format === 'csv') {
             $rows = ExcelHelper::formatSppRows($laporan);
                         ExcelHelper::downloadCsv(
-                ['No',
-                'NIS',
-                'Nama',
-                'Kelas',
-                'Bulan',
-                'Nominal',
-                'Status',
-                'Tgl Bayar',
-                'No Kwitansi'], $rows, 'laporan-spp',
-            );
+                            ['No',
+                            'NIS',
+                            'Nama',
+                            'Kelas',
+                            'Bulan',
+                            'Nominal',
+                            'Status',
+                            'Tgl Bayar',
+                            'No Kwitansi'],
+                            $rows,
+                            'laporan-spp',
+                        );
         }
 
         $this->view('laporan/spp', [
@@ -1039,19 +1083,24 @@ class LaporanController extends Controller
             ];
         }, $laporan);
                 $tableHtml = $this->buildTableHtml(
-            ['No',
-            'NIS',
-            'Nama Siswa',
-            'Kelas',
-            'JK',
-            'Tgl Lahir',
-            'Alamat',
-            'No HP Ortu'], $formatData,
-        );
+                    ['No',
+                    'NIS',
+                    'Nama Siswa',
+                    'Kelas',
+                    'JK',
+                    'Tgl Lahir',
+                    'Alamat',
+                    'No HP Ortu'],
+                    $formatData,
+                );
                 $html = PdfHelper::buildTemplate(
-            'Laporan Data Siswa', $tableHtml, $this->buildMeta('Laporan Data Siswa',
-            $filter),
-        );
+                    'Laporan Data Siswa',
+                    $tableHtml,
+                    $this->buildMeta(
+                        'Laporan Data Siswa',
+                        $filter
+                    ),
+                );
         PdfHelper::preview($html, 'laporan-siswa-' . date('Ymd'));
     }
 
@@ -1087,21 +1136,26 @@ class LaporanController extends Controller
             ];
         }, $rekap);
                 $tableHtml = $this->buildTableHtml(
-            ['No',
-            'NIS',
-            'Nama',
-            'Kelas',
-            'Hadir',
-            'Sakit',
-            'Izin',
-            'Alpha',
-            'Total',
-            '% Hadir'], $formatData,
-        );
+                    ['No',
+                    'NIS',
+                    'Nama',
+                    'Kelas',
+                    'Hadir',
+                    'Sakit',
+                    'Izin',
+                    'Alpha',
+                    'Total',
+                    '% Hadir'],
+                    $formatData,
+                );
                 $html = PdfHelper::buildTemplate(
-            'Laporan Absensi', $tableHtml, $this->buildMeta('Laporan Absensi',
-            $filter),
-        );
+                    'Laporan Absensi',
+                    $tableHtml,
+                    $this->buildMeta(
+                        'Laporan Absensi',
+                        $filter
+                    ),
+                );
         PdfHelper::preview($html, 'laporan-absensi-' . date('Ymd'));
     }
 
@@ -1138,20 +1192,25 @@ class LaporanController extends Controller
             ];
         }, $laporan);
                 $tableHtml = $this->buildTableHtml(
-            ['No',
-            'NIS',
-            'Nama',
-            'Kelas',
-            'Mapel',
-            'Jenis',
-            'Nilai',
-            'Semester',
-            'Status'], $formatData,
-        );
+                    ['No',
+                    'NIS',
+                    'Nama',
+                    'Kelas',
+                    'Mapel',
+                    'Jenis',
+                    'Nilai',
+                    'Semester',
+                    'Status'],
+                    $formatData,
+                );
                 $html = PdfHelper::buildTemplate(
-            'Laporan Nilai', $tableHtml, $this->buildMeta('Laporan Nilai',
-            $filter),
-        );
+                    'Laporan Nilai',
+                    $tableHtml,
+                    $this->buildMeta(
+                        'Laporan Nilai',
+                        $filter
+                    ),
+                );
         PdfHelper::preview($html, 'laporan-nilai-' . date('Ymd'), 'landscape');
     }
 
@@ -1190,20 +1249,25 @@ class LaporanController extends Controller
             ];
         }, $laporan);
                 $tableHtml = $this->buildTableHtml(
-            ['No',
-            'NIS',
-            'Nama',
-            'Kelas',
-            'Bulan',
-            'Nominal',
-            'Status',
-            'Tgl Bayar',
-            'No Kwitansi'], $formatData,
-        );
+                    ['No',
+                    'NIS',
+                    'Nama',
+                    'Kelas',
+                    'Bulan',
+                    'Nominal',
+                    'Status',
+                    'Tgl Bayar',
+                    'No Kwitansi'],
+                    $formatData,
+                );
                 $html = PdfHelper::buildTemplate(
-            'Laporan SPP', $tableHtml, $this->buildMeta('Laporan SPP',
-            $filter),
-        );
+                    'Laporan SPP',
+                    $tableHtml,
+                    $this->buildMeta(
+                        'Laporan SPP',
+                        $filter
+                    ),
+                );
         PdfHelper::preview($html, 'laporan-spp-' . date('Ymd'));
     }
 

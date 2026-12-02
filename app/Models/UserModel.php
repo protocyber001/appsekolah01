@@ -97,8 +97,7 @@ class UserModel extends Model
         string $status = '',
         int $page = 1,
         int $perPage = 20,
-    ): array
-    {
+    ): array {
         $where  = ['u.deleted_at IS NULL'];
         $filterParams = [];
         if (!empty($search)) {

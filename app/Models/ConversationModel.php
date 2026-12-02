@@ -83,11 +83,11 @@ class ConversationModel extends Model
         ");
 
                 $existing->execute(
-            [':user1a' => $userId1,
-            ':user2a' => $userId2,
-            ':user1b' => $userId1,
-            ':user2b' => $userId2],
-        );
+                    [':user1a' => $userId1,
+                    ':user2a' => $userId2,
+                    ':user1b' => $userId1,
+                    ':user2b' => $userId2],
+                );
         $result = $existing->fetch();
 
         if ($result) {

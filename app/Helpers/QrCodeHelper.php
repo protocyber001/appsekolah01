@@ -58,8 +58,7 @@ class QrCodeHelper
         string $data,
         string $containerId = 'qrcode',
         int $size = 250,
-    ): string
-    {
+    ): string {
         $data = htmlspecialchars(json_encode($data), ENT_QUOTES, 'UTF-8');
         return <<<JS
             (function() {

@@ -128,9 +128,9 @@ class UserController extends Controller
         try {
             $newId = $this->model->createUser($data);
                         ActivityLogger::log('user_created', 'users', $newId, null, json_encode(
-                ['email' => $email,
-                'role' => $role],
-            ), "Admin membuat user baru: {$namaLengkap} ({$email}) role={$role}");
+                            ['email' => $email,
+                            'role' => $role],
+                        ), "Admin membuat user baru: {$namaLengkap} ({$email}) role={$role}");
             $_SESSION['flash_success'] = "User \"{$namaLengkap}\" berhasil ditambahkan.";
             $this->redirect('/manajemen-user');
         } catch (\Exception $e) {
@@ -251,12 +251,12 @@ class UserController extends Controller
             'nomor_telp'   => $nomorTelp ?: null,
         ]);
                 ActivityLogger::log('user_updated', 'users', $id, json_encode(
-            ['nama_lengkap' => $user['nama_lengkap'],
-            'role' => $user['role']],
+                    ['nama_lengkap' => $user['nama_lengkap'],
+                    'role' => $user['role']],
                 ), json_encode(
-            ['nama_lengkap' => $namaLengkap,
-            'role' => $role],
-        ), "Admin mengubah data user ID={$id}: {$namaLengkap}");
+                    ['nama_lengkap' => $namaLengkap,
+                    'role' => $role],
+                ), "Admin mengubah data user ID={$id}: {$namaLengkap}");
         $_SESSION['flash_success'] = "User \"{$namaLengkap}\" berhasil diperbarui.";
         $this->redirect('/manajemen-user');
     }
@@ -295,14 +295,15 @@ class UserController extends Controller
 
         $this->model->softDelete($id, (int) $authUser['id']);
                 ActivityLogger::log('user_deleted', 'users', $id, json_encode(
-            ['email' => $user['email'],
-            'role' => $user['role']],
-        ), null, "Admin memindahkan user ke Gudang: {$user['nama_lengkap']} ({$user['email']})");
+                    ['email' => $user['email'],
+                    'role' => $user['role']],
+                ), null, "Admin memindahkan user ke Gudang: {$user['nama_lengkap']}"
+                . " ({$user['email']})");
         if ($this->isAjaxRequest()) {
                         Response::json(
-                ['success' => true,
-                'message' => "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang."],
-            );
+                            ['success' => true,
+                            'message' => "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang."],
+                        );
             return;
         }
 

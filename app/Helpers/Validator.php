@@ -154,7 +154,7 @@ class Validator
             if (!empty($value) && !in_array($value, $allowed)) {
                                 $this->errors[$field] = $this->getMessage($field, 'in', [
                     'values' => implode(', ', $allowed),
-                ]);
+                                ]);
                 return;
             }
         }

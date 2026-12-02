@@ -158,7 +158,8 @@ class MateriModel extends Model
         foreach ($data as $key => $value) {
             if (
                 in_array(
-                    $key, ['mapel_id',
+                    $key,
+                    ['mapel_id',
                     'kelas_id',
                     'judul',
                     'deskripsi',

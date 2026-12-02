@@ -194,9 +194,12 @@ class PengumumanController extends Controller
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
                                 Response::error(
-                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(', ',
-                    $allowedExt), 422,
-                );
+                                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(
+                                        ', ',
+                                        $allowedExt
+                                    ),
+                                    422,
+                                );
             }
 
             // Validasi ukuran
@@ -434,9 +437,12 @@ class PengumumanController extends Controller
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
                                 Response::error(
-                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(', ',
-                    $allowedExt), 422,
-                );
+                                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(
+                                        ', ',
+                                        $allowedExt
+                                    ),
+                                    422,
+                                );
             }
 
             if ($_FILES['file_lampiran']['size'] > $maxSize) {

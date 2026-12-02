@@ -186,10 +186,11 @@ class MateriController extends Controller
 
             if (!empty($errors)) {
                                 Response::json(
-                    ['success' => false,
-                    'message' => 'Validasi gagal',
-                    'errors' => $errors], 422,
-                );
+                                    ['success' => false,
+                                    'message' => 'Validasi gagal',
+                                    'errors' => $errors],
+                                    422,
+                                );
                 return;
             }
 
@@ -201,10 +202,11 @@ class MateriController extends Controller
                 'deskripsi' => trim($data['deskripsi'] ?? ''),
                 'tipe' => $data['tipe'],
                                 'tipe_pengumpulan' => in_array(
-                    $data['tipe_tugas'] ?? '', ['file',
-                    'text',
-                    'link'],
-                ) ? $data['tipe_tugas'] : 'file',
+                                    $data['tipe_tugas'] ?? '',
+                                    ['file',
+                                    'text',
+                                    'link'],
+                                ) ? $data['tipe_tugas'] : 'file',
                 'konten' => '',
                 'video_url' => $data['video_url'] ?? null,
                 'durasi_menit' => !empty($data['durasi_menit']) ? (int)$data['durasi_menit'] : null,
@@ -222,18 +224,20 @@ class MateriController extends Controller
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
                                                 Response::json(
-                            ['success' => false,
-                            'message' => 'Format soal kuis tidak valid'], 422,
-                        );
+                                                    ['success' => false,
+                                                    'message' => 'Format soal kuis tidak valid'],
+                                                    422,
+                                                );
                         return;
                     }
                     // Store quiz data as JSON in konten field
                     $materiData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Format JSON soal kuis tidak valid'], 422,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Format JSON soal kuis tidak valid'],
+                                            422,
+                                        );
                     return;
                 }
             } else {
@@ -256,18 +260,21 @@ class MateriController extends Controller
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Hanya file PDF, Word, '
+                                                . 'dan PowerPoint yang diizinkan'],
+                                            400,
+                                        );
                     return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
 // 50MB
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Ukuran file maksimal 50MB'], 400,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Ukuran file maksimal 50MB'],
+                                            400,
+                                        );
                     return;
                 }
 
@@ -400,10 +407,11 @@ class MateriController extends Controller
             // Save tipe_pengumpulan if this is a tugas
             if ($materi['tipe'] === 'tugas' && !empty($data['tipe_tugas'])) {
                                 $updateData['tipe_pengumpulan'] = in_array(
-                    $data['tipe_tugas'], ['file',
-                    'text',
-                    'link'],
-                ) ? $data['tipe_tugas'] : 'file';
+                                    $data['tipe_tugas'],
+                                    ['file',
+                                    'text',
+                                    'link'],
+                                ) ? $data['tipe_tugas'] : 'file';
             }
 
             // Handle konten based on tipe
@@ -413,17 +421,19 @@ class MateriController extends Controller
                     $quizData = json_decode($data['quiz_json'], true);
                     if (!is_array($quizData) || empty($quizData)) {
                                                 Response::json(
-                            ['success' => false,
-                            'message' => 'Format soal kuis tidak valid'], 422,
-                        );
+                                                    ['success' => false,
+                                                    'message' => 'Format soal kuis tidak valid'],
+                                                    422,
+                                                );
                         return;
                     }
                     $updateData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Format JSON soal kuis tidak valid'], 422,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Format JSON soal kuis tidak valid'],
+                                            422,
+                                        );
                     return;
                 }
             } elseif (!empty($data['konten'])) {
@@ -464,18 +474,21 @@ class MateriController extends Controller
                 finfo_close($finfo);
                 if (!in_array($mimeType, $allowedMimes)) {
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Hanya file PDF, Word, dan PowerPoint yang diizinkan'], 400,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Hanya file PDF, Word, '
+                                                . 'dan PowerPoint yang diizinkan'],
+                                            400,
+                                        );
                     return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
 // 50MB
                                         Response::json(
-                        ['success' => false,
-                        'message' => 'Ukuran file maksimal 50MB'], 400,
-                    );
+                                            ['success' => false,
+                                            'message' => 'Ukuran file maksimal 50MB'],
+                                            400,
+                                        );
                     return;
                 }
 
@@ -635,9 +648,10 @@ class MateriController extends Controller
 
         if ($materi['guru_id'] !== $guru['id']) {
                         Response::json(
-                ['success' => false,
-                'message' => 'Tidak diizinkan mengedit materi ini'], 403,
-            );
+                            ['success' => false,
+                            'message' => 'Tidak diizinkan mengedit materi ini'],
+                            403,
+                        );
             return;
         }
 
@@ -710,17 +724,19 @@ class MateriController extends Controller
                 ]);
             } else {
                                 Response::json(
-                    ['success' => false,
-                    'message' => 'Gagal membuat duplikat materi'], 500,
-                );
+                                    ['success' => false,
+                                    'message' => 'Gagal membuat duplikat materi'],
+                                    500,
+                                );
             }
         } catch (Exception $e) {
             error_log("MateriController::duplicate error: " . $e->getMessage());
             error_log("Exception trace: " . $e->getTraceAsString());
                         Response::json(
-                ['success' => false,
-                'message' => 'Terjadi kesalahan saat menduplikasi materi'], 500,
-            );
+                            ['success' => false,
+                            'message' => 'Terjadi kesalahan saat menduplikasi materi'],
+                            500,
+                        );
         }
     }
 }

@@ -53,9 +53,10 @@ class QuizController
                     'points' => $q['points'] ?? 10,
                     'explanation' => $q['explanation'] ?? null,
                                         'is_graded_automatically' => in_array(
-                        $q['type'] ?? 'multiple_choice', ['multiple_choice',
-                        'true_false'],
-                    ) ? 1 : 0
+                                            $q['type'] ?? 'multiple_choice',
+                                            ['multiple_choice',
+                                            'true_false'],
+                                        ) ? 1 : 0
                 ]);
 
                 if (!$questionId) {
@@ -272,8 +273,7 @@ class QuizController
         bool $isCorrect,
         int $pointsEarned,
         ?int $gradedBy = null,
-    ): bool
-    {
+    ): bool {
         return $this->answerModel->gradeAnswer($answerId, $isCorrect, $pointsEarned, $gradedBy);
     }
 

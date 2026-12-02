@@ -24,8 +24,7 @@ class Mail
         string $email,
         string $recipientName,
         string $newPassword,
-    ): bool
-    {
+    ): bool {
         try {
             $schoolName = getenv('SCHOOL_NAME') ?: 'Sistem Manajemen Sekolah';
 // Prepare email headers
@@ -69,8 +68,7 @@ class Mail
         string $recipientName,
         string $newPassword,
         string $schoolName,
-    ): string
-    {
+    ): string {
         $currentYear = date('Y');
         $timestamp = date('d F Y H:i:s');
         $loginUrl = getenv('APP_URL_LAN') ?: (getenv('APP_URL') ?: 'https://192.168.0.100:8903');
@@ -171,8 +169,7 @@ HTML;
         string $subject,
         string $body,
         bool $isHtml = true,
-    ): bool
-    {
+    ): bool {
         try {
             $headers = $isHtml
                 ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n"

@@ -301,8 +301,7 @@ class KelasModel extends Model
         int $perPage = 20,
         ?string $search = null,
         ?int $tahunAjaranId = null,
-    ): array
-    {
+    ): array {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
         if ($tahunAjaranId === null) {
             $activeTahun = $this->getTahunAjaranAktif();

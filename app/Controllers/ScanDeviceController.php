@@ -112,8 +112,10 @@ class ScanDeviceController extends Controller
                 ['label' => 'Absensi', 'url' => url('/absensi')],
                 ['label' => 'Perangkat Scan', 'url' => url('/absensi/perangkat-scan')],
                                 [
-                    'label' => htmlspecialchars($perangkat['nama_perangkat'],
-                    ENT_QUOTES), 'url' => null,
+                    'label' => htmlspecialchars(
+                        $perangkat['nama_perangkat'],
+                        ENT_QUOTES
+                    ), 'url' => null,
                 ],
             ],
         ], ['perangkatScan']);

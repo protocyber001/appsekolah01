@@ -156,8 +156,7 @@ class LaporanDinasModel extends Model
         int $tahunAjaranId,
         ?int $bulan = null,
         ?int $tahun = null,
-    ): array
-    {
+    ): array {
         $conditions = [
             "a.deleted_at IS NULL",
             "s.deleted_at IS NULL",

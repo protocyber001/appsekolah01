@@ -186,8 +186,7 @@ class WaliKelasModel extends Model
         int $guruId,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): array|false
-    {
+    ): array|false {
         $sql = "
             SELECT 
                 wk.id,
@@ -228,8 +227,7 @@ class WaliKelasModel extends Model
         int $kelasId,
         int $tahunAjaranId,
         int $excludeId = 0,
-    ): array|false
-    {
+    ): array|false {
         $sql = "
             SELECT
                 wk.id,

@@ -109,8 +109,7 @@ class KkmModel extends Model
         int $tahunAjaranId,
         float $nilaiKkm,
         ?string $keterangan = null,
-    ): bool
-    {
+    ): bool {
         // Validasi nilai KKM
         if ($nilaiKkm < 0 || $nilaiKkm > 100) {
             throw new \Exception("Nilai KKM harus antara 0-100");
@@ -225,8 +224,7 @@ class KkmModel extends Model
     public function duplicateKkmFromTahunAjaran(
         int $sourceTahunAjaranId,
         int $targetTahunAjaranId,
-    ): int
-    {
+    ): int {
         // Insert KKM dari source ke target, abaikan yang sudah ada
         $sql = "
             INSERT IGNORE INTO {$this->table} (mapel_id, tahun_ajaran_id,

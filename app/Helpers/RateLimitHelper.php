@@ -26,8 +26,7 @@ class RateLimitHelper
         string $key,
         int $maxAttempts = 10,
         int $windowSeconds = 60,
-    ): array
-    {
+    ): array {
         // Initialize session storage
         if (!isset($_SESSION['rate_limit'])) {
             $_SESSION['rate_limit'] = [];
@@ -96,8 +95,7 @@ class RateLimitHelper
         string $key,
         int $maxAttempts = 10,
         int $windowSeconds = 60,
-    ): array
-    {
+    ): array {
         $now = time();
         $limitKey = "rl_{$key}";
         $limitData = $_SESSION['rate_limit'][$limitKey] ?? null;

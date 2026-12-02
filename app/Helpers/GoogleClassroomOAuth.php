@@ -20,8 +20,7 @@ class GoogleClassroomOAuth
         string $clientId,
         string $redirectUri,
         array $scopes = [],
-    ): string
-    {
+    ): string {
         $defaultScopes = [
             // Courses — full manage (create, update, list)
             'https://www.googleapis.com/auth/classroom.courses',
@@ -58,8 +57,7 @@ class GoogleClassroomOAuth
         string $clientId,
         string $clientSecret,
         string $redirectUri,
-    ): ?array
-    {
+    ): ?array {
         $payload = [
             'code' => $code,
             'client_id' => $clientId,
@@ -89,8 +87,7 @@ class GoogleClassroomOAuth
         string $refreshToken,
         ?string $clientId = null,
         ?string $clientSecret = null,
-    ): ?array
-    {
+    ): ?array {
         // Get credentials from settings if not provided
         if (!$clientId || !$clientSecret) {
             $settings = (new GoogleClassroomSettingsModel())->getCurrent();

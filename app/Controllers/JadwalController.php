@@ -792,8 +792,7 @@ class JadwalController extends Controller
         string $hari,
         string $jamMulai,
         string $jamSelesai,
-    ): array
-    {
+    ): array {
         $errors = [];
 // Log semua input untuk debugging
         error_log('JadwalController::validateJadwalInput - Input validation:');

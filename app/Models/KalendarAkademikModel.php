@@ -55,8 +55,7 @@ class KalendarAkademikModel extends Model
         int $tahunAjaranId,
         string $dateStart,
         string $dateEnd,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT 
                 'kalender' as event_type,

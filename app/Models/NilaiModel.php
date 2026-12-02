@@ -566,8 +566,7 @@ class NilaiModel extends Model
         int $mapelId,
         int $tahunAjaranId,
         int $inputBy,
-    ): bool
-    {
+    ): bool {
         try {
             $this->pdo->beginTransaction();
 
@@ -998,8 +997,7 @@ class NilaiModel extends Model
         int $kelasId,
         int $tahunAjaranId,
         int $limit = 25,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT
                 s.id                                                                   AS siswa_id,
@@ -1074,8 +1072,7 @@ class NilaiModel extends Model
         int $guruId,
         int $tahunAjaranId,
         int $limit = 25,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT
                 s.id                                    AS siswa_id,

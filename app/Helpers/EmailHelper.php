@@ -27,8 +27,7 @@ class EmailHelper
         string $email,
         int $calonId,
         string $verificationToken,
-    ): bool
-    {
+    ): bool {
         try {
             $subject = "Verifikasi Email - Pendaftaran PPDB";
 
@@ -225,8 +224,7 @@ class EmailHelper
         string $to,
         string $subject,
         string $htmlBody,
-    ): void
-    {
+    ): void {
         error_log("[logVerificationEmail] Called for: $to");
         try {
             $logFile = defined('STORAGE_PATH')
@@ -317,8 +315,7 @@ class EmailHelper
         string $htmlBody,
         string $apiUrl,
         string $fromEmail,
-    ): bool
-    {
+    ): bool {
         try {
             $postData = http_build_query([
                 'from'      => $fromEmail,
@@ -374,8 +371,7 @@ class EmailHelper
     private static function buildVerificationEmailBody(
         string $email,
         string $verificationLink,
-    ): string
-    {
+    ): string {
         $schoolName = $_ENV['APP_NAME'] ?? 'Sistem Manajemen Sekolah';
         $currentYear = date('Y');
 

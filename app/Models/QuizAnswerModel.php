@@ -120,8 +120,7 @@ class QuizAnswerModel extends Model
         bool $isCorrect,
         ?int $pointsEarned = null,
         ?int $gradedBy = null,
-    ): bool
-    {
+    ): bool {
         $stmt = $this->pdo->prepare("
             UPDATE quiz_answers
             SET is_correct = :is_correct,

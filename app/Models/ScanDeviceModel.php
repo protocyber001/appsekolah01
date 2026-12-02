@@ -95,8 +95,7 @@ class ScanDeviceModel extends Model
         string $namaPerangkat,
         int $registeredBy,
         string $catatan = '',
-    ): array
-    {
+    ): array {
         $pairingToken   = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
 // device_token diisi placeholder sementara — akan di-replace saat pairing selesai

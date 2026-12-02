@@ -326,8 +326,7 @@ class GoogleClassroomSettingsModel extends Model
         string $action,
         ?array $payload,
         string $fallbackMessage,
-    ): string
-    {
+    ): string {
         if ($payload === null) {
             return $fallbackMessage !== '' ? $fallbackMessage : '-';
         }
@@ -387,8 +386,7 @@ class GoogleClassroomSettingsModel extends Model
         ?array $payload,
         int $processed,
         int $failed,
-    ): string
-    {
+    ): string {
         if ($action === 'grades_sync' && $payload !== null) {
             $synced = (int)($payload['grades_synced'] ?? 0);
             $skipped = (int)($payload['grades_skipped'] ?? 0);

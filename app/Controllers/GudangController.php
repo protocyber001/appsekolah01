@@ -433,8 +433,7 @@ class GudangController extends Controller
         string $search = '',
         string $dateFrom = '',
         string $dateTo = '',
-    ): array
-    {
+    ): array {
         // Skip if table doesn't exist
         if (!$this->tableExists($tabel)) {
             error_log("GudangController::getDeletedItems - table '{$tabel}' does not exist");

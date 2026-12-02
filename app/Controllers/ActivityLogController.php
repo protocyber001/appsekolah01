@@ -332,16 +332,17 @@ class ActivityLogController extends Controller
 
         // Header
                 fputcsv(
-            $output, ['ID',
-            'User',
-            'Email',
-            'Aksi',
-            'Modul',
-            'Record ID',
-            'Keterangan',
-            'IP Address',
-            'Waktu'],
-        );
+                    $output,
+                    ['ID',
+                    'User',
+                    'Email',
+                    'Aksi',
+                    'Modul',
+                    'Record ID',
+                    'Keterangan',
+                    'IP Address',
+                    'Waktu'],
+                );
 // Data
         foreach ($logs as $log) {
             fputcsv($output, [

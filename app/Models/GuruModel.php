@@ -107,8 +107,7 @@ class GuruModel extends Model
         int $perPage = 20,
         array $conditions = [],
         string $orderBy = 'id DESC',
-    ): array
-    {
+    ): array {
         // Pastikan page minimal 1
         $page = max(1, $page);
 // Count total guru (tidak dihapus)
@@ -794,7 +793,8 @@ class GuruModel extends Model
         // Whitelist kolom yang boleh diupdate
             if (
                 in_array(
-                    $key, ['nip',
+                    $key,
+                    ['nip',
                     'gelar_depan',
                     'gelar_belakang',
                     'jenis_kelamin',

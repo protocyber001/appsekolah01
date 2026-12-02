@@ -20,8 +20,7 @@ class EmailVerificationModel extends Model
         int $userId,
         string $email,
         int $expiresIn = 3600,
-    ): string
-    {
+    ): string {
         // Hapus token lama yang belum terverifikasi
         $stmt = $this->pdo->prepare("
             DELETE FROM {$this->table}

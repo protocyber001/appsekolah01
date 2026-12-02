@@ -316,15 +316,19 @@ abstract class Controller
 
         error_log('Controller::validateCsrf - Checking CSRF tokens:');
                 error_log(
-            '- POST token: "' . substr($token,
-            0,
-            20) . '..." (length: ' . strlen($token) . ')',
-        );
+                    '- POST token: "' . substr(
+                        $token,
+                        0,
+                        20
+                    ) . '..." (length: ' . strlen($token) . ')',
+                );
                 error_log(
-            '- SESSION token: "' . substr($sessionToken,
-            0,
-            20) . '..." (length: ' . strlen($sessionToken) . ')',
-        );
+                    '- SESSION token: "' . substr(
+                        $sessionToken,
+                        0,
+                        20
+                    ) . '..." (length: ' . strlen($sessionToken) . ')',
+                );
         error_log('- $_POST keys: ' . implode(', ', array_keys($_POST ?? [])));
         error_log('- Session ID: ' . session_id());
         error_log('- Tokens match: ' . (hash_equals($sessionToken, $token) ? 'YES' : 'NO'));
@@ -480,8 +484,7 @@ abstract class Controller
         string $destination,
         array $allowedTypes = [],
         int $maxSize = 5242880,
-    ): string|false
-    {
+    ): string|false {
         // Validasi error upload
         if ($file['error'] !== UPLOAD_ERR_OK) {
             return false;

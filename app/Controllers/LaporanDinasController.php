@@ -501,9 +501,11 @@ class LaporanDinasController extends Controller
  * Build HTML PDF untuk Rekap Kehadiran
 */
     private function buildPdfRekapKehadiran(
-        array $rekap, ?array $ta, int $bulan, int $tahun,
-    ): string
-    {
+        array $rekap,
+        ?array $ta,
+        int $bulan,
+        int $tahun,
+    ): string {
         $rows = '';
         foreach ($rekap as $i => $r) {
             $rows .= '<tr>

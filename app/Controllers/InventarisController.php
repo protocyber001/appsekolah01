@@ -119,10 +119,11 @@ class InventarisController extends Controller
         ActivityLogger::created('inventaris', $id, $data);
 
                 Response::json(
-            ['success' => true,
-            'message' => 'Barang berhasil ditambahkan.',
-            'data' => ['id' => $id]], 201,
-        );
+                    ['success' => true,
+                    'message' => 'Barang berhasil ditambahkan.',
+                    'data' => ['id' => $id]],
+                    201,
+                );
     }
 
     // ──────────────────────────────────────────────────────────
@@ -403,9 +404,12 @@ class InventarisController extends Controller
         ]), $userId);
 
                 ActivityLogger::updated(
-            'inventaris', $id, $item, ['kondisi' => $kondisi,
-            'status' => $status],
-        );
+                    'inventaris',
+                    $id,
+                    $item,
+                    ['kondisi' => $kondisi,
+                    'status' => $status],
+                );
 
         Response::json(['success' => true, 'message' => 'Kondisi berhasil diperbarui.']);
     }
@@ -426,11 +430,15 @@ class InventarisController extends Controller
             'tahun_pengadaan'        => $this->getPost('tahun_pengadaan', '') ?: null,
             'sumber_dana'            => $this->getPost('sumber_dana', '') ?: null,
                         'harga_perolehan'        => (float) str_replace(
-                ['.',
-                ','], ['',
-                '.'], $this->getPost('harga_perolehan',
-                '0'),
-            ),
+                            ['.',
+                            ','],
+                            ['',
+                            '.'],
+                            $this->getPost(
+                                'harga_perolehan',
+                                '0'
+                            ),
+                        ),
             'jumlah'                 => max(1, (int) $this->getPost('jumlah', 1)),
             'satuan'                 => trim($this->getPost('satuan', 'unit')) ?: 'unit',
             'kondisi'                => $this->getPost('kondisi', 'baik'),

@@ -24,8 +24,7 @@ class SppModel extends Model
         int $tahun,
         int $tahunAjaranId,
         int $kelasId = 0,
-    ): array
-    {
+    ): array {
         $sql = "
             SELECT sp.id, sp.siswa_id, sp.tahun_ajaran_id, sp.bulan, sp.tahun,
                    sp.nominal, sp.tanggal_bayar, sp.status, sp.metode_bayar,
@@ -184,8 +183,7 @@ class SppModel extends Model
         int $bulan = 0,
         int $tahun = 0,
         int $kelasId = 0,
-    ): array
-    {
+    ): array {
         // Jika tidak ada parameter, gunakan bulan/tahun sekarang
         if ($bulan == 0) {
             $bulan = (int) date('n');
@@ -370,8 +368,7 @@ class SppModel extends Model
         int $tahun,
         int $tahunAjaranId,
         float $nominal,
-    ): int
-    {
+    ): int {
         try {
 // Start transaction
             $this->pdo->beginTransaction();

@@ -115,25 +115,28 @@ class ScanPortalController extends Controller
         $device = $this->deviceModel->findByDeviceToken($deviceToken);
         if (!$device) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Perangkat tidak dikenali. Lakukan pairing ulang.'], 403,
-            );
+                            ['success' => false,
+                            'message' => 'Perangkat tidak dikenali. Lakukan pairing ulang.'],
+                            403,
+                        );
         }
 
         if (!(bool)$device['is_active']) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Perangkat ini dinonaktifkan oleh admin.'], 403,
-            );
+                            ['success' => false,
+                            'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                            403,
+                        );
         }
 
         // Tahun ajaran aktif
         $tahunAjaran = $this->taModel->getAktif();
         if (!$tahunAjaran) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Tidak ada tahun ajaran aktif. Hubungi admin.'], 503,
-            );
+                            ['success' => false,
+                            'message' => 'Tidak ada tahun ajaran aktif. Hubungi admin.'],
+                            503,
+                        );
         }
 
         $tahunAjaranId = (int)$tahunAjaran['id'];
@@ -195,9 +198,10 @@ class ScanPortalController extends Controller
         $completed = $this->deviceModel->completePairing((int)$device['id'], $ip);
         if (!$completed) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Gagal mengaktifkan perangkat. Silakan coba lagi.'], 500,
-            );
+                            ['success' => false,
+                            'message' => 'Gagal mengaktifkan perangkat. Silakan coba lagi.'],
+                            500,
+                        );
         }
 
         // Return device_token untuk disimpan ke localStorage
@@ -221,9 +225,10 @@ class ScanPortalController extends Controller
         $qrToken     = trim($this->getPost('qr_token', ''));
         if (!$deviceToken || !$qrToken) {
                         $this->json(
-                ['success' => false,
-                'message' => 'device_token dan qr_token wajib diisi'], 422,
-            );
+                            ['success' => false,
+                            'message' => 'device_token dan qr_token wajib diisi'],
+                            422,
+                        );
         }
 
         // ── Validasi perangkat ─────────────────────────────────────────────────
@@ -234,9 +239,10 @@ class ScanPortalController extends Controller
 
         if (!(bool)$device['is_active']) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Perangkat ini dinonaktifkan oleh admin.'], 403,
-            );
+                            ['success' => false,
+                            'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                            403,
+                        );
         }
 
         // ── Lookup siswa by QR token ───────────────────────────────────────────
@@ -348,9 +354,10 @@ class ScanPortalController extends Controller
         ]);
         if (!$checkInId) {
                         $this->json(
-                ['success' => false,
-                'message' => 'Gagal menyimpan absensi. Silakan coba lagi.'], 500,
-            );
+                            ['success' => false,
+                            'message' => 'Gagal menyimpan absensi. Silakan coba lagi.'],
+                            500,
+                        );
         }
 
         // ── Catat penggunaan device ────────────────────────────────────────────

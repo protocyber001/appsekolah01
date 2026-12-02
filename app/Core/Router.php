@@ -39,8 +39,7 @@ class Router
         string $controller,
         string $action,
         array $middleware = [],
-    ): void
-    {
+    ): void {
         self::$routes[] = [
             'method'     => strtoupper($method),
             'path'       => $path,

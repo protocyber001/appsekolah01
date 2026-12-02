@@ -182,8 +182,7 @@ class LoginAttemptTracker
         string $ipAddress,
         string $lockedUntil,
         string $reason,
-    ): void
-    {
+    ): void {
         try {
             $query = "UPDATE {$this->table} 
                       SET locked_until = :locked_until, locked_reason = :reason
