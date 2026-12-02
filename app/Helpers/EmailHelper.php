@@ -123,8 +123,8 @@ class EmailHelper
             // Also send to TempEmail if configured
             $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
             if ($provider === 'tempemail') {
-                _URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
-                                $apiUrl = $_ENV['TEMPEMAIL_API
+                                $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+                ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
                 $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
                 self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail);
             }
@@ -188,8 +188,8 @@ class EmailHelper
         // Try TempEmail API (development)
         $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
         if ($provider === 'tempemail') {
-            _URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
-                        $apiUrl = $_ENV['TEMPEMAIL_API
+                        $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+            ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
             $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
 
             if (self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail)) {
