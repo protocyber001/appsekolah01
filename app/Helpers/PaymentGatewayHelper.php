@@ -43,7 +43,10 @@ class PaymentGatewayHelper
     /**
      * Create Snap transaction & return token
      *
-     * @param array $params { 'order_id': 'KWT-20260307-00001',  // Unique order ID 'gross_amount': 500000,             // Amount in IDR 'customer_name': 'Budi Santoso', 'customer_email': 'budi@example.com', 'customer_phone': '081234567890', 'item_details': [ ['id' => 'SPP-JAN', 'price' => 500000, 'quantity' => 1, 'name' => 'SPP Januari'] ] }
+     * @param array $params { 'order_id': 'KWT-20260307-00001',  // Unique order ID 'gross_amount':
+     * 500000,             // Amount in IDR 'customer_name': 'Budi Santoso', 'customer_email':
+     * 'budi@example.com', 'customer_phone': '081234567890', 'item_details': [ ['id' => 'SPP-JAN',
+     * 'price' => 500000, 'quantity' => 1, 'name' => 'SPP Januari'] ] }
      *
      * @return array { 'success': true, 'snapToken': 'abc123...', 'redirectUrl': '...' }
      */
@@ -100,7 +103,9 @@ class PaymentGatewayHelper
      *
      * @param string $orderId
      *
-     * @return array { 'status': 'settlement|pending|cancel|deny|expire', 'transactionStatus': '...', 'grossAmount': 500000, 'orderTime': '...', 'paymentType': 'credit_card|bank_transfer|gopay|...' }
+     * @return array { 'status': 'settlement|pending|cancel|deny|expire', 'transactionStatus':
+     * '...', 'grossAmount': 500000, 'orderTime': '...', 'paymentType':
+     * 'credit_card|bank_transfer|gopay|...' }
      */
     public static function checkPaymentStatus(string $orderId): array
     {
@@ -134,7 +139,12 @@ class PaymentGatewayHelper
      *
      * @return bool
      */
-    public static function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signature): bool
+    public static function verifySignature(
+        string $orderId,
+        string $statusCode,
+        string $grossAmount,
+        string $signature,
+    ): bool
     {
         self::init();
 // Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
@@ -146,7 +156,9 @@ class PaymentGatewayHelper
     /**
      * Process webhook notification dari Midtrans
      *
-     * @param array $notification { 'order_id': '...', 'transaction_status': 'settlement|pending|cancel|...', 'fraud_status': 'accept|deny', 'gross_amount': 500000, 'signature_key': '...' }
+     * @param array $notification { 'order_id': '...', 'transaction_status':
+     * 'settlement|pending|cancel|...', 'fraud_status': 'accept|deny', 'gross_amount': 500000,
+     * 'signature_key': '...' }
      *
      * @return array
      */

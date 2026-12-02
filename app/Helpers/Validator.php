@@ -214,7 +214,12 @@ class Validator
      *
      * @return bool True jika unique
      */
-    private function isUnique(string $table, string $column, mixed $value, mixed $exceptId = null): bool
+    private function isUnique(
+        string $table,
+        string $column,
+        mixed $value,
+        mixed $exceptId = null,
+    ): bool
     {
         try {
             require_once APP_PATH . '/Config/database.php';

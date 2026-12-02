@@ -28,7 +28,13 @@ class ExcelHelper
      *
      * @return void
      */
-    public static function download(array $headers, array $rows, string $filename, string $title = 'Laporan', array $meta = []): void
+    public static function download(
+        array $headers,
+        array $rows,
+        string $filename,
+        string $title = 'Laporan',
+        array $meta = [],
+    ): void
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();

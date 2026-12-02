@@ -77,7 +77,9 @@ class AuthMiddleware
      *
      * @return never
      */
-    private function handleUnauthenticated(string $message = 'Silakan login terlebih dahulu.'): never
+    private function handleUnauthenticated(
+        string $message = 'Silakan login terlebih dahulu.',
+    ): never
     {
         // Cek apakah ini request AJAX/API
         if ($this->isAjaxRequest() || $this->isApiRequest()) {

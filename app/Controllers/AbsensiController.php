@@ -154,7 +154,8 @@ class AbsensiController extends Controller
 
             $guruJadwalPertama = $this->model->getGuruJadwalPertama($kelasId, $hari, $tahunAjaran['id']);
             if (!$guruJadwalPertama || $guruJadwalPertama['guru_id'] != $guru['id']) {
-                $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari ' . $hari;
+                $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari '
+                    . $hari;
                 $this->redirect('/absensi');
                 return;
             }

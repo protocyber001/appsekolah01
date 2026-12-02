@@ -17,7 +17,8 @@ class Router
 {
     /**
      * Daftar routes yang terdaftar
-     * Format: ['method' => 'GET', 'path' => '/user/{id}', 'controller' => 'UserController', 'action' => 'show', 'middleware' => []]
+     * Format: ['method' => 'GET', 'path' => '/user/{id}', 'controller' => 'UserController',
+     * 'action' => 'show', 'middleware' => []]
      */
     private static array $routes = [];
 
@@ -32,7 +33,13 @@ class Router
      *
      * @return void
      */
-    public static function add(string $method, string $path, string $controller, string $action, array $middleware = []): void
+    public static function add(
+        string $method,
+        string $path,
+        string $controller,
+        string $action,
+        array $middleware = [],
+    ): void
     {
         self::$routes[] = [
             'method'     => strtoupper($method),

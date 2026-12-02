@@ -42,7 +42,10 @@ class LaporanController extends Controller
                 });
     // Redirect to respective laporan page with filters
                 $queryString = http_build_query($filterParams);
-                $redirectUrl = url('/laporan/' . $redirectTo) . ($queryString ? '?' . $queryString : '');
+                $redirectUrl = url('/laporan/'
+                    . $redirectTo)
+                    . ($queryString ? '?'
+                    . $queryString : '');
                 header('Location: ' . $redirectUrl);
                 exit;
             }
@@ -322,7 +325,13 @@ class LaporanController extends Controller
         //    Admin → nilai_siswa (behaviour lama)
         $mapelList = ($isGuru && $guruId && !empty($filter['kelas_id'])) ? $model->getMapelByKelasAndGuru($filter['kelas_id'], $filter['tahun_ajaran_id'] ?: null, $guruId) : $model->getMapelByKelas($filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null);
 // 4. Auto-select mapel pertama yang diampu guru (jika belum dipilih & bukan reload mapel)
-        if ($isGuru && $guruId && empty($filter['mapel_id']) && !empty($filter['kelas_id']) && !$reloadMapel) {
+        if (
+            $isGuru
+            && $guruId
+            && empty($filter['mapel_id'])
+            && !empty($filter['kelas_id'])
+            && !$reloadMapel
+        ) {
             if (!empty($mapelList)) {
                 $filter['mapel_id'] = (int)$mapelList[0]['id'];
             }

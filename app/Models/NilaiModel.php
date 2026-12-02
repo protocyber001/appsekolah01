@@ -60,7 +60,8 @@ class NilaiModel extends Model
 
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        // Fallback: jika kosong, ambil dari siswa yang pernah di kelas ini (tahun ajaran manapun) tetapi masih aktif
+        // Fallback: jika kosong, ambil dari siswa yang pernah di kelas ini (tahun ajaran manapun)
+        // tetapi masih aktif
         if (empty($rows)) {
             $sql2 = "
                 SELECT DISTINCT
@@ -554,7 +555,12 @@ class NilaiModel extends Model
      *
      * @return bool
      */
-    public function simpanNilaiBatch(array $nilaiList, int $mapelId, int $tahunAjaranId, int $inputBy): bool
+    public function simpanNilaiBatch(
+        array $nilaiList,
+        int $mapelId,
+        int $tahunAjaranId,
+        int $inputBy,
+    ): bool
     {
         try {
             $this->pdo->beginTransaction();
@@ -931,7 +937,8 @@ class NilaiModel extends Model
      *
      * @param int $tahunAjaranId
      *
-     * @return array [['kelas_nama' => '...', 'lulus' => 25, 'tidak_lulus' => 5, 'persentase_lulus' => 83.33], ...]
+     * @return array [['kelas_nama' => '...', 'lulus' => 25, 'tidak_lulus' => 5, 'persentase_lulus'
+     * => 83.33], ...]
      */
     public function getStatistikKetuntasanPerKelas(int $tahunAjaranId): array
     {
@@ -967,9 +974,14 @@ class NilaiModel extends Model
      * @param int $tahunAjaranId ID tahun ajaran aktif
      * @param int $limit         Maks baris dikembalikan (default 25)
      *
-     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'total_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
+     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'total_mapel',
+     * 'total_expected', 'total_terisi', 'jumlah_kosong']
      */
-    public function getSiswaKelasNilaiKosong(int $kelasId, int $tahunAjaranId, int $limit = 25): array
+    public function getSiswaKelasNilaiKosong(
+        int $kelasId,
+        int $tahunAjaranId,
+        int $limit = 25,
+    ): array
     {
         $sql = "
             SELECT
@@ -1028,9 +1040,14 @@ class NilaiModel extends Model
      * @param int $tahunAjaranId ID tahun ajaran aktif
      * @param int $limit         Maks baris dikembalikan (default 25)
      *
-     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'nama_kelas', 'mapel_id', 'nama_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
+     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'nama_kelas',
+     * 'mapel_id', 'nama_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
      */
-    public function getSiswaMapelGuruNilaiKosong(int $guruId, int $tahunAjaranId, int $limit = 25): array
+    public function getSiswaMapelGuruNilaiKosong(
+        int $guruId,
+        int $tahunAjaranId,
+        int $limit = 25,
+    ): array
     {
         $sql = "
             SELECT

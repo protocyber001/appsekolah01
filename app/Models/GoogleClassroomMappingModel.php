@@ -87,7 +87,12 @@ class GoogleClassroomMappingModel extends Model
      * Used to reclaim UNIQUE slots held by soft-deleted rows.
      * Returns the row id.
      */
-    public function restoreMapping(int $id, int $kelasId, string $gcId, string $syncStatus = 'pending'): bool
+    public function restoreMapping(
+        int $id,
+        int $kelasId,
+        string $gcId,
+        string $syncStatus = 'pending',
+    ): bool
     {
         $stmt = $this->pdo->prepare("
             UPDATE google_classroom_mapping

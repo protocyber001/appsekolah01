@@ -78,7 +78,8 @@ class InventarisModel extends Model
         $params = [];
 
         if (!empty($search)) {
-            $where[]          = '(i.nama_barang LIKE :search OR i.kode_barang LIKE :search OR i.lokasi LIKE :search)';
+            $where[]          = '(i.nama_barang LIKE :search OR i.kode_barang LIKE :search OR i.lokasi LIKE . '
+                . ':search)'
             $params[':search'] = '%' . $search . '%';
         }
         if (!empty($kategori)) {

@@ -53,7 +53,11 @@ class QrCodeHelper
      *
      * @return string JavaScript code untuk render QR
      */
-    public static function generateQrImageJs(string $data, string $containerId = 'qrcode', int $size = 250): string
+    public static function generateQrImageJs(
+        string $data,
+        string $containerId = 'qrcode',
+        int $size = 250,
+    ): string
     {
         $data = htmlspecialchars(json_encode($data), ENT_QUOTES, 'UTF-8');
         return <<<JS

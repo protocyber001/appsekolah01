@@ -19,7 +19,12 @@ class SppModel extends Model
 /**
      * Ambil SPP berdasarkan bulan, tahun, dengan filter kelas
 */
-    public function getByBulanTahun(int $bulan, int $tahun, int $tahunAjaranId, int $kelasId = 0): array
+    public function getByBulanTahun(
+        int $bulan,
+        int $tahun,
+        int $tahunAjaranId,
+        int $kelasId = 0,
+    ): array
     {
         $sql = "
             SELECT sp.id, sp.siswa_id, sp.tahun_ajaran_id, sp.bulan, sp.tahun,
@@ -174,7 +179,12 @@ class SppModel extends Model
     /**
      * Ambil statistik dashboard untuk bulan ini
 */
-    public function getStatistikDashboard(int $tahunAjaranId, int $bulan = 0, int $tahun = 0, int $kelasId = 0): array
+    public function getStatistikDashboard(
+        int $tahunAjaranId,
+        int $bulan = 0,
+        int $tahun = 0,
+        int $kelasId = 0,
+    ): array
     {
         // Jika tidak ada parameter, gunakan bulan/tahun sekarang
         if ($bulan == 0) {
@@ -353,7 +363,12 @@ class SppModel extends Model
      *
      * @return int Jumlah tagihan yang dibuat
      */
-    public function generateTagihanBulanan(int $bulan, int $tahun, int $tahunAjaranId, float $nominal): int
+    public function generateTagihanBulanan(
+        int $bulan,
+        int $tahun,
+        int $tahunAjaranId,
+        float $nominal,
+    ): int
     {
         try {
 // Start transaction
@@ -514,7 +529,8 @@ class SppModel extends Model
      *
      * @param int $tahunAjaranId
      *
-     * @return array [['kelas_nama' => '...', 'lunas' => 20, 'belum' => 5, 'persentase_lunas' => 80], ...]
+     * @return array [['kelas_nama' => '...', 'lunas' => 20, 'belum' => 5, 'persentase_lunas' =>
+     * 80], ...]
      */
     public function getStatistikSppPerKelas(int $tahunAjaranId): array
     {

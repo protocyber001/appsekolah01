@@ -515,7 +515,8 @@ class PengumumanModel extends Model
     /**
      * Hitung pengumuman per status (untuk dashboard stats)
      *
-     * @return array Array dengan key status, value count contoh: ['draft' => 5, 'publish' => 12, 'archive' => 3]
+     * @return array Array dengan key status, value count contoh: ['draft' => 5, 'publish' => 12,
+     * 'archive' => 3]
      */
     public function countByStatus(): array
     {

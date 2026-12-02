@@ -510,7 +510,8 @@ class ChatController extends Controller
                 // BLOCK: Siswa tidak boleh membuat japri (individual chat)
                 // Semua komunikasi harus melalui grup (class_group, subject_group, broadcast)
                 if ($userRole === 'siswa') {
-                    return Response::error('Siswa hanya bisa berkomunikasi melalui grup kelas, grup mapel, atau grup guru. Percakapan pribadi tidak diperbolehkan.', 403);
+                    return Response::error('Siswa hanya bisa berkomunikasi melalui grup kelas, grup mapel, atau . ', 403)
+                        . 'grup guru. Percakapan pribadi tidak diperbolehkan.'
                 }
 
                 $targetId = (int) ($input['target_user_id'] ?? 0);
@@ -1136,7 +1137,11 @@ class ChatController extends Controller
                 // Fallback: simpan lokal jika host gratis tidak tersedia / gagal
                 if (empty($attachmentPath)) {
     // Simpan di public/storage/messages agar bisa diakses via URL /storage/messages/*
-                    $uploadDir = PUBLIC_PATH . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'messages';
+                    $uploadDir = PUBLIC_PATH
+                        . DIRECTORY_SEPARATOR
+                        . 'storage'
+                        . DIRECTORY_SEPARATOR
+                        . 'messages';
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0755, true);
                     }
@@ -1311,7 +1316,10 @@ class ChatController extends Controller
     private function resolveUserFotoUrl(string $fotoRaw, string $role = ''): string
     {
         $fotoRaw = trim($fotoRaw);
-        if ($fotoRaw === '' || in_array(strtolower($fotoRaw), ['null', 'undefined', 'none', '-', '0'], true)) {
+        if (
+            $fotoRaw === ''
+            || in_array(strtolower($fotoRaw), ['null', 'undefined', 'none', '-', '0'], true)
+        ) {
             return url('/assets/img/avatar-placeholder.png');
         }
 
@@ -1368,8 +1376,18 @@ class ChatController extends Controller
         $normalized = ltrim($path, '/');
         if (str_starts_with($normalized, 'storage/messages/')) {
             $relativeFile = substr($normalized, strlen('storage/messages/'));
-            $publicFile = PUBLIC_PATH . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'messages' . DIRECTORY_SEPARATOR . $relativeFile;
-            $legacyFile = STORAGE_PATH . DIRECTORY_SEPARATOR . 'messages' . DIRECTORY_SEPARATOR . $relativeFile;
+            $publicFile = PUBLIC_PATH
+                . DIRECTORY_SEPARATOR
+                . 'storage'
+                . DIRECTORY_SEPARATOR
+                . 'messages'
+                . DIRECTORY_SEPARATOR
+                . $relativeFile;
+            $legacyFile = STORAGE_PATH
+                . DIRECTORY_SEPARATOR
+                . 'messages'
+                . DIRECTORY_SEPARATOR
+                . $relativeFile;
             if (!is_file($publicFile) && is_file($legacyFile)) {
                 $publicDir = dirname($publicFile);
                 if (!is_dir($publicDir)) {

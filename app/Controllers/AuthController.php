@@ -114,7 +114,9 @@ class AuthController extends Controller
                 );
             } else {
                 $remaining = 3 - $result['attempts'];
-                $_SESSION['flash_error'] = 'Email atau password salah. (' . $remaining . ' percobaan tersisa)';
+                $_SESSION['flash_error'] = 'Email atau password salah. ('
+                    . $remaining
+                    . ' percobaan tersisa)';
             }
             error_log('[LOGIN FAILED] Email not found: ' . $email);
             $this->redirect('/login');
@@ -137,7 +139,9 @@ class AuthController extends Controller
                 );
             } else {
                 $remaining = 3 - $result['attempts'];
-                $_SESSION['flash_error'] = 'Email atau password salah. (' . $remaining . ' percobaan tersisa)';
+                $_SESSION['flash_error'] = 'Email atau password salah. ('
+                    . $remaining
+                    . ' percobaan tersisa)';
             }
             error_log('[LOGIN FAILED] Password mismatch for: ' . $email);
             $this->redirect('/login');
@@ -206,7 +210,9 @@ class AuthController extends Controller
         $userModel->update($user['id'], ['last_login' => date('Y-m-d H:i:s')]);
         // Log login activity (manual login dengan email)
         ActivityLogger::login($user['id'], 'manual', $user['email']);
-        $_SESSION['flash_success'] = 'Login berhasil! Selamat datang, ' . htmlspecialchars($user['nama_lengkap']) . '.';
+        $_SESSION['flash_success'] = 'Login berhasil! Selamat datang, '
+            . htmlspecialchars($user['nama_lengkap'])
+            . '.';
 
         // Redirect ke halaman yang diminta sebelum session habis (jika ada)
         // Fallback ke dashboard jika tidak ada
@@ -227,7 +233,8 @@ class AuthController extends Controller
      * Middleware: auth
      *
      * Setelah logout, user akan di-redirect ke halaman yang sedang diakses sebelum logout.
-     * Contoh: logout dari /absensi/rekap → di-redirect ke /login → login → kembali ke /absensi/rekap
+     * Contoh: logout dari /absensi/rekap → di-redirect ke /login → login → kembali ke
+     * /absensi/rekap
 */
     public function logout(): void
     {

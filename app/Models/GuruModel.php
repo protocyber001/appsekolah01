@@ -101,7 +101,12 @@ class GuruModel extends Model
      *
      * @return array ['data' => [], 'total' => n, 'page' => n, 'per_page' => n]
      */
-    public function paginate(int $page = 1, int $perPage = 20, array $conditions = [], string $orderBy = 'id DESC'): array
+    public function paginate(
+        int $page = 1,
+        int $perPage = 20,
+        array $conditions = [],
+        string $orderBy = 'id DESC',
+    ): array
     {
         // Pastikan page minimal 1
         $page = max(1, $page);
@@ -780,7 +785,9 @@ class GuruModel extends Model
 // Tidak ada field valid untuk diupdate
         }
 
-        $sql = "UPDATE guru SET " . implode(', ', $setClauses) . ", updated_at = NOW() WHERE user_id = :user_id";
+        $sql = "UPDATE guru SET "
+            . implode(', ', $setClauses)
+            . ", updated_at = NOW() WHERE user_id = :user_id";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }

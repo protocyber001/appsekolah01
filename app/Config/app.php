@@ -76,7 +76,9 @@ if (!defined('APP_ENV')) {
 if (!defined('APP_URL')) {
     $configuredAppUrl = trim($_ENV['APP_URL'] ?? '');
     $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    $host = $_SERVER['HTTP_HOST'] ?? ('localhost' . (!empty($_ENV['APP_PORT']) ? ':' . $_ENV['APP_PORT'] : ''));
+    $host = $_SERVER['HTTP_HOST'] ?? ('localhost'
+        . (!empty($_ENV['APP_PORT']) ? ':'
+        . $_ENV['APP_PORT'] : ''));
 
     define(
         'APP_URL',

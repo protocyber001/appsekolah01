@@ -392,7 +392,12 @@ abstract class Model
      *
      * @return array ['data' => [], 'total' => n, 'page' => n, 'per_page' => n, 'last_page' => n]
      */
-    public function paginate(int $page = 1, int $perPage = 20, array $conditions = [], string $orderBy = 'id DESC'): array
+    public function paginate(
+        int $page = 1,
+        int $perPage = 20,
+        array $conditions = [],
+        string $orderBy = 'id DESC',
+    ): array
     {
         // Pastikan page minimal 1
         $page = max(1, $page);

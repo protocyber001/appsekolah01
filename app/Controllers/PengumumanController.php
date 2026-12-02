@@ -69,7 +69,8 @@ class PengumumanController extends Controller
             $pengumuman = $this->model->getAllWithFilter($filter, $limit, $offset);
             $totalData = $this->model->countAll($filter);
         } else {
-        // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement pagination)
+        // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement
+        // pagination)
             $pengumuman = $this->model->getForUser($userRole, $kelasId);
             $totalData = count($pengumuman);
         // Slice untuk pagination
@@ -167,7 +168,11 @@ class PengumumanController extends Controller
         }
 
         // Validasi tanggal kadaluarsa >= tanggal publish
-        if (!empty($tanggalPublish) && !empty($tanggalKadaluarsa) && $tanggalKadaluarsa < $tanggalPublish) {
+        if (
+            !empty($tanggalPublish)
+            && !empty($tanggalKadaluarsa)
+            && $tanggalKadaluarsa < $tanggalPublish
+        ) {
             $errors['tanggal_kadaluarsa'] = 'Tanggal kadaluarsa harus >= tanggal publish.';
         }
 
@@ -391,7 +396,11 @@ class PengumumanController extends Controller
         }
 
         // Validasi tanggal kadaluarsa >= tanggal publish
-        if (!empty($tanggalPublish) && !empty($tanggalKadaluarsa) && $tanggalKadaluarsa < $tanggalPublish) {
+        if (
+            !empty($tanggalPublish)
+            && !empty($tanggalKadaluarsa)
+            && $tanggalKadaluarsa < $tanggalPublish
+        ) {
             $errors['tanggal_kadaluarsa'] = 'Tanggal kadaluarsa harus >= tanggal publish.';
         }
 

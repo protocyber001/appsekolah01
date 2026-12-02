@@ -166,7 +166,9 @@ class MateriModel extends Model
             return false;
         }
 
-        $sql = "UPDATE materi SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE materi SET "
+            . implode(', ', $updates)
+            . ", updated_at = NOW() WHERE id = :id AND deleted_at IS NULL";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }

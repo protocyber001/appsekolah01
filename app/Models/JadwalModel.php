@@ -223,7 +223,14 @@ class JadwalModel extends Model
      *
      * @return bool True jika ada benturan
      */
-    public function cekBenturan(int $kelasId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): bool
+    public function cekBenturan(
+        int $kelasId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): bool
     {
         try {
             $sql = "
@@ -276,7 +283,14 @@ class JadwalModel extends Model
      *
      * @return bool True jika ada benturan
      */
-    public function cekBenturanGuru(int $guruId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): bool
+    public function cekBenturanGuru(
+        int $guruId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): bool
     {
         try {
             $sql = "
@@ -477,7 +491,12 @@ class JadwalModel extends Model
      *
      * @return bool True jika berhasil update
      */
-    public function updatePosition(int $id, string $hari, string $jamMulai, string $jamSelesai): bool
+    public function updatePosition(
+        int $id,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+    ): bool
     {
         $sql = "
             UPDATE jadwal_pelajaran
@@ -502,7 +521,14 @@ class JadwalModel extends Model
     /**
      * Ambil data jadwal yang benturan (kelas)
 */
-    public function ambilBenturan(int $kelasId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): array
+    public function ambilBenturan(
+        int $kelasId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array
     {
         $sql = "
             SELECT 
@@ -542,7 +568,14 @@ class JadwalModel extends Model
     /**
      * Ambil data jadwal untuk guru yang benturan
 */
-    public function ambilBenturanGuru(int $guruId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): array
+    public function ambilBenturanGuru(
+        int $guruId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array
     {
         $sql = "
             SELECT 

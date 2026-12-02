@@ -71,7 +71,8 @@ class LaporanDinasModel extends Model
     /**
      * Rata-rata nilai dan tingkat kelulusan per kelas per mata pelajaran.
      *
-     * @return array [{ kelas_id, nama_kelas, nama_mapel, rata_rata, jumlah_lulus, jumlah_siswa, persen_lulus }]
+     * @return array [{ kelas_id, nama_kelas, nama_mapel, rata_rata, jumlah_lulus, jumlah_siswa,
+     * persen_lulus }]
      */
     public function getRekapAkademikPerKelas(int $tahunAjaranId): array
     {
@@ -142,9 +143,14 @@ class LaporanDinasModel extends Model
      * @param int|null $bulan   (0 = semua bulan)
      * @param int|null $tahun
      *
-     * @return array [{ kelas_id, nama_kelas, tingkat, total_hadir, total_sakit, total_izin, total_alpa, total_hari, persen_hadir }]
+     * @return array [{ kelas_id, nama_kelas, tingkat, total_hadir, total_sakit, total_izin,
+     * total_alpa, total_hari, persen_hadir }]
      */
-    public function getRekapKehadiranPerKelas(int $tahunAjaranId, ?int $bulan = null, ?int $tahun = null): array
+    public function getRekapKehadiranPerKelas(
+        int $tahunAjaranId,
+        ?int $bulan = null,
+        ?int $tahun = null,
+    ): array
     {
         $conditions = [
             "a.deleted_at IS NULL",

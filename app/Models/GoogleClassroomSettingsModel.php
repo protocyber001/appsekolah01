@@ -318,7 +318,11 @@ class GoogleClassroomSettingsModel extends Model
         return $result;
     }
 
-    private function formatSyncLogSummary(string $action, ?array $payload, string $fallbackMessage): string
+    private function formatSyncLogSummary(
+        string $action,
+        ?array $payload,
+        string $fallbackMessage,
+    ): string
     {
         if ($payload === null) {
             return $fallbackMessage !== '' ? $fallbackMessage : '-';
@@ -374,7 +378,12 @@ class GoogleClassroomSettingsModel extends Model
             : ($fallbackMessage !== '' ? $fallbackMessage : '-');
     }
 
-    private function formatSyncLogRecords(string $action, ?array $payload, int $processed, int $failed): string
+    private function formatSyncLogRecords(
+        string $action,
+        ?array $payload,
+        int $processed,
+        int $failed,
+    ): string
     {
         if ($action === 'grades_sync' && $payload !== null) {
             $synced = (int)($payload['grades_synced'] ?? 0);

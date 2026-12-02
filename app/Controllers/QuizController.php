@@ -28,7 +28,8 @@ class QuizController
      * Called from MateriController::store() when tipe='kuis'
      *
      * @param int $materiId
-     * @param array $quizData [ 'questions' => [ 0 => ['text' => '...', 'type' => 'multiple_choice', 'options' => ['A' => 'text', 'B' => '...'], 'correct' => 'A', 'points' => 10], ... ] ]
+     * @param array $quizData [ 'questions' => [ 0 => ['text' => '...', 'type' => 'multiple_choice',
+     * 'options' => ['A' => 'text', 'B' => '...'], 'correct' => 'A', 'points' => 10], ... ] ]
      *
      * @return bool
      */
@@ -168,7 +169,8 @@ class QuizController
      * @param int $submissionId
      * @param int $materiId
      *
-     * @return array ['total_questions' => ..., 'answered' => ..., 'correct' => ..., 'score' => ..., 'percentage' => ..., 'questions' => [...]]
+     * @return array ['total_questions' => ..., 'answered' => ..., 'correct' => ..., 'score' => ...,
+     * 'percentage' => ..., 'questions' => [...]]
      */
     public function getResults(int $submissionId, int $materiId): array
     {
@@ -222,7 +224,10 @@ class QuizController
                 }
 
                 // Add options for MCQ review
-                if ($q['question_type'] === 'multiple_choice' || $q['question_type'] === 'true_false') {
+                if (
+                    $q['question_type'] === 'multiple_choice'
+                    || $q['question_type'] === 'true_false'
+                ) {
                     $questionResult['options'] = $this->optionModel->getByQuestion($q['id']);
                 }
 
@@ -251,7 +256,12 @@ class QuizController
      *
      * @return bool
      */
-    public function gradeAnswer(int $answerId, bool $isCorrect, int $pointsEarned, ?int $gradedBy = null): bool
+    public function gradeAnswer(
+        int $answerId,
+        bool $isCorrect,
+        int $pointsEarned,
+        ?int $gradedBy = null,
+    ): bool
     {
         return $this->answerModel->gradeAnswer($answerId, $isCorrect, $pointsEarned, $gradedBy);
     }

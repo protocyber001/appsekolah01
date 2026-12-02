@@ -93,7 +93,10 @@ class InventarisController extends Controller
         $errors = $this->validateData($data);
 
         // Cek duplikat kode barang
-        if (empty($errors['kode_barang']) && $this->model->isKodeBarangExists($data['kode_barang'])) {
+        if (
+            empty($errors['kode_barang'])
+            && $this->model->isKodeBarangExists($data['kode_barang'])
+        ) {
             $errors['kode_barang'] = 'Kode barang sudah digunakan.';
         }
 
@@ -199,7 +202,10 @@ class InventarisController extends Controller
         $errors = $this->validateData($data);
 
         // Cek duplikat kode (abaikan id sendiri)
-        if (empty($errors['kode_barang']) && $this->model->isKodeBarangExists($data['kode_barang'], $id)) {
+        if (
+            empty($errors['kode_barang'])
+            && $this->model->isKodeBarangExists($data['kode_barang'], $id)
+        ) {
             $errors['kode_barang'] = 'Kode barang sudah digunakan.';
         }
 

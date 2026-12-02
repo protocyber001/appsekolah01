@@ -58,7 +58,11 @@ class QrLoginModel extends Model
      * @return array QR code data dari QrCodeGenerator::generate()
      * @throws Exception Jika QrCodeGenerator gagal
      */
-    public function generateQrForToken(string $token, int $size = 250, string $hostSelection = 'localhost'): array
+    public function generateQrForToken(
+        string $token,
+        int $size = 250,
+        string $hostSelection = 'localhost',
+    ): array
     {
         if (empty($token)) {
             throw new Exception('Invalid token for QR generation');
@@ -136,7 +140,12 @@ class QrLoginModel extends Model
      *
      * @return bool Success status
      */
-    public function confirmLogin(string $token, int $userId, ?string $userAgent = null, ?string $ipAddress = null): bool
+    public function confirmLogin(
+        string $token,
+        int $userId,
+        ?string $userAgent = null,
+        ?string $ipAddress = null,
+    ): bool
     {
         $hash = hash('sha256', $token);
 // Validasi: token harus exist, pending, dan belum expired
@@ -244,7 +253,8 @@ class QrLoginModel extends Model
     /**
      * Get statistics untuk monitoring
      *
-     * @return array ['total' => int, 'pending' => int, 'confirmed' => int, 'expired' => int, 'cancelled' => int]
+     * @return array ['total' => int, 'pending' => int, 'confirmed' => int, 'expired' => int,
+     * 'cancelled' => int]
      */
     public function getStats(): array
     {

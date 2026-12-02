@@ -476,7 +476,9 @@ class ForumDiskusiController extends Controller
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0755, true);
                     }
-                    $safeName = uniqid('fa_') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
+                    $safeName = uniqid('fa_')
+                        . '_'
+                        . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
                     $dest = $uploadDir . '/' . $safeName;
                     if (move_uploaded_file($file['tmp_name'], $dest)) {
                         $relPath = 'forum/' . date('Y/m/d') . '/' . $safeName;
@@ -502,7 +504,9 @@ class ForumDiskusiController extends Controller
             // 🔔 Notify ALL students in the class
             $currentUser = $this->authUser();
             $notifType = $parentId ? 'reply_comment' : 'new_comment';
-            $notifTitle = $parentId ? 'Balasan Komentar di ' . $forum['judul'] : 'Komentar Baru di ' . $forum['judul'];
+            $notifTitle = $parentId ? 'Balasan Komentar di '
+                . $forum['judul'] : 'Komentar Baru di '
+                . $forum['judul'];
             // Create snippet of konten (first 150 chars)
             $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
 
@@ -730,7 +734,10 @@ class ForumDiskusiController extends Controller
                     $creatorId = (int)$forum['created_by'];
 
                     // Skip: creator is the actor OR creator already in notified list
-                    if ($creatorId !== $excludeUserId && !in_array($creatorId, $notifiedUserIds, true)) {
+                    if (
+                        $creatorId !== $excludeUserId
+                        && !in_array($creatorId, $notifiedUserIds, true)
+                    ) {
                         $notificationModel->create(array_merge($notifData, [
                             'user_id' => $creatorId
                         ]));
@@ -768,7 +775,10 @@ class ForumDiskusiController extends Controller
             $tahunAjaranAktif = (new KelasModel())->getTahunAjaranAktif();
             $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : 0;
 
-            if (!$tahunAjaranId || !((new WaliKelasModel())->isWaliKelas($guru['id'], $kelasId, $tahunAjaranId))) {
+            if (
+                !$tahunAjaranId
+                || !((new WaliKelasModel())->isWaliKelas($guru['id'], $kelasId, $tahunAjaranId))
+            ) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
                 exit;

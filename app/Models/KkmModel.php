@@ -104,7 +104,12 @@ class KkmModel extends Model
      *
      * @return bool
      */
-    public function updateKkm(int $mapelId, int $tahunAjaranId, float $nilaiKkm, ?string $keterangan = null): bool
+    public function updateKkm(
+        int $mapelId,
+        int $tahunAjaranId,
+        float $nilaiKkm,
+        ?string $keterangan = null,
+    ): bool
     {
         // Validasi nilai KKM
         if ($nilaiKkm < 0 || $nilaiKkm > 100) {
@@ -217,7 +222,10 @@ class KkmModel extends Model
      *
      * @return int Jumlah record yang ditambahkan
      */
-    public function duplicateKkmFromTahunAjaran(int $sourceTahunAjaranId, int $targetTahunAjaranId): int
+    public function duplicateKkmFromTahunAjaran(
+        int $sourceTahunAjaranId,
+        int $targetTahunAjaranId,
+    ): int
     {
         // Insert KKM dari source ke target, abaikan yang sudah ada
         $sql = "

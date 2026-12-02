@@ -22,7 +22,11 @@ class RateLimitHelper
      *
      * @return array ['allowed' => bool, 'remaining' => int, 'reset_at' => unix_timestamp]
      */
-    public static function checkRateLimit(string $key, int $maxAttempts = 10, int $windowSeconds = 60): array
+    public static function checkRateLimit(
+        string $key,
+        int $maxAttempts = 10,
+        int $windowSeconds = 60,
+    ): array
     {
         // Initialize session storage
         if (!isset($_SESSION['rate_limit'])) {
@@ -88,7 +92,11 @@ class RateLimitHelper
      *
      * @return array Status saat ini
      */
-    public static function getStatus(string $key, int $maxAttempts = 10, int $windowSeconds = 60): array
+    public static function getStatus(
+        string $key,
+        int $maxAttempts = 10,
+        int $windowSeconds = 60,
+    ): array
     {
         $now = time();
         $limitKey = "rl_{$key}";

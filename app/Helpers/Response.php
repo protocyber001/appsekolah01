@@ -130,7 +130,9 @@ class Response
      *
      * @return never
      */
-    public static function unauthorized(string $message = 'Unauthorized. Silakan login terlebih dahulu.'): never
+    public static function unauthorized(
+        string $message = 'Unauthorized. Silakan login terlebih dahulu.',
+    ): never
     {
         self::error($message, 401);
     }
@@ -142,7 +144,9 @@ class Response
      *
      * @return never
      */
-    public static function forbidden(string $message = 'Forbidden. Anda tidak memiliki akses ke resource ini.'): never
+    public static function forbidden(
+        string $message = 'Forbidden. Anda tidak memiliki akses ke resource ini.',
+    ): never
     {
         self::error($message, 403);
     }
@@ -155,7 +159,10 @@ class Response
      *
      * @return never
      */
-    public static function validationError(string $message = 'Validasi gagal', array $errors = []): never
+    public static function validationError(
+        string $message = 'Validasi gagal',
+        array $errors = [],
+    ): never
     {
         self::error($message, 422, $errors);
     }
@@ -167,7 +174,9 @@ class Response
      *
      * @return never
      */
-    public static function serverError(string $message = 'Terjadi kesalahan server. Silakan coba lagi.'): never
+    public static function serverError(
+        string $message = 'Terjadi kesalahan server. Silakan coba lagi.',
+    ): never
     {
         self::error($message, 500);
     }

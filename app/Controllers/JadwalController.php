@@ -455,7 +455,11 @@ class JadwalController extends Controller
                 'deleted_by' => $_SESSION['user']['id']
             ]);
 // Log jadwal delete
-            $jadwalLabel = $jadwal['hari'] . ' ' . $jadwal['jam_mulai'] . '-' . $jadwal['jam_selesai'];
+            $jadwalLabel = $jadwal['hari']
+                . ' '
+                . $jadwal['jam_mulai']
+                . '-'
+                . $jadwal['jam_selesai'];
             ActivityLogger::deleted('jadwal', $id, $jadwalLabel);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil dipindah ke gudang');
@@ -605,7 +609,11 @@ class JadwalController extends Controller
                 if ($tahunAjaranAktif) {
                     $kelasData = $this->siswaModel->getKelasByUserId($_SESSION['user']['id'], $tahunAjaranAktif['id']);
                 // Jika jadwal tidak untuk kelas siswa, tolak akses
-                    if (!$kelasData || $jadwal['kelas_id'] != $kelasData['kelas_id'] || $jadwal['tahun_ajaran_id'] != $tahunAjaranAktif['id']) {
+                    if (
+                        !$kelasData
+                        || $jadwal['kelas_id'] != $kelasData['kelas_id']
+                        || $jadwal['tahun_ajaran_id'] != $tahunAjaranAktif['id']
+                    ) {
                         Response::error('Anda tidak memiliki akses ke jadwal ini', 403);
                         return;
                     }
@@ -710,7 +718,15 @@ class JadwalController extends Controller
      *
      * @return array
      */
-    private function validateJadwalInput(int $kelasId, int $mapelId, int $guruId, int $tahunAjaranId, string $hari, string $jamMulai, string $jamSelesai): array
+    private function validateJadwalInput(
+        int $kelasId,
+        int $mapelId,
+        int $guruId,
+        int $tahunAjaranId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+    ): array
     {
         $errors = [];
 // Log semua input untuk debugging
@@ -806,7 +822,12 @@ class JadwalController extends Controller
         }
 
         // Validasi jam_selesai > jam_mulai
-        if (!empty($jamMulai) && !empty($jamSelesai) && empty($errors['jam_mulai']) && empty($errors['jam_selesai'])) {
+        if (
+            !empty($jamMulai)
+            && !empty($jamSelesai)
+            && empty($errors['jam_mulai'])
+            && empty($errors['jam_selesai'])
+        ) {
             $mulai = strtotime($jamMulai);
             $selesai = strtotime($jamSelesai);
             error_log('Time comparison - jam_mulai: "' . $jamMulai . '" (' . $mulai . '), jam_selesai: "' . $jamSelesai . '" (' . $selesai . ')');
@@ -954,7 +975,8 @@ class JadwalController extends Controller
      *
      * @param array $jadwalList Data jadwal dari getAllWithDetail
      *
-     * @return array ['total_pelajaran' => N, 'jam_per_hari' => [...], 'total_jam', 'kelas_per_hari' => [...], 'total_kelas', 'pelajaran_per_hari' => [...]]
+     * @return array ['total_pelajaran' => N, 'jam_per_hari' => [...], 'total_jam', 'kelas_per_hari'
+     * => [...], 'total_kelas', 'pelajaran_per_hari' => [...]]
      */
     private function calculateJadwalStatistics(array $jadwalList): array
     {

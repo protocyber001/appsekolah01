@@ -85,9 +85,16 @@ class UserModel extends Model
      * @param int    $page   Halaman (mulai dari 1)
      * @param int    $perPage Jumlah per halaman
      *
-     * @return array ['data' => [], 'total' => int, 'page' => int, 'perPage' => int, 'totalPages' => int]
+     * @return array ['data' => [], 'total' => int, 'page' => int, 'perPage' => int, 'totalPages' =>
+     * int]
      */
-    public function getAllWithFilter(string $search = '', string $role = '', string $status = '', int $page = 1, int $perPage = 20): array
+    public function getAllWithFilter(
+        string $search = '',
+        string $role = '',
+        string $status = '',
+        int $page = 1,
+        int $perPage = 20,
+    ): array
     {
         $where  = ['u.deleted_at IS NULL'];
         $filterParams = [];

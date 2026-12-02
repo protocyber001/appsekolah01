@@ -16,7 +16,8 @@ class WaliKelasModel extends Model
  * Get all homeroom teachers with related data
  * Override parent getAll to provide custom filtering and joins
  *
- * @param array $conditions Filter conditions (renamed from $filter to match parent) Supports: tahun_ajaran_id, kelas_id, guru_id, include_deleted
+ * @param array $conditions Filter conditions (renamed from $filter to match parent) Supports:
+ * tahun_ajaran_id, kelas_id, guru_id, include_deleted
  * @param string $orderBy ORDER BY clause (ignored, using custom ORDER BY)
  *
  * @return array
@@ -181,7 +182,11 @@ class WaliKelasModel extends Model
      *
      * @return array|false Returns conflicting record if exists, false otherwise
      */
-    public function checkGuruTahunConflict(int $guruId, int $tahunAjaranId, int $excludeId = 0): array|false
+    public function checkGuruTahunConflict(
+        int $guruId,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array|false
     {
         $sql = "
             SELECT 
@@ -219,7 +224,11 @@ class WaliKelasModel extends Model
      *
      * @return array|false Returns conflicting active record if exists, false otherwise
      */
-    public function checkKelasTahunConflict(int $kelasId, int $tahunAjaranId, int $excludeId = 0): array|false
+    public function checkKelasTahunConflict(
+        int $kelasId,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array|false
     {
         $sql = "
             SELECT
@@ -322,7 +331,8 @@ class WaliKelasModel extends Model
      * Logic: mark old as ended, create new record
      *
      * @param int $id Current wali_kelas ID to update
-     * @param array $data Update data. If contains 'guru_id', will mark old as ended and create new. Otherwise will do standard update (used by parent class contract).
+     * @param array $data Update data. If contains 'guru_id', will mark old as ended and create new.
+     * Otherwise will do standard update (used by parent class contract).
      *
      * @return bool
      */

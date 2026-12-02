@@ -92,7 +92,11 @@ class ScanDeviceModel extends Model
      *
      * @return array ['id' => int, 'pairing_token' => string, 'pairing_expires_at' => string]
      */
-    public function createDevice(string $namaPerangkat, int $registeredBy, string $catatan = ''): array
+    public function createDevice(
+        string $namaPerangkat,
+        int $registeredBy,
+        string $catatan = '',
+    ): array
     {
         $pairingToken   = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));

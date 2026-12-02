@@ -149,7 +149,11 @@ class RoleMiddleware
      *
      * @return string HTML content
      */
-    private function fallback403Html(string $userName, string $userRole, array $allowedRoles): string
+    private function fallback403Html(
+        string $userName,
+        string $userRole,
+        array $allowedRoles,
+    ): string
     {
         $baseUrl = url('/dashboard');
         $rolesText = implode(', ', $allowedRoles);

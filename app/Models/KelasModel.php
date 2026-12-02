@@ -296,7 +296,12 @@ class KelasModel extends Model
      *
      * @return array
      */
-    public function paginateWithJumlahSiswa(int $page = 1, int $perPage = 20, ?string $search = null, ?int $tahunAjaranId = null): array
+    public function paginateWithJumlahSiswa(
+        int $page = 1,
+        int $perPage = 20,
+        ?string $search = null,
+        ?int $tahunAjaranId = null,
+    ): array
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
         if ($tahunAjaranId === null) {

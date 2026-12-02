@@ -378,7 +378,10 @@ class SppController extends Controller
         $bulanNama = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         $spp = [];
         foreach ($sppRaw as $row) {
-            $tanggalJatuhTempo = $row['tahun'] . '-' . str_pad($row['bulan'], 2, '0', STR_PAD_LEFT) . '-15';
+            $tanggalJatuhTempo = $row['tahun']
+                . '-'
+                . str_pad($row['bulan'], 2, '0', STR_PAD_LEFT)
+                . '-15';
         // 15th of the month
 
             $spp[] = array_merge($row, [
@@ -554,7 +557,10 @@ class SppController extends Controller
     private function buildKwitansiHtml(array $payment): string
     {
         // Generate reference number
-        $refNumber = 'KWT-' . date('Ymd', strtotime($payment['tanggal_bayar'])) . '-' . str_pad($payment['id'], 5, '0', STR_PAD_LEFT);
+        $refNumber = 'KWT-'
+            . date('Ymd', strtotime($payment['tanggal_bayar']))
+            . '-'
+            . str_pad($payment['id'], 5, '0', STR_PAD_LEFT);
 // Generate QR code data (untuk payment tracking)
         $qrData = "kwitansi_{$payment['id']}_" . $payment['nama_lengkap'];
         require_once __DIR__ . '/../Helpers/QrCodeGenerator.php';

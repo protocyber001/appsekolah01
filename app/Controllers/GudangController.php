@@ -370,7 +370,12 @@ class GudangController extends Controller
     /**
      * Get deleted items dari tabel tertentu
 */
-    private function getDeletedItems(string $tabel, string $search = '', string $dateFrom = '', string $dateTo = ''): array
+    private function getDeletedItems(
+        string $tabel,
+        string $search = '',
+        string $dateFrom = '',
+        string $dateTo = '',
+    ): array
     {
         // Skip if table doesn't exist
         if (!$this->tableExists($tabel)) {

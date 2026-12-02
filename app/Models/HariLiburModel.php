@@ -100,7 +100,8 @@ class HariLiburModel extends Model
     /**
      * Create hari libur
      *
-     * @param array $data { 'tahun_ajaran_id': 1, 'nama': 'Hari Raya Idul Fitri', 'tanggal': '2026-04-10', 'jenis': 'nasional', 'keterangan': '...' }
+     * @param array $data { 'tahun_ajaran_id': 1, 'nama': 'Hari Raya Idul Fitri', 'tanggal':
+     * '2026-04-10', 'jenis': 'nasional', 'keterangan': '...' }
      * @param int $userId
      *
      * @return int ID
@@ -150,7 +151,9 @@ class HariLiburModel extends Model
         }
 
         $updates[] = "updated_at = NOW()";
-        $sql = "UPDATE hari_libur SET " . implode(', ', $updates) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE hari_libur SET "
+            . implode(', ', $updates)
+            . " WHERE id = :id AND deleted_at IS NULL";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($bindings);
     }

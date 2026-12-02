@@ -27,7 +27,12 @@ class PdfHelper
      *
      * @return void
      */
-    public static function download(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
+    public static function download(
+        string $html,
+        string $filename,
+        string $orientation = 'portrait',
+        string $size = 'A4',
+    ): void
     {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);
@@ -52,7 +57,12 @@ class PdfHelper
      *
      * @return void
      */
-    public static function preview(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
+    public static function preview(
+        string $html,
+        string $filename,
+        string $orientation = 'portrait',
+        string $size = 'A4',
+    ): void
     {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);

@@ -23,7 +23,11 @@ class EmailHelper
      *
      * @return bool Success or failure
      */
-    public static function sendVerification(string $email, int $calonId, string $verificationToken): bool
+    public static function sendVerification(
+        string $email,
+        int $calonId,
+        string $verificationToken,
+    ): bool
     {
         try {
             $subject = "Verifikasi Email - Pendaftaran PPDB";
@@ -109,7 +113,10 @@ class EmailHelper
         // ═════════════════════════════════════════════════════════════════════
 
         // Always log verification emails for development
-        if (stripos($subject, 'Verifikasi Email') !== false || stripos($subject, 'Verification') !== false) {
+        if (
+            stripos($subject, 'Verifikasi Email') !== false
+            || stripos($subject, 'Verification') !== false
+        ) {
             self::logVerificationEmail($to, $subject, $htmlBody);
             error_log("Email logged to file for: $to");
 
@@ -204,7 +211,11 @@ class EmailHelper
      *
      * @return void
      */
-    private static function logVerificationEmail(string $to, string $subject, string $htmlBody): void
+    private static function logVerificationEmail(
+        string $to,
+        string $subject,
+        string $htmlBody,
+    ): void
     {
         error_log("[logVerificationEmail] Called for: $to");
         try {
@@ -285,7 +296,13 @@ class EmailHelper
      *
      * @return bool Success or failure
      */
-    private static function sendViaTempemail(string $to, string $subject, string $htmlBody, string $apiUrl, string $fromEmail): bool
+    private static function sendViaTempemail(
+        string $to,
+        string $subject,
+        string $htmlBody,
+        string $apiUrl,
+        string $fromEmail,
+    ): bool
     {
         try {
             $postData = http_build_query([
@@ -339,7 +356,10 @@ class EmailHelper
      *
      * @return string HTML email body
      */
-    private static function buildVerificationEmailBody(string $email, string $verificationLink): string
+    private static function buildVerificationEmailBody(
+        string $email,
+        string $verificationLink,
+    ): string
     {
         $schoolName = $_ENV['APP_NAME'] ?? 'Sistem Manajemen Sekolah';
         $currentYear = date('Y');

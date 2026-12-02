@@ -216,7 +216,13 @@ class PemeliharaanModel extends Model
     /**
      * Tambah riwayat status change
      */
-    public function addRiwayat(int $pemeliharaan_id, ?string $status_lama, string $status_baru, int $user_id, ?string $keterangan = null): void
+    public function addRiwayat(
+        int $pemeliharaan_id,
+        ?string $status_lama,
+        string $status_baru,
+        int $user_id,
+        ?string $keterangan = null,
+    ): void
     {
         $sql = "
             INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama, status_baru, user_id, keterangan, created_at)
@@ -252,7 +258,9 @@ class PemeliharaanModel extends Model
             $params[":{$key}"] = $value;
         }
 
-        $sql = "UPDATE {$this->table} SET " . implode(', ', $sets) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE {$this->table} SET "
+            . implode(', ', $sets)
+            . " WHERE id = :id AND deleted_at IS NULL";
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
@@ -261,7 +269,12 @@ class PemeliharaanModel extends Model
     /**
      * Update status dengan auto-logging
      */
-    public function updateStatus(int $id, string $status_baru, int $user_id, ?string $keterangan = null): bool
+    public function updateStatus(
+        int $id,
+        string $status_baru,
+        int $user_id,
+        ?string $keterangan = null,
+    ): bool
     {
         // Get old status
         $old = $this->getDetail($id);

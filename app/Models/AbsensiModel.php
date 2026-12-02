@@ -100,7 +100,11 @@ class AbsensiModel extends Model
      *
      * @return array|false
      */
-    public function getGuruJadwalPertama(int $kelasId, string $hari, int $tahunAjaranId): array|false
+    public function getGuruJadwalPertama(
+        int $kelasId,
+        string $hari,
+        int $tahunAjaranId,
+    ): array|false
     {
         $sql = "
             SELECT 
@@ -139,7 +143,12 @@ class AbsensiModel extends Model
      *
      * @return array|false
      */
-    public function getCheckInHariIni(int $siswaId, string $tanggal, int $kelasId, int $tahunAjaranId): array|false
+    public function getCheckInHariIni(
+        int $siswaId,
+        string $tanggal,
+        int $kelasId,
+        int $tahunAjaranId,
+    ): array|false
     {
         $stmt = $this->pdo->prepare("
             SELECT id, status, waktu_check_in, keterangan
@@ -166,7 +175,8 @@ class AbsensiModel extends Model
      * Status default 'hadir', tipe_absensi 'harian'.
      * Kolom waktu_check_in, scan_device_id, piket_guru_id diisi dari data QR.
      *
-     * @param array $data { siswa_id, kelas_id, tahun_ajaran_id, tanggal, scan_device_id, piket_guru_id (nullable) }
+     * @param array $data { siswa_id, kelas_id, tahun_ajaran_id, tanggal, scan_device_id,
+     * piket_guru_id (nullable) }
      *
      * @return int|false  ID absensi baru, atau false jika gagal
      */
@@ -230,7 +240,13 @@ class AbsensiModel extends Model
      *
      * @return bool
      */
-    public function simpanAbsensiBatch(array $absensiList, int $kelasId, string $tanggal, int $tahunAjaranId, int $inputBy): bool
+    public function simpanAbsensiBatch(
+        array $absensiList,
+        int $kelasId,
+        string $tanggal,
+        int $tahunAjaranId,
+        int $inputBy,
+    ): bool
     {
         try {
             $this->pdo->beginTransaction();
@@ -501,7 +517,11 @@ class AbsensiModel extends Model
      *
      * @return array
      */
-    public function getStatistikByKelasAndTanggal(int $kelasId, string $tanggal, int $tahunAjaranId): array
+    public function getStatistikByKelasAndTanggal(
+        int $kelasId,
+        string $tanggal,
+        int $tahunAjaranId,
+    ): array
     {
         $sql = "
             SELECT
@@ -542,7 +562,12 @@ class AbsensiModel extends Model
      *
      * @return array
      */
-    public function getRekapSemuaKelas(int $bulan, int $tahun, int $tahunAjaranId, string $tipe = 'bulanan'): array
+    public function getRekapSemuaKelas(
+        int $bulan,
+        int $tahun,
+        int $tahunAjaranId,
+        string $tipe = 'bulanan',
+    ): array
     {
         if ($tipe === 'semester') {
 // Rekap semester: tidak filter bulan/tahun
@@ -611,7 +636,8 @@ class AbsensiModel extends Model
      * @param int $tahunAjaranId
      * @param int $tahun
      *
-     * @return array [['bulan' => 'Januari', 'hadir' => 95, 'sakit' => 5, 'izin' => 3, 'alpa' => 2], ...]
+     * @return array [['bulan' => 'Januari', 'hadir' => 95, 'sakit' => 5, 'izin' => 3, 'alpa' => 2],
+     * ...]
      */
     public function getTrenAbsensiPerBulan(int $tahunAjaranId, int $tahun): array
     {

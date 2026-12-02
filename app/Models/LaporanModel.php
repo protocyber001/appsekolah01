@@ -240,7 +240,8 @@ class LaporanModel extends Model
      * @param int $limit Jumlah records per halaman (default: 25)
      * @param int $offset Offset untuk pagination (default: 0)
      *
-     * @return array Rekap siswa dengan jml_hadir, jml_sakit, jml_izin, jml_alpha, total_hari, persen_hadir
+     * @return array Rekap siswa dengan jml_hadir, jml_sakit, jml_izin, jml_alpha, total_hari,
+     * persen_hadir
      */
     public function getAbsensiRekap(array $filter = [], int $limit = 25, int $offset = 0): array
     {
@@ -291,7 +292,10 @@ class LaporanModel extends Model
                       NULLIF(SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END) + 
                              SUM(CASE WHEN a.status = 'Sakit' THEN 1 ELSE 0 END) + 
                              SUM(CASE WHEN a.status = 'Izin'  THEN 1 ELSE 0 END) + 
-                             SUM(CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END), 0) * 100, 1) AS persen_hadir
+                             SUM(
+                                 CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END),
+                                 0) * 100, 1) AS persen_hadir,
+                             )
             FROM absensi_siswa a
             JOIN siswa s ON s.id = a.siswa_id
             JOIN users u ON u.id = s.user_id
@@ -363,7 +367,8 @@ class LaporanModel extends Model
      *
      * @param array $filter
      *
-     * @return array Statistik [total_hadir, total_sakit, total_izin, total_alpha, total_hari, persen_hadir_rata]
+     * @return array Statistik [total_hadir, total_sakit, total_izin, total_alpha, total_hari,
+     * persen_hadir_rata]
      */
     public function getAbsensiStats(array $filter = []): array
     {
@@ -413,7 +418,10 @@ class LaporanModel extends Model
                       NULLIF(SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END) + 
                              SUM(CASE WHEN a.status = 'Sakit' THEN 1 ELSE 0 END) + 
                              SUM(CASE WHEN a.status = 'Izin'  THEN 1 ELSE 0 END) + 
-                             SUM(CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END), 0) * 100, 1) AS persen_hadir_rata
+                             SUM(
+                                 CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END),
+                                 0) * 100, 1) AS persen_hadir_rata,
+                             )
             FROM absensi_siswa a
             JOIN siswa s ON s.id = a.siswa_id
             JOIN users u ON u.id = s.user_id
@@ -620,7 +628,8 @@ class LaporanModel extends Model
      *
      * @param array $filter
      *
-     * @return array Statistik [rata_kelas, nilai_tertinggi, nilai_terendah, jumlah_lulus, total_nilai]
+     * @return array Statistik [rata_kelas, nilai_tertinggi, nilai_terendah, jumlah_lulus,
+     * total_nilai]
      */
     public function getNilaiStats(array $filter = []): array
     {
@@ -881,7 +890,8 @@ class LaporanModel extends Model
      *
      * @param array $filter
      *
-     * @return array Rekap dengan total_tagihan, total_bayar, tunggakan, jml_lunas, total_tagihan_bulan
+     * @return array Rekap dengan total_tagihan, total_bayar, tunggakan, jml_lunas,
+     * total_tagihan_bulan
      */
     public function getSppRekap(array $filter = []): array
     {
@@ -937,7 +947,8 @@ class LaporanModel extends Model
      *
      * @param array $filter
      *
-     * @return array Statistik [total_tagihan, total_terbayar, total_tunggakan, jumlah_siswa_lunas, jumlah_siswa_belum, persen_lunas]
+     * @return array Statistik [total_tagihan, total_terbayar, total_tunggakan, jumlah_siswa_lunas,
+     * jumlah_siswa_belum, persen_lunas]
      */
     public function getSppStats(array $filter = []): array
     {
@@ -1120,7 +1131,11 @@ class LaporanModel extends Model
      *
      * @return array Array dengan keys: data, total, page, limit, pages
      */
-    public function getSiswaReportPaginated(array $filter = [], int $page = 1, int $limit = 30): array
+    public function getSiswaReportPaginated(
+        array $filter = [],
+        int $page = 1,
+        int $limit = 30,
+    ): array
     {
         // Validasi
         $page = max(1, (int)$page);

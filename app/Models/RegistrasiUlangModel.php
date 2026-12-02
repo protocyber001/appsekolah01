@@ -4,7 +4,8 @@
  * RegistrasiUlangModel
  * Model untuk tabel registrasi_ulang
  *
- * Menangani semua operasi terkait registrasi ulang siswa diterima (konversi calon_siswa -> siswa aktif):
+ * Menangani semua operasi terkait registrasi ulang siswa diterima (konversi calon_siswa -> siswa
+ * aktif):
  * - Create registrasi ulang
  * - Finalisasi registrasi (create user + siswa)
  * - Get daftar registrasi ulang
@@ -81,7 +82,12 @@ class RegistrasiUlangModel extends Model
      *
      * @return array
      */
-    public function getByTahunAjaran(int $tahunAjaranId, string $status = '', int $page = 1, int $perPage = 20): array
+    public function getByTahunAjaran(
+        int $tahunAjaranId,
+        string $status = '',
+        int $page = 1,
+        int $perPage = 20,
+    ): array
     {
         $conditions = [];
 
@@ -122,7 +128,12 @@ class RegistrasiUlangModel extends Model
      *
      * @return array
      */
-    public function getByKelas(int $kelasId, string $status = 'selesai', int $page = 1, int $perPage = 20): array
+    public function getByKelas(
+        int $kelasId,
+        string $status = 'selesai',
+        int $page = 1,
+        int $perPage = 20,
+    ): array
     {
         $conditions = ['kelas_id' => $kelasId];
         if (!empty($status)) {
@@ -251,13 +262,21 @@ class RegistrasiUlangModel extends Model
         // Format: [KelasID][TahunMasuk][Urutan]
         // Contoh: 01.2026.001 (Kelas 01, tahun 2026, urutan 001)
         $tahun = date('Y');
-        $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT) . '.' . $tahun . '.' . str_pad($urutanDiKelas, 3, '0', STR_PAD_LEFT);
+        $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT)
+            . '.'
+            . $tahun
+            . '.'
+            . str_pad($urutanDiKelas, 3, '0', STR_PAD_LEFT);
 
         // Jika sudah ada, increment urutan
         $counter = $urutanDiKelas;
         while ($this->nisExists($nis)) {
             $counter++;
-            $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT) . '.' . $tahun . '.' . str_pad($counter, 3, '0', STR_PAD_LEFT);
+            $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT)
+                . '.'
+                . $tahun
+                . '.'
+                . str_pad($counter, 3, '0', STR_PAD_LEFT);
         }
 
         return $nis;

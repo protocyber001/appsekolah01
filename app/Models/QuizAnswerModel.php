@@ -115,7 +115,12 @@ class QuizAnswerModel extends Model
      *
      * @return bool
      */
-    public function gradeAnswer(int $answerId, bool $isCorrect, ?int $pointsEarned = null, ?int $gradedBy = null): bool
+    public function gradeAnswer(
+        int $answerId,
+        bool $isCorrect,
+        ?int $pointsEarned = null,
+        ?int $gradedBy = null,
+    ): bool
     {
         $stmt = $this->pdo->prepare("
             UPDATE quiz_answers

@@ -46,7 +46,8 @@ class ActivityLogger
     /**
      * Log aksi generic ke activity_log
      *
-     * @param string $aksi       Enum: login, logout, create, update, soft_delete, restore, export, purge
+     * @param string $aksi       Enum: login, logout, create, update, soft_delete, restore, export,
+     * purge
      * @param string $modul      Nama modul: siswa, guru, nilai, absensi, spp, dsb
      * @param int|null $recordId ID dari record yang diakses (null untuk login/logout)
      * @param array|null $dataLama Data sebelum perubahan (untuk update/delete)
@@ -55,7 +56,14 @@ class ActivityLogger
      *
      * @return void (fail silently jika error)
      */
-    public static function log(string $aksi, string $modul, ?int $recordId = null, ?array $dataLama = null, ?array $dataBaru = null, string $keterangan = ''): void
+    public static function log(
+        string $aksi,
+        string $modul,
+        ?int $recordId = null,
+        ?array $dataLama = null,
+        ?array $dataBaru = null,
+        string $keterangan = '',
+    ): void
     {
         try {
 // Validasi aksi
@@ -129,7 +137,11 @@ class ActivityLogger
      *
      * @return void
      */
-    public static function login(int $userId, string $loginType = 'manual', string $userEmail = ''): void
+    public static function login(
+        int $userId,
+        string $loginType = 'manual',
+        string $userEmail = '',
+    ): void
     {
         $keterangan = match ($loginType) {
             'qr' => 'Login via QR Code — ' . $userEmail,

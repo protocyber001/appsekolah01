@@ -114,7 +114,10 @@ class SubmissionModel extends Model
                 INSERT INTO submissions (
                     materi_id, siswa_id, file_path, jawaban_text, status, skor, feedback, submitted_at, graded_at
                 ) VALUES (
-                    :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(), NOW()
+                    :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(
+                        ),
+                        NOW(,
+                    ))
                 )
             ");
 
@@ -195,7 +198,9 @@ class SubmissionModel extends Model
         }
 
         $updates[] = 'updated_at = NOW()';
-        $sql = "UPDATE submissions SET " . implode(', ', $updates) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE submissions SET "
+            . implode(', ', $updates)
+            . " WHERE id = :id AND deleted_at IS NULL";
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);

@@ -148,7 +148,8 @@ class SubmissionController extends Controller
                     $detectedMime = finfo_file($finfo, $file['tmp_name']);
                     finfo_close($finfo);
                     if (!in_array($detectedMime, $allowedMimes)) {
-                        return Response::error('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang diperbolehkan', 422);
+                        return Response::error('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang . ', 422)
+                            . 'diperbolehkan'
                     }
 
                     // Validate file size (max 50MB)
@@ -392,7 +393,8 @@ class SubmissionController extends Controller
 
                 // Validate file
                 $allowedMimes = ['application/pdf', 'application/msword',
-                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                                'application/vnd.openxmlformats-officedocument.wordprocessing . ']
+                                    . 'ml.document'
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan', 422);
                 }

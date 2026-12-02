@@ -51,7 +51,11 @@ class KalendarAkademikModel extends Model
      *
      * @return array
      */
-    public function getEventsByDateRange(int $tahunAjaranId, string $dateStart, string $dateEnd): array
+    public function getEventsByDateRange(
+        int $tahunAjaranId,
+        string $dateStart,
+        string $dateEnd,
+    ): array
     {
         $sql = "
             SELECT 
@@ -101,7 +105,9 @@ class KalendarAkademikModel extends Model
     /**
      * Create event kalender
      *
-     * @param array $data { 'tahun_ajaran_id': 1, 'judul': 'Ujian Akhir Semester', 'tanggal_mulai': '2026-05-01', 'tanggal_selesai': '2026-05-15', 'tipe': 'ujian', 'deskripsi': '...', 'warna': '#ffc107' }
+     * @param array $data { 'tahun_ajaran_id': 1, 'judul': 'Ujian Akhir Semester', 'tanggal_mulai':
+     * '2026-05-01', 'tanggal_selesai': '2026-05-15', 'tipe': 'ujian', 'deskripsi': '...', 'warna':
+     * '#ffc107' }
      * @param int $userId
      *
      * @return int Event ID

@@ -71,7 +71,8 @@ abstract class Controller
      *
      * @param string $viewPath Path ke view file (relatif dari app/Views/), contoh: 'siswa/index'
      * @param array $data Data yang akan di-extract ke view
-     * @param array $scripts Array nama file JS module yang akan di-load (tanpa .js), contoh: ['siswa', 'nilai']
+     * @param array $scripts Array nama file JS module yang akan di-load (tanpa .js), contoh:
+     * ['siswa', 'nilai']
      *
      * @return void
      */
@@ -459,7 +460,12 @@ abstract class Controller
      *
      * @return string|false Nama file yang berhasil diupload atau false jika gagal
      */
-    protected function uploadFile(array $file, string $destination, array $allowedTypes = [], int $maxSize = 5242880): string|false
+    protected function uploadFile(
+        array $file,
+        string $destination,
+        array $allowedTypes = [],
+        int $maxSize = 5242880,
+    ): string|false
     {
         // Validasi error upload
         if ($file['error'] !== UPLOAD_ERR_OK) {
@@ -539,7 +545,11 @@ abstract class Controller
                 }
 
                 // Email
-                if ($rule === 'email' && !empty($value) && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                if (
+                    $rule === 'email'
+                    && !empty($value)
+                    && !filter_var($value, FILTER_VALIDATE_EMAIL)
+                ) {
                     $errors[$field] = ucfirst($field) . ' harus berupa email valid.';
                     break;
                 }

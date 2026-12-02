@@ -157,7 +157,12 @@ class GoogleClassroomSyncService
      *
      * @return bool Success
      */
-    private function syncStudent(array $gStudent, int $mappingId, string $courseId, int $kelasId): bool
+    private function syncStudent(
+        array $gStudent,
+        int $mappingId,
+        string $courseId,
+        int $kelasId,
+    ): bool
     {
         try {
             $googleUserId = $gStudent['userId'] ?? null;
@@ -481,7 +486,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi . '
+                        . 'Ulang (Update Izin) lalu login ulang Google.'
                     break;
                 }
 
@@ -490,7 +496,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. . '
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.'
                     break;
                 }
 
@@ -513,7 +520,13 @@ class GoogleClassroomSyncService
                     ]);
                     $studentsPushed++;
                 } else {
-                    $errors[] = 'Siswa ' . $student['email'] . ': ' . $errMsg . ' (HTTP ' . ($lastError['http_code'] ?? 0) . ')';
+                    $errors[] = 'Siswa '
+                        . $student['email']
+                        . ': '
+                        . $errMsg
+                        . ' (HTTP '
+                        . ($lastError['http_code'] ?? 0)
+                        . ')';
                 }
             } catch (Exception $e) {
                 $errors[] = 'Siswa ' . $student['email'] . ': ' . $e->getMessage();
@@ -558,7 +571,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi . '
+                        . 'Ulang (Update Izin) lalu login ulang Google.'
                     break;
                 }
 
@@ -567,7 +581,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. . '
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.'
                     break;
                 }
 
@@ -588,7 +603,13 @@ class GoogleClassroomSyncService
                     ]);
                     $teachersPushed++;
                 } else {
-                    $errors[] = 'Guru ' . $teacher['email'] . ': ' . $errMsg . ' (HTTP ' . ($lastError['http_code'] ?? 0) . ')';
+                    $errors[] = 'Guru '
+                        . $teacher['email']
+                        . ': '
+                        . $errMsg
+                        . ' (HTTP '
+                        . ($lastError['http_code'] ?? 0)
+                        . ')';
                 }
             } catch (Exception $e) {
                 $errors[] = 'Guru ' . $teacher['email'] . ': ' . $e->getMessage();
@@ -801,7 +822,11 @@ class GoogleClassroomSyncService
      * Fallback graded submission lookup for fake/test datasets.
      * Pick first graded submission in mapped class for the same materi.
      */
-    private function findFallbackGradedSubmissionInKelas(int $materiId, int $kelasId, array $excludeSubmissionIds = []): ?array
+    private function findFallbackGradedSubmissionInKelas(
+        int $materiId,
+        int $kelasId,
+        array $excludeSubmissionIds = [],
+    ): ?array
     {
         $whereExclude = '';
         $params = [
@@ -1091,7 +1116,9 @@ class GoogleClassroomSyncService
                 } else {
                     $lastErr = $this->api->getLastError();
                     $errMsg  = $this->api->getLastErrorMessage();
-                    $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP " . ($lastErr['http_code'] ?? 0) . ")";
+                    $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP "
+                        . ($lastErr['http_code'] ?? 0)
+                        . ")";
                 }
             } catch (Exception $e) {
                 $errors[] = "Materi '{$materi['judul']}': " . $e->getMessage();

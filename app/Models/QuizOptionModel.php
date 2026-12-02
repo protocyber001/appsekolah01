@@ -61,7 +61,12 @@ class QuizOptionModel extends Model
      *
      * @return int Option ID
      */
-    public function createOption(int $questionId, string $optionLetter, string $optionText, bool $isCorrect = false): int
+    public function createOption(
+        int $questionId,
+        string $optionLetter,
+        string $optionText,
+        bool $isCorrect = false,
+    ): int
     {
         $stmt = $this->pdo->prepare("
             INSERT INTO quiz_options (pertanyaan_id, option_letter, option_text, is_correct)

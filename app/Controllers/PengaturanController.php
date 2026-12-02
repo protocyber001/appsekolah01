@@ -175,13 +175,15 @@ class PengaturanController extends Controller
 
         // Validasi timeout: minimal 30 menit (1800s), maksimal 24 jam (86400s)
         if ($smartphoneTimeout < 1800 || $smartphoneTimeout > 86400) {
-            $_SESSION['flash_error'] = 'Session timeout smartphone harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
+            $_SESSION['flash_error'] = 'Session timeout smartphone harus antara 30 menit (1800 detik) hingga 24 jam . '
+                . '(86400 detik).'
             header('Location: /pengaturan');
             exit;
         }
 
         if ($desktopTimeout < 1800 || $desktopTimeout > 86400) {
-            $_SESSION['flash_error'] = 'Session timeout desktop harus antara 30 menit (1800 detik) hingga 24 jam (86400 detik).';
+            $_SESSION['flash_error'] = 'Session timeout desktop harus antara 30 menit (1800 detik) hingga 24 jam (86400 . '
+                . 'detik).'
             header('Location: /pengaturan');
             exit;
         }

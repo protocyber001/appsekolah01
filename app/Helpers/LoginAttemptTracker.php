@@ -177,7 +177,12 @@ class LoginAttemptTracker
     /**
      * Lock account setelah failed attempts
 */
-    private function lockAccount(string $email, string $ipAddress, string $lockedUntil, string $reason): void
+    private function lockAccount(
+        string $email,
+        string $ipAddress,
+        string $lockedUntil,
+        string $reason,
+    ): void
     {
         try {
             $query = "UPDATE {$this->table} 

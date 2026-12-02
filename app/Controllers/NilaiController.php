@@ -348,7 +348,8 @@ class NilaiController extends Controller
         // ── Akumulasi nilai semua mapel ──────────────────────────────────
         $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
         $jumlahAda       = count($nilaiAktif);
-        $rataRataAll     = $jumlahAda > 0 ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda : 0.0;
+        $rataRataAll = $jumlahAda > 0 ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda : 0
+            . 0;
         $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
 
         $akumulasi = [

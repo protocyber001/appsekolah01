@@ -298,13 +298,18 @@ class GoogleClassroomController extends Controller
         }
 
         // Detect soft-deleted rows holding the UNIQUE slots and restore them instead of INSERT.
-        // This avoids DB 23000 duplicate-key errors caused by soft-delete leaving index slots occupied.
+        // This avoids DB 23000 duplicate-key errors caused by soft-delete leaving index slots
+        // occupied.
         $deletedByKelas = $this->mappingModel->findAnyByKelasId($kelasId);
         $deletedByGc    = $this->mappingModel->findAnyByGcId($googleClassroomId);
 
         if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
             // If the GC slot is also held by a DIFFERENT soft-deleted row, free it first.
-            if ($deletedByGc && !empty($deletedByGc['deleted_at']) && $deletedByGc['id'] !== $deletedByKelas['id']) {
+            if (
+                $deletedByGc
+                && !empty($deletedByGc['deleted_at'])
+                && $deletedByGc['id'] !== $deletedByKelas['id']
+            ) {
                 $this->mappingModel->freeDeletedGcSlot($deletedByGc['id']);
             }
             $this->mappingModel->restoreMapping($deletedByKelas['id'], $kelasId, $googleClassroomId);
@@ -432,7 +437,8 @@ class GoogleClassroomController extends Controller
                     $studentsSynced += (int)($result['students'] ?? 0);
                     $teachersSynced += (int)($result['teachers'] ?? 0);
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
@@ -572,13 +578,15 @@ class GoogleClassroomController extends Controller
                     $studentsPushed += (int)($result['students_pushed'] ?? 0);
                     $teachersPushed += (int)($result['teachers_pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
-                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                            . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
                             $errors[] = "Kelas {$kelasName}: {$errorMessage}";
                         }
                     }
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
@@ -798,13 +806,15 @@ class GoogleClassroomController extends Controller
                     $result = $syncService->syncMaterials($mapping);
                     $totalPushed += (int)($result['pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
-                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                            . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
                             $errors[] = "Kelas {$kelasName}: {$errorMessage}";
                         }
                     }
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
@@ -877,7 +887,10 @@ class GoogleClassroomController extends Controller
             $errBody = json_decode($err['body'] ?? '{}', true);
             $errMsg  = $errBody['error']['message'] ?? '';
 
-            if ($err['http_code'] === 403 && stripos($errMsg, 'insufficient authentication scopes') !== false) {
+            if (
+                $err['http_code'] === 403
+                && stripos($errMsg, 'insufficient authentication scopes') !== false
+            ) {
                 Response::json([
                     'success'      => false,
                     'needs_reauth' => true,
@@ -923,7 +936,11 @@ class GoogleClassroomController extends Controller
             $deletedByGc    = $this->mappingModel->findAnyByGcId($course['id']);
 
             if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
-                if ($deletedByGc && !empty($deletedByGc['deleted_at']) && $deletedByGc['id'] !== $deletedByKelas['id']) {
+                if (
+                    $deletedByGc
+                    && !empty($deletedByGc['deleted_at'])
+                    && $deletedByGc['id'] !== $deletedByKelas['id']
+                ) {
                     $this->mappingModel->freeDeletedGcSlot($deletedByGc['id']);
                 }
                 $this->mappingModel->restoreMapping($deletedByKelas['id'], $kelasId, $course['id']);

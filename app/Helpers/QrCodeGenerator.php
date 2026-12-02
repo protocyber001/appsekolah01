@@ -127,7 +127,8 @@ class QrCodeGenerator
             for ($i = 0; $i < $cells; $i++) {
                 for ($j = 0; $j < $cells; $j++) {
                     $hashIndex = (($i * $cells + $j) * 2) % strlen($hash);
-                    $byte = hexdec($hash[$hashIndex] . (isset($hash[$hashIndex + 1]) ? $hash[$hashIndex + 1] : '0'));
+                    $byte = hexdec($hash[$hashIndex]
+                        . (isset($hash[$hashIndex + 1]) ? $hash[$hashIndex + 1] : '0'));
                     $x1 = $j * $cellSize;
                     $y1 = $i * $cellSize;
                     $x2 = $x1 + $cellSize - 1;

@@ -29,7 +29,8 @@ class QrLoginController extends Controller
      * Generate QR code token baru
      * Route: POST /api/qr-login/generate
      * Body: { host: "localhost" | "lan" }
-     * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in: 300 }
+     * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in:
+     * 300 }
      *
      * Security:
      * - Rate limiting: max 10 attempts per 60 seconds
@@ -164,7 +165,11 @@ class QrLoginController extends Controller
 
             // EXPLICIT REDIRECT dengan smart host detection
             // Jika HTTP_HOST non-localhost → gunakan IP-based redirect
-            if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+            if (
+                strpos($httpHost, 'localhost') === false
+                && strpos($httpHost, '127.0.0.1') === false
+                && !empty($httpHost)
+            ) {
                 // HP access via IP → force redirect ke IP
                 $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
                 $redirectUrl = $protocol . '://' . $httpHost . '/login';
@@ -259,7 +264,11 @@ class QrLoginController extends Controller
         $httpHost = $_SERVER['HTTP_HOST'] ?? '';
 
         // Build redirect URL dengan smart host detection
-        if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+        if (
+            strpos($httpHost, 'localhost') === false
+            && strpos($httpHost, '127.0.0.1') === false
+            && !empty($httpHost)
+        ) {
             // IP-based access → use same IP untuk redirect
             $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
             $redirectUrl = $protocol . '://' . $httpHost . '/dashboard';

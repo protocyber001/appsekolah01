@@ -130,21 +130,32 @@ class GoogleClassroomAPI
     /**
      * Get student submissions for a coursework
      */
-    public function listSubmissions(string $courseId, string $courseworkId, ?string $pageToken = null): ?array
+    public function listSubmissions(
+        string $courseId,
+        string $courseworkId,
+        ?string $pageToken = null,
+    ): ?array
     {
         $params = ['pageSize' => 100];
         if ($pageToken) {
             $params['pageToken'] = $pageToken;
         }
 
-        $url = self::$apiEndpoint . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions?" . http_build_query($params);
+        $url = self::$apiEndpoint
+            . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions?"
+            . http_build_query($params);
         return $this->apiRequest('GET', $url);
     }
 
     /**
      * Update student submission grade
      */
-    public function gradeSubmission(string $courseId, string $courseworkId, string $submissionId, array $gradeData): ?array
+    public function gradeSubmission(
+        string $courseId,
+        string $courseworkId,
+        string $submissionId,
+        array $gradeData,
+    ): ?array
     {
         $url = self::$apiEndpoint
              . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId"
@@ -162,9 +173,14 @@ class GoogleClassroomAPI
     /**
      * Return submission to student
      */
-    public function returnSubmission(string $courseId, string $courseworkId, string $submissionId): ?array
+    public function returnSubmission(
+        string $courseId,
+        string $courseworkId,
+        string $submissionId,
+    ): ?array
     {
-        $url = self::$apiEndpoint . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId:return";
+        $url = self::$apiEndpoint
+            . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId:return";
         return $this->apiRequest('POST', $url, []);
     }
 
@@ -314,7 +330,8 @@ class GoogleClassroomAPI
      */
     public function getAccessTokenScopes(): array
     {
-        $url = 'https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=' . urlencode($this->accessToken);
+        $url = 'https://www.googleapis.com/oauth2/v1/tokeninfo?access_token='
+            . urlencode($this->accessToken);
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);

@@ -1170,7 +1170,9 @@ class SiswaModel extends Model
 // Tidak ada field valid untuk diupdate
         }
 
-        $sql = "UPDATE siswa SET " . implode(', ', $setClauses) . ", updated_at = NOW() WHERE user_id = :user_id";
+        $sql = "UPDATE siswa SET "
+            . implode(', ', $setClauses)
+            . ", updated_at = NOW() WHERE user_id = :user_id";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }

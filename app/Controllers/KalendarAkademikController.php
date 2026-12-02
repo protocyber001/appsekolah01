@@ -120,7 +120,10 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
                 echo json_encode(['success' => false, 'message' => 'Event dengan data yang sama sudah ada']);
             } else {
@@ -216,7 +219,10 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
                 echo json_encode(['success' => false, 'message' => 'Event dengan data yang sama sudah ada']);
             } else {
@@ -393,7 +399,10 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
                 echo json_encode(['success' => false, 'message' => 'Hari libur pada tanggal tersebut sudah ada']);
             } else {
@@ -445,7 +454,10 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
                 echo json_encode(['success' => false, 'message' => 'Hari libur pada tanggal tersebut sudah ada']);
             } else {

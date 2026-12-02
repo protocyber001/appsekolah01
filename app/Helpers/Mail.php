@@ -20,7 +20,11 @@ class Mail
      *
      * @return bool Success or failure
      */
-    public static function sendPasswordChangeNotification(string $email, string $recipientName, string $newPassword): bool
+    public static function sendPasswordChangeNotification(
+        string $email,
+        string $recipientName,
+        string $newPassword,
+    ): bool
     {
         try {
             $schoolName = getenv('SCHOOL_NAME') ?: 'Sistem Manajemen Sekolah';
@@ -57,7 +61,11 @@ class Mail
      *
      * @return string HTML email body
      */
-    private static function generatePasswordChangeEmailBody(string $recipientName, string $newPassword, string $schoolName): string
+    private static function generatePasswordChangeEmailBody(
+        string $recipientName,
+        string $newPassword,
+        string $schoolName,
+    ): string
     {
         $currentYear = date('Y');
         $timestamp = date('d F Y H:i:s');
@@ -146,7 +154,12 @@ HTML;
      *
      * @return bool Success or failure
      */
-    public static function send(string $email, string $subject, string $body, bool $isHtml = true): bool
+    public static function send(
+        string $email,
+        string $subject,
+        string $body,
+        bool $isHtml = true,
+    ): bool
     {
         try {
             $headers = $isHtml ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n" : "";

@@ -16,7 +16,11 @@ class GoogleClassroomOAuth
     /**
      * Get authorization URL for user to click
      */
-    public static function getAuthorizationUrl(string $clientId, string $redirectUri, array $scopes = []): string
+    public static function getAuthorizationUrl(
+        string $clientId,
+        string $redirectUri,
+        array $scopes = [],
+    ): string
     {
         $defaultScopes = [
             // Courses — full manage (create, update, list)
@@ -49,7 +53,12 @@ class GoogleClassroomOAuth
     /**
      * Exchange authorization code for tokens
      */
-    public static function exchangeCodeForTokens(string $code, string $clientId, string $clientSecret, string $redirectUri): ?array
+    public static function exchangeCodeForTokens(
+        string $code,
+        string $clientId,
+        string $clientSecret,
+        string $redirectUri,
+    ): ?array
     {
         $payload = [
             'code' => $code,
@@ -76,7 +85,11 @@ class GoogleClassroomOAuth
     /**
      * Refresh access token using refresh token
      */
-    public static function refreshAccessToken(string $refreshToken, ?string $clientId = null, ?string $clientSecret = null): ?array
+    public static function refreshAccessToken(
+        string $refreshToken,
+        ?string $clientId = null,
+        ?string $clientSecret = null,
+    ): ?array
     {
         // Get credentials from settings if not provided
         if (!$clientId || !$clientSecret) {
