@@ -395,9 +395,11 @@ class SubmissionController extends Controller
                 $file = $_FILES['file'];
 
                 // Validate file
-                $allowedMimes = ['application/pdf', 'application/msword',
-                                'application/vnd.openxmlformats-officedocument.wordprocessing . ']
-                                    . 'ml.document'
+                $allowedMimes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan', 422);
                 }
