@@ -27,12 +27,15 @@ jobs:
         run: |
           ./vendor/bin/phpcbf --standard=phpcs.xml || true
 
-      - name: PHP syntax check semua file app
+      - name: PHP syntax check semua file app (gagal bila ada error)
         run: |
-          set -e
           find app -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/lint.txt 2>&1 || true
-          grep -v 'No syntax errors' /tmp/lint.txt | head -50
-          if grep -qv 'No syntax errors' /tmp/lint.txt; then echo 'SYNTAX ERRORS ADA'; grep -v 'No syntax errors' /tmp/lint.txt; fi
+          if grep -qv 'No syntax errors' /tmp/lint.txt; then
+            echo '=== SYNTAX ERRORS ==='
+            grep -v 'No syntax errors' /tmp/lint.txt
+            exit 1
+          fi
+          echo 'Semua file app lolos php -l'
 
       - name: Run phpcs (json report)
         run: |
