@@ -42,8 +42,8 @@ class PdfHelper
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper($size, $orientation);
         $dompdf->render();
-        $filename_safe = self::sanitizeFilename($filename);
-        $dompdf->stream($filename_safe . '.pdf', ['Attachment' => true]);
+        $filenameSafe = self::sanitizeFilename($filename);
+        $dompdf->stream($filenameSafe . '.pdf', ['Attachment' => true]);
         exit;
     }
 
@@ -72,8 +72,8 @@ class PdfHelper
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper($size, $orientation);
         $dompdf->render();
-        $filename_safe = self::sanitizeFilename($filename);
-        $dompdf->stream($filename_safe . '.pdf', ['Attachment' => false]);
+        $filenameSafe = self::sanitizeFilename($filename);
+        $dompdf->stream($filenameSafe . '.pdf', ['Attachment' => false]);
         exit;
     }
 
@@ -89,9 +89,9 @@ class PdfHelper
     public static function buildTemplate(string $title, string $content, array $meta = []): string
     {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
-        $dicetak_oleh = $meta['dicetak_oleh'] ?? 'Admin';
-        $tanggal_cetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
-        $alamat_sekolah = $meta['alamat'] ?? '';
+        $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
+        $tanggalCetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
+        $alamatSekolah = $meta['alamat'] ?? '';
         $html = <<<HTML
 <!DOCTYPE html>
 <html>
@@ -241,13 +241,13 @@ class PdfHelper
 <body>
     <div class="header-sekolah">
         <div class="nama-sekolah">{$sekolah}</div>
-        <div class="alamat-sekolah">{$alamat_sekolah}</div>
+        <div class="alamat-sekolah">{$alamatSekolah}</div>
     </div>
     
     <div class="title-laporan">{$title}</div>
     
     <div class="meta-info">
-        Tahun Ajaran: {$meta['tahun']} | Dicetak oleh: {$dicetak_oleh} | {$tanggal_cetak}
+        Tahun Ajaran: {$meta['tahun']} | Dicetak oleh: {$dicetakOleh} | {$tanggalCetak}
     </div>
     
     <div class="divider"></div>
@@ -255,7 +255,7 @@ class PdfHelper
     {$content}
     
     <div class="footer">
-        Halaman <span style="float: right;">Generated PDF - {$tanggal_cetak}</span>
+        Halaman <span style="float: right;">Generated PDF - {$tanggalCetak}</span>
     </div>
 </body>
 </html>

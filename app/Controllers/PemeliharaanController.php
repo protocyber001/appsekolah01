@@ -291,7 +291,7 @@ class PemeliharaanController extends Controller
         $search = $_GET['search'] ?? '';
         $status = $_GET['status'] ?? '';
         $tipe = $_GET['tipe'] ?? '';
-        $inventaris_id = (int)($_GET['inventaris_id'] ?? 0);
+        $inventarisId = (int)($_GET['inventaris_id'] ?? 0);
         $page = (int)($_GET['page'] ?? 1);
         $perPage = (int)($_GET['per_page'] ?? 15);
 
@@ -299,7 +299,7 @@ class PemeliharaanController extends Controller
             $search,
             $status,
             $tipe,
-            $inventaris_id,
+            $inventarisId,
             $page,
             $perPage,
         );

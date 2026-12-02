@@ -30,14 +30,14 @@ class GoogleClassroomController extends Controller
 
         $settings = $this->settingsModel->getCurrent();
         $mappings = $this->mappingModel->getAllSynced();
-        $reauth_needed = isset($_GET['reauth']) && $_GET['reauth'] === '1';
+        $reauthNeeded = isset($_GET['reauth']) && $_GET['reauth'] === '1';
 
         $this->view('google-classroom/settings', [
             'title' => 'Google Classroom Integration',
             'settings' => $settings,
             'mappings' => $mappings,
             'is_enabled' => $settings && $settings['is_enabled'],
-            'reauth_needed' => $reauth_needed,
+            'reauth_needed' => $reauthNeeded,
             'auth_url' => ($settings && $settings['is_enabled'])
                 ? $this->getAuthorizationUrl()
                 : '',

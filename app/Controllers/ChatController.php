@@ -579,10 +579,8 @@ class ChatController extends Controller
                     'data' => ['id' => (int) $convId],
                     'message' => 'Conversation dibuat'
                 ], 201);
-            }
-
-            // ═════ TYPE: GROUP ═════
-            elseif ($type === 'group') {
+            } elseif ($type === 'group') {
+                // ═════ TYPE: GROUP ═════
                 $title = trim((string) ($input['title'] ?? ''));
                 $description = trim((string) ($input['description'] ?? ''));
 

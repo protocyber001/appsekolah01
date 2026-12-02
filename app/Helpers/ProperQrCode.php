@@ -16,8 +16,8 @@ class ProperQrCode
     private const ERROR_CORRECTION = 'L';
 // Galois field
     private static $gf = [];
-    private static $gf_log = [];
-    private static $gf_exp = [];
+    private static $gfLog = [];
+    private static $gfExp = [];
     private static $qrDir = null;
     private static $urlBase = '/qr-codes';
     public static function init()
@@ -95,16 +95,16 @@ class ProperQrCode
         $poly = 0x011d;
 // Generator polynomial
 
-        self::$gf_exp[0] = 1;
+        self::$gfExp[0] = 1;
         for ($i = 1; $i < 256; $i++) {
-            $val = self::$gf_exp[$i - 1] << 1;
+            $val = self::$gfExp[$i - 1] << 1;
             if ($val > 255) {
                 $val ^= $poly;
             }
-            self::$gf_exp[$i] = $val;
-            self::$gf_log[$val] = $i;
+            self::$gfExp[$i] = $val;
+            self::$gfLog[$val] = $i;
         }
-        self::$gf_log[0] = 0;
+        self::$gfLog[0] = 0;
     }
 
     /**

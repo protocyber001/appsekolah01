@@ -405,7 +405,9 @@ class LaporanController extends Controller
             ? $model->getMapelByKelasAndGuru(
                 $filter['kelas_id'], $filter['tahun_ajaran_id'] ?: null, $guruId
             )
-            : $model->getMapelByKelas($filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null);
+            : $model->getMapelByKelas(
+                $filter['kelas_id'] ?: null, $filter['tahun_ajaran_id'] ?: null
+            );
 // 4. Auto-select mapel pertama yang diampu guru (jika belum dipilih & bukan reload mapel)
         if (
             $isGuru
@@ -913,18 +915,18 @@ class LaporanController extends Controller
 // Format data untuk match dengan headers
             $formatData = array_map(function ($row) {
 
-                $bulan_label = date('M Y', strtotime($row['bulan'] ?? '2024-01-01'));
-                $tgl_bayar = !empty($row['tgl_bayar'])
+                $bulanLabel = date('M Y', strtotime($row['bulan'] ?? '2024-01-01'));
+                $tglBayar = !empty($row['tgl_bayar'])
                     ? date('d/m/Y', strtotime($row['tgl_bayar']))
                     : '-';
                 return [
                     $row['nis'] ?? '',
                     $row['nama_lengkap'] ?? '',
                     $row['nama_kelas'] ?? '',
-                    $bulan_label,
+                    $bulanLabel,
                     'Rp ' . number_format($row['jumlah'] ?? 0, 0, ',', '.'),
                     ucfirst($row['status'] ?? 'belum bayar'),
-                    $tgl_bayar,
+                    $tglBayar,
                     $row['no_kwitansi'] ?? '-',
                 ];
             }, $laporan);
@@ -1172,18 +1174,18 @@ class LaporanController extends Controller
 // Format data untuk match dengan headers
         $formatData = array_map(function ($row) {
 
-            $bulan_label = date('M Y', strtotime($row['bulan'] ?? '2024-01-01'));
-            $tgl_bayar = !empty($row['tgl_bayar'])
+            $bulanLabel = date('M Y', strtotime($row['bulan'] ?? '2024-01-01'));
+            $tglBayar = !empty($row['tgl_bayar'])
                 ? date('d/m/Y', strtotime($row['tgl_bayar']))
                 : '-';
             return [
                 $row['nis'] ?? '',
                 $row['nama_lengkap'] ?? '',
                 $row['nama_kelas'] ?? '',
-                $bulan_label,
+                $bulanLabel,
                 'Rp ' . number_format($row['jumlah'] ?? 0, 0, ',', '.'),
                 ucfirst($row['status'] ?? 'belum bayar'),
-                $tgl_bayar,
+                $tglBayar,
                 $row['no_kwitansi'] ?? '-',
             ];
         }, $laporan);

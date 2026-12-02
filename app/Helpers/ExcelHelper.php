@@ -72,11 +72,11 @@ class ExcelHelper
 // ─────────────────────────────────────────────────────────
         // Row 3: Metadata (Tahun Ajaran, Dicetak, dll)
         // ─────────────────────────────────────────────────────────
-        $dicetak_oleh = $meta['dicetak_oleh'] ?? 'Admin';
-        $tanggal_cetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
+        $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
+        $tanggalCetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
         $tahun = $meta['tahun'] ?? '';
-        $meta_text = "Tahun Ajaran: {$tahun} | Dicetak oleh: {$dicetak_oleh} | {$tanggal_cetak}";
-        $sheet->setCellValue('A3', $meta_text);
+        $metaText = "Tahun Ajaran: {$tahun} | Dicetak oleh: {$dicetakOleh} | {$tanggalCetak}";
+        $sheet->setCellValue('A3', $metaText);
         $sheet->mergeCells('A3:' . $lastCol . '3');
         $sheet->getStyle('A3')->getFont()->setSize(9)->getColor()->setARGB('FF666666');
         $sheet->getStyle('A3')->getAlignment()->setHorizontal('center');
@@ -213,11 +213,11 @@ class ExcelHelper
 // Data rows
         foreach ($rows as $row) {
 // Sanitize newlines dalam cell
-            $sanitized_row = array_map(function ($cell) {
+            $sanitizedRow = array_map(function ($cell) {
 
                 return str_replace(["\r\n", "\r", "\n"], " ", (string)$cell);
             }, $row);
-            fputcsv($output, $sanitized_row);
+            fputcsv($output, $sanitizedRow);
         }
 
         fclose($output);
@@ -329,9 +329,9 @@ class ExcelHelper
     {
         $rows = [];
         foreach ($data as $idx => $item) {
-            $bulan_tahun = date_create($item['bulan'] ?? '')->format('m/Y') ?? '';
+            $bulanTahun = date_create($item['bulan'] ?? '')->format('m/Y') ?? '';
             $nominal = 'Rp ' . number_format((int)($item['jumlah'] ?? 0), 0, ',', '.');
-            $tgl_bayar = $item['tgl_bayar']
+            $tglBayar = $item['tgl_bayar']
                 ? date_create($item['tgl_bayar'])->format('d/m/Y')
                 : '-';
             $rows[] = [
@@ -339,10 +339,10 @@ class ExcelHelper
                 $item['nis'] ?? '',
                 $item['nama_lengkap'] ?? '',
                 $item['nama_kelas'] ?? '',
-                $bulan_tahun,
+                $bulanTahun,
                 $nominal,
                 ucfirst($item['status'] ?? ''),
-                $tgl_bayar,
+                $tglBayar,
                 $item['no_kwitansi'] ?? '-',
             ];
         }

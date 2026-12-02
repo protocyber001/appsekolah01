@@ -340,9 +340,8 @@ class GuruController extends Controller
         if (!empty($mapelIds)) {
             if (!is_array($mapelIds)) {
                 $errors['mapel_ids'] = 'Format mata pelajaran tidak valid.';
-            }
-            // Jika mapel_ids dikirim tapi kosong, itu error
-            elseif (count($mapelIds) === 0) {
+            } elseif (count($mapelIds) === 0) {
+                // Jika mapel_ids dikirim tapi kosong, itu error
                 $errors['mapel_ids'] = 'Minimal pilih 1 mata pelajaran yang diampu.';
             }
         }

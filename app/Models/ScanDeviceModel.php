@@ -17,7 +17,6 @@
  * ═══════════════════════════════════════════════════════════════════════════
 */
 
-require_once __DIR__ . '/../Helpers/QrTokenHelper.php';
 class ScanDeviceModel extends Model
 {
     protected string $table    = 'scan_devices';

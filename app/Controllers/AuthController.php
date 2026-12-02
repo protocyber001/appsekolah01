@@ -67,7 +67,7 @@ class AuthController extends Controller
         error_log('[LOGIN ATTEMPT] Email: '
             . $email
             . ', Session redirect_after_login: '
-            . ($redirect_after_login = $_SESSION['redirect_after_login'] ?? 'NOT SET'));
+            . ($redirectAfterLogin = $_SESSION['redirect_after_login'] ?? 'NOT SET'));
 
         // Validasi input
         if (empty($email) || empty($password)) {

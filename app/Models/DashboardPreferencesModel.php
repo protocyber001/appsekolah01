@@ -70,7 +70,7 @@ class DashboardPreferencesModel extends Model
     public function updatePreferences(int $userId, array $preferences): bool
     {
         // Build update query berdasarkan preferences yang diberikan
-        $allowed_fields = [
+        $allowedFields = [
             'show_asset_analytics',
             'show_elearning_analytics',
             'show_forum_analytics',
@@ -80,29 +80,29 @@ class DashboardPreferencesModel extends Model
             'custom_settings'
         ];
 
-        $set_clauses = [];
+        $setClauses = [];
         $params = [':user_id' => $userId];
 
         foreach ($preferences as $key => $value) {
-            if (in_array($key, $allowed_fields)) {
+            if (in_array($key, $allowedFields)) {
                 if ($key === 'custom_settings') {
                     $value = json_encode($value);
                 }
-                $set_clauses[] = "$key = :$key";
+                $setClauses[] = "$key = :$key";
                 $params[":$key"] = $value;
             }
         }
 
-        if (empty($set_clauses)) {
+        if (empty($setClauses)) {
             return false;
         }
 
         // Tambah updated_at
-        $set_clause_str = implode(', ', $set_clauses) . ', updated_at = NOW()';
+        $setClauseStr = implode(', ', $setClauses) . ', updated_at = NOW()';
 
         $stmt = $this->pdo->prepare("
             UPDATE {$this->table}
-            SET $set_clause_str
+            SET $setClauseStr
             WHERE user_id = :user_id
         ");
 
@@ -120,7 +120,7 @@ class DashboardPreferencesModel extends Model
      */
     public function toggleAnalytics(int $userId, string $analyticsType, bool $show): bool
     {
-        $field_map = [
+        $fieldMap = [
             'asset' => 'show_asset_analytics',
             'elearning' => 'show_elearning_analytics',
             'forum' => 'show_forum_analytics',
@@ -128,11 +128,11 @@ class DashboardPreferencesModel extends Model
             'activity' => 'show_activity_analytics',
         ];
 
-        if (!isset($field_map[$analyticsType])) {
+        if (!isset($fieldMap[$analyticsType])) {
             return false;
         }
 
-        $field = $field_map[$analyticsType];
+        $field = $fieldMap[$analyticsType];
         $stmt = $this->pdo->prepare("
             UPDATE {$this->table}
             SET $field = :show, updated_at = NOW()

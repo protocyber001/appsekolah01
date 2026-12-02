@@ -167,7 +167,7 @@ class ForumDiskusiController extends Controller
 
         // Validation
         $errors = [];
-        $kelas_id = (int)($_POST['kelas_id'] ?? 0);
+        $kelasId = (int)($_POST['kelas_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
         $deskripsi = trim($_POST['deskripsi'] ?? '');
 
@@ -177,7 +177,7 @@ class ForumDiskusiController extends Controller
         if (strlen($judul) > 255) {
             $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
         }
-        if (!$kelas_id) {
+        if (!$kelasId) {
             $errors['kelas_id'] = 'Kelas harus dipilih';
         }
 
@@ -189,7 +189,7 @@ class ForumDiskusiController extends Controller
 
         // Verify guru teaches this class
         $guruKelas = (new KelasModel())->getAllByGuru($guru['id']);
-        $isTeachingClass = in_array($kelas_id, array_column($guruKelas, 'id'));
+        $isTeachingClass = in_array($kelasId, array_column($guruKelas, 'id'));
 
         if (!$isTeachingClass) {
             Response::error('Anda tidak mengajar kelas ini', 403);
@@ -202,7 +202,7 @@ class ForumDiskusiController extends Controller
 
         // Create forum
         $forumId = $this->forumModel->create([
-            'kelas_id' => $kelas_id,
+            'kelas_id' => $kelasId,
             'guru_id' => $guru['id'],
             'judul' => $judul,
             'deskripsi' => $deskripsi,
@@ -214,7 +214,7 @@ class ForumDiskusiController extends Controller
             // 🔔 Notify all students in the class about new forum
             // Create snippet of description (first 150 chars)
             $snippet = strlen($deskripsi) > 150 ? substr($deskripsi, 0, 150) . '...' : $deskripsi;
-            $this->notifyClassStudents($kelas_id, $user['id'], [
+            $this->notifyClassStudents($kelasId, $user['id'], [
                 'type' => 'new_forum',
                 'title' => 'Forum Baru: ' . $judul,
                 'message' => $snippet,
@@ -258,12 +258,12 @@ class ForumDiskusiController extends Controller
         // Get available classes
         $guru = $this->guruModel->getByUserId($user['id']);
         $kelasModel = new KelasModel();
-        $kelas_list = $guru ? $kelasModel->getAllByGuru($guru['id']) : [];
+        $kelasList = $guru ? $kelasModel->getAllByGuru($guru['id']) : [];
 
         $this->view('forum/form-forum', [
             'title' => 'Edit Forum: ' . $forum['judul'],
             'forum' => $forum,
-            'kelas_list' => $kelas_list,
+            'kelas_list' => $kelasList,
             'form_action' => url("/forum/$id/edit"),
             'authUser' => $user,
             'user_role' => $user['role'],

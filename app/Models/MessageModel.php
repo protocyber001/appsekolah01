@@ -183,7 +183,17 @@ class MessageModel extends Model
     }
 
     /**
-    {
+     * Create message baru.
+     */
+    public function createMessage(
+        int $conversationId,
+        int $senderId,
+        string $messageText,
+        ?int $replyToId = null,
+        ?string $attachmentPath = null,
+        ?string $mimeType = null,
+        ?int $fileSize = null
+    ): ?int {
         $stmt = $this->pdo->prepare("
             INSERT INTO messages
             (conversation_id, sender_id, message_text, reply_to_message_id,

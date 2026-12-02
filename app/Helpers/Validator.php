@@ -153,8 +153,7 @@ class Validator
             $allowed = explode(',', substr($rule, 3));
             if (!empty($value) && !in_array($value, $allowed)) {
                                 $this->errors[$field] = $this->getMessage($field, 'in', [
-                    'values' => implode(', ',
-                    $allowed),
+                    'values' => implode(', ', $allowed),
                 ]);
                 return;
             }
@@ -222,8 +221,7 @@ class Validator
         string $column,
         mixed $value,
         mixed $exceptId = null,
-    ): bool
-    {
+    ): bool {
         try {
             require_once APP_PATH . '/Config/database.php';
             $pdo = getDbConnection();

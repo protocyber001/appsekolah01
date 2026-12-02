@@ -146,13 +146,17 @@ class EmailHelper
 
                     // SMTP Configuration
                     $mail->isSMTP();
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Host = $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com';
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Port = (int)($_ENV['SMTP_PORT'] ?? 587);
                     $mail->SMTPSecure = $_ENV['SMTP_ENCRYPTION'] ?? 'tls';
                     $mail->SMTPAuth = true;
 
                     // Credentials
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Username = $_ENV['SMTP_USERNAME'] ?? '';
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Password = $_ENV['SMTP_PASSWORD'] ?? '';
 
                     // From
@@ -164,9 +168,12 @@ class EmailHelper
                     $mail->addAddress($to);
 
                     // Subject & Body
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Subject = $subject;
                     $mail->isHTML(true);
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Body = $htmlBody;
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->AltBody = strip_tags($htmlBody);
 
                     // Send
@@ -175,6 +182,7 @@ class EmailHelper
                     if ($result) {
                         error_log("Email sent successfully to: $to (via PHPMailer)");
                     } else {
+                        // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                         error_log("Failed to send email to: $to - Error: " . $mail->ErrorInfo);
                     }
 

@@ -136,12 +136,12 @@ class MateriController extends Controller
         $guruModel = new GuruModel();
         $kelasModel = new KelasModel();
 // Get only mapel yang diampu oleh guru ini
-        $mapel_list = $guruModel->getMapelByGuruUserId($user['id']);
+        $mapelList = $guruModel->getMapelByGuruUserId($user['id']);
         $this->view('e-learning/form-materi', [
             'page_title' => 'Tambah Materi',
             'materi' => null,
             'is_edit' => false,
-            'mapel_list' => $mapel_list,
+            'mapel_list' => $mapelList,
             'kelas_list' => $kelasModel->getAll(),
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
@@ -342,12 +342,12 @@ class MateriController extends Controller
         $guruModel = new GuruModel();
         $kelasModel = new KelasModel();
 // Get only mapel yang diampu oleh guru ini
-        $mapel_list = $guruModel->getMapelByGuruUserId($user['id']);
+        $mapelList = $guruModel->getMapelByGuruUserId($user['id']);
         $this->view('e-learning/form-materi', [
             'page_title' => 'Edit Materi',
             'materi' => $materi,
             'is_edit' => true,
-            'mapel_list' => $mapel_list,
+            'mapel_list' => $mapelList,
             'kelas_list' => $kelasModel->getAll(),
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
