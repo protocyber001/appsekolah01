@@ -510,8 +510,11 @@ class ChatController extends Controller
                 // BLOCK: Siswa tidak boleh membuat japri (individual chat)
                 // Semua komunikasi harus melalui grup (class_group, subject_group, broadcast)
                 if ($userRole === 'siswa') {
-                    return Response::error('Siswa hanya bisa berkomunikasi melalui grup kelas, grup mapel, atau . ', 403)
-                        . 'grup guru. Percakapan pribadi tidak diperbolehkan.'
+                    return Response::error(
+                        'Siswa hanya bisa berkomunikasi melalui grup kelas, grup mapel, '
+                        . 'atau grup guru. Percakapan pribadi tidak diperbolehkan.',
+                        403,
+                    );
                 }
 
                 $targetId = (int) ($input['target_user_id'] ?? 0);

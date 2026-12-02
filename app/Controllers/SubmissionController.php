@@ -148,8 +148,11 @@ class SubmissionController extends Controller
                     $detectedMime = finfo_file($finfo, $file['tmp_name']);
                     finfo_close($finfo);
                     if (!in_array($detectedMime, $allowedMimes)) {
-                        return Response::error('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang . ', 422)
-                            . 'diperbolehkan'
+                        return Response::error(
+                            'Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint '
+                            . 'yang diperbolehkan',
+                            422,
+                        );
                     }
 
                     // Validate file size (max 50MB)
