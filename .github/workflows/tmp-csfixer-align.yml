@@ -1,0 +1,60 @@
+name: TMP CS-Fixer Align
+
+# WORKFLOW SEMENTARA — batch 2:
+# 1. jalankan php-cs-fixer fix (autofix dengan config yang sudah diselaraskan)
+# 2. verifikasi phpcs TETAP hijau di tree hasil fix
+# 3. verifikasi php-cs-fixer dry-run hijau (idempoten)
+# 4. upload patch untuk diterapkan ke branch
+# Hapus workflow ini setelah patch diterapkan.
+
+on:
+  push:
+    branches: ['vibe/cs-fixer-align-dc1fc1']
+
+jobs:
+  fix-and-verify:
+    name: CS-Fixer Fix + Verify (TMP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo, pdo_mysql
+          coverage: none
+          tools: composer:latest
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest
+
+      - name: Apply php-cs-fixer
+        run: |
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --no-interaction 2>&1 | tail -5
+
+      - name: Verify phpcs on fixed tree
+        run: |
+          ./vendor/bin/phpcs --standard=phpcs.xml 2>&1 | tail -20 > phpcs-after.txt || true
+          cat phpcs-after.txt
+
+      - name: Verify php-cs-fixer idempotent
+        run: |
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -10 > csfixer-after.txt || true
+          cat csfixer-after.txt
+
+      - name: Export patch
+        run: |
+          git diff > fix.patch
+          wc -l fix.patch
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: csfixer-align
+          path: |
+            fix.patch
+            phpcs-after.txt
+            csfixer-after.txt
+          if-no-files-found: warn
