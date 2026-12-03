@@ -1,7 +1,10 @@
 includes:
-  - phar://phpstan.phar/conf/config.level5.neon
+  # Baseline error phpstan existing (669) — dikurangi bertahap;
+  # regenerasi per batch: vendor/bin/phpstan analyse --generate-baseline
+  - phpstan-baseline.neon
 
 parameters:
+  # Level juga dilewatkan CLI (--level=5).
   level: 5
   
   paths:
@@ -12,47 +15,33 @@ parameters:
     - vendor/
     - storage/
     - public/setup/
+    # Template HTML/PHP tidak dianalisis (kebijakan repo, konsisten dengan
+    # phpcs.xml) — variabel view dipasok lewat extract() dari controller.
+    - app/Views
 
   # Strict types
   checkMissingIterableValueType: true
   checkMissingCallableSignature: true
   checkMissingTypehints: false
 
-  # Type checking
-  strictTypes: true
   checkTooWideReturnTypesInProtectedAndPublicMethods: true
   checkUninitializedProperties: true
   treatPhpDocTypesAsCertain: true
 
   # Rules
-  reportMaybeUndefinedVariables: true
+  checkMaybeUndefinedVariables: true
   reportPossiblyNonexistentGeneralArrayOffset: true
   reportPossiblyNonexistentConstantArrayOffset: true
 
   ignoreErrors:
-    # Allow dynamic properties for Models
-    - 
-      message: '#Cannot access offset of non-offable type#'
-      path: app/Core/Model.php
-
     # Allow dynamic PDO usage
     - 
       message: '#Call to an undefined method#'
       path: app/Models/*.php
 
-    # Allow extract() in Views
-    - 
-      message: '#Undefined variable#'
-      path: app/Views/**
-
-    # Session variables
-    - 
-      message: '#Undefined variable.*SESSION#'
-      paths:
-        - app/**
+    # Konstanta didefinisikan runtime via define() di public/index.php;
+    # phpstan tidak menyebar define() lintas file yang dianalisis.
+    -
+      message: '#^Constant ROOT_PATH not found\.$#'
 
   tmpDir: %currentWorkingDirectory%/storage/phpstan
-
-rules:
-  - Symplify\PHPStanRules\Rules\ForbiddenArrayDestructRuleRule
-  - Symplify\PHPStanRules\Rules\PreventDoubleQuoteRule

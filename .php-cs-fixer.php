@@ -20,8 +20,8 @@ return (new PhpCsFixer\Config())
             'statements' => ['declare', 'do', 'foreach', 'for', 'if', 'switch', 'try', 'while'],
         ],
         'braces_position' => [
-            'functions_opening_brace' => 'same',
-            'classes_opening_brace' => 'same',
+            'functions_opening_brace' => 'same_line',
+            'classes_opening_brace' => 'same_line',
         ],
         'cast_spaces' => true,
         'class_attributes_separation' => [
@@ -65,7 +65,7 @@ return (new PhpCsFixer\Config())
         'no_short_bool_cast' => true,
         'no_singleline_whitespace_before_semicolons' => true,
         'no_spaces_around_offset' => true,
-        'no_trailing_comma_in_single_line' => true,
+        'no_trailing_comma_in_singleline' => true,
         'no_trailing_whitespace' => true,
         'no_trailing_whitespace_in_comment' => true,
         'no_unneeded_control_parentheses' => true,
@@ -114,7 +114,7 @@ return (new PhpCsFixer\Config())
         'return_assignment' => true,
         'self_accessor' => true,
         'self_static_accessor' => true,
-        'semicolon_after_statement' => true,
+        'semicolon_after_instruction' => true,
         'set_type_to_cast' => true,
         'short_scalar_cast' => true,
         'simple_to_complex_string_variable' => true,
@@ -158,8 +158,8 @@ return (new PhpCsFixer\Config())
         PhpCsFixer\Finder::create()
             ->in([
                 __DIR__ . '/app',
-                __DIR__ . '/public/index.php',
             ])
+            ->append([__DIR__ . '/public/index.php'])
             ->exclude([
                 'vendor',
                 'storage',
