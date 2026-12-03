@@ -16,14 +16,12 @@ parameters:
   checkMissingCallableSignature: true
   checkMissingTypehints: false
 
-  # Type checking
-  strictTypes: true
   checkTooWideReturnTypesInProtectedAndPublicMethods: true
   checkUninitializedProperties: true
   treatPhpDocTypesAsCertain: true
 
   # Rules
-  reportMaybeUndefinedVariables: true
+  checkMaybeUndefinedVariables: true
   reportPossiblyNonexistentGeneralArrayOffset: true
   reportPossiblyNonexistentConstantArrayOffset: true
 
