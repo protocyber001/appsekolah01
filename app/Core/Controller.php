@@ -270,6 +270,12 @@ abstract class Controller
     /**
      * Cek apakah request adalah AJAX/Fetch request
      *
+     * Hasil TIDAK diingat phpstan antar-panggilan (request bisa berubah),
+     * sehingga panggilan berikutnya dievaluasi ulang, bukan memakai hasil
+     * penyempitan dari panggilan sebelumnya.
+     *
+     * @phpstan-impure
+     *
      * @return bool
      */
     protected function isAjaxRequest(): bool
