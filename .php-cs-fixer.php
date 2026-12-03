@@ -158,8 +158,8 @@ return (new PhpCsFixer\Config())
         PhpCsFixer\Finder::create()
             ->in([
                 __DIR__ . '/app',
-                __DIR__ . '/public/index.php',
             ])
+            ->append([__DIR__ . '/public/index.php'])
             ->exclude([
                 'vendor',
                 'storage',

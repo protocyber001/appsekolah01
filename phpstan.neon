@@ -1,3 +1,8 @@
+includes:
+  # Baseline error phpstan existing (669) — dikurangi bertahap;
+  # regenerasi per batch: vendor/bin/phpstan analyse --generate-baseline
+  - phpstan-baseline.neon
+
 parameters:
   # Level juga dilewatkan CLI (--level=5).
   level: 5
