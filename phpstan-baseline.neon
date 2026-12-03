@@ -31,36 +31,6 @@ parameters:
 			path: app/Controllers/NotificationPreferencesController.php
 
 		-
-			message: "#^Call to method create\\(\\) on an unknown class App\\\\Models\\\\SiswaModel\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Call to method create\\(\\) on an unknown class App\\\\Models\\\\UserModel\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Call to method getAll\\(\\) on an unknown class App\\\\Models\\\\KelasModel\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Instantiated class App\\\\Models\\\\KelasModel not found\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Instantiated class App\\\\Models\\\\SiswaModel not found\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Instantiated class App\\\\Models\\\\UserModel not found\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
 			count: 2
 			path: app/Controllers/SeleksiController.php

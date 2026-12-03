@@ -45,7 +45,7 @@ class ChatController extends Controller
      * GET /pesan
      * Show chat page (UI)
      */
-    public function showChatPage()
+    public function showChatPage(): void
     {
         $this->view('chat/index', [
             'title' => 'Pesan',

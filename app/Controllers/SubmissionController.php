@@ -269,7 +269,7 @@ class SubmissionController extends Controller
      * View submission detail
      * GET /submission/{submissionId}
      */
-    public function viewSubmission($submissionId)
+    public function viewSubmission($submissionId): void
     {
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
@@ -328,7 +328,7 @@ class SubmissionController extends Controller
      * Edit submission form (Siswa only)
      * GET /submission/{submissionId}/edit
      */
-    public function editSubmission($submissionId)
+    public function editSubmission($submissionId): void
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);
@@ -517,7 +517,7 @@ class SubmissionController extends Controller
      * Grade form (Guru only)
      * GET /submission/{submissionId}/grade
      */
-    public function gradeForm($submissionId)
+    public function gradeForm($submissionId): void
     {
         if ($_SESSION['user']['role'] !== 'guru') {
             http_response_code(403);
@@ -697,7 +697,7 @@ class SubmissionController extends Controller
      * View student grades (Siswa only)
      * GET /e-learning/grades
      */
-    public function viewStudentGrades()
+    public function viewStudentGrades(): void
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);

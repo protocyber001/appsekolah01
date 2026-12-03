@@ -1397,5 +1397,4 @@ class LaporanController extends Controller
         $guru = $model->getByUserId($this->authUser()['id']);
         return $guru['id'] ?? null;
     }
-
 }

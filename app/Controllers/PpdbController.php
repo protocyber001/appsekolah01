@@ -3240,7 +3240,7 @@ class PpdbController extends Controller
         $autoNis = ''; // Will be generated when kelas is selected
 
         // Get kelas list
-        $kelasModel = new \App\Models\KelasModel();
+        $kelasModel = new KelasModel();
         $kelasList = $kelasModel->getAll();
 
         $this->render('ppdb/registrasi-ulang', [
@@ -3305,7 +3305,7 @@ class PpdbController extends Controller
 
         // Create siswa record from calon
         $registrasiModel = new RegistrasiUlangModel();
-        $siswaModel = new \App\Models\SiswaModel();
+        $siswaModel = new SiswaModel();
 
         try {
             // Create registrasi_ulang record
@@ -3334,7 +3334,7 @@ class PpdbController extends Controller
             ]);
 
             // Create user account for siswa
-            $userModel = new \App\Models\UserModel();
+            $userModel = new UserModel();
             $userModel->create([
                 'nama' => $calon['nama_lengkap'],
                 'email' => $calon['email'],

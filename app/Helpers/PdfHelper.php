@@ -88,8 +88,7 @@ class PdfHelper
         string $content,
         array $meta = [],
         string $orientation = 'portrait'
-    ): string
-    {
+    ): string {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
         $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
         $tanggalCetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');

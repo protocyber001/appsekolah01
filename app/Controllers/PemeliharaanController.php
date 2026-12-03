@@ -24,7 +24,7 @@ class PemeliharaanController extends Controller
      * GET /pemeliharaan
      * Dashboard pemeliharaan dengan list & statistik
      */
-    public function index()
+    public function index(): void
     {
         $statistik = $this->model->getStatistik();
 
@@ -40,7 +40,7 @@ class PemeliharaanController extends Controller
      * GET /pemeliharaan/tambah
      * Form tambah pemeliharaan baru
      */
-    public function create()
+    public function create(): void
     {
         // Ambil list inventaris untuk dropdown
         $inventaris = $this->inventarisModel->getFiltered(page: 1, perPage: 999);
@@ -137,7 +137,7 @@ class PemeliharaanController extends Controller
      * GET /pemeliharaan/{id}
      * Tampilkan detail pemeliharaan + riwayat
      */
-    public function show($id)
+    public function show($id): void
     {
         $detail = $this->model->getDetail((int) $id);
 
@@ -160,7 +160,7 @@ class PemeliharaanController extends Controller
      * GET /pemeliharaan/{id}/edit
      * Form edit pemeliharaan
      */
-    public function edit($id)
+    public function edit($id): void
     {
         $detail = $this->model->getDetail((int) $id);
 
