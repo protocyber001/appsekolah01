@@ -332,7 +332,7 @@ abstract class Controller
             error_log('   Request: ['
                 . $_SERVER['REQUEST_METHOD']
                 . '] '
-                . ($_SERVER['REQUEST_URI'] ?? '');
+                . ($_SERVER['REQUEST_URI'] ?? ''));
             error_log('   Token empty: ' . (empty($token) ? 'YES' : 'NO'));
             error_log('   Session token empty: ' . (empty($sessionToken) ? 'YES' : 'NO'));
             if ($this->isAjaxRequest()) {
