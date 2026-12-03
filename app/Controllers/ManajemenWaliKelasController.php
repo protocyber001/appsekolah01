@@ -107,10 +107,10 @@ class ManajemenWaliKelasController extends Controller
             array_filter(
                 $allKelasList,
                 static fn (array $kelas): bool => !in_array(
-    (int) $kelas['id'],
-    $assignedClassIds,
-    true
-)
+                    (int) $kelas['id'],
+                    $assignedClassIds,
+                    true
+                )
             ),
         );
         $this->view('manajemen/wali-kelas/form', [

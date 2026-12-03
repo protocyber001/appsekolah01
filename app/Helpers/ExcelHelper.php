@@ -14,6 +14,9 @@
  * - Formatter khusus untuk setiap jenis laporan
  * ═══════════════════════════════════════════════════════════════════════════
  */
+
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+
 class ExcelHelper
 {
     /**
@@ -42,7 +45,7 @@ class ExcelHelper
             ->setCreator(APP_NAME ?? 'Sekolah')
             ->setDescription($title);
         // Calculate last column letter based on header count
-        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(
+        $lastCol = Coordinate::stringFromColumnIndex(
             count($headers)
         );
         // ─────────────────────────────────────────────────────────
@@ -88,8 +91,7 @@ class ExcelHelper
         // ─────────────────────────────────────────────────────────
         $headerRow = 5;
         foreach ($headers as $col => $header) {
-            $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate
-    ::stringFromColumnIndex($col + 1);
+            $colLetter = Coordinate::stringFromColumnIndex($col + 1);
             $sheet->setCellValue($colLetter . $headerRow, $header);
             $sheet->getStyle($colLetter . $headerRow)->getFont()->setBold(true)->setColor(
                 new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFFFF')
@@ -113,8 +115,7 @@ class ExcelHelper
         foreach ($rows as $rowIdx => $rowData) {
             $excelRow = $headerRow + 1 + $rowIdx;
             foreach ($rowData as $col => $value) {
-                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate
-    ::stringFromColumnIndex($col + 1);
+                $colLetter = Coordinate::stringFromColumnIndex($col + 1);
                 $sheet->setCellValue($colLetter . $excelRow, $value);
                 // Alternating row colors
                 if ($rowIdx % 2 === 0) {
@@ -138,8 +139,7 @@ class ExcelHelper
         // Auto-size columns dengan constraint width
         // ─────────────────────────────────────────────────────────
         foreach ($headers as $col => $header) {
-            $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate
-    ::stringFromColumnIndex($col + 1);
+            $colLetter = Coordinate::stringFromColumnIndex($col + 1);
             // Set wrap text untuk semua cell di kolom ini
             $sheet->getStyle($colLetter . ':' . $colLetter)->getAlignment()->setWrapText(true);
             // Calculate minimum width based on header length

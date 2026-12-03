@@ -582,9 +582,9 @@ class LaporanController extends Controller
                 'nilai_uas' => array_map(fn ($r) => (float) ($r['nilai_uas'] ?? 0), $laporan),
                 'nilai_tugas' => array_map(fn ($r) => (float) ($r['nilai_tugas'] ?? 0), $laporan),
                 'nilai_praktik' => array_map(
-    fn ($r) => (float) ($r['nilai_praktik'] ?? 0),
-    $laporan
-),
+                    fn ($r) => (float) ($r['nilai_praktik'] ?? 0),
+                    $laporan
+                ),
                 'stats' => [
                     'rata' => (float) ($stats['rata_kelas'] ?? 0),
                     'tertinggi' => (float) ($stats['nilai_tertinggi'] ?? 0),

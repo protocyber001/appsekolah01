@@ -263,8 +263,8 @@ class PpdbController extends Controller
     {
         $recipientEmail = strtolower(trim($recipientEmail));
         $tempEmailApiUrl = (string) (
-    $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
-);
+            $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
+        );
         $apiBase = rtrim($tempEmailApiUrl, '/');
         $result = [
             'success' => false,
@@ -1379,8 +1379,8 @@ class PpdbController extends Controller
         }
 
         $tempEmailApiUrl = (string) (
-    $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
-);
+            $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
+        );
         $apiBase = rtrim($tempEmailApiUrl, '/');
         $url = $apiBase . '/messages/' . $msgId;
 
@@ -2240,8 +2240,8 @@ class PpdbController extends Controller
                 'seleksi_id' => max(0, (int) $this->getQuery('seleksi_id', 0)),
                 'search' => trim((string) $this->getQuery('search', '')),
                 'jenis_berkas_pending' => trim(
-    (string) $this->getQuery('jenis_berkas_pending', '')
-),
+                    (string) $this->getQuery('jenis_berkas_pending', '')
+                ),
                 'berkas_filter' => trim((string) $this->getQuery('berkas_filter', '')),
                 'email_filter' => trim((string) $this->getQuery('email_filter', '')),
                 'login_filter' => trim((string) $this->getQuery('login_filter', '')),

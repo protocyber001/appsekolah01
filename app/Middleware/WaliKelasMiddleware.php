@@ -46,9 +46,9 @@ class WaliKelasMiddleware
         }
 
         $waliKelas = $waliKelasModel->getWaliKelasForGuru(
-    (int) $guru['id'],
-    (int) $tahunAktif['id']
-);
+            (int) $guru['id'],
+            (int) $tahunAktif['id']
+        );
         if (!$waliKelas) {
             $this->handleForbidden('Anda bukan wali kelas pada tahun ajaran aktif.');
         }

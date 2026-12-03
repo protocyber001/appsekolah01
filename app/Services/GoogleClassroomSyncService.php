@@ -192,9 +192,9 @@ class GoogleClassroomSyncService
             // yang belum terpakai di kelas+mapping ini.
             if (!$siswaId) {
                 $siswaId = $this->findSiswaIdByGoogleUserMapping(
-    $mappingId,
-    (string) $googleUserId
-);
+                    $mappingId,
+                    (string) $googleUserId
+                );
             }
             if (!$siswaId) {
                 $siswaId = $this->findNextUnmappedSiswaIdInMapping($kelasId, $mappingId);
@@ -340,8 +340,8 @@ class GoogleClassroomSyncService
         $matches = [];
         foreach ($this->kelasStudentCandidatesCache[$kelasId] as $candidate) {
             $candidateName = $this->normalizePersonName(
-    (string) ($candidate['nama_lengkap'] ?? '')
-);
+                (string) ($candidate['nama_lengkap'] ?? '')
+            );
             if ($candidateName !== '' && $candidateName === $target) {
                 $matches[] = (int) $candidate['siswa_id'];
             }
@@ -394,8 +394,8 @@ class GoogleClassroomSyncService
         $matches = [];
         foreach ($this->guruCandidatesCache as $candidate) {
             $candidateName = $this->normalizePersonName(
-    (string) ($candidate['nama_lengkap'] ?? '')
-);
+                (string) ($candidate['nama_lengkap'] ?? '')
+            );
             if ($candidateName !== '' && $candidateName === $target) {
                 $matches[] = (int) $candidate['guru_id'];
             }

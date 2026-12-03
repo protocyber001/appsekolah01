@@ -1175,7 +1175,7 @@ class ChatController extends Controller
                 // Fallback: simpan lokal jika host gratis tidak tersedia / gagal
                 if (empty($attachmentPath)) {
                     // Simpan di public/storage/messages agar bisa diakses
-// via URL /storage/messages/*
+                    // via URL /storage/messages/*
                     $uploadDir = PUBLIC_PATH
                         . DIRECTORY_SEPARATOR
                         . 'storage'

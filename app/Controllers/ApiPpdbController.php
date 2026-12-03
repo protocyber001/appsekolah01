@@ -389,9 +389,9 @@ class ApiPpdbController extends Controller
 
                 // Update calon status
                 $this->calonModel->updateStatusPembayaran(
-    (int) $pembayaran['calon_id'],
-    'verified'
-);
+                    (int) $pembayaran['calon_id'],
+                    'verified'
+                );
             } elseif ($status === 'failed' || $status === 'expired') {
                 $stmt = $this->pdo->prepare('
                     UPDATE pembayaran_pendaftaran

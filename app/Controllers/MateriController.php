@@ -209,8 +209,8 @@ class MateriController extends Controller
                 'konten' => '',
                 'video_url' => $data['video_url'] ?? null,
                 'durasi_menit' => !empty($data['durasi_menit'])
-    ? (int) $data['durasi_menit']
-    : null,
+            ? (int) $data['durasi_menit']
+            : null,
                 'deadline' => !empty($data['deadline']) ? $data['deadline'] : null,
                 'scheduled_publish_date' => !empty($data['scheduled_publish_date'])
                     ? $data['scheduled_publish_date']
@@ -686,7 +686,7 @@ class MateriController extends Controller
 
         try {
             // Check if target class is taught by this guru
-// (optional - allow cross-class duplication)
+            // (optional - allow cross-class duplication)
             // For now, allow any class to be targeted
 
             // Prepare duplicate data
