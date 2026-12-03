@@ -1,0 +1,68 @@
+name: TMP Minor Verify
+
+# WORKFLOW SEMENTARA — follow-up minor. Hapus setelah dipakai.
+
+on:
+  push:
+    branches: ['vibe/minor-fixes-dc1fc1']
+
+jobs:
+  verify:
+    name: Verify (TMP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo, pdo_mysql
+          coverage: none
+          tools: composer:latest
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest
+
+      - name: Syntax gate (php -l)
+        run: |
+          find app public -name '*.php' -type f -print0 | xargs -0 -n1 php -l > /dev/null && echo "php -l: SEMUA OK"
+
+      - name: phpcs (full)
+        run: |
+          ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
+          grep -c "ERROR" phpcs-after.txt || echo "phpcs: 0 error"
+
+      - name: Autofix (cs-fixer + phpcbf) lalu verifikasi
+        run: |
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php 2>&1 | tail -3 || true
+          ./vendor/bin/phpcbf --standard=phpcs.xml > /dev/null 2>&1 || true
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -3 > csfixer-after.txt || true
+          cat csfixer-after.txt
+          ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
+          grep -E "FOUND [0-9]+ ERROR" phpcs-after.txt || echo "phpcs: 0 error"
+
+      - name: PHPStan raw dump (tanpa baseline)
+        run: |
+          grep -v 'phpstan-baseline.neon' phpstan.neon > phpstan-nb.neon
+          ./vendor/bin/phpstan analyse -c phpstan-nb.neon --error-format=raw --no-progress --memory-limit=1G > raw-errors.txt 2>&1 || true
+          rm phpstan-nb.neon
+          wc -l raw-errors.txt
+
+      - name: Export patch
+        run: |
+          git diff > fix.patch
+          wc -l fix.patch
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: minor-verify
+          path: |
+            raw-errors.txt
+            phpcs-after.txt
+            csfixer-after.txt
+            fix.patch
+            phpstan-baseline.neon
+          retention-days: 5
