@@ -21,6 +21,8 @@ $finder = PhpCsFixer\Finder::create()
         'vendor',
         'storage',
         'public/setup',
+        // Template HTML/PHP tidak dilint (kebijakan repo, selaras phpcs/phpstan)
+        'Views',
     ]);
 
 return (new PhpCsFixer\Config())
