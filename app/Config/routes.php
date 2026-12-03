@@ -1544,6 +1544,37 @@ Router::add(
     ['auth', 'role:admin,panitia_ppdb'],
 );
 
+// ── PPDB ADMIN: Backup Data PPDB (Admin only) ─────────────────────────────────────────
+Router::add('GET', '/admin/ppdb/backup', 'PpdbBackupController', 'index', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/admin/ppdb/backup/database',
+    'PpdbBackupController',
+    'exportDatabase',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/admin/ppdb/backup/dokumen',
+    'PpdbBackupController',
+    'exportDokumen',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'GET',
+    '/admin/ppdb/backup/download/{file}',
+    'PpdbBackupController',
+    'download',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/admin/ppdb/backup/{file}/hapus',
+    'PpdbBackupController',
+    'delete',
+    ['auth', 'role:admin'],
+);
+
 // ── PPDB ADMIN: Daftar Calon Siswa (Admin + Panitia PPDB) ────────────────────────
 Router::add(
     'GET',

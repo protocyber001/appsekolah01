@@ -66,6 +66,13 @@ $_ppdbNavItems = [
         'prefix' => '/admin/ppdb/panitia',
         'roles'  => ['admin'],
     ],
+    [
+        'label'  => 'Backup',
+        'icon'   => 'fas fa-box-archive',
+        'url'    => url('/admin/ppdb/backup'),
+        'prefix' => '/admin/ppdb/backup',
+        'roles'  => ['admin'],
+    ],
 ];
 ?>
 

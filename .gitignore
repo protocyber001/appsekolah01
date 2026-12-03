@@ -371,6 +371,9 @@ storage/qr-codes/qr_*.png
 storage/qr-codes/test_*.png
 storage/*.lock
 
+# Backup database & dokumen PPDB (data sensitif, tidak untuk repo)
+storage/backup/
+
 # Generated/Development cron & batch scripts (non-production)
 public/cron-process*.php
 public/cron-*.php
