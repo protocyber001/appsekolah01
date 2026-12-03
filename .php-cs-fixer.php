@@ -24,7 +24,12 @@ $finder = PhpCsFixer\Finder::create()
     ]);
 
 return (new PhpCsFixer\Config())
-    ->setRiskyAllowed(false)
+    // Risky diizinkan HANYA untuk 5 fixer terkurasi di bawah (no_alias_functions,
+    // pow_to_exponentiation, void_return, set_type_to_cast, string_line_ending)
+    // — semuanya menjaga semantik. Fixer risky yang benar-benar berisiko
+    // (static_lambda, no_unreachable_default_argument_value, self_accessor)
+    // sengaja tidak dipakai.
+    ->setRiskyAllowed(true)
     ->setCacheFile(sys_get_temp_dir() . '/.php-cs-fixer.appsekolah01.cache')
     ->setRules([
         // PSR-12 standard rules
