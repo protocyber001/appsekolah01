@@ -136,11 +136,9 @@ class GuruController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/guru/tambah');
-            return;
         }
 
         // Hash password
@@ -169,20 +167,16 @@ class GuruController extends Controller
             Mail::sendPasswordChangeNotification($email, $namaLengkap, $password);
             if ($this->isAjaxRequest()) {
                 Response::success('Guru berhasil ditambahkan.', ['id' => $guruId], 201);
-                return;
             }
             $_SESSION['flash_success'] = 'Guru berhasil ditambahkan.';
             $this->redirect('/guru');
-            return;
         } catch (Exception $e) {
             error_log('GuruController::store error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan data guru.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal menyimpan data guru.';
             $this->redirect('/guru/tambah');
-            return;
         }
     }
 
@@ -198,7 +192,6 @@ class GuruController extends Controller
         if (!$guru) {
             $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
             $this->redirect('/guru');
-            return;
         }
 
         // Ambil semua mapel (aktif + di gudang) untuk tampilan lengkap
@@ -226,7 +219,6 @@ class GuruController extends Controller
         if (!$guru) {
             $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
             $this->redirect('/guru');
-            return;
         }
 
         $mapelList = $this->mapelModel->getAktif();
@@ -254,11 +246,9 @@ class GuruController extends Controller
         if (!$guru) {
             if ($this->isAjaxRequest()) {
                 Response::notFound('Guru tidak ditemukan.');
-                return;
             }
             $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
             $this->redirect('/guru');
-            return;
         }
 
         // Ambil data dari form
@@ -363,11 +353,9 @@ class GuruController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/guru/' . $id . '/edit');
-            return;
         }
 
         // Siapkan data
@@ -422,21 +410,17 @@ class GuruController extends Controller
                     Response::success('Data guru berhasil diperbarui.', [
                         'redirect' => url('/guru/' . $id),
                     ]);
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Data guru berhasil diperbarui.';
                 $this->redirect('/guru/' . $id);
-                return;
             }
         } catch (Exception $e) {
             error_log('GuruController::update error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui data guru.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memperbarui data guru.';
             $this->redirect('/guru/' . $id . '/edit');
-            return;
         }
     }
 
@@ -455,11 +439,9 @@ class GuruController extends Controller
             if (!$guru) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Guru tidak ditemukan.');
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Guru tidak ditemukan.';
                 $this->redirect('/guru');
-                return;
             }
 
             $namaGuru = $guru['nama_lengkap'] ?? 'Guru';
@@ -471,28 +453,22 @@ class GuruController extends Controller
                 if ($this->isAjaxRequest()) {
                     Response::success('Guru ' . $namaGuru . 'dipindahkan ke Gudang. Data dapat '
                         . 'dikembalikan kapan saja.');
-                    return;
                 }
                 $_SESSION['flash_success'] = "Guru {$namaGuru} dipindahkan ke Gudang.";
                 $this->redirect('/guru');
-                return;
             }
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan guru ke Gudang.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan guru ke Gudang.';
             $this->redirect('/guru');
-            return;
         } catch (Exception $e) {
             error_log('GuruController::destroy error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan guru ke Gudang.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan guru ke Gudang.';
             $this->redirect('/guru');
-            return;
         }
     }
 
@@ -510,28 +486,22 @@ class GuruController extends Controller
             if ($result) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Guru berhasil dikembalikan dari Gudang.');
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Guru berhasil dikembalikan dari Gudang.';
                 $this->redirect('/guru');
-                return;
             }
             if ($this->isAjaxRequest()) {
                 Response::notFound('Guru tidak ditemukan di Gudang.');
-                return;
             }
             $_SESSION['flash_error'] = 'Guru tidak ditemukan di Gudang.';
             $this->redirect('/guru');
-            return;
         } catch (Exception $e) {
             error_log('GuruController::restore error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan guru.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal mengembalikan guru.';
             $this->redirect('/guru');
-            return;
         }
     }
 

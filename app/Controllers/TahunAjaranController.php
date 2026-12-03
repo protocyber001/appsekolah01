@@ -98,13 +98,11 @@ class TahunAjaranController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         // Cek unique tahun + semester
         if (!$this->model->isUnique($tahun, $semester)) {
             Response::error('Tahun ajaran dan semester sudah ada', 422);
-            return;
         }
 
         try {
@@ -137,13 +135,11 @@ class TahunAjaranController extends Controller
         $id = (int) $id;
         if (!$id) {
             $this->redirect('/tahun-ajaran');
-            return;
         }
 
         $data = $this->model->findById($id);
         if (!$data) {
             $this->redirect('/tahun-ajaran');
-            return;
         }
 
         $data['usage'] = $this->model->isUsed($id);
@@ -170,7 +166,6 @@ class TahunAjaranController extends Controller
         $id = (int) $id;
         if (!$id) {
             Response::error('ID tidak valid', 422);
-            return;
         }
 
         // Ambil input
@@ -207,13 +202,11 @@ class TahunAjaranController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         // Cek unique tahun + semester (exclude id saat ini)
         if (!$this->model->isUnique($tahun, $semester, $id)) {
             Response::error('Tahun ajaran dan semester sudah ada', 422);
-            return;
         }
 
         try {
@@ -250,14 +243,12 @@ class TahunAjaranController extends Controller
         $id = (int) $id;
         if (!$id) {
             Response::error('ID tidak valid', 422);
-            return;
         }
 
         // Cek apakah aktif
         $data = $this->model->findById($id);
         if ($data && $data['is_active'] == 1) {
             Response::error('Tidak bisa hapus tahun ajaran yang sedang aktif', 422);
-            return;
         }
 
         // Cek apakah dipakai
@@ -279,7 +270,6 @@ class TahunAjaranController extends Controller
             }
             $msg .= implode(', ', $parts);
             Response::error($msg, 422);
-            return;
         }
 
         try {

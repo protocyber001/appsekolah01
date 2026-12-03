@@ -103,7 +103,6 @@ class NilaiController extends Controller
 
         if (!$kelasId || !$mapelId) {
             $this->redirect('/nilai');
-            return;
         }
 
         $userRole = $_SESSION['user']['role'];
@@ -128,14 +127,12 @@ class NilaiController extends Controller
         $kelas = $this->kelasModel->findById($kelasId);
         if (!$kelas) {
             $this->redirect('/nilai');
-            return;
         }
 
         // Ambil data mapel
         $mapel = $this->mapelModel->findById($mapelId);
         if (!$mapel) {
             $this->redirect('/nilai');
-            return;
         }
 
         // Ambil bobot nilai
@@ -207,7 +204,6 @@ class NilaiController extends Controller
 
         if (!$kelasId || !$mapelId) {
             Response::error('Data tidak lengkap.', 422);
-            return;
         }
 
         $userRole = $_SESSION['user']['role'];
@@ -218,7 +214,6 @@ class NilaiController extends Controller
         if (!$isAdmin && $userRole === 'guru') {
             if (!$this->guruModel->isGuruMengampuMapel($userId, $mapelId)) {
                 Response::error('Anda tidak mengampu mata pelajaran ini.', 403);
-                return;
             }
         }
 
@@ -231,7 +226,6 @@ class NilaiController extends Controller
 
         if (empty($nilaiData)) {
             Response::error('Tidak ada nilai yang diinput.', 422);
-            return;
         }
 
         // Convert array POST ke format yang dibutuhkan model
@@ -272,7 +266,6 @@ class NilaiController extends Controller
         // Siswa/Ortu: redirect ke /nilai/saya
         if (in_array($userRole, ['siswa', 'ortu'])) {
             $this->redirect('/nilai/saya');
-            return;
         }
 
         // Ambil filter
@@ -417,7 +410,6 @@ class NilaiController extends Controller
             // Digunakan saat klik Reset filter di halaman index
             unset($_SESSION['nilai_filter']);
             Response::success('Filter nilai direset.', []);
-            return;
         }
 
         $userRole = $_SESSION['user']['role'];
@@ -428,7 +420,6 @@ class NilaiController extends Controller
         if (!$isAdmin && $userRole === 'guru') {
             if (!$this->guruModel->isGuruMengampuMapel($userId, $mapelId)) {
                 Response::error('Anda tidak mengampu mata pelajaran ini.', 403);
-                return;
             }
         }
 
@@ -483,7 +474,6 @@ class NilaiController extends Controller
 
             if (empty($bobotData)) {
                 Response::error('Data bobot tidak lengkap.', 422);
-                return;
             }
 
             try {
@@ -526,7 +516,6 @@ class NilaiController extends Controller
 
             if (empty($kkmData)) {
                 Response::error('Data KKM tidak lengkap.', 422);
-                return;
             }
 
             try {
@@ -553,7 +542,6 @@ class NilaiController extends Controller
 
         if (!$targetTahunAjaranId) {
             Response::error('Target tahun ajaran tidak ditemukan.', 400);
-            return;
         }
 
         try {
@@ -564,7 +552,6 @@ class NilaiController extends Controller
 
             if (!$sourceTahunAjaranId) {
                 Response::error('Tidak ada tahun ajaran sebelumnya dengan data KKM.', 404);
-                return;
             }
 
             // Duplikasi KKM dari source ke target

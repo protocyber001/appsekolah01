@@ -59,7 +59,6 @@ class JadwalController extends Controller
                 // Guru belum terdaftar di tabel guru — arahkan ke dashboard
                 $_SESSION['flash_error'] = 'Data guru Anda tidak ditemukan. Hubungi administrator.';
                 $this->redirect('/dashboard');
-                return;
             }
             $filter['guru_id'] = $guruId;
         } elseif ($role === 'siswa') {
@@ -68,7 +67,6 @@ class JadwalController extends Controller
             if (!$siswaData) {
                 $_SESSION['flash_error'] = 'Data siswa tidak ditemukan';
                 $this->redirect('/dashboard');
-                return;
             }
 
             // Ambil kelas siswa — coba tahun ajaran aktif, fallback ke tahun terakhir
@@ -195,11 +193,9 @@ class JadwalController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/jadwal/tambah');
-            return;
         }
 
         // Cek benturan jadwal kelas
@@ -211,11 +207,9 @@ class JadwalController extends Controller
                         . 'Silakan pilih waktu lain.',
                     'errors' => ['field' => 'jam_mulai', 'type' => 'benturan_kelas'],
                 ]);
-                return;
             }
             $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam tersebut.';
             $this->redirect('/jadwal/tambah');
-            return;
         }
 
         // Cek benturan jadwal guru
@@ -229,11 +223,9 @@ class JadwalController extends Controller
                         . 'Silakan pilih guru atau waktu lain.',
                     'errors' => ['field' => 'guru_id', 'type' => 'benturan_guru'],
                 ]);
-                return;
             }
             $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam tersebut.';
             $this->redirect('/jadwal/tambah');
-            return;
         }
 
         try {
@@ -260,7 +252,6 @@ class JadwalController extends Controller
             ]);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil ditambahkan');
-                return;
             }
 
             $_SESSION['flash_success'] = 'Jadwal berhasil ditambahkan';
@@ -269,7 +260,6 @@ class JadwalController extends Controller
             error_log('Error create jadwal: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan jadwal. Silakan coba lagi.');
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal menyimpan jadwal. Silakan coba lagi.';
             $this->redirect('/jadwal/tambah');
@@ -289,7 +279,6 @@ class JadwalController extends Controller
         if (!$jadwal) {
             $_SESSION['flash_error'] = 'Jadwal tidak ditemukan';
             $this->redirect('/jadwal');
-            return;
         }
 
         // Data untuk dropdown
@@ -332,11 +321,9 @@ class JadwalController extends Controller
                 error_log('JadwalController::update - Jadwal ID ' . $id . ' not found');
                 if ($this->isAjaxRequest()) {
                     Response::error('Jadwal tidak ditemukan', 404);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Jadwal tidak ditemukan';
                 $this->redirect('/jadwal');
-                return;
             }
 
             // Log semua POST data untuk debugging
@@ -379,11 +366,9 @@ class JadwalController extends Controller
                     . json_encode($errors));
                 if ($this->isAjaxRequest()) {
                     Response::error('Validasi gagal: ' . implode('; ', $errors), 422, $errors);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
                 $this->redirect("/jadwal/{$id}/edit");
-                return;
             }
 
             error_log(
@@ -412,12 +397,10 @@ class JadwalController extends Controller
                                         'type' => 'benturan_kelas',
                                     ],
                         ]);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Kelas sudah memiliki jadwal pada hari dan jam '
                     . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
-                return;
             }
 
             // Cek benturan jadwal guru (exclude jadwal sendiri)
@@ -443,12 +426,10 @@ class JadwalController extends Controller
                                         'type' => 'benturan_guru',
                                     ],
                         ]);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Guru sudah mengajar kelas lain pada hari dan jam '
                     . 'tersebut.';
                 $this->redirect("/jadwal/{$id}/edit");
-                return;
             }
 
             $updateData = [
@@ -467,7 +448,6 @@ class JadwalController extends Controller
             ActivityLogger::updated('jadwal', $id, $oldJadwal ?? [], $updateData);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil diperbarui');
-                return;
             }
 
             $_SESSION['flash_success'] = 'Jadwal berhasil diperbarui';
@@ -477,7 +457,6 @@ class JadwalController extends Controller
             error_log('Stack trace: ' . $e->getTraceAsString());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui jadwal. Silakan coba lagi.');
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memperbarui jadwal. Silakan coba lagi.';
             $this->redirect("/jadwal/{$id}/edit");
@@ -498,11 +477,9 @@ class JadwalController extends Controller
         if (!$jadwal) {
             if ($this->isAjaxRequest()) {
                 Response::error('Jadwal tidak ditemukan', 404);
-                return;
             }
             $_SESSION['flash_error'] = 'Jadwal tidak ditemukan';
             $this->redirect('/jadwal');
-            return;
         }
 
         try {
@@ -520,7 +497,6 @@ class JadwalController extends Controller
             ActivityLogger::deleted('jadwal', $id, $jadwalLabel);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil dipindah ke gudang');
-                return;
             }
 
             $_SESSION['flash_success'] = 'Jadwal berhasil dipindah ke gudang';
@@ -529,7 +505,6 @@ class JadwalController extends Controller
             error_log('Error soft delete jadwal: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan jadwal ke gudang. Silakan coba lagi.');
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan jadwal ke gudang. Silakan coba lagi.';
             $this->redirect('/jadwal');
@@ -553,7 +528,6 @@ class JadwalController extends Controller
             ]);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil dikembalikan');
-                return;
             }
 
             $_SESSION['flash_success'] = 'Jadwal berhasil dikembalikan';
@@ -562,7 +536,6 @@ class JadwalController extends Controller
             error_log('Error restore jadwal: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan jadwal. Silakan coba lagi.');
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal mengembalikan jadwal. Silakan coba lagi.';
             $this->redirect('/jadwal');
@@ -598,7 +571,6 @@ class JadwalController extends Controller
             if (!$guruId) {
                 // Guru tidak terdaftar di tabel guru — kembalikan kosong (bukan semua jadwal)
                 Response::success('Data jadwal berhasil diambil', []);
-                return;
             }
             // Override — abaikan apapun yang dikirim client
             $filter['guru_id'] = $guruId;
@@ -630,7 +602,6 @@ class JadwalController extends Controller
             } else {
                 // Tidak ada kelas — kembalikan kosong daripada semua jadwal
                 Response::success('Data jadwal berhasil diambil', []);
-                return;
             }
         }
 
@@ -654,7 +625,6 @@ class JadwalController extends Controller
             $jadwal = $this->model->findByIdWithDetail($id);
             if (!$jadwal) {
                 Response::error('Jadwal tidak ditemukan', 404);
-                return;
             }
 
             $role = $_SESSION['user']['role'] ?? '';
@@ -663,7 +633,6 @@ class JadwalController extends Controller
                 $siswaData = $this->siswaModel->getByUserId($_SESSION['user']['id']);
                 if (!$siswaData) {
                     Response::error('Data siswa tidak ditemukan', 404);
-                    return;
                 }
 
                 // Ambil kelas siswa untuk tahun ajaran aktif
@@ -680,7 +649,6 @@ class JadwalController extends Controller
                         || $jadwal['tahun_ajaran_id'] != $tahunAjaranAktif['id']
                     ) {
                         Response::error('Anda tidak memiliki akses ke jadwal ini', 403);
-                        return;
                     }
                 }
             }
@@ -716,7 +684,6 @@ class JadwalController extends Controller
             if (!$jadwal) {
                 ob_end_clean();
                 Response::error('Jadwal tidak ditemukan', 404);
-                return;
             }
 
             // Parse JSON body untuk request dengan Content-Type: application/json
@@ -728,7 +695,6 @@ class JadwalController extends Controller
             if (empty($hari) || empty($jamMulai)) {
                 ob_end_clean();
                 Response::error('Hari dan jam mulai harus diisi', 400);
-                return;
             }
 
             // Hitung jam selesai (durasi jadwal = jam selesai - jam mulai)
@@ -742,7 +708,6 @@ class JadwalController extends Controller
             if ($mulai < $jamMulaiMin || strtotime($jamSelesai) > $jamSelesaiMax) {
                 ob_end_clean();
                 Response::error('Jadwal harus dalam jam kerja (07:00 - 18:00)', 400);
-                return;
             }
 
             // Update jadwal dengan hari dan jam baru
@@ -966,14 +931,12 @@ class JadwalController extends Controller
             // Validasi input
             if (!$jadwalId || !$kelasId || empty($hari) || empty($jamMulai) || empty($jamSelesai)) {
                 Response::error('Data tidak lengkap.', 422);
-                return;
             }
 
             // Load jadwal asli
             $jadwal = $this->model->findById($jadwalId);
             if (!$jadwal) {
                 Response::error('Jadwal tidak ditemukan.', 404);
-                return;
             }
 
             // Cek benturan jadwal dengan kelas yang dipilih
@@ -999,7 +962,6 @@ class JadwalController extends Controller
                         $jadwalId,
                     ),
                 ]);
-                return;
             }
 
             // Cek benturan guru
@@ -1025,7 +987,6 @@ class JadwalController extends Controller
                         $jadwalId,
                     ),
                 ]);
-                return;
             }
 
             // Create duplikat jadwal dengan kelas yang dipilih

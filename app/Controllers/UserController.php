@@ -112,7 +112,6 @@ class UserController extends Controller
         if (!empty($errors)) {
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', array_values($errors));
             $this->redirect('/manajemen-user/tambah');
-            return;
         }
 
         // ── Simpan ───────────────────────────────────────────────────────────
@@ -150,7 +149,6 @@ class UserController extends Controller
         if (!$user) {
             $_SESSION['flash_error'] = 'User tidak ditemukan.';
             $this->redirect('/manajemen-user');
-            return;
         }
 
         $this->view('user/show', [
@@ -175,7 +173,6 @@ class UserController extends Controller
         if (!$user) {
             $_SESSION['flash_error'] = 'User tidak ditemukan.';
             $this->redirect('/manajemen-user');
-            return;
         }
 
         $this->view('user/edit', [
@@ -201,7 +198,6 @@ class UserController extends Controller
         if (!$user) {
             $_SESSION['flash_error'] = 'User tidak ditemukan.';
             $this->redirect('/manajemen-user');
-            return;
         }
 
         $namaLengkap = trim($this->getPost('nama_lengkap', ''));
@@ -214,7 +210,6 @@ class UserController extends Controller
         if ((int) $authUser['id'] === $id && $isActive === 0) {
             $_SESSION['flash_error'] = 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
             $this->redirect("/manajemen-user/{$id}/edit");
-            return;
         }
 
         // ── Validasi ─────────────────────────────────────────────────────────
@@ -234,7 +229,6 @@ class UserController extends Controller
         if (!empty($errors)) {
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', array_values($errors));
             $this->redirect("/manajemen-user/{$id}/edit");
-            return;
         }
 
         // Update email di tabel users juga (jika berubah)
@@ -274,22 +268,18 @@ class UserController extends Controller
         if ((int) $authUser['id'] === $id) {
             if ($this->isAjaxRequest()) {
                 Response::error('Anda tidak dapat menghapus akun Anda sendiri.', 403);
-                return;
             }
             $_SESSION['flash_error'] = 'Anda tidak dapat menghapus akun Anda sendiri.';
             $this->redirect('/manajemen-user');
-            return;
         }
 
         $user = $this->model->findById($id);
         if (!$user) {
             if ($this->isAjaxRequest()) {
                 Response::error('User tidak ditemukan.', 404);
-                return;
             }
             $_SESSION['flash_error'] = 'User tidak ditemukan.';
             $this->redirect('/manajemen-user');
-            return;
         }
 
         $this->model->softDelete($id, (int) $authUser['id']);
@@ -303,7 +293,6 @@ class UserController extends Controller
                 ['success' => true,
                 'message' => "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang."],
             );
-            return;
         }
 
         $_SESSION['flash_success'] = "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang.";
@@ -322,13 +311,11 @@ class UserController extends Controller
         $authUser = $this->authUser();
         if ((int) $authUser['id'] === $id) {
             Response::error('Anda tidak dapat mengubah status akun Anda sendiri.', 403);
-            return;
         }
 
         $user = $this->model->findById($id);
         if (!$user) {
             Response::error('User tidak ditemukan.', 404);
-            return;
         }
 
         $this->model->toggleStatus($id);
@@ -361,19 +348,16 @@ class UserController extends Controller
         $user = $this->model->findById($id);
         if (!$user) {
             Response::error('User tidak ditemukan.', 404);
-            return;
         }
 
         $newPassword = trim($this->getPost('new_password', ''));
         $confirmPassword = trim($this->getPost('confirm_password', ''));
         if (empty($newPassword) || strlen($newPassword) < 8) {
             Response::error('Password baru minimal 8 karakter.', 422);
-            return;
         }
 
         if ($newPassword !== $confirmPassword) {
             Response::error('Konfirmasi password tidak cocok.', 422);
-            return;
         }
 
         $hashed = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);

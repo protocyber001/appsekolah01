@@ -179,7 +179,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -204,7 +203,6 @@ class EmailController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         $toUserId = (int) $input['to_user_id'];
@@ -219,13 +217,11 @@ class EmailController extends Controller
 
         if (!$stmt->fetch()) {
             Response::error('User tujuan tidak ditemukan', 404);
-            return;
         }
 
         // Tidak boleh kirim email ke diri sendiri
         if ($userId === $toUserId) {
             Response::error('Tidak boleh mengirim email ke diri sendiri', 400);
-            return;
         }
 
         // Kirim email
@@ -257,7 +253,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -268,7 +263,6 @@ class EmailController extends Controller
 
         if (!$email) {
             Response::error('Email tidak ditemukan', 404);
-            return;
         }
 
         if ($this->emailModel->markAsRead($id)) {
@@ -288,7 +282,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -298,7 +291,6 @@ class EmailController extends Controller
 
         if (!$email) {
             Response::error('Email tidak ditemukan', 404);
-            return;
         }
 
         if ($this->emailModel->markAsUnread($id)) {
@@ -318,7 +310,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -328,7 +319,6 @@ class EmailController extends Controller
 
         if (!$email) {
             Response::error('Email tidak ditemukan', 404);
-            return;
         }
 
         if ($this->emailModel->toggleStar($id)) {
@@ -348,7 +338,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -358,7 +347,6 @@ class EmailController extends Controller
 
         if (!$email) {
             Response::error('Email tidak ditemukan', 404);
-            return;
         }
 
         if ($this->emailModel->archiveEmail($id)) {
@@ -378,7 +366,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -388,7 +375,6 @@ class EmailController extends Controller
 
         if (!$email) {
             Response::error('Email tidak ditemukan', 404);
-            return;
         }
 
         if ($this->emailModel->deleteEmail($id, $userId)) {
@@ -422,7 +408,6 @@ class EmailController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Method tidak diizinkan', 405);
-            return;
         }
 
         $input = $this->getJsonInput();
@@ -430,7 +415,6 @@ class EmailController extends Controller
 
         if (empty($token)) {
             Response::error('Token verifikasi diperlukan', 400);
-            return;
         }
 
         // Verifikasi token
@@ -438,7 +422,6 @@ class EmailController extends Controller
 
         if (!$verification) {
             Response::error('Token tidak valid atau sudah expired', 400);
-            return;
         }
 
         // Mark sebagai verified

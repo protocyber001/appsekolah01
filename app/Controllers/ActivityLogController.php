@@ -206,7 +206,6 @@ class ActivityLogController extends Controller
         if (!$log) {
             $_SESSION['flash_error'] = 'Activity log tidak ditemukan.';
             $this->redirect('/activity-log');
-            return;
         }
 
         // Parse JSON
@@ -239,7 +238,6 @@ class ActivityLogController extends Controller
         if (!$user) {
             $_SESSION['flash_error'] = 'User tidak ditemukan.';
             $this->redirect('/activity-log');
-            return;
         }
 
         // Redirect ke index dengan filter user_id

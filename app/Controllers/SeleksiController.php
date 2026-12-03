@@ -101,7 +101,6 @@ class SeleksiController extends Controller
 
         $this->setFlash('error', $message);
         $this->redirect('/admin/ppdb/seleksi');
-        return false;
     }
 
     private function normalizePercentage(mixed $value, int $default): int

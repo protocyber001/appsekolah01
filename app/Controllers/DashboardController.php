@@ -30,7 +30,6 @@ class DashboardController extends Controller
         // Calon siswa (PPDB) punya dashboard sendiri
         if ($role === 'calon_siswa' || !empty($user['is_calon'])) {
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         $dashboardModel = new DashboardModel();
@@ -304,7 +303,6 @@ class DashboardController extends Controller
         if (!$user || $user['role'] !== 'admin') {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Handle different request methods
@@ -350,7 +348,6 @@ class DashboardController extends Controller
         if (!$user || $user['role'] !== 'admin') {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Get which analytics to return (dari query params)

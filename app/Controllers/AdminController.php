@@ -18,13 +18,11 @@ class AdminController
         // Pastikan hanya admin yang bisa menjalankan ini (double check selain middleware)
         if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
             Response::error('Akses ditolak', 403);
-            return;
         }
 
         // Pastikan sesi original belum ada (mencegah impersonasi bertumpuk)
         if (isset($_SESSION['original_user'])) {
             Response::error('Anda sudah dalam mode impersonasi.', 400);
-            return;
         }
 
         $data = json_decode(file_get_contents('php://input'), true);
@@ -32,14 +30,12 @@ class AdminController
 
         if (!$userId) {
             Response::error('User ID tidak ditemukan.', 400);
-            return;
         }
 
         $targetUser = $this->userModel->findById((int) $userId);
 
         if (!$targetUser) {
             Response::error('User tidak ditemukan.', 404);
-            return;
         }
 
         // Simpan sesi admin yang asli

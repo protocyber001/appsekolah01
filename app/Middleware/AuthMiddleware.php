@@ -25,14 +25,12 @@ class AuthMiddleware
         // Cek apakah user sudah login
         if (!$this->isAuthenticated()) {
             $this->handleUnauthenticated();
-            return;
         }
 
         // Cek session timeout (idle time)
         if ($this->isSessionExpired()) {
             $this->logout();
             $this->handleUnauthenticated('Session Anda telah berakhir. Silakan login kembali.');
-            return;
         }
 
         // Update last activity timestamp

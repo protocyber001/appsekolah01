@@ -73,14 +73,12 @@ class QrController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'POST required'], 400);
-            return;
         }
 
         // Parse JSON body
         $input = json_decode(file_get_contents('php://input'), true);
         if (!isset($input['text'])) {
             $this->json(['success' => false, 'message' => 'Text parameter required'], 400);
-            return;
         }
 
         $text = $input['text'];
@@ -90,7 +88,6 @@ class QrController extends Controller
             $result = QrCodeGenerator::generate($text, $filename, $size);
             if (isset($result['error'])) {
                 $this->json(['success' => false, 'message' => $result['error']], 500);
-                return;
             }
 
             $this->json([
@@ -137,7 +134,6 @@ class QrController extends Controller
         // Only allow from admin/authenticated users
         if (!$this->authUser() || $this->authUser()['role'] !== 'admin') {
             $this->json(['success' => false, 'message' => 'Unauthorized'], 403);
-            return;
         }
 
         $input = json_decode(file_get_contents('php://input'), true);

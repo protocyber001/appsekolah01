@@ -394,11 +394,9 @@ class SiswaController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/siswa/' . $id . '/edit');
-            return;
         }
 
         // Siapkan data
@@ -484,11 +482,9 @@ class SiswaController extends Controller
             if (!$siswa) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Siswa tidak ditemukan.');
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Siswa tidak ditemukan.';
                 $this->redirect('/siswa');
-                return;
             }
 
             $namaSiswa = $siswa['nama_lengkap'] ?? 'Siswa';
@@ -500,28 +496,22 @@ class SiswaController extends Controller
                 if ($this->isAjaxRequest()) {
                     Response::success('Siswa ' . $namaSiswa . 'dipindahkan ke Gudang. Data dapat '
                         . 'dikembalikan kapan saja.');
-                    return;
                 }
                 $_SESSION['flash_success'] = "Siswa {$namaSiswa} dipindahkan ke Gudang.";
                 $this->redirect('/siswa');
-                return;
             }
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan siswa ke Gudang.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
             $this->redirect('/siswa');
-            return;
         } catch (Exception $e) {
             error_log('SiswaController::destroy error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan siswa ke Gudang.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
             $this->redirect('/siswa');
-            return;
         }
     }
 
@@ -539,28 +529,22 @@ class SiswaController extends Controller
             if ($result) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Siswa berhasil dikembalikan dari Gudang.');
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Siswa berhasil dikembalikan dari Gudang.';
                 $this->redirect('/siswa');
-                return;
             }
             if ($this->isAjaxRequest()) {
                 Response::notFound('Siswa tidak ditemukan di Gudang.');
-                return;
             }
             $_SESSION['flash_error'] = 'Siswa tidak ditemukan di Gudang.';
             $this->redirect('/siswa');
-            return;
         } catch (Exception $e) {
             error_log('SiswaController::restore error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan siswa.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal mengembalikan siswa.';
             $this->redirect('/siswa');
-            return;
         }
     }
 
@@ -683,7 +667,6 @@ class SiswaController extends Controller
             $data = $this->getAllPost();
             if (!isset($data['siswa_id']) || !isset($data['tahun_ajaran_id'])) {
                 Response::error('Parameter tidak lengkap', 422);
-                return;
             }
 
             $siswaIds = $data['siswa_id'];
@@ -697,7 +680,6 @@ class SiswaController extends Controller
 
             if (empty($siswaIds) || !$tahunAjaranId) {
                 Response::error('Data tidak valid', 422);
-                return;
             }
 
             // Update siswa_kelas : hapus record lama dan insert baru (per siswa per tahun ajaran)

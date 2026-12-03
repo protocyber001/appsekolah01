@@ -64,7 +64,6 @@ class MapelController extends Controller
         if (!$mapel) {
             $this->setFlash('error', 'Mata pelajaran tidak ditemukan');
             $this->redirect('/mapel');
-            return;
         }
 
         $pengampu = $this->model->getGuruByMapel($id);
@@ -309,7 +308,6 @@ class MapelController extends Controller
         $mapel = $this->model->findById($id);
         if (!$mapel) {
             Response::error('Mata pelajaran tidak ditemukan', 404);
-            return;
         }
 
         // Cek apakah masih digunakan di jadwal
@@ -319,7 +317,6 @@ class MapelController extends Controller
                 "Mata pelajaran masih digunakan di {$count} jadwal. Tidak bisa dihapus.",
                 422,
             );
-            return;
         }
 
         // Soft delete
@@ -371,7 +368,6 @@ class MapelController extends Controller
         $mapel = $this->model->findById($id);
         if (!$mapel) {
             Response::error('Mata pelajaran tidak ditemukan', 404);
-            return;
         }
 
         try {
@@ -437,7 +433,6 @@ class MapelController extends Controller
         $mapel = $this->model->findById($id);
         if (!$mapel) {
             Response::error('Mata pelajaran tidak ditemukan', 404);
-            return;
         }
 
         try {
