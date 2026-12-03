@@ -182,7 +182,6 @@ class QrLoginController extends Controller
             // Fallback: gunakan urlCurrent method
             error_log('[QR-Login] Using urlCurrent() method');
             $this->redirect('/login');
-
         }
 
         // Get device info dari HP

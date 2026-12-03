@@ -11,11 +11,6 @@ parameters:
 			path: app/Controllers/AbsensiController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 17
-			path: app/Controllers/AbsensiController.php
-
-		-
 			message: "#^Call to an undefined method TahunAjaranModel\\:\\:getTahunAjaranAktif\\(\\)\\.$#"
 			count: 1
 			path: app/Controllers/AbsensiQrController.php
@@ -26,24 +21,9 @@ parameters:
 			path: app/Controllers/AbsensiQrController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 13
-			path: app/Controllers/AbsensiQrController.php
-
-		-
 			message: "#^Call to an undefined static method Controller\\:\\:__construct\\(\\)\\.$#"
 			count: 1
 			path: app/Controllers/ActivityLogController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 2
-			path: app/Controllers/ActivityLogController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 4
-			path: app/Controllers/AdminController.php
 
 		-
 			message: "#^Method PembayaranPendaftaranModel\\:\\:getByCalon\\(\\) invoked with 1 parameter, 2 required\\.$#"
@@ -61,11 +41,6 @@ parameters:
 			path: app/Controllers/ApiPpdbController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 8
-			path: app/Controllers/AuthController.php
-
-		-
 			message: "#^Result of method Controller\\:\\:view\\(\\) \\(void\\) is used\\.$#"
 			count: 1
 			path: app/Controllers/ChatController.php
@@ -81,16 +56,6 @@ parameters:
 			path: app/Controllers/CommunicationSettingsController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 3
-			path: app/Controllers/CommunicationSettingsController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 3
-			path: app/Controllers/DashboardController.php
-
-		-
 			message: "#^Call to an undefined method EmailController\\:\\:getJsonInput\\(\\)\\.$#"
 			count: 2
 			path: app/Controllers/EmailController.php
@@ -101,18 +66,8 @@ parameters:
 			path: app/Controllers/EmailController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 17
-			path: app/Controllers/EmailController.php
-
-		-
 			message: "#^Method Controller\\:\\:requireAuth\\(\\) invoked with 1 parameter, 0 required\\.$#"
 			count: 4
-			path: app/Controllers/ForumDiskusiController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 23
 			path: app/Controllers/ForumDiskusiController.php
 
 		-
@@ -141,34 +96,14 @@ parameters:
 			path: app/Controllers/GoogleClassroomController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 38
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
 			count: 1
-			path: app/Controllers/GudangController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 7
 			path: app/Controllers/GudangController.php
 
 		-
 			message: "#^Strict comparison using \\=\\=\\= between int\\<1, max\\> and 0 will always evaluate to false\\.$#"
 			count: 1
 			path: app/Controllers/GuruController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 30
-			path: app/Controllers/GuruController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 13
-			path: app/Controllers/InventarisController.php
 
 		-
 			message: "#^Access to an undefined property JadwalController\\:\\:\\$pdo\\.$#"
@@ -183,11 +118,6 @@ parameters:
 		-
 			message: "#^Property JadwalController\\:\\:\\$mapelModel is never read, only written\\.$#"
 			count: 1
-			path: app/Controllers/JadwalController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 39
 			path: app/Controllers/JadwalController.php
 
 		-
@@ -216,11 +146,6 @@ parameters:
 			path: app/Controllers/KelasController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 22
-			path: app/Controllers/KelasController.php
-
-		-
 			message: "#^Method LaporanController\\:\\:requireAdminOrGuru\\(\\) is unused\\.$#"
 			count: 1
 			path: app/Controllers/LaporanController.php
@@ -241,11 +166,6 @@ parameters:
 			path: app/Controllers/LaporanController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 1
-			path: app/Controllers/LaporanController.php
-
-		-
 			message: "#^Variable \\$nilaiList in empty\\(\\) always exists and is not falsy\\.$#"
 			count: 1
 			path: app/Controllers/LaporanController.php
@@ -254,11 +174,6 @@ parameters:
 			message: "#^Variable \\$raport in empty\\(\\) always exists and is not falsy\\.$#"
 			count: 1
 			path: app/Controllers/LaporanController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 11
-			path: app/Controllers/LocationController.php
 
 		-
 			message: "#^Binary operation \"\\.\" between 'Guru \\{' and \\$this\\(ManajemenWaliKelasController\\) results in an error\\.$#"
@@ -276,28 +191,13 @@ parameters:
 			path: app/Controllers/ManajemenWaliKelasController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 5
-			path: app/Controllers/MapelController.php
-
-		-
 			message: "#^Variable \\$oldMapel on left side of \\?\\? always exists and is not nullable\\.$#"
 			count: 1
 			path: app/Controllers/MapelController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 22
-			path: app/Controllers/MateriController.php
-
-		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
 			count: 2
-			path: app/Controllers/NilaiController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 13
 			path: app/Controllers/NilaiController.php
 
 		-
@@ -323,11 +223,6 @@ parameters:
 		-
 			message: "#^Class AuthMiddleware does not have a constructor and must be instantiated without any parameters\\.$#"
 			count: 1
-			path: app/Controllers/PengaturanController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 4
 			path: app/Controllers/PengaturanController.php
 
 		-
@@ -436,44 +331,14 @@ parameters:
 			path: app/Controllers/PpdbController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 47
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 21
-			path: app/Controllers/ProfilController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 4
-			path: app/Controllers/QrController.php
-
-		-
 			message: "#^Property QrLoginController\\:\\:\\$qrHelper is never read, only written\\.$#"
 			count: 1
-			path: app/Controllers/QrLoginController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 11
 			path: app/Controllers/QrLoginController.php
 
 		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
 			count: 2
 			path: app/Controllers/SeleksiController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 1
-			path: app/Controllers/SeleksiController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 18
-			path: app/Controllers/SiswaController.php
 
 		-
 			message: "#^Call to an undefined method SiswaModel\\:\\:getSiswaIdFromUser\\(\\)\\.$#"
@@ -491,18 +356,13 @@ parameters:
 			path: app/Controllers/SppController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 16
-			path: app/Controllers/SppController.php
-
-		-
 			message: "#^Access to an undefined property SubmissionController\\:\\:\\$pdo\\.$#"
 			count: 1
 			path: app/Controllers/SubmissionController.php
 
 		-
 			message: "#^Call to static method log\\(\\) on an unknown class ActivityLog\\.$#"
-			count: 1
+			count: 4
 			path: app/Controllers/SubmissionController.php
 
 		-
@@ -511,34 +371,9 @@ parameters:
 			path: app/Controllers/SubmissionController.php
 
 		-
-			message: "#^Method Controller\\:\\:validateCsrf\\(\\) invoked with 1 parameter, 0 required\\.$#"
-			count: 3
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Negated boolean expression is always true\\.$#"
-			count: 3
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Result of method Controller\\:\\:validateCsrf\\(\\) \\(void\\) is used\\.$#"
-			count: 3
-			path: app/Controllers/SubmissionController.php
-
-		-
 			message: "#^Result of method Controller\\:\\:view\\(\\) \\(void\\) is used\\.$#"
 			count: 18
 			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 8
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 10
-			path: app/Controllers/TahunAjaranController.php
 
 		-
 			message: "#^Parameter \\#4 \\$dataLama of static method ActivityLogger\\:\\:log\\(\\) expects array\\|null, string\\|false given\\.$#"
@@ -551,17 +386,7 @@ parameters:
 			path: app/Controllers/UserController.php
 
 		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 16
-			path: app/Controllers/UserController.php
-
-		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: app/Core/Controller.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
 			count: 1
 			path: app/Core/Controller.php
 
@@ -754,11 +579,6 @@ parameters:
 			message: "#^Static method SimpleQrCode\\:\\:encodeData\\(\\) is unused\\.$#"
 			count: 1
 			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 2
-			path: app/Middleware/AuthMiddleware.php
 
 		-
 			message: "#^Method ConversationModel\\:\\:createGroup\\(\\) should return int\\|null but returns string\\|false\\.$#"
