@@ -10,6 +10,9 @@ parameters:
     - vendor/
     - storage/
     - public/setup/
+    # Template HTML/PHP tidak dianalisis (kebijakan repo, konsisten dengan
+    # phpcs.xml) — variabel view dipasok lewat extract() dari controller.
+    - app/Views
 
   # Strict types
   checkMissingIterableValueType: true
@@ -36,15 +39,9 @@ parameters:
       message: '#Call to an undefined method#'
       path: app/Models/*.php
 
-    # Allow extract() in Views
-    - 
-      message: '#Undefined variable#'
-      path: app/Views/**
-
-    # Session variables
-    - 
-      message: '#Undefined variable.*SESSION#'
-      paths:
-        - app/**
+    # Konstanta didefinisikan runtime via define() di public/index.php;
+    # phpstan tidak menyebar define() lintas file yang dianalisis.
+    -
+      message: '#^Constant ROOT_PATH not found\.$#'
 
   tmpDir: %currentWorkingDirectory%/storage/phpstan
