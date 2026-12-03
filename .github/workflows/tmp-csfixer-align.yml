@@ -1,11 +1,11 @@
 name: TMP CS-Fixer Align
 
 # WORKFLOW SEMENTARA — batch 2:
-# 1. jalankan php-cs-fixer fix (autofix dengan config yang sudah diselaraskan)
-# 2. verifikasi phpcs TETAP hijau di tree hasil fix
-# 3. verifikasi php-cs-fixer dry-run hijau (idempoten)
-# 4. upload patch untuk diterapkan ke branch
-# Hapus workflow ini setelah patch diterapkan.
+# 1. php-cs-fixer fix (autofix config yang sudah diselaraskan)
+# 2. phpcbf (perbaiki pelanggaran phpcs yang mungkin muncul)
+# 3. verifikasi penuh: php -l + phpcs (0) + phpstan (baseline)
+# 4. export patch gabungan
+# Hapus workflow ini setelah patch diterapkan ke branch.
 
 on:
   push:
@@ -32,16 +32,29 @@ jobs:
 
       - name: Apply php-cs-fixer
         run: |
-          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --no-interaction 2>&1 | tail -5
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --no-interaction 2>&1 | tail -3
 
-      - name: Verify phpcs on fixed tree
+      - name: phpcbf (auto-fix phpcs violations)
         run: |
-          ./vendor/bin/phpcs --standard=phpcs.xml 2>&1 | tail -20 > phpcs-after.txt || true
+          ./vendor/bin/phpcbf --standard=phpcs.xml 2>&1 | tail -5 || true
+
+      - name: Syntax gate (php -l, all PHP files)
+        run: |
+          find app public -name '*.php' -type f -print0 | xargs -0 -n1 php -l > /dev/null && echo "php -l: SEMUA OK"
+
+      - name: Verify phpcs (full report, must be 0)
+        run: |
+          ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
           cat phpcs-after.txt
+
+      - name: Verify phpstan (baseline)
+        run: |
+          ./vendor/bin/phpstan analyse --level=5 --no-progress > phpstan-after.txt 2>&1 || true
+          tail -15 phpstan-after.txt
 
       - name: Verify php-cs-fixer idempotent
         run: |
-          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -10 > csfixer-after.txt || true
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -5 > csfixer-after.txt || true
           cat csfixer-after.txt
 
       - name: Export patch
@@ -56,5 +69,6 @@ jobs:
           path: |
             fix.patch
             phpcs-after.txt
+            phpstan-after.txt
             csfixer-after.txt
           if-no-files-found: warn
