@@ -7,9 +7,9 @@
 
 <!-- Google Classroom Settings Container -->
 <div id="gc-app" 
-     data-is-enabled="<?= $is_enabled ? '1' : '0' ?>"
-     data-mapped-kelas-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'kelas_id')), ENT_QUOTES) ?>"
-     data-mapped-gc-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'google_classroom_id')), ENT_QUOTES) ?>"
+     data-is-enabled="<?= $is_enabled ? '1' : '0'; ?>"
+     data-mapped-kelas-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'kelas_id')), ENT_QUOTES); ?>"
+     data-mapped-gc-ids="<?= htmlspecialchars(json_encode(array_column($mappings ?? [], 'google_classroom_id')), ENT_QUOTES); ?>"
      class="container mt-4">
 
     <!-- Header -->
@@ -23,7 +23,7 @@
         </div>
         <div class="col-md-4 text-right">
             <span class="badge" id="status-badge">
-                <?= $is_enabled ? '<i class="fas fa-check-circle"></i> Aktif' : '<i class="fas fa-times-circle"></i> Nonaktif' ?>
+                <?= $is_enabled ? '<i class="fas fa-check-circle"></i> Aktif' : '<i class="fas fa-times-circle"></i> Nonaktif'; ?>
             </span>
         </div>
     </div>
@@ -42,7 +42,7 @@
         <i class="fas fa-exclamation-triangle"></i>
         <strong>Izin Google Classroom perlu diperbarui.</strong>
         Token saat ini tidak memiliki izin untuk membuat kelas.
-        <a href="<?= htmlspecialchars($auth_url) ?>" class="btn btn-sm btn-warning ml-2">
+        <a href="<?= htmlspecialchars($auth_url); ?>" class="btn btn-sm btn-warning ml-2">
             <i class="fas fa-key"></i> Otorisasi Ulang Sekarang
         </a>
         <button type="button" class="close" data-dismiss="alert">&times;</button>
@@ -56,17 +56,17 @@
                 <i class="fas fa-cog"></i> Setup
             </a>
         </li>
-        <li class="nav-item" id="mapping-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
+        <li class="nav-item" id="mapping-tab-menu" style="<?= !$is_enabled ? 'display:none' : ''; ?>">
             <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#mapping-tab" href="#mapping-tab">
                 <i class="fas fa-link"></i> Pemetaan Kelas
             </a>
         </li>
-        <li class="nav-item" id="sync-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
+        <li class="nav-item" id="sync-tab-menu" style="<?= !$is_enabled ? 'display:none' : ''; ?>">
             <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#sync-tab" href="#sync-tab">
                 <i class="fas fa-sync"></i> Sinkronisasi Data
             </a>
         </li>
-        <li class="nav-item" id="logs-tab-menu" style="<?= !$is_enabled ? 'display:none' : '' ?>">
+        <li class="nav-item" id="logs-tab-menu" style="<?= !$is_enabled ? 'display:none' : ''; ?>">
             <a class="nav-link" data-bs-toggle="tab" data-toggle="tab" data-bs-target="#logs-tab" href="#logs-tab">
                 <i class="fas fa-history"></i> Riwayat
             </a>
@@ -105,7 +105,7 @@
                             <li>Pilih <strong>Web Application</strong></li>
                             <li>Di <strong>Authorized redirect URIs</strong>, tambahkan:
                                 <code style="display:block; padding:10px; background:#f5f5f5; margin:10px 0;">
-                                    <?= htmlspecialchars(url('/admin/google-classroom/callback')) ?>
+                                    <?= htmlspecialchars(url('/admin/google-classroom/callback')); ?>
                                 </code>
                             </li>
                             <li>Klik <strong>Create</strong> dan copy <strong>Client ID</strong> dan <strong>Client Secret</strong></li>
@@ -113,7 +113,7 @@
 
                         <h6 class="mt-4">Langkah 3: Masukkan Kredensial</h6>
                         <form id="setup-form">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                             <div class="form-group">
                                 <label for="client_id"><strong>Client ID</strong></label>
@@ -159,15 +159,15 @@
                                     <tr>
                                         <td><strong>Terakhir Sinkronisasi:</strong></td>
                                         <td>
-                                            <?= $settings['last_sync_at'] 
-                                                ? htmlspecialchars($settings['last_sync_at']) 
-                                                : '<span class="text-muted">Belum</span>' ?>
+                                            <?= $settings['last_sync_at']
+                                                ? htmlspecialchars($settings['last_sync_at'])
+                                                : '<span class="text-muted">Belum</span>'; ?>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td><strong>Kelas Terpetakan:</strong></td>
                                         <td>
-                                            <span class="badge badge-info"><?= count($mappings ?? []) ?></span>
+                                            <span class="badge badge-info"><?= count($mappings ?? []); ?></span>
                                         </td>
                                     </tr>
                                 </table>
@@ -232,7 +232,7 @@
                 </div>
                 <div class="card-body">
                     <form id="mapping-form">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                         <div class="form-group">
                             <label for="select_kelas">Kelas Lokal</label>
@@ -275,23 +275,23 @@
                         </thead>
                         <tbody id="mappings-table">
                             <?php foreach ($mappings ?? [] as $m): ?>
-                                <tr data-mapping-id="<?= $m['id'] ?>">
+                                <tr data-mapping-id="<?= $m['id']; ?>">
                                     <td>
-                                        <strong><?= htmlspecialchars($m['kelas_name'] ?? 'N/A') ?></strong>
+                                        <strong><?= htmlspecialchars($m['kelas_name'] ?? 'N/A'); ?></strong>
                                     </td>
                                     <td>
-                                        <?= htmlspecialchars($m['google_classroom_id'] ?? 'N/A') ?>
+                                        <?= htmlspecialchars($m['google_classroom_id'] ?? 'N/A'); ?>
                                     </td>
                                     <td>
-                                        <span class="badge badge-<?= $m['sync_status'] === 'synced' ? 'success' : 'warning' ?>">
-                                            <?= htmlspecialchars($m['sync_status'] ?? 'pending') ?>
+                                        <span class="badge badge-<?= $m['sync_status'] === 'synced' ? 'success' : 'warning'; ?>">
+                                            <?= htmlspecialchars($m['sync_status'] ?? 'pending'); ?>
                                         </span>
                                     </td>
                                     <td>
-                                        <button type="button" class="btn btn-sm btn-info btn-sync-roster" data-id="<?= $m['id'] ?>">
+                                        <button type="button" class="btn btn-sm btn-info btn-sync-roster" data-id="<?= $m['id']; ?>">
                                             <i class="fas fa-sync-alt"></i> Sinkronisasi
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-danger btn-delete-mapping" data-id="<?= $m['id'] ?>">
+                                        <button type="button" class="btn btn-sm btn-danger btn-delete-mapping" data-id="<?= $m['id']; ?>">
                                             <i class="fas fa-trash"></i> Hapus
                                         </button>
                                     </td>
@@ -460,7 +460,7 @@
             <div class="modal-body">
                 <form id="create-gc-course-form">
                     <input type="hidden" name="csrf_token"
-                           value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                           value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                     <div class="form-group mb-3">
                         <label for="gc_course_name"><strong>Nama Kelas <span class="text-danger">*</span></strong></label>

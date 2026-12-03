@@ -9,11 +9,11 @@
         <div class="col-md-8">
             <h2 class="mb-0"><i class="fas fa-envelope-open-text me-2"></i>Inbox Email PPDB</h2>
             <p class="text-muted mb-0">
-                Menampilkan email untuk akun: <strong><?= htmlspecialchars((string)($recipientEmail ?? ''), ENT_QUOTES, 'UTF-8') ?></strong>
+                Menampilkan email untuk akun: <strong><?= htmlspecialchars((string) ($recipientEmail ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
             </p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <a href="<?= htmlspecialchars(url('/ppdb/dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary">
+            <a href="<?= htmlspecialchars(url('/ppdb/dashboard'), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-outline-secondary">
                 <i class="fas fa-arrow-left me-1"></i>Kembali ke Dashboard
             </a>
             <a href="https://192.168.0.100:8901/" target="_blank" rel="noopener" class="btn btn-outline-primary">
@@ -25,14 +25,14 @@
     <?php if (!empty($inboxError)): ?>
         <div class="alert alert-danger" role="alert">
             <i class="fas fa-triangle-exclamation me-2"></i>
-            <?= htmlspecialchars((string)$inboxError, ENT_QUOTES, 'UTF-8') ?>
+            <?= htmlspecialchars((string) $inboxError, ENT_QUOTES, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <div class="alert alert-info" role="alert">
         <div><strong>Integrasi aktif:</strong> Data diambil dari server email eksternal lalu difilter berdasarkan email akun Anda.</div>
-        <div>Endpoint: <code><?= htmlspecialchars((string)($inboxApiBaseUrl ?? ''), ENT_QUOTES, 'UTF-8') ?>/inbox</code></div>
-        <div>Halaman API dibaca: <strong><?= (int)($pagesFetched ?? 0) ?></strong> dari <strong><?= (int)($totalPages ?? 0) ?></strong></div>
+        <div>Endpoint: <code><?= htmlspecialchars((string) ($inboxApiBaseUrl ?? ''), ENT_QUOTES, 'UTF-8'); ?>/inbox</code></div>
+        <div>Halaman API dibaca: <strong><?= (int) ($pagesFetched ?? 0); ?></strong> dari <strong><?= (int) ($totalPages ?? 0); ?></strong></div>
     </div>
 
     <div class="card">
@@ -60,28 +60,28 @@
                             <?php $idx = 1; ?>
                             <?php foreach ($messages as $message): ?>
                                 <?php
-                                    $msgId   = (string)($message['id'] ?? '');
-                                    $subject = (string)($message['subject'] ?? '-');
-                                    $fromEmail = (string)($message['from_email'] ?? '-');
-                                    $toEmail = (string)($message['to_email'] ?? '-');
-                                    $createdAt = (string)($message['created_at'] ?? '-');
-                                    $isRead = (int)($message['is_read'] ?? 0) === 1;
+                                    $msgId = (string) ($message['id'] ?? '');
+                                $subject = (string) ($message['subject'] ?? '-');
+                                $fromEmail = (string) ($message['from_email'] ?? '-');
+                                $toEmail = (string) ($message['to_email'] ?? '-');
+                                $createdAt = (string) ($message['created_at'] ?? '-');
+                                $isRead = (int) ($message['is_read'] ?? 0) === 1;
                                 ?>
                                 <tr class="inbox-row" role="button"
-                                    data-msg-id="<?= htmlspecialchars($msgId, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-subject="<?= htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-from="<?= htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-date="<?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-msg-id="<?= htmlspecialchars($msgId, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-subject="<?= htmlspecialchars($subject, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-from="<?= htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-date="<?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8'); ?>"
                                     title="Klik untuk membuka email">
-                                    <td><?= $idx++ ?></td>
+                                    <td><?= $idx++; ?></td>
                                     <td>
-                                        <div class="js-email-subject <?= $isRead ? '' : 'fw-bold' ?>">
-                                            <?= htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') ?>
+                                        <div class="js-email-subject <?= $isRead ? '' : 'fw-bold'; ?>">
+                                            <?= htmlspecialchars($subject, ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                     </td>
-                                    <td><?= htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($toEmail, ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8'); ?></td>
+                                    <td><?= htmlspecialchars($toEmail, ENT_QUOTES, 'UTF-8'); ?></td>
+                                    <td><?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td>
                                         <?php if ($isRead): ?>
                                             <span class="badge bg-success js-read-badge">Sudah Dibaca</span>
@@ -100,7 +100,7 @@
 </div>
 
 <!-- Data pesan untuk JS (sudah difilter server-side ke email milik calon ini) -->
-<script type="application/json" id="inboxMessages"><?= json_encode($messages ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/json" id="inboxMessages"><?= json_encode($messages ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?></script>
 
 <!-- Modal baca email -->
 <div class="modal fade" id="modalReadEmail" tabindex="-1" aria-labelledby="modalReadEmailLabel" aria-hidden="true">

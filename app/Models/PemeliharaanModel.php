@@ -9,23 +9,23 @@
 class PemeliharaanModel extends Model
 {
     protected string $table = 'pemeliharaan';
-    protected string $pk    = 'id';
+    protected string $pk = 'id';
 
     // ──────────────────────────────────────────────
     // CONSTANTS
     // ──────────────────────────────────────────────
 
     public const TIPE_PEMELIHARAAN = [
-        'perawatan'   => 'Perawatan Rutin',
-        'perbaikan'   => 'Perbaikan',
-        'servis'      => 'Servis',
+        'perawatan' => 'Perawatan Rutin',
+        'perbaikan' => 'Perbaikan',
+        'servis' => 'Servis',
     ];
 
     public const STATUS = [
-        'terjadwal'         => 'Terjadwal',
+        'terjadwal' => 'Terjadwal',
         'sedang_dikerjakan' => 'Sedang Dikerjakan',
-        'selesai'           => 'Selesai',
-        'batal'             => 'Batal',
+        'selesai' => 'Selesai',
+        'batal' => 'Batal',
     ];
 
     // ──────────────────────────────────────────────
@@ -43,26 +43,26 @@ class PemeliharaanModel extends Model
         int $page = 1,
         int $perPage = 15
     ): array {
-        $where  = ['p.deleted_at IS NULL'];
+        $where = ['p.deleted_at IS NULL'];
         $params = [];
 
         if (!empty($search)) {
-            $where[]           = '(i.nama_barang LIKE :search OR p.teknisi LIKE :search)';
+            $where[] = '(i.nama_barang LIKE :search OR p.teknisi LIKE :search)';
             $params[':search'] = "%{$search}%";
         }
 
         if (!empty($status)) {
-            $where[]          = 'p.status = :status';
+            $where[] = 'p.status = :status';
             $params[':status'] = $status;
         }
 
         if (!empty($tipe)) {
-            $where[]        = 'p.tipe_pemeliharaan = :tipe';
+            $where[] = 'p.tipe_pemeliharaan = :tipe';
             $params[':tipe'] = $tipe;
         }
 
         if ($inventarisId > 0) {
-            $where[]              = 'p.inventaris_id = :inventaris_id';
+            $where[] = 'p.inventaris_id = :inventaris_id';
             $params[':inventaris_id'] = $inventarisId;
         }
 
@@ -73,7 +73,7 @@ class PemeliharaanModel extends Model
             . 'p.inventaris_id = i.id WHERE ' . $whereClause;
         $totalStmt = $this->pdo->prepare($totalSql);
         $totalStmt->execute($params);
-        $total = (int)$totalStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
+        $total = (int) $totalStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
 
         // Data
         $offset = ($page - 1) * $perPage;
@@ -89,13 +89,13 @@ class PemeliharaanModel extends Model
             LEFT JOIN users u ON p.created_by = u.id
             WHERE {$whereClause}
             ORDER BY p.tanggal_mulai DESC
-            LIMIT " . (int)$perPage . " OFFSET " . (int)$offset . "
-        ";
+            LIMIT " . (int) $perPage . ' OFFSET ' . (int) $offset . '
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
 
         return [
-            'data'  => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'data' => $stmt->fetchAll(PDO::FETCH_ASSOC),
             'total' => $total,
         ];
     }
@@ -131,7 +131,7 @@ class PemeliharaanModel extends Model
      */
     public function getRiwayat(int $pemeliharaanId): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 pr.*,
                 u.nama_lengkap AS user_name
@@ -139,7 +139,7 @@ class PemeliharaanModel extends Model
             LEFT JOIN users u ON pr.user_id = u.id
             WHERE pr.pemeliharaan_id = :id
             ORDER BY pr.created_at DESC
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $pemeliharaanId]);
@@ -184,7 +184,7 @@ class PemeliharaanModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $inventarisId]);
 
-        return (bool)($stmt->fetch(PDO::FETCH_ASSOC)['cnt'] ?? 0);
+        return (bool) ($stmt->fetch(PDO::FETCH_ASSOC)['cnt'] ?? 0);
     }
 
     // ──────────────────────────────────────────────
@@ -204,14 +204,14 @@ class PemeliharaanModel extends Model
         $placeholders = array_fill(0, count($columns), '?');
 
         $sql = "
-            INSERT INTO {$this->table} (" . implode(', ', $columns) . ")
-            VALUES (" . implode(', ', $placeholders) . ")
-        ";
+            INSERT INTO {$this->table} (" . implode(', ', $columns) . ')
+            VALUES (' . implode(', ', $placeholders) . ')
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(array_values($data));
 
-        return (int)$this->pdo->lastInsertId();
+        return (int) $this->pdo->lastInsertId();
     }
 
     /**
@@ -224,19 +224,19 @@ class PemeliharaanModel extends Model
         int $userId,
         ?string $keterangan = null,
     ): void {
-        $sql = "
+        $sql = '
             INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama,
                 status_baru, user_id, keterangan, created_at)
             VALUES (:id, :lama, :baru, :user, :ket, NOW())
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':id'   => $pemeliharaanId,
+            ':id' => $pemeliharaanId,
             ':lama' => $statusLama,
             ':baru' => $statusBaru,
             ':user' => $userId,
-            ':ket'  => $keterangan,
+            ':ket' => $keterangan,
         ]);
     }
 
@@ -261,7 +261,7 @@ class PemeliharaanModel extends Model
 
         $sql = "UPDATE {$this->table} SET "
             . implode(', ', $sets)
-            . " WHERE id = :id AND deleted_at IS NULL";
+            . ' WHERE id = :id AND deleted_at IS NULL';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
@@ -281,11 +281,11 @@ class PemeliharaanModel extends Model
         $statusLama = $old['status'] ?? null;
 
         // Update status
-                $updated = $this->updatePemeliharaan(
-                    $id,
-                    ['status' => $statusBaru,
-                    'updated_by' => $userId],
-                );
+        $updated = $this->updatePemeliharaan(
+            $id,
+            ['status' => $statusBaru,
+            'updated_by' => $userId],
+        );
 
         // Log riwayat
         if ($updated) {

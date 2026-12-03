@@ -23,7 +23,7 @@
  * Role: admin, tugas (TU) — hanya bisa lihat
  *
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once APP_PATH . '/Core/Controller.php';
 require_once APP_PATH . '/Helpers/ActivityLogger.php';
@@ -42,7 +42,7 @@ class ActivityLogController extends Controller
      * ═══════════════════════════════════════════════════════════════════════════
      * PUBLIC METHODS
      * ═══════════════════════════════════════════════════════════════════════════
-*/
+     */
 
     /**
      * List semua activity log dengan filter & search
@@ -56,22 +56,22 @@ class ActivityLogController extends Controller
      *   - search: cari di keterangan & record_id
      *   - page: halaman (default 1)
      *   - per_page: item per halaman (default 50, max 500)
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-// Ambil filter dari query params
+        // Ambil filter dari query params
         $aksi = $this->getQuery('aksi', '');
         $modul = $this->getQuery('modul', '');
-        $userId = (int)($this->getQuery('user_id', 0));
+        $userId = (int) ($this->getQuery('user_id', 0));
         $dateFrom = $this->getQuery('date_from', '');
         $dateTo = $this->getQuery('date_to', date('Y-m-d'));
-// default hari ini
+        // default hari ini
         $search = trim($this->getQuery('search', ''));
-        $this->page = (int)($this->getQuery('page', 1));
-        $this->perPage = min((int)($this->getQuery('per_page', 50)), 500);
-// Validasi tanggal
+        $this->page = (int) ($this->getQuery('page', 1));
+        $this->perPage = min((int) ($this->getQuery('per_page', 50)), 500);
+        // Validasi tanggal
         if ($dateFrom && !$this->isValidDate($dateFrom)) {
             $dateFrom = '';
         }
@@ -114,13 +114,13 @@ class ActivityLogController extends Controller
         }
 
         $whereClause = implode(' AND ', $where);
-// Count total
+        // Count total
         $countQuery = "SELECT COUNT(*) as total FROM activity_log WHERE {$whereClause}";
         $stmt = $this->pdo->prepare($countQuery);
         $stmt->execute($params);
         $countResult = $stmt->fetch(PDO::FETCH_ASSOC);
         $total = $countResult['total'] ?? 0;
-// Paginate
+        // Paginate
         $totalPages = ceil($total / $this->perPage);
         if ($this->page > $totalPages && $totalPages > 0) {
             $this->page = $totalPages;
@@ -130,7 +130,7 @@ class ActivityLogController extends Controller
         }
 
         $offset = ($this->page - 1) * $this->perPage;
-// Fetch data
+        // Fetch data
         $query = "
             SELECT al.*, u.nama_lengkap as user_name, u.email as user_email
             FROM activity_log al
@@ -147,7 +147,7 @@ class ActivityLogController extends Controller
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         $logs = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
-// Parse JSON fields untuk display
+        // Parse JSON fields untuk display
         foreach ($logs as &$log) {
             if ($log['data_lama']) {
                 $log['data_lama_arr'] = json_decode($log['data_lama'], true);
@@ -180,25 +180,25 @@ class ActivityLogController extends Controller
             'modulList' => $modulList,
             'aksiList' => $aksiList,
             'breadcrumbs' => [
-                ['label' => 'Activity Log', 'url' => null]
-            ]
+                ['label' => 'Activity Log', 'url' => null],
+            ],
         ], ['activity-log']);
     }
 
     /**
      * Detail aktivitas tertentu dengan before/after data
      * Route: GET /activity-log/{id}
-*/
+     */
     public function show(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-        $query = "
+        $query = '
             SELECT al.*, u.nama_lengkap as user_name, u.email as user_email
             FROM activity_log al
             LEFT JOIN users u ON u.id = al.user_id
             WHERE al.id = :id
-        ";
+        ';
         $stmt = $this->pdo->prepare($query);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -217,21 +217,21 @@ class ActivityLogController extends Controller
             'log' => $log,
             'breadcrumbs' => [
                 ['label' => 'Activity Log', 'url' => url('/activity-log')],
-                ['label' => 'Detail Aktivitas', 'url' => null]
-            ]
+                ['label' => 'Detail Aktivitas', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Aktivitas per user
      * Route: GET /activity-log/user/{userId}
-*/
+     */
     public function byUser(int $userId): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-// Ambil user
-        $userQuery = "SELECT * FROM users WHERE id = :id AND deleted_at IS NULL";
+        // Ambil user
+        $userQuery = 'SELECT * FROM users WHERE id = :id AND deleted_at IS NULL';
         $stmt = $this->pdo->prepare($userQuery);
         $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
         $stmt->execute();
@@ -249,31 +249,31 @@ class ActivityLogController extends Controller
     /**
      * Aktivitas per modul
      * Route: GET /activity-log/modul/{modul}
-*/
+     */
     public function byModul(string $modul): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-// Redirect ke index dengan filter modul
-        $this->redirect("/activity-log?modul=" . urlencode($modul));
+        // Redirect ke index dengan filter modul
+        $this->redirect('/activity-log?modul=' . urlencode($modul));
     }
 
     /**
      * Export activity log ke CSV
      * Route: GET /activity-log/export
-*/
+     */
     public function export(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-// Ambil filter dari query params (sama seperti index)
+        // Ambil filter dari query params (sama seperti index)
         $aksi = $this->getQuery('aksi', '');
         $modul = $this->getQuery('modul', '');
-        $userId = (int)($this->getQuery('user_id', 0));
+        $userId = (int) ($this->getQuery('user_id', 0));
         $dateFrom = $this->getQuery('date_from', '');
         $dateTo = $this->getQuery('date_to', date('Y-m-d'));
         $search = trim($this->getQuery('search', ''));
-// Build query (sama seperti index, tanpa limit)
+        // Build query (sama seperti index, tanpa limit)
         $where = ['1=1'];
         $params = [];
         if ($aksi) {
@@ -303,7 +303,7 @@ class ActivityLogController extends Controller
         }
 
         $whereClause = implode(' AND ', $where);
-// Fetch data (limit 10000 untuk export)
+        // Fetch data (limit 10000 untuk export)
         $query = "
             SELECT al.id, u.nama_lengkap, u.email, al.aksi, al.modul, al.record_id,
                    al.keterangan, al.ip_address, al.created_at
@@ -319,7 +319,7 @@ class ActivityLogController extends Controller
         }
         $stmt->execute();
         $logs = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
-// Generate CSV
+        // Generate CSV
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="activity-log-'
             . date('Y-m-d-His')
@@ -328,22 +328,22 @@ class ActivityLogController extends Controller
         header('Expires: 0');
         $output = fopen('php://output', 'w');
         fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-// UTF-8 BOM
+        // UTF-8 BOM
 
         // Header
-                fputcsv(
-                    $output,
-                    ['ID',
-                    'User',
-                    'Email',
-                    'Aksi',
-                    'Modul',
-                    'Record ID',
-                    'Keterangan',
-                    'IP Address',
-                    'Waktu'],
-                );
-// Data
+        fputcsv(
+            $output,
+            ['ID',
+            'User',
+            'Email',
+            'Aksi',
+            'Modul',
+            'Record ID',
+            'Keterangan',
+            'IP Address',
+            'Waktu'],
+        );
+        // Data
         foreach ($logs as $log) {
             fputcsv($output, [
                 $log['id'],
@@ -365,20 +365,20 @@ class ActivityLogController extends Controller
     /**
      * Statistik aktivitas
      * Route: GET /activity-log/stats
-*/
+     */
     public function stats(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'tugas');
-// 1. Total aktivitas per aksi (7 hari terakhir)
+        // 1. Total aktivitas per aksi (7 hari terakhir)
         $aksiStats = $this->getAksiStats();
-// 2. Top 10 user paling aktif
+        // 2. Top 10 user paling aktif
         $topUsers = $this->getTopUsers();
-// 3. Aktivitas per modul
+        // 3. Aktivitas per modul
         $modulStats = $this->getModulStats();
-// 4. Timeline aktivitas (24 jam terakhir per jam)
+        // 4. Timeline aktivitas (24 jam terakhir per jam)
         $timeline = $this->getTimeline();
-// 5. Total aktivitas hari ini
+        // 5. Total aktivitas hari ini
         $todayTotal = $this->getTodayStats();
         $this->view('activity-log/stats', [
             'title' => 'Activity Statistics',
@@ -389,8 +389,8 @@ class ActivityLogController extends Controller
             'today_stats' => $todayTotal,
             'breadcrumbs' => [
                 ['label' => 'Activity Log', 'url' => url('/activity-log')],
-                ['label' => 'Statistik', 'url' => null]
-            ]
+                ['label' => 'Statistik', 'url' => null],
+            ],
         ]);
     }
 
@@ -398,14 +398,14 @@ class ActivityLogController extends Controller
      * ═══════════════════════════════════════════════════════════════════════════
      * PRIVATE HELPER METHODS
      * ═══════════════════════════════════════════════════════════════════════════
-*/
+     */
 
     /**
      * Get list of modules dari activity_log
-*/
+     */
     private function getModuleList(): array
     {
-        $query = "SELECT DISTINCT modul FROM activity_log ORDER BY modul";
+        $query = 'SELECT DISTINCT modul FROM activity_log ORDER BY modul';
         $stmt = $this->pdo->query($query);
         $results = $stmt->fetchAll(PDO::FETCH_COLUMN);
         return $results ?? [];
@@ -413,7 +413,7 @@ class ActivityLogController extends Controller
 
     /**
      * Validasi format tanggal YYYY-MM-DD
-*/
+     */
     private function isValidDate(string $date): bool
     {
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false;
@@ -421,26 +421,26 @@ class ActivityLogController extends Controller
 
     /**
      * Statistik aksi (7 hari terakhir)
-*/
+     */
     private function getAksiStats(): array
     {
-        $query = "
+        $query = '
             SELECT aksi, COUNT(*) as total
             FROM activity_log
             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
             GROUP BY aksi
             ORDER BY total DESC
-        ";
+        ';
         $stmt = $this->pdo->query($query);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
     }
 
     /**
      * Top 10 user paling aktif
-*/
+     */
     private function getTopUsers(): array
     {
-        $query = "
+        $query = '
             SELECT u.id, u.nama_lengkap, u.email, COUNT(al.id) as total
             FROM activity_log al
             LEFT JOIN users u ON u.id = al.user_id
@@ -448,30 +448,30 @@ class ActivityLogController extends Controller
             GROUP BY al.user_id
             ORDER BY total DESC
             LIMIT 10
-        ";
+        ';
         $stmt = $this->pdo->query($query);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
     }
 
     /**
      * Statistik aktivitas per modul
-*/
+     */
     private function getModulStats(): array
     {
-        $query = "
+        $query = '
             SELECT modul, COUNT(*) as total
             FROM activity_log
             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
             GROUP BY modul
             ORDER BY total DESC
-        ";
+        ';
         $stmt = $this->pdo->query($query);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
     }
 
     /**
      * Timeline aktivitas per jam (24 jam terakhir)
-*/
+     */
     private function getTimeline(): array
     {
         $query = "
@@ -487,16 +487,16 @@ class ActivityLogController extends Controller
 
     /**
      * Statistik hari ini
-*/
+     */
     private function getTodayStats(): array
     {
-        $query = "
+        $query = '
             SELECT aksi, COUNT(*) as total
             FROM activity_log
             WHERE DATE(created_at) = CURDATE()
             GROUP BY aksi
             ORDER BY aksi
-        ";
+        ';
         $stmt = $this->pdo->query($query);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
         $stats = [

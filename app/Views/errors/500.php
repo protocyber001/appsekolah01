@@ -4,7 +4,6 @@
  * View: 500 Internal Server Error Page
  * Ditampilkan ketika terjadi kesalahan server
  */
-
 http_response_code(500);
 $isDevelopment = (getenv('APP_ENV') === 'development');
 $errorMessage = $errorMessage ?? null;
@@ -15,8 +14,8 @@ $errorMessage = $errorMessage ?? null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>500 — Terjadi Kesalahan Server — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+    <title>500 — Terjadi Kesalahan Server — <?= htmlspecialchars(APP_NAME); ?></title>
+    <link rel="stylesheet" href="<?= asset('css/app.css'); ?>">
     <style>
         #content {
             background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
@@ -83,13 +82,13 @@ $errorMessage = $errorMessage ?? null;
             <span class="error-icon">⚠️</span>
             <h1 class="error-title">500 — Terjadi Kesalahan Server</h1>
             <div class="error-code">HTTP 500</div>
-            <p class="error-message"><?= htmlspecialchars('Terjadi kesalahan. Tim kami sudah diberitahu.') ?></p>
+            <p class="error-message"><?= htmlspecialchars('Terjadi kesalahan. Tim kami sudah diberitahu.'); ?></p>
 
             <?php if ($isDevelopment && $errorMessage) :
                 ?>
             <div class="error-details show">
                 <h4>🔍 Detail Error (Development Mode):</h4>
-                <pre><?= htmlspecialchars($errorMessage) ?></pre>
+                <pre><?= htmlspecialchars($errorMessage); ?></pre>
             </div>
                 <?php
             endif; ?>

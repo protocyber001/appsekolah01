@@ -18,7 +18,7 @@
             <!-- Flash Message -->
             <?php if ($flash = $this->getFlash('error')): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($flash) ?>
+                <i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($flash); ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             <?php endif; ?>
@@ -26,7 +26,7 @@
             <!-- Login Form -->
             <div class="card card-body">
                 <form id="formLogin" method="POST" action="/ppdb/auth" novalidate>
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
 
                     <!-- Email -->
                     <div class="mb-4">

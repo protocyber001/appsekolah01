@@ -5,7 +5,6 @@
  * Path: app/Views/wali-kelas/dashboard.php
  * Route: GET /wali-kelas/dashboard
  */
-
 $title = $title ?? '🏠 Dashboard Wali Kelas';
 $waliKelas = $waliKelas ?? null;
 $siswaCount = $siswaCount ?? 0;
@@ -21,10 +20,10 @@ $siswaKelas = $siswaKelas ?? [];
         <?php if ($waliKelas) :
             ?>
             <p class="text-muted">
-                Kelas: <strong><?= htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES) ?></strong>
-                | Tingkat: <?= htmlspecialchars($waliKelas['tingkat'], ENT_QUOTES) ?>
-                <?= $waliKelas['jurusan'] ? '| Jurusan: ' . htmlspecialchars($waliKelas['jurusan'], ENT_QUOTES) : '' ?>
-                | Tahun: <?= htmlspecialchars($waliKelas['tahun_ajaran'], ENT_QUOTES) ?>
+                Kelas: <strong><?= htmlspecialchars($waliKelas['nama_kelas'], ENT_QUOTES); ?></strong>
+                | Tingkat: <?= htmlspecialchars($waliKelas['tingkat'], ENT_QUOTES); ?>
+                <?= $waliKelas['jurusan'] ? '| Jurusan: ' . htmlspecialchars($waliKelas['jurusan'], ENT_QUOTES) : ''; ?>
+                | Tahun: <?= htmlspecialchars($waliKelas['tahun_ajaran'], ENT_QUOTES); ?>
             </p>
             <?php
         endif; ?>
@@ -37,7 +36,7 @@ $siswaKelas = $siswaKelas ?? [];
         <div class="card text-center">
             <div class="card-body">
                 <h5 class="card-title">👥 Jumlah Siswa</h5>
-                <h2 class="display-6"><?= (int)$siswaCount ?></h2>
+                <h2 class="display-6"><?= (int) $siswaCount; ?></h2>
                 <p class="text-muted small">di kelas ini</p>
             </div>
         </div>
@@ -46,7 +45,7 @@ $siswaKelas = $siswaKelas ?? [];
         <div class="card text-center">
             <div class="card-body">
                 <h5 class="card-title">✅ Hadir Hari Ini</h5>
-                <h2 class="display-6 text-success"><?= (int)($absensiHariIni['hadir'] ?? 0) ?></h2>
+                <h2 class="display-6 text-success"><?= (int) ($absensiHariIni['hadir'] ?? 0); ?></h2>
                 <p class="text-muted small">siswa</p>
             </div>
         </div>
@@ -55,7 +54,7 @@ $siswaKelas = $siswaKelas ?? [];
         <div class="card text-center">
             <div class="card-body">
                 <h5 class="card-title">🏥 Sakit</h5>
-                <h2 class="display-6 text-warning"><?= (int)($absensiHariIni['sakit'] ?? 0) ?></h2>
+                <h2 class="display-6 text-warning"><?= (int) ($absensiHariIni['sakit'] ?? 0); ?></h2>
                 <p class="text-muted small">siswa</p>
             </div>
         </div>
@@ -64,7 +63,7 @@ $siswaKelas = $siswaKelas ?? [];
         <div class="card text-center">
             <div class="card-body">
                 <h5 class="card-title">❌ Alfa</h5>
-                <h2 class="display-6 text-danger"><?= (int)($absensiHariIni['alfa'] ?? 0) ?></h2>
+                <h2 class="display-6 text-danger"><?= (int) ($absensiHariIni['alfa'] ?? 0); ?></h2>
                 <p class="text-muted small">siswa</p>
             </div>
         </div>
@@ -115,17 +114,16 @@ $siswaKelas = $siswaKelas ?? [];
                                     📭 Belum ada siswa di kelas ini
                                 </td>
                             </tr>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <?php foreach ($siswaKelas as $idx => $siswa) :
                                 ?>
-                                <?php $namaSiswa = (string)($siswa['nama_lengkap'] ?? $siswa['nama'] ?? ''); ?>
+                                <?php $namaSiswa = (string) ($siswa['nama_lengkap'] ?? $siswa['nama'] ?? ''); ?>
                                 <tr>
-                                    <td><?= $idx + 1 ?></td>
-                                    <td><code><?= htmlspecialchars($siswa['nis'], ENT_QUOTES) ?></code></td>
-                                    <td><?= htmlspecialchars($namaSiswa, ENT_QUOTES) ?></td>
-                                    <td><?= $siswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?></td>
+                                    <td><?= $idx + 1; ?></td>
+                                    <td><code><?= htmlspecialchars($siswa['nis'], ENT_QUOTES); ?></code></td>
+                                    <td><?= htmlspecialchars($namaSiswa, ENT_QUOTES); ?></td>
+                                    <td><?= $siswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan'; ?></td>
                                     <td>
                                         <a href="/wali-kelas/siswa/{$siswa['id']}" class="btn btn-sm btn-link">
                                             📄 Detail
@@ -135,7 +133,7 @@ $siswaKelas = $siswaKelas ?? [];
                                 <?php
                             endforeach; ?>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </tbody>
                 </table>
             </div>

@@ -11,18 +11,18 @@
             <!-- Header -->
             <h3 class="page-title mb-4">
                 <i class="fas fa-plus-circle"></i>
-                <?= isset($seleksi) ? 'Edit Periode Seleksi' : 'Buat Periode Seleksi Baru' ?>
+                <?= isset($seleksi) ? 'Edit Periode Seleksi' : 'Buat Periode Seleksi Baru'; ?>
             </h3>
 
             <!-- Form -->
             <div class="card">
                 <div class="card-body">
                     <form id="formSeleksi" method="POST" 
-                          action="<?= isset($seleksi) 
-                                   ? url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) 
-                                   : url('/admin/ppdb/seleksi') ?>" 
+                          action="<?= isset($seleksi)
+                                   ? url('/admin/ppdb/seleksi/' . (int) $seleksi['id'])
+                                   : url('/admin/ppdb/seleksi'); ?>" 
                           novalidate>
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
                         <?php if (isset($seleksi)): ?>
                         <input type="hidden" name="_method" value="PUT" />
                         <?php endif; ?>
@@ -35,13 +35,13 @@
                             <select class="form-select form-select-lg" id="tahun_ajaran_id" name="tahun_ajaran_id" required>
                                 <option value="">-- Pilih Tahun Ajaran --</option>
                                 <?php foreach ($tahunAjaranList ?? [] as $ta): ?>
-                                    <?php 
-                                    $taId = is_array($ta) ? (int)($ta['id'] ?? 0) : (int)$ta;
-                                    $taDisplay = is_array($ta) ? htmlspecialchars($ta['tahun'] ?? $ta['nama'] ?? '') : htmlspecialchars((string)$ta);
+                                    <?php
+                                    $taId = is_array($ta) ? (int) ($ta['id'] ?? 0) : (int) $ta;
+                                    $taDisplay = is_array($ta) ? htmlspecialchars($ta['tahun'] ?? $ta['nama'] ?? '') : htmlspecialchars((string) $ta);
                                     ?>
-                                <option value="<?= $taId ?>"
-                                        <?= (isset($seleksi) && $seleksi['tahun_ajaran_id'] == $taId) ? 'selected' : '' ?>>
-                                    <?= $taDisplay ?>
+                                <option value="<?= $taId; ?>"
+                                        <?= (isset($seleksi) && $seleksi['tahun_ajaran_id'] == $taId) ? 'selected' : ''; ?>>
+                                    <?= $taDisplay; ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
@@ -53,7 +53,7 @@
                             <label for="nama" class="form-label fw-bold">Nama Periode</label>
                             <input type="text" class="form-control form-control-lg" id="nama" name="nama" 
                                    placeholder="Contoh: Reguler, Khusus, dll"
-                                   value="<?= htmlspecialchars($seleksi['nama'] ?? '') ?>" />
+                                   value="<?= htmlspecialchars($seleksi['nama'] ?? ''); ?>" />
                             <small class="text-muted">Kosongkan untuk 'Reguler'</small>
                             <div class="invalid-feedback" id="error-nama"></div>
                         </div>
@@ -65,7 +65,7 @@
                             </label>
                             <input type="datetime-local" class="form-control form-control-lg" 
                                    id="tanggal_mulai" name="tanggal_mulai" required
-                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_mulai'])) : '' ?>" />
+                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_mulai'])) : ''; ?>" />
                             <div class="invalid-feedback" id="error-tanggal_mulai"></div>
                         </div>
 
@@ -76,7 +76,7 @@
                             </label>
                             <input type="datetime-local" class="form-control form-control-lg" 
                                    id="tanggal_selesai" name="tanggal_selesai" required
-                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_selesai'])) : '' ?>" />
+                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_selesai'])) : ''; ?>" />
                             <div class="invalid-feedback" id="error-tanggal_selesai"></div>
                         </div>
 
@@ -87,7 +87,7 @@
                             </label>
                             <input type="datetime-local" class="form-control form-control-lg" 
                                    id="tanggal_pengumuman" name="tanggal_pengumuman" required
-                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_pengumuman'])) : '' ?>" />
+                                   value="<?= isset($seleksi) ? date('Y-m-d\TH:i', strtotime($seleksi['tanggal_pengumuman'])) : ''; ?>" />
                             <div class="invalid-feedback" id="error-tanggal_pengumuman"></div>
                         </div>
 
@@ -96,7 +96,7 @@
                             <label for="keterangan" class="form-label fw-bold">Keterangan</label>
                             <textarea class="form-control form-control-lg" id="keterangan" name="keterangan" 
                                       rows="4" placeholder="Informasi tambahan tentang periode ini">
-<?= htmlspecialchars($seleksi['keterangan'] ?? '') ?></textarea>
+<?= htmlspecialchars($seleksi['keterangan'] ?? ''); ?></textarea>
                             <div class="invalid-feedback" id="error-keterangan"></div>
                         </div>
 
@@ -112,7 +112,7 @@
                                     </label>
                                     <input type="number" class="form-control" id="persentase_kebutuhan" name="persentase_kebutuhan"
                                            min="1" max="100"
-                                           value="<?= (int)($seleksi['persentase_kebutuhan'] ?? 100) ?>" />
+                                           value="<?= (int) ($seleksi['persentase_kebutuhan'] ?? 100); ?>" />
                                     <small class="text-muted">Contoh: Prestasi 35, Mandiri 40, Afirmasi 25.</small>
                                     <div class="invalid-feedback" id="error-persentase_kebutuhan"></div>
                                 </div>
@@ -124,7 +124,7 @@
                                         </label>
                                         <input type="number" class="form-control" id="persentase_domisili" name="persentase_domisili"
                                                min="1" max="100"
-                                               value="<?= (int)($seleksi['persentase_domisili'] ?? 90) ?>" />
+                                               value="<?= (int) ($seleksi['persentase_domisili'] ?? 90); ?>" />
                                         <div class="invalid-feedback" id="error-persentase_domisili"></div>
                                     </div>
 
@@ -134,7 +134,7 @@
                                         </label>
                                         <input type="number" class="form-control" id="radius_domisili_km" name="radius_domisili_km"
                                                min="1" max="200" step="0.1"
-                                               value="<?= htmlspecialchars((string)($seleksi['radius_domisili_km'] ?? '15')) ?>" />
+                                               value="<?= htmlspecialchars((string) ($seleksi['radius_domisili_km'] ?? '15')); ?>" />
                                         <div class="invalid-feedback" id="error-radius_domisili_km"></div>
                                     </div>
                                 </div>
@@ -145,9 +145,9 @@
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary btn-lg" id="btnSubmit">
                                 <i class="fas fa-save"></i>
-                                <?= isset($seleksi) ? 'Update Periode' : 'Buat Periode' ?>
+                                <?= isset($seleksi) ? 'Update Periode' : 'Buat Periode'; ?>
                             </button>
-                            <a href="<?= url('/admin/ppdb/seleksi') ?>" class="btn btn-secondary btn-lg">
+                            <a href="<?= url('/admin/ppdb/seleksi'); ?>" class="btn btn-secondary btn-lg">
                                 <i class="fas fa-arrow-left"></i> Kembali
                             </a>
                         </div>
@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.success) {
                 UI.toast('Periode berhasil disimpan!', 'success');
                 setTimeout(() => {
-                    window.location.href = '<?= url('/admin/ppdb/seleksi') ?>';
+                    window.location.href = '<?= url('/admin/ppdb/seleksi'); ?>';
                 }, 1500);
             } else {
                 UI.toast(result.message || 'Gagal menyimpan periode', 'error');

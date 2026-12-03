@@ -4,7 +4,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * View: Notification Preferences — User Notification Settings
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
@@ -27,7 +27,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         </div>
         <div class="card-body">
             <form id="preferencesForm">
-                <?= isset($_SESSION['csrf_token']) ? '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES) . '">' : '' ?>
+                <?= isset($_SESSION['csrf_token']) ? '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES) . '">' : ''; ?>
 
                 <!-- IN-APP NOTIFICATIONS -->
                 <div class="section mb-4">
@@ -36,11 +36,11 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <?php foreach ($notifTypes as $key => $label) :
                             ?>
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="notify_<?= $key ?>"
-                                       name="notify_<?= $key ?>" value="1"
-                                       <?= ($preferences['notify_' . $key] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="notify_<?= $key ?>">
-                                    <?= htmlspecialchars($label, ENT_QUOTES) ?>
+                                <input class="form-check-input" type="checkbox" id="notify_<?= $key; ?>"
+                                       name="notify_<?= $key; ?>" value="1"
+                                       <?= ($preferences['notify_' . $key] ?? false) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="notify_<?= $key; ?>">
+                                    <?= htmlspecialchars($label, ENT_QUOTES); ?>
                                 </label>
                             </div>
                             <?php
@@ -55,11 +55,11 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <?php foreach ($notifTypes as $key => $label) :
                             ?>
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="email_<?= $key ?>"
-                                       name="email_<?= $key ?>" value="1"
-                                       <?= ($preferences['email_' . $key] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="email_<?= $key ?>">
-                                    <?= htmlspecialchars($label, ENT_QUOTES) ?>
+                                <input class="form-check-input" type="checkbox" id="email_<?= $key; ?>"
+                                       name="email_<?= $key; ?>" value="1"
+                                       <?= ($preferences['email_' . $key] ?? false) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="email_<?= $key; ?>">
+                                    <?= htmlspecialchars($label, ENT_QUOTES); ?>
                                 </label>
                             </div>
                             <?php
@@ -72,7 +72,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="batch_email"
                                        name="batch_email" value="1"
-                                       <?= ($preferences['batch_email'] ?? false) ? 'checked' : '' ?>>
+                                       <?= ($preferences['batch_email'] ?? false) ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="batch_email">
                                     <small>Gabung Email</small>
                                 </label>
@@ -84,9 +84,9 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <select class="form-select form-select-sm" id="email_frequency" name="email_frequency">
                                 <?php foreach ($freqOptions as $val => $label) :
                                     ?>
-                                    <option value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"
-                                        <?= ($preferences['email_frequency'] ?? 'immediate') === $val ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($label, ENT_QUOTES) ?>
+                                    <option value="<?= htmlspecialchars($val, ENT_QUOTES); ?>"
+                                        <?= ($preferences['email_frequency'] ?? 'immediate') === $val ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($label, ENT_QUOTES); ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -102,11 +102,11 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <?php foreach ($notifTypes as $key => $label) :
                             ?>
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="sms_<?= $key ?>"
-                                       name="sms_<?= $key ?>" value="1"
-                                       <?= ($preferences['sms_' . $key] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="sms_<?= $key ?>">
-                                    <?= htmlspecialchars($label, ENT_QUOTES) ?>
+                                <input class="form-check-input" type="checkbox" id="sms_<?= $key; ?>"
+                                       name="sms_<?= $key; ?>" value="1"
+                                       <?= ($preferences['sms_' . $key] ?? false) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="sms_<?= $key; ?>">
+                                    <?= htmlspecialchars($label, ENT_QUOTES); ?>
                                 </label>
                             </div>
                             <?php
@@ -120,24 +120,24 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="quiet_hours_enabled"
                                name="quiet_hours_enabled" value="1"
-                               <?= ($preferences['quiet_hours_enabled'] ?? false) ? 'checked' : '' ?>>
+                               <?= ($preferences['quiet_hours_enabled'] ?? false) ? 'checked' : ''; ?>>
                         <label class="form-check-label" for="quiet_hours_enabled">
                             Aktifkan jam senyap
                         </label>
                     </div>
 
-                    <div id="quietHoursSettings" class="row g-3 d-flex" style="<?= ($preferences['quiet_hours_enabled'] ?? false) ? '' : 'display: none !important;' ?>">
+                    <div id="quietHoursSettings" class="row g-3 d-flex" style="<?= ($preferences['quiet_hours_enabled'] ?? false) ? '' : 'display: none !important;'; ?>">
                         <div class="col-md-6">
                             <label for="quiet_hours_start" class="form-label small d-block mb-1">Mulai:</label>
                             <input type="time" class="form-control form-control-sm" id="quiet_hours_start"
                                    name="quiet_hours_start"
-                                   value="<?= htmlspecialchars($preferences['quiet_hours_start'] ?? '22:00', ENT_QUOTES) ?>">
+                                   value="<?= htmlspecialchars($preferences['quiet_hours_start'] ?? '22:00', ENT_QUOTES); ?>">
                         </div>
                         <div class="col-md-6">
                             <label for="quiet_hours_end" class="form-label small d-block mb-1">Selesai:</label>
                             <input type="time" class="form-control form-control-sm" id="quiet_hours_end"
                                    name="quiet_hours_end"
-                                   value="<?= htmlspecialchars($preferences['quiet_hours_end'] ?? '06:00', ENT_QUOTES) ?>">
+                                   value="<?= htmlspecialchars($preferences['quiet_hours_end'] ?? '06:00', ENT_QUOTES); ?>">
                         </div>
                     </div>
                 </div>

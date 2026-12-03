@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Access: Admin only
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class KalendarAkademikController extends Controller
 {
     private $kalendarModel;
@@ -22,16 +21,16 @@ class KalendarAkademikController extends Controller
 
     /**
      * Tampilkan kalender akademik
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $tahunAjaranAktif = $this->tahunAjaranModel->getAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'] ?? 0;
-// Ambil tahun ajaran list
+        // Ambil tahun ajaran list
         $daftarTahunAjaran = $this->tahunAjaranModel->getAllTahunAjaran();
-// Ambil events
+        // Ambil events
         $events = $this->kalendarModel->getByTahunAjaran($tahunAjaranId);
         $daftarLibur = $this->hariLiburModel->getByTahunAjaran($tahunAjaranId);
         $this->view('kalender-akademik/index', [
@@ -41,14 +40,14 @@ class KalendarAkademikController extends Controller
             'events' => $events,
             'daftarLibur' => $daftarLibur,
             'breadcrumbs' => [
-                ['label' => 'Kalender Akademik', 'url' => null]
-            ]
+                ['label' => 'Kalender Akademik', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Form tambah event
-*/
+     */
     public function tambah(): void
     {
         $this->requireAuth();
@@ -62,14 +61,14 @@ class KalendarAkademikController extends Controller
             'event' => null,
             'breadcrumbs' => [
                 ['label' => 'Kalender Akademik', 'url' => url('/kalender-akademik')],
-                ['label' => 'Tambah Event', 'url' => null]
-            ]
+                ['label' => 'Tambah Event', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Simpan event baru
-*/
+     */
     public function simpan(): void
     {
         // Clear output buffer to ensure clean JSON
@@ -88,7 +87,7 @@ class KalendarAkademikController extends Controller
             $tipe = $this->getPost('tipe', 'kegiatan');
             $warna = $this->getPost('warna', '#007bff');
             $deskripsi = trim($this->getPost('deskripsi', ''));
-        // Validasi
+            // Validasi
             if (!$tahunAjaranId || !$judul || !$tanggalMulai || !$tanggalSelesai) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Data tidak lengkap']);
@@ -97,11 +96,11 @@ class KalendarAkademikController extends Controller
 
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Tanggal mulai harus lebih awal '
-                                    . 'dari tanggal selesai'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Tanggal mulai harus lebih awal '
+                    . 'dari tanggal selesai'],
+                );
                 exit;
             }
 
@@ -112,12 +111,12 @@ class KalendarAkademikController extends Controller
                 'tanggal_selesai' => $tanggalSelesai,
                 'tipe' => $tipe,
                 'warna' => $warna,
-                'deskripsi' => $deskripsi
+                'deskripsi' => $deskripsi,
             ], $_SESSION['user']['id']);
             echo json_encode([
                         'success' => true,
                         'message' => 'Event berhasil ditambahkan',
-                        'id' => $eventId
+                        'id' => $eventId,
             ]);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -129,16 +128,16 @@ class KalendarAkademikController extends Controller
                 || strpos($e->getMessage(), 'Duplicate') !== false
             ) {
                 http_response_code(409);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Event dengan data yang sama sudah ada'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Event dengan data yang sama sudah ada'],
+                );
             } else {
                 http_response_code(500);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -151,7 +150,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Form edit event
-*/
+     */
     public function edit(int $id): void
     {
         $this->requireAuth();
@@ -171,14 +170,14 @@ class KalendarAkademikController extends Controller
             'event' => $event,
             'breadcrumbs' => [
                 ['label' => 'Kalender Akademik', 'url' => url('/kalender-akademik')],
-                ['label' => 'Edit Event', 'url' => null]
-            ]
+                ['label' => 'Edit Event', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Update event
-*/
+     */
     public function update(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -211,11 +210,11 @@ class KalendarAkademikController extends Controller
 
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Tanggal mulai harus lebih awal '
-                                    . 'dari tanggal selesai'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Tanggal mulai harus lebih awal '
+                    . 'dari tanggal selesai'],
+                );
                 exit;
             }
 
@@ -225,7 +224,7 @@ class KalendarAkademikController extends Controller
                 'tanggal_selesai' => $tanggalSelesai,
                 'tipe' => $tipe,
                 'warna' => $warna,
-                'deskripsi' => $deskripsi
+                'deskripsi' => $deskripsi,
             ]);
             echo json_encode(['success' => true, 'message' => 'Event berhasil diupdate']);
         } catch (\PDOException $e) {
@@ -238,16 +237,16 @@ class KalendarAkademikController extends Controller
                 || strpos($e->getMessage(), 'Duplicate') !== false
             ) {
                 http_response_code(409);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Event dengan data yang sama sudah ada'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Event dengan data yang sama sudah ada'],
+                );
             } else {
                 http_response_code(500);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -260,7 +259,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Hapus event
-*/
+     */
     public function hapus(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -292,7 +291,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * API: Get events JSON (untuk fullcalendar)
-*/
+     */
     public function apiEvents(): void
     {
         header('Content-Type: application/json; charset=utf-8');
@@ -301,7 +300,7 @@ class KalendarAkademikController extends Controller
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
             $start = $this->getQuery('start', date('Y-01-01'));
             $end = $this->getQuery('end', date('Y-12-31'));
-        // Jika tahun ajaran belum dipilih, kembalikan array kosong
+            // Jika tahun ajaran belum dipilih, kembalikan array kosong
             if ($tahunAjaranId <= 0) {
                 echo json_encode([]);
                 exit;
@@ -310,7 +309,7 @@ class KalendarAkademikController extends Controller
             // Parse ISO format datetime ke YYYY-MM-DD
             // Input: 2026-03-01T00:00:00+07:00 atau 2026-03-01
             $startDate = substr($start, 0, 10);
-        // Ambil first 10 chars (YYYY-MM-DD)
+            // Ambil first 10 chars (YYYY-MM-DD)
             $endDate = substr($end, 0, 10);
             error_log('DEBUG: apiEvents called with tahunAjaranId=' . $tahunAjaranId . ', '
                 . 'startDate=' . $startDate . ', endDate=' . $endDate);
@@ -319,12 +318,12 @@ class KalendarAkademikController extends Controller
                 $startDate,
                 $endDate,
             );
-            error_log("DEBUG: getEventsByDateRange returned " . count($events) . " events");
-        // Format untuk fullcalendar
+            error_log('DEBUG: getEventsByDateRange returned ' . count($events) . ' events');
+            // Format untuk fullcalendar
             $formatted = array_map(function ($event) {
 
                 return [
-                    'id' => (int)$event['id'],
+                    'id' => (int) $event['id'],
                     'title' => htmlspecialchars($event['title'], ENT_QUOTES, 'UTF-8'),
                     'start' => $event['start_date'],
                     'end' => $event['end_date'],
@@ -337,24 +336,24 @@ class KalendarAkademikController extends Controller
                             $event['description'] ?? '',
                             ENT_QUOTES,
                             'UTF-8',
-                        )
-                    ]
+                        ),
+                    ],
                 ];
             }, $events);
             echo json_encode($formatted);
         } catch (\Exception $e) {
             http_response_code(500);
-            error_log("ERROR in apiEvents: " . $e->getMessage() . "\n" . $e->getTraceAsString());
+            error_log('ERROR in apiEvents: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
             echo json_encode([
                 'error' => $e->getMessage(),
-                'code' => $e->getCode()
+                'code' => $e->getCode(),
             ]);
         }
     }
 
     /**
      * Halaman hari libur
-*/
+     */
     public function daftarLibur(): void
     {
         $this->requireAuth();
@@ -363,7 +362,7 @@ class KalendarAkademikController extends Controller
         $tahunAjaranId = $tahunAjaranAktif['id'] ?? 0;
         $daftarTahunAjaran = $this->tahunAjaranModel->getAllTahunAjaran();
         $daftarLibur = $this->hariLiburModel->getByTahunAjaran($tahunAjaranId);
-// Group by jenis
+        // Group by jenis
         $liburByJenis = [];
         foreach ($daftarLibur as $libur) {
             $jenis = $libur['jenis'];
@@ -381,14 +380,14 @@ class KalendarAkademikController extends Controller
             'liburByJenis' => $liburByJenis,
             'breadcrumbs' => [
                 ['label' => 'Kalender Akademik', 'url' => url('/kalender-akademik')],
-                ['label' => 'Daftar Hari Libur', 'url' => null]
-            ]
+                ['label' => 'Daftar Hari Libur', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Tambah hari libur
-*/
+     */
     public function tambahLibur(): void
     {
         // Clear output buffer to ensure clean JSON
@@ -416,12 +415,12 @@ class KalendarAkademikController extends Controller
                 'nama' => $nama,
                 'tanggal' => $tanggal,
                 'jenis' => $jenis,
-                'keterangan' => $keterangan
+                'keterangan' => $keterangan,
             ], $_SESSION['user']['id']);
             echo json_encode([
                         'success' => true,
                         'message' => 'Hari libur berhasil ditambahkan',
-                        'id' => $liburId
+                        'id' => $liburId,
             ]);
         } catch (\PDOException $e) {
             if (ob_get_level() > 0) {
@@ -433,16 +432,16 @@ class KalendarAkademikController extends Controller
                 || strpos($e->getMessage(), 'Duplicate') !== false
             ) {
                 http_response_code(409);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                );
             } else {
                 http_response_code(500);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -455,7 +454,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Update hari libur
-*/
+     */
     public function updateLibur(int $id): void
     {
         // Clear output buffer to ensure clean JSON
@@ -481,7 +480,7 @@ class KalendarAkademikController extends Controller
                 'nama' => $nama,
                 'tanggal' => $tanggal,
                 'jenis' => $jenis,
-                'keterangan' => $keterangan
+                'keterangan' => $keterangan,
             ]);
             echo json_encode(['success' => true, 'message' => 'Hari libur berhasil diupdate']);
         } catch (\PDOException $e) {
@@ -494,16 +493,16 @@ class KalendarAkademikController extends Controller
                 || strpos($e->getMessage(), 'Duplicate') !== false
             ) {
                 http_response_code(409);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                );
             } else {
                 http_response_code(500);
-                                echo json_encode(
-                                    ['success' => false,
-                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
-                                );
+                echo json_encode(
+                    ['success' => false,
+                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -516,7 +515,7 @@ class KalendarAkademikController extends Controller
 
     /**
      * Hapus hari libur
-*/
+     */
     public function hapusLibur(int $id): void
     {
         // Clear output buffer to ensure clean JSON

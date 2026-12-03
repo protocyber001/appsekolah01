@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -21,41 +21,41 @@
             <div class="row">
                 <div class="col-md-4">
                     <strong>Nama Siswa:</strong><br>
-                    <?= htmlspecialchars($siswa['nama_lengkap'] ?? '-') ?>
+                    <?= htmlspecialchars($siswa['nama_lengkap'] ?? '-'); ?>
                 </div>
                 <div class="col-md-4">
                     <strong>NISN:</strong><br>
-                    <?= htmlspecialchars($siswa['nisn'] ?? '-') ?>
+                    <?= htmlspecialchars($siswa['nisn'] ?? '-'); ?>
                 </div>
                 <div class="col-md-4">
                     <strong>Bulan/Tahun:</strong><br>
                     <?php
                         $bulanNama = date('F', mktime(0, 0, 0, $spp['bulan'], 1));
-                        echo htmlspecialchars($bulanNama) . ' ' . $spp['tahun'];
-                    ?>
+echo htmlspecialchars($bulanNama) . ' ' . $spp['tahun'];
+?>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="col-md-4">
                     <strong>Nominal SPP:</strong><br>
-                    <span class="badge bg-primary">Rp <?= number_format($spp['nominal'], 0, ',', '.') ?></span>
+                    <span class="badge bg-primary">Rp <?= number_format($spp['nominal'], 0, ',', '.'); ?></span>
                 </div>
                 <div class="col-md-4">
                     <strong>Status Saat Ini:</strong><br>
                     <?php
-                        $statusClass = match ($spp['status']) {
-                            'lunas' => 'bg-success',
-                            'terlambat' => 'bg-danger',
-                            default => 'bg-warning'
-                        };
-                        $statusText = match ($spp['status']) {
-                            'lunas' => 'Lunas',
-                            'terlambat' => 'Terlambat',
-                            default => 'Belum Bayar'
-                        };
-                        ?>
-                    <span class="badge <?= $statusClass ?>"><?= $statusText ?></span>
+    $statusClass = match ($spp['status']) {
+        'lunas' => 'bg-success',
+        'terlambat' => 'bg-danger',
+        default => 'bg-warning'
+    };
+$statusText = match ($spp['status']) {
+    'lunas' => 'Lunas',
+    'terlambat' => 'Terlambat',
+    default => 'Belum Bayar'
+};
+?>
+                    <span class="badge <?= $statusClass; ?>"><?= $statusText; ?></span>
                 </div>
             </div>
         </div>
@@ -72,17 +72,17 @@
             </div>
 
             <form id="form-spp" 
-                  data-action="<?= url("/spp/{$spp['id']}/bayar") ?>"
+                  data-action="<?= url("/spp/{$spp['id']}/bayar"); ?>"
                   data-method="POST"
                   enctype="multipart/form-data">
                 
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label for="tanggal-bayar" class="form-label">Tanggal Bayar <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="tanggal-bayar" name="tanggal_bayar" 
-                               value="<?= date('Y-m-d') ?>" required>
+                               value="<?= date('Y-m-d'); ?>" required>
                         <small class="form-text text-muted">Pembayaran <= 10 = Lunas, > 10 = Terlambat</small>
                     </div>
 

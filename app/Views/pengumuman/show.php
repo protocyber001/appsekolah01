@@ -1,10 +1,10 @@
-﻿<?php
+<?php
 
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: pengumuman/show.php – Detail Pengumuman
  * ───────────────────────────────────────────────────────────────────────────
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 $activePage = 'pengumuman';
@@ -36,38 +36,38 @@ $isPembuat = ($p['created_by'] == $user['id']);
                             <span class="pengumuman-icon">📢</span>
                             <?php
                         endif; ?>
-                        <?= htmlspecialchars($p['judul']) ?>
+                        <?= htmlspecialchars($p['judul']); ?>
                     </h2>
                 </div>
                 <div class="col-auto">
                     <?php
                     // Status badge
                     $now = new DateTime();
-                    $publishDate = new DateTime($p['tanggal_publish']);
-                    $expiredDate = $p['tanggal_expired'] ? new DateTime($p['tanggal_expired']) : null;
-                    if ($now < $publishDate) {
-                        echo '<span class="badge bg-secondary">📋 Draft</span>';
-                    } elseif ($expiredDate && $now > $expiredDate) {
-                        echo '<span class="badge bg-danger">❌ Expired</span>';
-                    } else {
-                        echo '<span class="badge bg-success">✅ Aktif</span>';
-                    }
-                    ?>
+$publishDate = new DateTime($p['tanggal_publish']);
+$expiredDate = $p['tanggal_expired'] ? new DateTime($p['tanggal_expired']) : null;
+if ($now < $publishDate) {
+    echo '<span class="badge bg-secondary">📋 Draft</span>';
+} elseif ($expiredDate && $now > $expiredDate) {
+    echo '<span class="badge bg-danger">❌ Expired</span>';
+} else {
+    echo '<span class="badge bg-success">✅ Aktif</span>';
+}
+?>
                 </div>
             </div>
 
             <!-- Meta Info -->
             <div class="row small text-muted mt-2">
                 <div class="col-auto">
-                    👤 <strong><?= htmlspecialchars($p['nama_pembuat']) ?></strong>
+                    👤 <strong><?= htmlspecialchars($p['nama_pembuat']); ?></strong>
                 </div>
                 <div class="col-auto">
-                    📅 Publish: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_publish'])) ?></strong>
+                    📅 Publish: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_publish'])); ?></strong>
                 </div>
                 <?php if ($p['tanggal_expired']) :
                     ?>
                     <div class="col-auto">
-                        ⏰ Expired: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_expired'])) ?></strong>
+                        ⏰ Expired: <strong><?= date('d/m/Y H:i', strtotime($p['tanggal_expired'])); ?></strong>
                     </div>
                     <?php
                 endif; ?>
@@ -77,8 +77,8 @@ $isPembuat = ($p['created_by'] == $user['id']);
                         'siswa' => 'Siswa',
                         'guru' => 'Guru',
                         'ortu' => 'Orang Tua',
-                        'kelas' => 'Kelas: ' . $p['nama_kelas']
-                    ][$p['target']] ?? $p['target'] ?></strong>
+                        'kelas' => 'Kelas: ' . $p['nama_kelas'],
+                    ][$p['target']] ?? $p['target']; ?></strong>
                 </div>
             </div>
         </div>
@@ -87,7 +87,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
         <div class="card-body">
             <!-- Konten -->
             <div class="pengumuman-konten">
-                <?= nl2br(htmlspecialchars($p['konten'])) ?>
+                <?= nl2br(htmlspecialchars($p['konten'])); ?>
             </div>
 
             <!-- Lampiran -->
@@ -99,7 +99,7 @@ $isPembuat = ($p['created_by'] == $user['id']);
                        class="btn btn-sm btn-info" 
                        target="_blank" 
                        download>
-                        📥 Download <?= htmlspecialchars($p['lampiran']) ?>
+                        📥 Download <?= htmlspecialchars($p['lampiran']); ?>
                     </a>
                 </div>
                 <?php
@@ -115,8 +115,8 @@ $isPembuat = ($p['created_by'] == $user['id']);
                     ✏️ Edit
                 </a>
                 <button class="btn btn-sm btn-danger btn-delete" 
-                        data-id="<?= $p['id'] ?>"
-                        data-judul="<?= htmlspecialchars($p['judul']) ?>">
+                        data-id="<?= $p['id']; ?>"
+                        data-judul="<?= htmlspecialchars($p['judul']); ?>">
                     🗑️ Hapus
                 </button>
             </div>

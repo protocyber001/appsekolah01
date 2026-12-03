@@ -26,7 +26,7 @@ extract($viewData ?? []);
             <div class="card-body">
                 <div class="row">
                     <div class="col-8">
-                        <div class="stat-value"><?= $statistik['total'] ?? 0 ?></div>
+                        <div class="stat-value"><?= $statistik['total'] ?? 0; ?></div>
                         <div class="stat-label">Total Pemeliharaan</div>
                     </div>
                     <div class="col-4 text-end">
@@ -42,7 +42,7 @@ extract($viewData ?? []);
             <div class="card-body">
                 <div class="row">
                     <div class="col-8">
-                        <div class="stat-value"><?= $statistik['terjadwal'] ?? 0 ?></div>
+                        <div class="stat-value"><?= $statistik['terjadwal'] ?? 0; ?></div>
                         <div class="stat-label">Terjadwal</div>
                     </div>
                     <div class="col-4 text-end">
@@ -58,7 +58,7 @@ extract($viewData ?? []);
             <div class="card-body">
                 <div class="row">
                     <div class="col-8">
-                        <div class="stat-value"><?= $statistik['sedang_dikerjakan'] ?? 0 ?></div>
+                        <div class="stat-value"><?= $statistik['sedang_dikerjakan'] ?? 0; ?></div>
                         <div class="stat-label">Sedang Dikerjakan</div>
                     </div>
                     <div class="col-4 text-end">
@@ -74,7 +74,7 @@ extract($viewData ?? []);
             <div class="card-body">
                 <div class="row">
                     <div class="col-8">
-                        <div class="stat-value"><?= $statistik['selesai'] ?? 0 ?></div>
+                        <div class="stat-value"><?= $statistik['selesai'] ?? 0; ?></div>
                         <div class="stat-label">Selesai</div>
                     </div>
                     <div class="col-4 text-end">
@@ -100,8 +100,8 @@ extract($viewData ?? []);
                 <select class="form-select" id="status">
                     <option value="">Semua Status</option>
                     <?php foreach ($statusList ?? [] as $key => $label): ?>
-                        <option value="<?= htmlspecialchars($key) ?>">
-                            <?= htmlspecialchars($label) ?>
+                        <option value="<?= htmlspecialchars($key); ?>">
+                            <?= htmlspecialchars($label); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -112,8 +112,8 @@ extract($viewData ?? []);
                 <select class="form-select" id="tipe">
                     <option value="">Semua Tipe</option>
                     <?php foreach ($tikeList ?? [] as $key => $label): ?>
-                        <option value="<?= htmlspecialchars($key) ?>">
-                            <?= htmlspecialchars($label) ?>
+                        <option value="<?= htmlspecialchars($key); ?>">
+                            <?= htmlspecialchars($label); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -181,8 +181,8 @@ extract($viewData ?? []);
                         <select class="form-select" id="status-baru" required>
                             <option value="">-- Pilih Status --</option>
                             <?php foreach ($statusList ?? [] as $key => $label): ?>
-                                <option value="<?= htmlspecialchars($key) ?>">
-                                    <?= htmlspecialchars($label) ?>
+                                <option value="<?= htmlspecialchars($key); ?>">
+                                    <?= htmlspecialchars($label); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -224,8 +224,8 @@ extract($viewData ?? []);
 
 <!-- Data attributes untuk JS -->
 <div id="app"
-     data-bs-tike-list='<?= htmlspecialchars(json_encode($tikeList ?? []), ENT_QUOTES) ?>'
-     data-bs-status-list='<?= htmlspecialchars(json_encode($statusList ?? []), ENT_QUOTES) ?>'
+     data-bs-tike-list='<?= htmlspecialchars(json_encode($tikeList ?? []), ENT_QUOTES); ?>'
+     data-bs-status-list='<?= htmlspecialchars(json_encode($statusList ?? []), ENT_QUOTES); ?>'
      style="display: none;"></div>
 
 <script>

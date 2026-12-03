@@ -12,17 +12,16 @@
  *
  * + Helper method untuk dropdown filter
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class LaporanModel extends Model
 {
     /**
      * Nama tabel — dummy untuk LaporanModel
      * Model ini menggunakan custom query via rawQuery(),
      * bukan standard CRUD methods
-*/
+     */
     protected string $table = 'laporan_dummy';
-// ═════════════════════════════════════════════════════════════════════════
+    // ═════════════════════════════════════════════════════════════════════════
     // LAPORAN SISWA
     // ═════════════════════════════════════════════════════════════════════════
 
@@ -36,31 +35,31 @@ class LaporanModel extends Model
     public function getSiswaReport(array $filter = []): array
     {
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "sk.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'sk.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['jenis_kelamin'])) {
-            $conditions[] = "s.jenis_kelamin = :jenis_kelamin";
+            $conditions[] = 's.jenis_kelamin = :jenis_kelamin';
             $params[':jenis_kelamin'] = $filter['jenis_kelamin'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "s.id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 's.id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT
                 s.id, s.nis, s.nisn, u.nama_lengkap,
@@ -89,27 +88,27 @@ class LaporanModel extends Model
     {
         // Query 1: Total keseluruhan - gunakan subquery untuk menghindari duplikasi
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "sk.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'sk.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['jenis_kelamin'])) {
-            $conditions[] = "s.jenis_kelamin = :jenis_kelamin";
+            $conditions[] = 's.jenis_kelamin = :jenis_kelamin';
             $params[':jenis_kelamin'] = $filter['jenis_kelamin'];
         }
 
-        $where = implode(" AND ", $conditions);
-// Subquery untuk mendapatkan distinct students dengan attributes mereka
+        $where = implode(' AND ', $conditions);
+        // Subquery untuk mendapatkan distinct students dengan attributes mereka
         $sql = "
             SELECT 
                 COUNT(*) AS total_siswa,
@@ -125,7 +124,7 @@ class LaporanModel extends Model
         ";
         $result = $this->rawQuery($sql, $params);
         $stats = $result[0] ?? [];
-// Query 2: Group by kelas
+        // Query 2: Group by kelas
         $sqlPerKelas = "
             SELECT 
                 k.nama_kelas,
@@ -157,42 +156,42 @@ class LaporanModel extends Model
     public function getAbsensiReport(array $filter = [], int $limit = 25, int $offset = 0): array
     {
         $conditions = [
-            "a.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'a.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "a.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'a.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "a.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'a.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "a.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'a.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "MONTH(a.tanggal) = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'MONTH(a.tanggal) = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "YEAR(a.tanggal) = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'YEAR(a.tanggal) = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
         if (!empty($filter['status'])) {
-            $conditions[] = "a.status = :status";
+            $conditions[] = 'a.status = :status';
             $params[':status'] = $filter['status'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.nis, u.nama_lengkap, k.nama_kelas,
@@ -205,8 +204,8 @@ class LaporanModel extends Model
             ORDER BY a.tanggal ASC, u.nama_lengkap ASC
             LIMIT :limit OFFSET :offset
         ";
-        $params[':limit'] = (int)$limit;
-        $params[':offset'] = (int)$offset;
+        $params[':limit'] = (int) $limit;
+        $params[':offset'] = (int) $offset;
         return $this->rawQuery($sql, $params);
     }
 
@@ -248,37 +247,37 @@ class LaporanModel extends Model
     public function getAbsensiRekap(array $filter = [], int $limit = 25, int $offset = 0): array
     {
         $conditions = [
-            "a.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'a.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "a.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'a.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "a.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'a.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "a.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'a.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "MONTH(a.tanggal) = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'MONTH(a.tanggal) = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "YEAR(a.tanggal) = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'YEAR(a.tanggal) = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.nis, u.nama_lengkap, k.nama_kelas,
@@ -307,8 +306,8 @@ class LaporanModel extends Model
             ORDER BY u.nama_lengkap ASC
             LIMIT :limit OFFSET :offset
         ";
-        $params[':limit'] = (int)$limit;
-        $params[':offset'] = (int)$offset;
+        $params[':limit'] = (int) $limit;
+        $params[':offset'] = (int) $offset;
         return $this->rawQuery($sql, $params);
     }
 
@@ -322,37 +321,37 @@ class LaporanModel extends Model
     public function countAbsensiRekap(array $filter = []): int
     {
         $conditions = [
-            "a.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'a.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "a.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'a.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "a.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'a.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "a.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'a.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "MONTH(a.tanggal) = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'MONTH(a.tanggal) = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "YEAR(a.tanggal) = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'YEAR(a.tanggal) = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT COUNT(DISTINCT a.siswa_id) AS total
             FROM absensi_siswa a
@@ -361,7 +360,7 @@ class LaporanModel extends Model
             WHERE {$where}
         ";
         $result = $this->rawQuery($sql, $params);
-        return (int)($result[0]['total'] ?? 0);
+        return (int) ($result[0]['total'] ?? 0);
     }
 
     /**
@@ -375,37 +374,37 @@ class LaporanModel extends Model
     public function getAbsensiStats(array $filter = []): array
     {
         $conditions = [
-            "a.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'a.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "a.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'a.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "a.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'a.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "a.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'a.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "MONTH(a.tanggal) = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'MONTH(a.tanggal) = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "YEAR(a.tanggal) = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'YEAR(a.tanggal) = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END) AS total_hadir,
@@ -447,37 +446,37 @@ class LaporanModel extends Model
     public function getNilaiReport(array $filter = []): array
     {
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL",
-            "m.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
+            'm.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "n.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'n.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['mapel_id'])) {
-            $conditions[] = "n.mapel_id = :mapel_id";
-            $params[':mapel_id'] = (int)$filter['mapel_id'];
+            $conditions[] = 'n.mapel_id = :mapel_id';
+            $params[':mapel_id'] = (int) $filter['mapel_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "n.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'n.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['jenis'])) {
-            $conditions[] = "n.jenis_nilai = :jenis_nilai";
+            $conditions[] = 'n.jenis_nilai = :jenis_nilai';
             $params[':jenis_nilai'] = $filter['jenis'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.nis, u.nama_lengkap, k.nama_kelas,
@@ -509,32 +508,32 @@ class LaporanModel extends Model
     public function getNilaiReportPivoted(array $filter = []): array
     {
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL",
-            "m.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
+            'm.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "n.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'n.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['mapel_id'])) {
-            $conditions[] = "n.mapel_id = :mapel_id";
-            $params[':mapel_id'] = (int)$filter['mapel_id'];
+            $conditions[] = 'n.mapel_id = :mapel_id';
+            $params[':mapel_id'] = (int) $filter['mapel_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "n.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'n.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.id AS siswa_id,
@@ -577,32 +576,32 @@ class LaporanModel extends Model
     public function getNilaiRekap(array $filter = []): array
     {
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL",
-            "m.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
+            'm.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "n.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'n.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['mapel_id'])) {
-            $conditions[] = "n.mapel_id = :mapel_id";
-            $params[':mapel_id'] = (int)$filter['mapel_id'];
+            $conditions[] = 'n.mapel_id = :mapel_id';
+            $params[':mapel_id'] = (int) $filter['mapel_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "n.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'n.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.id as siswa_id,
@@ -640,22 +639,22 @@ class LaporanModel extends Model
     public function getNilaiStats(array $filter = []): array
     {
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL",
-            "m.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
+            'm.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "n.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'n.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 AVG(n.nilai) AS rata_kelas,
@@ -688,18 +687,18 @@ class LaporanModel extends Model
     {
         $params = [':siswa_id' => $siswaId];
         $conditions = [
-            "n.siswa_id = :siswa_id",
-            "n.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL",
-            "m.deleted_at IS NULL"
+            'n.siswa_id = :siswa_id',
+            'n.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
+            'm.deleted_at IS NULL',
         ];
         if ($tahunAjaranId) {
-            $conditions[] = "n.tahun_ajaran_id = :tahun_ajaran_id";
+            $conditions[] = 'n.tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 n.id,
@@ -847,37 +846,37 @@ class LaporanModel extends Model
     public function getSppReport(array $filter = []): array
     {
         $conditions = [
-            "sp.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'sp.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "sp.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'sp.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "sp.bulan = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'sp.bulan = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "sp.tahun = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'sp.tahun = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
         if (!empty($filter['status'])) {
-            $conditions[] = "sp.status = :status";
+            $conditions[] = 'sp.status = :status';
             $params[':status'] = $filter['status'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.nis, u.nama_lengkap, k.nama_kelas,
@@ -906,32 +905,32 @@ class LaporanModel extends Model
     public function getSppRekap(array $filter = []): array
     {
         $conditions = [
-            "sp.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'sp.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "sp.siswa_id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 'sp.siswa_id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "sp.bulan = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'sp.bulan = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "sp.tahun = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'sp.tahun = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 s.nis, u.nama_lengkap, k.nama_kelas,
@@ -963,27 +962,27 @@ class LaporanModel extends Model
     public function getSppStats(array $filter = []): array
     {
         $conditions = [
-            "sp.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            'sp.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['bulan'])) {
-            $conditions[] = "sp.bulan = :bulan";
-            $params[':bulan'] = (int)$filter['bulan'];
+            $conditions[] = 'sp.bulan = :bulan';
+            $params[':bulan'] = (int) $filter['bulan'];
         }
 
         if (!empty($filter['tahun'])) {
-            $conditions[] = "sp.tahun = :tahun";
-            $params[':tahun'] = (int)$filter['tahun'];
+            $conditions[] = 'sp.tahun = :tahun';
+            $params[':tahun'] = (int) $filter['tahun'];
         }
 
-        $where = implode(" AND ", $conditions);
+        $where = implode(' AND ', $conditions);
         $sql = "
             SELECT 
                 SUM(sp.nominal) AS total_tagihan,
@@ -1022,20 +1021,20 @@ class LaporanModel extends Model
     public function getKelasList(?int $guruId = null): array
     {
         if ($guruId !== null) {
-            $sql = "
+            $sql = '
                 SELECT DISTINCT k.id, k.nama_kelas FROM kelas k
                 JOIN jadwal_pelajaran j ON j.kelas_id = k.id
                 WHERE j.guru_id = :guru_id AND k.deleted_at IS NULL AND j.deleted_at IS NULL
                 ORDER BY k.nama_kelas ASC
-            ";
+            ';
             return $this->rawQuery($sql, [':guru_id' => $guruId]);
         }
 
-        $sql = "
+        $sql = '
             SELECT id, nama_kelas FROM kelas
             WHERE deleted_at IS NULL
             ORDER BY nama_kelas ASC
-        ";
+        ';
         return $this->rawQuery($sql, []);
     }
 
@@ -1048,14 +1047,14 @@ class LaporanModel extends Model
      */
     public function getSiswaByKelas(int $kelasId): array
     {
-        $sql = "
+        $sql = '
             SELECT DISTINCT s.id, s.nis, u.nama_lengkap
             FROM siswa s
             JOIN users u ON u.id = s.user_id
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id
             WHERE sk.kelas_id = :kelas_id AND s.deleted_at IS NULL
             ORDER BY u.nama_lengkap ASC
-        ";
+        ';
         return $this->rawQuery($sql, [':kelas_id' => $kelasId]);
     }
 
@@ -1091,11 +1090,11 @@ class LaporanModel extends Model
             return $this->rawQuery($sql, $params);
         }
 
-        $sql = "
+        $sql = '
             SELECT id, nama AS nama_mapel FROM mapel
             WHERE deleted_at IS NULL
             ORDER BY nama ASC
-        ";
+        ';
         return $this->rawQuery($sql, []);
     }
 
@@ -1113,7 +1112,7 @@ class LaporanModel extends Model
     {
         $params = [
             ':kelas_id' => $kelasId,
-            ':guru_id'  => $guruId,
+            ':guru_id' => $guruId,
         ];
         $taCond = '';
         if ($tahunAjaranId !== null) {
@@ -1149,45 +1148,45 @@ class LaporanModel extends Model
         int $limit = 30,
     ): array {
         // Validasi
-        $page = max(1, (int)$page);
-        $limit = max(1, min(100, (int)$limit));
+        $page = max(1, (int) $page);
+        $limit = max(1, min(100, (int) $limit));
         $offset = ($page - 1) * $limit;
-// Build WHERE conditions
+        // Build WHERE conditions
         $conditions = [
-            "s.deleted_at IS NULL",
-            "u.deleted_at IS NULL"
+            's.deleted_at IS NULL',
+            'u.deleted_at IS NULL',
         ];
         $params = [];
         if (!empty($filter['kelas_id'])) {
-            $conditions[] = "sk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$filter['kelas_id'];
+            $conditions[] = 'sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $conditions[] = "sk.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$filter['tahun_ajaran_id'];
+            $conditions[] = 'sk.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         if (!empty($filter['jenis_kelamin'])) {
-            $conditions[] = "s.jenis_kelamin = :jenis_kelamin";
+            $conditions[] = 's.jenis_kelamin = :jenis_kelamin';
             $params[':jenis_kelamin'] = $filter['jenis_kelamin'];
         }
 
         if (!empty($filter['siswa_id'])) {
-            $conditions[] = "s.id = :siswa_id";
-            $params[':siswa_id'] = (int)$filter['siswa_id'];
+            $conditions[] = 's.id = :siswa_id';
+            $params[':siswa_id'] = (int) $filter['siswa_id'];
         }
 
-        $where = implode(" AND ", $conditions);
-// Get total count
+        $where = implode(' AND ', $conditions);
+        // Get total count
         $countSql = 'SELECT COUNT(DISTINCT s.id) as total FROM siswa s JOIN users u ON u.id = '
             . 's.user_id LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id LEFT JOIN kelas k ON '
             . 'sk.kelas_id = k.id LEFT JOIN tahun_ajaran ta ON ta.id = sk.tahun_ajaran_id WHERE '
             . $where;
         $countResult = $this->rawQuery($countSql, $params);
-        $total = (int)($countResult[0]['total'] ?? 0);
+        $total = (int) ($countResult[0]['total'] ?? 0);
         $pages = ceil($total / $limit);
-// Get paginated data
+        // Get paginated data
         $sql = "
             SELECT DISTINCT
                 s.id, s.nis, s.nisn, u.nama_lengkap,

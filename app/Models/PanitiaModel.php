@@ -7,11 +7,10 @@
  * Mengelola daftar guru yang ditunjuk sebagai Panitia PPDB.
  * Soft-delete support: deleted_at IS NULL = aktif sebagai panitia.
  */
-
 class PanitiaModel extends Model
 {
-    protected string $table    = 'ppdb_panitia';
-    protected string $pk       = 'id';
+    protected string $table = 'ppdb_panitia';
+    protected string $pk = 'id';
     protected bool $softDelete = true;
 
     /**
@@ -80,10 +79,10 @@ class PanitiaModel extends Model
      */
     public function isAlreadyPanitia(int $userId): bool
     {
-        $sql = "SELECT id FROM ppdb_panitia WHERE user_id = :uid AND deleted_at IS NULL LIMIT 1";
+        $sql = 'SELECT id FROM ppdb_panitia WHERE user_id = :uid AND deleted_at IS NULL LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':uid' => $userId]);
-        return (bool)$stmt->fetch();
+        return (bool) $stmt->fetch();
     }
 
     /**
@@ -105,7 +104,7 @@ class PanitiaModel extends Model
                 LIMIT 1";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':uid' => $userId]);
-        return (bool)$stmt->fetch();
+        return (bool) $stmt->fetch();
     }
 
     /**
@@ -113,13 +112,13 @@ class PanitiaModel extends Model
      */
     public function addPanitia(int $userId, int $createdBy): bool
     {
-        $sql = "
+        $sql = '
             INSERT INTO ppdb_panitia (user_id, created_by, created_at, updated_at)
             VALUES (:user_id, :created_by, NOW(), NOW())
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':user_id'    => $userId,
+            ':user_id' => $userId,
             ':created_by' => $createdBy,
         ]);
     }
@@ -129,12 +128,12 @@ class PanitiaModel extends Model
      */
     public function removePanitia(int $panitiaId, int $deletedBy): bool
     {
-        $sql = "
+        $sql = '
             UPDATE ppdb_panitia
             SET deleted_at = NOW(),
                 deleted_by = :deleted_by
             WHERE id = :id AND deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $panitiaId, ':deleted_by' => $deletedBy]);
         return $stmt->rowCount() > 0;

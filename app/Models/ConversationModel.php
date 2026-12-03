@@ -4,7 +4,6 @@
  * ConversationModel
  * Model untuk tabel conversations
  */
-
 class ConversationModel extends Model
 {
     protected string $table = 'conversations';
@@ -53,7 +52,7 @@ class ConversationModel extends Model
             AND c.deleted_at IS NULL
             GROUP BY c.id
             ORDER BY last_message_at DESC, c.created_at DESC
-            LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+            LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':uid1', $userId, PDO::PARAM_INT);
@@ -82,12 +81,12 @@ class ConversationModel extends Model
             LIMIT 1
         ");
 
-                $existing->execute(
-                    [':user1a' => $userId1,
-                    ':user2a' => $userId2,
-                    ':user1b' => $userId1,
-                    ':user2b' => $userId2],
-                );
+        $existing->execute(
+            [':user1a' => $userId1,
+            ':user2a' => $userId2,
+            ':user1b' => $userId1,
+            ':user2b' => $userId2],
+        );
         $result = $existing->fetch();
 
         if ($result) {
@@ -112,7 +111,7 @@ class ConversationModel extends Model
             $stmt->execute([
             ':title' => $title,
             ':description' => $description,
-            ':creator_id' => $creatorId
+            ':creator_id' => $creatorId,
             ])
         ) {
             return $this->pdo->lastInsertId();
@@ -131,7 +130,7 @@ class ConversationModel extends Model
             return null;
         }
 
-        $memberStmt = $this->pdo->prepare("
+        $memberStmt = $this->pdo->prepare('
             SELECT 
                 cm.id as member_id,
                 u.id as user_id,
@@ -148,7 +147,7 @@ class ConversationModel extends Model
             WHERE cm.conversation_id = :conv_id
             AND cm.deleted_at IS NULL
             ORDER BY cm.joined_at ASC
-        ");
+        ');
         $memberStmt->execute([':conv_id' => $conversationId]);
         $members = $memberStmt->fetchAll();
 
@@ -163,14 +162,14 @@ class ConversationModel extends Model
     {
         $queryLike = '%' . trim($query) . '%';
 
-        $sql = "
+        $sql = '
             SELECT c.* FROM conversations c
             JOIN conversation_members cm ON cm.conversation_id = c.id
             WHERE cm.user_id = :user_id
             AND cm.deleted_at IS NULL
             AND c.deleted_at IS NULL
             AND (c.title LIKE :query1 OR c.description LIKE :query2)
-            LIMIT " . (int)$limit;
+            LIMIT ' . (int) $limit;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
@@ -186,7 +185,7 @@ class ConversationModel extends Model
      */
     public function getUnreadCount(int $userId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(DISTINCT c.id) as total FROM conversations c
             JOIN conversation_members cm ON cm.conversation_id = c.id
             WHERE cm.user_id = :uid1
@@ -199,7 +198,7 @@ class ConversationModel extends Model
                 AND m.sender_id != :uid2
                 AND m.created_at > COALESCE(cm.last_read_at, c.created_at)
             )
-        ");
+        ');
 
         $stmt->execute([':uid1' => $userId, ':uid2' => $userId]);
         $result = $stmt->fetch();

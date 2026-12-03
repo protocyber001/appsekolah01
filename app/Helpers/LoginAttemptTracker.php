@@ -13,8 +13,7 @@
  * - Auto-unlock after timeout (15 menit)
  *
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class LoginAttemptTracker
 {
     private $pdo;
@@ -29,7 +28,7 @@ class LoginAttemptTracker
 
     /**
      * Create login_attempts table jika belum ada
-*/
+     */
     private function ensureTableExists(): void
     {
         $sql = "
@@ -51,7 +50,7 @@ class LoginAttemptTracker
         try {
             $this->pdo->exec($sql);
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker: Failed to create table: " . $e->getMessage());
+            error_log('LoginAttemptTracker: Failed to create table: ' . $e->getMessage());
         }
     }
 
@@ -78,7 +77,7 @@ class LoginAttemptTracker
 
             // Check jika lock sudah expired
             if ($record['locked_until'] && strtotime($record['locked_until']) <= time()) {
-// Unlock
+                // Unlock
                 $this->resetAttempts($email, $ipAddress);
                 return ['locked' => false];
             }
@@ -87,10 +86,10 @@ class LoginAttemptTracker
                 'locked' => !empty($record['locked_until']),
                 'reason' => $record['locked_reason'],
                 'unlock_at' => $record['locked_until'],
-                'attempts' => $record['attempts']
+                'attempts' => $record['attempts'],
             ];
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::isLocked error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::isLocked error: ' . $e->getMessage());
             return ['locked' => false];
         }
     }
@@ -106,7 +105,7 @@ class LoginAttemptTracker
     public function recordFailedAttempt(string $email, string $ipAddress): array
     {
         try {
-// Increment attempts atau create baru
+            // Increment attempts atau create baru
             $query = "
                 INSERT INTO {$this->table} (email, ip_address, attempts, last_attempt)
                 VALUES (:email, :ip, 1, NOW())
@@ -116,13 +115,13 @@ class LoginAttemptTracker
             ";
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
-// Cek berapa attempts sekarang
+            // Cek berapa attempts sekarang
             $attempt = $this->getAttempts($email, $ipAddress);
-// Jika sudah 3x, lock account
+            // Jika sudah 3x, lock account
             $locked = false;
             if ($attempt >= $this->maxAttempts) {
                 $lockUntil = date('Y-m-d H:i:s', time() + ($this->lockoutMinutes * 60));
-                $this->lockAccount($email, $ipAddress, $lockUntil, "Failed login 3x");
+                $this->lockAccount($email, $ipAddress, $lockUntil, 'Failed login 3x');
                 $locked = true;
             }
 
@@ -130,10 +129,10 @@ class LoginAttemptTracker
                 'success' => true,
                 'locked' => $locked,
                 'attempts' => $attempt,
-                'remaining' => max(0, $this->maxAttempts - $attempt)
+                'remaining' => max(0, $this->maxAttempts - $attempt),
             ];
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::recordFailedAttempt error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::recordFailedAttempt error: ' . $e->getMessage());
             return ['success' => false];
         }
     }
@@ -152,13 +151,13 @@ class LoginAttemptTracker
             $stmt = $this->pdo->prepare($query);
             $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::resetAttempts error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::resetAttempts error: ' . $e->getMessage());
         }
     }
 
     /**
      * Get jumlah current attempts
-*/
+     */
     private function getAttempts(string $email, string $ipAddress): int
     {
         try {
@@ -176,7 +175,7 @@ class LoginAttemptTracker
 
     /**
      * Lock account setelah failed attempts
-*/
+     */
     private function lockAccount(
         string $email,
         string $ipAddress,
@@ -192,16 +191,16 @@ class LoginAttemptTracker
                 ':locked_until' => $lockedUntil,
                 ':reason' => $reason,
                 ':email' => $email,
-                ':ip' => $ipAddress
+                ':ip' => $ipAddress,
             ]);
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::lockAccount error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::lockAccount error: ' . $e->getMessage());
         }
     }
 
     /**
      * Unlock account (admin action)
-*/
+     */
     public function unlockAccount(string $email, string $ipAddress = null): void
     {
         try {
@@ -211,19 +210,19 @@ class LoginAttemptTracker
                 $stmt = $this->pdo->prepare($query);
                 $stmt->execute([':email' => $email, ':ip' => $ipAddress]);
             } else {
-            // Unlock all IPs for this email
+                // Unlock all IPs for this email
                 $query = "DELETE FROM {$this->table} WHERE email = :email";
                 $stmt = $this->pdo->prepare($query);
                 $stmt->execute([':email' => $email]);
             }
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::unlockAccount error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::unlockAccount error: ' . $e->getMessage());
         }
     }
 
     /**
      * Get all locked accounts
-*/
+     */
     public function getLockedAccounts(): array
     {
         try {
@@ -234,7 +233,7 @@ class LoginAttemptTracker
             $stmt = $this->pdo->query($query);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
         } catch (Exception $e) {
-            error_log("LoginAttemptTracker::getLockedAccounts error: " . $e->getMessage());
+            error_log('LoginAttemptTracker::getLockedAccounts error: ' . $e->getMessage());
             return [];
         }
     }

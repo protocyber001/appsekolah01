@@ -4,9 +4,8 @@
  * View: Detail User
  * Data dari Controller: $user (array)
  */
-
-$selfId = (int)($_SESSION['user']['id'] ?? 0);
-$isSelf = (int)$user['id'] === $selfId;
+$selfId = (int) ($_SESSION['user']['id'] ?? 0);
+$isSelf = (int) $user['id'] === $selfId;
 $roleLabel = ['admin' => '🛡️ Admin', 'guru' => '👨‍🏫 Guru', 'siswa' => '🎒 Siswa', 'ortu' => '👪 Orang Tua'];
 $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', 'ortu' => '#8e44ad'];
 ?>
@@ -26,14 +25,14 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
     <div class="card-body">
         <!-- Avatar & nama -->
         <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem;">
-            <div style="width:64px;height:64px;border-radius:50%;background:<?= $roleColor[$user['role']] ?? '#666' ?>;
+            <div style="width:64px;height:64px;border-radius:50%;background:<?= $roleColor[$user['role']] ?? '#666'; ?>;
                         display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.75rem;font-weight:700;flex-shrink:0;">
-                <?= strtoupper(substr($user['nama_lengkap'], 0, 1)) ?>
+                <?= strtoupper(substr($user['nama_lengkap'], 0, 1)); ?>
             </div>
             <div>
-                <h2 style="margin:0;"><?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?></h2>
-                <span style="background:<?= $roleColor[$user['role']] ?? '#666' ?>;color:#fff;padding:.2rem .75rem;border-radius:4px;font-size:.85rem;">
-                    <?= $roleLabel[$user['role']] ?? $user['role'] ?>
+                <h2 style="margin:0;"><?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES); ?></h2>
+                <span style="background:<?= $roleColor[$user['role']] ?? '#666'; ?>;color:#fff;padding:.2rem .75rem;border-radius:4px;font-size:.85rem;">
+                    <?= $roleLabel[$user['role']] ?? $user['role']; ?>
                 </span>
                 <?php if ($isSelf) :
                     ?>
@@ -49,33 +48,33 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
                 <tbody>
                     <tr>
                     <td style="width:40%;color:#666;font-weight:500;">Email</td>
-                    <td><?= htmlspecialchars($user['email'], ENT_QUOTES) ?></td>
+                    <td><?= htmlspecialchars($user['email'], ENT_QUOTES); ?></td>
                 </tr>
                 <tr>
                     <td style="color:#666;font-weight:500;">Status</td>
                     <td>
                         <span id="detail-status-badge"
-                              class="badge <?= $user['is_active'] ? 'badge-success' : 'badge-danger' ?>"
+                              class="badge <?= $user['is_active'] ? 'badge-success' : 'badge-danger'; ?>"
                               style="padding:.2rem .6rem;border-radius:4px;font-size:.85rem;">
-                            <?= $user['is_active'] ? '✅ Aktif' : '🚫 Nonaktif' ?>
+                            <?= $user['is_active'] ? '✅ Aktif' : '🚫 Nonaktif'; ?>
                         </span>
                     </td>
                 </tr>
                 <tr>
                     <td style="color:#666;font-weight:500;">Nomor Telepon</td>
-                    <td><?= htmlspecialchars($user['nomor_telp'] ?? '—', ENT_QUOTES) ?></td>
+                    <td><?= htmlspecialchars($user['nomor_telp'] ?? '—', ENT_QUOTES); ?></td>
                 </tr>
                 <tr>
                     <td style="color:#666;font-weight:500;">Login Terakhir</td>
-                    <td><?= $user['last_login'] ? date('d/m/Y H:i', strtotime($user['last_login'])) : '— (belum pernah login)' ?></td>
+                    <td><?= $user['last_login'] ? date('d/m/Y H:i', strtotime($user['last_login'])) : '— (belum pernah login)'; ?></td>
                 </tr>
                 <tr>
                     <td style="color:#666;font-weight:500;">Akun Dibuat</td>
-                    <td><?= $user['created_at'] ? date('d/m/Y H:i', strtotime($user['created_at'])) : '—' ?></td>
+                    <td><?= $user['created_at'] ? date('d/m/Y H:i', strtotime($user['created_at'])) : '—'; ?></td>
                 </tr>
                 <tr>
                     <td style="color:#666;font-weight:500;">Terakhir Diupdate</td>
-                    <td><?= $user['updated_at'] ? date('d/m/Y H:i', strtotime($user['updated_at'])) : '—' ?></td>
+                    <td><?= $user['updated_at'] ? date('d/m/Y H:i', strtotime($user['updated_at'])) : '—'; ?></td>
                 </tr>
             </tbody>
         </table>
@@ -86,18 +85,18 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
             ?>
             <div style="margin-top:1.5rem;display:flex;gap:.75rem;flex-wrap:wrap;">
                 <button type="button"
-                        class="btn <?= $user['is_active'] ? 'btn-warning' : 'btn-success' ?>"
+                        class="btn <?= $user['is_active'] ? 'btn-warning' : 'btn-success'; ?>"
                         id="btn-toggle-status"
-                        data-id="<?= (int)$user['id'] ?>"
-                        data-nama="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?>"
-                        data-aktif="<?= (int)$user['is_active'] ?>">
-                    <?= $user['is_active'] ? '🚫 Nonaktifkan Akun' : '✅ Aktifkan Akun' ?>
+                        data-id="<?= (int) $user['id']; ?>"
+                        data-nama="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES); ?>"
+                        data-aktif="<?= (int) $user['is_active']; ?>">
+                    <?= $user['is_active'] ? '🚫 Nonaktifkan Akun' : '✅ Aktifkan Akun'; ?>
                 </button>
 
                 <button type="button"
                         class="btn btn-danger btn-hapus-show"
-                        data-id="<?= (int)$user['id'] ?>"
-                        data-nama="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?>">
+                        data-id="<?= (int) $user['id']; ?>"
+                        data-nama="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES); ?>">
                     🗑️ Pindah ke Gudang
                 </button>
             </div>
@@ -109,8 +108,8 @@ $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', '
 <!-- Form hapus (hidden, submit via JS) -->
 <?php if (!$isSelf) :
     ?>
-<form id="form-hapus-show" method="POST" action="<?= url('/manajemen-user/' . (int)$user['id'] . '/hapus') ?>" style="display:none;">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+<form id="form-hapus-show" method="POST" action="<?= url('/manajemen-user/' . (int) $user['id'] . '/hapus'); ?>" style="display:none;">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
 </form>
     <?php
 endif; ?>
@@ -122,7 +121,7 @@ endif; ?>
 
 <script>
 (function () {
-    const userId = <?= (int)$user['id'] ?>;
+    const userId = <?= (int) $user['id']; ?>;
     const csrf   = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
     // Toggle status

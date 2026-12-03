@@ -7,7 +7,6 @@
  * Ini adalah API endpoint yang serve location data untuk autosuggest
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class LocationController extends Controller
 {
     public function __construct()
@@ -25,11 +24,11 @@ class LocationController extends Controller
         $data = LocationHelper::getProvinsi();
 
         // Urutkan by name
-        usort($data, fn($a, $b) => strcmp($a['name'], $b['name']));
+        usort($data, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         Response::json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
@@ -45,7 +44,7 @@ class LocationController extends Controller
         if (empty($provinsiCode)) {
             Response::json([
                 'success' => false,
-                'message' => 'Provinsi code diperlukan'
+                'message' => 'Provinsi code diperlukan',
             ], 400);
             return;
         }
@@ -53,11 +52,11 @@ class LocationController extends Controller
         $data = LocationHelper::getKabupaten($provinsiCode);
 
         // Urutkan by name
-        usort($data, fn($a, $b) => strcmp($a['name'], $b['name']));
+        usort($data, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         Response::json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
@@ -73,7 +72,7 @@ class LocationController extends Controller
         if (empty($kabupatenCode)) {
             Response::json([
                 'success' => false,
-                'message' => 'Kabupaten code diperlukan'
+                'message' => 'Kabupaten code diperlukan',
             ], 400);
             return;
         }
@@ -81,11 +80,11 @@ class LocationController extends Controller
         $data = LocationHelper::getKecamatan($kabupatenCode);
 
         // Urutkan by name
-        usort($data, fn($a, $b) => strcmp($a['name'], $b['name']));
+        usort($data, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         Response::json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
@@ -101,7 +100,7 @@ class LocationController extends Controller
         if (empty($kecamatanCode)) {
             Response::json([
                 'success' => false,
-                'message' => 'Kecamatan code diperlukan'
+                'message' => 'Kecamatan code diperlukan',
             ], 400);
             return;
         }
@@ -109,11 +108,11 @@ class LocationController extends Controller
         $data = LocationHelper::getDesa($kecamatanCode);
 
         // Urutkan by name
-        usort($data, fn($a, $b) => strcmp($a['name'], $b['name']));
+        usort($data, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         Response::json([
             'success' => true,
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
@@ -131,7 +130,7 @@ class LocationController extends Controller
             Response::json([
                 'success' => false,
                 'message' => 'Query minimal 2 karakter',
-                'data' => []
+                'data' => [],
             ], 400);
             return;
         }
@@ -144,7 +143,7 @@ class LocationController extends Controller
         Response::json([
             'success' => true,
             'data' => $results,
-            'total' => count($results)
+            'total' => count($results),
         ]);
     }
 
@@ -155,7 +154,7 @@ class LocationController extends Controller
      */
     public function geocode(): void
     {
-        $query = trim((string)$this->getQuery('q', ''));
+        $query = trim((string) $this->getQuery('q', ''));
 
         if ($query === '' || mb_strlen($query) < 3) {
             Response::json([
@@ -189,11 +188,11 @@ class LocationController extends Controller
                 CURLOPT_HTTPHEADER => [
                     'Accept: application/json',
                     'Accept-Language: id',
-                    'User-Agent: app-manajemen-sekolah/1.0 (admin geocode proxy)'
+                    'User-Agent: app-manajemen-sekolah/1.0 (admin geocode proxy)',
                 ],
             ]);
             $responseBody = curl_exec($ch);
-            $statusCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $statusCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
         } else {
             $context = stream_context_create([
@@ -221,7 +220,7 @@ class LocationController extends Controller
             return;
         }
 
-        $decoded = json_decode((string)$responseBody, true);
+        $decoded = json_decode((string) $responseBody, true);
         if (!is_array($decoded) || empty($decoded)) {
             Response::json([
                 'success' => false,
@@ -242,9 +241,9 @@ class LocationController extends Controller
         Response::json([
             'success' => true,
             'data' => [
-                'lat' => (string)$first['lat'],
-                'lon' => (string)$first['lon'],
-                'display_name' => (string)($first['display_name'] ?? ''),
+                'lat' => (string) $first['lat'],
+                'lon' => (string) $first['lon'],
+                'display_name' => (string) ($first['display_name'] ?? ''),
             ],
         ]);
     }
@@ -261,7 +260,7 @@ class LocationController extends Controller
         if (empty($code)) {
             Response::json([
                 'success' => false,
-                'message' => 'Code diperlukan'
+                'message' => 'Code diperlukan',
             ], 400);
             return;
         }
@@ -270,7 +269,7 @@ class LocationController extends Controller
 
         Response::json([
             'success' => true,
-            'data' => $hierarchy
+            'data' => $hierarchy,
         ]);
     }
 
@@ -285,7 +284,7 @@ class LocationController extends Controller
         if (empty($code)) {
             Response::json([
                 'success' => false,
-                'message' => 'Code diperlukan'
+                'message' => 'Code diperlukan',
             ], 400);
             return;
         }
@@ -295,7 +294,7 @@ class LocationController extends Controller
         if ($name === null) {
             Response::json([
                 'success' => false,
-                'message' => 'Code tidak ditemukan'
+                'message' => 'Code tidak ditemukan',
             ], 404);
             return;
         }
@@ -304,8 +303,8 @@ class LocationController extends Controller
             'success' => true,
             'data' => [
                 'code' => $code,
-                'name' => $name
-            ]
+                'name' => $name,
+            ],
         ]);
     }
 }

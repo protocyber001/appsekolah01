@@ -10,7 +10,6 @@
  * - Chat group messages
  * - Email/SMS delivery
  */
-
 class BroadcastAuditLog extends Model
 {
     protected string $table = 'broadcast_audit_log';
@@ -67,10 +66,10 @@ class BroadcastAuditLog extends Model
                 ':action' => $action,
                 ':recipient_ids' => json_encode($recipients),
                 ':recipient_count' => count($recipients),
-                ':details' => $details
+                ':details' => $details,
             ]);
         } catch (Exception $e) {
-            error_log("[BroadcastAuditLog::logBroadcast] Error: " . $e->getMessage());
+            error_log('[BroadcastAuditLog::logBroadcast] Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -126,10 +125,10 @@ class BroadcastAuditLog extends Model
                 ':msg_id' => $messageId,
                 ':action' => $action,
                 ':recipient_ids' => json_encode($recipients),
-                ':recipient_count' => count($recipients)
+                ':recipient_count' => count($recipients),
             ]);
         } catch (Exception $e) {
-            error_log("[BroadcastAuditLog::logGroupMessage] Error: " . $e->getMessage());
+            error_log('[BroadcastAuditLog::logGroupMessage] Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -182,10 +181,10 @@ class BroadcastAuditLog extends Model
                 ':status' => $status,
                 ':recipient' => $recipient,
                 ':queue_id' => $queueId,
-                ':details' => $details
+                ':details' => $details,
             ]);
         } catch (Exception $e) {
-            error_log("[BroadcastAuditLog::logDelivery] Error: " . $e->getMessage());
+            error_log('[BroadcastAuditLog::logDelivery] Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -215,21 +214,21 @@ class BroadcastAuditLog extends Model
             $params = [];
 
             if (!empty($type)) {
-                $where[] = "broadcast_type = :type";
+                $where[] = 'broadcast_type = :type';
                 $params[':type'] = $type;
             }
 
             if (!empty($action)) {
-                $where[] = "action = :action";
+                $where[] = 'action = :action';
                 $params[':action'] = $action;
             }
 
             if ($userId > 0) {
-                $where[] = "user_id = :user_id";
+                $where[] = 'user_id = :user_id';
                 $params[':user_id'] = $userId;
             }
 
-            $where[] = "created_at >= DATE_SUB(NOW(), INTERVAL :days DAY)";
+            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL :days DAY)';
             $params[':days'] = $days;
 
             $whereClause = implode(' AND ', $where);
@@ -251,7 +250,7 @@ class BroadcastAuditLog extends Model
             $stmt->execute($params);
             return $stmt->fetchAll();
         } catch (Exception $e) {
-            error_log("[BroadcastAuditLog::getLogs] Error: " . $e->getMessage());
+            error_log('[BroadcastAuditLog::getLogs] Error: ' . $e->getMessage());
             return [];
         }
     }
@@ -282,7 +281,7 @@ class BroadcastAuditLog extends Model
             $stmt->execute([':days' => $days]);
             return $stmt->fetchAll();
         } catch (Exception $e) {
-            error_log("[BroadcastAuditLog::getStatistics] Error: " . $e->getMessage());
+            error_log('[BroadcastAuditLog::getStatistics] Error: ' . $e->getMessage());
             return [];
         }
     }

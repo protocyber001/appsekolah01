@@ -13,7 +13,7 @@
  *   POST /api/jadwal-piket/{id}/hapus    → destroy()
  *   GET  /api/jadwal-piket               → apiIndex()
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once APP_PATH . '/Models/JadwalPiketModel.php';
 require_once APP_PATH . '/Models/TahunAjaranModel.php';
@@ -26,8 +26,8 @@ class JadwalPiketController extends Controller
     public function __construct()
     {
         $this->applyMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
-        $this->model     = new JadwalPiketModel();
-        $this->taModel   = new TahunAjaranModel();
+        $this->model = new JadwalPiketModel();
+        $this->taModel = new TahunAjaranModel();
         $this->guruModel = new GuruModel();
     }
 
@@ -36,23 +36,23 @@ class JadwalPiketController extends Controller
     /**
      * Halaman jadwal piket — tabel + modal CRUD.
      * GET /absensi/jadwal-piket
-*/
+     */
     public function index(): void
     {
-        $tahunAjaran     = $this->taModel->getAktif();
+        $tahunAjaran = $this->taModel->getAktif();
         $tahunAjaranList = $this->taModel->getAllTahunAjaran();
-// Ambil filter tahun ajaran dari query string (default: aktif)
-        $tahunAjaranId = (int)$this->getQuery('tahun_ajaran_id', $tahunAjaran['id'] ?? 0);
-        $jadwal    = $tahunAjaranId ? $this->model->getAllByTahunAjaran($tahunAjaranId) : [];
-        $guruList  = $this->guruModel->getAllGuru();
+        // Ambil filter tahun ajaran dari query string (default: aktif)
+        $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', $tahunAjaran['id'] ?? 0);
+        $jadwal = $tahunAjaranId ? $this->model->getAllByTahunAjaran($tahunAjaranId) : [];
+        $guruList = $this->guruModel->getAllGuru();
         $this->view('absensi/jadwal-piket/index', [
-            'title'           => 'Jadwal Piket Guru',
-            'jadwal'          => $jadwal,
-            'guruList'        => $guruList,
+            'title' => 'Jadwal Piket Guru',
+            'jadwal' => $jadwal,
+            'guruList' => $guruList,
             'tahunAjaranList' => $tahunAjaranList,
-            'tahunAjaranId'   => $tahunAjaranId,
-            'tahunAjaran'     => $tahunAjaran,
-            'breadcrumbs'     => [
+            'tahunAjaranId' => $tahunAjaranId,
+            'tahunAjaran' => $tahunAjaran,
+            'breadcrumbs' => [
                 ['label' => 'Absensi', 'url' => url('/absensi')],
                 ['label' => 'Jadwal Piket', 'url' => null],
             ],
@@ -64,7 +64,7 @@ class JadwalPiketController extends Controller
     /**
      * Tambah jadwal piket baru.
      * POST /api/jadwal-piket
-*/
+     */
     public function store(): void
     {
         $this->validateCsrf();
@@ -89,7 +89,7 @@ class JadwalPiketController extends Controller
         $this->json([
             'success' => true,
             'message' => 'Jadwal piket berhasil ditambahkan.',
-            'data'    => $jadwal,
+            'data' => $jadwal,
         ]);
     }
 
@@ -98,7 +98,7 @@ class JadwalPiketController extends Controller
     /**
      * Update jadwal piket.
      * POST /api/jadwal-piket/{id}
-*/
+     */
     public function update(int $id): void
     {
         $this->validateCsrf();
@@ -116,7 +116,7 @@ class JadwalPiketController extends Controller
         $this->json([
             'success' => $ok,
             'message' => $ok ? 'Jadwal berhasil diperbarui.' : 'Gagal memperbarui jadwal.',
-            'data'    => $ok ? $this->model->findByIdWithGuru($id) : null,
+            'data' => $ok ? $this->model->findByIdWithGuru($id) : null,
         ], $ok ? 200 : 500);
     }
 
@@ -125,12 +125,12 @@ class JadwalPiketController extends Controller
     /**
      * Soft-delete jadwal piket.
      * POST /api/jadwal-piket/{id}/hapus
-*/
+     */
     public function destroy(int $id): void
     {
         $this->validateCsrf();
-        $userId = (int)($_SESSION['user']['id'] ?? 0);
-        $ok     = $this->model->softDelete($id, $userId);
+        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $ok = $this->model->softDelete($id, $userId);
         $this->json([
             'success' => $ok,
             'message' => $ok ? 'Jadwal dihapus.' : 'Gagal menghapus jadwal.',
@@ -142,13 +142,13 @@ class JadwalPiketController extends Controller
     /**
      * API: Daftar jadwal per tahun ajaran (AJAX refresh).
      * GET /api/jadwal-piket?tahun_ajaran_id={id}
-*/
+     */
     public function apiIndex(): void
     {
-        $tahunAjaranId = (int)$this->getQuery('tahun_ajaran_id', 0);
+        $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
         if (!$tahunAjaranId) {
-            $ta            = $this->taModel->getAktif();
-            $tahunAjaranId = (int)($ta['id'] ?? 0);
+            $ta = $this->taModel->getAktif();
+            $tahunAjaranId = (int) ($ta['id'] ?? 0);
         }
 
         $jadwal = $tahunAjaranId ? $this->model->getAllByTahunAjaran($tahunAjaranId) : [];
@@ -160,17 +160,17 @@ class JadwalPiketController extends Controller
     /**
      * Validasi + sanitasi input form jadwal.
      * Return array data atau ['error' => string]
-*/
+     */
     private function validateInput(): array
     {
-        $guruId        = (int)$this->getPost('guru_id', 0);
-        $tahunAjaranId = (int)$this->getPost('tahun_ajaran_id', 0);
-        $hari          = trim($this->getPost('hari', ''));
-        $sesi          = trim($this->getPost('sesi', 'penuh'));
-        $jamMulai      = trim($this->getPost('jam_mulai', '06:30'));
-        $jamSelesai    = trim($this->getPost('jam_selesai', '08:00'));
-        $isActive      = (int)$this->getPost('is_active', 1);
-        $catatan       = trim($this->getPost('catatan', ''));
+        $guruId = (int) $this->getPost('guru_id', 0);
+        $tahunAjaranId = (int) $this->getPost('tahun_ajaran_id', 0);
+        $hari = trim($this->getPost('hari', ''));
+        $sesi = trim($this->getPost('sesi', 'penuh'));
+        $jamMulai = trim($this->getPost('jam_mulai', '06:30'));
+        $jamSelesai = trim($this->getPost('jam_selesai', '08:00'));
+        $isActive = (int) $this->getPost('is_active', 1);
+        $catatan = trim($this->getPost('catatan', ''));
         if (!$guruId) {
             return ['error' => 'Guru wajib dipilih.'];
         }
@@ -189,14 +189,14 @@ class JadwalPiketController extends Controller
         }
 
         return [
-            'guru_id'        => $guruId,
+            'guru_id' => $guruId,
             'tahun_ajaran_id' => $tahunAjaranId,
-            'hari'           => $hari,
-            'sesi'           => $sesi,
-            'jam_mulai'      => $jamMulai ?: '06:30:00',
-            'jam_selesai'    => $jamSelesai ?: '08:00:00',
-            'is_active'      => $isActive,
-            'catatan'        => $catatan,
+            'hari' => $hari,
+            'sesi' => $sesi,
+            'jam_mulai' => $jamMulai ?: '06:30:00',
+            'jam_selesai' => $jamSelesai ?: '08:00:00',
+            'is_active' => $isActive,
+            'catatan' => $catatan,
         ];
     }
 }

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -9,7 +9,7 @@
  * - Tidak ada onclick= attribute
  * - Semua output: htmlspecialchars($var, ENT_QUOTES, 'UTF-8')
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 // Prepare variables
@@ -17,9 +17,9 @@ $authUser = $authUser ?? [];
 $userRole = $authUser['role'] ?? null;
 $userId = $authUser['id'] ?? null;
 // Check access: admin or owner only for edit/delete
-$isAdminOrOwner = ($userRole === 'admin') || ((int)($pengumuman['dibuat_oleh'] ?? 0) === (int)$userId);
+$isAdminOrOwner = ($userRole === 'admin') || ((int) ($pengumuman['dibuat_oleh'] ?? 0) === (int) $userId);
 // Extract data
-$id = (int)($pengumuman['id'] ?? 0);
+$id = (int) ($pengumuman['id'] ?? 0);
 $judul = $pengumuman['judul'] ?? '';
 $isi = $pengumuman['isi'] ?? '';
 $ringkasan = $pengumuman['ringkasan'] ?? '';
@@ -91,11 +91,11 @@ $targetDisplay = match ($targetRole) {
             <!-- CARD HEADER dengan badges -->
             <div class="card-header-detail">
                 <div class="badges-container">
-                    <span class="badge <?= $prioritasBadgeClass ?>">
-                        ⚡ <?= htmlspecialchars($prioritasDisplay, ENT_QUOTES, 'UTF-8') ?>
+                    <span class="badge <?= $prioritasBadgeClass; ?>">
+                        ⚡ <?= htmlspecialchars($prioritasDisplay, ENT_QUOTES, 'UTF-8'); ?>
                     </span>
-                    <span class="badge <?= $statusBadgeClass ?>">
-                        🏷️ <?= htmlspecialchars($statusDisplay, ENT_QUOTES, 'UTF-8') ?>
+                    <span class="badge <?= $statusBadgeClass; ?>">
+                        🏷️ <?= htmlspecialchars($statusDisplay, ENT_QUOTES, 'UTF-8'); ?>
                     </span>
                 </div>
             </div>
@@ -105,7 +105,7 @@ $targetDisplay = match ($targetRole) {
                 
                 <!-- Judul -->
                 <h1 class="pengumuman-judul">
-                    <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>
+                    <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8'); ?>
                 </h1>
                 
                 <!-- Meta Information -->
@@ -114,7 +114,7 @@ $targetDisplay = match ($targetRole) {
                         <span class="meta-icon">📅</span>
                         <span class="meta-label">Dipublikasikan:</span>
                         <span class="meta-value">
-                            <?= htmlspecialchars($tglPublishDisplay, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($tglPublishDisplay, ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </div>
                     
@@ -122,7 +122,7 @@ $targetDisplay = match ($targetRole) {
                         <span class="meta-icon">⏰</span>
                         <span class="meta-label">Berlaku hingga:</span>
                         <span class="meta-value">
-                            <?= htmlspecialchars($tglKadaluarsaDisplay, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($tglKadaluarsaDisplay, ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </div>
                     
@@ -130,7 +130,7 @@ $targetDisplay = match ($targetRole) {
                         <span class="meta-icon">👤</span>
                         <span class="meta-label">Oleh:</span>
                         <span class="meta-value">
-                            <?= htmlspecialchars($namaPembuat, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($namaPembuat, ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </div>
                     
@@ -138,16 +138,15 @@ $targetDisplay = match ($targetRole) {
                         <span class="meta-icon">🎯</span>
                         <span class="meta-label">Target:</span>
                         <span class="meta-value">
-                            <?= htmlspecialchars($targetDisplay, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($targetDisplay, ENT_QUOTES, 'UTF-8'); ?>
                             <?php if (!empty($namaKelas) && $targetRole !== 'semua') :
                                 ?>
-                                — Kelas: <?= htmlspecialchars($namaKelas, ENT_QUOTES, 'UTF-8') ?>
-                                <?php
-                            elseif ($targetRole === 'semua') :
-                                ?>
+                                — Kelas: <?= htmlspecialchars($namaKelas, ENT_QUOTES, 'UTF-8'); ?>
+                                <?php elseif ($targetRole === 'semua') :
+                                    ?>
                                 — Semua Kelas
                                 <?php
-                            endif; ?>
+                                endif; ?>
                         </span>
                     </div>
                     
@@ -155,7 +154,7 @@ $targetDisplay = match ($targetRole) {
                         <span class="meta-icon">🕐</span>
                         <span class="meta-label">Dibuat:</span>
                         <span class="meta-value">
-                            <?= htmlspecialchars($createdAtDisplay, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($createdAtDisplay, ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </div>
                 </div>
@@ -168,7 +167,7 @@ $targetDisplay = match ($targetRole) {
                     ?>
                     <div class="ringkasan-section">
                         <p class="ringkasan-text">
-                            <em><?= htmlspecialchars($ringkasan, ENT_QUOTES, 'UTF-8') ?></em>
+                            <em><?= htmlspecialchars($ringkasan, ENT_QUOTES, 'UTF-8'); ?></em>
                         </p>
                     </div>
                     <hr class="divider">
@@ -177,7 +176,7 @@ $targetDisplay = match ($targetRole) {
                 
                 <!-- Isi Pengumuman -->
                 <div class="isi-pengumuman">
-                    <?= nl2br(htmlspecialchars($isi, ENT_QUOTES, 'UTF-8')) ?>
+                    <?= nl2br(htmlspecialchars($isi, ENT_QUOTES, 'UTF-8')); ?>
                 </div>
                 
                 <!-- File Lampiran -->
@@ -191,7 +190,7 @@ $targetDisplay = match ($targetRole) {
                            target="_blank"
                            rel="noopener noreferrer"
                            download>
-                            <?= htmlspecialchars(basename($fileLampiran), ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars(basename($fileLampiran), ENT_QUOTES, 'UTF-8'); ?>
                         </a>
                     </div>
                     <?php
@@ -209,8 +208,8 @@ $targetDisplay = match ($targetRole) {
                             ✏️ Edit Pengumuman
                         </a>
                         <button class="btn btn-danger btn-hapus" 
-                                data-id="<?= $id ?>"
-                                data-nama="<?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>"
+                                data-id="<?= $id; ?>"
+                                data-nama="<?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8'); ?>"
                                 title="Pindah ke Gudang">
                             🗑️ Pindah ke Gudang
                         </button>

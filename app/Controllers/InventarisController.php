@@ -19,7 +19,6 @@
  *   POST /api/inventaris/{id}/kondisi → update kondisi/status (AJAX)
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class InventarisController extends Controller
 {
     private InventarisModel $model;
@@ -38,17 +37,17 @@ class InventarisController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
 
-        $statistik         = $this->model->getStatistik();
+        $statistik = $this->model->getStatistik();
         $statistikKategori = $this->model->getStatistikPerKategori();
 
         $this->view('inventaris/index', [
-            'title'             => 'Manajemen Inventaris',
-            'statistik'         => $statistik,
+            'title' => 'Manajemen Inventaris',
+            'statistik' => $statistik,
             'statistikKategori' => $statistikKategori,
-            'kategoriList'      => InventarisModel::KATEGORI,
-            'kondisiList'       => InventarisModel::KONDISI,
-            'statusList'        => InventarisModel::STATUS,
-            'breadcrumbs'       => [
+            'kategoriList' => InventarisModel::KATEGORI,
+            'kondisiList' => InventarisModel::KONDISI,
+            'statusList' => InventarisModel::STATUS,
+            'breadcrumbs' => [
                 ['label' => 'Inventaris', 'url' => null],
             ],
         ], ['inventaris']);
@@ -66,13 +65,13 @@ class InventarisController extends Controller
         $kodeOtomatis = $this->model->generateKodeBarang();
 
         $this->view('inventaris/create', [
-            'title'        => 'Tambah Barang / Aset',
+            'title' => 'Tambah Barang / Aset',
             'kodeOtomatis' => $kodeOtomatis,
             'kategoriList' => InventarisModel::KATEGORI,
-            'kondisiList'  => InventarisModel::KONDISI,
-            'statusList'   => InventarisModel::STATUS,
-            'sumberDana'   => InventarisModel::SUMBER_DANA,
-            'breadcrumbs'  => [
+            'kondisiList' => InventarisModel::KONDISI,
+            'statusList' => InventarisModel::STATUS,
+            'sumberDana' => InventarisModel::SUMBER_DANA,
+            'breadcrumbs' => [
                 ['label' => 'Inventaris',          'url' => url('/inventaris')],
                 ['label' => 'Tambah Barang / Aset', 'url' => null],
             ],
@@ -89,7 +88,7 @@ class InventarisController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 
-        $data   = $this->collectFormData();
+        $data = $this->collectFormData();
         $errors = $this->validateData($data);
 
         // Cek duplikat kode barang
@@ -112,18 +111,18 @@ class InventarisController extends Controller
             return;
         }
 
-        $data['foto']       = $fotoFilename;
+        $data['foto'] = $fotoFilename;
         $data['created_by'] = $_SESSION['user']['id'] ?? null;
 
         $id = $this->model->createInventaris($data);
         ActivityLogger::created('inventaris', $id, $data);
 
-                Response::json(
-                    ['success' => true,
-                    'message' => 'Barang berhasil ditambahkan.',
-                    'data' => ['id' => $id]],
-                    201,
-                );
+        Response::json(
+            ['success' => true,
+            'message' => 'Barang berhasil ditambahkan.',
+            'data' => ['id' => $id]],
+            201,
+        );
     }
 
     // ──────────────────────────────────────────────────────────
@@ -144,11 +143,11 @@ class InventarisController extends Controller
         $log = $this->model->getKondisiLog($id);
 
         $this->view('inventaris/show', [
-            'title'       => 'Detail: ' . htmlspecialchars($item['nama_barang']),
-            'item'        => $item,
-            'log'         => $log,
+            'title' => 'Detail: ' . htmlspecialchars($item['nama_barang']),
+            'item' => $item,
+            'log' => $log,
             'kondisiList' => InventarisModel::KONDISI,
-            'statusList'  => InventarisModel::STATUS,
+            'statusList' => InventarisModel::STATUS,
             'kategoriList' => InventarisModel::KATEGORI,
             'breadcrumbs' => [
                 ['label' => 'Inventaris',                       'url' => url('/inventaris')],
@@ -173,13 +172,13 @@ class InventarisController extends Controller
         }
 
         $this->view('inventaris/edit', [
-            'title'        => 'Edit: ' . htmlspecialchars($item['nama_barang']),
-            'item'         => $item,
+            'title' => 'Edit: ' . htmlspecialchars($item['nama_barang']),
+            'item' => $item,
             'kategoriList' => InventarisModel::KATEGORI,
-            'kondisiList'  => InventarisModel::KONDISI,
-            'statusList'   => InventarisModel::STATUS,
-            'sumberDana'   => InventarisModel::SUMBER_DANA,
-            'breadcrumbs'  => [
+            'kondisiList' => InventarisModel::KONDISI,
+            'statusList' => InventarisModel::STATUS,
+            'sumberDana' => InventarisModel::SUMBER_DANA,
+            'breadcrumbs' => [
                 ['label' => 'Inventaris',                          'url' => url('/inventaris')],
                 [
                     'label' => htmlspecialchars($item['nama_barang']),
@@ -206,7 +205,7 @@ class InventarisController extends Controller
             return;
         }
 
-        $data   = $this->collectFormData();
+        $data = $this->collectFormData();
         $errors = $this->validateData($data);
 
         // Cek duplikat kode (abaikan id sendiri)
@@ -288,24 +287,24 @@ class InventarisController extends Controller
 
         // Prepare data for new record
         $newData = [
-            'kode_barang'          => $newKode,
-            'nama_barang'          => $original['nama_barang'],
-            'kategori'             => $original['kategori'],
-            'merk'                 => $original['merk'] ?? '',
-            'model'                => $original['model'] ?? '',
-            'spesifikasi'          => $original['spesifikasi'] ?? '',
-            'tahun_pengadaan'      => (int) date('Y'),  // CRITICAL: Set to current year
-            'sumber_dana'          => $original['sumber_dana'] ?? '',
-            'harga_perolehan'      => $original['harga_perolehan'] ?? 0,
-            'jumlah'               => $original['jumlah'] ?? 1,
-            'satuan'               => $original['satuan'] ?? 'unit',
-            'kondisi'              => $original['kondisi'] ?? 'baik',
-            'status'               => 'tersedia',  // Always set new item as available
-            'lokasi'               => $original['lokasi'] ?? '',
-            'keterangan'           => $original['keterangan'] ?? '',
+            'kode_barang' => $newKode,
+            'nama_barang' => $original['nama_barang'],
+            'kategori' => $original['kategori'],
+            'merk' => $original['merk'] ?? '',
+            'model' => $original['model'] ?? '',
+            'spesifikasi' => $original['spesifikasi'] ?? '',
+            'tahun_pengadaan' => (int) date('Y'),  // CRITICAL: Set to current year
+            'sumber_dana' => $original['sumber_dana'] ?? '',
+            'harga_perolehan' => $original['harga_perolehan'] ?? 0,
+            'jumlah' => $original['jumlah'] ?? 1,
+            'satuan' => $original['satuan'] ?? 'unit',
+            'kondisi' => $original['kondisi'] ?? 'baik',
+            'status' => 'tersedia',  // Always set new item as available
+            'lokasi' => $original['lokasi'] ?? '',
+            'keterangan' => $original['keterangan'] ?? '',
             'keterangan_perubahan' => 'Duplikasi dari item ' . $original['kode_barang'],
-            'foto'                 => null,  // Do not duplicate foto
-            'created_by'           => $_SESSION['user']['id'] ?? null,
+            'foto' => null,  // Do not duplicate foto
+            'created_by' => $_SESSION['user']['id'] ?? null,
         ];
 
         // Create new inventaris
@@ -319,8 +318,8 @@ class InventarisController extends Controller
 
         Response::json([
             'success' => true,
-            'message' => 'Barang berhasil diduplikat dengan tahun '  . date('Y') . '.',
-            'data'    => ['id' => $newId]
+            'message' => 'Barang berhasil diduplikat dengan tahun ' . date('Y') . '.',
+            'data' => ['id' => $newId],
         ], 201);
     }
 
@@ -345,21 +344,21 @@ class InventarisController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
 
-        $search   = trim($this->getQuery('search', ''));
+        $search = trim($this->getQuery('search', ''));
         $kategori = $this->getQuery('kategori', '');
-        $kondisi  = $this->getQuery('kondisi', '');
-        $status   = $this->getQuery('status', '');
-        $page     = max(1, (int) $this->getQuery('page', 1));
-        $perPage  = min(100, max(5, (int) $this->getQuery('per_page', 15)));
+        $kondisi = $this->getQuery('kondisi', '');
+        $status = $this->getQuery('status', '');
+        $page = max(1, (int) $this->getQuery('page', 1));
+        $perPage = min(100, max(5, (int) $this->getQuery('per_page', 15)));
 
         $result = $this->model->getFiltered($search, $kategori, $kondisi, $status, $page, $perPage);
 
         Response::json([
-            'success'    => true,
-            'data'       => $result['data'],
-            'total'      => $result['total'],
-            'page'       => $page,
-            'per_page'   => $perPage,
+            'success' => true,
+            'data' => $result['data'],
+            'total' => $result['total'],
+            'page' => $page,
+            'per_page' => $perPage,
             'total_pages' => (int) ceil($result['total'] / $perPage),
         ]);
     }
@@ -380,13 +379,13 @@ class InventarisController extends Controller
             return;
         }
 
-        $kondisi    = $this->getPost('kondisi', '');
-        $status     = $this->getPost('status', '');
+        $kondisi = $this->getPost('kondisi', '');
+        $status = $this->getPost('status', '');
         $keterangan = trim($this->getPost('keterangan', ''));
-        $userId     = $_SESSION['user']['id'] ?? 0;
+        $userId = $_SESSION['user']['id'] ?? 0;
 
         $validKondisi = array_keys(InventarisModel::KONDISI);
-        $validStatus  = array_keys(InventarisModel::STATUS);
+        $validStatus = array_keys(InventarisModel::STATUS);
 
         if (!in_array($kondisi, $validKondisi, true)) {
             Response::error('Kondisi tidak valid.', 422);
@@ -398,18 +397,18 @@ class InventarisController extends Controller
         }
 
         $this->model->updateInventaris($id, array_merge((array) $item, [
-            'kondisi'               => $kondisi,
-            'status'                => $status,
-            'keterangan_perubahan'  => $keterangan,
+            'kondisi' => $kondisi,
+            'status' => $status,
+            'keterangan_perubahan' => $keterangan,
         ]), $userId);
 
-                ActivityLogger::updated(
-                    'inventaris',
-                    $id,
-                    $item,
-                    ['kondisi' => $kondisi,
-                    'status' => $status],
-                );
+        ActivityLogger::updated(
+            'inventaris',
+            $id,
+            $item,
+            ['kondisi' => $kondisi,
+            'status' => $status],
+        );
 
         Response::json(['success' => true, 'message' => 'Kondisi berhasil diperbarui.']);
     }
@@ -421,15 +420,15 @@ class InventarisController extends Controller
     private function collectFormData(): array
     {
         return [
-            'kode_barang'            => trim($this->getPost('kode_barang', '')),
-            'nama_barang'            => trim($this->getPost('nama_barang', '')),
-            'kategori'               => $this->getPost('kategori', 'lainnya'),
-            'merk'                   => trim($this->getPost('merk', '')) ?: null,
-            'model'                  => trim($this->getPost('model', '')) ?: null,
-            'spesifikasi'            => trim($this->getPost('spesifikasi', '')) ?: null,
-            'tahun_pengadaan'        => $this->getPost('tahun_pengadaan', '') ?: null,
-            'sumber_dana'            => $this->getPost('sumber_dana', '') ?: null,
-                        'harga_perolehan'        => (float) str_replace(
+            'kode_barang' => trim($this->getPost('kode_barang', '')),
+            'nama_barang' => trim($this->getPost('nama_barang', '')),
+            'kategori' => $this->getPost('kategori', 'lainnya'),
+            'merk' => trim($this->getPost('merk', '')) ?: null,
+            'model' => trim($this->getPost('model', '')) ?: null,
+            'spesifikasi' => trim($this->getPost('spesifikasi', '')) ?: null,
+            'tahun_pengadaan' => $this->getPost('tahun_pengadaan', '') ?: null,
+            'sumber_dana' => $this->getPost('sumber_dana', '') ?: null,
+                        'harga_perolehan' => (float) str_replace(
                             ['.',
                             ','],
                             ['',
@@ -439,13 +438,13 @@ class InventarisController extends Controller
                                 '0'
                             ),
                         ),
-            'jumlah'                 => max(1, (int) $this->getPost('jumlah', 1)),
-            'satuan'                 => trim($this->getPost('satuan', 'unit')) ?: 'unit',
-            'kondisi'                => $this->getPost('kondisi', 'baik'),
-            'status'                 => $this->getPost('status', 'tersedia'),
-            'lokasi'                 => trim($this->getPost('lokasi', '')) ?: null,
-            'keterangan'             => trim($this->getPost('keterangan', '')) ?: null,
-            'keterangan_perubahan'   => trim($this->getPost('keterangan_perubahan', '')) ?: null,
+            'jumlah' => max(1, (int) $this->getPost('jumlah', 1)),
+            'satuan' => trim($this->getPost('satuan', 'unit')) ?: 'unit',
+            'kondisi' => $this->getPost('kondisi', 'baik'),
+            'status' => $this->getPost('status', 'tersedia'),
+            'lokasi' => trim($this->getPost('lokasi', '')) ?: null,
+            'keterangan' => trim($this->getPost('keterangan', '')) ?: null,
+            'keterangan_perubahan' => trim($this->getPost('keterangan_perubahan', '')) ?: null,
         ];
     }
 
@@ -497,8 +496,8 @@ class InventarisController extends Controller
         }
 
         $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-        $finfo        = finfo_open(FILEINFO_MIME_TYPE);
-        $mime         = finfo_file($finfo, $_FILES['foto']['tmp_name']);
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $_FILES['foto']['tmp_name']);
         finfo_close($finfo);
 
         if (!in_array($mime, $allowedMimes, true)) {
@@ -509,9 +508,9 @@ class InventarisController extends Controller
             return ['error' => 'Ukuran foto maksimal 2 MB.'];
         }
 
-        $ext      = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
+        $ext = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
         $filename = 'inv_' . uniqid() . '.' . strtolower($ext);
-        $destDir  = PUBLIC_PATH . '/storage/inventaris';
+        $destDir = PUBLIC_PATH . '/storage/inventaris';
 
         if (!is_dir($destDir)) {
             mkdir($destDir, 0755, true);

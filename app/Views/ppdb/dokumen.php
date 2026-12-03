@@ -15,7 +15,7 @@
 
 <div id="ppdb-app"
      class="container-fluid mt-4"
-     data-upload-url="<?= htmlspecialchars(url('/ppdb/berkas/upload'), ENT_QUOTES) ?>">
+     data-upload-url="<?= htmlspecialchars(url('/ppdb/berkas/upload'), ENT_QUOTES); ?>">
 
     <!-- Header Section -->
     <div class="row mb-4">
@@ -28,7 +28,7 @@
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= htmlspecialchars(url('/ppdb/dashboard'), ENT_QUOTES) ?>" class="btn btn-sm btn-outline-secondary">
+            <a href="<?= htmlspecialchars(url('/ppdb/dashboard'), ENT_QUOTES); ?>" class="btn btn-sm btn-outline-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
             </a>
         </div>
@@ -62,7 +62,7 @@
                     <tbody>
                         <?php foreach ($berkas as $b): ?>
                         <tr>
-                            <td><?= htmlspecialchars($b['jenis_berkas']) ?></td>
+                            <td><?= htmlspecialchars($b['jenis_berkas']); ?></td>
                             <td>
                                 <?php
                                 $badgeClass = match ($b['status']) {
@@ -70,16 +70,16 @@
                                     'rejected' => 'bg-danger',
                                     default => 'bg-warning',
                                 };
-                                ?>
-                                <span class="badge <?= $badgeClass ?>">
-                                    <?= ucfirst(htmlspecialchars($b['status'])) ?>
+                            ?>
+                                <span class="badge <?= $badgeClass; ?>">
+                                    <?= ucfirst(htmlspecialchars($b['status'])); ?>
                                 </span>
                             </td>
-                            <td><?= date('d-m-Y H:i', strtotime($b['uploaded_at'])) ?></td>
+                            <td><?= date('d-m-Y H:i', strtotime($b['uploaded_at'])); ?></td>
                             <td>
                                 <?php if (!empty($b['verified_at'])): ?>
-                                    <small><?= date('d-m-Y', strtotime($b['verified_at'])) ?></small><br>
-                                    <small class="text-muted"><?= date('H:i', strtotime($b['verified_at'])) ?></small>
+                                    <small><?= date('d-m-Y', strtotime($b['verified_at'])); ?></small><br>
+                                    <small class="text-muted"><?= date('H:i', strtotime($b['verified_at'])); ?></small>
                                 <?php else: ?>
                                     <span class="text-muted">-</span>
                                 <?php endif; ?>
@@ -87,25 +87,25 @@
                             <td>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-primary btn-lihat-berkas"
-                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . $b['id']), ENT_QUOTES) ?>"
+                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . $b['id']), ENT_QUOTES); ?>"
                                         data-nama="<?php
-                                            $labelBerkas = [
-                                                'ijazah'         => 'Ijazah',
-                                                'akta_kelahiran' => 'Akta Kelahiran',
-                                                'pas_foto'       => 'Pas Foto',
-                                                'rapor'          => 'Rapor',
-                                                'kk'             => 'Kartu Keluarga',
-                                                'ktp_ortu'       => 'KTP Orang Tua',
-                                                'prestasi_olimpiade'       => 'Bukti Mengikuti Olimpiade',
-                                                'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
-                                                'prestasi_lomba_provinsi'  => 'Bukti Lomba Provinsi',
-                                                'prestasi_lomba_nasional'  => 'Bukti Lomba Nasional',
-                                                'prestasi_pelatihan'       => 'Bukti Pelatihan',
-                                                'prestasi_kursus_bahasa'   => 'Bukti Kursus Bahasa',
-                                            ];
-                                            echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
-                                        ?>"
-                                        data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>">
+                                        $labelBerkas = [
+                                            'ijazah' => 'Ijazah',
+                                            'akta_kelahiran' => 'Akta Kelahiran',
+                                            'pas_foto' => 'Pas Foto',
+                                            'rapor' => 'Rapor',
+                                            'kk' => 'Kartu Keluarga',
+                                            'ktp_ortu' => 'KTP Orang Tua',
+                                            'prestasi_olimpiade' => 'Bukti Mengikuti Olimpiade',
+                                            'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
+                                            'prestasi_lomba_provinsi' => 'Bukti Lomba Provinsi',
+                                            'prestasi_lomba_nasional' => 'Bukti Lomba Nasional',
+                                            'prestasi_pelatihan' => 'Bukti Pelatihan',
+                                            'prestasi_kursus_bahasa' => 'Bukti Kursus Bahasa',
+                                        ];
+                            echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
+                            ?>"
+                                        data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES); ?>">
                                     <i class="fas fa-eye"></i> Lihat
                                 </button>
                             </td>
@@ -124,25 +124,25 @@
                 </p>
             </div>
             <form id="formUploadBerkas" enctype="multipart/form-data" class="row g-2 align-items-end">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
                 <div class="col-md-6">
                     <label class="form-label">Jenis Berkas <span class="text-danger">*</span></label>
                     <select name="jenis_berkas" class="form-select" required>
                         <option value="">-- Pilih Jenis Berkas --</option>
                         <?php
                         $optionsJenis = [
-                            'ijazah'         => 'Ijazah',
+                            'ijazah' => 'Ijazah',
                             'akta_kelahiran' => 'Akta Kelahiran',
-                            'rapor'          => 'Rapor',
-                            'kk'             => 'Kartu Keluarga',
-                            'ktp_ortu'       => 'KTP Orang Tua',
-                            'pas_foto'       => 'Pas Foto (PNG, min 4000×6000 px)',
+                            'rapor' => 'Rapor',
+                            'kk' => 'Kartu Keluarga',
+                            'ktp_ortu' => 'KTP Orang Tua',
+                            'pas_foto' => 'Pas Foto (PNG, min 4000×6000 px)',
                         ];
-                        foreach ($optionsJenis as $val => $label):
-                            $isVerified = in_array($val, $verifiedJenis ?? []);
-                        ?>
-                            <option value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"<?= $isVerified ? ' disabled' : '' ?>>
-                                <?= htmlspecialchars($label, ENT_QUOTES) ?><?= $isVerified ? ' ✓ (Terverifikasi)' : '' ?>
+foreach ($optionsJenis as $val => $label):
+    $isVerified = in_array($val, $verifiedJenis ?? []);
+    ?>
+                            <option value="<?= htmlspecialchars($val, ENT_QUOTES); ?>"<?= $isVerified ? ' disabled' : ''; ?>>
+                                <?= htmlspecialchars($label, ENT_QUOTES); ?><?= $isVerified ? ' ✓ (Terverifikasi)' : ''; ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -206,34 +206,34 @@
                             <tr>
                                 <td>
                                     <?php
-                                    $labelPrestasi = [
-                                        'prestasi_olimpiade'        => 'Mengikuti Olimpiade',
-                                        'prestasi_lomba_kabupaten'  => 'Lomba Tingkat Kabupaten',
-                                        'prestasi_lomba_provinsi'   => 'Lomba Tingkat Provinsi',
-                                        'prestasi_lomba_nasional'   => 'Lomba Tingkat Nasional',
-                                        'prestasi_pelatihan'        => 'Sertifikat Pelatihan',
-                                        'prestasi_kursus_bahasa'    => 'Sertifikat Kursus Bahasa',
-                                    ];
-                                    echo htmlspecialchars($labelPrestasi[$bp['jenis_berkas']] ?? ($bp['jenis_berkas'] ?? '-'));
-                                    ?>
+                $labelPrestasi = [
+                    'prestasi_olimpiade' => 'Mengikuti Olimpiade',
+                    'prestasi_lomba_kabupaten' => 'Lomba Tingkat Kabupaten',
+                    'prestasi_lomba_provinsi' => 'Lomba Tingkat Provinsi',
+                    'prestasi_lomba_nasional' => 'Lomba Tingkat Nasional',
+                    'prestasi_pelatihan' => 'Sertifikat Pelatihan',
+                    'prestasi_kursus_bahasa' => 'Sertifikat Kursus Bahasa',
+                ];
+                            echo htmlspecialchars($labelPrestasi[$bp['jenis_berkas']] ?? ($bp['jenis_berkas'] ?? '-'));
+                            ?>
                                 </td>
                                 <td>
                                     <?php
-                                    $badgeClassPrestasi = match ($bp['status']) {
-                                        'verified' => 'bg-success',
-                                        'rejected' => 'bg-danger',
-                                        default => 'bg-warning',
-                                    };
-                                    ?>
-                                    <span class="badge <?= $badgeClassPrestasi ?>"><?= ucfirst(htmlspecialchars((string)$bp['status'])) ?></span>
+                            $badgeClassPrestasi = match ($bp['status']) {
+                                'verified' => 'bg-success',
+                                'rejected' => 'bg-danger',
+                                default => 'bg-warning',
+                            };
+                            ?>
+                                    <span class="badge <?= $badgeClassPrestasi; ?>"><?= ucfirst(htmlspecialchars((string) $bp['status'])); ?></span>
                                 </td>
-                                <td><?= date('d-m-Y H:i', strtotime($bp['uploaded_at'])) ?></td>
+                                <td><?= date('d-m-Y H:i', strtotime($bp['uploaded_at'])); ?></td>
                                 <td>
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary btn-lihat-berkas"
-                                            data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . $bp['id']), ENT_QUOTES) ?>"
-                                            data-nama="<?= htmlspecialchars($labelPrestasi[$bp['jenis_berkas']] ?? ($bp['jenis_berkas'] ?? '-'), ENT_QUOTES) ?>"
-                                            data-mime="<?= htmlspecialchars($bp['mime_type'] ?? '', ENT_QUOTES) ?>">
+                                            data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . $bp['id']), ENT_QUOTES); ?>"
+                                            data-nama="<?= htmlspecialchars($labelPrestasi[$bp['jenis_berkas']] ?? ($bp['jenis_berkas'] ?? '-'), ENT_QUOTES); ?>"
+                                            data-mime="<?= htmlspecialchars($bp['mime_type'] ?? '', ENT_QUOTES); ?>">
                                         <i class="fas fa-eye"></i> Lihat
                                     </button>
                                 </td>
@@ -245,7 +245,7 @@
             <?php endif; ?>
 
             <form id="formUploadBerkasPrestasi" enctype="multipart/form-data" class="row g-2 align-items-end">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
                 <div class="col-md-6">
                     <label class="form-label">Jenis Bukti Prestasi</label>
                     <select name="jenis_berkas" class="form-select" required>

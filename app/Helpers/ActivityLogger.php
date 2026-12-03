@@ -22,13 +22,12 @@
  *   ActivityLogger::exported('siswa', 'xlsx');
  *
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class ActivityLogger
 {
     /**
      * Daftar field yang DILARANG disimpan di activity_log (sensitif)
-*/
+     */
     private static array $sensitiveFields = [
         'password',
         'csrf_token',
@@ -37,11 +36,11 @@ class ActivityLogger
         'secret',
         'token',
     ];
-/**
+    /**
      * ═══════════════════════════════════════════════════════════════════════════
      * PUBLIC STATIC METHODS
      * ═══════════════════════════════════════════════════════════════════════════
-*/
+     */
 
     /**
      * Log aksi generic ke activity_log
@@ -65,7 +64,7 @@ class ActivityLogger
         string $keterangan = '',
     ): void {
         try {
-// Validasi aksi
+            // Validasi aksi
             $validAksi = [
                 'login',
                 'logout',
@@ -78,23 +77,23 @@ class ActivityLogger
             ];
             if (!in_array($aksi, $validAksi)) {
                 return;
-            // Fail silently untuk aksi invalid
+                // Fail silently untuk aksi invalid
             }
 
             // Ambil koneksi PDO
             $pdo = self::getConnection();
             if (!$pdo) {
                 return;
-            // Database tidak siap
+                // Database tidak siap
             }
 
             // Ambil user_id dari session atau gunakan 0 (system)
             $userId = $_SESSION['user']['id'] ?? 0;
-// Ambil IP address
+            // Ambil IP address
             $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-// Ambil user agent dan truncate ke 255 karakter
+            // Ambil user agent dan truncate ke 255 karakter
             $userAgent = substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255);
-// Sanitasi data: hapus field sensitif
+            // Sanitasi data: hapus field sensitif
             if ($dataLama) {
                 $dataLama = self::sanitizeData($dataLama);
             }
@@ -103,16 +102,16 @@ class ActivityLogger
             }
 
             // Prepare query
-            $query = "
+            $query = '
                 INSERT INTO activity_log
                     (user_id, aksi, modul, record_id, data_lama, data_baru,
                         keterangan, ip_address, user_agent, created_at)
                 VALUES
                     (:user_id, :aksi, :modul, :record_id, :data_lama,
                         :data_baru, :keterangan, :ip_address, :user_agent, NOW())
-            ";
+            ';
             $stmt = $pdo->prepare($query);
-// Bind parameters
+            // Bind parameters
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindValue(':aksi', $aksi, PDO::PARAM_STR);
             $stmt->bindValue(':modul', $modul, PDO::PARAM_STR);
@@ -121,29 +120,29 @@ class ActivityLogger
                 $recordId,
                 is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL,
             );
-                        $stmt->bindValue(
-                            ':data_lama',
-                            $dataLama ? json_encode(
-                                $dataLama,
-                                JSON_UNESCAPED_UNICODE
-                            ) : null,
-                            PDO::PARAM_STR,
-                        );
-                        $stmt->bindValue(
-                            ':data_baru',
-                            $dataBaru ? json_encode(
-                                $dataBaru,
-                                JSON_UNESCAPED_UNICODE
-                            ) : null,
-                            PDO::PARAM_STR,
-                        );
+            $stmt->bindValue(
+                ':data_lama',
+                $dataLama ? json_encode(
+                    $dataLama,
+                    JSON_UNESCAPED_UNICODE
+                ) : null,
+                PDO::PARAM_STR,
+            );
+            $stmt->bindValue(
+                ':data_baru',
+                $dataBaru ? json_encode(
+                    $dataBaru,
+                    JSON_UNESCAPED_UNICODE
+                ) : null,
+                PDO::PARAM_STR,
+            );
             $stmt->bindValue(':keterangan', $keterangan, PDO::PARAM_STR);
             $stmt->bindValue(':ip_address', $ipAddress, PDO::PARAM_STR);
             $stmt->bindValue(':user_agent', $userAgent, PDO::PARAM_STR);
-// Execute
+            // Execute
             $stmt->execute();
         } catch (Exception $e) {
-        // Fail silently — logging gagal tidak boleh crash aplikasi
+            // Fail silently — logging gagal tidak boleh crash aplikasi
             error_log('ActivityLogger::log() Error: ' . $e->getMessage());
             return;
         }
@@ -226,7 +225,7 @@ class ActivityLogger
 
         // Hapus field sensitif dari diff
         $diff = self::sanitizeData($diff);
-// Jika tidak ada field yang berubah, jangan log
+        // Jika tidak ada field yang berubah, jangan log
         if (empty($diff)) {
             return;
         }
@@ -245,7 +244,7 @@ class ActivityLogger
      */
     public static function deleted(string $modul, int $id, string $nama = ''): void
     {
-        $keterangan = $nama ? "Gudang: {$nama}" : "Gudang";
+        $keterangan = $nama ? "Gudang: {$nama}" : 'Gudang';
         self::log('soft_delete', $modul, $id, null, null, $keterangan);
     }
 
@@ -260,7 +259,7 @@ class ActivityLogger
      */
     public static function restored(string $modul, int $id, string $nama = ''): void
     {
-        $keterangan = $nama ? "Restore: {$nama}" : "Restore";
+        $keterangan = $nama ? "Restore: {$nama}" : 'Restore';
         self::log('restore', $modul, $id, null, null, $keterangan);
     }
 
@@ -287,7 +286,7 @@ class ActivityLogger
      */
     public static function purged(string $modul, int $count = 0): void
     {
-        $keterangan = $count > 0 ? "Purge {$count} record" : "Purge";
+        $keterangan = $count > 0 ? "Purge {$count} record" : 'Purge';
         self::log('purge', $modul, null, null, null, $keterangan);
     }
 
@@ -295,7 +294,7 @@ class ActivityLogger
      * ═══════════════════════════════════════════════════════════════════════════
      * PRIVATE HELPER METHODS
      * ═══════════════════════════════════════════════════════════════════════════
-*/
+     */
 
     /**
      * Hapus field sensitif dari data array
@@ -320,7 +319,7 @@ class ActivityLogger
     private static function getConnection(): ?PDO
     {
         try {
-// Gunakan function getDbConnection dari Config/database.php
+            // Gunakan function getDbConnection dari Config/database.php
             return getDbConnection();
         } catch (Exception $e) {
             error_log('ActivityLogger: Cannot get DB connection - ' . $e->getMessage());

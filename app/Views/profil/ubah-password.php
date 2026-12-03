@@ -19,7 +19,7 @@
                     <!-- Form Ubah Password -->
                     <form id="formUbahPassword">
                         <!-- CSRF Token -->
-                        <input type="hidden" name="csrf_token" id="csrfToken" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
                         
                         <!-- Password Lama -->
                         <div class="mb-3">

@@ -9,8 +9,7 @@
  * Menggunakan library: https://davidshimjs.github.io/qrcodejs/
  * Library ini lightweight dan tidak memerlukan dependency eksternal.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class QrCodeHelper
 {
     /**
@@ -36,9 +35,9 @@ class QrCodeHelper
         $encodedData = urlencode($data);
         $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' . $size . 'x' . $size
             . '&data=' . $encodedData;
-// Return HTML yang bisa langsung embed
+        // Return HTML yang bisa langsung embed
         return '<img src="' . htmlspecialchars($qrUrl) . '" alt="QR Code" class="qr-code-image" />';
-// Opsi 2: Generate HTML dengan JavaScript (client-side)
+        // Opsi 2: Generate HTML dengan JavaScript (client-side)
         // Ini memerlukan library QRCode.js di frontend
         // Contoh di view: <div id="qrcode"></div>
         // JS: new QRCode("qrcode", { text: "...url...", width: 250, height: 250 });

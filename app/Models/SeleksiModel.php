@@ -9,7 +9,6 @@
  * - Get daftar periode seleksi
  * - Update status periode
  */
-
 class SeleksiModel extends Model
 {
     protected string $table = 'seleksi_ppdb';

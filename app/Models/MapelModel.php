@@ -6,21 +6,20 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * CRUD lengkap dengan soft delete, toggle aktif, dan validasi penggunaan.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class MapelModel extends Model
 {
     protected string $table = 'mapel';
     protected string $pk = 'id';
     protected bool $softDelete = true;
-/**
- * Ambil semua mata pelajaran (dengan filter opsional aktif saja)
- * Include daftar guru pengampu via GROUP_CONCAT
- *
- * @param bool $aktifSaja Jika true, hanya ambil yang is_active = 1
- *
- * @return array
- */
+    /**
+     * Ambil semua mata pelajaran (dengan filter opsional aktif saja)
+     * Include daftar guru pengampu via GROUP_CONCAT
+     *
+     * @param bool $aktifSaja Jika true, hanya ambil yang is_active = 1
+     *
+     * @return array
+     */
     public function getAllMapel(bool $aktifSaja = false): array
     {
         $sql = "SELECT m.id, m.kode, m.nama, m.deskripsi, m.is_active,
@@ -40,11 +39,11 @@ class MapelModel extends Model
                 LEFT JOIN users u ON g.user_id = u.id
                 WHERE m.deleted_at IS NULL";
         if ($aktifSaja) {
-            $sql .= " AND m.is_active = 1";
+            $sql .= ' AND m.is_active = 1';
         }
 
-        $sql .= " GROUP BY m.id
-                  ORDER BY m.nama ASC";
+        $sql .= ' GROUP BY m.id
+                  ORDER BY m.nama ASC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -60,7 +59,7 @@ class MapelModel extends Model
      */
     public function getMapelByKelas(int $kelasId, int $tahunAjaranId): array
     {
-        $sql = "SELECT DISTINCT 
+        $sql = 'SELECT DISTINCT 
                     m.id,
                     m.kode,
                     m.nama,
@@ -73,11 +72,11 @@ class MapelModel extends Model
                 AND jp.tahun_ajaran_id = :tahun_ajaran_id
                 AND m.deleted_at IS NULL
                 AND jp.deleted_at IS NULL
-                ORDER BY m.nama ASC";
+                ORDER BY m.nama ASC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -136,7 +135,7 @@ class MapelModel extends Model
         $stmt->execute([
             ':kw1' => '%' . $keyword . '%',
             ':kw2' => '%' . $keyword . '%',
-            ':kw3' => '%' . $keyword . '%'
+            ':kw3' => '%' . $keyword . '%',
         ]);
         return $stmt->fetchAll();
     }
@@ -168,10 +167,10 @@ class MapelModel extends Model
      */
     public function isUsedByJadwal(int $id): bool
     {
-        $sql = "SELECT COUNT(*) as total
+        $sql = 'SELECT COUNT(*) as total
                 FROM jadwal_pelajaran
                 WHERE mapel_id = :id
-                AND deleted_at IS NULL";
+                AND deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch();
@@ -187,14 +186,14 @@ class MapelModel extends Model
      */
     public function countUsageInJadwal(int $id): int
     {
-        $sql = "SELECT COUNT(*) as total
+        $sql = 'SELECT COUNT(*) as total
                 FROM jadwal_pelajaran
                 WHERE mapel_id = :id
-                AND deleted_at IS NULL";
+                AND deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch();
-        return (int)($result['total'] ?? 0);
+        return (int) ($result['total'] ?? 0);
     }
 
     /**
@@ -222,7 +221,7 @@ class MapelModel extends Model
                 WHERE kode = :kode
                 AND deleted_at IS NULL";
         if ($excludeId !== null) {
-            $sql .= " AND id != :id";
+            $sql .= ' AND id != :id';
         }
 
         $stmt = $this->pdo->prepare($sql);
@@ -285,13 +284,13 @@ class MapelModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $guru = $stmt->fetchAll();
-// Add mapel_lain untuk setiap guru
+        // Add mapel_lain untuk setiap guru
         foreach ($guru as &$g) {
             $g['mapel_lain'] = $this->getMapelByGuru($g['id'], 0);
-// 0 = don't exclude any
+            // 0 = don't exclude any
         }
         unset($g);
-// break reference
+        // break reference
 
         return $guru;
     }
@@ -306,18 +305,18 @@ class MapelModel extends Model
      */
     public function getMapelByGuru(int $guruId, int $excludeMapelId = 0): array
     {
-        $sql = "SELECT m.id, m.kode, m.nama
+        $sql = 'SELECT m.id, m.kode, m.nama
                 FROM guru_mapel gm
                 JOIN mapel m ON gm.mapel_id = m.id
                 WHERE gm.guru_id = :guru_id
-                AND m.deleted_at IS NULL";
+                AND m.deleted_at IS NULL';
         $params = [':guru_id' => $guruId];
         if ($excludeMapelId > 0) {
-            $sql .= " AND gm.mapel_id != :exclude_id";
+            $sql .= ' AND gm.mapel_id != :exclude_id';
             $params[':exclude_id'] = $excludeMapelId;
         }
 
-        $sql .= " ORDER BY m.nama ASC";
+        $sql .= ' ORDER BY m.nama ASC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
@@ -335,19 +334,19 @@ class MapelModel extends Model
     {
         try {
             $this->pdo->beginTransaction();
-// Hapus semua relasi lama untuk mapel ini
-            $sqlDelete = "DELETE FROM guru_mapel WHERE mapel_id = :mapel_id";
+            // Hapus semua relasi lama untuk mapel ini
+            $sqlDelete = 'DELETE FROM guru_mapel WHERE mapel_id = :mapel_id';
             $stmtDelete = $this->pdo->prepare($sqlDelete);
             $stmtDelete->execute([':mapel_id' => $mapelId]);
-// Insert relasi baru (jika ada)
+            // Insert relasi baru (jika ada)
             if (!empty($guruIds)) {
                 $sqlInsert = 'INSERT INTO guru_mapel (guru_id, mapel_id) VALUES (:guru_id, '
                     . ':mapel_id)';
                 $stmtInsert = $this->pdo->prepare($sqlInsert);
                 foreach ($guruIds as $guruId) {
                     $stmtInsert->execute([
-                        ':guru_id' => (int)$guruId,
-                        ':mapel_id' => $mapelId
+                        ':guru_id' => (int) $guruId,
+                        ':mapel_id' => $mapelId,
                     ]);
                 }
             }

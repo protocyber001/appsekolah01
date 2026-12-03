@@ -40,7 +40,7 @@ require_once APP_PATH . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . '
 require_once APP_PATH . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'helpers.php';
 
 // ── 3. Autoloader untuk Class di app/ ───────────────────────────────────────
-spl_autoload_register(function ($className) {
+spl_autoload_register(function ($className): void {
     // Namespace separator → directory separator
     $className = str_replace('\\', DIRECTORY_SEPARATOR, $className);
 
@@ -78,9 +78,9 @@ try {
     if (class_exists('PengaturanModel')) {
         $pengaturanModel = new PengaturanModel();
         $settings = $pengaturanModel->getSessionTimeouts();
-        $sessionLifetime = $isSmartphone ?
-            $settings['smartphone'] :
-            $settings['desktop'];
+        $sessionLifetime = $isSmartphone
+            ? $settings['smartphone']
+            : $settings['desktop'];
     }
 } catch (Exception $e) {
     // Fallback ke default jika DB error (database belum terhubung, etc)
@@ -94,14 +94,14 @@ $cookieLifetime = $sessionLifetime;
 // ✗ JANGAN coba set dengan ini_set() SETELAH session_start() — ini akan error!
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start([
-        'name'              => APP_SESSION_NAME,   // Custom session name dari konstanta
-        'cookie_httponly'   => true,               // Cegah XSS akses cookie via JavaScript
-        'cookie_secure'     => true,               // Hanya kirim cookie via HTTPS
-        'cookie_samesite'   => 'Lax',              // Cegah CSRF via cross-site request
-        'cookie_lifetime'   => $cookieLifetime,    // Cookie lifetime (detik) — 0 = session cookie
-        'use_strict_mode'   => true,               // Reject session ID dari browser
-        'use_only_cookies'  => true,               // Jangan pakai session ID dari URL
-        'gc_maxlifetime'    => $sessionLifetime,   // ✓ Session lifetime diset dengan benar
+        'name' => APP_SESSION_NAME,   // Custom session name dari konstanta
+        'cookie_httponly' => true,               // Cegah XSS akses cookie via JavaScript
+        'cookie_secure' => true,               // Hanya kirim cookie via HTTPS
+        'cookie_samesite' => 'Lax',              // Cegah CSRF via cross-site request
+        'cookie_lifetime' => $cookieLifetime,    // Cookie lifetime (detik) — 0 = session cookie
+        'use_strict_mode' => true,               // Reject session ID dari browser
+        'use_only_cookies' => true,               // Jangan pakai session ID dari URL
+        'gc_maxlifetime' => $sessionLifetime,   // ✓ Session lifetime diset dengan benar
     ]);
 }
 

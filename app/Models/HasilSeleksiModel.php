@@ -9,7 +9,6 @@
  * - Update ranking & status
  * - Get hasil seleksi calon
  */
-
 class HasilSeleksiModel extends Model
 {
     protected string $table = 'hasil_seleksi';
@@ -51,13 +50,13 @@ class HasilSeleksiModel extends Model
 
         $map = [];
         foreach ($rows as $row) {
-            $key = (string)($row['nama_pengaturan'] ?? '');
-            $map[$key] = (string)($row['nilai_pengaturan'] ?? '');
+            $key = (string) ($row['nama_pengaturan'] ?? '');
+            $map[$key] = (string) ($row['nilai_pengaturan'] ?? '');
         }
 
         return [
-            'lat' => isset($map['latitude_sekolah']) ? (float)$map['latitude_sekolah'] : null,
-            'lon' => isset($map['longitude_sekolah']) ? (float)$map['longitude_sekolah'] : null,
+            'lat' => isset($map['latitude_sekolah']) ? (float) $map['latitude_sekolah'] : null,
+            'lon' => isset($map['longitude_sekolah']) ? (float) $map['longitude_sekolah'] : null,
         ];
     }
 
@@ -83,8 +82,8 @@ class HasilSeleksiModel extends Model
         float $schoolLon,
         float $radiusKm
     ): bool {
-        $lat = isset($row['lat_domisili']) ? (float)$row['lat_domisili'] : 0.0;
-        $lon = isset($row['lon_domisili']) ? (float)$row['lon_domisili'] : 0.0;
+        $lat = isset($row['lat_domisili']) ? (float) $row['lat_domisili'] : 0.0;
+        $lon = isset($row['lon_domisili']) ? (float) $row['lon_domisili'] : 0.0;
 
         if ($lat === 0.0 && $lon === 0.0) {
             return false;
@@ -193,10 +192,10 @@ class HasilSeleksiModel extends Model
         int $perPage = 20
     ): array {
         $conditions = ['hs.seleksi_id' => $seleksiId];
-        $whereClause = "hs.seleksi_id = :seleksi_id";
+        $whereClause = 'hs.seleksi_id = :seleksi_id';
 
         if (!empty($statusFilter)) {
-            $whereClause .= " AND hs.status_seleksi = :status";
+            $whereClause .= ' AND hs.status_seleksi = :status';
         }
 
         $sql = "
@@ -211,9 +210,9 @@ class HasilSeleksiModel extends Model
                 cs.status_pembayaran
             FROM {$this->table} hs
             LEFT JOIN calon_siswa cs ON hs.calon_id = cs.id
-            WHERE " . $whereClause . "
+            WHERE " . $whereClause . '
             ORDER BY hs.urutan_rangking ASC, hs.nilai_akhir DESC
-            LIMIT " . (($page - 1) * $perPage) . ", " . $perPage;
+            LIMIT ' . (($page - 1) * $perPage) . ', ' . $perPage;
 
         $stmt = $this->pdo->prepare($sql);
         $params = [':seleksi_id' => $seleksiId];
@@ -325,11 +324,11 @@ class HasilSeleksiModel extends Model
         $maxCadangan = max(0, min($maxCadangan, max(0, $total - $maxDiterima)));
 
         $acceptedIds = [];
-        $applyDomisili = (bool)($domisiliConfig['apply_domisili'] ?? true);
-        $domisiliPercent = (int)($domisiliConfig['persentase_domisili'] ?? 90);
+        $applyDomisili = (bool) ($domisiliConfig['apply_domisili'] ?? true);
+        $domisiliPercent = (int) ($domisiliConfig['persentase_domisili'] ?? 90);
         $domisiliPercent = max(1, min(100, $domisiliPercent));
-        $radiusDomisiliKm = (float)($domisiliConfig['radius_domisili_km'] ?? 15.0);
-        $prestasiAutoLolosTop = max(0, (int)($domisiliConfig['prestasi_auto_lolos_top'] ?? 0));
+        $radiusDomisiliKm = (float) ($domisiliConfig['radius_domisili_km'] ?? 15.0);
+        $prestasiAutoLolosTop = max(0, (int) ($domisiliConfig['prestasi_auto_lolos_top'] ?? 0));
 
         // Prioritaskan auto-lolos prestasi: ambil N pendaftar berkas prestasi
         // pertama sesuai urutan ranking.
@@ -340,9 +339,9 @@ class HasilSeleksiModel extends Model
                     break;
                 }
 
-                $hasPrestasi = (int)($row['has_prestasi_berkas'] ?? 0) === 1;
+                $hasPrestasi = (int) ($row['has_prestasi_berkas'] ?? 0) === 1;
                 if ($hasPrestasi) {
-                    $acceptedIds[(int)$row['id']] = true;
+                    $acceptedIds[(int) $row['id']] = true;
                     $prestasiPicked++;
                 }
             }
@@ -362,15 +361,15 @@ class HasilSeleksiModel extends Model
             $outsideRadius = [];
 
             foreach ($hasil as $row) {
-                if (isset($acceptedIds[(int)$row['id']])) {
+                if (isset($acceptedIds[(int) $row['id']])) {
                     continue;
                 }
 
                 if (
                     $this->isWithinRadius(
                         $row,
-                        (float)$schoolLat,
-                        (float)$schoolLon,
+                        (float) $schoolLat,
+                        (float) $schoolLon,
                         $radiusDomisiliKm
                     )
                 ) {
@@ -395,12 +394,12 @@ class HasilSeleksiModel extends Model
             );
 
             foreach ($acceptedRows as $row) {
-                $acceptedIds[(int)$row['id']] = true;
+                $acceptedIds[(int) $row['id']] = true;
             }
         } else {
             $fallbackAccepted = [];
             foreach ($hasil as $row) {
-                if (isset($acceptedIds[(int)$row['id']])) {
+                if (isset($acceptedIds[(int) $row['id']])) {
                     continue;
                 }
 
@@ -408,13 +407,13 @@ class HasilSeleksiModel extends Model
             }
 
             foreach (array_slice($fallbackAccepted, 0, $remainingAcceptedQuota) as $row) {
-                $acceptedIds[(int)$row['id']] = true;
+                $acceptedIds[(int) $row['id']] = true;
             }
         }
 
         $remainingIds = [];
         foreach ($hasil as $row) {
-            $id = (int)$row['id'];
+            $id = (int) $row['id'];
             if (!isset($acceptedIds[$id])) {
                 $remainingIds[] = $id;
             }
@@ -433,7 +432,7 @@ class HasilSeleksiModel extends Model
         $this->pdo->beginTransaction();
         $urutan = 1;
         foreach ($hasil as $row) {
-            $id = (int)$row['id'];
+            $id = (int) $row['id'];
             if (isset($acceptedIds[$id])) {
                 $statusNew = 'diterima';
                 $diterimaCount++;
@@ -504,8 +503,8 @@ class HasilSeleksiModel extends Model
         ];
 
         foreach ($raw as $status => $count) {
-            $statusKey = (string)$status;
-            $countValue = (int)$count;
+            $statusKey = (string) $status;
+            $countValue = (int) $count;
 
             if (array_key_exists($statusKey, $stats)) {
                 $stats[$statusKey] = $countValue;
@@ -523,19 +522,19 @@ class HasilSeleksiModel extends Model
         $params = [':seleksi_id' => $seleksiId];
 
         if ($statusFilter !== '') {
-            $sql .= " AND status_seleksi = :status";
+            $sql .= ' AND status_seleksi = :status';
             $params[':status'] = $statusFilter;
         }
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-        return (int)$stmt->fetchColumn();
+        return (int) $stmt->fetchColumn();
     }
 
     public function getCadanganByResultIds(int $seleksiId, array $resultIds): array
     {
         $ids = array_values(array_unique(array_map('intval', $resultIds)));
-        $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
+        $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
         if (empty($ids)) {
             return [];
         }
@@ -576,7 +575,7 @@ class HasilSeleksiModel extends Model
             return false;
         }
 
-        $calonId = (int)($source['calon_id'] ?? 0);
+        $calonId = (int) ($source['calon_id'] ?? 0);
         if ($calonId <= 0) {
             return false;
         }
@@ -595,12 +594,12 @@ class HasilSeleksiModel extends Model
             return [
                 'created' => false,
                 'already_exists' => true,
-                'id' => (int)($existing['id'] ?? 0),
+                'id' => (int) ($existing['id'] ?? 0),
             ];
         }
 
         $catatan = 'Penawaran seleksi lanjutan dari periode '
-            . (string)($source['source_seleksi_nama'] ?? '-');
+            . (string) ($source['source_seleksi_nama'] ?? '-');
         $stmtInsert = $this->pdo->prepare(
             "INSERT INTO {$this->table}
                 (calon_id, seleksi_id, status_seleksi, nilai_akhir,
@@ -623,7 +622,7 @@ class HasilSeleksiModel extends Model
         return [
             'created' => true,
             'already_exists' => false,
-            'id' => (int)$this->pdo->lastInsertId(),
+            'id' => (int) $this->pdo->lastInsertId(),
         ];
     }
 
@@ -669,8 +668,8 @@ class HasilSeleksiModel extends Model
         $topCount = max(1, $topCount);
         $displayLimit = max(0, $displayLimit);
 
-        $limitTop = (int)$topCount;
-        $limitDisplay = (int)$displayLimit;
+        $limitTop = (int) $topCount;
+        $limitDisplay = (int) $displayLimit;
 
         if ($limitDisplay > 0) {
             $sql = "
@@ -699,10 +698,10 @@ class HasilSeleksiModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':seleksi_id' => $seleksiId]);
         $ids = array_map(
-            static fn (array $row): int => (int)($row['id'] ?? 0),
+            static fn (array $row): int => (int) ($row['id'] ?? 0),
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
-        $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
+        $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
 
         if (empty($ids)) {
             return [
@@ -728,7 +727,7 @@ class HasilSeleksiModel extends Model
             return false;
         }
 
-        $updated = (int)$updateStmt->rowCount();
+        $updated = (int) $updateStmt->rowCount();
         $this->pdo->commit();
 
         return [

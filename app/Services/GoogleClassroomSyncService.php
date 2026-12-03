@@ -7,8 +7,7 @@
  * Handle automatic syncing of students, teachers, and grades
  * between Google Classroom and local database
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class GoogleClassroomSyncService
 {
     private PDO $pdo;
@@ -73,14 +72,14 @@ class GoogleClassroomSyncService
         $this->logSyncActivity('roster_sync', [
             'students_synced' => $totalStudents,
             'teachers_synced' => $totalTeachers,
-            'errors' => count($errors)
+            'errors' => count($errors),
         ]);
 
         return [
             'success' => true,
             'students_synced' => $totalStudents,
             'teachers_synced' => $totalTeachers,
-            'errors' => $errors
+            'errors' => $errors,
         ];
     }
 
@@ -102,7 +101,7 @@ class GoogleClassroomSyncService
         if ($getStudents && isset($getStudents['students'])) {
             $studentsSeen = count($getStudents['students']);
             foreach ($getStudents['students'] as $gStudent) {
-                if ($this->syncStudent($gStudent, $mapping['id'], $courseId, (int)$kelasId)) {
+                if ($this->syncStudent($gStudent, $mapping['id'], $courseId, (int) $kelasId)) {
                     $syncedStudents++;
                 }
             }
@@ -142,7 +141,7 @@ class GoogleClassroomSyncService
         return [
             'students' => $syncedStudents,
             'teachers' => $syncedTeachers,
-            'mapping_id' => $mapping['id']
+            'mapping_id' => $mapping['id'],
         ];
     }
 
@@ -192,7 +191,10 @@ class GoogleClassroomSyncService
             // jika email/nama tetap tidak cocok, map deterministik berdasarkan slot siswa
             // yang belum terpakai di kelas+mapping ini.
             if (!$siswaId) {
-                $siswaId = $this->findSiswaIdByGoogleUserMapping($mappingId, (string)$googleUserId);
+                $siswaId = $this->findSiswaIdByGoogleUserMapping(
+    $mappingId,
+    (string) $googleUserId
+);
             }
             if (!$siswaId) {
                 $siswaId = $this->findNextUnmappedSiswaIdInMapping($kelasId, $mappingId);
@@ -265,7 +267,7 @@ class GoogleClassroomSyncService
             }
 
             // Upsert — UNIQUE(guru_id, google_classroom_mapping_id)
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 INSERT INTO google_classroom_teachers
                     (google_classroom_mapping_id, guru_id, google_user_id, google_email, synced_at)
                 VALUES (?, ?, ?, ?, NOW())
@@ -273,7 +275,7 @@ class GoogleClassroomSyncService
                     google_user_id = VALUES(google_user_id),
                     google_email   = VALUES(google_email),
                     synced_at      = NOW()
-            ");
+            ');
 
             return $stmt->execute([
                 $mappingId,
@@ -291,7 +293,7 @@ class GoogleClassroomSyncService
      */
     private function findSiswaIdByEmailInKelas(string $email, int $kelasId): ?int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT s.id
             FROM siswa s
             INNER JOIN users u ON u.id = s.user_id
@@ -301,14 +303,14 @@ class GoogleClassroomSyncService
               AND s.deleted_at IS NULL
               AND u.deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([
             ':email' => $email,
             ':kelas_id' => $kelasId,
         ]);
 
         $row = $stmt->fetch();
-        return $row ? (int)$row['id'] : null;
+        return $row ? (int) $row['id'] : null;
     }
 
     /**
@@ -317,7 +319,7 @@ class GoogleClassroomSyncService
     private function findSiswaIdByNameInKelas(string $fullName, int $kelasId): ?int
     {
         if (!isset($this->kelasStudentCandidatesCache[$kelasId])) {
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 SELECT s.id AS siswa_id, u.nama_lengkap
                 FROM siswa s
                 INNER JOIN users u ON u.id = s.user_id
@@ -325,7 +327,7 @@ class GoogleClassroomSyncService
                 WHERE sk.kelas_id = :kelas_id
                   AND s.deleted_at IS NULL
                   AND u.deleted_at IS NULL
-            ");
+            ');
             $stmt->execute([':kelas_id' => $kelasId]);
             $this->kelasStudentCandidatesCache[$kelasId] = $stmt->fetchAll() ?: [];
         }
@@ -337,9 +339,11 @@ class GoogleClassroomSyncService
 
         $matches = [];
         foreach ($this->kelasStudentCandidatesCache[$kelasId] as $candidate) {
-            $candidateName = $this->normalizePersonName((string)($candidate['nama_lengkap'] ?? ''));
+            $candidateName = $this->normalizePersonName(
+    (string) ($candidate['nama_lengkap'] ?? '')
+);
             if ($candidateName !== '' && $candidateName === $target) {
-                $matches[] = (int)$candidate['siswa_id'];
+                $matches[] = (int) $candidate['siswa_id'];
             }
         }
 
@@ -351,7 +355,7 @@ class GoogleClassroomSyncService
      */
     private function findGuruIdByEmail(string $email): ?int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT g.id
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
@@ -359,11 +363,11 @@ class GoogleClassroomSyncService
               AND g.deleted_at IS NULL
               AND u.deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':email' => $email]);
         $row = $stmt->fetch();
 
-        return $row ? (int)$row['id'] : null;
+        return $row ? (int) $row['id'] : null;
     }
 
     /**
@@ -372,13 +376,13 @@ class GoogleClassroomSyncService
     private function findGuruIdByName(string $fullName): ?int
     {
         if ($this->guruCandidatesCache === null) {
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT g.id AS guru_id, u.nama_lengkap
                 FROM guru g
                 INNER JOIN users u ON u.id = g.user_id
                 WHERE g.deleted_at IS NULL
                   AND u.deleted_at IS NULL
-            ");
+            ');
             $this->guruCandidatesCache = $stmt->fetchAll() ?: [];
         }
 
@@ -389,9 +393,11 @@ class GoogleClassroomSyncService
 
         $matches = [];
         foreach ($this->guruCandidatesCache as $candidate) {
-            $candidateName = $this->normalizePersonName((string)($candidate['nama_lengkap'] ?? ''));
+            $candidateName = $this->normalizePersonName(
+    (string) ($candidate['nama_lengkap'] ?? '')
+);
             if ($candidateName !== '' && $candidateName === $target) {
-                $matches[] = (int)$candidate['guru_id'];
+                $matches[] = (int) $candidate['guru_id'];
             }
         }
 
@@ -418,7 +424,7 @@ class GoogleClassroomSyncService
         ]);
         $row = $stmt->fetch();
 
-        return $row ? (int)$row['siswa_id'] : null;
+        return $row ? (int) $row['siswa_id'] : null;
     }
 
     /**
@@ -442,7 +448,7 @@ class GoogleClassroomSyncService
         ]);
         $row = $stmt->fetch();
 
-        return $row ? (int)$row['siswa_id'] : null;
+        return $row ? (int) $row['siswa_id'] : null;
     }
 
     /**
@@ -465,9 +471,9 @@ class GoogleClassroomSyncService
      */
     public function pushRosterToGoogle(array $mapping): array
     {
-        $courseId  = $mapping['google_classroom_id'];
-        $mappingId = (int)$mapping['id'];
-        $kelasId   = (int)$mapping['kelas_id'];
+        $courseId = $mapping['google_classroom_id'];
+        $mappingId = (int) $mapping['id'];
+        $kelasId = (int) $mapping['kelas_id'];
 
         $studentsPushed = 0;
         $teachersPushed = 0;
@@ -602,7 +608,7 @@ class GoogleClassroomSyncService
                 }
 
                 if ($res || ($lastError['http_code'] ?? 0) === 409) {
-                    $stmt = $this->pdo->prepare("
+                    $stmt = $this->pdo->prepare('
                         INSERT INTO google_classroom_teachers
                             (guru_id, google_classroom_mapping_id, google_email, synced_at)
                         VALUES
@@ -610,7 +616,7 @@ class GoogleClassroomSyncService
                         ON DUPLICATE KEY UPDATE
                             google_email = VALUES(google_email),
                             synced_at = NOW()
-                    ");
+                    ');
                     $stmt->execute([
                         ':guru_id' => $teacher['guru_id'],
                         ':mapping_id' => $mappingId,
@@ -687,14 +693,14 @@ class GoogleClassroomSyncService
         $this->logSyncActivity('grades_sync', [
             'grades_synced' => $totalGradesSynced,
             'grades_skipped' => $totalGradesSkipped,
-            'errors' => count($errors)
+            'errors' => count($errors),
         ]);
 
         return [
             'success' => true,
             'grades_synced' => $totalGradesSynced,
             'grades_skipped' => $totalGradesSkipped,
-            'errors' => $errors
+            'errors' => $errors,
         ];
     }
 
@@ -705,9 +711,9 @@ class GoogleClassroomSyncService
      */
     public function syncGradesForMapping(array $mapping): array
     {
-        $courseId  = $mapping['google_classroom_id'];
-        $mappingId = (int)$mapping['id'];
-        $kelasId = (int)($mapping['kelas_id'] ?? 0);
+        $courseId = $mapping['google_classroom_id'];
+        $mappingId = (int) $mapping['id'];
+        $kelasId = (int) ($mapping['kelas_id'] ?? 0);
         $gradesSynced = 0;
         $gradesSkipped = 0;
         $gradesSeen = 0;
@@ -715,10 +721,10 @@ class GoogleClassroomSyncService
         $usedLocalSubmissionIdsByWork = [];
 
         // Get coursework records already pushed to GC for this mapping
-        $worksStmt = $this->pdo->prepare("
+        $worksStmt = $this->pdo->prepare('
             SELECT * FROM google_classroom_works
             WHERE google_classroom_mapping_id = :mapping_id AND deleted_at IS NULL
-        ");
+        ');
         $worksStmt->execute([':mapping_id' => $mappingId]);
         $works = $worksStmt->fetchAll();
 
@@ -736,17 +742,17 @@ class GoogleClassroomSyncService
                 foreach ($gcSubmissions['studentSubmissions'] as $gcSub) {
                     $gradesSeen++;
                     $gcStudentId = $gcSub['userId'] ?? null;
-                    $gcSubId     = $gcSub['id'] ?? null;
+                    $gcSubId = $gcSub['id'] ?? null;
                     if (!$gcStudentId || !$gcSubId) {
                         continue;
                     }
 
                     // Find local siswa via google_classroom_students mapping
-                    $siswaStmt = $this->pdo->prepare("
+                    $siswaStmt = $this->pdo->prepare('
                         SELECT siswa_id FROM google_classroom_students
                         WHERE google_user_id = ? AND google_classroom_mapping_id = ?
                         LIMIT 1
-                    ");
+                    ');
                     $siswaStmt->execute([$gcStudentId, $mappingId]);
                     $studentMap = $siswaStmt->fetch();
                     if (!$studentMap) {
@@ -754,12 +760,12 @@ class GoogleClassroomSyncService
                     }
 
                     // Get local grade from submissions table
-                    $subStmt = $this->pdo->prepare("
+                    $subStmt = $this->pdo->prepare('
                         SELECT id, skor FROM submissions
                         WHERE materi_id = ? AND siswa_id = ?
                           AND skor IS NOT NULL AND deleted_at IS NULL
                         LIMIT 1
-                    ");
+                    ');
                     $subStmt->execute([$work['materi_id'], $studentMap['siswa_id']]);
                     $localSub = $subStmt->fetch();
 
@@ -768,7 +774,7 @@ class GoogleClassroomSyncService
                     if (!$localSub && $kelasId > 0) {
                         $usedIds = $usedLocalSubmissionIdsByWork[$work['id']] ?? [];
                         $localSub = $this->findFallbackGradedSubmissionInKelas(
-                            (int)$work['materi_id'],
+                            (int) $work['materi_id'],
                             $kelasId,
                             $usedIds
                         );
@@ -784,11 +790,11 @@ class GoogleClassroomSyncService
                         $courseId,
                         $work['google_coursework_id'],
                         $gcSubId,
-                        ['grade' => (float)$localSub['skor']]
+                        ['grade' => (float) $localSub['skor']]
                     );
 
                     if ($pushed) {
-                        $usedLocalSubmissionIdsByWork[$work['id']][] = (int)$localSub['id'];
+                        $usedLocalSubmissionIdsByWork[$work['id']][] = (int) $localSub['id'];
 
                         // Upsert sync record
                         $upsertStmt = $this->pdo->prepare("
@@ -806,14 +812,14 @@ class GoogleClassroomSyncService
                             $work['id'],
                             $gcSubId,
                             $gcStudentId,
-                            (float)$localSub['skor'],
+                            (float) $localSub['skor'],
                         ]);
                         $gradesSynced++;
                     } else {
                         $lastError = $this->api->getLastError();
                         $errors[] = 'Gagal push nilai coursework ' . $work['google_coursework_id']
                             . '(HTTP '
-                                  . ($lastError['http_code'] ?? 0) . ")";
+                                  . ($lastError['http_code'] ?? 0) . ')';
                     }
                 }
             } catch (Exception $e) {
@@ -857,7 +863,7 @@ class GoogleClassroomSyncService
             foreach ($excludeSubmissionIds as $idx => $id) {
                 $key = ':exclude_' . $idx;
                 $placeholders[] = $key;
-                $params[$key] = (int)$id;
+                $params[$key] = (int) $id;
             }
             $whereExclude = ' AND s.id NOT IN (' . implode(', ', $placeholders) . ')';
         }
@@ -894,9 +900,9 @@ class GoogleClassroomSyncService
     private function syncGradeToGoogle(array $submission, array $coursework, int $mappingId): bool
     {
         try {
-            $studentId    = $submission['userId'] ?? null;
+            $studentId = $submission['userId'] ?? null;
             $submissionId = $submission['id'] ?? null;
-            $courseId     = $coursework['courseId'] ?? null;
+            $courseId = $coursework['courseId'] ?? null;
             $courseworkId = $coursework['id'] ?? null;
 
             if (!$studentId || !$submissionId || !$courseId || !$courseworkId) {
@@ -904,12 +910,12 @@ class GoogleClassroomSyncService
             }
 
             // Find local siswa by GC user ID
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 SELECT gcs.siswa_id
                 FROM google_classroom_students gcs
                 WHERE gcs.google_user_id = ? AND gcs.google_classroom_mapping_id = ?
                 LIMIT 1
-            ");
+            ');
             $stmt->execute([$studentId, $mappingId]);
             $studentMap = $stmt->fetch();
 
@@ -918,11 +924,11 @@ class GoogleClassroomSyncService
             }
 
             // Find the linked google_classroom_works row
-            $workStmt = $this->pdo->prepare("
+            $workStmt = $this->pdo->prepare('
                 SELECT id, materi_id FROM google_classroom_works
                 WHERE google_coursework_id = ? AND google_classroom_mapping_id = ?
                   AND deleted_at IS NULL LIMIT 1
-            ");
+            ');
             $workStmt->execute([$courseworkId, $mappingId]);
             $work = $workStmt->fetch();
 
@@ -931,12 +937,12 @@ class GoogleClassroomSyncService
             }
 
             // Get local grade from submissions
-            $gradeStmt = $this->pdo->prepare("
+            $gradeStmt = $this->pdo->prepare('
                 SELECT id, skor FROM submissions
                 WHERE materi_id = ? AND siswa_id = ?
                   AND skor IS NOT NULL AND deleted_at IS NULL
                 LIMIT 1
-            ");
+            ');
             $gradeStmt->execute([$work['materi_id'], $studentMap['siswa_id']]);
             $grade = $gradeStmt->fetch();
 
@@ -944,11 +950,11 @@ class GoogleClassroomSyncService
                 return false;
             }
 
-            return (bool)$this->api->gradeSubmission(
+            return (bool) $this->api->gradeSubmission(
                 $courseId,
                 $courseworkId,
                 $submissionId,
-                ['grade' => (float)$grade['skor']]
+                ['grade' => (float) $grade['skor']]
             );
         } catch (Exception $e) {
             return false;
@@ -965,7 +971,7 @@ class GoogleClassroomSyncService
     private function logSyncActivity(string $action, array $data, ?int $mappingId = null): bool
     {
         try {
-            $errors    = $data['errors'] ?? [];
+            $errors = $data['errors'] ?? [];
             $processed = ($data['students_synced'] ?? 0)
                        + ($data['teachers_synced'] ?? 0)
                        + ($data['grades_synced'] ?? 0)
@@ -973,26 +979,26 @@ class GoogleClassroomSyncService
                        + ($data['pushed'] ?? 0)
                        + ($data['students_pushed'] ?? 0)
                        + ($data['teachers_pushed'] ?? 0);
-            $failed    = is_array($errors) ? count($errors) : (int)$errors;
-            $status    = $failed === 0 ? 'success' : ($processed > 0 ? 'partial' : 'failed');
+            $failed = is_array($errors) ? count($errors) : (int) $errors;
+            $status = $failed === 0 ? 'success' : ($processed > 0 ? 'partial' : 'failed');
 
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 INSERT INTO google_classroom_sync_logs
                     (google_classroom_mapping_id, action, status, message,
                      records_processed, records_failed, duration_seconds)
                 VALUES
                     (:mapping_id, :action, :status, :message,
                      :processed, :failed, :duration)
-            ");
+            ');
 
             return $stmt->execute([
                 ':mapping_id' => $mappingId,
-                ':action'     => $action,
-                ':status'     => $status,
-                ':message'    => json_encode($data),
-                ':processed'  => $processed,
-                ':failed'     => $failed,
-                ':duration'   => $data['duration_seconds'] ?? null,
+                ':action' => $action,
+                ':status' => $status,
+                ':message' => json_encode($data),
+                ':processed' => $processed,
+                ':failed' => $failed,
+                ':duration' => $data['duration_seconds'] ?? null,
             ]);
         } catch (Exception $e) {
             return false;
@@ -1008,22 +1014,22 @@ class GoogleClassroomSyncService
     {
         try {
             // Get last sync time
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 SELECT MAX(created_at) as last_sync_at
                 FROM google_classroom_sync_logs
-            ");
+            ');
             $stmt->execute();
             $lastSync = $stmt->fetch();
 
             // Get sync counts (these tables have no deleted_at column)
-            $stmtStudents = $this->pdo->query("
+            $stmtStudents = $this->pdo->query('
                 SELECT COUNT(*) as total FROM google_classroom_students
-            ");
+            ');
             $studentsCount = $stmtStudents->fetch();
 
-            $stmtTeachers = $this->pdo->query("
+            $stmtTeachers = $this->pdo->query('
                 SELECT COUNT(*) as total FROM google_classroom_teachers
-            ");
+            ');
             $teachersCount = $stmtTeachers->fetch();
 
             // Get mapping stats
@@ -1036,10 +1042,10 @@ class GoogleClassroomSyncService
 
             return [
                 'last_sync_at' => $lastSync['last_sync_at'] ?? null,
-                'total_students_synced' => (int)($studentsCount['total'] ?? 0),
-                'total_teachers_synced' => (int)($teachersCount['total'] ?? 0),
-                'total_mappings' => (int)($mappingStats['total'] ?? 0),
-                'mappings_synced' => (int)($mappingStats['synced'] ?? 0)
+                'total_students_synced' => (int) ($studentsCount['total'] ?? 0),
+                'total_teachers_synced' => (int) ($teachersCount['total'] ?? 0),
+                'total_mappings' => (int) ($mappingStats['total'] ?? 0),
+                'mappings_synced' => (int) ($mappingStats['synced'] ?? 0),
             ];
         } catch (Exception $e) {
             return [
@@ -1048,7 +1054,7 @@ class GoogleClassroomSyncService
                 'total_students_synced' => 0,
                 'total_teachers_synced' => 0,
                 'total_mappings' => 0,
-                'mappings_synced' => 0
+                'mappings_synced' => 0,
             ];
         }
     }
@@ -1063,10 +1069,10 @@ class GoogleClassroomSyncService
      */
     public function syncMaterials(array $mapping): array
     {
-        $courseId  = $mapping['google_classroom_id'];
-        $mappingId = (int)$mapping['id'];
-        $pushed    = 0;
-        $errors    = [];
+        $courseId = $mapping['google_classroom_id'];
+        $mappingId = (int) $mapping['id'];
+        $pushed = 0;
+        $errors = [];
 
         // Get published tugas/kuis materi for this kelas
         $materiStmt = $this->pdo->prepare("
@@ -1080,11 +1086,11 @@ class GoogleClassroomSyncService
 
         foreach ($materiList as $materi) {
             // Skip if already pushed to GC for this mapping
-            $existsStmt = $this->pdo->prepare("
+            $existsStmt = $this->pdo->prepare('
                 SELECT id FROM google_classroom_works
                 WHERE materi_id = ? AND google_classroom_mapping_id = ? AND deleted_at IS NULL
                 LIMIT 1
-            ");
+            ');
             $existsStmt->execute([$materi['id'], $mappingId]);
             if ($existsStmt->fetch()) {
                 continue;
@@ -1092,11 +1098,11 @@ class GoogleClassroomSyncService
 
             try {
                 $courseworkData = [
-                    'title'       => $materi['judul'],
+                    'title' => $materi['judul'],
                     'description' => $materi['deskripsi'] ?? '',
-                    'workType'    => 'ASSIGNMENT',
-                    'state'       => 'PUBLISHED',
-                    'max_points'  => 100,
+                    'workType' => 'ASSIGNMENT',
+                    'state' => 'PUBLISHED',
+                    'max_points' => 100,
                 ];
 
                 if (!empty($materi['deadline'])) {
@@ -1107,8 +1113,8 @@ class GoogleClassroomSyncService
                     if ($deadline > new DateTime()) {
                         $courseworkData['due_date'] = $deadline->format('Y-m-d');
                         $courseworkData['due_time'] = [
-                            'hours' => (int)$deadline->format('H'),
-                            'minutes' => (int)$deadline->format('i'),
+                            'hours' => (int) $deadline->format('H'),
+                            'minutes' => (int) $deadline->format('i'),
                         ];
                     }
                 }
@@ -1133,10 +1139,10 @@ class GoogleClassroomSyncService
                     $pushed++;
                 } else {
                     $lastErr = $this->api->getLastError();
-                    $errMsg  = $this->api->getLastErrorMessage();
+                    $errMsg = $this->api->getLastErrorMessage();
                     $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP "
                         . ($lastErr['http_code'] ?? 0)
-                        . ")";
+                        . ')';
                 }
             } catch (Exception $e) {
                 $errors[] = "Materi '{$materi['judul']}': " . $e->getMessage();

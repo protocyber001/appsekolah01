@@ -12,7 +12,7 @@
                 <div class="card-body text-center">
                     <h2 class="card-title mb-2">Pengumuman Hasil Seleksi PPDB</h2>
                     <p class="text-muted small mb-0">
-                        Tahun Ajaran: <?= htmlspecialchars($tahunAjaran ?? '-') ?>
+                        Tahun Ajaran: <?= htmlspecialchars($tahunAjaran ?? '-'); ?>
                     </p>
                 </div>
             </div>
@@ -28,7 +28,7 @@
                 <h5>Pengumuman Belum Diumumkan</h5>
                 <p class="mb-0">
                     Pengumuman hasil seleksi akan diumumkan pada tanggal 
-                    <strong><?= htmlspecialchars($tanggalPengumuman ?? '-') ?></strong>
+                    <strong><?= htmlspecialchars($tanggalPengumuman ?? '-'); ?></strong>
                 </p>
             </div>
         </div>
@@ -44,7 +44,7 @@
                 <p class="mb-3">
                     Silakan login untuk melihat hasil seleksi Anda
                 </p>
-                <a href="<?= url('/ppdb/login') ?>" class="btn btn-primary">
+                <a href="<?= url('/ppdb/login'); ?>" class="btn btn-primary">
                     <i class="fas fa-sign-in-alt"></i> Login Sekarang
                 </a>
             </div>
@@ -70,7 +70,7 @@
                     
                     <!-- Status Badge -->
                     <div class="mb-4 text-center">
-                        <?php 
+                        <?php
                         $targetSeleksiName = $offerTargetSeleksiName ?? '';
                         $isPending = $offerIsPending ?? false;
                         if ($hasilSeleksi['status_seleksi'] === 'cadangan' && $targetSeleksiName !== '' && $isPending) {
@@ -80,23 +80,23 @@
                         } else {
                             $statusBadge = match($hasilSeleksi['status_seleksi']) {
                                 'diterima' => ['success', 'DITERIMA', 'fas fa-check-circle'],
-                                'ditolak'  => ['danger',  'DITOLAK',  'fas fa-times-circle'],
+                                'ditolak' => ['danger',  'DITOLAK',  'fas fa-times-circle'],
                                 'cadangan' => ['warning', 'CADANGAN', 'fas fa-hourglass-half'],
-                                default    => ['secondary', $hasilSeleksi['status_seleksi'], 'fas fa-circle']
+                                default => ['secondary', $hasilSeleksi['status_seleksi'], 'fas fa-circle']
                             };
                         }
                         ?>
-                        <div class="badge badge-<?= $statusBadge[0] ?> badge-lg p-3 mb-3">
-                            <i class="<?= $statusBadge[2] ?> me-2"></i>
+                        <div class="badge badge-<?= $statusBadge[0]; ?> badge-lg p-3 mb-3">
+                            <i class="<?= $statusBadge[2]; ?> me-2"></i>
                             <span style="font-size: 18px; font-weight: bold; white-space: normal;">
-                                <?= $statusBadge[1] ?>
+                                <?= $statusBadge[1]; ?>
                             </span>
                         </div>
                         <?php if ($isPending && $targetSeleksiName !== ''): ?>
                         <div class="mt-1">
                             <small class="text-muted">
                                 Jika ingin menerima tawaran ini silahkan
-                                <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES) ?>">
+                                <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES); ?>">
                                     <i class="fas fa-inbox me-1"></i>Buka Inbox
                                 </a>
                             </small>
@@ -108,17 +108,17 @@
                     <div class="row mb-4">
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold text-muted">Nama Lengkap</label>
-                            <p class="h6"><?= htmlspecialchars($calonSiswa['nama_lengkap'] ?? '-') ?></p>
+                            <p class="h6"><?= htmlspecialchars($calonSiswa['nama_lengkap'] ?? '-'); ?></p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold text-muted">Email</label>
-                            <p class="h6"><?= htmlspecialchars($calonSiswa['email'] ?? '-') ?></p>
+                            <p class="h6"><?= htmlspecialchars($calonSiswa['email'] ?? '-'); ?></p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold text-muted">Nilai Tes</label>
                             <p class="h6">
                                 <?php if (($hasilSeleksi['nilai_akhir'] ?? null) !== null): ?>
-                                    <strong><?= number_format((float)$hasilSeleksi['nilai_akhir'], 2) ?></strong>
+                                    <strong><?= number_format((float) $hasilSeleksi['nilai_akhir'], 2); ?></strong>
                                 <?php else: ?>
                                     <span class="text-muted">-</span>
                                 <?php endif; ?>
@@ -128,7 +128,7 @@
                             <label class="form-label fw-bold text-muted">Ranking</label>
                             <p class="h6">
                                 <?php if ($hasilSeleksi['urutan_rangking'] !== null): ?>
-                                    <strong><?= (int)$hasilSeleksi['urutan_rangking'] ?></strong>
+                                    <strong><?= (int) $hasilSeleksi['urutan_rangking']; ?></strong>
                                 <?php else: ?>
                                     <span class="text-muted">-</span>
                                 <?php endif; ?>
@@ -140,7 +140,7 @@
                     <?php if (!empty($hasilSeleksi['catatan'])): ?>
                     <div class="alert alert-info mt-4">
                         <h6 class="mb-2"><i class="fas fa-sticky-note"></i> Catatan</h6>
-                        <p class="mb-0"><?= nl2br(htmlspecialchars($hasilSeleksi['catatan'])) ?></p>
+                        <p class="mb-0"><?= nl2br(htmlspecialchars($hasilSeleksi['catatan'])); ?></p>
                     </div>
                     <?php endif; ?>
 
@@ -169,18 +169,18 @@
 
                         <!-- Step 2: Pembayaran -->
                         <div class="timeline-item">
-                            <div class="timeline-point timeline-point-<?= $pembayaranStatus === 'verified' ? 'success' : 'warning' ?>">
-                                <i class="fas fa-<?= $pembayaranStatus === 'verified' ? 'check' : 'money-bill' ?>"></i>
+                            <div class="timeline-point timeline-point-<?= $pembayaranStatus === 'verified' ? 'success' : 'warning'; ?>">
+                                <i class="fas fa-<?= $pembayaranStatus === 'verified' ? 'check' : 'money-bill'; ?>"></i>
                             </div>
                             <div class="timeline-content">
                                 <h6 class="mb-1">Pembayaran Biaya Pendaftaran</h6>
                                 <p class="text-muted small mb-2">
-                                    Nominal: <strong><?= number_format($nominalPembayaran ?? 0, 0, ',', '.') ?></strong>
+                                    Nominal: <strong><?= number_format($nominalPembayaran ?? 0, 0, ',', '.'); ?></strong>
                                 </p>
                                 <?php if ($pembayaranStatus === 'verified'): ?>
                                 <span class="badge bg-success">Sudah Dibayar</span>
                                 <?php elseif ($pembayaranStatus === 'pending'): ?>
-                                <a href="<?= url('/ppdb/pembayaran') ?>" class="btn btn-sm btn-primary">
+                                <a href="<?= url('/ppdb/pembayaran'); ?>" class="btn btn-sm btn-primary">
                                     <i class="fas fa-credit-card"></i> Lanjut Pembayaran
                                 </a>
                                 <?php else: ?>
@@ -200,7 +200,7 @@
                                     Finalisasi pendaftaran dan penerimaan sebagai siswa baru
                                 </p>
                                 <?php if ($pembayaranStatus === 'verified'): ?>
-                                <a href="<?= url('/ppdb/registrasi-ulang') ?>" class="btn btn-sm btn-success">
+                                <a href="<?= url('/ppdb/registrasi-ulang'); ?>" class="btn btn-sm btn-success">
                                     <i class="fas fa-check-circle"></i> Registrasi Ulang
                                 </a>
                                 <?php else: ?>
@@ -253,15 +253,15 @@
                     <ul class="list-unstyled small">
                         <li class="mb-2">
                             <i class="fas fa-phone"></i> 
-                            <strong><?= htmlspecialchars($hcPhone ?? '(Hubungi Admin)') ?></strong>
+                            <strong><?= htmlspecialchars($hcPhone ?? '(Hubungi Admin)'); ?></strong>
                         </li>
                         <li class="mb-2">
                             <i class="fas fa-envelope"></i>
-                            <strong><?= htmlspecialchars($hcEmail ?? 'admin@sekolah.id') ?></strong>
+                            <strong><?= htmlspecialchars($hcEmail ?? 'admin@sekolah.id'); ?></strong>
                         </li>
                         <li>
                             <i class="fas fa-map-marker-alt"></i>
-                            <strong><?= htmlspecialchars($hcAddress ?? 'Kantor Sekolah') ?></strong>
+                            <strong><?= htmlspecialchars($hcAddress ?? 'Kantor Sekolah'); ?></strong>
                         </li>
                     </ul>
                 </div>

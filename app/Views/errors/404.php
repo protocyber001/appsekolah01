@@ -4,7 +4,6 @@
  * View: 404 Not Found Error Page
  * Ditampilkan ketika URL tidak ditemukan
  */
-
 http_response_code(404);
 ?>
 <!DOCTYPE html>
@@ -13,8 +12,8 @@ http_response_code(404);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>404 — Halaman Tidak Ditemukan — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+    <title>404 — Halaman Tidak Ditemukan — <?= htmlspecialchars(APP_NAME); ?></title>
+    <link rel="stylesheet" href="<?= asset('css/app.css'); ?>">
     <style>
         #content {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -63,7 +62,7 @@ http_response_code(404);
             <span class="error-icon">🔍</span>
             <h1 class="error-title">404 — Halaman Tidak Ditemukan</h1>
             <div class="error-code">HTTP 404</div>
-            <p class="error-message"><?= htmlspecialchars('Halaman yang Anda cari tidak ada atau sudah dipindahkan.') ?></p>
+            <p class="error-message"><?= htmlspecialchars('Halaman yang Anda cari tidak ada atau sudah dipindahkan.'); ?></p>
             <a href="/dashboard" class="btn-back">← Kembali ke Dashboard</a>
         </div>
     </div>

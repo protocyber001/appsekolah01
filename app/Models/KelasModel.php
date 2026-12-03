@@ -10,20 +10,19 @@
  *
  * Relasi siswa via siswa_kelas pivot table dengan tahun_ajaran_id
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class KelasModel extends Model
 {
     protected string $table = 'kelas';
     protected string $pk = 'id';
     protected bool $softDelete = true;
-/**
- * Ambil semua kelas dengan jumlah siswa (filter tahun ajaran AKTIF)
- *
- * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
- *
- * @return array
- */
+    /**
+     * Ambil semua kelas dengan jumlah siswa (filter tahun ajaran AKTIF)
+     *
+     * @param int|null $tahunAjaranId Jika null, ambil tahun ajaran aktif
+     *
+     * @return array
+     */
     public function getAllWithJumlahSiswa(?int $tahunAjaranId = null): array
     {
         // Jika tahun ajaran tidak diberikan, ambil yang aktif
@@ -37,7 +36,7 @@ class KelasModel extends Model
             return [];
         }
 
-        $sql = "
+        $sql = '
             SELECT
                 k.id,
                 k.nama_kelas,
@@ -54,7 +53,7 @@ class KelasModel extends Model
             WHERE k.deleted_at IS NULL
             GROUP BY k.id
             ORDER BY k.tingkat ASC, k.nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
         return $stmt->fetchAll();
@@ -67,11 +66,11 @@ class KelasModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $sql = "
+        $sql = '
             SELECT id, tahun, semester, is_active
             FROM tahun_ajaran
             ORDER BY tahun DESC, semester DESC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -84,12 +83,12 @@ class KelasModel extends Model
      */
     public function getTahunAjaranAktif(): array|false
     {
-        $sql = "
+        $sql = '
             SELECT id, tahun, semester, is_active
             FROM tahun_ajaran
             WHERE is_active = 1
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetch() ?: false;
@@ -116,18 +115,18 @@ class KelasModel extends Model
             return 0;
         }
 
-        $sql = "
+        $sql = '
             SELECT COUNT(*) AS total
             FROM siswa_kelas sk
             INNER JOIN siswa s ON sk.siswa_id = s.id
             WHERE sk.kelas_id = :kelas_id
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND s.deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return (int) $stmt->fetch()['total'];
     }
@@ -153,7 +152,7 @@ class KelasModel extends Model
             return [];
         }
 
-        $sql = "
+        $sql = '
             SELECT
                 s.id,
                 s.nisn,
@@ -169,11 +168,11 @@ class KelasModel extends Model
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND s.deleted_at IS NULL
             ORDER BY u.nama_lengkap ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -189,22 +188,22 @@ class KelasModel extends Model
      */
     public function isDuplicate(string $namaKelas, string $tingkat, ?int $excludeId = null): bool
     {
-        $sql = "
+        $sql = '
             SELECT id FROM kelas
             WHERE nama_kelas = :nama_kelas
             AND tingkat = :tingkat
             AND deleted_at IS NULL
-        ";
+        ';
         $params = [
             ':nama_kelas' => $namaKelas,
             ':tingkat' => $tingkat,
         ];
         if ($excludeId !== null) {
-            $sql .= " AND id != :exclude_id";
+            $sql .= ' AND id != :exclude_id';
             $params[':exclude_id'] = $excludeId;
         }
 
-        $sql .= " LIMIT 1";
+        $sql .= ' LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch() !== false;
@@ -217,7 +216,7 @@ class KelasModel extends Model
      */
     public function countAktifKelas(): int
     {
-        $sql = "SELECT COUNT(*) AS total FROM kelas WHERE deleted_at IS NULL";
+        $sql = 'SELECT COUNT(*) AS total FROM kelas WHERE deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return (int) $stmt->fetch()['total'];
@@ -232,7 +231,7 @@ class KelasModel extends Model
      */
     public function searchKelas(string $keyword): array
     {
-        $sql = "
+        $sql = '
             SELECT
                 k.id,
                 k.nama_kelas,
@@ -248,10 +247,10 @@ class KelasModel extends Model
             AND (k.nama_kelas LIKE :keyword OR k.jurusan LIKE :keyword2)
             GROUP BY k.id
             ORDER BY k.tingkat ASC, k.nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':keyword'  => '%' . $keyword . '%',
+            ':keyword' => '%' . $keyword . '%',
             ':keyword2' => '%' . $keyword . '%',
         ]);
         return $stmt->fetchAll();
@@ -268,19 +267,19 @@ class KelasModel extends Model
      */
     public function getKelasSederajat(string $tingkat, ?int $excludeKelasId = null): array
     {
-        $sql = "
+        $sql = '
             SELECT id, nama_kelas, tingkat, jurusan, kapasitas
             FROM kelas
             WHERE tingkat = :tingkat
             AND deleted_at IS NULL
-        ";
+        ';
         $params = [':tingkat' => $tingkat];
         if ($excludeKelasId) {
-            $sql .= " AND id != :exclude_id";
+            $sql .= ' AND id != :exclude_id';
             $params[':exclude_id'] = $excludeKelasId;
         }
 
-        $sql .= " ORDER BY nama_kelas ASC";
+        $sql .= ' ORDER BY nama_kelas ASC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -310,20 +309,20 @@ class KelasModel extends Model
 
         $page = max(1, $page);
         $params = [];
-        $where = ["k.deleted_at IS NULL"];
+        $where = ['k.deleted_at IS NULL'];
         if (!empty($search)) {
-            $where[] = "(k.nama_kelas LIKE :search OR k.jurusan LIKE :search2)";
-            $params[':search']  = '%' . $search . '%';
+            $where[] = '(k.nama_kelas LIKE :search OR k.jurusan LIKE :search2)';
+            $params[':search'] = '%' . $search . '%';
             $params[':search2'] = '%' . $search . '%';
         }
 
         $sqlWhere = implode(' AND ', $where);
-// Count total
+        // Count total
         $sqlCount = "SELECT COUNT(*) AS total FROM kelas k WHERE {$sqlWhere}";
         $stmtCount = $this->pdo->prepare($sqlCount);
         $stmtCount->execute($params);
         $total = (int) $stmtCount->fetch()['total'];
-// Data query — filter siswa berdasarkan tahun ajaran aktif
+        // Data query — filter siswa berdasarkan tahun ajaran aktif
         if ($tahunAjaranId > 0) {
             $sql = "
                 SELECT
@@ -345,7 +344,7 @@ class KelasModel extends Model
             ";
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
         } else {
-        // Fallback jika tidak ada tahun ajaran aktif
+            // Fallback jika tidak ada tahun ajaran aktif
             $sql = "
                 SELECT
                     k.id,
@@ -371,10 +370,10 @@ class KelasModel extends Model
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         return [
-            'data'      => $stmt->fetchAll(),
-            'total'     => $total,
-            'page'      => $page,
-            'per_page'  => $perPage,
+            'data' => $stmt->fetchAll(),
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
             'last_page' => (int) ceil($total / $perPage),
         ];
     }
@@ -401,7 +400,7 @@ class KelasModel extends Model
             return [];
         }
 
-        $sql = "
+        $sql = '
             SELECT
                 k.id,
                 k.nama_kelas,
@@ -417,11 +416,11 @@ class KelasModel extends Model
             AND k.deleted_at IS NULL
             AND wk.deleted_at IS NULL
             ORDER BY k.tingkat ASC, k.nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':guru_id' => $guruId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

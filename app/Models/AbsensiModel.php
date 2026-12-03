@@ -11,21 +11,20 @@
  * ✓ users.nama_lengkap (BUKAN users.nama)
  * ✓ kelas.nama_kelas (BUKAN kelas.nama)
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class AbsensiModel extends Model
 {
     protected string $table = 'absensi_siswa';
     protected bool $softDelete = true;
-/**
- * Ambil semua siswa di kelas dengan status absensi hari tertentu
- *
- * @param int $kelasId ID kelas
- * @param string $tanggal Format Y-m-d
- * @param int $tahunAjaranId ID tahun ajaran
- *
- * @return array
- */
+    /**
+     * Ambil semua siswa di kelas dengan status absensi hari tertentu
+     *
+     * @param int $kelasId ID kelas
+     * @param string $tanggal Format Y-m-d
+     * @param int $tahunAjaranId ID tahun ajaran
+     *
+     * @return array
+     */
     public function getByKelasAndTanggal(int $kelasId, string $tanggal, int $tahunAjaranId): array
     {
         $sql = "
@@ -57,7 +56,7 @@ class AbsensiModel extends Model
             'kelas_id_ab' => $kelasId,
             'kelas_id_sk' => $kelasId,
             'tanggal' => $tanggal,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -85,7 +84,7 @@ class AbsensiModel extends Model
         $stmt->execute([
             'kelas_id' => $kelasId,
             'tanggal' => $tanggal,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         $result = $stmt->fetch();
         return $result['jumlah'] > 0;
@@ -105,7 +104,7 @@ class AbsensiModel extends Model
         string $hari,
         int $tahunAjaranId,
     ): array|false {
-        $sql = "
+        $sql = '
             SELECT 
                 jp.guru_id,
                 u.nama_lengkap AS nama_guru
@@ -119,12 +118,12 @@ class AbsensiModel extends Model
             AND g.deleted_at IS NULL
             ORDER BY jp.jam_mulai ASC
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'kelas_id' => $kelasId,
             'hari' => $hari,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch();
     }
@@ -161,9 +160,9 @@ class AbsensiModel extends Model
         ");
         $stmt->execute([
             ':siswa_id' => $siswaId,
-            ':tanggal'  => $tanggal,
+            ':tanggal' => $tanggal,
             ':kelas_id' => $kelasId,
-            ':ta_id'    => $tahunAjaranId,
+            ':ta_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: false;
     }
@@ -211,14 +210,14 @@ class AbsensiModel extends Model
                 )
             ");
             $stmt->execute([
-                ':siswa_id'       => $data['siswa_id'],
-                ':kelas_id'       => $data['kelas_id'],
-                ':ta_id'          => $data['tahun_ajaran_id'],
-                ':tanggal'        => $data['tanggal'],
+                ':siswa_id' => $data['siswa_id'],
+                ':kelas_id' => $data['kelas_id'],
+                ':ta_id' => $data['tahun_ajaran_id'],
+                ':tanggal' => $data['tanggal'],
                 ':scan_device_id' => $data['scan_device_id'],
-                ':piket_guru_id'  => $data['piket_guru_id'] ?? null,
+                ':piket_guru_id' => $data['piket_guru_id'] ?? null,
             ]);
-            return (int)$this->pdo->lastInsertId();
+            return (int) $this->pdo->lastInsertId();
         } catch (\Exception $e) {
             error_log('AbsensiModel::checkInByQr error: ' . $e->getMessage());
             return false;
@@ -247,22 +246,22 @@ class AbsensiModel extends Model
     ): bool {
         try {
             $this->pdo->beginTransaction();
-// Soft delete absensi lama hari ini jika ada
-            $sqlDelete = "
+            // Soft delete absensi lama hari ini jika ada
+            $sqlDelete = '
                 UPDATE absensi_siswa
                 SET deleted_at = NOW(),
                     deleted_by = :deleted_by
                 WHERE kelas_id = :kelas_id
                 AND tanggal = :tanggal
                 AND deleted_at IS NULL
-            ";
+            ';
             $stmtDelete = $this->pdo->prepare($sqlDelete);
             $stmtDelete->execute([
                 'kelas_id' => $kelasId,
                 'tanggal' => $tanggal,
-                'deleted_by' => $inputBy
+                'deleted_by' => $inputBy,
             ]);
-// INSERT batch absensi baru
+            // INSERT batch absensi baru
             $sqlInsert = "
                 INSERT INTO absensi_siswa (
                     tipe_absensi, siswa_id, kelas_id, tahun_ajaran_id,
@@ -280,7 +279,7 @@ class AbsensiModel extends Model
                     'tahun_ajaran_id' => $tahunAjaranId,
                     'tanggal' => $tanggal,
                     'status' => $absensi['status'],
-                    'keterangan' => $absensi['keterangan'] ?? ''
+                    'keterangan' => $absensi['keterangan'] ?? '',
                 ]);
             }
 
@@ -304,7 +303,7 @@ class AbsensiModel extends Model
      */
     public function getRekapHarian(int $kelasId, string $tanggal, int $tahunAjaranId): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id AS siswa_id,
                 u.nama_lengkap,
@@ -321,12 +320,12 @@ class AbsensiModel extends Model
             AND ab.deleted_at IS NULL
             AND s.deleted_at IS NULL
             ORDER BY u.nama_lengkap ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'kelas_id' => $kelasId,
             'tanggal' => $tanggal,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -377,7 +376,7 @@ class AbsensiModel extends Model
             'bulan' => $bulan,
             'tahun' => $tahun,
             'tahun_ajaran_id' => $tahunAjaranId,
-            'tahun_ajaran_id_ab' => $tahunAjaranId
+            'tahun_ajaran_id_ab' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -420,7 +419,7 @@ class AbsensiModel extends Model
             'kelas_id_ab' => $kelasId,
             'kelas_id_sk' => $kelasId,
             'tahun_ajaran_id_ab' => $tahunAjaranId,
-            'tahun_ajaran_id_sk' => $tahunAjaranId
+            'tahun_ajaran_id_sk' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll();
     }
@@ -450,14 +449,14 @@ class AbsensiModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'siswa_id' => $siswaId,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch() ?: [
             'hadir' => 0,
             'sakit' => 0,
             'izin' => 0,
             'alpa' => 0,
-            'total_hari' => 0
+            'total_hari' => 0,
         ];
     }
 
@@ -489,7 +488,7 @@ class AbsensiModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'tanggal' => $tanggal,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         $result = [];
         while ($row = $stmt->fetch()) {
@@ -498,7 +497,7 @@ class AbsensiModel extends Model
                 'sakit' => (int) $row['sakit'],
                 'izin' => (int) $row['izin'],
                 'alpa' => (int) $row['alpa'],
-                'total_absen' => (int) $row['total_absen']
+                'total_absen' => (int) $row['total_absen'],
             ];
         }
 
@@ -537,14 +536,14 @@ class AbsensiModel extends Model
         $stmt->execute([
             'kelas_id' => $kelasId,
             'tanggal' => $tanggal,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch() ?: [
             'hadir' => 0,
             'sakit' => 0,
             'izin' => 0,
             'alpa' => 0,
-            'total' => 0
+            'total' => 0,
         ];
     }
 
@@ -565,7 +564,7 @@ class AbsensiModel extends Model
         string $tipe = 'bulanan',
     ): array {
         if ($tipe === 'semester') {
-// Rekap semester: tidak filter bulan/tahun
+            // Rekap semester: tidak filter bulan/tahun
             $sql = "
                 SELECT 
                     k.id AS kelas_id,
@@ -588,10 +587,10 @@ class AbsensiModel extends Model
             ";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
-                'tahun_ajaran_id' => $tahunAjaranId
+                'tahun_ajaran_id' => $tahunAjaranId,
             ]);
         } else {
-        // Rekap bulanan: filter bulan dan tahun
+            // Rekap bulanan: filter bulan dan tahun
             $sql = "
                 SELECT 
                     k.id AS kelas_id,
@@ -618,7 +617,7 @@ class AbsensiModel extends Model
             $stmt->execute([
                 'bulan' => $bulan,
                 'tahun' => $tahun,
-                'tahun_ajaran_id' => $tahunAjaranId
+                'tahun_ajaran_id' => $tahunAjaranId,
             ]);
         }
 
@@ -655,7 +654,7 @@ class AbsensiModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tahun' => $tahun,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
@@ -741,18 +740,18 @@ class AbsensiModel extends Model
      */
     public function getBySiswaAndTanggal(int $siswaId, string $tanggal): ?array
     {
-        $sql = "
+        $sql = '
             SELECT *
             FROM absensi_siswa
             WHERE siswa_id = :siswa_id
             AND DATE(tanggal) = :tanggal
             AND deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':siswa_id' => $siswaId,
-            ':tanggal' => $tanggal
+            ':tanggal' => $tanggal,
         ]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
     }
@@ -766,7 +765,7 @@ class AbsensiModel extends Model
      */
     public function getSiswaDetailForAbsensi(int $siswaId): ?array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id,
                 u.nama_lengkap,
@@ -782,7 +781,7 @@ class AbsensiModel extends Model
             WHERE s.id = :siswa_id
             AND s.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':siswa_id' => $siswaId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -817,7 +816,7 @@ class AbsensiModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }

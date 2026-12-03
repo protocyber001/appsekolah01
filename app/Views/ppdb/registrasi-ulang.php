@@ -40,31 +40,31 @@
                     <div class="row mb-3">
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Nama Lengkap</label>
-                            <p><?= htmlspecialchars($calonSiswa['nama_lengkap']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['nama_lengkap']); ?></p>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Email</label>
-                            <p><?= htmlspecialchars($calonSiswa['email']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['email']); ?></p>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Tanggal Lahir</label>
-                            <p><?= date('d/m/Y', strtotime($calonSiswa['tanggal_lahir'])) ?></p>
+                            <p><?= date('d/m/Y', strtotime($calonSiswa['tanggal_lahir'])); ?></p>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Jenis Kelamin</label>
-                            <p><?= $calonSiswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?></p>
+                            <p><?= $calonSiswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan'; ?></p>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Tempat Lahir</label>
-                            <p><?= htmlspecialchars($calonSiswa['tempat_lahir']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['tempat_lahir']); ?></p>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">No HP</label>
-                            <p><?= htmlspecialchars($calonSiswa['no_hp']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['no_hp']); ?></p>
                         </div>
                     </div>
                 </div>
@@ -76,8 +76,8 @@
                     <h5 class="card-title mb-0">Data Pendaftaran Siswa Baru</h5>
                 </div>
                 <div class="card-body">
-                    <form id="formRegistrasiUlang" method="POST" action="<?= url('/ppdb/registrasi-ulang/finalize') ?>" novalidate>
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                    <form id="formRegistrasiUlang" method="POST" action="<?= url('/ppdb/registrasi-ulang/finalize'); ?>" novalidate>
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
 
                         <!-- Kelas -->
                         <div class="mb-4">
@@ -87,9 +87,9 @@
                             <select class="form-select form-select-lg" id="kelas_id" name="kelas_id" required>
                                 <option value="">-- Pilih Kelas --</option>
                                 <?php foreach ($kelasList ?? [] as $kelas): ?>
-                                <option value="<?= (int)$kelas['id'] ?>">
-                                    <?= htmlspecialchars($kelas['nama_kelas']) ?> 
-                                    (<?= htmlspecialchars($kelas['tahun_ajaran']) ?>)
+                                <option value="<?= (int) $kelas['id']; ?>">
+                                    <?= htmlspecialchars($kelas['nama_kelas']); ?> 
+                                    (<?= htmlspecialchars($kelas['tahun_ajaran']); ?>)
                                 </option>
                                 <?php endforeach; ?>
                             </select>
@@ -103,7 +103,7 @@
                             </label>
                             <div class="input-group input-group-lg">
                                 <input type="text" class="form-control" id="nisn" name="nisn" 
-                                       value="<?= htmlspecialchars($autoNisn ?? '') ?>" 
+                                       value="<?= htmlspecialchars($autoNisn ?? ''); ?>" 
                                        placeholder="Auto-generated" readonly />
                                 <button type="button" class="btn btn-outline-secondary" id="btnRegeneratNisn" title="Generate ulang">
                                     <i class="fas fa-sync"></i>
@@ -120,7 +120,7 @@
                             </label>
                             <div class="input-group input-group-lg">
                                 <input type="text" class="form-control" id="nis" name="nis" 
-                                       value="<?= htmlspecialchars($autoNis ?? '') ?>" 
+                                       value="<?= htmlspecialchars($autoNis ?? ''); ?>" 
                                        placeholder="Auto-generated" readonly />
                                 <button type="button" class="btn btn-outline-secondary" id="btnRegeneratNis" title="Generate ulang">
                                     <i class="fas fa-sync"></i>
@@ -148,7 +148,7 @@
                             <button type="submit" class="btn btn-success btn-lg" id="btnSubmit">
                                 <i class="fas fa-check-circle"></i> Finalisasi Registrasi
                             </button>
-                            <a href="<?= url('/ppdb/pengumuman') ?>" class="btn btn-secondary">
+                            <a href="<?= url('/ppdb/pengumuman'); ?>" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left"></i> Kembali
                             </a>
                         </div>
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Regenerate NISN
     document.getElementById('btnRegeneratNisn').addEventListener('click', async function() {
         try {
-            const response = await Api.post('<?= url('/api/ppdb/generate-nisn') ?>', {});
+            const response = await Api.post('<?= url('/api/ppdb/generate-nisn'); ?>', {});
             if (response.success) {
                 document.getElementById('nisn').value = response.data.nisn;
             } else {
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         try {
-            const response = await Api.post('<?= url('/api/ppdb/generate-nis') ?>', {
+            const response = await Api.post('<?= url('/api/ppdb/generate-nis'); ?>', {
                 kelas_id: kelasId
             });
             if (response.success) {
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!this.value) return;
         
         try {
-            const response = await Api.post('<?= url('/api/ppdb/generate-nis') ?>', {
+            const response = await Api.post('<?= url('/api/ppdb/generate-nis'); ?>', {
                 kelas_id: this.value
             });
             if (response.success) {
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.success) {
                 UI.toast('Registrasi berhasil! Anda sekarang menjadi siswa aktif.', 'success');
                 setTimeout(() => {
-                    window.location.href = '<?= url('/ppdb/dashboard') ?>';
+                    window.location.href = '<?= url('/ppdb/dashboard'); ?>';
                 }, 2000);
             } else {
                 UI.toast(result.message || 'Gagal menyelesaikan registrasi', 'error');

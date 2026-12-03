@@ -12,8 +12,7 @@
  * ✓ Semua query via Model
  * ✓ Semua output via view() atau Response::json()
  * ═══════════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class WaliKelasController extends Controller
 {
     private WaliKelasModel $waliKelasModel;
@@ -37,7 +36,7 @@ class WaliKelasController extends Controller
      * Returns false if guru is not homeroom teacher
      *
      * @return array|false
-*/
+     */
     private function getCurrentWaliKelas(): array|false
     {
         $guru = $this->authUser();
@@ -61,7 +60,7 @@ class WaliKelasController extends Controller
     /**
      * Dashboard Wali Kelas
      * Route: GET /wali-kelas/dashboard
-*/
+     */
     public function dashboard(): void
     {
         $this->requireAuth();
@@ -71,7 +70,7 @@ class WaliKelasController extends Controller
             http_response_code(403);
             $this->view('errors/403', [
                 'message' => 'Anda bukan wali kelas atau tidak memiliki kelas yang diampu di '
-                    . 'tahun ajaran aktif'
+                    . 'tahun ajaran aktif',
             ]);
             return;
         }
@@ -81,12 +80,12 @@ class WaliKelasController extends Controller
             $waliKelas['kelas_id'],
             $waliKelas['tahun_ajaran_id'],
         );
-// Get today's attendance stats (simplified)
+        // Get today's attendance stats (simplified)
         $absensiHariIni = [
             'hadir' => 0,
             'izin' => 0,
             'sakit' => 0,
-            'alfa' => 0
+            'alfa' => 0,
         ];
 
         // Get recent students (max 5)
@@ -102,15 +101,15 @@ class WaliKelasController extends Controller
             'absensiHariIni' => $absensiHariIni,
             'siswaKelas' => $siswaKelas,
             'breadcrumbs' => [
-                ['label' => 'Dashboard Wali Kelas', 'url' => null]
-            ]
+                ['label' => 'Dashboard Wali Kelas', 'url' => null],
+            ],
         ], ['wali-kelas']);
     }
 
     /**
      * Daftar Siswa di Kelas Wali
      * Route: GET /wali-kelas/siswa
-*/
+     */
     public function siswa(): void
     {
         $this->requireAuth();
@@ -122,11 +121,11 @@ class WaliKelasController extends Controller
         }
 
         // Pagination
-        $page = (int)$this->getQuery('page', 1);
+        $page = (int) $this->getQuery('page', 1);
         $perPage = 20;
-// Search filter
+        // Search filter
         $cari = trim($this->getQuery('cari', ''));
-// Get students
+        // Get students
         if ($cari !== '') {
             $allSiswa = $this->siswaModel->search(
                 $cari,
@@ -141,7 +140,7 @@ class WaliKelasController extends Controller
         }
         $totalSiswa = count($allSiswa);
         $siswaList = array_slice($allSiswa, ($page - 1) * $perPage, $perPage);
-        $totalPages = (int)ceil($totalSiswa / $perPage);
+        $totalPages = (int) ceil($totalSiswa / $perPage);
         $this->view('wali-kelas/siswa', [
             'title' => '👥 Daftar Siswa Kelas ' . htmlspecialchars(
                 $waliKelas['nama_kelas'],
@@ -156,15 +155,15 @@ class WaliKelasController extends Controller
             'cari' => $cari,
             'breadcrumbs' => [
                 ['label' => 'Wali Kelas', 'url' => url('/wali-kelas/dashboard')],
-                ['label' => 'Daftar Siswa', 'url' => null]
-            ]
+                ['label' => 'Daftar Siswa', 'url' => null],
+            ],
         ], ['wali-kelas']);
     }
 
     /**
      * Detail Siswa
      * Route: GET /wali-kelas/siswa/{id}
-*/
+     */
     public function siswaDetail(int $siswaId): void
     {
         $this->requireAuth();
@@ -177,7 +176,7 @@ class WaliKelasController extends Controller
 
         // Verify siswa is in this class
         $siswa = $this->siswaModel->findByIdWithDetail($siswaId);
-        if (!$siswa || (int)$siswa['kelas_id'] !== (int)$waliKelas['kelas_id']) {
+        if (!$siswa || (int) $siswa['kelas_id'] !== (int) $waliKelas['kelas_id']) {
             http_response_code(404);
             return;
         }
@@ -202,8 +201,8 @@ class WaliKelasController extends Controller
         }
 
         // Get kelas info (already available in $siswa from findByIdWithDetail)
-        $kelas = (array)$siswa;
-// Use siswa data which includes kelas info
+        $kelas = (array) $siswa;
+        // Use siswa data which includes kelas info
 
         $this->view('wali-kelas/siswa-detail', [
             'title' => '👤 Detail Siswa: ' . htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES),
@@ -220,15 +219,15 @@ class WaliKelasController extends Controller
                         $siswa['nama_lengkap'],
                         ENT_QUOTES
                     ), 'url' => null,
-                ]
-            ]
+                ],
+            ],
         ], ['wali-kelas']);
     }
 
     /**
      * Absensi Kelas
      * Route: GET /wali-kelas/absensi
-*/
+     */
     public function absensi(): void
     {
         $this->requireAuth();
@@ -240,9 +239,9 @@ class WaliKelasController extends Controller
         }
 
         // Filters
-        $bulan = (int)$this->getQuery('bulan', date('m'));
-        $tahun = (int)$this->getQuery('tahun', date('Y'));
-// Get absensi data for class
+        $bulan = (int) $this->getQuery('bulan', date('m'));
+        $tahun = (int) $this->getQuery('tahun', date('Y'));
+        // Get absensi data for class
         $absensiData = $this->absensiModel->getRekapBulanan(
             $waliKelas['kelas_id'],
             $bulan,
@@ -257,15 +256,15 @@ class WaliKelasController extends Controller
             'tahun' => $tahun,
             'breadcrumbs' => [
                 ['label' => 'Wali Kelas', 'url' => url('/wali-kelas/dashboard')],
-                ['label' => 'Absensi', 'url' => null]
-            ]
+                ['label' => 'Absensi', 'url' => null],
+            ],
         ], ['wali-kelas']);
     }
 
     /**
      * Nilai Kelas
      * Route: GET /wali-kelas/nilai
-*/
+     */
     public function nilai(): void
     {
         $this->requireAuth();
@@ -277,8 +276,8 @@ class WaliKelasController extends Controller
         }
 
         // Filter by mapel
-        $mapelId = (int)$this->getQuery('mapel_id', 0);
-// Get nilai data for class
+        $mapelId = (int) $this->getQuery('mapel_id', 0);
+        // Get nilai data for class
         if ($mapelId > 0) {
             $nilaiData = $this->nilaiModel->getNilaiSiswaByKelasMapel(
                 $waliKelas['kelas_id'],
@@ -306,8 +305,8 @@ class WaliKelasController extends Controller
             'selectedMapelId' => $mapelId,
             'breadcrumbs' => [
                 ['label' => 'Wali Kelas', 'url' => url('/wali-kelas/dashboard')],
-                ['label' => 'Nilai', 'url' => null]
-            ]
+                ['label' => 'Nilai', 'url' => null],
+            ],
         ], ['wali-kelas']);
     }
 }

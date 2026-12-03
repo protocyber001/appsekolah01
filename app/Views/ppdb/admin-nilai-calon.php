@@ -4,26 +4,26 @@
  */
 ?>
 
-<div class="container-fluid mt-4" id="ppdbNilaiApp" data-seleksi-id="<?= (int)($seleksi['id'] ?? 0) ?>" data-read-only="<?= ($isSeleksiClosed ?? false) ? '1' : '0' ?>">
+<div class="container-fluid mt-4" id="ppdbNilaiApp" data-seleksi-id="<?= (int) ($seleksi['id'] ?? 0); ?>" data-read-only="<?= ($isSeleksiClosed ?? false) ? '1' : '0'; ?>">
     <?php include APP_PATH . '/Views/partials/ppdb_admin_nav.php'; ?>
 
     <div class="row mb-4">
         <div class="col-md-8">
             <h2 class="page-title mb-0"><i class="fas fa-clipboard-check"></i> Input Nilai PPDB</h2>
             <p class="text-muted mt-2 mb-0">
-                Periode: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-') ?></strong> |
-                Total calon: <strong><?= number_format((int)($total ?? 0)) ?></strong>
+                Periode: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-'); ?></strong> |
+                Total calon: <strong><?= number_format((int) ($total ?? 0)); ?></strong>
             </p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <?php $exportQs = http_build_query(['seleksi_id' => (int)($seleksiId ?? ($seleksi['id'] ?? 0)), 'search' => $search ?? '', 'status' => $status ?? '', 'has_prestasi' => ($hasPrestasi ?? false) ? '1' : '0', 'has_belum_input' => ($hasBelumInput ?? false) ? '1' : '0']); ?>
-            <a href="<?= htmlspecialchars(url('/admin/ppdb/nilai/export') . '?' . $exportQs) ?>" class="btn btn-outline-success">
+            <?php $exportQs = http_build_query(['seleksi_id' => (int) ($seleksiId ?? ($seleksi['id'] ?? 0)), 'search' => $search ?? '', 'status' => $status ?? '', 'has_prestasi' => ($hasPrestasi ?? false) ? '1' : '0', 'has_belum_input' => ($hasBelumInput ?? false) ? '1' : '0']); ?>
+            <a href="<?= htmlspecialchars(url('/admin/ppdb/nilai/export') . '?' . $exportQs); ?>" class="btn btn-outline-success">
                 <i class="fas fa-file-csv"></i> Export CSV
             </a>
-            <button type="button" class="btn btn-outline-primary" id="btnGenerateNilai" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+            <button type="button" class="btn btn-outline-primary" id="btnGenerateNilai" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                 <i class="fas fa-cogs"></i> Generate Nilai
             </button>
-            <button type="button" class="btn btn-primary" id="btnGenerateNilaiForce" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+            <button type="button" class="btn btn-primary" id="btnGenerateNilaiForce" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                 <i class="fas fa-sync-alt"></i> Generate Ulang (--force)
             </button>
         </div>
@@ -38,19 +38,19 @@
 
     <div class="card card-filter mb-4">
         <div class="card-body">
-            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/nilai')) ?>" class="row g-3" id="filterForm">
+            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/nilai')); ?>" class="row g-3" id="filterForm">
                 <div class="col-md-3">
                     <label for="seleksi_id" class="form-label">Periode Seleksi</label>
                     <select class="form-select" id="seleksi_id" name="seleksi_id">
                         <?php foreach (($seleksiList ?? []) as $item): ?>
                             <?php
-                                $sid = (int)($item['id'] ?? 0);
-                                $labelNama = trim((string)($item['nama'] ?? ('Periode #' . $sid)));
-                                $labelStatus = strtoupper((string)($item['status'] ?? '-'));
-                                $labelTgl = trim((string)($item['tanggal_mulai'] ?? '')) . ' s/d ' . trim((string)($item['tanggal_selesai'] ?? ''));
+                                $sid = (int) ($item['id'] ?? 0);
+                            $labelNama = trim((string) ($item['nama'] ?? ('Periode #' . $sid)));
+                            $labelStatus = strtoupper((string) ($item['status'] ?? '-'));
+                            $labelTgl = trim((string) ($item['tanggal_mulai'] ?? '')) . ' s/d ' . trim((string) ($item['tanggal_selesai'] ?? ''));
                             ?>
-                            <option value="<?= $sid ?>" <?= ((int)($seleksiId ?? 0) === $sid) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($labelNama . ' [' . $labelStatus . '] - ' . $labelTgl) ?>
+                            <option value="<?= $sid; ?>" <?= ((int) ($seleksiId ?? 0) === $sid) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($labelNama . ' [' . $labelStatus . '] - ' . $labelTgl); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -58,15 +58,15 @@
                 <div class="col-md-4">
                     <label for="search" class="form-label">Cari Calon (Nama/Email/HP)</label>
                           <input type="search" class="form-control" id="search" name="search"
-                           value="<?= htmlspecialchars($search ?? '') ?>"
+                           value="<?= htmlspecialchars($search ?? ''); ?>"
                            placeholder="Masukkan nama, email, atau no HP">
                 </div>
                 <div class="col-md-3">
                     <label for="status" class="form-label">Status Calon</label>
                     <select class="form-select" id="status" name="status">
                         <?php foreach (($statusOptions ?? []) as $key => $label): ?>
-                            <option value="<?= htmlspecialchars((string)$key) ?>" <?= (($status ?? '') === (string)$key) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($label) ?>
+                            <option value="<?= htmlspecialchars((string) $key); ?>" <?= (($status ?? '') === (string) $key) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($label); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -75,8 +75,8 @@
                     <label class="form-label">&nbsp;</label>
                     <div class="btn-group w-100" role="group">
                         <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Cari</button>
-                        <?php if (trim((string)($search ?? '')) !== '' || trim((string)($status ?? '')) !== '' || ($hasPrestasi ?? false) || ($hasBelumInput ?? false) || (int)($seleksiId ?? 0) > 0): ?>
-                            <a href="<?= htmlspecialchars(url('/admin/ppdb/nilai') . '?seleksi_id=' . (int)($seleksiId ?? ($seleksi['id'] ?? 0)) . '&reset=1') ?>" class="btn btn-outline-secondary">
+                        <?php if (trim((string) ($search ?? '')) !== '' || trim((string) ($status ?? '')) !== '' || ($hasPrestasi ?? false) || ($hasBelumInput ?? false) || (int) ($seleksiId ?? 0) > 0): ?>
+                            <a href="<?= htmlspecialchars(url('/admin/ppdb/nilai') . '?seleksi_id=' . (int) ($seleksiId ?? ($seleksi['id'] ?? 0)) . '&reset=1'); ?>" class="btn btn-outline-secondary">
                                 <i class="fas fa-undo"></i> Reset
                             </a>
                         <?php endif; ?>
@@ -86,18 +86,18 @@
                     <div class="d-flex flex-wrap gap-4 align-items-center">
                         <div class="form-check mb-0">
                             <input type="hidden" name="has_prestasi" value="0">
-                            <input class="form-check-input" type="checkbox" value="1" name="has_prestasi" id="btnFilterPrestasi" <?= ($hasPrestasi ?? false) ? 'checked' : '' ?>>
+                            <input class="form-check-input" type="checkbox" value="1" name="has_prestasi" id="btnFilterPrestasi" <?= ($hasPrestasi ?? false) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="btnFilterPrestasi">
                                 <i class="fas fa-award me-1 text-warning"></i> Dengan Berkas Prestasi
                             </label>
                         </div>
                         <div class="form-check mb-0">
                             <input type="hidden" name="has_belum_input" value="0">
-                            <input class="form-check-input" type="checkbox" value="1" name="has_belum_input" id="btnFilterBelumInputNilai" <?= ($hasBelumInput ?? false) ? 'checked' : '' ?>>
+                            <input class="form-check-input" type="checkbox" value="1" name="has_belum_input" id="btnFilterBelumInputNilai" <?= ($hasBelumInput ?? false) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="btnFilterBelumInputNilai">
                                 <i class="fas fa-hourglass-half me-1 text-secondary"></i> Belum input nilai
-                                <?php if ((int)($totalBelumInput ?? 0) > 0): ?>
-                                    <span class="badge bg-danger ms-1"><?= number_format((int)$totalBelumInput) ?></span>
+                                <?php if ((int) ($totalBelumInput ?? 0) > 0): ?>
+                                    <span class="badge bg-danger ms-1"><?= number_format((int) $totalBelumInput); ?></span>
                                 <?php endif; ?>
                             </label>
                         </div>
@@ -131,51 +131,51 @@
                     </tr>
                 <?php else: ?>
                     <?php $no = (($page - 1) * $limit) + 1; ?>
-                    <?php $isSearchMode = trim((string)($search ?? '')) !== '' || ($hasPrestasi ?? false); ?>
+                    <?php $isSearchMode = trim((string) ($search ?? '')) !== '' || ($hasPrestasi ?? false); ?>
                     <?php foreach ($rows as $row): ?>
-                        <?php $rank = (int)($row['ranking_global'] ?? $no); ?>
-                        <tr class="nilai-row" data-calon-id="<?= (int)$row['calon_id'] ?>" data-calon-nama="<?= htmlspecialchars($row['nama_lengkap'] ?? '-', ENT_QUOTES) ?>">
-                            <td><?= $no++ ?></td>
+                        <?php $rank = (int) ($row['ranking_global'] ?? $no); ?>
+                        <tr class="nilai-row" data-calon-id="<?= (int) $row['calon_id']; ?>" data-calon-nama="<?= htmlspecialchars($row['nama_lengkap'] ?? '-', ENT_QUOTES); ?>">
+                            <td><?= $no++; ?></td>
                             <td>
-                                <strong><?= htmlspecialchars($row['nama_lengkap'] ?? '-') ?></strong>
-                                <div class="small text-muted"><?= htmlspecialchars($row['email'] ?? '-') ?></div>
+                                <strong><?= htmlspecialchars($row['nama_lengkap'] ?? '-'); ?></strong>
+                                <div class="small text-muted"><?= htmlspecialchars($row['email'] ?? '-'); ?></div>
                                 <?php if ($isSearchMode): ?>
-                                    <div class="small mt-1"><span class="badge bg-warning text-dark badge-peringkat">Peringkat #<?= (int)$rank ?></span></div>
+                                    <div class="small mt-1"><span class="badge bg-warning text-dark badge-peringkat">Peringkat #<?= (int) $rank; ?></span></div>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <span class="badge bg-secondary"><?= htmlspecialchars($row['status'] ?? '-') ?></span>
+                                <span class="badge bg-secondary"><?= htmlspecialchars($row['status'] ?? '-'); ?></span>
                             </td>
                             <td>
                                 <input type="number" class="form-control form-control-sm input-nilai"
                                        data-field="nilai_ujian_internal" min="0" max="100" step="0.01"
-                                        value="<?= htmlspecialchars((string)$row['nilai_ujian_internal']) ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+                                        value="<?= htmlspecialchars((string) $row['nilai_ujian_internal']); ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                             </td>
                             <td>
                                 <input type="number" class="form-control form-control-sm input-nilai"
                                        data-field="nilai_tka" min="0" max="100" step="0.01"
-                                        value="<?= htmlspecialchars((string)$row['nilai_tka']) ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+                                        value="<?= htmlspecialchars((string) $row['nilai_tka']); ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                             </td>
                             <td>
                                 <input type="number" class="form-control form-control-sm input-nilai"
                                        data-field="nilai_rapor_8_9" min="0" max="100" step="0.01"
-                                        value="<?= htmlspecialchars((string)$row['nilai_rapor_8_9']) ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+                                        value="<?= htmlspecialchars((string) $row['nilai_rapor_8_9']); ?>" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                             </td>
                             <td>
                                 <input type="number" class="form-control form-control-sm input-nilai"
                                        data-field="poin_prestasi_raw" min="0" max="100000" step="1"
-                                       value="<?= htmlspecialchars((string)$row['poin_prestasi_raw']) ?>" readonly>
+                                       value="<?= htmlspecialchars((string) $row['poin_prestasi_raw']); ?>" readonly>
                             </td>
                             <td>
                                 <input type="number" class="form-control form-control-sm input-nilai"
                                        data-field="nilai_prestasi" min="0" max="100" step="0.01"
-                                       value="<?= htmlspecialchars((string)$row['nilai_prestasi']) ?>" readonly>
+                                       value="<?= htmlspecialchars((string) $row['nilai_prestasi']); ?>" readonly>
                             </td>
                             <td>
-                                <strong class="nilai-akhir"><?= htmlspecialchars((string)$row['nilai_akhir_komposit']) ?></strong>
+                                <strong class="nilai-akhir"><?= htmlspecialchars((string) $row['nilai_akhir_komposit']); ?></strong>
                             </td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-success btn-save-row" <?= ($isSeleksiClosed ?? false) ? 'disabled' : '' ?>>
+                                <button type="button" class="btn btn-sm btn-success btn-save-row" <?= ($isSeleksiClosed ?? false) ? 'disabled' : ''; ?>>
                                     <i class="fas fa-save"></i> Simpan
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-info btn-history-row">
@@ -193,10 +193,10 @@
     <?php if (($totalPages ?? 1) > 1): ?>
         <nav class="mt-3">
             <ul class="pagination pagination-sm">
-                <?php for ($i = 1; $i <= (int)$totalPages; $i++): ?>
-                    <?php $qs = http_build_query(['seleksi_id' => (int)($seleksiId ?? ($seleksi['id'] ?? 0)), 'search' => $search ?? '', 'status' => $status ?? '', 'has_prestasi' => ($hasPrestasi ?? false) ? '1' : '0', 'has_belum_input' => ($hasBelumInput ?? false) ? '1' : '0', 'page' => $i]); ?>
-                    <li class="page-item <?= ((int)$page === $i) ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= htmlspecialchars(url('/admin/ppdb/nilai') . '?' . $qs) ?>"><?= $i ?></a>
+                <?php for ($i = 1; $i <= (int) $totalPages; $i++): ?>
+                    <?php $qs = http_build_query(['seleksi_id' => (int) ($seleksiId ?? ($seleksi['id'] ?? 0)), 'search' => $search ?? '', 'status' => $status ?? '', 'has_prestasi' => ($hasPrestasi ?? false) ? '1' : '0', 'has_belum_input' => ($hasBelumInput ?? false) ? '1' : '0', 'page' => $i]); ?>
+                    <li class="page-item <?= ((int) $page === $i) ? 'active' : ''; ?>">
+                        <a class="page-link" href="<?= htmlspecialchars(url('/admin/ppdb/nilai') . '?' . $qs); ?>"><?= $i; ?></a>
                     </li>
                 <?php endfor; ?>
             </ul>

@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Manage OAuth2 flow with Google Classroom
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class GoogleClassroomOAuth
 {
     private static string $tokenEndpoint = 'https://oauth2.googleapis.com/token';
@@ -43,7 +42,7 @@ class GoogleClassroomOAuth
             'response_type' => 'code',
             'scope' => implode(' ', $scopes),
             'access_type' => 'offline',
-            'prompt' => 'consent'
+            'prompt' => 'consent',
         ];
 
         return self::$authEndpoint . '?' . http_build_query($params);
@@ -63,7 +62,7 @@ class GoogleClassroomOAuth
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
             'redirect_uri' => $redirectUri,
-            'grant_type' => 'authorization_code'
+            'grant_type' => 'authorization_code',
         ];
 
         $response = self::makeRequest('POST', self::$tokenEndpoint, $payload);
@@ -73,7 +72,7 @@ class GoogleClassroomOAuth
                 'access_token' => $response['access_token'],
                 'refresh_token' => $response['refresh_token'] ?? null,
                 'expires_in' => $response['expires_in'] ?? 3600,
-                'token_type' => $response['token_type'] ?? 'Bearer'
+                'token_type' => $response['token_type'] ?? 'Bearer',
             ];
         }
 
@@ -102,7 +101,7 @@ class GoogleClassroomOAuth
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
             'refresh_token' => $refreshToken,
-            'grant_type' => 'refresh_token'
+            'grant_type' => 'refresh_token',
         ];
 
         $response = self::makeRequest('POST', self::$tokenEndpoint, $payload);
@@ -111,7 +110,7 @@ class GoogleClassroomOAuth
             return [
                 'access_token' => $response['access_token'],
                 'expires_in' => $response['expires_in'] ?? 3600,
-                'token_type' => $response['token_type'] ?? 'Bearer'
+                'token_type' => $response['token_type'] ?? 'Bearer',
             ];
         }
 
@@ -133,7 +132,7 @@ class GoogleClassroomOAuth
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/x-www-form-urlencoded'
+                'Content-Type: application/x-www-form-urlencoded',
             ]);
         }
 

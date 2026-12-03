@@ -43,9 +43,9 @@ extract($viewData ?? []);
                                                placeholder="Cari nama siswa/guru atau ketik 'guru' untuk lihat semua guru..."
                                                autocomplete="off"
                                                required
-                                               value="<?= htmlspecialchars($peminjaman['peminjam_nama'] ?? '') ?> <?= $peminjaman['peminjam_keterangan'] && $peminjaman['peminjam_keterangan'] !== 'Guru' ? '(' . htmlspecialchars($peminjaman['peminjam_keterangan']) . ')' : '' ?>">
-                                        <input type="hidden" name="peminjam_id" id="peminjam-id" value="<?= (int)$peminjaman['peminjam_id'] ?>" required>
-                                        <input type="hidden" name="peminjam_type" id="peminjam-type" value="<?= htmlspecialchars($peminjaman['peminjam_type'] ?? 'siswa') ?>" required>
+                                               value="<?= htmlspecialchars($peminjaman['peminjam_nama'] ?? ''); ?> <?= $peminjaman['peminjam_keterangan'] && $peminjaman['peminjam_keterangan'] !== 'Guru' ? '(' . htmlspecialchars($peminjaman['peminjam_keterangan']) . ')' : ''; ?>">
+                                        <input type="hidden" name="peminjam_id" id="peminjam-id" value="<?= (int) $peminjaman['peminjam_id']; ?>" required>
+                                        <input type="hidden" name="peminjam_type" id="peminjam-type" value="<?= htmlspecialchars($peminjaman['peminjam_type'] ?? 'siswa'); ?>" required>
                                         
                                         <!-- Autocomplete Dropdown -->
                                         <div id="peminjam-dropdown" 
@@ -68,7 +68,7 @@ extract($viewData ?? []);
                                 <div class="mb-3">
                                     <label class="form-label">Keterangan Peminjam</label>
                                     <input type="text" id="peminjam-kelas" name="peminjam_keterangan" class="form-control" placeholder="Jika ada informasi tambahan" readonly 
-                                        value="<?= htmlspecialchars($peminjaman['peminjam_keterangan'] ?? '') ?>">
+                                        value="<?= htmlspecialchars($peminjaman['peminjam_keterangan'] ?? ''); ?>">
                                 </div>
                             </div>
                         </div>
@@ -84,18 +84,18 @@ extract($viewData ?? []);
                             <div class="col-md-6">
                                 <label class="form-label">Tanggal Pinjam <span class="text-danger">*</span></label>
                                 <input type="datetime-local" name="tanggal_pinjam" class="form-control" 
-                                    value="<?= date('Y-m-d\TH:i', strtotime($peminjaman['tanggal_pinjam'])) ?>" required>
+                                    value="<?= date('Y-m-d\TH:i', strtotime($peminjaman['tanggal_pinjam'])); ?>" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Tanggal Kembali Direncanakan <span class="text-danger">*</span></label>
                                 <input type="datetime-local" name="tanggal_kembali_direncanakan" class="form-control"
-                                    value="<?= $peminjaman['tanggal_kembali_direncanakan'] ? date('Y-m-d\TH:i', strtotime($peminjaman['tanggal_kembali_direncanakan'])) : '' ?>">
+                                    value="<?= $peminjaman['tanggal_kembali_direncanakan'] ? date('Y-m-d\TH:i', strtotime($peminjaman['tanggal_kembali_direncanakan'])) : ''; ?>">
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Keperluan <span class="text-danger">*</span></label>
-                            <textarea name="keperluan" class="form-control" rows="3" required><?= htmlspecialchars($peminjaman['keperluan'] ?? '') ?></textarea>
+                            <textarea name="keperluan" class="form-control" rows="3" required><?= htmlspecialchars($peminjaman['keperluan'] ?? ''); ?></textarea>
                             <small class="text-muted">Jelaskan keperluan peminjaman aset ini</small>
                         </div>
                     </div>
@@ -111,11 +111,11 @@ extract($viewData ?? []);
                             <select id="item-select" class="form-select">
                                 <option value="">-- Pilih Aset (Tekan Ctrl+Click untuk pilih multiple) --</option>
                                 <?php foreach ($inventaris ?? [] as $item): ?>
-                                    <option value="<?= (int)$item['id'] ?>" 
-                                        data-kode="<?= htmlspecialchars($item['kode_barang']) ?>"
-                                        data-nama="<?= htmlspecialchars($item['nama_barang']) ?>"
-                                        data-kategori="<?= htmlspecialchars($item['kategori']) ?>">
-                                        [<?= htmlspecialchars($item['kode_barang']) ?>] <?= htmlspecialchars($item['nama_barang']) ?>
+                                    <option value="<?= (int) $item['id']; ?>" 
+                                        data-kode="<?= htmlspecialchars($item['kode_barang']); ?>"
+                                        data-nama="<?= htmlspecialchars($item['nama_barang']); ?>"
+                                        data-kategori="<?= htmlspecialchars($item['kategori']); ?>">
+                                        [<?= htmlspecialchars($item['kode_barang']); ?>] <?= htmlspecialchars($item['nama_barang']); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -151,7 +151,7 @@ extract($viewData ?? []);
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i> Simpan Perubahan
                         </button>
-                        <a href="<?= url('/peminjaman/' . $peminjaman['id'] . '/show') ?>" class="btn btn-secondary">
+                        <a href="<?= url('/peminjaman/' . $peminjaman['id'] . '/show'); ?>" class="btn btn-secondary">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                     </div>
@@ -168,10 +168,10 @@ extract($viewData ?? []);
             </div>
             <div class="card-body text-muted">
                 <small>
-                    <strong>ID Peminjaman:</strong> <?= (int)$peminjaman['id'] ?><br>
-                    <strong>Status:</strong> <?= htmlspecialchars($peminjaman['status']) ?><br>
-                    <strong>Dibuat:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['created_at'])) ?><br>
-                    <strong>Diperbarui:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['updated_at'])) ?>
+                    <strong>ID Peminjaman:</strong> <?= (int) $peminjaman['id']; ?><br>
+                    <strong>Status:</strong> <?= htmlspecialchars($peminjaman['status']); ?><br>
+                    <strong>Dibuat:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['created_at'])); ?><br>
+                    <strong>Diperbarui:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['updated_at'])); ?>
                 </small>
             </div>
         </div>
@@ -181,8 +181,8 @@ extract($viewData ?? []);
 <script>
 const EditPeminjamanModule = {
     currentItems: [],
-    existingItems: <?= json_encode($items ?? []) ?>,
-    siswaData: <?= json_encode($siswa ?? []) ?>,
+    existingItems: <?= json_encode($items ?? []); ?>,
+    siswaData: <?= json_encode($siswa ?? []); ?>,
 
     init() {
         // Deduplicate siswa by ID and TYPE to prevent duplicates from multiple tahun_ajaran
@@ -412,12 +412,12 @@ const EditPeminjamanModule = {
             csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
         };
 
-        const response = await Api.post('/peminjaman/<?= $peminjaman['id'] ?>/update', formData);
+        const response = await Api.post('/peminjaman/<?= $peminjaman['id']; ?>/update', formData);
 
         if (response.success) {
             UI.toast('Peminjaman berhasil diperbarui', 'success');
             setTimeout(() => {
-                window.location.href = '/peminjaman/<?= $peminjaman['id'] ?>/show';
+                window.location.href = '/peminjaman/<?= $peminjaman['id']; ?>/show';
             }, 1500);
         } else {
             errMsg.innerHTML = response.message || 'Gagal menyimpan peminjaman';

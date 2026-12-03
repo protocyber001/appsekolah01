@@ -3,7 +3,7 @@
 /**
  * View: Formulir Edit Data Guru
  * Data dari Controller: $guru (array), $mapel (array)
-*/
+ */
 
 // ID mapel yang sudah diampu (untuk centang checkbox)
 $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
@@ -12,7 +12,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
 <div class="page-header">
     <div class="page-header-left">
         <h1>Edit Data Guru</h1>
-        <p>Perbarui informasi guru <?= htmlspecialchars($guru['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p>Perbarui informasi guru <?= htmlspecialchars($guru['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></p>
     </div>
     <div class="page-header-right">
         <a href="/guru" class="btn btn-outline">
@@ -23,12 +23,12 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
 
 <div class="form-container">
     <form id="form-guru" 
-          data-action="<?= url('/guru/' . $guru['id'] . '/edit') ?>" 
+          data-action="<?= url('/guru/' . $guru['id'] . '/edit'); ?>" 
           method="POST" 
           enctype="multipart/form-data">
         
         <!-- CSRF Token -->
-        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
         <!-- Tab Navigation -->
         <div class="form-tabs">
@@ -59,7 +59,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                id="nama_lengkap" 
                                name="nama_lengkap" 
                                class="form-control" 
-                               value="<?= htmlspecialchars($guru['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>"
+                               value="<?= htmlspecialchars($guru['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>"
                                required>
                         <span id="error-nama_lengkap" class="form-error"></span>
                     </div>
@@ -70,7 +70,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                id="email" 
                                name="email" 
                                class="form-control" 
-                               value="<?= htmlspecialchars($guru['email'], ENT_QUOTES, 'UTF-8') ?>"
+                               value="<?= htmlspecialchars($guru['email'], ENT_QUOTES, 'UTF-8'); ?>"
                                required>
                         <span id="error-email" class="form-error"></span>
                     </div>
@@ -118,7 +118,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                    id="nip" 
                                    name="nip" 
                                    class="form-control" 
-                                   value="<?= htmlspecialchars($guru['nip'], ENT_QUOTES, 'UTF-8') ?>"
+                                   value="<?= htmlspecialchars($guru['nip'], ENT_QUOTES, 'UTF-8'); ?>"
                                    required>
                             <span id="error-nip" class="form-error"></span>
                         </div>
@@ -127,8 +127,8 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                             <label for="jenis_kelamin" class="form-label required">Jenis Kelamin</label>
                             <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" required>
                                 <option value="">— Pilih —</option>
-                                <option value="L" <?= $guru['jenis_kelamin'] === 'L' ? 'selected' : '' ?>>Laki-laki</option>
-                                <option value="P" <?= $guru['jenis_kelamin'] === 'P' ? 'selected' : '' ?>>Perempuan</option>
+                                <option value="L" <?= $guru['jenis_kelamin'] === 'L' ? 'selected' : ''; ?>>Laki-laki</option>
+                                <option value="P" <?= $guru['jenis_kelamin'] === 'P' ? 'selected' : ''; ?>>Perempuan</option>
                             </select>
                             <span id="error-jenis_kelamin" class="form-error"></span>
                         </div>
@@ -139,7 +139,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                    id="no_hp" 
                                    name="no_hp" 
                                    class="form-control" 
-                                   value="<?= htmlspecialchars($guru['no_hp'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                   value="<?= htmlspecialchars($guru['no_hp'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                             <span id="error-no_hp" class="form-error"></span>
                         </div>
                     </div>
@@ -151,7 +151,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                    id="gelar_belakang" 
                                    name="gelar_belakang" 
                                    class="form-control" 
-                                   value="<?= htmlspecialchars($guru['gelar_belakang'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                   value="<?= htmlspecialchars($guru['gelar_belakang'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                    placeholder="Contoh: S.Pd., M.Pd., Ph.D.">
                             <span id="error-gelar_belakang" class="form-error"></span>
                         </div>
@@ -250,7 +250,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                        id="tanggal_lahir" 
                                        name="tanggal_lahir" 
                                        class="form-control"
-                                       value="<?= htmlspecialchars($guru['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                       value="<?= htmlspecialchars($guru['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                 <span id="error-tanggal_lahir" class="form-error"></span>
                             </div>
                         </div>
@@ -260,25 +260,25 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                     <input type="hidden" 
                            id="provinsi_lahir_code" 
                            name="provinsi_lahir_code" 
-                           value="<?= htmlspecialchars($guru['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="kabupaten_lahir_code" 
                            name="kabupaten_lahir_code" 
-                           value="<?= htmlspecialchars($guru['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="kecamatan_lahir_code" 
                            name="kecamatan_lahir_code" 
-                           value="<?= htmlspecialchars($guru['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="desa_lahir_code" 
                            name="desa_lahir_code" 
-                           value="<?= htmlspecialchars($guru['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     
                     <!-- Legacy field for backward compatibility -->
                     <input type="hidden" 
                            id="tempat_lahir" 
                            name="tempat_lahir" 
-                           value="<?= htmlspecialchars($guru['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
                     <!-- Alamat: Location Selector Block -->
                     <div class="form-section">
@@ -372,7 +372,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                 <textarea id="alamat" 
                                           name="alamat" 
                                           class="form-control" 
-                                          rows="3"><?= htmlspecialchars($guru['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                          rows="3"><?= htmlspecialchars($guru['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 <span id="error-alamat" class="form-error"></span>
                             </div>
                         </div>
@@ -382,25 +382,25 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                     <input type="hidden" 
                            id="provinsi_alamat_code" 
                            name="provinsi_alamat_code" 
-                           value="<?= htmlspecialchars($guru['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="kabupaten_alamat_code" 
                            name="kabupaten_alamat_code" 
-                           value="<?= htmlspecialchars($guru['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="kecamatan_alamat_code" 
                            name="kecamatan_alamat_code" 
-                           value="<?= htmlspecialchars($guru['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" 
                            id="desa_alamat_code" 
                            name="desa_alamat_code" 
-                           value="<?= htmlspecialchars($guru['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     
                     <!-- Legacy field for backward compatibility -->
                     <input type="hidden" 
                            id="alamat_location_code" 
                            name="alamat_location_code" 
-                           value="<?= htmlspecialchars($guru['alamat_location_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($guru['alamat_location_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 </div>
             </div>
 
@@ -417,9 +417,9 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                                 <label class="checkbox-label">
                                     <input type="checkbox" 
                                            name="mapel_ids[]" 
-                                           value="<?= (int)$m['id'] ?>"
-                                           <?= in_array($m['id'], $mapelDiampuIds) ? 'checked' : '' ?>>
-                                    <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8') ?></span>
+                                           value="<?= (int) $m['id']; ?>"
+                                           <?= in_array($m['id'], $mapelDiampuIds) ? 'checked' : ''; ?>>
+                                    <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 </label>
                                 <?php
                             endforeach; ?>
@@ -438,7 +438,7 @@ $mapelDiampuIds = array_column($guru['mapel'] ?? [], 'id');
                         ?>
                         <div class="current-foto">
                             <label class="form-label">Foto Saat Ini:</label><br>
-                            <img src="<?= htmlspecialchars(fotoUrl((string)$guru['foto'], 'guru'), ENT_QUOTES, 'UTF-8') ?>" 
+                            <img src="<?= htmlspecialchars(fotoUrl((string) $guru['foto'], 'guru'), ENT_QUOTES, 'UTF-8'); ?>" 
                                  alt="Foto Guru" 
                                  class="foto-preview-img">
                         </div>

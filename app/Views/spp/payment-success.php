@@ -4,7 +4,6 @@
  * spp/payment-success.php — Success Page setelah pembayaran
  * Variables: $orderId, $status
  */
-
 ?>
 
 <div class="container mt-5">
@@ -28,7 +27,7 @@
                     <div class="alert alert-light border p-3 mb-4">
                         <p class="small text-muted mb-2">Nomor Pesanan</p>
                         <p style="font-family: monospace; color: #007bff; font-weight: bold;">
-                            <?= htmlspecialchars($orderId, ENT_QUOTES) ?>
+                            <?= htmlspecialchars($orderId, ENT_QUOTES); ?>
                         </p>
                     </div>
 
@@ -44,11 +43,11 @@
                                     'settlement' => '✅ Lunas',
                                     'capture' => '✅ Lunas',
                                     'pending' => '⏳ Menunggu Konfirmasi',
-                                    'unknown' => '❓ Sedang Diproses'
+                                    'unknown' => '❓ Sedang Diproses',
                                 ];
-                                $displayStatus = $statusMap[$status['status']] ?? 'Sedang Diproses';
-                                echo htmlspecialchars($displayStatus, ENT_QUOTES);
-                                ?>
+                        $displayStatus = $statusMap[$status['status']] ?? 'Sedang Diproses';
+                        echo htmlspecialchars($displayStatus, ENT_QUOTES);
+                        ?>
                         </p>
                     </div>
                         <?php

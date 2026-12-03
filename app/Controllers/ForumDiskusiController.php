@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Handle CRUD operations for class forum discussions and comments
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class ForumDiskusiController extends Controller
 {
     private ForumDiskusiModel $forumModel;
@@ -57,8 +56,8 @@ class ForumDiskusiController extends Controller
             'kelas' => $kelas,
             'user_role' => $user['role'],
             'breadcrumbs' => [
-                ['label' => 'Forum Diskusi', 'url' => null]
-            ]
+                ['label' => 'Forum Diskusi', 'url' => null],
+            ],
         ], ['forum']);
     }
 
@@ -92,7 +91,7 @@ class ForumDiskusiController extends Controller
                 SELECT * FROM forum_attach WHERE komentar_id IN ($komIds) ORDER BY created_at ASC
             ")->fetchAll(PDO::FETCH_ASSOC);
             foreach ($attachRows as $attach) {
-                $attachments[(int)$attach['komentar_id']][] = $attach;
+                $attachments[(int) $attach['komentar_id']][] = $attach;
             }
         }
 
@@ -110,8 +109,8 @@ class ForumDiskusiController extends Controller
             'user_role' => $user['role'],
             'breadcrumbs' => [
                 ['label' => 'Forum Diskusi', 'url' => url('/forum')],
-                ['label' => $forum['judul'], 'url' => null]
-            ]
+                ['label' => $forum['judul'], 'url' => null],
+            ],
         ], ['forum']);
     }
 
@@ -142,8 +141,8 @@ class ForumDiskusiController extends Controller
             'form_method' => 'POST',
             'breadcrumbs' => [
                 ['label' => 'Forum Diskusi', 'url' => url('/forum')],
-                ['label' => 'Buat Baru', 'url' => null]
-            ]
+                ['label' => 'Buat Baru', 'url' => null],
+            ],
         ], ['forum']);
     }
 
@@ -167,7 +166,7 @@ class ForumDiskusiController extends Controller
 
         // Validation
         $errors = [];
-        $kelasId = (int)($_POST['kelas_id'] ?? 0);
+        $kelasId = (int) ($_POST['kelas_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
         $deskripsi = trim($_POST['deskripsi'] ?? '');
 
@@ -207,7 +206,7 @@ class ForumDiskusiController extends Controller
             'judul' => $judul,
             'deskripsi' => $deskripsi,
             'status' => 'open',
-            'created_by' => $user['id']
+            'created_by' => $user['id'],
         ]);
 
         if ($forumId) {
@@ -219,14 +218,14 @@ class ForumDiskusiController extends Controller
                 'title' => 'Forum Baru: ' . $judul,
                 'message' => $snippet,
                 'forum_id' => $forumId,
-                'created_by' => $user['id']
+                'created_by' => $user['id'],
             ]);
 
             Response::json([
                 'success' => true,
                 'message' => 'Forum berhasil dibuat',
                 'data' => ['forum_id' => $forumId],
-                'redirect' => url("/forum/$forumId")
+                'redirect' => url("/forum/$forumId"),
             ]);
         } else {
             Response::error('Gagal membuat forum', 500);
@@ -270,8 +269,8 @@ class ForumDiskusiController extends Controller
             'breadcrumbs' => [
                 ['label' => 'Forum Diskusi', 'url' => url('/forum')],
                 ['label' => $forum['judul'], 'url' => url('/forum/' . $forum['id'])],
-                ['label' => 'Edit', 'url' => null]
-            ]
+                ['label' => 'Edit', 'url' => null],
+            ],
         ], ['forum']);
     }
 
@@ -329,25 +328,25 @@ class ForumDiskusiController extends Controller
             'judul' => $judul,
             'deskripsi' => $deskripsi,
             'status' => $status,
-            'is_pinned' => ($_POST['is_pinned'] ?? 0) ? 1 : 0
+            'is_pinned' => ($_POST['is_pinned'] ?? 0) ? 1 : 0,
         ]);
 
         if ($updated) {
             // 🔔 Notify all students in the class about forum edit
             // Create snippet of description (first 150 chars)
             $snippet = strlen($deskripsi) > 150 ? substr($deskripsi, 0, 150) . '...' : $deskripsi;
-            $this->notifyClassStudents((int)$forum['kelas_id'], $user['id'], [
+            $this->notifyClassStudents((int) $forum['kelas_id'], $user['id'], [
                 'type' => 'edit_forum',
                 'title' => 'Forum Diperbarui: ' . $judul,
                 'message' => $snippet,
                 'forum_id' => $id,
-                'created_by' => $user['id']
+                'created_by' => $user['id'],
             ]);
 
             Response::json([
                 'success' => true,
                 'message' => 'Forum berhasil diperbarui',
-                'redirect' => url("/forum/$id")
+                'redirect' => url("/forum/$id"),
             ]);
         } else {
             Response::error('Gagal memperbarui forum', 500);
@@ -384,7 +383,7 @@ class ForumDiskusiController extends Controller
             Response::json([
                 'success' => true,
                 'message' => 'Forum dipindahkan ke Gudang',
-                'redirect' => url('/forum')
+                'redirect' => url('/forum'),
             ]);
         } else {
             Response::error('Gagal menghapus forum', 500);
@@ -412,7 +411,7 @@ class ForumDiskusiController extends Controller
 
         // Validation
         $konten = trim($_POST['konten'] ?? '');
-        $parentId = isset($_POST['parent_id']) ? (int)$_POST['parent_id'] : null;
+        $parentId = isset($_POST['parent_id']) ? (int) $_POST['parent_id'] : null;
 
         if (!$konten) {
             Response::error('Komentar tidak boleh kosong', 422);
@@ -447,7 +446,7 @@ class ForumDiskusiController extends Controller
             'forum_id' => $id,
             'user_id' => $this->authUser()['id'],
             'konten' => $konten,
-            'created_by' => $this->authUser()['id']
+            'created_by' => $this->authUser()['id'],
         ];
 
         if ($parentId) {
@@ -468,7 +467,7 @@ class ForumDiskusiController extends Controller
                     'image/jpeg', 'image/png', 'image/gif', 'image/webp',
                 ];
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                $mime  = finfo_file($finfo, $file['tmp_name']);
+                $mime = finfo_file($finfo, $file['tmp_name']);
                 finfo_close($finfo);
 
                 if (in_array($mime, $allowedMimes) && $file['size'] <= 10 * 1024 * 1024) {
@@ -482,17 +481,17 @@ class ForumDiskusiController extends Controller
                     $dest = $uploadDir . '/' . $safeName;
                     if (move_uploaded_file($file['tmp_name'], $dest)) {
                         $relPath = 'forum/' . date('Y/m/d') . '/' . $safeName;
-                        $this->forumModel->getPdo()->prepare("
+                        $this->forumModel->getPdo()->prepare('
                             INSERT INTO forum_attach (forum_id, komentar_id,
                                 nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
                             VALUES (:forum_id, :komentar_id,
                                 :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
-                        ")->execute([
-                            ':forum_id'    => $id,
+                        ')->execute([
+                            ':forum_id' => $id,
                             ':komentar_id' => $komentarId,
-                            ':nama_file'   => basename($file['name']),
-                            ':path_file'   => $relPath,
-                            ':tipe_file'   => $mime,
+                            ':nama_file' => basename($file['name']),
+                            ':path_file' => $relPath,
+                            ':tipe_file' => $mime,
                             ':ukuran_file' => $file['size'],
                             ':uploaded_by' => $this->authUser()['id'],
                         ]);
@@ -512,19 +511,19 @@ class ForumDiskusiController extends Controller
             // Create snippet of konten (first 150 chars)
             $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
 
-            $this->notifyClassStudents((int)$forum['kelas_id'], (int)$currentUser['id'], [
+            $this->notifyClassStudents((int) $forum['kelas_id'], (int) $currentUser['id'], [
                 'type' => $notifType,
                 'title' => $notifTitle,
                 'message' => $snippet,
                 'forum_id' => $id,
                 'comment_id' => $komentarId,
-                'created_by' => $currentUser['id']
+                'created_by' => $currentUser['id'],
             ]);
 
             Response::json([
                 'success' => true,
                 'message' => 'Komentar berhasil ditambahkan',
-                'data' => $komentar
+                'data' => $komentar,
             ]);
         } else {
             Response::error('Gagal menambah komentar', 500);
@@ -574,7 +573,7 @@ class ForumDiskusiController extends Controller
             'konten' => $konten,
             'edited_by' => $user['id'],
             'current_konten' => $komentar['konten'],  // Pass current content for history
-            'edit_history' => $komentar['edit_history']  // Pass existing history
+            'edit_history' => $komentar['edit_history'],  // Pass existing history
         ]);
 
         if ($updated) {
@@ -583,19 +582,19 @@ class ForumDiskusiController extends Controller
             if ($forum) {
                 // Create snippet of updated konten (first 150 chars)
                 $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
-                $this->notifyClassStudents((int)$forum['kelas_id'], (int)$user['id'], [
+                $this->notifyClassStudents((int) $forum['kelas_id'], (int) $user['id'], [
                     'type' => 'edit_comment',
                     'title' => 'Komentar Diperbarui di ' . $forum['judul'],
                     'message' => $snippet,
-                    'forum_id' => (int)$komentar['forum_id'],
+                    'forum_id' => (int) $komentar['forum_id'],
                     'comment_id' => $id,
-                    'created_by' => $user['id']
+                    'created_by' => $user['id'],
                 ]);
             }
 
             Response::json([
                 'success' => true,
-                'message' => 'Komentar berhasil diperbarui'
+                'message' => 'Komentar berhasil diperbarui',
             ]);
         } else {
             Response::error('Gagal memperbarui komentar', 500);
@@ -652,7 +651,7 @@ class ForumDiskusiController extends Controller
         if ($deleted) {
             Response::json([
                 'success' => true,
-                'message' => 'Komentar berhasil dihapus'
+                'message' => 'Komentar berhasil dihapus',
             ]);
         } else {
             Response::error('Gagal menghapus komentar', 500);
@@ -683,8 +682,8 @@ class ForumDiskusiController extends Controller
                     $results = $this->forumModel->getByGuru($guru['id']);
                     // Filter manually (dapat diimprove dengan method di model)
                     $results = array_filter($results, function ($forum) use ($keyword) {
-                        return stripos($forum['judul'], $keyword) !== false ||
-                               stripos($forum['deskripsi'], $keyword) !== false;
+                        return stripos($forum['judul'], $keyword) !== false
+                               || stripos($forum['deskripsi'], $keyword) !== false;
                     });
                 }
             }
@@ -693,7 +692,7 @@ class ForumDiskusiController extends Controller
         Response::json([
             'success' => true,
             'data' => array_values($results),
-            'total' => count($results)
+            'total' => count($results),
         ]);
     }
 
@@ -711,7 +710,7 @@ class ForumDiskusiController extends Controller
             // 1) Notify all students in the class
             $students = $this->siswaModel->getByKelas($kelasId);
             foreach ($students as $siswa) {
-                $uid = (int)$siswa['user_id'];
+                $uid = (int) $siswa['user_id'];
 
                 // Skip: actor of the action (no self-notification)
                 if ($uid === $excludeUserId) {
@@ -725,16 +724,16 @@ class ForumDiskusiController extends Controller
 
                 // Create notification
                 $notificationModel->create(array_merge($notifData, [
-                    'user_id' => $uid
+                    'user_id' => $uid,
                 ]));
                 $notifiedUserIds[] = $uid;
             }
 
             // 2) Notify forum creator (guru) if applicable and not already notified
             if (!empty($notifData['forum_id'])) {
-                $forum = $this->forumModel->getById((int)$notifData['forum_id']);
+                $forum = $this->forumModel->getById((int) $notifData['forum_id']);
                 if ($forum) {
-                    $creatorId = (int)$forum['created_by'];
+                    $creatorId = (int) $forum['created_by'];
 
                     // Skip: creator is the actor OR creator already in notified list
                     if (
@@ -742,7 +741,7 @@ class ForumDiskusiController extends Controller
                         && !in_array($creatorId, $notifiedUserIds, true)
                     ) {
                         $notificationModel->create(array_merge($notifData, [
-                            'user_id' => $creatorId
+                            'user_id' => $creatorId,
                         ]));
                         $notifiedUserIds[] = $creatorId;  // Track that we notified them
                     }
@@ -797,13 +796,13 @@ class ForumDiskusiController extends Controller
     {
         $this->requireAuth();
 
-        $stmt = $this->forumModel->getPdo()->prepare("
+        $stmt = $this->forumModel->getPdo()->prepare('
             SELECT fa.*, fk.user_id as komentar_user_id, fd.kelas_id
             FROM forum_attach fa
             LEFT JOIN forum_komentar fk ON fa.komentar_id = fk.id
             LEFT JOIN forum_diskusi  fd ON fa.forum_id = fd.id
             WHERE fa.id = :id
-        ");
+        ');
         $stmt->execute([':id' => $id]);
         $attach = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -816,7 +815,7 @@ class ForumDiskusiController extends Controller
         // Access check: must belong to same class (or admin)
         $user = $this->authUser();
         if ($user['role'] !== 'admin') {
-            $this->checkAccessToClass($user, (int)$attach['kelas_id']);
+            $this->checkAccessToClass($user, (int) $attach['kelas_id']);
         }
 
         $filePath = STORAGE_PATH . '/' . ltrim($attach['path_file'], '/');
@@ -827,7 +826,7 @@ class ForumDiskusiController extends Controller
         }
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime  = finfo_file($finfo, $filePath);
+        $mime = finfo_file($finfo, $filePath);
         finfo_close($finfo);
 
         $disposition = str_starts_with($mime, 'image/') ? 'inline' : 'attachment';

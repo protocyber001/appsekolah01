@@ -17,7 +17,7 @@
     <div class="card">
         <div class="card-body">
             <form id="form-inventaris" novalidate enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
                 <!-- IDENTITAS BARANG -->
                 <h6 class="section-label" style="font-weight:600;color:#495057;border-bottom:1px solid #dee2e6;padding-bottom:.5rem;margin-bottom:1rem;">
@@ -28,7 +28,7 @@
                         <label class="form-label">Kode Barang <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="text" name="kode_barang" id="kode_barang" class="form-control"
-                                   value="<?= htmlspecialchars($kodeOtomatis, ENT_QUOTES) ?>"
+                                   value="<?= htmlspecialchars($kodeOtomatis, ENT_QUOTES); ?>"
                                    required maxlength="50" placeholder="INV-2026-0001">
                             <button type="button" class="btn btn-outline-secondary" id="btn-gen-kode" title="Generate kode otomatis">
                                 <i class="fas fa-sync-alt"></i>
@@ -46,7 +46,7 @@
                         <label class="form-label">Kategori <span class="text-danger">*</span></label>
                         <select name="kategori" id="kategori" class="form-control" required>
                             <?php foreach ($kategoriList as $k => $l) : ?>
-                                <option value="<?= $k ?>"><?= htmlspecialchars($l) ?></option>
+                                <option value="<?= $k; ?>"><?= htmlspecialchars($l); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="invalid-feedback" id="err-kategori"></div>
@@ -76,14 +76,14 @@
                     <div class="col-md-3">
                         <label class="form-label">Tahun Pengadaan</label>
                         <input type="number" name="tahun_pengadaan" id="tahun_pengadaan" class="form-control"
-                               min="2000" max="<?= date('Y') + 1 ?>" placeholder="<?= date('Y') ?>">
+                               min="2000" max="<?= date('Y') + 1; ?>" placeholder="<?= date('Y'); ?>">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Sumber Dana</label>
                         <select name="sumber_dana" id="sumber_dana" class="form-control">
                             <option value="">— Pilih —</option>
                             <?php foreach ($sumberDana as $k => $l) : ?>
-                                <option value="<?= $k ?>"><?= htmlspecialchars($l) ?></option>
+                                <option value="<?= $k; ?>"><?= htmlspecialchars($l); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -114,7 +114,7 @@
                         <label class="form-label">Kondisi <span class="text-danger">*</span></label>
                         <select name="kondisi" id="kondisi" class="form-control" required>
                             <?php foreach ($kondisiList as $k => $l) : ?>
-                                <option value="<?= $k ?>"><?= htmlspecialchars($l) ?></option>
+                                <option value="<?= $k; ?>"><?= htmlspecialchars($l); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -122,7 +122,7 @@
                         <label class="form-label">Status <span class="text-danger">*</span></label>
                         <select name="status" id="status_barang" class="form-control" required>
                             <?php foreach ($statusList as $k => $l) : ?>
-                                <option value="<?= $k ?>"><?= htmlspecialchars($l) ?></option>
+                                <option value="<?= $k; ?>"><?= htmlspecialchars($l); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

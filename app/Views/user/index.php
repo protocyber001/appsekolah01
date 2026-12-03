@@ -5,7 +5,6 @@
  * Data dari Controller: $users, $total, $page, $perPage, $totalPages,
  *                       $stats, $q, $filterRole, $filterStatus
  */
-
 ?>
 
 <!-- Stats Cards -->
@@ -31,23 +30,23 @@
         ['label' => 'Siswa',   'value' => $stats['siswa'], 'icon' => '🎒', 'color' => '#2980b9'],
         ['label' => 'Ortu',    'value' => $stats['ortu'],  'icon' => '👪', 'color' => '#8e44ad'],
     ];
-    foreach ($statItems as $s) :
-        ?>
-        <div class="card" style="flex:1;min-width:120px;padding:1rem;text-align:center;border-top:3px solid <?= $s['color'] ?>;">
-            <div style="font-size:1.75rem;"><?= $s['icon'] ?></div>
-            <div style="font-size:1.5rem;font-weight:700;color:<?= $s['color'] ?>;"><?= (int)$s['value'] ?></div>
-            <div style="font-size:.85rem;color:#666;"><?= $s['label'] ?></div>
+foreach ($statItems as $s) :
+    ?>
+        <div class="card" style="flex:1;min-width:120px;padding:1rem;text-align:center;border-top:3px solid <?= $s['color']; ?>;">
+            <div style="font-size:1.75rem;"><?= $s['icon']; ?></div>
+            <div style="font-size:1.5rem;font-weight:700;color:<?= $s['color']; ?>;"><?= (int) $s['value']; ?></div>
+            <div style="font-size:.85rem;color:#666;"><?= $s['label']; ?></div>
         </div>
         <?php
-    endforeach; ?>
+endforeach; ?>
 </div>
 
 <!-- Filter Form -->
-<form method="GET" action="<?= url('/manajemen-user') ?>" class="filter-bar" id="filter-form" style="flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem;">
+<form method="GET" action="<?= url('/manajemen-user'); ?>" class="filter-bar" id="filter-form" style="flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem;">
     <div class="filter-group">
         <input type="text"
                name="q"
-               value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>"
+               value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>"
                class="form-control"
                placeholder="Cari nama atau email..."
                id="input-search">
@@ -57,7 +56,7 @@
             <option value="">— Semua Role —</option>
             <?php foreach (['admin' => '🛡️ Admin', 'guru' => '👨‍🏫 Guru', 'siswa' => '🎒 Siswa', 'ortu' => '👪 Orang Tua'] as $val => $label) :
                 ?>
-                <option value="<?= $val ?>" <?= $filterRole === $val ? 'selected' : '' ?>><?= $label ?></option>
+                <option value="<?= $val; ?>" <?= $filterRole === $val ? 'selected' : ''; ?>><?= $label; ?></option>
                 <?php
             endforeach; ?>
         </select>
@@ -65,8 +64,8 @@
     <div class="filter-group">
         <select name="status" class="form-control" id="filter-status">
             <option value="">— Semua Status —</option>
-            <option value="aktif"    <?= $filterStatus === 'aktif' ? 'selected' : '' ?>>✅ Aktif</option>
-            <option value="nonaktif" <?= $filterStatus === 'nonaktif' ? 'selected' : '' ?>>🚫 Nonaktif</option>
+            <option value="aktif"    <?= $filterStatus === 'aktif' ? 'selected' : ''; ?>>✅ Aktif</option>
+            <option value="nonaktif" <?= $filterStatus === 'nonaktif' ? 'selected' : ''; ?>>🚫 Nonaktif</option>
         </select>
     </div>
     <div class="filter-group">
@@ -77,8 +76,8 @@
 
 <!-- Tabel User -->
 <div id="user-app"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>"
-     data-self-id="<?= (int)($_SESSION['user']['id'] ?? 0) ?>">
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>"
+     data-self-id="<?= (int) ($_SESSION['user']['id'] ?? 0); ?>">
 
     <div class="table-responsive">
         <table class="data-table" id="tabel-user">
@@ -102,26 +101,25 @@
                             Tidak ada user ditemukan.
                         </td>
                     </tr>
-                    <?php
-                else :
-                    ?>
-                    <?php
-                    $selfId = (int)($_SESSION['user']['id'] ?? 0);
-                    $no = ($page - 1) * $perPage + 1;
-                    foreach ($users as $u) :
-                        $isSelf = (int)$u['id'] === $selfId;
+                    <?php else :
                         ?>
-                    <tr id="row-user-<?= (int)$u['id'] ?>" class="<?= $u['is_active'] ? '' : 'row-nonaktif' ?>">
-                        <td><?= $no++ ?></td>
+                    <?php
+                        $selfId = (int) ($_SESSION['user']['id'] ?? 0);
+                        $no = ($page - 1) * $perPage + 1;
+                        foreach ($users as $u) :
+                            $isSelf = (int) $u['id'] === $selfId;
+                            ?>
+                    <tr id="row-user-<?= (int) $u['id']; ?>" class="<?= $u['is_active'] ? '' : 'row-nonaktif'; ?>">
+                        <td><?= $no++; ?></td>
                         <td>
                             <div style="display:flex;align-items:center;gap:.6rem;">
                                 <div class="user-avatar-sm" style="background:<?= match ($u['role']) {
                                     'admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', default => '#8e44ad'
-                                                                              } ?>;">
-                                    <?= strtoupper(substr($u['nama_lengkap'], 0, 1)) ?>
+                                } ?>;">
+                                    <?= strtoupper(substr($u['nama_lengkap'], 0, 1)); ?>
                                 </div>
                                 <div>
-                                    <strong><?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                    <strong><?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></strong>
                                     <?php if ($isSelf) :
                                         ?>
                                         <span class="badge badge-info" style="font-size:.7rem;">Anda</span>
@@ -130,28 +128,28 @@
                                 </div>
                             </div>
                         </td>
-                        <td><?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8'); ?></td>
                         <td>
                             <?php
                             $roleLabel = ['admin' => '🛡️ Admin', 'guru' => '👨‍🏫 Guru', 'siswa' => '🎒 Siswa', 'ortu' => '👪 Ortu'];
                             $roleColor = ['admin' => '#e74c3c', 'guru' => '#27ae60', 'siswa' => '#2980b9', 'ortu' => '#8e44ad'];
                             ?>
-                            <span class="badge" style="background:<?= $roleColor[$u['role']] ?? '#666' ?>;color:#fff;padding:.2rem .6rem;border-radius:4px;font-size:.8rem;">
-                                <?= $roleLabel[$u['role']] ?? $u['role'] ?>
+                            <span class="badge" style="background:<?= $roleColor[$u['role']] ?? '#666'; ?>;color:#fff;padding:.2rem .6rem;border-radius:4px;font-size:.8rem;">
+                                <?= $roleLabel[$u['role']] ?? $u['role']; ?>
                             </span>
                         </td>
                         <td>
-                            <span id="status-badge-<?= (int)$u['id'] ?>"
-                                  class="badge <?= $u['is_active'] ? 'badge-success' : 'badge-danger' ?>"
+                            <span id="status-badge-<?= (int) $u['id']; ?>"
+                                  class="badge <?= $u['is_active'] ? 'badge-success' : 'badge-danger'; ?>"
                                   style="font-size:.8rem;">
-                                <?= $u['is_active'] ? '✅ Aktif' : '🚫 Nonaktif' ?>
+                                <?= $u['is_active'] ? '✅ Aktif' : '🚫 Nonaktif'; ?>
                             </span>
                         </td>
                         <td style="font-size:.85rem;color:#666;">
-                            <?= $u['last_login'] ? date('d/m/Y H:i', strtotime($u['last_login'])) : '—' ?>
+                            <?= $u['last_login'] ? date('d/m/Y H:i', strtotime($u['last_login'])) : '—'; ?>
                         </td>
                         <td style="font-size:.85rem;color:#666;">
-                            <?= $u['created_at'] ? date('d/m/Y', strtotime($u['created_at'])) : '—' ?>
+                            <?= $u['created_at'] ? date('d/m/Y', strtotime($u['created_at'])) : '—'; ?>
                         </td>
                         <td>
                             <div class="action-buttons" style="display:flex;gap:.3rem;flex-wrap:wrap;">
@@ -162,22 +160,22 @@
                                 <?php if (!$isSelf) :
                                     ?>
                                     <button type="button"
-                                            class="btn btn-sm <?= $u['is_active'] ? 'btn-warning' : 'btn-success' ?> btn-toggle-status"
-                                            data-id="<?= (int)$u['id'] ?>"
-                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>"
-                                            data-aktif="<?= (int)$u['is_active'] ?>"
-                                            title="<?= $u['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?>">
-                                        <?= $u['is_active'] ? '🚫' : '✅' ?>
+                                            class="btn btn-sm <?= $u['is_active'] ? 'btn-warning' : 'btn-success'; ?> btn-toggle-status"
+                                            data-id="<?= (int) $u['id']; ?>"
+                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES); ?>"
+                                            data-aktif="<?= (int) $u['is_active']; ?>"
+                                            title="<?= $u['is_active'] ? 'Nonaktifkan' : 'Aktifkan'; ?>">
+                                        <?= $u['is_active'] ? '🚫' : '✅'; ?>
                                     </button>
                                     <button type="button"
                                             class="btn btn-sm btn-secondary btn-reset-password"
-                                            data-id="<?= (int)$u['id'] ?>"
-                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>"
+                                            data-id="<?= (int) $u['id']; ?>"
+                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES); ?>"
                                             title="Reset Password">🔑</button>
                                     <button type="button"
                                             class="btn btn-sm btn-danger btn-hapus"
-                                            data-id="<?= (int)$u['id'] ?>"
-                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES) ?>"
+                                            data-id="<?= (int) $u['id']; ?>"
+                                            data-nama="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES); ?>"
                                             title="Pindah ke Gudang">🗑️</button>
                                     <?php
                                 endif; ?>
@@ -185,7 +183,7 @@
                         </td>
                     </tr>
                         <?php
-                    endforeach; ?>
+                        endforeach; ?>
                     <?php
                 endif; ?>
             </tbody>
@@ -198,17 +196,17 @@
         <div class="pagination" style="margin-top:1rem;display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;">
             <?php
             $qStr = http_build_query(['q' => $q, 'role' => $filterRole, 'status' => $filterStatus]);
-            for ($p = 1; $p <= $totalPages; $p++) :
-                ?>
-                <a href="/manajemen-user?<?= $qStr ?>&page=<?= $p ?>"
-                   class="btn btn-sm <?= $p === $page ? 'btn-primary' : 'btn-outline' ?>">
-                    <?= $p ?>
+        for ($p = 1; $p <= $totalPages; $p++) :
+            ?>
+                <a href="/manajemen-user?<?= $qStr; ?>&page=<?= $p; ?>"
+                   class="btn btn-sm <?= $p === $page ? 'btn-primary' : 'btn-outline'; ?>">
+                    <?= $p; ?>
                 </a>
                 <?php
-            endfor; ?>
+        endfor; ?>
         </div>
         <div style="text-align:center;margin-top:.5rem;color:#666;font-size:.85rem;">
-            Menampilkan <?= count($users) ?> dari <?= $total ?> user
+            Menampilkan <?= count($users); ?> dari <?= $total; ?> user
         </div>
         <?php
     endif; ?>

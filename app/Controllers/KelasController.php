@@ -12,8 +12,7 @@
  * ✓ Semua query via KelasModel
  * ✓ Semua output via view() atau Response::json()
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class KelasController extends Controller
 {
     private KelasModel $model;
@@ -25,23 +24,23 @@ class KelasController extends Controller
     /**
      * Halaman daftar kelas
      * Route: GET /kelas
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-// Ambil tahun ajaran aktif
+        // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $kelasList = $this->model->getAllWithJumlahSiswa(
             $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null
         );
         $this->view('kelas/index', [
-            'title'              => 'Data Kelas',
-            'kelas'              => $kelasList,
+            'title' => 'Data Kelas',
+            'kelas' => $kelasList,
             'tahun_ajaran_aktif' => $tahunAjaranAktif,
-            'flash'              => $this->getFlash('success') ?? $this->getFlash('error'),
-            'breadcrumbs'        => [
-                ['label' => 'Data Kelas', 'url' => null]
+            'flash' => $this->getFlash('success') ?? $this->getFlash('error'),
+            'breadcrumbs' => [
+                ['label' => 'Data Kelas', 'url' => null],
             ],
         ], ['kelas']);
     }
@@ -49,7 +48,7 @@ class KelasController extends Controller
     /**
      * Halaman form tambah kelas
      * Route: GET /kelas/tambah
-*/
+     */
     public function create(): void
     {
         $this->requireAuth();
@@ -58,7 +57,7 @@ class KelasController extends Controller
             'title' => 'Tambah Kelas Baru',
             'breadcrumbs' => [
                 ['label' => 'Data Kelas', 'url' => url('/kelas')],
-                ['label' => 'Tambah Kelas', 'url' => null]
+                ['label' => 'Tambah Kelas', 'url' => null],
             ],
         ], ['kelas']);
     }
@@ -66,20 +65,20 @@ class KelasController extends Controller
     /**
      * Proses simpan kelas baru
      * Route: POST /kelas/tambah
-*/
+     */
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-// Ambil data dari form
+        // Ambil data dari form
         $namaKelas = trim($this->getPost('nama_kelas', ''));
-        $tingkat   = trim($this->getPost('tingkat', ''));
-        $jurusan   = trim($this->getPost('jurusan', ''));
+        $tingkat = trim($this->getPost('tingkat', ''));
+        $jurusan = trim($this->getPost('jurusan', ''));
         $kapasitas = (int) $this->getPost('kapasitas', 30);
-// Validasi server-side
+        // Validasi server-side
         $errors = $this->validateKelasInput($namaKelas, $tingkat, $kapasitas);
-// Cek duplikat nama_kelas + tingkat
+        // Cek duplikat nama_kelas + tingkat
         if (empty($errors['nama_kelas']) && empty($errors['tingkat'])) {
             if ($this->model->isDuplicate($namaKelas, $tingkat)) {
                 $errors['nama_kelas'] = 'Kelas dengan nama dan tingkat yang sama sudah ada.';
@@ -100,16 +99,16 @@ class KelasController extends Controller
         try {
             $kelasId = $this->model->create([
                 'nama_kelas' => $namaKelas,
-                'tingkat'    => $tingkat,
-                'jurusan'    => !empty($jurusan) ? $jurusan : null,
-                'kapasitas'  => $kapasitas,
+                'tingkat' => $tingkat,
+                'jurusan' => !empty($jurusan) ? $jurusan : null,
+                'kapasitas' => $kapasitas,
             ]);
-// Log kelas creation
+            // Log kelas creation
             ActivityLogger::created('kelas', $kelasId, [
                 'nama_kelas' => $namaKelas,
-                'tingkat'    => $tingkat,
-                'jurusan'    => $jurusan,
-                'kapasitas'  => $kapasitas,
+                'tingkat' => $tingkat,
+                'jurusan' => $jurusan,
+                'kapasitas' => $kapasitas,
             ]);
             if ($this->isAjaxRequest()) {
                 Response::success('Kelas berhasil ditambahkan.', ['id' => $kelasId], 201);
@@ -118,7 +117,7 @@ class KelasController extends Controller
             $_SESSION['flash_success'] = 'Kelas berhasil ditambahkan.';
             $this->redirect('/kelas');
         } catch (Exception $e) {
-            error_log("KelasController::store error: " . $e->getMessage());
+            error_log('KelasController::store error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan data kelas.', 500);
                 return;
@@ -131,7 +130,7 @@ class KelasController extends Controller
     /**
      * Halaman detail kelas
      * Route: GET /kelas/{id}
-*/
+     */
     public function show(int $id): void
     {
         $this->requireAuth();
@@ -147,14 +146,14 @@ class KelasController extends Controller
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null;
         // Ambil siswa berdasarkan tahun ajaran aktif
-        $siswaList   = $this->model->getSiswaByKelas($id, $tahunAjaranId);
+        $siswaList = $this->model->getSiswaByKelas($id, $tahunAjaranId);
         $jumlahSiswa = count($siswaList);
 
         // Ambil wali kelas sekarang
         $waliKelas = null;
         if ($tahunAjaranId) {
             $pdo = $this->model->getPdo();
-            $stmt = $pdo->prepare("
+            $stmt = $pdo->prepare('
                 SELECT wk.id, wk.guru_id, u.nama_lengkap, u.email, g.no_hp as no_hp_guru
                 FROM wali_kelas wk
                 JOIN guru g ON g.id = wk.guru_id
@@ -163,24 +162,24 @@ class KelasController extends Controller
                   AND wk.tahun_ajaran_id = :tahun_ajaran_id
                   AND wk.deleted_at IS NULL
                 LIMIT 1
-            ");
+            ');
             $stmt->execute([
                 ':kelas_id' => $id,
-                ':tahun_ajaran_id' => $tahunAjaranId
+                ':tahun_ajaran_id' => $tahunAjaranId,
             ]);
             $waliKelas = $stmt->fetch();
         }
 
         $this->view('kelas/show', [
-            'title'              => 'Detail Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
-            'kelas'              => $kelas,
-            'wali_kelas'         => $waliKelas,
-            'siswa'              => $siswaList,
-            'jumlah_siswa'       => $jumlahSiswa,
+            'title' => 'Detail Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
+            'kelas' => $kelas,
+            'wali_kelas' => $waliKelas,
+            'siswa' => $siswaList,
+            'jumlah_siswa' => $jumlahSiswa,
             'tahun_ajaran_aktif' => $tahunAjaranAktif,
-            'breadcrumbs'        => [
+            'breadcrumbs' => [
                 ['label' => 'Data Kelas', 'url' => url('/kelas')],
-                ['label' => htmlspecialchars($kelas['nama_kelas']), 'url' => null]
+                ['label' => htmlspecialchars($kelas['nama_kelas']), 'url' => null],
             ],
         ]);
     }
@@ -188,7 +187,7 @@ class KelasController extends Controller
     /**
      * Halaman form edit kelas
      * Route: GET /kelas/{id}/edit
-*/
+     */
     public function edit(int $id): void
     {
         $this->requireAuth();
@@ -203,16 +202,16 @@ class KelasController extends Controller
         // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null;
-// Count siswa berdasarkan tahun ajaran aktif
+        // Count siswa berdasarkan tahun ajaran aktif
         $jumlahSiswa = $this->model->countSiswaPerKelas($id, $tahunAjaranId);
         $this->view('kelas/edit', [
-            'title'              => 'Edit Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
-            'kelas'              => $kelas,
-            'jumlah_siswa'       => $jumlahSiswa,
+            'title' => 'Edit Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
+            'kelas' => $kelas,
+            'jumlah_siswa' => $jumlahSiswa,
             'tahun_ajaran_aktif' => $tahunAjaranAktif,
-            'breadcrumbs'        => [
+            'breadcrumbs' => [
                 ['label' => 'Data Kelas', 'url' => url('/kelas')],
-                ['label' => 'Edit: ' . htmlspecialchars($kelas['nama_kelas']), 'url' => null]
+                ['label' => 'Edit: ' . htmlspecialchars($kelas['nama_kelas']), 'url' => null],
             ],
         ], ['kelas']);
     }
@@ -220,7 +219,7 @@ class KelasController extends Controller
     /**
      * Proses update data kelas
      * Route: POST /kelas/{id}/edit
-*/
+     */
     public function update(int $id): void
     {
         $this->requireAuth();
@@ -239,12 +238,12 @@ class KelasController extends Controller
 
         // Ambil data dari form
         $namaKelas = trim($this->getPost('nama_kelas', ''));
-        $tingkat   = trim($this->getPost('tingkat', ''));
-        $jurusan   = trim($this->getPost('jurusan', ''));
+        $tingkat = trim($this->getPost('tingkat', ''));
+        $jurusan = trim($this->getPost('jurusan', ''));
         $kapasitas = (int) $this->getPost('kapasitas', 30);
-// Validasi
+        // Validasi
         $errors = $this->validateKelasInput($namaKelas, $tingkat, $kapasitas);
-// Cek duplikat skip untuk data sendiri
+        // Cek duplikat skip untuk data sendiri
         if (empty($errors['nama_kelas']) && empty($errors['tingkat'])) {
             if ($this->model->isDuplicate($namaKelas, $tingkat, $id)) {
                 $errors['nama_kelas'] = 'Kelas dengan nama dan tingkat yang sama sudah ada.';
@@ -262,26 +261,26 @@ class KelasController extends Controller
         }
 
         try {
-// Get old data for audit trail
+            // Get old data for audit trail
             $oldKelas = $this->model->findById($id);
             $result = $this->model->update($id, [
                 'nama_kelas' => $namaKelas,
-                'tingkat'    => $tingkat,
-                'jurusan'    => !empty($jurusan) ? $jurusan : null,
-                'kapasitas'  => $kapasitas,
+                'tingkat' => $tingkat,
+                'jurusan' => !empty($jurusan) ? $jurusan : null,
+                'kapasitas' => $kapasitas,
             ]);
             if ($result) {
-            // Log kelas update
+                // Log kelas update
                 $updateData = [
                     'nama_kelas' => $namaKelas,
-                    'tingkat'    => $tingkat,
-                    'jurusan'    => $jurusan,
-                    'kapasitas'  => $kapasitas,
+                    'tingkat' => $tingkat,
+                    'jurusan' => $jurusan,
+                    'kapasitas' => $kapasitas,
                 ];
                 ActivityLogger::updated('kelas', $id, $oldKelas, $updateData);
                 if ($this->isAjaxRequest()) {
                     Response::success('Data kelas berhasil diperbarui.', [
-                        'redirect' => url('/kelas/' . $id)
+                        'redirect' => url('/kelas/' . $id),
                     ]);
                     return;
                 }
@@ -289,7 +288,7 @@ class KelasController extends Controller
                 $this->redirect('/kelas/' . $id);
             }
         } catch (Exception $e) {
-            error_log("KelasController::update error: " . $e->getMessage());
+            error_log('KelasController::update error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui data kelas.', 500);
                 return;
@@ -302,7 +301,7 @@ class KelasController extends Controller
     /**
      * Soft delete kelas (pindah ke Gudang)
      * Route: POST /kelas/{id}/hapus
-*/
+     */
     public function destroy(int $id): void
     {
         $this->requireAuth();
@@ -337,8 +336,8 @@ class KelasController extends Controller
             $namaKelas = $kelas['nama_kelas'];
             $result = $this->model->delete($id);
             if ($result) {
-            // Log soft delete to gudang
-                        ActivityLogger::deleted('kelas', $id, $namaKelas);
+                // Log soft delete to gudang
+                ActivityLogger::deleted('kelas', $id, $namaKelas);
                 if ($this->isAjaxRequest()) {
                     Response::success('Kelas ' . $namaKelas . 'dipindahkan ke Gudang. Data dapat '
                         . 'dikembalikan kapan saja.');
@@ -355,7 +354,7 @@ class KelasController extends Controller
                 $this->redirect('/kelas');
             }
         } catch (Exception $e) {
-            error_log("KelasController::destroy error: " . $e->getMessage());
+            error_log('KelasController::destroy error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan kelas ke Gudang.', 500);
                 return;
@@ -368,7 +367,7 @@ class KelasController extends Controller
     /**
      * Restore kelas dari Gudang
      * Route: POST /kelas/{id}/restore
-*/
+     */
     public function restore(int $id): void
     {
         $this->requireAuth();
@@ -392,7 +391,7 @@ class KelasController extends Controller
                 $this->redirect('/kelas');
             }
         } catch (Exception $e) {
-            error_log("KelasController::restore error: " . $e->getMessage());
+            error_log('KelasController::restore error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan kelas.', 500);
                 return;
@@ -405,18 +404,18 @@ class KelasController extends Controller
     /**
      * API: Daftar kelas (JSON untuk AJAX)
      * Route: GET /api/kelas
-*/
+     */
     public function apiIndex(): void
     {
         $this->requireAuth();
         try {
-            $search  = $this->getQuery('search', '');
-            $page    = (int) $this->getQuery('page', 1);
+            $search = $this->getQuery('search', '');
+            $page = (int) $this->getQuery('page', 1);
             $perPage = (int) $this->getQuery('per_page', 20);
-        // Ambil tahun ajaran aktif
+            // Ambil tahun ajaran aktif
             $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
             $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null;
-        // Query dengan tahun ajaran aktif
+            // Query dengan tahun ajaran aktif
             $result = $this->model->paginateWithJumlahSiswa(
                 $page,
                 $perPage,
@@ -425,17 +424,17 @@ class KelasController extends Controller
             );
             Response::json([
                 'success' => true,
-                'data'    => $result['data'],
+                'data' => $result['data'],
                 'tahun_ajaran_aktif' => $tahunAjaranAktif,
                 'pagination' => [
                     'current_page' => $result['page'],
-                    'per_page'     => $result['per_page'],
-                    'total'        => $result['total'],
-                    'total_pages'  => $result['last_page'],
+                    'per_page' => $result['per_page'],
+                    'total' => $result['total'],
+                    'total_pages' => $result['last_page'],
                 ],
             ]);
         } catch (Exception $e) {
-            error_log("KelasController::apiIndex error: " . $e->getMessage());
+            error_log('KelasController::apiIndex error: ' . $e->getMessage());
             Response::error('Gagal memuat data kelas.', 500);
         }
     }

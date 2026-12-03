@@ -123,7 +123,7 @@ if (!defined('UPLOAD_PATH')) {
     define('UPLOAD_PATH', $_ENV['UPLOAD_PATH'] ?? STORAGE_PATH . '/uploads');
 }
 if (!defined('UPLOAD_MAX_SIZE')) {
-    define('UPLOAD_MAX_SIZE', (int)($_ENV['UPLOAD_MAX_SIZE'] ?? 5242880)); // 5MB default
+    define('UPLOAD_MAX_SIZE', (int) ($_ENV['UPLOAD_MAX_SIZE'] ?? 5242880)); // 5MB default
 }
 
 // Logs

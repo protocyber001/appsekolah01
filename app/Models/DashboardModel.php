@@ -6,33 +6,32 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Menangani semua query dan business logic untuk dashboard berbagai role
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class DashboardModel extends Model
 {
     /**
      * Dashboard model tidak langsung query tabel tertentu,
      * tapi mengagregasi data dari multiple models
-*/
+     */
     protected string $table = 'dashboard';
-/**
- * Get dashboard data untuk Admin
- *
- * @param string|null $tahunAjaranId Tahun ajaran ID untuk filter
- *
- * @return array Dashboard data dengan statistik lengkap
- */
+    /**
+     * Get dashboard data untuk Admin
+     *
+     * @param string|null $tahunAjaranId Tahun ajaran ID untuk filter
+     *
+     * @return array Dashboard data dengan statistik lengkap
+     */
     public function getAdminDashboard(?string $tahunAjaranId = null): array
     {
         $today = date('Y-m-d');
-// Get models
+        // Get models
         $siswaModel = new SiswaModel();
         $guruModel = new GuruModel();
         $kelasModel = new KelasModel();
         $absensiModel = new AbsensiModel();
         $nilaiModel = new NilaiModel();
         $sppModel = new SppModel();
-// Get active tahun ajaran if not specified
+        // Get active tahun ajaran if not specified
         if (!$tahunAjaranId) {
             $tahunAjaran = $kelasModel->getTahunAjaranAktif();
             $tahunAjaranId = $tahunAjaran ? $tahunAjaran['id'] : null;
@@ -44,7 +43,7 @@ class DashboardModel extends Model
             'total_guru' => $guruModel->countAktifGuru(),
             'total_kelas' => $kelasModel->countAktifKelas(),
         ];
-// Attendance statistics for today
+        // Attendance statistics for today
         if ($tahunAjaranId) {
             $statistikPerKelas = $absensiModel->getStatistikHariIniPerKelas($today, $tahunAjaranId);
             $totalHadir = 0;
@@ -92,7 +91,7 @@ class DashboardModel extends Model
         $sppModel = new SppModel();
         $data = [];
         if ($tahunAjaranId) {
-        // Academic analytics
+            // Academic analytics
             $data['nilaiPerKelas'] = $nilaiModel->getRataRataNilaiPerKelas($tahunAjaranId);
             $data['distribusiGrade'] = $nilaiModel->getDistribusiGradePerKelas($tahunAjaranId);
             $data['kehadiranPerKelas'] = $absensiModel->getRataRataKehadiranPerKelas(
@@ -105,7 +104,7 @@ class DashboardModel extends Model
                 $tahunAjaranId,
                 5
             );
-        // SPP analytics
+            // SPP analytics
             $data['sppPerKelas'] = $sppModel->getStatistikSppPerKelas($tahunAjaranId);
             $data['siswaArrears'] = $sppModel->countSiswaWithArrears($tahunAjaranId);
             $data['totalArrears'] = $sppModel->getTotalArrears($tahunAjaranId);
@@ -114,7 +113,7 @@ class DashboardModel extends Model
                 5
             );
         } else {
-        // Empty arrays if no active tahun ajaran
+            // Empty arrays if no active tahun ajaran
             $data['nilaiPerKelas'] = [];
             $data['distribusiGrade'] = [];
             $data['kehadiranPerKelas'] = [];
@@ -175,11 +174,11 @@ class DashboardModel extends Model
             ");
             $stmt->execute();
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_inventaris'] = (int)($stats['total'] ?? 0);
-            $data['inventaris_tersedia'] = (int)($stats['tersedia'] ?? 0);
-            $data['inventaris_dipinjam'] = (int)($stats['dipinjam'] ?? 0);
-            $data['inventaris_perbaikan'] = (int)($stats['perbaikan'] ?? 0);
-            $data['inventaris_rusak'] = (int)($stats['rusak'] ?? 0);
+            $data['total_inventaris'] = (int) ($stats['total'] ?? 0);
+            $data['inventaris_tersedia'] = (int) ($stats['tersedia'] ?? 0);
+            $data['inventaris_dipinjam'] = (int) ($stats['dipinjam'] ?? 0);
+            $data['inventaris_perbaikan'] = (int) ($stats['perbaikan'] ?? 0);
+            $data['inventaris_rusak'] = (int) ($stats['rusak'] ?? 0);
 
             // Active peminjaman
             $stmt = $this->pdo->query("
@@ -189,7 +188,7 @@ class DashboardModel extends Model
                 AND p.deleted_at IS NULL
             ");
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_peminjaman_aktif'] = (int)($result['active_count'] ?? 0);
+            $data['total_peminjaman_aktif'] = (int) ($result['active_count'] ?? 0);
 
             // Pending maintenance
             $stmt = $this->pdo->query("
@@ -199,7 +198,7 @@ class DashboardModel extends Model
                 AND deleted_at IS NULL
             ");
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_pemeliharaan_pending'] = (int)($result['pending_count'] ?? 0);
+            $data['total_pemeliharaan_pending'] = (int) ($result['pending_count'] ?? 0);
 
             // Breakdown by kategori
             $stmt = $this->pdo->query("
@@ -216,7 +215,7 @@ class DashboardModel extends Model
             $data['kategori_breakdown'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Top borrowed items
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     i.nama_barang,
                     i.kode_barang,
@@ -228,18 +227,18 @@ class DashboardModel extends Model
                 GROUP BY d.inventaris_id
                 ORDER BY jumlah_peminjaman DESC
                 LIMIT 5
-            ");
+            ');
             $data['top_borrowed_items'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Maintenance status breakdown
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     status,
                     COUNT(*) as count
                 FROM pemeliharaan
                 WHERE deleted_at IS NULL
                 GROUP BY status
-            ");
+            ');
             $data['maintenance_status'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             // Log error jika ada, tapi jangan crash
@@ -272,21 +271,21 @@ class DashboardModel extends Model
 
         try {
             // Total materi stats
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     COUNT(*) as total,
                     SUM(CASE WHEN is_published = 1 THEN 1 ELSE 0 END) as published,
                     SUM(CASE WHEN is_published = 0 THEN 1 ELSE 0 END) as draft
                 FROM materi
                 WHERE deleted_at IS NULL
-            ");
+            ');
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_materi'] = (int)($stats['total'] ?? 0);
-            $data['materi_published'] = (int)($stats['published'] ?? 0);
-            $data['materi_draft'] = (int)($stats['draft'] ?? 0);
+            $data['total_materi'] = (int) ($stats['total'] ?? 0);
+            $data['materi_published'] = (int) ($stats['published'] ?? 0);
+            $data['materi_draft'] = (int) ($stats['draft'] ?? 0);
 
             // Breakdown by type
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     tipe,
                     COUNT(*) as count,
@@ -294,11 +293,11 @@ class DashboardModel extends Model
                 FROM materi
                 WHERE deleted_at IS NULL
                 GROUP BY tipe
-            ");
+            ');
             $data['materi_by_type'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Top guru by materi count
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     g.nama as guru_nama,
                     COUNT(m.id) as materi_count,
@@ -309,7 +308,7 @@ class DashboardModel extends Model
                 GROUP BY m.guru_id
                 ORDER BY materi_count DESC
                 LIMIT 5
-            ");
+            ');
             $data['materi_by_guru'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Submissions stats
@@ -321,12 +320,12 @@ class DashboardModel extends Model
                 FROM submissions
             ");
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_submissions'] = (int)($stats['total'] ?? 0);
-            $data['submissions_pending'] = (int)($stats['pending'] ?? 0);
-            $data['submissions_graded'] = (int)($stats['graded'] ?? 0);
+            $data['total_submissions'] = (int) ($stats['total'] ?? 0);
+            $data['submissions_pending'] = (int) ($stats['pending'] ?? 0);
+            $data['submissions_graded'] = (int) ($stats['graded'] ?? 0);
 
             // Materi dengan deadline yang sudah dekat (3 hari ke depan)
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     m.judul,
                     m.deadline,
@@ -341,7 +340,7 @@ class DashboardModel extends Model
                 AND m.deadline <= DATE_ADD(NOW(), INTERVAL 3 DAY)
                 ORDER BY m.deadline ASC
                 LIMIT 5
-            ");
+            ');
             $data['materi_dengan_deadline_soon'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             error_log('[DashboardModel] E-Learning Analytics Error: ' . $e->getMessage());
@@ -382,24 +381,24 @@ class DashboardModel extends Model
                 WHERE deleted_at IS NULL
             ");
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_diskusi'] = (int)($stats['total'] ?? 0);
-            $data['diskusi_open'] = (int)($stats['open'] ?? 0);
-            $data['diskusi_closed'] = (int)($stats['closed'] ?? 0);
+            $data['total_diskusi'] = (int) ($stats['total'] ?? 0);
+            $data['diskusi_open'] = (int) ($stats['open'] ?? 0);
+            $data['diskusi_closed'] = (int) ($stats['closed'] ?? 0);
 
             // Total komentar
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     COUNT(*) as total,
                     SUM(CASE WHEN is_approved = 0 THEN 1 ELSE 0 END) as pending
                 FROM forum_komentar
                 WHERE deleted_at IS NULL
-            ");
+            ');
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_komentar'] = (int)($stats['total'] ?? 0);
-            $data['komentar_pending_approval'] = (int)($stats['pending'] ?? 0);
+            $data['total_komentar'] = (int) ($stats['total'] ?? 0);
+            $data['komentar_pending_approval'] = (int) ($stats['pending'] ?? 0);
 
             // Diskusi by kelas
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     k.nama_kelas,
                     COUNT(fd.id) as diskusi_count,
@@ -409,11 +408,11 @@ class DashboardModel extends Model
                 WHERE fd.deleted_at IS NULL
                 GROUP BY fd.kelas_id
                 ORDER BY diskusi_count DESC
-            ");
+            ');
             $data['diskusi_by_kelas'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Most active diskusi (by comment count)
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     fd.id,
                     fd.judul,
@@ -427,11 +426,11 @@ class DashboardModel extends Model
                 GROUP BY fd.id
                 ORDER BY komentar_count DESC
                 LIMIT 5
-            ");
+            ');
             $data['most_active_diskusi'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Top contributor users
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     u.nama,
                     u.email,
@@ -442,11 +441,11 @@ class DashboardModel extends Model
                 GROUP BY fk.user_id
                 ORDER BY komentar_count DESC
                 LIMIT 10
-            ");
+            ');
             $data['top_contributor_user'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Pinned diskusi
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     fd.id,
                     fd.judul,
@@ -457,7 +456,7 @@ class DashboardModel extends Model
                 WHERE fd.deleted_at IS NULL
                 AND fd.is_pinned = 1
                 ORDER BY fd.created_at DESC
-            ");
+            ');
             $data['diskusi_pinned'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             error_log('[DashboardModel] Forum Analytics Error: ' . $e->getMessage());
@@ -501,34 +500,34 @@ class DashboardModel extends Model
                 WHERE deleted_at IS NULL
             ");
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_mapping'] = (int)($stats['total'] ?? 0);
-            $data['mapping_synced'] = (int)($stats['synced'] ?? 0);
-            $data['mapping_pending'] = (int)($stats['pending'] ?? 0);
-            $data['mapping_error'] = (int)($stats['error'] ?? 0);
+            $data['total_mapping'] = (int) ($stats['total'] ?? 0);
+            $data['mapping_synced'] = (int) ($stats['synced'] ?? 0);
+            $data['mapping_pending'] = (int) ($stats['pending'] ?? 0);
+            $data['mapping_error'] = (int) ($stats['error'] ?? 0);
 
             // GC Works stats
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     COUNT(*) as total
                 FROM google_classroom_works
                 WHERE deleted_at IS NULL
-            ");
+            ');
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_gc_works'] = (int)($result['total'] ?? 0);
+            $data['total_gc_works'] = (int) ($result['total'] ?? 0);
 
             // GC Submissions stats
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     COUNT(*) as total,
                     SUM(CASE WHEN assigned_grade IS NOT NULL THEN 1 ELSE 0 END) as graded
                 FROM google_classroom_submissions
-            ");
+            ');
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_submissions'] = (int)($stats['total'] ?? 0);
-            $data['submissions_graded'] = (int)($stats['graded'] ?? 0);
+            $data['total_submissions'] = (int) ($stats['total'] ?? 0);
+            $data['submissions_graded'] = (int) ($stats['graded'] ?? 0);
 
             // Kelas with mapping
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     k.nama_kelas,
                     gcm.sync_status,
@@ -540,33 +539,33 @@ class DashboardModel extends Model
                 WHERE gcm.deleted_at IS NULL
                 GROUP BY gcm.id
                 ORDER BY k.nama_kelas ASC
-            ");
+            ');
             $data['kelas_with_mapping'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Sync status breakdown
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     sync_status,
                     COUNT(*) as count
                 FROM google_classroom_mapping
                 WHERE deleted_at IS NULL
                 GROUP BY sync_status
-            ");
+            ');
             $data['sync_status_breakdown'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // GC Works by status
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     state,
                     COUNT(*) as count
                 FROM google_classroom_works
                 WHERE deleted_at IS NULL
                 GROUP BY state
-            ");
+            ');
             $data['gc_works_by_status'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Recent sync logs
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     gsl.action,
                     gsl.status,
@@ -580,7 +579,7 @@ class DashboardModel extends Model
                 JOIN kelas k ON gcm.kelas_id = k.id
                 ORDER BY gsl.created_at DESC
                 LIMIT 10
-            ");
+            ');
             $data['recent_sync_logs'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             error_log('[DashboardModel] Google Classroom Analytics Error: ' . $e->getMessage());
@@ -612,25 +611,25 @@ class DashboardModel extends Model
 
         try {
             // Total activities
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT COUNT(*) as total
                 FROM activity_log
-            ");
+            ');
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['total_activities'] = (int)($result['total'] ?? 0);
+            $data['total_activities'] = (int) ($result['total'] ?? 0);
 
             // Activity by action type
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     aksi,
                     COUNT(*) as count
                 FROM activity_log
                 GROUP BY aksi
-            ");
+            ');
             $data['activity_by_action'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Activity by module
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     modul,
                     COUNT(*) as count
@@ -638,11 +637,11 @@ class DashboardModel extends Model
                 GROUP BY modul
                 ORDER BY count DESC
                 LIMIT 10
-            ");
+            ');
             $data['activity_by_modul'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Top active users
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     val.user_name,
                     val.user_email,
@@ -652,35 +651,35 @@ class DashboardModel extends Model
                 GROUP BY val.user_id
                 ORDER BY activity_count DESC
                 LIMIT 10
-            ");
+            ');
             $data['top_active_user'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Specific action counts
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 SELECT COUNT(*) as count FROM activity_log WHERE aksi = ?
-            ");
+            ');
             $stmt->execute(['login']);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['user_login_count'] = (int)($result['count'] ?? 0);
+            $data['user_login_count'] = (int) ($result['count'] ?? 0);
 
             $stmt->execute(['logout']);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['user_logout_count'] = (int)($result['count'] ?? 0);
+            $data['user_logout_count'] = (int) ($result['count'] ?? 0);
 
             $stmt->execute(['create']);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['create_actions_count'] = (int)($result['count'] ?? 0);
+            $data['create_actions_count'] = (int) ($result['count'] ?? 0);
 
             $stmt->execute(['update']);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['update_actions_count'] = (int)($result['count'] ?? 0);
+            $data['update_actions_count'] = (int) ($result['count'] ?? 0);
 
             $stmt->execute(['soft_delete']);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['soft_delete_actions_count'] = (int)($result['count'] ?? 0);
+            $data['soft_delete_actions_count'] = (int) ($result['count'] ?? 0);
 
             // Activities in last 7 days (by day)
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT
                     DATE(created_at) as tanggal,
                     COUNT(*) as count
@@ -688,18 +687,18 @@ class DashboardModel extends Model
                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
                 GROUP BY DATE(created_at)
                 ORDER BY tanggal DESC
-            ");
+            ');
             $data['activity_last_7_days'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Failed login attempts (dari login_attempts tabel)
-            $stmt = $this->pdo->query("
+            $stmt = $this->pdo->query('
                 SELECT COUNT(*) as count
                 FROM login_attempts
                 WHERE success = 0
                 AND attempt_time > DATE_SUB(NOW(), INTERVAL 24 HOUR)
-            ");
+            ');
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            $data['login_attempts_failed'] = (int)($result['count'] ?? 0);
+            $data['login_attempts_failed'] = (int) ($result['count'] ?? 0);
         } catch (Exception $e) {
             error_log('[DashboardModel] Account Activity Analytics Error: ' . $e->getMessage());
         }
@@ -724,17 +723,17 @@ class DashboardModel extends Model
         $guruModel = new GuruModel();
         $jadwalModel = new JadwalModel();
         $waliKelasModel = new WaliKelasModel();
-// Get guru data including ID
+        // Get guru data including ID
         $guru = $guruModel->getByUserId($userId);
         $jadwalHariIni = [];
         $waliKelas = null;
         if ($guru) {
-        // Get current day name in Indonesian
+            // Get current day name in Indonesian
             $dayNum = date('w', strtotime($date));
-        // 0=Sunday, 1=Monday, ..., 6=Saturday
+            // 0=Sunday, 1=Monday, ..., 6=Saturday
             $daysId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             $hari = $daysId[$dayNum];
-        // Get active school year
+            // Get active school year
             $tahunAjaranAktif = $jadwalModel->getTahunAjaranAktif();
             if ($tahunAjaranAktif) {
                 $jadwalHariIni = $jadwalModel->getByGuruDanHari(
@@ -742,12 +741,12 @@ class DashboardModel extends Model
                     $hari,
                     $tahunAjaranAktif['id']
                 );
-        // Get wali kelas if guru is homeroom teacher in active year
+                // Get wali kelas if guru is homeroom teacher in active year
                 $waliKelas = $waliKelasModel->getWaliKelasForGuru(
                     $guru['id'],
                     $tahunAjaranAktif['id']
                 );
-        // If guru is a homeroom teacher, get student count for their class
+                // If guru is a homeroom teacher, get student count for their class
                 if ($waliKelas) {
                     $siswaModel = new SiswaModel();
                     $waliKelas['jumlah_siswa'] = $siswaModel->countSiswaByKelas(
@@ -757,18 +756,18 @@ class DashboardModel extends Model
 
                 // --- Nilai kosong alerts ---
                 $nilaiModel = new NilaiModel();
-        // List siswa di kelas wali kelas yang ada nilai kosong (any mapel)
+                // List siswa di kelas wali kelas yang ada nilai kosong (any mapel)
                 if ($waliKelas) {
                     $nilaiKosongWaliKelas = $nilaiModel->getSiswaKelasNilaiKosong(
-                        (int)$waliKelas['kelas_id'],
-                        (int)$tahunAjaranAktif['id']
+                        (int) $waliKelas['kelas_id'],
+                        (int) $tahunAjaranAktif['id']
                     );
                 }
 
                 // List siswa mapel yang diampu guru masih kosong (all classes guru teaches)
                 $nilaiKosongMapelGuru = $nilaiModel->getSiswaMapelGuruNilaiKosong(
-                    (int)$guru['id'],
-                    (int)$tahunAjaranAktif['id']
+                    (int) $guru['id'],
+                    (int) $tahunAjaranAktif['id']
                 );
             }
         }
@@ -777,12 +776,12 @@ class DashboardModel extends Model
         $peminjamanAktif = $this->getBorrowedInventarisByGuru($userId);
 
         return [
-            'jadwal_hari_ini'      => $jadwalHariIni,
-            'kelas_diampu'         => [],    // TODO: GuruMapelModel::getKelasByGuru($guruId)
-            'waliKelas'            => $waliKelas,           // Wali kelas data (if any)
+            'jadwal_hari_ini' => $jadwalHariIni,
+            'kelas_diampu' => [],    // TODO: GuruMapelModel::getKelasByGuru($guruId)
+            'waliKelas' => $waliKelas,           // Wali kelas data (if any)
             'nilaiKosongWaliKelas' => $nilaiKosongWaliKelas ?? [], // nilai kosong kelas wali
             'nilaiKosongMapelGuru' => $nilaiKosongMapelGuru ?? [], // nilai kosong mapel guru
-            'peminjaman_aktif'     => $peminjamanAktif,     // Aset yang sedang dipinjam
+            'peminjaman_aktif' => $peminjamanAktif,     // Aset yang sedang dipinjam
         ];
     }
 
@@ -856,7 +855,7 @@ class DashboardModel extends Model
             LIMIT 5
         ");
 
-        $stmt->execute([':guru_id' => (int)$guru['id']]);
+        $stmt->execute([':guru_id' => (int) $guru['id']]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -901,7 +900,7 @@ class DashboardModel extends Model
         // Get borrowed inventaris if siswa exists
         $peminjamanAnaktif = [];
         if ($siswa) {
-            $peminjamanAnaktif = $this->getBorrowedInventarisBySiswa((int)$siswa['id']);
+            $peminjamanAnaktif = $this->getBorrowedInventarisBySiswa((int) $siswa['id']);
         }
 
         return [

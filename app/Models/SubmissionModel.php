@@ -7,7 +7,6 @@
  * Handle student submissions, grading, feedback, and grade calculation
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class SubmissionModel extends Model
 {
     protected string $table = 'submissions';
@@ -18,7 +17,7 @@ class SubmissionModel extends Model
      */
     public function getById(int $id): ?array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT s.*, 
                    m.judul as materi_judul, m.tipe, m.deadline, m.guru_id,
                    g.user_id as guru_user_id,
@@ -32,7 +31,7 @@ class SubmissionModel extends Model
             LEFT JOIN guru g ON m.guru_id = g.id
             LEFT JOIN users gu ON s.graded_by = gu.id
             WHERE s.id = :id AND s.deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -42,7 +41,7 @@ class SubmissionModel extends Model
      */
     public function getByMateriSiswa(int $materiId, int $siswaId): ?array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT s.*, 
                    m.judul as materi_judul, m.deadline,
                    u.nama_lengkap as siswa_nama
@@ -53,7 +52,7 @@ class SubmissionModel extends Model
             WHERE s.materi_id = :materi_id 
             AND s.siswa_id = :siswa_id 
             AND s.deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':materi_id' => $materiId, ':siswa_id' => $siswaId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -63,22 +62,22 @@ class SubmissionModel extends Model
      */
     public function getByMateri(int $materiId, ?string $status = null): array
     {
-        $sql = "
+        $sql = '
             SELECT s.*, u.nama_lengkap as siswa_nama, si.nisn
             FROM submissions s
             JOIN siswa si ON s.siswa_id = si.id
             JOIN users u ON si.user_id = u.id
             WHERE s.materi_id = :materi_id AND s.deleted_at IS NULL
-        ";
+        ';
 
         $params = [':materi_id' => $materiId];
 
         if ($status) {
-            $sql .= " AND s.status = :status";
+            $sql .= ' AND s.status = :status';
             $params[':status'] = $status;
         }
 
-        $sql .= " ORDER BY s.status DESC, s.submitted_at ASC";
+        $sql .= ' ORDER BY s.status DESC, s.submitted_at ASC';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
@@ -90,13 +89,13 @@ class SubmissionModel extends Model
      */
     public function getBySiswa(int $siswaId): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT s.*, m.judul as materi_judul, m.deadline, m.tipe
             FROM submissions s
             JOIN materi m ON s.materi_id = m.id
             WHERE s.siswa_id = :siswa_id AND s.deleted_at IS NULL
             ORDER BY m.deadline DESC
-        ");
+        ');
         $stmt->execute([':siswa_id' => $siswaId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -110,7 +109,7 @@ class SubmissionModel extends Model
         $isAutoGraded = isset($data['skor']) && $data['status'] === 'graded';
 
         if ($isAutoGraded) {
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 INSERT INTO submissions (
                     materi_id, siswa_id, file_path, jawaban_text, status,
                         skor, feedback, submitted_at, graded_at
@@ -123,7 +122,7 @@ class SubmissionModel extends Model
                         NOW(,
                     ))
                 )
-            ");
+            ');
 
             $result = $stmt->execute([
                 ':materi_id' => $data['materi_id'],
@@ -132,27 +131,27 @@ class SubmissionModel extends Model
                 ':jawaban_text' => $data['jawaban_text'] ?? null,
                 ':status' => $data['status'],
                 ':skor' => $data['skor'],
-                ':feedback' => $data['feedback'] ?? ''
+                ':feedback' => $data['feedback'] ?? '',
             ]);
         } else {
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 INSERT INTO submissions (
                     materi_id, siswa_id, file_path, jawaban_text, status
                 ) VALUES (
                     :materi_id, :siswa_id, :file_path, :jawaban_text, :status
                 )
-            ");
+            ');
 
             $result = $stmt->execute([
                 ':materi_id' => $data['materi_id'],
                 ':siswa_id' => $data['siswa_id'],
                 ':file_path' => $data['file_path'] ?? '',
                 ':jawaban_text' => $data['jawaban_text'] ?? null,
-                ':status' => $data['status'] ?? 'draft'
+                ':status' => $data['status'] ?? 'draft',
             ]);
         }
 
-        return $result ? (int)$this->pdo->lastInsertId() : 0;
+        return $result ? (int) $this->pdo->lastInsertId() : 0;
     }
 
     /**
@@ -202,9 +201,9 @@ class SubmissionModel extends Model
         }
 
         $updates[] = 'updated_at = NOW()';
-        $sql = "UPDATE submissions SET "
+        $sql = 'UPDATE submissions SET '
             . implode(', ', $updates)
-            . " WHERE id = :id AND deleted_at IS NULL";
+            . ' WHERE id = :id AND deleted_at IS NULL';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
@@ -243,7 +242,7 @@ class SubmissionModel extends Model
             ':id' => $id,
             ':skor' => $skor,
             ':feedback' => $feedback,
-            ':graded_by' => $guruId
+            ':graded_by' => $guruId,
         ]);
 
         // Update gradebook if successful
@@ -272,7 +271,7 @@ class SubmissionModel extends Model
         return $stmt->execute([
             ':id' => $id,
             ':feedback' => $feedback,
-            ':graded_by' => $guruId
+            ':graded_by' => $guruId,
         ]);
     }
 
@@ -282,9 +281,9 @@ class SubmissionModel extends Model
     private function updateGradebook(int $materiId): void
     {
         $materi = $this->pdo->prepare(
-            "SELECT * FROM materi WHERE id = :id"
+            'SELECT * FROM materi WHERE id = :id'
         )->execute([':id' => $materiId]);
-        $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id");
+        $materi = $this->pdo->prepare('SELECT * FROM materi WHERE id = :id');
         $materi->execute([':id' => $materiId]);
         $materiData = $materi->fetch(PDO::FETCH_ASSOC);
 
@@ -304,17 +303,17 @@ class SubmissionModel extends Model
 
         // Update gradebook for each student
         foreach ($results as $result) {
-            $this->pdo->prepare("
+            $this->pdo->prepare('
                 INSERT INTO gradebook (mapel_id, siswa_id, kelas_id, rata_rata_tugas, updated_at)
                 VALUES (:mapel_id, :siswa_id, :kelas_id, :rata_rata_tugas, NOW())
                 ON DUPLICATE KEY UPDATE
                     rata_rata_tugas = :rata_rata_tugas,
                     updated_at = NOW()
-            ")->execute([
+            ')->execute([
                 ':mapel_id' => $materiData['mapel_id'],
                 ':siswa_id' => $result['siswa_id'],
                 ':kelas_id' => $materiData['kelas_id'],
-                ':rata_rata_tugas' => $result['avg_skor']
+                ':rata_rata_tugas' => $result['avg_skor'],
             ]);
         }
     }
@@ -344,11 +343,11 @@ class SubmissionModel extends Model
      */
     public function softDelete(int $id, int $userId): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE submissions
             SET deleted_at = NOW(), deleted_by = :user_id, updated_at = NOW()
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
         return $stmt->execute([':id' => $id, ':user_id' => $userId]);
     }
 

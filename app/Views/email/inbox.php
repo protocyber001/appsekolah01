@@ -17,19 +17,19 @@ require_once __DIR__ . '/../layouts/header.php';
                     </button>
                     
                     <div class="list-group list-group-flush">
-                        <a href="<?= url('/email/inbox') ?>" class="list-group-item list-group-item-action <?= empty($status) ? 'active' : '' ?>">
+                        <a href="<?= url('/email/inbox'); ?>" class="list-group-item list-group-item-action <?= empty($status) ? 'active' : ''; ?>">
                             <i class="fas fa-inbox"></i> Inbox
                             <?php if ($unreadCount > 0): ?>
-                                <span class="badge badge-danger float-right"><?= $unreadCount ?></span>
+                                <span class="badge badge-danger float-right"><?= $unreadCount; ?></span>
                             <?php endif; ?>
                         </a>
-                        <a href="<?= url('/email/sent') ?>" class="list-group-item list-group-item-action">
+                        <a href="<?= url('/email/sent'); ?>" class="list-group-item list-group-item-action">
                             <i class="fas fa-paper-plane"></i> Terkirim
                         </a>
-                        <a href="<?= url('/email/inbox?status=starred') ?>" class="list-group-item list-group-item-action <?= $status === 'starred' ? 'active' : '' ?>">
+                        <a href="<?= url('/email/inbox?status=starred'); ?>" class="list-group-item list-group-item-action <?= $status === 'starred' ? 'active' : ''; ?>">
                             <i class="fas fa-star"></i> Dibintangi
                         </a>
-                        <a href="<?= url('/email/inbox?status=archived') ?>" class="list-group-item list-group-item-action <?= $status === 'archived' ? 'active' : '' ?>">
+                        <a href="<?= url('/email/inbox?status=archived'); ?>" class="list-group-item list-group-item-action <?= $status === 'archived' ? 'active' : ''; ?>">
                             <i class="fas fa-archive"></i> Diarsipkan
                         </a>
                     </div>
@@ -48,7 +48,7 @@ require_once __DIR__ . '/../layouts/header.php';
                             name="search" 
                             class="form-control mr-2" 
                             placeholder="Cari email..."
-                            value="<?= htmlspecialchars($search) ?>"
+                            value="<?= htmlspecialchars($search); ?>"
                             style="flex: 1;"
                         >
                         <button type="submit" class="btn btn-outline-primary">
@@ -72,34 +72,34 @@ require_once __DIR__ . '/../layouts/header.php';
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($emails as $email): ?>
-                                    <tr class="email-row <?= $email['is_read'] ? '' : 'font-weight-bold' ?>" 
-                                        data-email-id="<?= $email['id'] ?>">
+                                    <tr class="email-row <?= $email['is_read'] ? '' : 'font-weight-bold'; ?>" 
+                                        data-email-id="<?= $email['id']; ?>">
                                         <td style="width: 40px;">
                                             <input type="checkbox" class="email-checkbox">
                                         </td>
                                         <td style="width: 40px;">
-                                            <button class="btn btn-sm btn-link btn-star" data-email-id="<?= $email['id'] ?>">
-                                                <i class="far fa-star <?= $email['is_starred'] ? 'fas text-warning' : '' ?>"></i>
+                                            <button class="btn btn-sm btn-link btn-star" data-email-id="<?= $email['id']; ?>">
+                                                <i class="far fa-star <?= $email['is_starred'] ? 'fas text-warning' : ''; ?>"></i>
                                             </button>
                                         </td>
                                         <td>
-                                            <a href="<?= url('/email/view/' . $email['id']) ?>" class="text-dark text-decoration-none">
-                                                <strong><?= htmlspecialchars($email['from_name']) ?></strong>
+                                            <a href="<?= url('/email/view/' . $email['id']); ?>" class="text-dark text-decoration-none">
+                                                <strong><?= htmlspecialchars($email['from_name']); ?></strong>
                                                 <div class="text-muted small">
-                                                    <?= htmlspecialchars($email['subject']) ?>
-                                                    <span class="text-secondary">- <?= htmlspecialchars($email['preview']) ?></span>
+                                                    <?= htmlspecialchars($email['subject']); ?>
+                                                    <span class="text-secondary">- <?= htmlspecialchars($email['preview']); ?></span>
                                                 </div>
                                             </a>
                                         </td>
                                         <td style="width: 150px;" class="text-right text-muted small">
-                                            <span data-time="<?= $email['sent_at'] ?>">
-                                                <?= date('d M Y', strtotime($email['sent_at'])) ?>
+                                            <span data-time="<?= $email['sent_at']; ?>">
+                                                <?= date('d M Y', strtotime($email['sent_at'])); ?>
                                             </span>
                                         </td>
                                         <td style="width: 50px;">
                                             <div class="btn-group" role="group">
                                                 <button type="button" class="btn btn-sm btn-outline-danger btn-delete" 
-                                                        data-email-id="<?= $email['id'] ?>"
+                                                        data-email-id="<?= $email['id']; ?>"
                                                         title="Hapus">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
@@ -119,30 +119,30 @@ require_once __DIR__ . '/../layouts/header.php';
                     <ul class="pagination justify-content-center">
                         <?php if ($currentPage > 1): ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?= url('/email/inbox?page=1') ?>">First</a>
+                                <a class="page-link" href="<?= url('/email/inbox?page=1'); ?>">First</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="<?= url("/email/inbox?page=" . ($currentPage - 1)) ?>">Prev</a>
+                                <a class="page-link" href="<?= url('/email/inbox?page=' . ($currentPage - 1)); ?>">Prev</a>
                             </li>
                         <?php endif; ?>
 
-                        <?php 
+                        <?php
                         $start = max(1, $currentPage - 2);
-                        $end = min($totalPages, $currentPage + 2);
-                        
-                        for ($i = $start; $i <= $end; $i++): 
-                        ?>
-                            <li class="page-item <?= $i == $currentPage ? 'active' : '' ?>">
-                                <a class="page-link" href="<?= url("/email/inbox?page={$i}") ?>"><?= $i ?></a>
+                $end = min($totalPages, $currentPage + 2);
+
+                for ($i = $start; $i <= $end; $i++):
+                    ?>
+                            <li class="page-item <?= $i == $currentPage ? 'active' : ''; ?>">
+                                <a class="page-link" href="<?= url("/email/inbox?page={$i}"); ?>"><?= $i; ?></a>
                             </li>
                         <?php endfor; ?>
 
                         <?php if ($currentPage < $totalPages): ?>
                             <li class="page-item">
-                                <a class="page-link" href="<?= url("/email/inbox?page=" . ($currentPage + 1)) ?>">Next</a>
+                                <a class="page-link" href="<?= url('/email/inbox?page=' . ($currentPage + 1)); ?>">Next</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="<?= url("/email/inbox?page={$totalPages}") ?>">Last</a>
+                                <a class="page-link" href="<?= url("/email/inbox?page={$totalPages}"); ?>">Last</a>
                             </li>
                         <?php endif; ?>
                     </ul>
@@ -192,6 +192,6 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<script src="<?= url('/assets/js/modules/email.js') ?>"></script>
+<script src="<?= url('/assets/js/modules/email.js'); ?>"></script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

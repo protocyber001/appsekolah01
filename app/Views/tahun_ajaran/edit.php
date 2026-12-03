@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -27,11 +27,11 @@
             <div class="card">
                 <div class="card-body">
                     <form id="form-tahun-ajaran" 
-                          data-action="<?= url("/tahun-ajaran/" . (int)$tahunAjaran['id'] . "/edit") ?>"
+                          data-action="<?= url('/tahun-ajaran/' . (int) $tahunAjaran['id'] . '/edit'); ?>"
                           method="POST">
                         
                         <!-- CSRF Token -->
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                         <!-- Tahun -->
                         <div class="mb-3">
@@ -40,7 +40,7 @@
                                    class="form-control w-100" 
                                    id="tahun" 
                                    name="tahun" 
-                                   value="<?= htmlspecialchars($tahunAjaran['tahun'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($tahunAjaran['tahun'] ?? ''); ?>"
                                    placeholder="Contoh: 2025/2026"
                                    pattern="\d{4}/\d{4}"
                                    required>
@@ -53,8 +53,8 @@
                             <label for="semester" class="form-label">Semester <span class="text-danger">*</span></label>
                             <select class="form-select w-100" id="semester" name="semester" required>
                                 <option value="">-- Pilih Semester --</option>
-                                <option value="1" <?= ($tahunAjaran['semester'] ?? '') == '1' ? 'selected' : '' ?>>1 (Ganjil)</option>
-                                <option value="2" <?= ($tahunAjaran['semester'] ?? '') == '2' ? 'selected' : '' ?>>2 (Genap)</option>
+                                <option value="1" <?= ($tahunAjaran['semester'] ?? '') == '1' ? 'selected' : ''; ?>>1 (Ganjil)</option>
+                                <option value="2" <?= ($tahunAjaran['semester'] ?? '') == '2' ? 'selected' : ''; ?>>2 (Genap)</option>
                             </select>
                             <div class="invalid-feedback" id="semester-error"></div>
                         </div>
@@ -66,7 +66,7 @@
                                    class="form-control w-100" 
                                    id="tanggal_mulai" 
                                    name="tanggal_mulai" 
-                                   value="<?= htmlspecialchars($tahunAjaran['tanggal_mulai'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($tahunAjaran['tanggal_mulai'] ?? ''); ?>"
                                    required>
                             <div class="invalid-feedback" id="tanggal_mulai-error"></div>
                         </div>
@@ -78,7 +78,7 @@
                                    class="form-control w-100" 
                                    id="tanggal_selesai" 
                                    name="tanggal_selesai" 
-                                   value="<?= htmlspecialchars($tahunAjaran['tanggal_selesai'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($tahunAjaran['tanggal_selesai'] ?? ''); ?>"
                                    required>
                             <div class="invalid-feedback" id="tanggal_selesai-error"></div>
                         </div>
@@ -98,7 +98,7 @@
                                        id="is_active" 
                                        name="is_active" 
                                        value="1"
-                                       <?= ($tahunAjaran['is_active'] ?? 0) ? 'checked' : '' ?>>
+                                       <?= ($tahunAjaran['is_active'] ?? 0) ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="is_active">
                                     <strong>Jadikan Tahun Ajaran Aktif</strong>
                                     <small class="text-muted d-block">Hanya satu tahun ajaran yang bisa aktif. Mengaktifkan ini akan menonaktifkan yang lain.</small>

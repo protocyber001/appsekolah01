@@ -40,10 +40,10 @@ class SubmissionController extends Controller
         $guru = $this->guruModel->getByUserId($_SESSION['user']['id']);
         if (!$guru || $materi['guru_id'] != $guru['id']) {
             http_response_code(403);
-                        return Response::json(
-                            ['success' => false,
-                            'message' => 'Anda tidak memiliki akses ke materi ini'],
-                        );
+            return Response::json(
+                ['success' => false,
+                'message' => 'Anda tidak memiliki akses ke materi ini'],
+            );
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
@@ -55,7 +55,7 @@ class SubmissionController extends Controller
                         'pending_count' => count(
                             array_filter(
                                 $submissions,
-                                fn($s) => $s['status'] === 'submitted'
+                                fn ($s) => $s['status'] === 'submitted'
                             ),
                         ),
             'breadcrumbs' => [
@@ -65,8 +65,8 @@ class SubmissionController extends Controller
                     'label' => htmlspecialchars($materi['judul']),
                     'url' => url('/e-learning/' . $materi['id']),
                 ],
-                ['label' => 'Submissions', 'url' => null]
-            ]
+                ['label' => 'Submissions', 'url' => null],
+            ],
         ];
 
         return $this->view('e-learning/submissions-list', $data);
@@ -100,7 +100,7 @@ class SubmissionController extends Controller
         // Check deadline
         if ($materi['deadline'] && strtotime($materi['deadline']) < time()) {
             return Response::error('Waktu pengumpulan telah berakhir', 422, [
-                'deadline' => 'Deadline telah terlewat'
+                'deadline' => 'Deadline telah terlewat',
             ]);
         }
 
@@ -116,7 +116,7 @@ class SubmissionController extends Controller
         $existing = $this->submissionModel->getByMateriSiswa($materiId, $siswaId);
         if ($existing && $materi['tipe'] !== 'kuis') {
             return Response::error('Anda sudah memiliki pengumpulan untuk tugas ini', 422, [
-                'submission' => 'Sudah ada'
+                'submission' => 'Sudah ada',
             ]);
         }
 
@@ -207,7 +207,7 @@ class SubmissionController extends Controller
             'siswa_id' => $siswaId,
             'file_path' => $filePath,
             'jawaban_text' => $jawaban,
-            'status' => 'draft'
+            'status' => 'draft',
         ];
 
         // Auto-grade kuis
@@ -216,21 +216,21 @@ class SubmissionController extends Controller
             if ($hasEssay) {
                 // Contains essay answers — partial auto-grade, needs manual grading for essays
                 $submissionData['status'] = 'submitted';
-                $submissionData['skor'] = (int)$_POST['quiz_score'];
+                $submissionData['skor'] = (int) $_POST['quiz_score'];
                 $submissionData['feedback'] = sprintf(
                     'Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian '
                         . 'manual oleh guru.',
-                    (int)$_POST['quiz_score']
+                    (int) $_POST['quiz_score']
                 );
             } else {
                 // All MCQ — fully auto-graded
                 $submissionData['status'] = 'graded';
-                $submissionData['skor'] = (int)$_POST['quiz_score'];
+                $submissionData['skor'] = (int) $_POST['quiz_score'];
                 $submissionData['feedback'] = sprintf(
-                    "Skor otomatis: %d/100 (%d dari %d jawaban benar)",
-                    (int)$_POST['quiz_score'],
-                    (int)($_POST['correct_count'] ?? 0),
-                    (int)($_POST['total_questions'] ?? 0)
+                    'Skor otomatis: %d/100 (%d dari %d jawaban benar)',
+                    (int) $_POST['quiz_score'],
+                    (int) ($_POST['correct_count'] ?? 0),
+                    (int) ($_POST['total_questions'] ?? 0)
                 );
             }
         }
@@ -249,16 +249,16 @@ class SubmissionController extends Controller
                 'message' => $materi['tipe'] === 'kuis'
                     ? (!empty($_POST['has_essay'])
                         ? 'Kuis berhasil disubmit! Skor pilihan ganda: '
-                            . (int)($_POST['quiz_score']
+                            . (int) ($_POST['quiz_score']
                             ?? 0)
                             . '/100. Essay akan dinilai guru.'
                         : 'Kuis berhasil disubmit! Skor Anda: '
-                            . (int)($_POST['quiz_score']
+                            . (int) ($_POST['quiz_score']
                             ?? 0)
                             . '/100')
                     : 'Pengumpulan berhasil disimpan',
                 'submission_id' => $submissionId,
-                'redirect' => url("/submission/{$submissionId}")
+                'redirect' => url("/submission/{$submissionId}"),
             ]);
         } catch (\Exception $e) {
             return Response::error('Gagal menyimpan pengumpulan: ' . $e->getMessage(), 500);
@@ -313,8 +313,8 @@ class SubmissionController extends Controller
                     'label' => 'Submissions',
                     'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions'),
                 ],
-                ['label' => htmlspecialchars($submission['siswa_nama']), 'url' => null]
-            ]
+                ['label' => htmlspecialchars($submission['siswa_nama']), 'url' => null],
+            ],
         ];
 
         return $this->view('e-learning/submission-detail', $data);
@@ -353,7 +353,7 @@ class SubmissionController extends Controller
         if (!in_array($submission['status'], ['draft', 'revise_requested'])) {
             return $this->view('error', [
                 'page_title' => 'Error',
-                'message' => 'Pengumpulan tidak dapat diedit. Status: ' . $submission['status']
+                'message' => 'Pengumpulan tidak dapat diedit. Status: ' . $submission['status'],
             ]);
         }
 
@@ -376,8 +376,8 @@ class SubmissionController extends Controller
                     'label' => htmlspecialchars($submission['siswa_nama']),
                     'url' => url('/submission/' . $submission['id']),
                 ],
-                ['label' => 'Edit', 'url' => null]
-            ]
+                ['label' => 'Edit', 'url' => null],
+            ],
         ];
 
         return $this->view('e-learning/submission-edit', $data);
@@ -499,7 +499,7 @@ class SubmissionController extends Controller
             return Response::json([
                 'success' => true,
                 'message' => 'Pengumpulan berhasil diperbarui',
-                'redirect' => url("/submission/{$submissionId}")
+                'redirect' => url("/submission/{$submissionId}"),
             ]);
         } catch (\Exception $e) {
             return Response::error('Gagal memperbarui pengumpulan', 500);
@@ -551,8 +551,8 @@ class SubmissionController extends Controller
                     'label' => htmlspecialchars($submission['siswa_nama']),
                     'url' => url('/submission/' . $submission['id']),
                 ],
-                ['label' => 'Nilai', 'url' => null]
-            ]
+                ['label' => 'Nilai', 'url' => null],
+            ],
         ];
 
         return $this->view('e-learning/grade-submission', $data);
@@ -596,7 +596,7 @@ class SubmissionController extends Controller
         $skor = intval($_POST['skor'] ?? 0);
         if ($skor < 0 || $skor > 100) {
             return Response::error('Nilai harus antara 0-100', 422, [
-                'skor' => 'Nilai tidak valid'
+                'skor' => 'Nilai tidak valid',
             ]);
         }
 
@@ -617,7 +617,7 @@ class SubmissionController extends Controller
             return Response::json([
                 'success' => true,
                 'message' => 'Pengumpulan berhasil dinilai',
-                'redirect' => url("/e-learning/{$submission['materi_id']}/submissions")
+                'redirect' => url("/e-learning/{$submission['materi_id']}/submissions"),
             ]);
         } catch (\Exception $e) {
             return Response::error('Gagal menilai pengumpulan: ' . $e->getMessage(), 500);
@@ -678,7 +678,7 @@ class SubmissionController extends Controller
             return Response::json([
                 'success' => true,
                 'message' => 'Permintaan revisi berhasil dikirim',
-                'redirect' => url("/e-learning/{$submission['materi_id']}/submissions")
+                'redirect' => url("/e-learning/{$submission['materi_id']}/submissions"),
             ]);
         } catch (\Exception $e) {
             return Response::error('Gagal mengirim permintaan revisi', 500);
@@ -710,7 +710,7 @@ class SubmissionController extends Controller
         // Get student's gradebook entries
         try {
             $pdo = $this->pdo;
-            $stmt = $pdo->prepare("
+            $stmt = $pdo->prepare('
                 SELECT 
                     g.*,
                     m.nama as mapel_nama
@@ -718,7 +718,7 @@ class SubmissionController extends Controller
                 JOIN mapel m ON g.mapel_id = m.id
                 WHERE g.siswa_id = :siswa_id
                 ORDER BY m.nama ASC
-            ");
+            ');
             $stmt->execute([':siswa_id' => $siswaId]);
             $gradebook = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Exception $e) {
@@ -734,8 +734,8 @@ class SubmissionController extends Controller
             'submissions' => $submissions,
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
-                ['label' => 'Nilai', 'url' => null]
-            ]
+                ['label' => 'Nilai', 'url' => null],
+            ],
         ];
 
         return $this->view('e-learning/student-grades', $data);
@@ -764,7 +764,7 @@ class SubmissionController extends Controller
             'success' => true,
             'data' => $submissions,
             'total' => count($submissions),
-            'pending' => count(array_filter($submissions, fn($s) => $s['status'] === 'submitted')),
+            'pending' => count(array_filter($submissions, fn ($s) => $s['status'] === 'submitted')),
         ]);
     }
 
@@ -799,13 +799,13 @@ class SubmissionController extends Controller
         // Guru may only reset submissions belonging to their own materi
         if ($role === 'guru') {
             $materi = $this->materiModel->getById($submission['materi_id']);
-            $guru   = $this->guruModel->getByUserId($_SESSION['user']['id']);
+            $guru = $this->guruModel->getByUserId($_SESSION['user']['id']);
             if (!$guru || !$materi || $materi['guru_id'] != $guru['id']) {
                 http_response_code(403);
-                                Response::json(
-                                    ['success' => false,
-                                    'message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
-                                );
+                Response::json(
+                    ['success' => false,
+                    'message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
+                );
                 return;
             }
         }
@@ -834,7 +834,7 @@ class SubmissionController extends Controller
 
         Response::json([
             'success' => true,
-            'message' => 'Pengumpulan berhasil direset ke draft'
+            'message' => 'Pengumpulan berhasil direset ke draft',
         ]);
     }
 
@@ -884,7 +884,7 @@ class SubmissionController extends Controller
 
         // Detect MIME type
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime  = finfo_file($finfo, $filePath);
+        $mime = finfo_file($finfo, $filePath);
         finfo_close($finfo);
 
         $filename = basename($filePath);

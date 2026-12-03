@@ -13,7 +13,6 @@
  * ✗ DILARANG query langsung tanpa parameter binding
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 abstract class Model
 {
     /**
@@ -57,7 +56,7 @@ abstract class Model
 
         // Validasi child class sudah set $table
         if (empty($this->table)) {
-            throw new Exception("Property \$table harus didefinisikan di " . get_class($this));
+            throw new Exception('Property $table harus didefinisikan di ' . get_class($this));
         }
     }
 
@@ -98,7 +97,7 @@ abstract class Model
         }
 
         if (!empty($where)) {
-            $sql .= " WHERE " . implode(' AND ', $where);
+            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         // Add ORDER BY
@@ -127,7 +126,7 @@ abstract class Model
             $sql .= " AND {$this->deletedAtColumn} IS NULL";
         }
 
-        $sql .= " LIMIT 1";
+        $sql .= ' LIMIT 1';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
@@ -192,7 +191,7 @@ abstract class Model
             $params[":$column"] = $value;
         }
 
-        $sql = "SELECT * FROM {$this->table} WHERE " . implode(' AND ', $where) . " LIMIT 1";
+        $sql = "SELECT * FROM {$this->table} WHERE " . implode(' AND ', $where) . ' LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch();
@@ -208,14 +207,14 @@ abstract class Model
     public function create(array $data): int
     {
         if (empty($data)) {
-            throw new Exception("Data tidak boleh kosong untuk insert.");
+            throw new Exception('Data tidak boleh kosong untuk insert.');
         }
 
         $columns = array_keys($data);
-        $placeholders = array_map(fn($col) => ":$col", $columns);
+        $placeholders = array_map(fn ($col) => ":$col", $columns);
 
-        $sql = "INSERT INTO {$this->table} (" . implode(', ', $columns) . ") 
-                VALUES (" . implode(', ', $placeholders) . ")";
+        $sql = "INSERT INTO {$this->table} (" . implode(', ', $columns) . ') 
+                VALUES (' . implode(', ', $placeholders) . ')';
 
         $params = [];
         foreach ($data as $column => $value) {
@@ -239,7 +238,7 @@ abstract class Model
     public function update(int $id, array $data): bool
     {
         if (empty($data)) {
-            throw new Exception("Data tidak boleh kosong untuk update.");
+            throw new Exception('Data tidak boleh kosong untuk update.');
         }
 
         $set = [];
@@ -284,7 +283,7 @@ abstract class Model
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':id' => $id,
-            ':user_id' => $userId
+            ':user_id' => $userId,
         ]);
     }
 
@@ -373,7 +372,7 @@ abstract class Model
         }
 
         if (!empty($where)) {
-            $sql .= " WHERE " . implode(' AND ', $where);
+            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         $stmt = $this->pdo->prepare($sql);
@@ -425,7 +424,7 @@ abstract class Model
         }
 
         if (!empty($where)) {
-            $sql .= " WHERE " . implode(' AND ', $where);
+            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         // ORDER BY
@@ -435,7 +434,7 @@ abstract class Model
 
         // LIMIT & OFFSET
         $offset = ($page - 1) * $perPage;
-        $sql .= " LIMIT :limit OFFSET :offset";
+        $sql .= ' LIMIT :limit OFFSET :offset';
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -450,10 +449,10 @@ abstract class Model
         $data = $stmt->fetchAll();
 
         return [
-            'data'      => $data,
-            'total'     => $total,
-            'page'      => $page,
-            'per_page'  => $perPage,
+            'data' => $data,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
             'last_page' => $lastPage,
         ];
     }

@@ -20,12 +20,12 @@ class NilaiController extends Controller
 
     public function __construct()
     {
-        $this->model       = new NilaiModel();
-        $this->bobotModel  = new BobotModel();
-        $this->kkmModel    = new KkmModel();
-        $this->kelasModel  = new KelasModel();
-        $this->mapelModel  = new MapelModel();
-        $this->guruModel   = new GuruModel();
+        $this->model = new NilaiModel();
+        $this->bobotModel = new BobotModel();
+        $this->kkmModel = new KkmModel();
+        $this->kelasModel = new KelasModel();
+        $this->mapelModel = new MapelModel();
+        $this->guruModel = new GuruModel();
     }
 
     /**
@@ -61,25 +61,25 @@ class NilaiController extends Controller
 
         // Filter tersimpan per sesi (agar list tetap sama setelah kembali dari edit)
         $savedFilter = $_SESSION['nilai_filter'] ?? [];
-        $savedKelasId = (int)($savedFilter['kelas_id'] ?? 0);
-        $savedMapelId = (int)($savedFilter['mapel_id'] ?? 0);
-        $savedTahunAjaranId = (int)($savedFilter['tahun_ajaran_id'] ?? 0);
+        $savedKelasId = (int) ($savedFilter['kelas_id'] ?? 0);
+        $savedMapelId = (int) ($savedFilter['mapel_id'] ?? 0);
+        $savedTahunAjaranId = (int) ($savedFilter['tahun_ajaran_id'] ?? 0);
 
         $this->view('nilai/index', [
-            'activePage'       => 'nilai',
-            'pageTitle'        => 'Kelola Nilai Siswa',
-            'kelas'            => $kelas,
-            'mapel'            => $mapel,
-            'tahunAjaran'      => $tahunAjaran,
+            'activePage' => 'nilai',
+            'pageTitle' => 'Kelola Nilai Siswa',
+            'kelas' => $kelas,
+            'mapel' => $mapel,
+            'tahunAjaran' => $tahunAjaran,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'savedKelasId'     => $savedKelasId,
-            'savedMapelId'     => $savedMapelId,
+            'savedKelasId' => $savedKelasId,
+            'savedMapelId' => $savedMapelId,
             'savedTahunAjaranId' => $savedTahunAjaranId,
-            'isAdmin'          => $userRole === 'admin',
-            'scripts'          => ['nilai'],
-            'breadcrumbs'      => [
-                ['label' => 'Nilai Siswa', 'url' => null]
-            ]
+            'isAdmin' => $userRole === 'admin',
+            'scripts' => ['nilai'],
+            'breadcrumbs' => [
+                ['label' => 'Nilai Siswa', 'url' => null],
+            ],
         ]);
     }
 
@@ -114,7 +114,7 @@ class NilaiController extends Controller
         if (!$isAdmin && $userRole === 'guru') {
             if (!$this->guruModel->isGuruMengampuMapel($userId, $mapelId)) {
                 $this->view('errors/403', [
-                    'message' => 'Anda tidak mengampu mata pelajaran ini.'
+                    'message' => 'Anda tidak mengampu mata pelajaran ini.',
                 ]);
                 return;
             }
@@ -167,23 +167,23 @@ class NilaiController extends Controller
         }
 
         $this->view('nilai/input', [
-            'activePage'       => 'nilai',
-            'pageTitle'        => 'Input Nilai - ' . $kelas['nama_kelas'] . ' - ' . $mapel['nama'],
-            'kelas'            => $kelas,
-            'kelasList'        => $kelasList,
-            'mapel'            => $mapel,
-            'mapelList'        => $mapelList,
-            'tahunAjaran'      => $tahunAjaranAktif,
-            'bobot'            => $bobot,
-            'kkm'              => $kkm,
-            'siswaList'        => $siswaList,
-            'kelasId'          => $kelasId,
-            'mapelId'          => $mapelId,
-            'scripts'          => ['nilai'],
-            'breadcrumbs'      => [
+            'activePage' => 'nilai',
+            'pageTitle' => 'Input Nilai - ' . $kelas['nama_kelas'] . ' - ' . $mapel['nama'],
+            'kelas' => $kelas,
+            'kelasList' => $kelasList,
+            'mapel' => $mapel,
+            'mapelList' => $mapelList,
+            'tahunAjaran' => $tahunAjaranAktif,
+            'bobot' => $bobot,
+            'kkm' => $kkm,
+            'siswaList' => $siswaList,
+            'kelasId' => $kelasId,
+            'mapelId' => $mapelId,
+            'scripts' => ['nilai'],
+            'breadcrumbs' => [
                 ['label' => 'Nilai Siswa', 'url' => url('/nilai')],
-                ['label' => 'Input Nilai', 'url' => null]
-            ]
+                ['label' => 'Input Nilai', 'url' => null],
+            ],
         ]);
     }
 
@@ -240,10 +240,10 @@ class NilaiController extends Controller
             foreach ($jenisNilai as $jenis => $nilai) {
                 if ($nilai !== '' && $nilai !== null) {
                     $nilaiList[] = [
-                        'siswa_id'    => (int) $siswaId,
+                        'siswa_id' => (int) $siswaId,
                         'jenis_nilai' => $jenis,
-                        'nilai'       => (float) $nilai,
-                        'keterangan'  => null
+                        'nilai' => (float) $nilai,
+                        'keterangan' => null,
                     ];
                 }
             }
@@ -298,21 +298,21 @@ class NilaiController extends Controller
         }
 
         $this->view('nilai/rekap', [
-            'activePage'       => 'nilai',
-            'pageTitle'        => 'Rekap Nilai',
-            'kelas'            => $kelas,
-            'mapel'            => $mapel,
-            'tahunAjaran'      => $tahunAjaran,
+            'activePage' => 'nilai',
+            'pageTitle' => 'Rekap Nilai',
+            'kelas' => $kelas,
+            'mapel' => $mapel,
+            'tahunAjaran' => $tahunAjaran,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'kelasId'          => $kelasId,
-            'mapelId'          => $mapelId,
-            'tahunAjaranId'    => $tahunAjaranId,
-            'rekapData'        => $rekapData,
-            'scripts'          => ['nilai'],
-            'breadcrumbs'      => [
+            'kelasId' => $kelasId,
+            'mapelId' => $mapelId,
+            'tahunAjaranId' => $tahunAjaranId,
+            'rekapData' => $rekapData,
+            'scripts' => ['nilai'],
+            'breadcrumbs' => [
                 ['label' => 'Nilai Siswa', 'url' => url('/nilai')],
-                ['label' => 'Rekap Nilai', 'url' => null]
-            ]
+                ['label' => 'Rekap Nilai', 'url' => null],
+            ],
         ]);
     }
 
@@ -346,37 +346,37 @@ class NilaiController extends Controller
         $kelasInfo = $this->model->getKelasInfoBySiswa($siswaId, $tahunAjaranId);
 
         // ── Akumulasi nilai semua mapel ──────────────────────────────────
-        $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
-        $jumlahAda       = count($nilaiAktif);
-                $rataRataAll = $jumlahAda > 0 ? array_sum(
-                    array_column(
-                        array_values($nilaiAktif),
-                        'nilai_akhir'
-                    ),
-                ) / $jumlahAda : 0
+        $nilaiAktif = array_filter($nilai, fn ($n) => $n['nilai_akhir'] > 0);
+        $jumlahAda = count($nilaiAktif);
+        $rataRataAll = $jumlahAda > 0 ? array_sum(
+            array_column(
+                array_values($nilaiAktif),
+                'nilai_akhir'
+            ),
+        ) / $jumlahAda : 0
             . 0;
-        $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
+        $gradeAll = $this->model->getNilaiGrade($rataRataAll);
 
         $akumulasi = [
-            'total_mapel'        => count($nilai),
-            'jumlah_ada_nilai'   => $jumlahAda,
-                        'jumlah_lulus'       => count(
+            'total_mapel' => count($nilai),
+            'jumlah_ada_nilai' => $jumlahAda,
+                        'jumlah_lulus' => count(
                             array_filter(
                                 $nilai,
-                                fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0
+                                fn ($n) => $n['lulus'] && $n['nilai_akhir'] > 0
                             ),
                         ),
                         'jumlah_tidak_lulus' => count(
                             array_filter(
                                 $nilai,
-                                fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0
+                                fn ($n) => !$n['lulus'] && $n['nilai_akhir'] > 0
                             ),
                         ),
-            'jumlah_belum_nilai' => count(array_filter($nilai, fn($n) => $n['nilai_akhir'] <= 0)),
-            'rata_rata'          => round($rataRataAll, 2),
-            'grade'              => $gradeAll,
-            'predikat'           => $this->model->getPredikat($gradeAll),
-            'grade_class'        => $this->model->getGradeClass($gradeAll),
+            'jumlah_belum_nilai' => count(array_filter($nilai, fn ($n) => $n['nilai_akhir'] <= 0)),
+            'rata_rata' => round($rataRataAll, 2),
+            'grade' => $gradeAll,
+            'predikat' => $this->model->getPredikat($gradeAll),
+            'grade_class' => $this->model->getGradeClass($gradeAll),
         ];
 
         // ── Peringkat kelas & setingkat ──────────────────────────────────
@@ -385,18 +385,18 @@ class NilaiController extends Controller
             : null;
 
         $this->view('nilai/siswa', [
-            'activePage'       => 'nilai',
-            'pageTitle'        => 'Nilai Saya',
-            'tahunAjaran'      => $tahunAjaranAktif,
-            'kelasInfo'        => $kelasInfo,
-            'nilai'            => $nilai,
-            'siswaId'          => $siswaId,
-            'akumulasi'        => $akumulasi,
-            'peringkat'        => $peringkat,
-            'scripts'          => ['nilai'],
-            'breadcrumbs'      => [
-                ['label' => 'Nilai Saya', 'url' => null]
-            ]
+            'activePage' => 'nilai',
+            'pageTitle' => 'Nilai Saya',
+            'tahunAjaran' => $tahunAjaranAktif,
+            'kelasInfo' => $kelasInfo,
+            'nilai' => $nilai,
+            'siswaId' => $siswaId,
+            'akumulasi' => $akumulasi,
+            'peringkat' => $peringkat,
+            'scripts' => ['nilai'],
+            'breadcrumbs' => [
+                ['label' => 'Nilai Saya', 'url' => null],
+            ],
         ]);
     }
 
@@ -472,7 +472,7 @@ class NilaiController extends Controller
 
             Response::success('Data bobot berhasil diambil.', [
                 'bobot' => $bobot,
-                'total' => $total
+                'total' => $total,
             ]);
         } else {
             // POST: Admin only can update bobot
@@ -576,7 +576,7 @@ class NilaiController extends Controller
             Response::success("KKM berhasil diduplikasi. {$count} mapel ditambahkan.", [
                 'source_tahun_ajaran_id' => $sourceTahunAjaranId,
                 'target_tahun_ajaran_id' => $targetTahunAjaranId,
-                'count' => $count
+                'count' => $count,
             ]);
         } catch (\Exception $e) {
             Response::error($e->getMessage(), 422);
@@ -604,7 +604,7 @@ class NilaiController extends Controller
             $currentSiswaId = $this->model->getSiswaIdFromUser($userId, 'siswa');
             if ($currentSiswaId !== $siswaId) {
                 http_response_code(403);
-                echo "Akses ditolak. Anda hanya bisa melihat raport sendiri.";
+                echo 'Akses ditolak. Anda hanya bisa melihat raport sendiri.';
                 exit;
             }
         } elseif ($userRole === 'ortu') {
@@ -619,7 +619,7 @@ class NilaiController extends Controller
         $siswa = $this->model->getSiswaDetail($siswaId, $tahunAjaranAktif['id']);
         if (!$siswa) {
             http_response_code(404);
-            echo "Siswa tidak ditemukan.";
+            echo 'Siswa tidak ditemukan.';
             exit;
         }
 
@@ -630,7 +630,7 @@ class NilaiController extends Controller
         $kelas = $this->model->getKelasInfoBySiswa($siswaId, $tahunAjaranAktif['id']);
 
         // Hitung rata-rata nilai
-        $nilaiList = array_map(fn($n) => $n['nilai_akhir'], $nilai);
+        $nilaiList = array_map(fn ($n) => $n['nilai_akhir'], $nilai);
         $rataRataNilai = count($nilaiList) > 0 ? array_sum($nilaiList) / count($nilaiList) : 0;
 
         // Build HTML untuk PDF
@@ -662,11 +662,13 @@ class NilaiController extends Controller
         if (is_dir($logoPath)) {
             $files = glob($logoPath . '/logo_*.{png,jpg,jpeg}', GLOB_BRACE);
             if (!empty($files)) {
-                                usort(
-                                    $files,
-                                    fn($a,
-                                    $b) => filemtime($b) - filemtime($a),
-                                ); // Sort by modified time desc
+                usort(
+                    $files,
+                    fn (
+                        $a,
+                        $b
+                    ) => filemtime($b) - filemtime($a),
+                ); // Sort by modified time desc
                 $logoFile = $files[0];
                 $logoData = file_get_contents($logoFile);
                 $logoMime = mime_content_type($logoFile);
@@ -675,11 +677,11 @@ class NilaiController extends Controller
         }
 
         // Hitung jumlah lulus/tidak lulus
-        $lulus     = count(array_filter($nilai, fn($n) => $n['lulus']));
+        $lulus = count(array_filter($nilai, fn ($n) => $n['lulus']));
         $tidakLulus = count($nilai) - $lulus;
 
         $nomorRaport = 'RP-' . $siswa['nisn'] . '-' . date('Y');
-        $kelasNama   = $kelas['nama_kelas'] ?? 'N/A';
+        $kelasNama = $kelas['nama_kelas'] ?? 'N/A';
         $waliKelasNama = $siswa['wali_kelas_nama'] ?? 'N/A';
 
         // Warna grade
@@ -911,9 +913,9 @@ HTML;
         $no = 1;
         foreach ($nilai as $n) {
             $gradeColor = $gradeColors[$n['grade']] ?? '#555';
-            $rowClass   = ($no % 2 === 0) ? ' class="even"' : '';
+            $rowClass = ($no % 2 === 0) ? ' class="even"' : '';
             $statusColor = $n['lulus'] ? '#28a745' : '#dc3545';
-            $statusText  = $n['lulus'] ? 'LULUS' : 'TIDAK LULUS';
+            $statusText = $n['lulus'] ? 'LULUS' : 'TIDAK LULUS';
 
             $html .= <<<HTML
             <tr{$rowClass}>
@@ -930,7 +932,7 @@ HTML;
             $no++;
         }
 
-        $totalMapel       = $no - 1;
+        $totalMapel = $no - 1;
         $rataRataFormatted = number_format($rataRataNilai, 2);
 
         $html .= <<<HTML

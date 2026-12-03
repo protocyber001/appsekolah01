@@ -15,21 +15,20 @@
  *   4. Server generate device_token permanen → simpan ke scan_devices
  *   5. HP simpan device_token ke localStorage → HP terdaftar ✓
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class ScanDeviceModel extends Model
 {
-    protected string $table    = 'scan_devices';
+    protected string $table = 'scan_devices';
     protected bool $softDelete = true;
-// ── READ ─────────────────────────────────────────────────────────────────
+    // ── READ ─────────────────────────────────────────────────────────────────
 
     /**
      * Ambil semua perangkat aktif (tidak soft-deleted).
      * Sertakan nama admin yang mendaftarkan.
-*/
+     */
     public function getAllWithRegistrar(): array
     {
-        $sql = "
+        $sql = '
             SELECT
                 sd.*,
                 u.nama_lengkap AS registered_by_name
@@ -37,7 +36,7 @@ class ScanDeviceModel extends Model
             LEFT JOIN users u ON sd.registered_by = u.id
             WHERE sd.deleted_at IS NULL
             ORDER BY sd.created_at DESC
-        ";
+        ';
         return $this->pdo->query($sql)->fetchAll();
     }
 
@@ -49,12 +48,12 @@ class ScanDeviceModel extends Model
      */
     public function findByDeviceToken(string $token): array|false
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT * FROM scan_devices
             WHERE device_token = :token
               AND deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':token' => $token]);
         return $stmt->fetch() ?: false;
     }
@@ -67,13 +66,13 @@ class ScanDeviceModel extends Model
      */
     public function findByPairingToken(string $pairingToken): array|false
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT * FROM scan_devices
             WHERE pairing_token = :token
               AND pairing_expires_at > NOW()
               AND deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':token' => $pairingToken]);
         return $stmt->fetch() ?: false;
     }
@@ -96,34 +95,34 @@ class ScanDeviceModel extends Model
         int $registeredBy,
         string $catatan = '',
     ): array {
-        $pairingToken   = QrTokenHelper::generatePairingToken();
+        $pairingToken = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
-// device_token diisi placeholder sementara — akan di-replace saat pairing selesai
+        // device_token diisi placeholder sementara — akan di-replace saat pairing selesai
         $deviceToken = QrTokenHelper::generateDeviceToken();
-// generate sekarang, aktif setelah pairing
+        // generate sekarang, aktif setelah pairing
 
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             INSERT INTO scan_devices
                 (nama_perangkat, device_token, pairing_token, pairing_expires_at,
                  registered_by, is_active, catatan, created_at, updated_at)
             VALUES
                 (:nama, :device_token, :pairing_token, :pairing_expires,
                  :registered_by, 0, :catatan, NOW(), NOW())
-        ");
+        ');
         $stmt->execute([
-            ':nama'            => $namaPerangkat,
-            ':device_token'    => $deviceToken,
-            ':pairing_token'   => $pairingToken,
+            ':nama' => $namaPerangkat,
+            ':device_token' => $deviceToken,
+            ':pairing_token' => $pairingToken,
             ':pairing_expires' => $pairingExpires,
-            ':registered_by'   => $registeredBy,
-            ':catatan'         => $catatan,
+            ':registered_by' => $registeredBy,
+            ':catatan' => $catatan,
         ]);
-        $id = (int)$this->pdo->lastInsertId();
+        $id = (int) $this->pdo->lastInsertId();
         return [
-            'id'                  => $id,
-            'device_token'        => $deviceToken,
-            'pairing_token'       => $pairingToken,
-            'pairing_expires_at'  => $pairingExpires,
+            'id' => $id,
+            'device_token' => $deviceToken,
+            'pairing_token' => $pairingToken,
+            'pairing_expires_at' => $pairingExpires,
         ];
     }
 
@@ -140,7 +139,7 @@ class ScanDeviceModel extends Model
      */
     public function completePairing(int $deviceId, string $ip = ''): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET is_active          = 1,
                 pairing_token      = NULL,
@@ -150,7 +149,7 @@ class ScanDeviceModel extends Model
                 updated_at         = NOW()
             WHERE id = :id
               AND deleted_at IS NULL
-        ");
+        ');
         return $stmt->execute([':id' => $deviceId, ':ip' => $ip]);
     }
 
@@ -162,23 +161,23 @@ class ScanDeviceModel extends Model
      */
     public function regeneratePairingToken(int $deviceId): array
     {
-        $pairingToken   = QrTokenHelper::generatePairingToken();
+        $pairingToken = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET pairing_token      = :token,
                 pairing_expires_at = :expires,
                 is_active          = 0,
                 updated_at         = NOW()
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([
-            ':token'   => $pairingToken,
+            ':token' => $pairingToken,
             ':expires' => $pairingExpires,
-            ':id'      => $deviceId,
+            ':id' => $deviceId,
         ]);
         return [
-            'pairing_token'      => $pairingToken,
+            'pairing_token' => $pairingToken,
             'pairing_expires_at' => $pairingExpires,
         ];
     }
@@ -187,45 +186,45 @@ class ScanDeviceModel extends Model
 
     /**
      * Toggle aktif/nonaktif perangkat.
-*/
+     */
     public function toggleActive(int $id): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET is_active  = IF(is_active = 1, 0, 1),
                 updated_at = NOW()
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
         return $stmt->execute([':id' => $id]);
     }
 
     /**
      * Update nama dan catatan perangkat.
-*/
+     */
     public function updateInfo(int $id, string $namaPerangkat, string $catatan = ''): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET nama_perangkat = :nama,
                 catatan        = :catatan,
                 updated_at     = NOW()
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
         return $stmt->execute([':nama' => $namaPerangkat, ':catatan' => $catatan, ':id' => $id]);
     }
 
     /**
      * Catat penggunaan (last_used_at & last_used_ip) saat HP berhasil scan.
-*/
+     */
     public function recordUsage(int $id, string $ip = ''): void
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET last_used_at = NOW(),
                 last_used_ip = :ip,
                 updated_at   = NOW()
             WHERE id = :id
-        ");
+        ');
         $stmt->execute([':ip' => $ip, ':id' => $id]);
     }
 
@@ -233,17 +232,17 @@ class ScanDeviceModel extends Model
 
     /**
      * Soft delete perangkat.
-*/
+     */
     public function softDelete(int $id, int $deletedBy): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE scan_devices
             SET deleted_at = NOW(),
                 deleted_by = :deleted_by,
                 is_active  = 0,
                 updated_at = NOW()
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
         return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
     }
 
@@ -251,16 +250,16 @@ class ScanDeviceModel extends Model
 
     /**
      * Hitung total scan per perangkat hari ini.
-*/
+     */
     public function getCountScanHariIni(int $deviceId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(*) FROM absensi_siswa
             WHERE scan_device_id = :id
               AND tanggal = CURDATE()
               AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':id' => $deviceId]);
-        return (int)$stmt->fetchColumn();
+        return (int) $stmt->fetchColumn();
     }
 }

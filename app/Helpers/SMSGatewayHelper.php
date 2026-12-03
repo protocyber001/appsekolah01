@@ -11,7 +11,6 @@
  * - OTP & notification messages
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class SMSGatewayHelper
 {
     private PDO $pdo;
@@ -45,8 +44,8 @@ class SMSGatewayHelper
         string $message,
         array $options = []
     ) {
-        $stmt = $this->pdo->prepare("
-            INSERT INTO " . self::TABLE . " (
+        $stmt = $this->pdo->prepare('
+            INSERT INTO ' . self::TABLE . ' (
                 phone_number, user_id,
                 message, message_type,
                 gateway,
@@ -57,7 +56,7 @@ class SMSGatewayHelper
                 :gateway,
                 :source_type, :source_id
             )
-        ");
+        ');
 
         $result = $stmt->execute([
             ':phone_number' => $phoneNumber,
@@ -69,7 +68,7 @@ class SMSGatewayHelper
             ':source_id' => $options['source_id'] ?? null,
         ]);
 
-        return $result ? (int)$this->pdo->lastInsertId() : false;
+        return $result ? (int) $this->pdo->lastInsertId() : false;
     }
 
     /**
@@ -163,9 +162,9 @@ class SMSGatewayHelper
     public function processQueue(int $limit = 50): array
     {
         // Get pending SMS
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT *
-            FROM " . self::TABLE . "
+            FROM ' . self::TABLE . "
             WHERE status = 'pending'
             AND attempt_count < :max_retries
             ORDER BY created_at ASC
@@ -216,10 +215,9 @@ class SMSGatewayHelper
             if ($result) {
                 $this->markAsSent($sms['id'], $result);
                 return true;
-            } else {
-                $this->markAsFailed($sms['id'], 'Gateway response failed');
-                return false;
             }
+            $this->markAsFailed($sms['id'], 'Gateway response failed');
+            return false;
         } catch (Exception $e) {
             $this->markAsFailed($sms['id'], $e->getMessage());
             return false;
@@ -381,8 +379,8 @@ class SMSGatewayHelper
      */
     private function markAsSent(int $smsId, string $externalId): bool
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            UPDATE ' . self::TABLE . "
             SET status = 'sent',
                 external_id = :external_id,
                 sent_at = NOW(),
@@ -406,8 +404,8 @@ class SMSGatewayHelper
      */
     private function markAsFailed(int $smsId, string $error): bool
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            UPDATE ' . self::TABLE . "
             SET status = 'failed',
                 last_error = :error,
                 attempt_count = attempt_count + 1
@@ -434,9 +432,9 @@ class SMSGatewayHelper
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                 SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) as sent,
                 SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed
-            FROM " . self::TABLE . "
+            FROM " . self::TABLE . '
             GROUP BY gateway
-        ");
+        ');
 
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

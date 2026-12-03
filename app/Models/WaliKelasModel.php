@@ -6,47 +6,46 @@
  * Mengelola relasi guru yang menjadi wali kelas
  * 1 guru = 1 wali kelas per tahun ajaran (STRICT)
  * Implementasi: Soft delete untuk history preservation
-*/
-
+ */
 class WaliKelasModel extends Model
 {
     protected string $table = 'wali_kelas';
     protected string $pk = 'id';
-/**
- * Get all homeroom teachers with related data
- * Override parent getAll to provide custom filtering and joins
- *
- * @param array $conditions Filter conditions (renamed from $filter to match parent) Supports:
- * tahun_ajaran_id, kelas_id, guru_id, include_deleted
- * @param string $orderBy ORDER BY clause (ignored, using custom ORDER BY)
- *
- * @return array
- */
+    /**
+     * Get all homeroom teachers with related data
+     * Override parent getAll to provide custom filtering and joins
+     *
+     * @param array $conditions Filter conditions (renamed from $filter to match parent) Supports:
+     * tahun_ajaran_id, kelas_id, guru_id, include_deleted
+     * @param string $orderBy ORDER BY clause (ignored, using custom ORDER BY)
+     *
+     * @return array
+     */
     public function getAll(array $conditions = [], string $orderBy = 'id DESC'): array
     {
         $wheres = [];
         $params = [];
-// Default: exclude deleted records
+        // Default: exclude deleted records
         if (empty($conditions['include_deleted'])) {
-            $wheres[] = "wk.deleted_at IS NULL";
+            $wheres[] = 'wk.deleted_at IS NULL';
         }
 
         if (!empty($conditions['tahun_ajaran_id'])) {
-            $wheres[] = "wk.tahun_ajaran_id = :tahun_ajaran_id";
-            $params[':tahun_ajaran_id'] = (int)$conditions['tahun_ajaran_id'];
+            $wheres[] = 'wk.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = (int) $conditions['tahun_ajaran_id'];
         }
 
         if (!empty($conditions['kelas_id'])) {
-            $wheres[] = "wk.kelas_id = :kelas_id";
-            $params[':kelas_id'] = (int)$conditions['kelas_id'];
+            $wheres[] = 'wk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $conditions['kelas_id'];
         }
 
         if (!empty($conditions['guru_id'])) {
-            $wheres[] = "wk.guru_id = :guru_id";
-            $params[':guru_id'] = (int)$conditions['guru_id'];
+            $wheres[] = 'wk.guru_id = :guru_id';
+            $params[':guru_id'] = (int) $conditions['guru_id'];
         }
 
-        $where = !empty($wheres) ? "WHERE " . implode(" AND ", $wheres) : "";
+        $where = !empty($wheres) ? 'WHERE ' . implode(' AND ', $wheres) : '';
         $sql = "
             SELECT 
                 wk.id,
@@ -90,7 +89,7 @@ class WaliKelasModel extends Model
      */
     public function findById(int $id): array|false
     {
-        $sql = "
+        $sql = '
             SELECT 
                 wk.*,
                 u.nama_lengkap AS guru_nama,
@@ -104,7 +103,7 @@ class WaliKelasModel extends Model
             JOIN kelas k ON wk.kelas_id = k.id
             JOIN tahun_ajaran ta ON wk.tahun_ajaran_id = ta.id
             WHERE wk.id = :id AND wk.deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -122,18 +121,18 @@ class WaliKelasModel extends Model
      */
     public function isWaliKelas(int $guruId, int $kelasId, int $tahunAjaranId): bool
     {
-        $sql = "
+        $sql = '
             SELECT COUNT(*) as count FROM wali_kelas
             WHERE guru_id = :guru_id 
             AND kelas_id = :kelas_id 
             AND tahun_ajaran_id = :tahun_ajaran_id
             AND deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':guru_id' => $guruId,
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch(\PDO::FETCH_ASSOC)['count'] > 0;
     }
@@ -149,7 +148,7 @@ class WaliKelasModel extends Model
      */
     public function getWaliKelasForGuru(int $guruId, int $tahunAjaranId): array|false
     {
-        $sql = "
+        $sql = '
             SELECT 
                 wk.*,
                 k.nama_kelas,
@@ -163,11 +162,11 @@ class WaliKelasModel extends Model
             WHERE wk.guru_id = :guru_id 
             AND wk.tahun_ajaran_id = :tahun_ajaran_id
             AND wk.deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':guru_id' => $guruId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: false;
     }
@@ -187,7 +186,7 @@ class WaliKelasModel extends Model
         int $tahunAjaranId,
         int $excludeId = 0,
     ): array|false {
-        $sql = "
+        $sql = '
             SELECT 
                 wk.id,
                 wk.kelas_id,
@@ -197,17 +196,17 @@ class WaliKelasModel extends Model
             WHERE wk.guru_id = :guru_id 
             AND wk.tahun_ajaran_id = :tahun_ajaran_id
             AND wk.deleted_at IS NULL
-        ";
+        ';
         $params = [
             ':guru_id' => $guruId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ];
         if ($excludeId > 0) {
-            $sql .= " AND wk.id != :exclude_id";
+            $sql .= ' AND wk.id != :exclude_id';
             $params[':exclude_id'] = $excludeId;
         }
 
-        $sql .= " LIMIT 1";
+        $sql .= ' LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: false;
@@ -228,7 +227,7 @@ class WaliKelasModel extends Model
         int $tahunAjaranId,
         int $excludeId = 0,
     ): array|false {
-        $sql = "
+        $sql = '
             SELECT
                 wk.id,
                 wk.guru_id,
@@ -242,17 +241,17 @@ class WaliKelasModel extends Model
             AND wk.tahun_ajaran_id = :tahun_ajaran_id
             AND wk.deleted_at IS NULL
             AND wk.akhir_tgl IS NULL
-        ";
+        ';
         $params = [
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ];
         if ($excludeId > 0) {
-            $sql .= " AND wk.id != :exclude_id";
+            $sql .= ' AND wk.id != :exclude_id';
             $params[':exclude_id'] = $excludeId;
         }
 
-        $sql .= " LIMIT 1";
+        $sql .= ' LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: false;
@@ -265,18 +264,18 @@ class WaliKelasModel extends Model
      */
     public function getAssignedClassIdsByTahunAjaran(): array
     {
-        $sql = "
+        $sql = '
             SELECT tahun_ajaran_id, kelas_id
             FROM wali_kelas
             WHERE deleted_at IS NULL
             AND akhir_tgl IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $result = [];
         foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            $tahunAjaranId = (int)$row['tahun_ajaran_id'];
-            $kelasId = (int)$row['kelas_id'];
+            $tahunAjaranId = (int) $row['tahun_ajaran_id'];
+            $kelasId = (int) $row['kelas_id'];
             if (!isset($result[$tahunAjaranId])) {
                 $result[$tahunAjaranId] = [];
             }
@@ -301,7 +300,7 @@ class WaliKelasModel extends Model
         $conflict = $this->checkGuruTahunConflict($data['guru_id'], $data['tahun_ajaran_id']);
         if ($conflict) {
             return 0;
-        // Return 0 instead of false to match parent signature
+            // Return 0 instead of false to match parent signature
         }
 
         $kelasConflict = $this->checkKelasTahunConflict(
@@ -312,18 +311,18 @@ class WaliKelasModel extends Model
             return 0;
         }
 
-        $sql = "
+        $sql = '
             INSERT INTO wali_kelas (guru_id, kelas_id, tahun_ajaran_id, mulai_tgl)
             VALUES (:guru_id, :kelas_id, :tahun_ajaran_id, :mulai_tgl)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':guru_id' => (int)$data['guru_id'],
-            ':kelas_id' => (int)$data['kelas_id'],
-            ':tahun_ajaran_id' => (int)$data['tahun_ajaran_id'],
-            ':mulai_tgl' => $data['mulai_tgl'] ?? date('Y-m-d')
+            ':guru_id' => (int) $data['guru_id'],
+            ':kelas_id' => (int) $data['kelas_id'],
+            ':tahun_ajaran_id' => (int) $data['tahun_ajaran_id'],
+            ':mulai_tgl' => $data['mulai_tgl'] ?? date('Y-m-d'),
         ]);
-        return (int)$this->pdo->lastInsertId();
+        return (int) $this->pdo->lastInsertId();
     }
 
     /**
@@ -352,8 +351,8 @@ class WaliKelasModel extends Model
 
         // If guru_id is in data, this is a "change teacher" operation
         if (!empty($data['guru_id'])) {
-            $guruIdBaru = (int)$data['guru_id'];
-// Check new teacher doesn't conflict (1 guru = 1 wali per tahun)
+            $guruIdBaru = (int) $data['guru_id'];
+            // Check new teacher doesn't conflict (1 guru = 1 wali per tahun)
             $conflict = $this->checkGuruTahunConflict(
                 $guruIdBaru,
                 $existing['tahun_ajaran_id'],
@@ -364,19 +363,19 @@ class WaliKelasModel extends Model
             }
 
             // Mark old as ended
-            $sqlMarkOld = "
+            $sqlMarkOld = '
                 UPDATE wali_kelas 
                 SET akhir_tgl = CURDATE()
                 WHERE id = :id
-            ";
+            ';
             $stmtMarkOld = $this->pdo->prepare($sqlMarkOld);
             $stmtMarkOld->execute([':id' => $id]);
-// Create new record
-            return (bool)$this->create([
+            // Create new record
+            return (bool) $this->create([
                 'guru_id' => $guruIdBaru,
                 'kelas_id' => $existing['kelas_id'],
                 'tahun_ajaran_id' => $existing['tahun_ajaran_id'],
-                'mulai_tgl' => date('Y-m-d')
+                'mulai_tgl' => date('Y-m-d'),
             ]);
         }
 
@@ -388,7 +387,7 @@ class WaliKelasModel extends Model
             $params[":$column"] = $value;
         }
 
-        $sql = "UPDATE wali_kelas SET " . implode(', ', $set) . " WHERE id = :id";
+        $sql = 'UPDATE wali_kelas SET ' . implode(', ', $set) . ' WHERE id = :id';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
@@ -417,11 +416,11 @@ class WaliKelasModel extends Model
      */
     public function restore(int $id): bool
     {
-        $sql = "
+        $sql = '
             UPDATE wali_kelas 
             SET deleted_at = NULL, deleted_by = NULL
             WHERE id = :id AND deleted_at IS NOT NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id]);
     }
@@ -434,7 +433,7 @@ class WaliKelasModel extends Model
      */
     public function getAllActive(): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 wk.*,
                 u.nama_lengkap AS guru_nama,
@@ -447,7 +446,7 @@ class WaliKelasModel extends Model
             JOIN tahun_ajaran ta ON wk.tahun_ajaran_id = ta.id
             WHERE wk.deleted_at IS NULL AND ta.is_active = 1
             ORDER BY k.nama_kelas ASC
-        ";
+        ';
         return $this->rawQuery($sql);
     }
 
@@ -461,19 +460,19 @@ class WaliKelasModel extends Model
      */
     public function countStudentsInClass(int $kelasId, int $tahunAjaranId): int
     {
-        $sql = "
+        $sql = '
             SELECT COUNT(DISTINCT sk.siswa_id) as total
             FROM siswa_kelas sk
             JOIN siswa s ON sk.siswa_id = s.id
             WHERE sk.kelas_id = :kelas_id 
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND s.deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kelas_id' => $kelasId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
-        return (int)$stmt->fetch(\PDO::FETCH_ASSOC)['total'];
+        return (int) $stmt->fetch(\PDO::FETCH_ASSOC)['total'];
     }
 }

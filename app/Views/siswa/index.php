@@ -4,26 +4,25 @@
  * View: Daftar Siswa
  * Data dari Controller: $siswa (array), $kelas (array), $flash (string)
  */
-
 ?>
 
 <!-- Flash Message (jika ada) -->
 <?php if (!empty($flash)) :
     ?>
     <div class="alert alert-success" data-auto-dismiss="5000">
-        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?>
+        <?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8'); ?>
     </div>
     <?php
 endif; ?>
 
 <!-- Container utama dengan data kelas dalam data attribute -->
 <div id="siswa-app" 
-     data-kelas='<?= htmlspecialchars(json_encode($kelas), ENT_QUOTES, 'UTF-8') ?>'
-     data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaran), ENT_QUOTES, 'UTF-8') ?>'
-     data-tahun-ajaran-aktif='<?= (int)($tahunAjaranAktif['id'] ?? 0) ?>'
-     data-saved-search='<?= htmlspecialchars($savedFilters['search'] ?? '', ENT_QUOTES, 'UTF-8') ?>'
-     data-saved-kelas-id='<?= (int)($savedFilters['kelas_id'] ?? 0) ?>'
-     data-saved-tahun-ajaran-id='<?= (int)($savedFilters['tahun_ajaran_id'] ?? 0) ?>'>
+     data-kelas='<?= htmlspecialchars(json_encode($kelas), ENT_QUOTES, 'UTF-8'); ?>'
+     data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaran), ENT_QUOTES, 'UTF-8'); ?>'
+     data-tahun-ajaran-aktif='<?= (int) ($tahunAjaranAktif['id'] ?? 0); ?>'
+     data-saved-search='<?= htmlspecialchars($savedFilters['search'] ?? '', ENT_QUOTES, 'UTF-8'); ?>'
+     data-saved-kelas-id='<?= (int) ($savedFilters['kelas_id'] ?? 0); ?>'
+     data-saved-tahun-ajaran-id='<?= (int) ($savedFilters['tahun_ajaran_id'] ?? 0); ?>'>
 
     <!-- Page Header -->
     <div class="page-header">
@@ -51,8 +50,8 @@ endif; ?>
                 <option value="">— Semua Kelas —</option>
                 <?php foreach ($kelas as $k) :
                     ?>
-                    <option value="<?= (int)$k['id'] ?>">
-                        <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
+                    <option value="<?= (int) $k['id']; ?>">
+                        <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8'); ?>
                     </option>
                     <?php
                 endforeach; ?>
@@ -63,9 +62,9 @@ endif; ?>
                 <option value="">— Semua Tahun Ajaran —</option>
                 <?php foreach ($tahunAjaran as $ta) :
                     ?>
-                    <option value="<?= (int)$ta['id'] ?>" <?= ($tahunAjaranAktif['id'] ?? null) == $ta['id'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8') ?> - Semester <?= (int)$ta['semester'] ?>
-                        <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
+                    <option value="<?= (int) $ta['id']; ?>" <?= ($tahunAjaranAktif['id'] ?? null) == $ta['id'] ? 'selected' : ''; ?>>
+                        <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8'); ?> - Semester <?= (int) $ta['semester']; ?>
+                        <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
                     </option>
                     <?php
                 endforeach; ?>
@@ -164,9 +163,9 @@ endif; ?>
                     <option value="">— Pilih Tahun Ajaran —</option>
                     <?php foreach ($tahunAjaran as $ta) :
                         ?>
-                        <option value="<?= (int)$ta['id'] ?>">
-                            <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8') ?> - Semester <?= (int)$ta['semester'] ?>
-                            <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
+                        <option value="<?= (int) $ta['id']; ?>">
+                            <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8'); ?> - Semester <?= (int) $ta['semester']; ?>
+                            <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
                         </option>
                         <?php
                     endforeach; ?>

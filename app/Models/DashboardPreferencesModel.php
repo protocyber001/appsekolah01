@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Menangani preferensi admin tentang analytics mana yang ditampilkan di dashboard
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class DashboardPreferencesModel extends Model
 {
     protected string $table = 'dashboard_preferences';
@@ -77,7 +76,7 @@ class DashboardPreferencesModel extends Model
             'show_gc_analytics',
             'show_activity_analytics',
             'analytics_refresh_interval',
-            'custom_settings'
+            'custom_settings',
         ];
 
         $setClauses = [];
@@ -141,7 +140,7 @@ class DashboardPreferencesModel extends Model
 
         return $stmt->execute([
             ':show' => $show ? 1 : 0,
-            ':user_id' => $userId
+            ':user_id' => $userId,
         ]);
     }
 

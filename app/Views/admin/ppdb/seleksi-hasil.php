@@ -3,20 +3,19 @@
  * View: Hasil Seleksi PPDB (Admin)
  * Path: app/Views/admin/ppdb/seleksi-hasil.php
  */
-
 $tahunAjaranLabel = 'N/A';
-if (isset($tahun_ajaran['nama']) && trim((string)$tahun_ajaran['nama']) !== '') {
-    $tahunAjaranLabel = (string)$tahun_ajaran['nama'];
+if (isset($tahun_ajaran['nama']) && trim((string) $tahun_ajaran['nama']) !== '') {
+    $tahunAjaranLabel = (string) $tahun_ajaran['nama'];
 } elseif (isset($tahun_ajaran['tahun']) && isset($tahun_ajaran['semester'])) {
-    $tahunAjaranLabel = (string)$tahun_ajaran['tahun'] . ' - Semester ' . (string)$tahun_ajaran['semester'];
+    $tahunAjaranLabel = (string) $tahun_ajaran['tahun'] . ' - Semester ' . (string) $tahun_ajaran['semester'];
 }
 
-$isTahapPrestasi = stripos((string)($seleksi['nama'] ?? ''), 'prestasi') !== false;
+$isTahapPrestasi = stripos((string) ($seleksi['nama'] ?? ''), 'prestasi') !== false;
 $nilaiModalLabel = $isTahapPrestasi ? 'Nilai berdasarkan berkas' : 'Nilai Tes';
-$currentDiterima = (int)($statistikHasil['diterima'] ?? 0);
-$isSetTopDisabled = !empty($displayLimit) && $currentDiterima >= (int)$displayLimit;
+$currentDiterima = (int) ($statistikHasil['diterima'] ?? 0);
+$isSetTopDisabled = !empty($displayLimit) && $currentDiterima >= (int) $displayLimit;
 $isCadanganMode = ($statusFilter ?? '') === 'cadangan';
-$hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
+$hasActiveCopyFilter = trim((string) ($statusFilter ?? '')) !== '';
 ?>
 
 <div class="container-fluid mt-4">
@@ -27,12 +26,12 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                 <i class="fas fa-chart-bar"></i> Hasil Seleksi
             </h3>
             <p class="text-muted">
-                <?= htmlspecialchars($tahunAjaranLabel) ?> - 
-                <?= htmlspecialchars($seleksi['nama'] ?? 'Reguler') ?>
+                <?= htmlspecialchars($tahunAjaranLabel); ?> - 
+                <?= htmlspecialchars($seleksi['nama'] ?? 'Reguler'); ?>
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) ?>" class="btn btn-secondary">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id']); ?>" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -41,40 +40,40 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
     <!-- Summary Stats -->
     <div class="row mb-4">
         <div class="col-md-3">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/hasil?status=diterima') ?>" class="text-decoration-none">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/hasil?status=diterima'); ?>" class="text-decoration-none">
                 <div class="card text-center">
                     <div class="card-body">
-                        <h4 class="card-title text-success mb-0"><?= (int)($statistikHasil['diterima'] ?? 0) ?></h4>
+                        <h4 class="card-title text-success mb-0"><?= (int) ($statistikHasil['diterima'] ?? 0); ?></h4>
                         <p class="text-muted small mb-0">Diterima</p>
                     </div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/hasil?status=cadangan') ?>" class="text-decoration-none">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/hasil?status=cadangan'); ?>" class="text-decoration-none">
                 <div class="card text-center">
                     <div class="card-body">
-                        <h4 class="card-title text-warning mb-0"><?= (int)($statistikHasil['cadangan'] ?? 0) ?></h4>
+                        <h4 class="card-title text-warning mb-0"><?= (int) ($statistikHasil['cadangan'] ?? 0); ?></h4>
                         <p class="text-muted small mb-0">Cadangan</p>
                     </div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/hasil?status=ditolak') ?>" class="text-decoration-none">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/hasil?status=ditolak'); ?>" class="text-decoration-none">
                 <div class="card text-center">
                     <div class="card-body">
-                        <h4 class="card-title text-danger mb-0"><?= (int)($statistikHasil['ditolak'] ?? 0) ?></h4>
+                        <h4 class="card-title text-danger mb-0"><?= (int) ($statistikHasil['ditolak'] ?? 0); ?></h4>
                         <p class="text-muted small mb-0">Ditolak</p>
                     </div>
                 </div>
             </a>
         </div>
         <div class="col-md-3">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/hasil') ?>" class="text-decoration-none">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/hasil'); ?>" class="text-decoration-none">
                 <div class="card text-center">
                     <div class="card-body">
-                        <h4 class="card-title text-primary mb-0"><?= (int)($statistikHasil['total'] ?? 0) ?></h4>
+                        <h4 class="card-title text-primary mb-0"><?= (int) ($statistikHasil['total'] ?? 0); ?></h4>
                         <p class="text-muted small mb-0">Total</p>
                     </div>
                 </div>
@@ -83,7 +82,7 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
     </div>
 
     <!-- Filter & Search -->
-    <div class="row mb-3" id="filterArea" data-has-active-copy-filter="<?= $hasActiveCopyFilter ? '1' : '0' ?>">
+    <div class="row mb-3" id="filterArea" data-has-active-copy-filter="<?= $hasActiveCopyFilter ? '1' : '0'; ?>">
         <div class="col-md-4">
             <div class="input-group">
                 <span class="input-group-text">
@@ -95,9 +94,9 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
         <div class="col-md-3">
             <select id="filterStatus" class="form-select" onchange="window.location.href = this.value === '' ? window.location.pathname : window.location.pathname + '?status=' + this.value;">
                 <option value="">-- Semua Status --</option>
-                <option value="diterima" <?= ($statusFilter ?? '') === 'diterima' ? 'selected' : '' ?>>Diterima</option>
-                <option value="cadangan" <?= ($statusFilter ?? '') === 'cadangan' ? 'selected' : '' ?>>Cadangan</option>
-                <option value="ditolak" <?= ($statusFilter ?? '') === 'ditolak' ? 'selected' : '' ?>>Ditolak</option>
+                <option value="diterima" <?= ($statusFilter ?? '') === 'diterima' ? 'selected' : ''; ?>>Diterima</option>
+                <option value="cadangan" <?= ($statusFilter ?? '') === 'cadangan' ? 'selected' : ''; ?>>Cadangan</option>
+                <option value="ditolak" <?= ($statusFilter ?? '') === 'ditolak' ? 'selected' : ''; ?>>Ditolak</option>
             </select>
         </div>
         <div class="col-md-3">
@@ -118,8 +117,8 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                 <select id="offerTargetSeleksi" class="form-select form-select-sm w-auto d-inline-block flex-shrink-0">
                     <option value="">Pilih periode seleksi tujuan</option>
                     <?php foreach (($offerTargetSeleksiList ?? []) as $targetSeleksi): ?>
-                        <option value="<?= (int)($targetSeleksi['id'] ?? 0) ?>">
-                            <?= htmlspecialchars((string)($targetSeleksi['nama'] ?? '-')) ?>
+                        <option value="<?= (int) ($targetSeleksi['id'] ?? 0); ?>">
+                            <?= htmlspecialchars((string) ($targetSeleksi['nama'] ?? '-')); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -135,12 +134,12 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
     <div class="row mb-3">
         <div class="col-md-12">
             <div class="alert alert-info py-2 mb-0 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-                <span>Menampilkan <?= (int)$displayLimit ?> pendaftar teratas sesuai preferensi jumlah pendaftar yang dibutuhkan.</span>
-                <button type="button" class="btn btn-sm btn-success" id="btnSetTopDiterima" <?= $isSetTopDisabled ? 'disabled' : '' ?>>
+                <span>Menampilkan <?= (int) $displayLimit; ?> pendaftar teratas sesuai preferensi jumlah pendaftar yang dibutuhkan.</span>
+                <button type="button" class="btn btn-sm btn-success" id="btnSetTopDiterima" <?= $isSetTopDisabled ? 'disabled' : ''; ?>>
                     Set 10 teratas menjadi status = Diterima
                 </button>
             </div>
-            <small class="text-muted d-block mt-1<?= $isSetTopDisabled ? '' : ' d-none' ?>" id="setTopDisabledHint">Tombol nonaktif karena kuota Diterima sudah mencapai jumlah pendaftar yang dibutuhkan.</small>
+            <small class="text-muted d-block mt-1<?= $isSetTopDisabled ? '' : ' d-none'; ?>" id="setTopDisabledHint">Tombol nonaktif karena kuota Diterima sudah mencapai jumlah pendaftar yang dibutuhkan.</small>
         </div>
     </div>
     <?php endif; ?>
@@ -169,7 +168,7 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                 <tbody>
                     <?php if (empty($hasilList)): ?>
                     <tr>
-                        <td colspan="<?= $isCadanganMode ? '9' : '8' ?>" class="text-center py-4">
+                        <td colspan="<?= $isCadanganMode ? '9' : '8'; ?>" class="text-center py-4">
                             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
                             <p class="text-muted">Belum ada hasil seleksi. Jalankan proses seleksi terlebih dahulu.</p>
                         </td>
@@ -177,61 +176,61 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                     <?php else: ?>
                         <?php foreach ($hasilList as $no => $hasil): ?>
                             <?php
-                                $hasilId = (int)($hasil['id'] ?? 0);
-                                $offeredTargetLabel = (string)($offerTargetByHasilId[$hasilId] ?? '');
+                                $hasilId = (int) ($hasil['id'] ?? 0);
+                            $offeredTargetLabel = (string) ($offerTargetByHasilId[$hasilId] ?? '');
                             ?>
-                        <tr data-hasil-id="<?= (int)$hasil['id'] ?>" class="hasil-row">
+                        <tr data-hasil-id="<?= (int) $hasil['id']; ?>" class="hasil-row">
                             <?php if ($isCadanganMode): ?>
                             <td class="text-center">
-                                <input type="checkbox" class="cadangan-checkbox" value="<?= (int)$hasil['id'] ?>" />
+                                <input type="checkbox" class="cadangan-checkbox" value="<?= (int) $hasil['id']; ?>" />
                             </td>
                             <?php endif; ?>
                             <td class="text-center fw-bold">
                                 <?php if ($hasil['urutan_rangking']): ?>
-                                <span class="badge bg-info">#<?= (int)$hasil['urutan_rangking'] ?></span>
+                                <span class="badge bg-info">#<?= (int) $hasil['urutan_rangking']; ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center"><?= $no + 1 ?></td>
+                            <td class="text-center"><?= $no + 1; ?></td>
                             <td class="fw-bold">
-                                <button class="btn btn-link p-0 text-dark fw-bold text-start js-copy-value" data-copy-value="<?= htmlspecialchars($hasil['nama_lengkap'] ?? '-', ENT_QUOTES, 'UTF-8') ?>" data-copy-label="Nama calon" title="Klik untuk copy nama calon"><?= htmlspecialchars($hasil['nama_lengkap'] ?? '-') ?> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button>
+                                <button class="btn btn-link p-0 text-dark fw-bold text-start js-copy-value" data-copy-value="<?= htmlspecialchars($hasil['nama_lengkap'] ?? '-', ENT_QUOTES, 'UTF-8'); ?>" data-copy-label="Nama calon" title="Klik untuk copy nama calon"><?= htmlspecialchars($hasil['nama_lengkap'] ?? '-'); ?> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button>
                                 <?php if ($offeredTargetLabel !== ''): ?>
                                     <div class="small mt-1">
-                                        <span class="badge bg-primary-subtle text-primary-emphasis border">Ditawari ke: <?= htmlspecialchars($offeredTargetLabel) ?></span>
+                                        <span class="badge bg-primary-subtle text-primary-emphasis border">Ditawari ke: <?= htmlspecialchars($offeredTargetLabel); ?></span>
                                     </div>
                                 <?php endif; ?>
                             </td>
-                            <td><button class="btn btn-link p-0 text-dark text-start js-copy-value" data-copy-value="<?= htmlspecialchars($hasil['email'] ?? '-', ENT_QUOTES, 'UTF-8') ?>" data-copy-label="Email" title="Klik untuk copy email"><?= htmlspecialchars($hasil['email'] ?? '-') ?> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button></td>
+                            <td><button class="btn btn-link p-0 text-dark text-start js-copy-value" data-copy-value="<?= htmlspecialchars($hasil['email'] ?? '-', ENT_QUOTES, 'UTF-8'); ?>" data-copy-label="Email" title="Klik untuk copy email"><?= htmlspecialchars($hasil['email'] ?? '-'); ?> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button></td>
                             <td class="text-center">
                                 <?php
                                 $nilaiTampil = $hasil['nilai_tes'] ?? $hasil['nilai_akhir'] ?? null;
-                                ?>
+                            ?>
                                 <?php if ($nilaiTampil !== null && $nilaiTampil !== ''): ?>
-                                <button class="btn btn-link p-0 fw-bold js-copy-value" data-copy-value="<?= number_format((float)$nilaiTampil, 2) ?>" data-copy-label="Nilai tes" title="Klik untuk copy nilai tes"><strong><?= number_format((float)$nilaiTampil, 2) ?></strong> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button>
+                                <button class="btn btn-link p-0 fw-bold js-copy-value" data-copy-value="<?= number_format((float) $nilaiTampil, 2); ?>" data-copy-label="Nilai tes" title="Klik untuk copy nilai tes"><strong><?= number_format((float) $nilaiTampil, 2); ?></strong> <i class="far fa-copy ms-1 text-muted" aria-hidden="true"></i></button>
                                 <?php else: ?>
                                 <span class="text-muted small">-</span>
                                 <?php endif; ?>
                             </td>
                             <td>
                                 <?php
-                                $statusBadges = [
-                                    'diterima' => 'success',
-                                    'ditolak' => 'danger',
-                                    'cadangan' => 'warning',
-                                ];
-                                $status = $hasil['status_seleksi'] ?? ($hasil['status'] ?? 'ditolak');
-                                $badgeClass = $statusBadges[$status] ?? 'secondary';
-                                ?>
-                                <span class="badge bg-<?= $badgeClass ?> status-badge" data-status="<?= $status ?>">
-                                    <?= ucfirst($status) ?>
+                            $statusBadges = [
+                                'diterima' => 'success',
+                                'ditolak' => 'danger',
+                                'cadangan' => 'warning',
+                            ];
+                            $status = $hasil['status_seleksi'] ?? ($hasil['status'] ?? 'ditolak');
+                            $badgeClass = $statusBadges[$status] ?? 'secondary';
+                            ?>
+                                <span class="badge bg-<?= $badgeClass; ?> status-badge" data-status="<?= $status; ?>">
+                                    <?= ucfirst($status); ?>
                                 </span>
                             </td>
                             <td class="small">
-                                <span class="catatan-text"><?= htmlspecialchars($hasil['catatan'] ?? '-') ?></span>
+                                <span class="catatan-text"><?= htmlspecialchars($hasil['catatan'] ?? '-'); ?></span>
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <button type="button" class="btn btn-outline-warning btn-edit" 
-                                            data-id="<?= (int)$hasil['id'] ?>" title="Edit">
+                                            data-id="<?= (int) $hasil['id']; ?>" title="Edit">
                                         <i class="fas fa-edit"></i>
                                     </button>
                                 </div>
@@ -253,17 +252,17 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                     <?php foreach ($pagination as $link): ?>
                         <?php if ($link['active']): ?>
                         <li class="page-item active">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php elseif ($link['url']): ?>
                         <li class="page-item">
-                            <a class="page-link" href="<?= htmlspecialchars($link['url']) ?>">
-                                <?= htmlspecialchars($link['label']) ?>
+                            <a class="page-link" href="<?= htmlspecialchars($link['url']); ?>">
+                                <?= htmlspecialchars($link['label']); ?>
                             </a>
                         </li>
                         <?php else: ?>
                         <li class="page-item disabled">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php endif; ?>
                     <?php endforeach; ?>
@@ -298,7 +297,7 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
                 </div>
 
                 <div class="mb-3">
-                    <label for="editNilaiTes" class="form-label fw-bold"><?= htmlspecialchars($nilaiModalLabel) ?></label>
+                    <label for="editNilaiTes" class="form-label fw-bold"><?= htmlspecialchars($nilaiModalLabel); ?></label>
                     <input type="number" class="form-control" id="editNilaiTes" step="0.01" readonly />
                     <small class="text-muted">Nilai ini mengikuti data dari halaman nilai PPDB.</small>
                 </div>
@@ -326,9 +325,9 @@ $hasActiveCopyFilter = trim((string)($statusFilter ?? '')) !== '';
 document.addEventListener('DOMContentLoaded', function() {
     const modalEl = document.getElementById('modalEditHasil');
     const modal = new bootstrap.Modal(modalEl);
-    const displayLimit = <?= (int)($displayLimit ?? 0) ?>;
-    const isCadanganMode = <?= $isCadanganMode ? 'true' : 'false' ?>;
-    const offerEndpoint = '<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/offer-cadangan') ?>';
+    const displayLimit = <?= (int) ($displayLimit ?? 0); ?>;
+    const isCadanganMode = <?= $isCadanganMode ? 'true' : 'false'; ?>;
+    const offerEndpoint = '<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/offer-cadangan'); ?>';
     const statusBadgeClassMap = {
         diterima: 'bg-success',
         ditolak: 'bg-danger',
@@ -481,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const row = document.querySelector(`tr[data-hasil-id="${currentHasilId}"]`);
             
             try {
-                const response = await Api.get('<?= url('/api/ppdb/hasil') ?>/' + currentHasilId);
+                const response = await Api.get('<?= url('/api/ppdb/hasil'); ?>/' + currentHasilId);
                 
                 if (response.success) {
                     const hasil = response.data;
@@ -514,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         try {
             const response = await Api.put(
-                '<?= url('/api/ppdb/hasil') ?>/' + currentHasilId,
+                '<?= url('/api/ppdb/hasil'); ?>/' + currentHasilId,
                 {
                     status: status,
                     catatan: catatan
@@ -593,7 +592,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 formData.append('top_count', '10');
 
                 const response = await Api.postForm(
-                    '<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/set-top-diterima') ?>',
+                    '<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/set-top-diterima'); ?>',
                     formData
                 );
 

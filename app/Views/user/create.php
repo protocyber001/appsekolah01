@@ -3,7 +3,6 @@
 /**
  * View: Tambah User Baru
  */
-
 ?>
 <div class="page-header">
     <div class="page-header-left">
@@ -17,8 +16,8 @@
 
 <div class="card" style="max-width:600px;">
     <div class="card-body">
-        <form method="POST" action="<?= url('/manajemen-user/tambah') ?>" id="form-tambah-user">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+        <form method="POST" action="<?= url('/manajemen-user/tambah'); ?>" id="form-tambah-user">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
 
             <div class="form-group">
                 <label for="nama_lengkap">Nama Lengkap <span style="color:red;">*</span></label>
@@ -27,7 +26,7 @@
                        name="nama_lengkap"
                        class="form-control"
                        placeholder="Nama lengkap user"
-                       value="<?= htmlspecialchars($_POST['nama_lengkap'] ?? '', ENT_QUOTES) ?>"
+                       value="<?= htmlspecialchars($_POST['nama_lengkap'] ?? '', ENT_QUOTES); ?>"
                        required>
             </div>
 
@@ -38,7 +37,7 @@
                        name="email"
                        class="form-control"
                        placeholder="email@sekolah.id"
-                       value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES) ?>"
+                       value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES); ?>"
                        required>
             </div>
 
@@ -47,17 +46,17 @@
                     <label for="role">Role <span style="color:red;">*</span></label>
                     <select id="role" name="role" class="form-control" required>
                         <option value="">— Pilih Role —</option>
-                        <option value="admin" <?= ($_POST['role'] ?? '') === 'admin' ? 'selected' : '' ?>>🛡️ Admin</option>
-                        <option value="guru"  <?= ($_POST['role'] ?? '') === 'guru' ? 'selected' : '' ?>>👨‍🏫 Guru</option>
-                        <option value="siswa" <?= ($_POST['role'] ?? '') === 'siswa' ? 'selected' : '' ?>>🎒 Siswa</option>
-                        <option value="ortu"  <?= ($_POST['role'] ?? '') === 'ortu' ? 'selected' : '' ?>>👪 Orang Tua</option>
+                        <option value="admin" <?= ($_POST['role'] ?? '') === 'admin' ? 'selected' : ''; ?>>🛡️ Admin</option>
+                        <option value="guru"  <?= ($_POST['role'] ?? '') === 'guru' ? 'selected' : ''; ?>>👨‍🏫 Guru</option>
+                        <option value="siswa" <?= ($_POST['role'] ?? '') === 'siswa' ? 'selected' : ''; ?>>🎒 Siswa</option>
+                        <option value="ortu"  <?= ($_POST['role'] ?? '') === 'ortu' ? 'selected' : ''; ?>>👪 Orang Tua</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="is_active">Status</label>
                     <select id="is_active" name="is_active" class="form-control">
-                        <option value="1" <?= ($_POST['is_active'] ?? '1') === '1' ? 'selected' : '' ?>>✅ Aktif</option>
-                        <option value="0" <?= ($_POST['is_active'] ?? '1') === '0' ? 'selected' : '' ?>>🚫 Nonaktif</option>
+                        <option value="1" <?= ($_POST['is_active'] ?? '1') === '1' ? 'selected' : ''; ?>>✅ Aktif</option>
+                        <option value="0" <?= ($_POST['is_active'] ?? '1') === '0' ? 'selected' : ''; ?>>🚫 Nonaktif</option>
                     </select>
                 </div>
             </div>
@@ -69,7 +68,7 @@
                        name="nomor_telp"
                        class="form-control"
                        placeholder="08xx-xxxx-xxxx (opsional)"
-                       value="<?= htmlspecialchars($_POST['nomor_telp'] ?? '', ENT_QUOTES) ?>">
+                       value="<?= htmlspecialchars($_POST['nomor_telp'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <hr style="margin:1.5rem 0;">

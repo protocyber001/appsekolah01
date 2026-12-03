@@ -4,34 +4,33 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * KalendarAkademikModel — Kelola kalender akademik, libur, dan kegiatan sekolah
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class KalendarAkademikModel extends Model
 {
     protected string $table = 'kalender_akademik';
     protected bool $softDelete = true;
-/**
- * Ambil semua event kalender per tahun ajaran
- *
- * @param int $tahunAjaranId
- * @param string $tipe Filter by tipe (null = semua)
- *
- * @return array
- */
+    /**
+     * Ambil semua event kalender per tahun ajaran
+     *
+     * @param int $tahunAjaranId
+     * @param string $tipe Filter by tipe (null = semua)
+     *
+     * @return array
+     */
     public function getByTahunAjaran(int $tahunAjaranId, ?string $tipe = null): array
     {
-        $sql = "
+        $sql = '
             SELECT ka.*, u.nama_lengkap as creator_name
             FROM kalender_akademik ka
             LEFT JOIN users u ON ka.created_by = u.id
             WHERE ka.tahun_ajaran_id = :tahun_ajaran_id
             AND ka.deleted_at IS NULL
-        ";
+        ';
         if ($tipe) {
-            $sql .= " AND ka.tipe = :tipe";
+            $sql .= ' AND ka.tipe = :tipe';
         }
 
-        $sql .= " ORDER BY ka.tanggal_mulai ASC";
+        $sql .= ' ORDER BY ka.tanggal_mulai ASC';
         $stmt = $this->pdo->prepare($sql);
         $bindings = [':tahun_ajaran_id' => $tahunAjaranId];
         if ($tipe) {
@@ -96,7 +95,7 @@ class KalendarAkademikModel extends Model
             $dateEnd,
             $tahunAjaranId,
             $dateStart,
-            $dateEnd
+            $dateEnd,
         ]);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
@@ -113,14 +112,14 @@ class KalendarAkademikModel extends Model
      */
     public function createEvent(array $data, int $userId): int
     {
-        $sql = "
+        $sql = '
             INSERT INTO kalender_akademik 
             (tahun_ajaran_id, judul, deskripsi, tanggal_mulai, tanggal_selesai,
                 tipe, warna, created_by)
             VALUES
             (:tahun_ajaran_id, :judul, :deskripsi, :tanggal_mulai,
                 :tanggal_selesai, :tipe, :warna, :created_by)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tahun_ajaran_id' => $data['tahun_ajaran_id'],
@@ -130,7 +129,7 @@ class KalendarAkademikModel extends Model
             ':tanggal_selesai' => $data['tanggal_selesai'],
             ':tipe' => $data['tipe'] ?? 'kegiatan',
             ':warna' => $data['warna'] ?? '#007bff',
-            ':created_by' => $userId
+            ':created_by' => $userId,
         ]);
         return (int) $this->pdo->lastInsertId();
     }
@@ -159,8 +158,8 @@ class KalendarAkademikModel extends Model
             return true;
         }
 
-        $updates[] = "updated_at = NOW()";
-        $sql = "UPDATE kalender_akademik SET " . implode(', ', $updates) . " WHERE id = :id";
+        $updates[] = 'updated_at = NOW()';
+        $sql = 'UPDATE kalender_akademik SET ' . implode(', ', $updates) . ' WHERE id = :id';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($bindings);
     }
@@ -175,11 +174,11 @@ class KalendarAkademikModel extends Model
      */
     public function deleteEvent(int $id, int $userId): bool
     {
-        $sql = "
+        $sql = '
             UPDATE kalender_akademik
             SET deleted_at = NOW(), deleted_by = :user_id
             WHERE id = :id AND deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id, ':user_id' => $userId]);
     }
@@ -193,11 +192,11 @@ class KalendarAkademikModel extends Model
      */
     public function restoreEvent(int $id): bool
     {
-        $sql = "
+        $sql = '
             UPDATE kalender_akademik
             SET deleted_at = NULL, deleted_by = NULL
             WHERE id = :id
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id]);
     }

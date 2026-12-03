@@ -13,7 +13,7 @@
  * ];
  * include APP_PATH . '/Views/partials/breadcrumb.php';
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 // Siapkan breadcrumbs dengan default
 $breadcrumbs = $breadcrumbs ?? [];
@@ -33,18 +33,17 @@ if (!empty($breadcrumbs)) :
         <!-- Dynamic breadcrumbs -->
         <?php foreach ($breadcrumbs as $index => $crumb) :
             ?>
-            <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
+            <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : ''; ?>">
                 <?php if ($crumb['url'] !== null) :
                     ?>
-                    <a href="<?= htmlspecialchars($crumb['url']) ?>" class="text-decoration-none">
-                        <?= htmlspecialchars($crumb['label']) ?>
+                    <a href="<?= htmlspecialchars($crumb['url']); ?>" class="text-decoration-none">
+                        <?= htmlspecialchars($crumb['label']); ?>
                     </a>
+                    <?php else :
+                        ?>
+                    <span><?= htmlspecialchars($crumb['label']); ?></span>
                     <?php
-                else :
-                    ?>
-                    <span><?= htmlspecialchars($crumb['label']) ?></span>
-                    <?php
-                endif; ?>
+                    endif; ?>
             </li>
             <?php
         endforeach; ?>

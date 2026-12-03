@@ -21,7 +21,7 @@ class PeminjamanController extends Controller
      * GET /peminjaman
      * List semua data peminjaman
      */
-    public function index()
+    public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
@@ -29,9 +29,9 @@ class PeminjamanController extends Controller
         $stats = $this->model->getStatistics();
 
         $this->view('peminjaman/index', [
-            'title'       => 'Peminjaman Aset',
-            'stats'       => $stats,
-            'statusList'  => PeminjamanModel::STATUS,
+            'title' => 'Peminjaman Aset',
+            'stats' => $stats,
+            'statusList' => PeminjamanModel::STATUS,
             'breadcrumbs' => [
                 ['label' => 'Sarana & Aset',   'url' => null],
                 ['label' => 'Peminjaman Aset', 'url' => null],
@@ -43,7 +43,7 @@ class PeminjamanController extends Controller
      * GET /peminjaman/tambah
      * Form tambah peminjaman baru
      */
-    public function create()
+    public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
@@ -82,9 +82,9 @@ class PeminjamanController extends Controller
         $inventaris = $this->inventarisModel->getFiltered(page: 1, perPage: 999);
 
         $this->view('peminjaman/create', [
-            'siswa'       => $peminjam,  // Nama var tetap 'siswa' untuk backward compat dengan JS
-            'inventaris'  => $inventaris['data'] ?? [],
-            'statusList'  => PeminjamanModel::STATUS,
+            'siswa' => $peminjam,  // Nama var tetap 'siswa' untuk backward compat dengan JS
+            'inventaris' => $inventaris['data'] ?? [],
+            'statusList' => PeminjamanModel::STATUS,
             'breadcrumbs' => [
                 ['label' => 'Peminjaman',      'url' => url('/peminjaman')],
                 ['label' => 'Tambah Peminjaman', 'url' => null],
@@ -129,7 +129,7 @@ class PeminjamanController extends Controller
         }
 
         // Check peminjam exists
-        $siswa = $this->siswaModel->findByIdWithDetail((int)$data['peminjam_id']);
+        $siswa = $this->siswaModel->findByIdWithDetail((int) $data['peminjam_id']);
         if (!$siswa) {
             return Response::json([
                 'success' => false,
@@ -137,9 +137,9 @@ class PeminjamanController extends Controller
             ], 404);
         }
 
-        $data['peminjam_nama']      = $siswa['nama_lengkap'] ?? $data['peminjam_nama'];
+        $data['peminjam_nama'] = $siswa['nama_lengkap'] ?? $data['peminjam_nama'];
         $data['peminjam_keterangan'] = $siswa['nama_kelas'] ?? null;
-        $data['created_by']         = $_SESSION['user']['id'];
+        $data['created_by'] = $_SESSION['user']['id'];
 
         try {
             // Parse inventaris items
@@ -147,7 +147,7 @@ class PeminjamanController extends Controller
             if (is_string($data['inventaris_items'])) {
                 $inventarisItems = json_decode($data['inventaris_items'], true) ?? [];
             } else {
-                $inventarisItems = (array)$data['inventaris_items'];
+                $inventarisItems = (array) $data['inventaris_items'];
             }
 
             if (empty($inventarisItems)) {
@@ -168,12 +168,12 @@ class PeminjamanController extends Controller
                 if (is_array($item)) {
                     $invId = $item['inventaris_id'] ?? $item['id'] ?? null;
                 } else {
-                    $invId = (int)$item;
+                    $invId = (int) $item;
                 }
 
                 if ($invId) {
                     $this->model->addDetailItem($peminjamanId, [
-                        'inventaris_id'      => $invId,
+                        'inventaris_id' => $invId,
                         'kondisi_saat_pinjam' => 'baik',
                     ]);
                 }
@@ -197,12 +197,12 @@ class PeminjamanController extends Controller
      * Show detail peminjaman + riwayat
      * Access: Admin/Guru (any), Siswa (only their own)
      */
-    public function show($id)
+    public function show($id): void
     {
         $this->requireAuth();
         $userRole = $this->authUserRole();
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
             http_response_code(404);
@@ -215,23 +215,23 @@ class PeminjamanController extends Controller
             $siswaModel = new SiswaModel();
             $siswa = $siswaModel->getByUserId($this->authUserId());
 
-            if (!$siswa || (int)$detail['peminjam_id'] !== (int)$siswa['id']) {
+            if (!$siswa || (int) $detail['peminjam_id'] !== (int) $siswa['id']) {
                 http_response_code(403);
                 $this->view('errors/403', [
-                    'message' => 'Anda hanya bisa melihat peminjaman Anda sendiri.'
+                    'message' => 'Anda hanya bisa melihat peminjaman Anda sendiri.',
                 ]);
                 return;
             }
         }
         // ADMIN/GURU: Bisa lihat semua peminjaman
 
-        $items = $this->model->getDetailItems((int)$id);
+        $items = $this->model->getDetailItems((int) $id);
 
         $this->view('peminjaman/show', [
             'peminjaman' => $detail,
-            'items'      => $items,
+            'items' => $items,
             'statusList' => PeminjamanModel::STATUS,
-            'user_role'  => $userRole,
+            'user_role' => $userRole,
             'breadcrumbs' => [
                 ['label' => 'Peminjaman',       'url' => url('/peminjaman')],
                 ['label' => 'Detail Peminjaman', 'url' => null],
@@ -243,7 +243,7 @@ class PeminjamanController extends Controller
      * GET /peminjaman/{id}/edit
      * Form edit peminjaman
      */
-    public function edit($id)
+    public function edit($id): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'operator');  // Only admin/operator can edit
@@ -262,7 +262,7 @@ class PeminjamanController extends Controller
             exit;
         }
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
             http_response_code(404);
@@ -295,7 +295,7 @@ class PeminjamanController extends Controller
             exit;
         }
 
-        $items = $this->model->getDetailItems((int)$id);
+        $items = $this->model->getDetailItems((int) $id);
 
         // Ambil list siswa untuk dropdown peminjam
         $siswaRaw = $this->siswaModel->getAllWithKelas();
@@ -331,8 +331,8 @@ class PeminjamanController extends Controller
 
         $this->view('peminjaman/edit', [
             'peminjaman' => $detail,
-            'items'      => $items,
-            'siswa'      => $peminjam,  // Nama var tetap 'siswa' untuk backward compat
+            'items' => $items,
+            'siswa' => $peminjam,  // Nama var tetap 'siswa' untuk backward compat
             'inventaris' => $inventaris['data'] ?? [],
             'statusList' => PeminjamanModel::STATUS,
             'breadcrumbs' => [
@@ -375,7 +375,7 @@ class PeminjamanController extends Controller
             ], 403);
         }
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -411,37 +411,37 @@ class PeminjamanController extends Controller
             $peminjam = null;
             if ($data['peminjam_type'] === 'guru') {
                 $guruModel = new GuruModel();
-                $peminjam = $guruModel->findByIdWithDetail((int)$data['peminjam_id']);
+                $peminjam = $guruModel->findByIdWithDetail((int) $data['peminjam_id']);
                 if ($peminjam) {
-                    $data['peminjam_nama']      = $peminjam['nama_lengkap_gelar']
+                    $data['peminjam_nama'] = $peminjam['nama_lengkap_gelar']
                         ?? $peminjam['nama_lengkap'];
                     $data['peminjam_keterangan'] = 'Guru';
                 }
             } else {
                 // Default to siswa
-                $peminjam = $this->siswaModel->findByIdWithDetail((int)$data['peminjam_id']);
+                $peminjam = $this->siswaModel->findByIdWithDetail((int) $data['peminjam_id']);
                 if ($peminjam) {
-                    $data['peminjam_nama']      = $peminjam['nama_lengkap'] ?? null;
+                    $data['peminjam_nama'] = $peminjam['nama_lengkap'] ?? null;
                     $data['peminjam_keterangan'] = $peminjam['nama_kelas'] ?? null;
                 }
             }
 
             if (!$peminjam) {
                 // If peminjam not found, keep existing values as fallback
-                $data['peminjam_nama']      = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
+                $data['peminjam_nama'] = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
                 $data['peminjam_keterangan'] = $data['peminjam_keterangan']
                     ?? $detail['peminjam_keterangan'];
             }
         } else {
             // If no peminjam_id provided, keep existing
-            $data['peminjam_nama']      = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
+            $data['peminjam_nama'] = $data['peminjam_nama'] ?? $detail['peminjam_nama'];
             $data['peminjam_keterangan'] = $data['peminjam_keterangan']
                 ?? $detail['peminjam_keterangan'];
         }
 
         try {
             // Update peminjaman header
-            $this->model->updatePeminjaman((int)$id, $data);
+            $this->model->updatePeminjaman((int) $id, $data);
 
             // Update items jika ada perubahan
             if (!empty($data['inventaris_items'])) {
@@ -450,35 +450,35 @@ class PeminjamanController extends Controller
                 if (is_string($data['inventaris_items'])) {
                     $newItems = json_decode($data['inventaris_items'], true) ?? [];
                 } else {
-                    $newItems = (array)$data['inventaris_items'];
+                    $newItems = (array) $data['inventaris_items'];
                 }
 
                 // Get current items
-                $currentItems = $this->model->getDetailItems((int)$id);
+                $currentItems = $this->model->getDetailItems((int) $id);
                 $currentIds = array_column($currentItems, 'inventaris_id');
                 $newIds = array_map(function ($item) {
                     return is_array($item)
                         ? ($item['id'] ?? $item['inventaris_id'] ?? 0)
-                        : (int)$item;
+                        : (int) $item;
                 }, $newItems);
 
                 // Remove items not in new list
                 foreach ($currentItems as $item) {
                     if (!in_array($item['inventaris_id'], $newIds)) {
                         // Soft delete detail item
-                        $this->pdo->prepare("
+                        $this->pdo->prepare('
                             UPDATE peminjaman_detail
                             SET deleted_at = NOW()
                             WHERE id = :id
-                        ")->execute([':id' => $item['id']]);
+                        ')->execute([':id' => $item['id']]);
                     }
                 }
 
                 // Add new items
                 foreach ($newIds as $invId) {
                     if (!in_array($invId, $currentIds)) {
-                        $this->model->addDetailItem((int)$id, [
-                            'inventaris_id' => (int)$invId,
+                        $this->model->addDetailItem((int) $id, [
+                            'inventaris_id' => (int) $invId,
                             'kondisi_saat_pinjam' => 'baik',
                         ]);
                     }
@@ -516,7 +516,7 @@ class PeminjamanController extends Controller
             ], 403);
         }
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -532,16 +532,16 @@ class PeminjamanController extends Controller
         $data['updated_by'] = $_SESSION['user']['id'];
 
         try {
-            $this->model->markAsReturned((int)$id, $data);
+            $this->model->markAsReturned((int) $id, $data);
 
             // Update kondisi items jika ada
             if (!empty($data['kondisi_items'])) {
                 $kondisi = is_string($data['kondisi_items'])
                     ? json_decode($data['kondisi_items'], true)
-                    : (array)$data['kondisi_items'];
+                    : (array) $data['kondisi_items'];
 
                 foreach ($kondisi as $detailId => $itemData) {
-                    $this->model->updateDetailCondition((int)$detailId, $itemData);
+                    $this->model->updateDetailCondition((int) $detailId, $itemData);
                 }
             }
 
@@ -577,7 +577,7 @@ class PeminjamanController extends Controller
             ], 403);
         }
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -586,7 +586,7 @@ class PeminjamanController extends Controller
         }
 
         try {
-            $this->model->softDelete((int)$id, $_SESSION['user']['id']);
+            $this->model->softDelete((int) $id, $_SESSION['user']['id']);
 
             return Response::json([
                 'success' => true,
@@ -611,16 +611,16 @@ class PeminjamanController extends Controller
 
         $search = $this->getQuery('search', '');
         $status = $this->getQuery('status', '');
-        $page   = max(1, (int)$this->getQuery('page', 1));
-        $perPage = (int)$this->getQuery('per_page', 15);
+        $page = max(1, (int) $this->getQuery('page', 1));
+        $perPage = (int) $this->getQuery('per_page', 15);
 
         $result = $this->model->getFiltered($search, $status, $page, $perPage);
 
         return Response::json([
             'success' => true,
-            'data'    => $result['data'],
-            'total'   => $result['total'],
-            'page'    => $page,
+            'data' => $result['data'],
+            'total' => $result['total'],
+            'page' => $page,
             'per_page' => $perPage,
         ]);
     }

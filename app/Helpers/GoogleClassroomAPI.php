@@ -6,16 +6,15 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Make API calls to Google Classroom for roster sync and grade passback
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class GoogleClassroomAPI
 {
     private string $accessToken;
     private static string $apiEndpoint = 'https://classroom.googleapis.com/v1';
 
     /**
- * Last raw error from the API (HTTP code + body)
-*/
+     * Last raw error from the API (HTTP code + body)
+     */
     private array $lastError = ['http_code' => 0, 'body' => ''];
 
     public function __construct(string $accessToken)
@@ -117,7 +116,7 @@ class GoogleClassroomAPI
     {
         $params = [
             'pageSize' => 100,
-            'courseStates' => 'PUBLISHED,DRAFT'
+            'courseStates' => 'PUBLISHED,DRAFT',
         ];
         if ($pageToken) {
             $params['pageToken'] = $pageToken;
@@ -157,9 +156,9 @@ class GoogleClassroomAPI
     ): ?array {
         $url = self::$apiEndpoint
              . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId"
-             . "?updateMask=draftGrade,assignedGrade";
+             . '?updateMask=draftGrade,assignedGrade';
 
-        $grade = (float)($gradeData['grade'] ?? 0);
+        $grade = (float) ($gradeData['grade'] ?? 0);
         $payload = [
             'draftGrade' => $grade,
             'assignedGrade' => $grade,
@@ -193,7 +192,7 @@ class GoogleClassroomAPI
         $url = self::$apiEndpoint . '/courses';
 
         $payload = [
-            'name'    => $courseData['name'],
+            'name' => $courseData['name'],
             'ownerId' => $courseData['ownerId'] ?? 'me',
             'courseState' => 'ACTIVE',
         ];
@@ -223,22 +222,22 @@ class GoogleClassroomAPI
             'description' => $courseworkData['description'] ?? '',
             'workType' => $courseworkData['workType'] ?? 'ASSIGNMENT',
             'state' => $courseworkData['state'] ?? 'PUBLISHED',
-            'maxPoints' => $courseworkData['max_points'] ?? 100
+            'maxPoints' => $courseworkData['max_points'] ?? 100,
         ];
 
         if ($courseworkData['due_date'] ?? null) {
             [$year, $month, $day] = explode('-', $courseworkData['due_date']);
             $payload['dueDate'] = [
-                'year' => (int)$year,
-                'month' => (int)$month,
-                'day' => (int)$day
+                'year' => (int) $year,
+                'month' => (int) $month,
+                'day' => (int) $day,
             ];
 
             // Google Classroom requires dueTime when dueDate is set.
             $dueTime = $courseworkData['due_time'] ?? ['hours' => 23, 'minutes' => 59];
             $payload['dueTime'] = [
-                'hours' => (int)($dueTime['hours'] ?? 23),
-                'minutes' => (int)($dueTime['minutes'] ?? 59),
+                'hours' => (int) ($dueTime['hours'] ?? 23),
+                'minutes' => (int) ($dueTime['minutes'] ?? 59),
             ];
         }
 
@@ -259,7 +258,7 @@ class GoogleClassroomAPI
         // Add authorization header
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Authorization: Bearer ' . $this->accessToken,
-            'Content-Type: application/json'
+            'Content-Type: application/json',
         ]);
 
         // Add payload for POST/PATCH
@@ -287,14 +286,14 @@ class GoogleClassroomAPI
             return json_decode($response, true);
         }
 
-        $this->lastError = ['http_code' => $httpCode, 'body' => (string)$response];
-                error_log(
-                    "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr(
-                        $response ?? '',
-                        0,
-                        200
-                    ),
-                );
+        $this->lastError = ['http_code' => $httpCode, 'body' => (string) $response];
+        error_log(
+            "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr(
+                $response ?? '',
+                0,
+                200
+            ),
+        );
         return null;
     }
 
@@ -314,7 +313,7 @@ class GoogleClassroomAPI
     public function getLastErrorStatus(): string
     {
         $decoded = json_decode($this->lastError['body'] ?? '', true);
-        return (string)($decoded['error']['status'] ?? '');
+        return (string) ($decoded['error']['status'] ?? '');
     }
 
     /**
@@ -323,7 +322,7 @@ class GoogleClassroomAPI
     public function getLastErrorMessage(): string
     {
         $decoded = json_decode($this->lastError['body'] ?? '', true);
-        return (string)($decoded['error']['message'] ?? 'Unknown Google Classroom API error');
+        return (string) ($decoded['error']['message'] ?? 'Unknown Google Classroom API error');
     }
 
     /**
@@ -353,7 +352,7 @@ class GoogleClassroomAPI
         }
 
         $decoded = json_decode($response, true);
-        $scopeString = (string)($decoded['scope'] ?? '');
+        $scopeString = (string) ($decoded['scope'] ?? '');
         if ($scopeString === '') {
             return [];
         }

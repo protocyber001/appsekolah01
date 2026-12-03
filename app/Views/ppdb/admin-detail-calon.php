@@ -3,39 +3,38 @@
  * View: Admin Detail Calon Siswa PPDB
  * Path: app/Views/ppdb/admin-detail-calon.php
  */
-
 $statusColor = match($calon['status'] ?? '') {
-    'draft'   => 'warning',
+    'draft' => 'warning',
     'lengkap' => 'info',
     'seleksi' => 'primary',
-    'diterima'=> 'success',
+    'diterima' => 'success',
     'ditolak' => 'danger',
-    'aktif'   => 'success',
-    default   => 'secondary'
+    'aktif' => 'success',
+    default => 'secondary'
 };
 $statusLabel = $statusOptions[$calon['status'] ?? ''] ?? ucfirst($calon['status'] ?? '-');
 
 $bayarColor = match($calon['status_pembayaran'] ?? '') {
-    'lunas'  => 'success',
+    'lunas' => 'success',
     'gratis' => 'info',
-    default  => 'warning'
+    default => 'warning'
 };
 $bayarLabel = match($calon['status_pembayaran'] ?? '') {
-    'lunas'  => 'Lunas',
+    'lunas' => 'Lunas',
     'gratis' => 'Gratis',
-    default  => 'Belum Bayar'
+    default => 'Belum Bayar'
 };
 
 // Helper: tampilkan nilai; tandai merah-orange jika kosong
 $ef = static function (mixed $val, ?callable $transform = null): string {
     $raw = $val ?? '';
-    if (trim((string)$raw) === '' || $raw === '-') {
-        return '<span class="badge" style="background:#d9480f;font-size:0.82em;">' .
-               '<i class="fas fa-exclamation-triangle me-1"></i>Belum diisi</span>';
+    if (trim((string) $raw) === '' || $raw === '-') {
+        return '<span class="badge" style="background:#d9480f;font-size:0.82em;">'
+               . '<i class="fas fa-exclamation-triangle me-1"></i>Belum diisi</span>';
     }
     return $transform
         ? $transform($raw)
-        : htmlspecialchars((string)$raw, ENT_QUOTES, 'UTF-8');
+        : htmlspecialchars((string) $raw, ENT_QUOTES, 'UTF-8');
 };
 
 $canVerify = ($_SESSION['user']['role'] ?? '') === 'admin'
@@ -47,7 +46,7 @@ $jenisBerkasPrestasi = [
     'prestasi_lomba_provinsi',
     'prestasi_lomba_nasional',
     'prestasi_pelatihan',
-    'prestasi_kursus_bahasa'
+    'prestasi_kursus_bahasa',
 ];
 
 $masterPrestasiRows = $masterPrestasi ?? [];
@@ -55,9 +54,9 @@ $masterPrestasiMap = [];
 $masterJenis = [];
 $masterJenisLabel = [];
 foreach ($masterPrestasiRows as $m) {
-    $j = (string)($m['jenis_prestasi'] ?? '');
-    $t = (string)($m['tingkat'] ?? '');
-    $p = (int)($m['poin_base'] ?? 0);
+    $j = (string) ($m['jenis_prestasi'] ?? '');
+    $t = (string) ($m['tingkat'] ?? '');
+    $p = (int) ($m['poin_base'] ?? 0);
     if ($j === '' || $t === '') {
         continue;
     }
@@ -78,11 +77,11 @@ foreach ($masterPrestasiRows as $m) {
         <div class="col-md-8">
             <h2 class="page-title mb-1">
                 <i class="fas fa-user-graduate"></i>
-                <?= htmlspecialchars($calon['nama_lengkap'] ?? 'N/A') ?>
+                <?= htmlspecialchars($calon['nama_lengkap'] ?? 'N/A'); ?>
             </h2>
             <div class="d-flex gap-2 mt-2">
-                <span class="badge bg-<?= $statusColor ?> fs-6"><?= htmlspecialchars($statusLabel) ?></span>
-                <span class="badge bg-<?= $bayarColor ?> fs-6"><?= htmlspecialchars($bayarLabel) ?></span>
+                <span class="badge bg-<?= $statusColor; ?> fs-6"><?= htmlspecialchars($statusLabel); ?></span>
+                <span class="badge bg-<?= $bayarColor; ?> fs-6"><?= htmlspecialchars($bayarLabel); ?></span>
                 <?php if (!empty($calon['email_verified_at'])): ?>
                     <span class="badge bg-success fs-6"><i class="fas fa-check-circle"></i> Email Terverifikasi</span>
                 <?php else: ?>
@@ -91,7 +90,7 @@ foreach ($masterPrestasiRows as $m) {
             </div>
         </div>
         <div class="col-md-4 text-md-end">
-            <a href="/admin/ppdb/calon-siswa/<?= (int)$calon['id'] ?>/edit" class="btn btn-warning">
+            <a href="/admin/ppdb/calon-siswa/<?= (int) $calon['id']; ?>/edit" class="btn btn-warning">
                 <i class="fas fa-edit"></i> Edit Data
             </a>
             <a href="/admin/ppdb/calon-siswa" class="btn btn-outline-secondary ms-2">
@@ -112,69 +111,69 @@ foreach ($masterPrestasiRows as $m) {
                         <tbody>
                             <tr>
                                 <th class="text-muted" style="width:40%">ID Pendaftar</th>
-                                <td>#<?= (int)$calon['id'] ?></td>
+                                <td>#<?= (int) $calon['id']; ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Nama Lengkap</th>
-                                <td><?= $ef($calon['nama_lengkap'] ?? null) ?></td>
+                                <td><?= $ef($calon['nama_lengkap'] ?? null); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Email</th>
                                 <td>
                                     <?php if (!empty($calon['email'])): ?>
-                                        <a href="mailto:<?= htmlspecialchars($calon['email']) ?>"><?= htmlspecialchars($calon['email']) ?></a>
+                                        <a href="mailto:<?= htmlspecialchars($calon['email']); ?>"><?= htmlspecialchars($calon['email']); ?></a>
                                     <?php else: ?>
-                                        <?= $ef(null) ?>
+                                        <?= $ef(null); ?>
                                     <?php endif; ?>
                                 </td>
                             </tr>
                             <tr>
                                 <th class="text-muted">No. HP</th>
-                                <td><?= $ef($calon['no_hp'] ?? null) ?></td>
+                                <td><?= $ef($calon['no_hp'] ?? null); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Tanggal Lahir</th>
-                                <td><?= $ef($calon['tanggal_lahir'] ?? null, fn($v) => date('d F Y', strtotime($v))) ?></td>
+                                <td><?= $ef($calon['tanggal_lahir'] ?? null, fn ($v) => date('d F Y', strtotime($v))); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Tempat Lahir</th>
                                 <td>
-                                    <?= $ef($calon['tempat_lahir'] ?? null) ?>
+                                    <?= $ef($calon['tempat_lahir'] ?? null); ?>
                                     <?php
                                         $lahirParts = array_filter([
-                                            $calon['desa_lahir']      ?? '',
+                                            $calon['desa_lahir'] ?? '',
                                             $calon['kecamatan_lahir'] ?? '',
-                                            $calon['kota_lahir']      ?? '',
-                                            $calon['provinsi_lahir']  ?? '',
+                                            $calon['kota_lahir'] ?? '',
+                                            $calon['provinsi_lahir'] ?? '',
                                         ]);
-                                        if (!empty($lahirParts)):
-                                    ?>
+if (!empty($lahirParts)):
+    ?>
                                     <div class="text-muted small mt-1">
                                         <i class="fas fa-map-pin me-1"></i>
-                                        <?= htmlspecialchars(implode(', ', $lahirParts)) ?>
+                                        <?= htmlspecialchars(implode(', ', $lahirParts)); ?>
                                     </div>
                                     <?php endif; ?>
                                 </td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Jenis Kelamin</th>
-                                <td><?= $ef($calon['jenis_kelamin'] ?? null, fn($v) => $v === 'L' ? 'Laki-laki' : ($v === 'P' ? 'Perempuan' : htmlspecialchars($v))) ?></td>
+                                <td><?= $ef($calon['jenis_kelamin'] ?? null, fn ($v) => $v === 'L' ? 'Laki-laki' : ($v === 'P' ? 'Perempuan' : htmlspecialchars($v))); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Agama</th>
-                                <td><?= $ef($calon['agama'] ?? null) ?></td>
+                                <td><?= $ef($calon['agama'] ?? null); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Kewarganegaraan</th>
-                                <td><?= $ef($calon['kewarganegaraan'] ?? null) ?></td>
+                                <td><?= $ef($calon['kewarganegaraan'] ?? null); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Alamat</th>
-                                <td><?= $ef($calon['alamat'] ?? null) ?></td>
+                                <td><?= $ef($calon['alamat'] ?? null); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">No. KK</th>
-                                <td><?= $ef($calon['no_kk'] ?? null) ?></td>
+                                <td><?= $ef($calon['no_kk'] ?? null); ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -193,15 +192,15 @@ foreach ($masterPrestasiRows as $m) {
                         <tbody>
                             <tr>
                                 <th class="text-muted" style="width:40%">Tahun Ajaran</th>
-                                <td><?= htmlspecialchars($calon['tahun'] ?? '-') ?></td>
+                                <td><?= htmlspecialchars($calon['tahun'] ?? '-'); ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Status Pendaftaran</th>
-                                <td><span class="badge bg-<?= $statusColor ?>"><?= htmlspecialchars($statusLabel) ?></span></td>
+                                <td><span class="badge bg-<?= $statusColor; ?>"><?= htmlspecialchars($statusLabel); ?></span></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Status Pembayaran</th>
-                                <td><span class="badge bg-<?= $bayarColor ?>"><?= htmlspecialchars($bayarLabel) ?></span></td>
+                                <td><span class="badge bg-<?= $bayarColor; ?>"><?= htmlspecialchars($bayarLabel); ?></span></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Verifikasi Email</th>
@@ -209,7 +208,7 @@ foreach ($masterPrestasiRows as $m) {
                                     <?php if (!empty($calon['email_verified_at'])): ?>
                                         <span class="text-success">
                                             <i class="fas fa-check-circle"></i>
-                                            <?= date('d/m/Y H:i', strtotime($calon['email_verified_at'])) ?>
+                                            <?= date('d/m/Y H:i', strtotime($calon['email_verified_at'])); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-warning"><i class="fas fa-clock"></i> Belum Diverifikasi</span>
@@ -218,11 +217,11 @@ foreach ($masterPrestasiRows as $m) {
                             </tr>
                             <tr>
                                 <th class="text-muted">Tanggal Daftar</th>
-                                <td><?= !empty($calon['created_at']) ? date('d/m/Y H:i', strtotime($calon['created_at'])) : '-' ?></td>
+                                <td><?= !empty($calon['created_at']) ? date('d/m/Y H:i', strtotime($calon['created_at'])) : '-'; ?></td>
                             </tr>
                             <tr>
                                 <th class="text-muted">Terakhir Diperbarui</th>
-                                <td><?= !empty($calon['updated_at']) ? date('d/m/Y H:i', strtotime($calon['updated_at'])) : '-' ?></td>
+                                <td><?= !empty($calon['updated_at']) ? date('d/m/Y H:i', strtotime($calon['updated_at'])) : '-'; ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -241,19 +240,19 @@ foreach ($masterPrestasiRows as $m) {
                 <div class="row row-cols-2 row-cols-md-4 g-3">
                     <div class="col">
                         <div class="text-muted small mb-1">Provinsi</div>
-                        <div class="fw-semibold"><?= $ef($calon['provinsi_domisili'] ?? null) ?></div>
+                        <div class="fw-semibold"><?= $ef($calon['provinsi_domisili'] ?? null); ?></div>
                     </div>
                     <div class="col">
                         <div class="text-muted small mb-1">Kabupaten/Kota</div>
-                        <div class="fw-semibold"><?= $ef($calon['kota_domisili'] ?? null) ?></div>
+                        <div class="fw-semibold"><?= $ef($calon['kota_domisili'] ?? null); ?></div>
                     </div>
                     <div class="col">
                         <div class="text-muted small mb-1">Kecamatan</div>
-                        <div class="fw-semibold"><?= $ef($calon['kecamatan_domisili'] ?? null) ?></div>
+                        <div class="fw-semibold"><?= $ef($calon['kecamatan_domisili'] ?? null); ?></div>
                     </div>
                     <div class="col">
                         <div class="text-muted small mb-1">Desa/Kelurahan</div>
-                        <div class="fw-semibold"><?= $ef($calon['desa_domisili'] ?? null) ?></div>
+                        <div class="fw-semibold"><?= $ef($calon['desa_domisili'] ?? null); ?></div>
                     </div>
                 </div>
 <?php if (!empty($calon['lat_domisili']) && !empty($calon['lon_domisili'])): ?>
@@ -264,18 +263,18 @@ foreach ($masterPrestasiRows as $m) {
          style="display:none;margin-top:6px;padding:6px 10px;background:#eaf4fd;
                 border:1px solid #b8d9f0;border-radius:6px;font-size:13px;"></div>
     <div class="text-muted small mt-1">
-        <i class="fas fa-lock"></i> Peta hanya tampilan &mdash; untuk edit buka halaman <a href="<?= url('/admin/ppdb/calon-siswa/' . (int)$calon['id'] . '/edit') ?>">Edit</a>
+        <i class="fas fa-lock"></i> Peta hanya tampilan &mdash; untuk edit buka halaman <a href="<?= url('/admin/ppdb/calon-siswa/' . (int) $calon['id'] . '/edit'); ?>">Edit</a>
     </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
     'use strict';
-    var domLat      = <?= (float)$calon['lat_domisili'] ?>;
-    var domLon      = <?= (float)$calon['lon_domisili'] ?>;
-    var sekolahLat  = <?= (float)($sekolahLat ?? 0) ?>;
-    var sekolahLon  = <?= (float)($sekolahLon ?? 0) ?>;
-    var sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')) ?>;
+    var domLat      = <?= (float) $calon['lat_domisili']; ?>;
+    var domLon      = <?= (float) $calon['lon_domisili']; ?>;
+    var sekolahLat  = <?= (float) ($sekolahLat ?? 0); ?>;
+    var sekolahLon  = <?= (float) ($sekolahLon ?? 0); ?>;
+    var sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')); ?>;
 
     var mapEl = document.getElementById('domisili-view-map');
     if (!mapEl) return;
@@ -366,7 +365,7 @@ foreach ($masterPrestasiRows as $m) {
     <div class="card mb-4" id="berkas-section">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="fas fa-file-alt"></i> Berkas/Dokumen Persyaratan</h5>
-            <span class="badge bg-secondary"><?= count($berkas ?? []) ?> berkas</span>
+            <span class="badge bg-secondary"><?= count($berkas ?? []); ?> berkas</span>
         </div>
         <div class="card-body">
             <?php if (empty($berkas)): ?>
@@ -395,30 +394,30 @@ foreach ($masterPrestasiRows as $m) {
                                 $berkasStatusColor = match($bStatus) {
                                     'verified' => 'success',
                                     'rejected' => 'danger',
-                                    default    => 'warning'
+                                    default => 'warning'
                                 };
                                 $berkasStatusLabel = match($bStatus) {
                                     'verified' => 'Terverifikasi',
                                     'rejected' => 'Ditolak',
-                                    default    => 'Menunggu'
+                                    default => 'Menunggu'
                                 };
                                 ?>
                                 <tr>
-                                    <td><?= htmlspecialchars(ucwords(str_replace('_', ' ', $b['jenis_berkas'] ?? '-'))) ?></td>
+                                    <td><?= htmlspecialchars(ucwords(str_replace('_', ' ', $b['jenis_berkas'] ?? '-'))); ?></td>
                                     <td>
-                                        <small class="text-muted"><?= htmlspecialchars($b['nama_file_original'] ?? '-') ?></small>
+                                        <small class="text-muted"><?= htmlspecialchars($b['nama_file_original'] ?? '-'); ?></small>
                                     </td>
                                     <td>
-                                        <span class="badge bg-<?= $berkasStatusColor ?>">
-                                            <?= htmlspecialchars($berkasStatusLabel) ?>
+                                        <span class="badge bg-<?= $berkasStatusColor; ?>">
+                                            <?= htmlspecialchars($berkasStatusLabel); ?>
                                         </span>
                                     </td>
                                     <td>
                                         <?php if (!empty($b['verified_by_nama'])): ?>
-                                            <small class="fw-semibold"><?= htmlspecialchars($b['verified_by_nama']) ?></small>
+                                            <small class="fw-semibold"><?= htmlspecialchars($b['verified_by_nama']); ?></small>
                                             <?php if (!empty($b['catatan'])): ?><br>
-                                                <small class="text-<?= $bStatus === 'rejected' ? 'danger' : 'muted' ?>">
-                                                    <i class="fas fa-comment me-1"></i><?= htmlspecialchars($b['catatan']) ?>
+                                                <small class="text-<?= $bStatus === 'rejected' ? 'danger' : 'muted'; ?>">
+                                                    <i class="fas fa-comment me-1"></i><?= htmlspecialchars($b['catatan']); ?>
                                                 </small>
                                             <?php endif; ?>
                                         <?php else: ?>
@@ -427,78 +426,78 @@ foreach ($masterPrestasiRows as $m) {
                                     </td>
                                     <td>
                                         <?php if (!empty($b['verified_at'])): ?>
-                                            <small><?= date('d/m/Y', strtotime($b['verified_at'])) ?></small><br>
-                                            <small class="text-muted"><?= date('H:i', strtotime($b['verified_at'])) ?></small>
+                                            <small><?= date('d/m/Y', strtotime($b['verified_at'])); ?></small><br>
+                                            <small class="text-muted"><?= date('H:i', strtotime($b['verified_at'])); ?></small>
                                         <?php else: ?>
                                             <span class="text-muted">-</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <small><?= !empty($b['uploaded_at']) ? date('d/m/Y H:i', strtotime($b['uploaded_at'])) : '-' ?></small>
+                                        <small><?= !empty($b['uploaded_at']) ? date('d/m/Y H:i', strtotime($b['uploaded_at'])) : '-'; ?></small>
                                     </td>
                                     <td>
                                         <div class="d-flex gap-1 flex-wrap">
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-primary btn-lihat-berkas"
-                                                    data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int)$b['id']), ENT_QUOTES) ?>"
+                                                    data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int) $b['id']), ENT_QUOTES); ?>"
                                                     data-nama="<?php
                                                         $labelBerkas = [
-                                                            'ijazah'         => 'Ijazah',
+                                                            'ijazah' => 'Ijazah',
                                                             'akta_kelahiran' => 'Akta Kelahiran',
-                                                            'pas_foto'       => 'Pas Foto',
-                                                            'rapor'          => 'Rapor',
-                                                            'kk'             => 'Kartu Keluarga',
-                                                            'ktp_ortu'       => 'KTP Orang Tua',
+                                                            'pas_foto' => 'Pas Foto',
+                                                            'rapor' => 'Rapor',
+                                                            'kk' => 'Kartu Keluarga',
+                                                            'ktp_ortu' => 'KTP Orang Tua',
                                                         ];
-                                                        echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
-                                                    ?>"
-                                                    data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>"
-                                                    data-file-name="<?= htmlspecialchars((string)($b['nama_file_original'] ?? '-'), ENT_QUOTES) ?>"
+                                echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
+                                ?>"
+                                                    data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES); ?>"
+                                                    data-file-name="<?= htmlspecialchars((string) ($b['nama_file_original'] ?? '-'), ENT_QUOTES); ?>"
                                                     title="Lihat file">
                                                 <i class="fas fa-eye"></i>
                                             </button>
                                             <?php if ($canVerify): ?>
-                                                <?php 
-                                                    $isPrestasi = in_array($b['jenis_berkas'] ?? '', $jenisBerkasPrestasi);
-                                                    $canVerifyButton = in_array($bStatus, ['pending', 'rejected']) 
-                                                                     || ($isPrestasi && $bStatus === 'verified');
+                                                <?php
+                                $isPrestasi = in_array($b['jenis_berkas'] ?? '', $jenisBerkasPrestasi);
+                                                $canVerifyButton = in_array($bStatus, ['pending', 'rejected'])
+                                                                 || ($isPrestasi && $bStatus === 'verified');
                                                 ?>
                                                 <?php if ($canVerifyButton): ?>
-                                                <?php 
+                                                <?php
                                                     $isVerifiedPrestasi = $isPrestasi && $bStatus === 'verified';
                                                     $verifyBtnTitle = $isVerifiedPrestasi ? 'Edit Verifikasi' : 'Verifikasi';
                                                     $verifyBtnIcon = $isVerifiedPrestasi ? 'fa-edit' : 'fa-check';
-                                                ?>
+                                                    ?>
                                                 <button class="btn btn-sm btn-success btn-verify-berkas"
-                                                        data-id="<?= (int)$b['id'] ?>"
-                                                        data-jenis-berkas="<?= htmlspecialchars((string)($b['jenis_berkas'] ?? ''), ENT_QUOTES) ?>"
-                                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int)$b['id']), ENT_QUOTES) ?>"
-                                                        data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES) ?>"
+                                                        data-id="<?= (int) $b['id']; ?>"
+                                                        data-jenis-berkas="<?= htmlspecialchars((string) ($b['jenis_berkas'] ?? ''), ENT_QUOTES); ?>"
+                                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int) $b['id']), ENT_QUOTES); ?>"
+                                                        data-mime="<?= htmlspecialchars($b['mime_type'] ?? '', ENT_QUOTES); ?>"
                                                         data-jenis-label="<?php
-                                                            $labelBerkas = [
-                                                                'ijazah'         => 'Ijazah',
-                                                                'akta_kelahiran' => 'Akta Kelahiran',
-                                                                'pas_foto'       => 'Pas Foto',
-                                                                'rapor'          => 'Rapor',
-                                                                'kk'             => 'Kartu Keluarga',
-                                                                'ktp_ortu'       => 'KTP Orang Tua',
-                                                                'prestasi_olimpiade'       => 'Bukti Mengikuti Olimpiade',
-                                                                'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
-                                                                'prestasi_lomba_provinsi'  => 'Bukti Lomba Provinsi',
-                                                                'prestasi_lomba_nasional'  => 'Bukti Lomba Nasional',
-                                                                'prestasi_pelatihan'       => 'Bukti Pelatihan',
-                                                                'prestasi_kursus_bahasa'   => 'Bukti Kursus Bahasa',
-                                                            ];
-                                                            echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
-                                                        ?>"
-                                                        data-file-name="<?= htmlspecialchars((string)($b['nama_file_original'] ?? '-'), ENT_QUOTES) ?>"
-                                                        title="<?= htmlspecialchars($verifyBtnTitle) ?>">
-                                                    <i class="fas <?= $verifyBtnIcon ?>"></i>
+                                                                $labelBerkas = [
+                                                                    'ijazah' => 'Ijazah',
+                                                                    'akta_kelahiran' => 'Akta Kelahiran',
+                                                                    'pas_foto' => 'Pas Foto',
+                                                                    'rapor' => 'Rapor',
+                                                                    'kk' => 'Kartu Keluarga',
+                                                                    'ktp_ortu' => 'KTP Orang Tua',
+                                                                    'prestasi_olimpiade' => 'Bukti Mengikuti Olimpiade',
+                                                                    'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
+                                                                    'prestasi_lomba_provinsi' => 'Bukti Lomba Provinsi',
+                                                                    'prestasi_lomba_nasional' => 'Bukti Lomba Nasional',
+                                                                    'prestasi_pelatihan' => 'Bukti Pelatihan',
+                                                                    'prestasi_kursus_bahasa' => 'Bukti Kursus Bahasa',
+                                                                ];
+                                                    echo htmlspecialchars($labelBerkas[$b['jenis_berkas']] ?? ucwords(str_replace('_', ' ', $b['jenis_berkas'])), ENT_QUOTES);
+                                                    ?>"
+                                                        data-file-name="<?= htmlspecialchars((string) ($b['nama_file_original'] ?? '-'), ENT_QUOTES); ?>"
+                                                        title="<?= htmlspecialchars($verifyBtnTitle); ?>">
+                                                    <i class="fas <?= $verifyBtnIcon; ?>"></i>
                                                 </button>
                                                 <?php endif; ?>
                                                 <?php if (in_array($bStatus, ['pending', 'verified'])): ?>
                                                 <button class="btn btn-sm btn-danger btn-reject-berkas"
-                                                        data-id="<?= (int)$b['id'] ?>" title="Tolak">
+                                                        data-id="<?= (int) $b['id']; ?>" title="Tolak">
                                                     <i class="fas fa-times"></i>
                                                 </button>
                                                 <?php endif; ?>
@@ -701,7 +700,7 @@ foreach ($masterPrestasiRows as $m) {
                         <select id="verifyJenisPrestasi" class="form-select">
                             <option value="">-- Pilih Jenis --</option>
                             <?php foreach ($masterJenis as $jenis): ?>
-                                <option value="<?= htmlspecialchars($jenis, ENT_QUOTES) ?>"><?= htmlspecialchars($masterJenisLabel[$jenis] ?? $jenis) ?></option>
+                                <option value="<?= htmlspecialchars($jenis, ENT_QUOTES); ?>"><?= htmlspecialchars($masterJenisLabel[$jenis] ?? $jenis); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -730,7 +729,7 @@ foreach ($masterPrestasiRows as $m) {
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Tanggal Pencapaian</label>
-                        <input type="date" id="verifyTanggalPrestasi" class="form-control" value="<?= date('Y-m-d') ?>">
+                        <input type="date" id="verifyTanggalPrestasi" class="form-control" value="<?= date('Y-m-d'); ?>">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Catatan Verifikasi</label>
@@ -778,7 +777,7 @@ foreach ($masterPrestasiRows as $m) {
 <script>
 (function () {
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-    const masterMap = <?= json_encode($masterPrestasiMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+    const masterMap = <?= json_encode($masterPrestasiMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
     const jenisPrestasiBerkas = new Set([
         'prestasi_olimpiade',
         'prestasi_lomba_kabupaten',

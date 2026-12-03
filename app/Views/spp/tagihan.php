@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -14,18 +14,18 @@
     <div class="card">
         <div class="card-body">
             <form id="form-generate-tagihan" 
-                  data-action="<?= url('/spp/generate') ?>"
+                  data-action="<?= url('/spp/generate'); ?>"
                   data-method="POST">
                 
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <label for="bulan-generate" class="form-label">Bulan <span class="text-danger">*</span></label>
                         <select class="form-select" id="bulan-generate" name="bulan" required>
                             <?php for ($b = 1; $b <= 12; $b++) : ?>
-                                <option value="<?= $b ?>" <?= $b == date('n') ? 'selected' : '' ?>>
-                                    <?= date('F', mktime(0, 0, 0, $b, 1)) ?>
+                                <option value="<?= $b; ?>" <?= $b == date('n') ? 'selected' : ''; ?>>
+                                    <?= date('F', mktime(0, 0, 0, $b, 1)); ?>
                                 </option>
                             <?php endfor; ?>
                         </select>
@@ -34,14 +34,14 @@
                     <div class="col-md-4">
                         <label for="tahun-generate" class="form-label">Tahun <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="tahun-generate" name="tahun" 
-                               value="<?= date('Y') ?>" min="2000" required>
+                               value="<?= date('Y'); ?>" min="2000" required>
                     </div>
 
                     <div class="col-md-4">
                         <label for="tahun-ajaran-generate" class="form-label">Tahun Ajaran <span class="text-danger">*</span></label>
-                        <input type="hidden" name="tahun_ajaran_id" value="<?= $tahunAjaranAktif['id'] ?? 0 ?>">
+                        <input type="hidden" name="tahun_ajaran_id" value="<?= $tahunAjaranAktif['id'] ?? 0; ?>">
                         <input type="text" class="form-control" disabled 
-                               value="<?= htmlspecialchars($tahunAjaranAktif['tahun'] ?? '-') ?>">
+                               value="<?= htmlspecialchars($tahunAjaranAktif['tahun'] ?? '-'); ?>">
                         <small class="form-text text-muted">(Otomatis Tahun Ajaran Aktif)</small>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
                         <div class="input-group">
                             <span class="input-group-text">Rp</span>
                             <input type="number" class="form-control" id="nominal-spp" name="nominal" 
-                                   value="<?= $nominalDefault ?>" step="1000" min="1000" required>
+                                   value="<?= $nominalDefault; ?>" step="1000" min="1000" required>
                         </div>
                     </div>
                 </div>

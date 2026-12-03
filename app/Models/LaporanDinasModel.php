@@ -8,7 +8,6 @@
  * Dinas Pendidikan: rekap siswa, akademik, dan kehadiran.
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class LaporanDinasModel extends Model
 {
     protected string $table = 'siswa';
@@ -76,7 +75,7 @@ class LaporanDinasModel extends Model
      */
     public function getRekapAkademikPerKelas(int $tahunAjaranId): array
     {
-        $sql = "
+        $sql = '
             SELECT
                 k.id   AS kelas_id,
                 k.nama_kelas,
@@ -102,7 +101,7 @@ class LaporanDinasModel extends Model
             WHERE n.tahun_ajaran_id = :tahun_ajaran_id
             GROUP BY k.id, k.nama_kelas, k.tingkat, mp.id, mp.nama
             ORDER BY k.tingkat, k.nama_kelas, mp.nama
-        ";
+        ';
         return $this->rawQuery($sql, [':tahun_ajaran_id' => $tahunAjaranId]);
     }
 
@@ -111,7 +110,7 @@ class LaporanDinasModel extends Model
      */
     public function getRingkasanAkademikPerKelas(int $tahunAjaranId): array
     {
-        $sql = "
+        $sql = '
             SELECT
                 k.id AS kelas_id,
                 k.nama_kelas,
@@ -134,7 +133,7 @@ class LaporanDinasModel extends Model
             WHERE n.tahun_ajaran_id = :tahun_ajaran_id
             GROUP BY k.id, k.nama_kelas, k.tingkat
             ORDER BY k.tingkat, k.nama_kelas
-        ";
+        ';
         return $this->rawQuery($sql, [':tahun_ajaran_id' => $tahunAjaranId]);
     }
 
@@ -158,19 +157,19 @@ class LaporanDinasModel extends Model
         ?int $tahun = null,
     ): array {
         $conditions = [
-            "a.deleted_at IS NULL",
-            "s.deleted_at IS NULL",
-            "k.deleted_at IS NULL",
-            "a.tahun_ajaran_id = :tahun_ajaran_id",
+            'a.deleted_at IS NULL',
+            's.deleted_at IS NULL',
+            'k.deleted_at IS NULL',
+            'a.tahun_ajaran_id = :tahun_ajaran_id',
         ];
         $params = [':tahun_ajaran_id' => $tahunAjaranId];
 
         if ($bulan) {
-            $conditions[] = "MONTH(a.tanggal) = :bulan";
+            $conditions[] = 'MONTH(a.tanggal) = :bulan';
             $params[':bulan'] = $bulan;
         }
         if ($tahun) {
-            $conditions[] = "YEAR(a.tanggal) = :tahun";
+            $conditions[] = 'YEAR(a.tanggal) = :tahun';
             $params[':tahun'] = $tahun;
         }
 
@@ -207,15 +206,15 @@ class LaporanDinasModel extends Model
     public function getTahunAjaranList(): array
     {
         return $this->rawQuery(
-            "SELECT id, tahun, semester, is_active FROM tahun_ajaran
-             ORDER BY tahun DESC, semester DESC"
+            'SELECT id, tahun, semester, is_active FROM tahun_ajaran
+             ORDER BY tahun DESC, semester DESC'
         );
     }
 
     public function getTahunAjaranById(int $id): ?array
     {
         $rows = $this->rawQuery(
-            "SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE id = :id LIMIT 1",
+            'SELECT id, tahun, semester, is_active FROM tahun_ajaran WHERE id = :id LIMIT 1',
             [':id' => $id]
         );
         return $rows[0] ?? null;
@@ -224,7 +223,7 @@ class LaporanDinasModel extends Model
     public function getActiveTahunAjaran(): ?array
     {
         $rows = $this->rawQuery(
-            "SELECT id, tahun, semester FROM tahun_ajaran WHERE is_active = 1 LIMIT 1"
+            'SELECT id, tahun, semester FROM tahun_ajaran WHERE is_active = 1 LIMIT 1'
         );
         return $rows[0] ?? null;
     }

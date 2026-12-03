@@ -13,7 +13,7 @@ class AdminController
      * Memulai sesi impersonasi.
      * Hanya bisa diakses oleh admin.
      */
-    public function loginAs()
+    public function loginAs(): void
     {
         // Pastikan hanya admin yang bisa menjalankan ini (double check selain middleware)
         if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
@@ -71,14 +71,14 @@ class AdminController
                 . ($targetUser['nama_lengkap']
                 ?? $targetUser['nama']
                 ?? 'user'),
-            'redirectUrl' => $redirectUrl
+            'redirectUrl' => $redirectUrl,
         ]);
     }
 
     /**
      * Mengembalikan sesi ke admin asli.
      */
-    public function returnToAdmin()
+    public function returnToAdmin(): void
     {
         // Pastikan ada sesi original yang tersimpan
         if (!isset($_SESSION['original_user'])) {

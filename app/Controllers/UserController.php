@@ -13,8 +13,7 @@
  * ✓ Semua output via view() atau Response::json()
  * ✓ Admin tidak bisa menghapus/nonaktifkan dirinya sendiri
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class UserController extends Controller
 {
     private UserModel $model;
@@ -31,27 +30,27 @@ class UserController extends Controller
     {
         $this->requireAuth();
         $this->requireRole('admin');
-        $search  = $this->getQuery('q', '');
-        $role    = $this->getQuery('role', '');
-        $status  = $this->getQuery('status', '');
-        $page    = max(1, (int) $this->getQuery('page', 1));
+        $search = $this->getQuery('q', '');
+        $role = $this->getQuery('role', '');
+        $status = $this->getQuery('status', '');
+        $page = max(1, (int) $this->getQuery('page', 1));
         $perPage = 20;
         $result = $this->model->getAllWithFilter($search, $role, $status, $page, $perPage);
-        $stats  = $this->model->countByRole();
+        $stats = $this->model->countByRole();
         $this->view('user/index', [
-            'title'      => 'Manajemen User',
-            'users'      => $result['data'],
-            'total'      => $result['total'],
-            'page'       => $result['page'],
-            'perPage'    => $result['perPage'],
+            'title' => 'Manajemen User',
+            'users' => $result['data'],
+            'total' => $result['total'],
+            'page' => $result['page'],
+            'perPage' => $result['perPage'],
             'totalPages' => $result['totalPages'],
-            'stats'      => $stats,
-            'q'          => $search,
+            'stats' => $stats,
+            'q' => $search,
             'filterRole' => $role,
             'filterStatus' => $status,
             'breadcrumbs' => [
-                ['label' => 'Manajemen User', 'url' => null]
-            ]
+                ['label' => 'Manajemen User', 'url' => null],
+            ],
         ], ['user']);
     }
 
@@ -67,8 +66,8 @@ class UserController extends Controller
             'title' => 'Tambah User Baru',
             'breadcrumbs' => [
                 ['label' => 'Manajemen User', 'url' => url('/manajemen-user')],
-                ['label' => 'Tambah User', 'url' => null]
-            ]
+                ['label' => 'Tambah User', 'url' => null],
+            ],
         ], ['user']);
     }
 
@@ -82,13 +81,13 @@ class UserController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
         $namaLengkap = trim($this->getPost('nama_lengkap', ''));
-        $email       = trim(strtolower($this->getPost('email', '')));
-        $password    = $this->getPost('password', '');
+        $email = trim(strtolower($this->getPost('email', '')));
+        $password = $this->getPost('password', '');
         $passwordConf = $this->getPost('password_confirmation', '');
-        $role        = $this->getPost('role', '');
-        $isActive    = (int) $this->getPost('is_active', 1);
-        $nomorTelp   = trim($this->getPost('nomor_telp', ''));
-// ── Validasi ─────────────────────────────────────────────────────────
+        $role = $this->getPost('role', '');
+        $isActive = (int) $this->getPost('is_active', 1);
+        $nomorTelp = trim($this->getPost('nomor_telp', ''));
+        // ── Validasi ─────────────────────────────────────────────────────────
         $errors = [];
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
             $errors['nama_lengkap'] = 'Nama lengkap minimal 3 karakter.';
@@ -118,19 +117,19 @@ class UserController extends Controller
 
         // ── Simpan ───────────────────────────────────────────────────────────
         $data = [
-            'email'        => $email,
-            'password'     => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
+            'email' => $email,
+            'password' => password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]),
             'nama_lengkap' => $namaLengkap,
-            'role'         => $role,
-            'is_active'    => $isActive,
-            'nomor_telp'   => $nomorTelp ?: null,
+            'role' => $role,
+            'is_active' => $isActive,
+            'nomor_telp' => $nomorTelp ?: null,
         ];
         try {
             $newId = $this->model->createUser($data);
-                        ActivityLogger::log('user_created', 'users', $newId, null, json_encode(
-                            ['email' => $email,
-                            'role' => $role],
-                        ), "Admin membuat user baru: {$namaLengkap} ({$email}) role={$role}");
+            ActivityLogger::log('user_created', 'users', $newId, null, json_encode(
+                ['email' => $email,
+                'role' => $role],
+            ), "Admin membuat user baru: {$namaLengkap} ({$email}) role={$role}");
             $_SESSION['flash_success'] = "User \"{$namaLengkap}\" berhasil ditambahkan.";
             $this->redirect('/manajemen-user');
         } catch (\Exception $e) {
@@ -156,11 +155,11 @@ class UserController extends Controller
 
         $this->view('user/show', [
             'title' => 'Detail User — ' . htmlspecialchars($user['nama_lengkap']),
-            'user'  => $user,
+            'user' => $user,
             'breadcrumbs' => [
                 ['label' => 'Manajemen User', 'url' => url('/manajemen-user')],
-                ['label' => $user['nama_lengkap'], 'url' => null]
-            ]
+                ['label' => $user['nama_lengkap'], 'url' => null],
+            ],
         ], ['user']);
     }
 
@@ -181,11 +180,11 @@ class UserController extends Controller
 
         $this->view('user/edit', [
             'title' => 'Edit User — ' . htmlspecialchars($user['nama_lengkap']),
-            'user'  => $user,
+            'user' => $user,
             'breadcrumbs' => [
                 ['label' => 'Manajemen User', 'url' => url('/manajemen-user')],
-                ['label' => 'Edit: ' . $user['nama_lengkap'], 'url' => null]
-            ]
+                ['label' => 'Edit: ' . $user['nama_lengkap'], 'url' => null],
+            ],
         ], ['user']);
     }
 
@@ -206,11 +205,11 @@ class UserController extends Controller
         }
 
         $namaLengkap = trim($this->getPost('nama_lengkap', ''));
-        $email       = trim(strtolower($this->getPost('email', '')));
-        $role        = $this->getPost('role', '');
-        $isActive    = (int) $this->getPost('is_active', 1);
-        $nomorTelp   = trim($this->getPost('nomor_telp', ''));
-// Admin tidak bisa menonaktifkan akunnya sendiri
+        $email = trim(strtolower($this->getPost('email', '')));
+        $role = $this->getPost('role', '');
+        $isActive = (int) $this->getPost('is_active', 1);
+        $nomorTelp = trim($this->getPost('nomor_telp', ''));
+        // Admin tidak bisa menonaktifkan akunnya sendiri
         $authUser = $this->authUser();
         if ((int) $authUser['id'] === $id && $isActive === 0) {
             $_SESSION['flash_error'] = 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
@@ -246,17 +245,17 @@ class UserController extends Controller
 
         $this->model->updateUser($id, [
             'nama_lengkap' => $namaLengkap,
-            'role'         => $role,
-            'is_active'    => $isActive,
-            'nomor_telp'   => $nomorTelp ?: null,
+            'role' => $role,
+            'is_active' => $isActive,
+            'nomor_telp' => $nomorTelp ?: null,
         ]);
-                ActivityLogger::log('user_updated', 'users', $id, json_encode(
-                    ['nama_lengkap' => $user['nama_lengkap'],
-                    'role' => $user['role']],
-                ), json_encode(
-                    ['nama_lengkap' => $namaLengkap,
-                    'role' => $role],
-                ), "Admin mengubah data user ID={$id}: {$namaLengkap}");
+        ActivityLogger::log('user_updated', 'users', $id, json_encode(
+            ['nama_lengkap' => $user['nama_lengkap'],
+            'role' => $user['role']],
+        ), json_encode(
+            ['nama_lengkap' => $namaLengkap,
+            'role' => $role],
+        ), "Admin mengubah data user ID={$id}: {$namaLengkap}");
         $_SESSION['flash_success'] = "User \"{$namaLengkap}\" berhasil diperbarui.";
         $this->redirect('/manajemen-user');
     }
@@ -271,7 +270,7 @@ class UserController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
         $authUser = $this->authUser();
-// Admin tidak bisa menghapus akunnya sendiri
+        // Admin tidak bisa menghapus akunnya sendiri
         if ((int) $authUser['id'] === $id) {
             if ($this->isAjaxRequest()) {
                 Response::error('Anda tidak dapat menghapus akun Anda sendiri.', 403);
@@ -294,16 +293,16 @@ class UserController extends Controller
         }
 
         $this->model->softDelete($id, (int) $authUser['id']);
-                ActivityLogger::log('user_deleted', 'users', $id, json_encode(
-                    ['email' => $user['email'],
-                    'role' => $user['role']],
-                ), null, "Admin memindahkan user ke Gudang: {$user['nama_lengkap']}"
-                . " ({$user['email']})");
+        ActivityLogger::log('user_deleted', 'users', $id, json_encode(
+            ['email' => $user['email'],
+            'role' => $user['role']],
+        ), null, "Admin memindahkan user ke Gudang: {$user['nama_lengkap']}"
+        . " ({$user['email']})");
         if ($this->isAjaxRequest()) {
-                        Response::json(
-                            ['success' => true,
-                            'message' => "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang."],
-                        );
+            Response::json(
+                ['success' => true,
+                'message' => "User \"{$user['nama_lengkap']}\" dipindahkan ke Gudang."],
+            );
             return;
         }
 
@@ -343,10 +342,10 @@ class UserController extends Controller
             "Admin mengubah status user {$user['nama_lengkap']} menjadi {$newStatus}",
         );
         Response::json([
-            'success'    => true,
-            'message'    => "Status user diubah menjadi {$newStatus}.",
+            'success' => true,
+            'message' => "Status user diubah menjadi {$newStatus}.",
             'new_status' => !$user['is_active'],
-            'label'      => $newStatus === 'aktif' ? 'Aktif' : 'Nonaktif',
+            'label' => $newStatus === 'aktif' ? 'Aktif' : 'Nonaktif',
         ]);
     }
 

@@ -14,7 +14,7 @@ extract($viewData ?? []);
 <div class="card shadow-sm">
     <div class="card-body">
         <form id="form-peminjaman" method="POST" action="">
-            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
             <!-- Identitas Peminjam -->
             <div class="section mb-4">
@@ -95,8 +95,8 @@ extract($viewData ?? []);
                     <select id="inventaris-select" class="form-select" multiple>
                         <option value="">-- Pilih Aset (Bisa Lebih dari 1) --</option>
                         <?php foreach ($inventaris ?? [] as $item): ?>
-                            <option value="<?= (int)$item['id'] ?>" data-kode="<?= htmlspecialchars($item['kode_barang']) ?>" data-nama="<?= htmlspecialchars($item['nama_barang']) ?>" data-kondisi="<?= htmlspecialchars($item['kondisi']) ?>">
-                                [<?= htmlspecialchars($item['kode_barang']) ?>] <?= htmlspecialchars($item['nama_barang']) ?> (<?= htmlspecialchars($item['kategori']) ?>)
+                            <option value="<?= (int) $item['id']; ?>" data-kode="<?= htmlspecialchars($item['kode_barang']); ?>" data-nama="<?= htmlspecialchars($item['nama_barang']); ?>" data-kondisi="<?= htmlspecialchars($item['kondisi']); ?>">
+                                [<?= htmlspecialchars($item['kode_barang']); ?>] <?= htmlspecialchars($item['nama_barang']); ?> (<?= htmlspecialchars($item['kategori']); ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -133,7 +133,7 @@ extract($viewData ?? []);
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> Simpan Peminjaman
                 </button>
-                <a href="<?= url('/peminjaman') ?>" class="btn btn-secondary">
+                <a href="<?= url('/peminjaman'); ?>" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Batal
                 </a>
             </div>
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ===== AUTOCOMPLETE PEMINJAM (Siswa & Guru) =====
-    let siswaData = <?= json_encode($siswa ?? []) ?>;
+    let siswaData = <?= json_encode($siswa ?? []); ?>;
     
     const peminjamSearch = document.getElementById('peminjam-search');
     const peminjamId = document.getElementById('peminjam-id');

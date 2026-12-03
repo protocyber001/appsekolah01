@@ -5,7 +5,6 @@
  * Path: app/Views/forum/list-forum.php
  * Shows all discussion forums for current user's class
  */
-
 ?>
 
 <div class="container-fluid mt-4">
@@ -15,13 +14,13 @@
                 <div class="card-header bg-success text-white">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0"><i class="fas fa-comments"></i> <?= htmlspecialchars($title) ?></h4>
+                            <h4 class="mb-0"><i class="fas fa-comments"></i> <?= htmlspecialchars($title); ?></h4>
                             <?php if ($kelas) : ?>
-                                <small class="text-white-50">Kelas: <strong><?= htmlspecialchars($kelas['nama_kelas']) ?></strong></small>
+                                <small class="text-white-50">Kelas: <strong><?= htmlspecialchars($kelas['nama_kelas']); ?></strong></small>
                             <?php endif; ?>
                         </div>
                         <?php if ($user_role === 'guru') : ?>
-                            <a href="<?= url('/forum/new') ?>" class="btn btn-light btn-sm">
+                            <a href="<?= url('/forum/new'); ?>" class="btn btn-light btn-sm">
                                 <i class="fas fa-plus"></i> Topik Baru
                             </a>
                         <?php endif; ?>
@@ -42,7 +41,7 @@
                             <i class="fas fa-info-circle"></i> 
                             <?php if ($user_role === 'guru') : ?>
                                 Belum ada forum diskusi. 
-                                <a href="<?= url('/forum/new') ?>">Buat forum sekarang</a>
+                                <a href="<?= url('/forum/new'); ?>">Buat forum sekarang</a>
                             <?php else : ?>
                                 Belum ada forum diskusi di kelas Anda.
                             <?php endif; ?>
@@ -50,7 +49,7 @@
                     <?php else : ?>
                         <div class="list-group" id="forum-list">
                             <?php foreach ($forums as $forum) : ?>
-                                <a href="<?= url('/forum/' . (int)$forum['id']) ?>" class="list-group-item forum-item" data-forum-id="<?= (int)$forum['id'] ?>">
+                                <a href="<?= url('/forum/' . (int) $forum['id']); ?>" class="list-group-item forum-item" data-forum-id="<?= (int) $forum['id']; ?>">
                                     <div class="d-flex w-100 justify-content-between align-items-start">
                                         <div class="flex-grow-1">
                                             <div>
@@ -66,24 +65,24 @@
                                                 <?php endif; ?>
                                             </div>
                                             <h5 class="mb-1 mt-2">
-                                                <?= htmlspecialchars($forum['judul']) ?>
+                                                <?= htmlspecialchars($forum['judul']); ?>
                                             </h5>
                                             <p class="mb-1 text-muted small">
                                                 <i class="fas fa-user"></i> 
-                                                <?= htmlspecialchars($forum['guru_nama'] ?? $forum['creator_nama'] ?? 'Unknown') ?>
+                                                <?= htmlspecialchars($forum['guru_nama'] ?? $forum['creator_nama'] ?? 'Unknown'); ?>
                                             </p>
                                             <?php if ($forum['deskripsi']) : ?>
                                                 <p class="mb-2" style="width: 100%; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">
-                                                    <?= MarkdownHelper::parsePreview($forum['deskripsi'], 150) ?>
+                                                    <?= MarkdownHelper::parsePreview($forum['deskripsi'], 150); ?>
                                                 </p>
                                             <?php endif; ?>
                                             <small class="text-muted">
                                                 <i class="fas fa-comments"></i> 
-                                                <span class="comment-count"><?= $forum['comment_count'] ?? 0 ?></span>
+                                                <span class="comment-count"><?= $forum['comment_count'] ?? 0; ?></span>
                                                 komentar 
                                                 •
                                                 <i class="fas fa-clock"></i>
-                                                <?= date('d M Y H:i', strtotime($forum['last_comment_at'] ?? $forum['updated_at'])) ?>
+                                                <?= date('d M Y H:i', strtotime($forum['last_comment_at'] ?? $forum['updated_at'])); ?>
                                             </small>
                                         </div>
                                     </div>

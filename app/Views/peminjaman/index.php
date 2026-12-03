@@ -9,7 +9,7 @@ extract($viewData ?? []);
             <i class="fas fa-handshake text-primary"></i>
             Peminjaman Aset
         </h1>
-        <a href="<?= url('/peminjaman/tambah') ?>" class="btn btn-primary btn-sm">
+        <a href="<?= url('/peminjaman/tambah'); ?>" class="btn btn-primary btn-sm">
             <i class="fas fa-plus"></i> Tambah Peminjaman
         </a>
     </div>
@@ -21,7 +21,7 @@ extract($viewData ?? []);
         <div class="card stats-card shadow-sm text-center">
             <div class="card-body">
                 <h6 class="text-muted mb-2">Total Peminjaman</h6>
-                <h3 class="text-primary"><?= $stats['total'] ?? 0 ?></h3>
+                <h3 class="text-primary"><?= $stats['total'] ?? 0; ?></h3>
             </div>
         </div>
     </div>
@@ -29,7 +29,7 @@ extract($viewData ?? []);
         <div class="card stats-card shadow-sm text-center">
             <div class="card-body">
                 <h6 class="text-muted mb-2">Sedang Dipinjam</h6>
-                <h3 class="text-info"><?= $stats['dipinjam'] ?? 0 ?></h3>
+                <h3 class="text-info"><?= $stats['dipinjam'] ?? 0; ?></h3>
             </div>
         </div>
     </div>
@@ -37,7 +37,7 @@ extract($viewData ?? []);
         <div class="card stats-card shadow-sm text-center">
             <div class="card-body">
                 <h6 class="text-muted mb-2">Dikembalikan</h6>
-                <h3 class="text-success"><?= $stats['dikembalikan'] ?? 0 ?></h3>
+                <h3 class="text-success"><?= $stats['dikembalikan'] ?? 0; ?></h3>
             </div>
         </div>
     </div>
@@ -45,7 +45,7 @@ extract($viewData ?? []);
         <div class="card stats-card shadow-sm text-center">
             <div class="card-body">
                 <h6 class="text-muted mb-2">Hilang</h6>
-                <h3 class="text-danger"><?= $stats['hilang'] ?? 0 ?></h3>
+                <h3 class="text-danger"><?= $stats['hilang'] ?? 0; ?></h3>
             </div>
         </div>
     </div>
@@ -62,7 +62,7 @@ extract($viewData ?? []);
                 <select id="status-filter" class="form-select">
                     <option value="">-- Semua Status --</option>
                     <?php foreach ($statusList ?? [] as $key => $label): ?>
-                        <option value="<?= htmlspecialchars($key) ?>"><?= htmlspecialchars($label) ?></option>
+                        <option value="<?= htmlspecialchars($key); ?>"><?= htmlspecialchars($label); ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -145,7 +145,7 @@ const PeminjamanModule = {
                 <td>${row.tanggal_kembali_aktual ? Utils.formatDate(row.tanggal_kembali_aktual) : '<span class="badge bg-warning">Blm Kembali</span>'}</td>
                 <td>${this.getStatusBadge(row.status)}</td>
                 <td class="text-center">
-                    <a href="<?= url('/peminjaman') ?>/${row.id}/show" class="btn btn-sm btn-info" title="Lihat">
+                    <a href="<?= url('/peminjaman'); ?>/${row.id}/show" class="btn btn-sm btn-info" title="Lihat">
                         <i class="fas fa-eye"></i>
                     </a>
                     <button class="btn btn-sm btn-primary btn-edit" data-id="${row.id}" title="${isReturned ? 'Tidak bisa diedit (sudah dikembalikan)' : 'Edit'}" ${isReturned ? 'disabled' : ''}>

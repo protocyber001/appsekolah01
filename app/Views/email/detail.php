@@ -13,20 +13,20 @@ require_once __DIR__ . '/../layouts/header.php';
                 <div class="card-header bg-light">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h5 class="mb-0"><?= htmlspecialchars($email['subject']) ?></h5>
+                            <h5 class="mb-0"><?= htmlspecialchars($email['subject']); ?></h5>
                             <small class="text-muted">
                                 <?php if ($isRecipient): ?>
-                                    Dari: <strong><?= htmlspecialchars($email['from_name']) ?></strong>
+                                    Dari: <strong><?= htmlspecialchars($email['from_name']); ?></strong>
                                 <?php else: ?>
-                                    Kepada: <strong><?= htmlspecialchars($email['to_name']) ?></strong>
+                                    Kepada: <strong><?= htmlspecialchars($email['to_name']); ?></strong>
                                 <?php endif; ?>
                             </small>
                         </div>
                         <div>
-                            <button class="btn btn-sm btn-outline-secondary btn-star" data-email-id="<?= $email['id'] ?>">
+                            <button class="btn btn-sm btn-outline-secondary btn-star" data-email-id="<?= $email['id']; ?>">
                                 <i class="far fa-star"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger btn-delete" data-email-id="<?= $email['id'] ?>">
+                            <button class="btn btn-sm btn-outline-danger btn-delete" data-email-id="<?= $email['id']; ?>">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -36,19 +36,19 @@ require_once __DIR__ . '/../layouts/header.php';
                 <div class="card-body">
                     <div class="mb-3">
                         <small class="text-muted">
-                            <?= date('d F Y H:i', strtotime($email['sent_at'])) ?>
+                            <?= date('d F Y H:i', strtotime($email['sent_at'])); ?>
                         </small>
                     </div>
 
                     <div class="email-body">
-                        <?= $email['body'] ?>
+                        <?= $email['body']; ?>
                     </div>
 
                     <?php if ($email['attachment_path']): ?>
                         <hr>
                         <div class="mt-3">
                             <h6>Lampiran</h6>
-                            <a href="<?= htmlspecialchars($email['attachment_path']) ?>" class="btn btn-sm btn-outline-primary">
+                            <a href="<?= htmlspecialchars($email['attachment_path']); ?>" class="btn btn-sm btn-outline-primary">
                                 <i class="fas fa-download"></i> Download
                             </a>
                         </div>
@@ -56,7 +56,7 @@ require_once __DIR__ . '/../layouts/header.php';
                 </div>
 
                 <div class="card-footer bg-light">
-                    <a href="<?= $isRecipient ? url('/email/inbox') : url('/email/sent') ?>" class="btn btn-outline-secondary">
+                    <a href="<?= $isRecipient ? url('/email/inbox') : url('/email/sent'); ?>" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left"></i> Kembali
                     </a>
                     
@@ -74,12 +74,12 @@ require_once __DIR__ . '/../layouts/header.php';
                     <div class="card-body">
                         <h5 class="card-title">Balas Email</h5>
                         <form id="replyForm">
-                            <input type="hidden" name="to_user_id" value="<?= $email['from_user_id'] ?>">
+                            <input type="hidden" name="to_user_id" value="<?= $email['from_user_id']; ?>">
                             
                             <div class="form-group">
                                 <label>Subject</label>
                                 <input type="text" name="subject" class="form-control" 
-                                       value="Re: <?= htmlspecialchars($email['subject']) ?>" required>
+                                       value="Re: <?= htmlspecialchars($email['subject']); ?>" required>
                             </div>
 
                             <div class="form-group">
@@ -109,6 +109,6 @@ document.getElementById('btnReply')?.addEventListener('click', function() {
 });
 </script>
 
-<script src="<?= url('/assets/js/modules/email.js') ?>"></script>
+<script src="<?= url('/assets/js/modules/email.js'); ?>"></script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

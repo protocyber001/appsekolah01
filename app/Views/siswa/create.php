@@ -4,7 +4,6 @@
  * View: Form Tambah Siswa
  * Data dari Controller: $kelas (array)
  */
-
 ?>
 
 <div class="page-header">
@@ -19,12 +18,12 @@
 
 <div class="form-card">
     <form id="form-siswa" 
-          data-action="<?= url('/siswa/tambah') ?>"
+          data-action="<?= url('/siswa/tambah'); ?>"
           method="POST" 
           enctype="multipart/form-data"
           novalidate>
 
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
         <!-- Tab Navigation -->
         <div class="form-tabs">
@@ -122,8 +121,8 @@
                                 <option value="">— Pilih Kelas —</option>
                                 <?php foreach ($kelas as $k) :
                                     ?>
-                                    <option value="<?= (int)$k['id'] ?>">
-                                        <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
+                                    <option value="<?= (int) $k['id']; ?>">
+                                        <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8'); ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -237,7 +236,7 @@
                         <div class="form-group">
                             <label for="tanggal_masuk">Tanggal Masuk</label>
                             <input type="date" id="tanggal_masuk" name="tanggal_masuk" 
-                                   class="form-control" value="<?= date('Y-m-d') ?>">
+                                   class="form-control" value="<?= date('Y-m-d'); ?>">
                         </div>
                         <div class="form-group">
                             <label for="status">Status</label>

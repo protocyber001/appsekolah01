@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ───────────────────────────────────────────────────────────────────────────
@@ -13,13 +13,13 @@
  * - Semua output: htmlspecialchars($var, ENT_QUOTES, 'UTF-8')
  * - CSRF token WAJIB di form
  * ───────────────────────────────────────────────────────────────────────────
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 // Prepare variables
 $isEditMode = ($mode ?? 'create') === 'edit';
 $pageTitle = $isEditMode ? 'Edit Pengumuman' : 'Tambah Pengumuman Baru';
-$formAction = $isEditMode ? url('/api/pengumuman/' . (int)($pengumuman['id'] ?? 0)) : url('/api/pengumuman');
+$formAction = $isEditMode ? url('/api/pengumuman/' . (int) ($pengumuman['id'] ?? 0)) : url('/api/pengumuman');
 // Default values
 $judul = $pengumuman['judul'] ?? '';
 $isi = $pengumuman['isi'] ?? '';
@@ -40,13 +40,13 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
     <div class="page-header mb-4">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h1 class="page-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+                <h1 class="page-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
                         <li class="breadcrumb-item"><a href="/pengumuman">Pengumuman</a></li>
                         <li class="breadcrumb-item active">
-                            <?= htmlspecialchars($isEditMode ? 'Edit' : 'Tambah', ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($isEditMode ? 'Edit' : 'Tambah', ENT_QUOTES, 'UTF-8'); ?>
                         </li>
                     </ol>
                 </nav>
@@ -58,8 +58,8 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
     <!-- FORM PENGUMUMAN -->
     <div class="form-container">
         <form id="form-pengumuman"
-              data-action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>"
-              data-mode="<?= $isEditMode ? 'edit' : 'create' ?>"
+              data-action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8'); ?>"
+              data-mode="<?= $isEditMode ? 'edit' : 'create'; ?>"
               enctype="multipart/form-data"
               class="card">
             
@@ -67,7 +67,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                 
                 <!-- CSRF Token (WAJIB) -->
                 <input type="hidden" name="csrf_token"
-                       value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                       value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 
                 <!-- Judul Pengumuman -->
                 <div class="form-group mb-3">
@@ -77,7 +77,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     <input type="text" id="input-judul" name="judul" class="form-control"
                            placeholder="Masukkan judul pengumuman..."
                            maxlength="255" required
-                           value="<?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8'); ?>">
                     <small class="form-text text-muted">Maksimal 255 karakter</small>
                 </div>
                 
@@ -88,7 +88,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     </label>
                     <textarea id="input-isi" name="isi" class="form-control"
                               rows="12" placeholder="Tulis isi pengumuman di sini..."
-                              required><?= htmlspecialchars($isi, ENT_QUOTES, 'UTF-8') ?></textarea>
+                              required><?= htmlspecialchars($isi, ENT_QUOTES, 'UTF-8'); ?></textarea>
                     <small class="form-text text-muted">Berikan informasi yang jelas dan lengkap</small>
                 </div>
                 
@@ -98,7 +98,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                         📌 Ringkasan <span class="text-muted">(opsional)</span>
                     </label>
                     <textarea id="input-ringkasan" name="ringkasan" class="form-control"
-                              rows="3" placeholder="Ringkasan singkat (jika kosong, akan di-generate otomatis)..."><?= htmlspecialchars($ringkasan, ENT_QUOTES, 'UTF-8') ?></textarea>
+                              rows="3" placeholder="Ringkasan singkat (jika kosong, akan di-generate otomatis)..."><?= htmlspecialchars($ringkasan, ENT_QUOTES, 'UTF-8'); ?></textarea>
                     <small class="form-text text-muted">Maksimal 150 karakter untuk preview</small>
                 </div>
                 
@@ -109,10 +109,10 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             👥 Target Penerima <span class="text-danger">*</span>
                         </label>
                         <select id="input-target-role" name="target_role" class="form-select" required>
-                            <option value="semua" <?= $targetRole === 'semua' ? 'selected' : '' ?>>Semua</option>
-                            <option value="siswa" <?= $targetRole === 'siswa' ? 'selected' : '' ?>>Siswa</option>
-                            <option value="guru" <?= $targetRole === 'guru' ? 'selected' : '' ?>>Guru</option>
-                            <option value="ortu" <?= $targetRole === 'ortu' ? 'selected' : '' ?>>Orang Tua</option>
+                            <option value="semua" <?= $targetRole === 'semua' ? 'selected' : ''; ?>>Semua</option>
+                            <option value="siswa" <?= $targetRole === 'siswa' ? 'selected' : ''; ?>>Siswa</option>
+                            <option value="guru" <?= $targetRole === 'guru' ? 'selected' : ''; ?>>Guru</option>
+                            <option value="ortu" <?= $targetRole === 'ortu' ? 'selected' : ''; ?>>Orang Tua</option>
                         </select>
                         <small class="form-text text-muted">Pilih siapa yang akan menerima pengumuman ini</small>
                     </div>
@@ -122,9 +122,9 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             🏷️ Status <span class="text-danger">*</span>
                         </label>
                         <select id="input-status" name="status" class="form-select" required>
-                            <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>Draft (Belum Publish)</option>
-                            <option value="publish" <?= $status === 'publish' ? 'selected' : '' ?>>Publish (Aktif)</option>
-                            <option value="archive" <?= $status === 'archive' ? 'selected' : '' ?>>Arsip</option>
+                            <option value="draft" <?= $status === 'draft' ? 'selected' : ''; ?>>Draft (Belum Publish)</option>
+                            <option value="publish" <?= $status === 'publish' ? 'selected' : ''; ?>>Publish (Aktif)</option>
+                            <option value="archive" <?= $status === 'archive' ? 'selected' : ''; ?>>Arsip</option>
                         </select>
                         <small class="form-text text-muted">Draft: tidak terlihat, Publish: aktif segera</small>
                     </div>
@@ -139,9 +139,9 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                         <option value="">— Semua Kelas —</option>
                         <?php foreach ($kelasList as $kelas) :
                             ?>
-                            <option value="<?= (int)$kelas['id'] ?>"
-                                    <?= ((int)$targetKelasId === (int)$kelas['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($kelas['nama_kelas'] ?? $kelas['kelas'], ENT_QUOTES, 'UTF-8') ?>
+                            <option value="<?= (int) $kelas['id']; ?>"
+                                    <?= ((int) $targetKelasId === (int) $kelas['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($kelas['nama_kelas'] ?? $kelas['kelas'], ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                             <?php
                         endforeach; ?>
@@ -156,9 +156,9 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             ⚡ Prioritas <span class="text-muted">(opsional)</span>
                         </label>
                         <select id="input-prioritas" name="prioritas" class="form-select">
-                            <option value="normal" <?= $prioritas === 'normal' ? 'selected' : '' ?>>Normal</option>
-                            <option value="penting" <?= $prioritas === 'penting' ? 'selected' : '' ?>>Penting</option>
-                            <option value="urgent" <?= $prioritas === 'urgent' ? 'selected' : '' ?>>Urgent</option>
+                            <option value="normal" <?= $prioritas === 'normal' ? 'selected' : ''; ?>>Normal</option>
+                            <option value="penting" <?= $prioritas === 'penting' ? 'selected' : ''; ?>>Penting</option>
+                            <option value="urgent" <?= $prioritas === 'urgent' ? 'selected' : ''; ?>>Urgent</option>
                         </select>
                         <small class="form-text text-muted">Tandakan jika pengumuman ini penting/mendesak</small>
                     </div>
@@ -169,7 +169,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                         </label>
                         <input type="date" id="input-tanggal-publish" name="tanggal_publish"
                                class="form-control"
-                               value="<?= !empty($tanggalPublish) ? htmlspecialchars(substr($tanggalPublish, 0, 10), ENT_QUOTES, 'UTF-8') : '' ?>">
+                               value="<?= !empty($tanggalPublish) ? htmlspecialchars(substr($tanggalPublish, 0, 10), ENT_QUOTES, 'UTF-8') : ''; ?>">
                         <small class="form-text text-muted">Jika kosong, publish hari ini</small>
                     </div>
                 </div>
@@ -181,7 +181,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                     </label>
                     <input type="date" id="input-tanggal-kadaluarsa" name="tanggal_kadaluarsa"
                            class="form-control"
-                           value="<?= !empty($tanggalKadaluarsa) ? htmlspecialchars(substr($tanggalKadaluarsa, 0, 10), ENT_QUOTES, 'UTF-8') : '' ?>">
+                           value="<?= !empty($tanggalKadaluarsa) ? htmlspecialchars(substr($tanggalKadaluarsa, 0, 10), ENT_QUOTES, 'UTF-8') : ''; ?>">
                     <small class="form-text text-muted">Setelah tanggal ini, pengumuman akan otomatis diarsip. Kosongkan jika tidak ada batas waktu</small>
                 </div>
                 
@@ -198,7 +198,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             📄 <strong>File saat ini:</strong>
                             <a href="/storage/pengumuman/{htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8')}"
                                target="_blank" rel="noopener noreferrer">
-                                <?= htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars($fileLampiran, ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </div>
                         
@@ -231,7 +231,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
             <div class="card-footer">
                 <div class="form-buttons">
                     <button type="submit" class="btn btn-primary btn-lg">
-                        💾 <?= $isEditMode ? 'Perbarui Pengumuman' : 'Simpan Pengumuman' ?>
+                        💾 <?= $isEditMode ? 'Perbarui Pengumuman' : 'Simpan Pengumuman'; ?>
                     </button>
                     <a href="/pengumuman" class="btn btn-secondary btn-lg">
                         ← Batal

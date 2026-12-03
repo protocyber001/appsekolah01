@@ -1,10 +1,10 @@
-﻿<?php
+<?php
 
 /**
  * ───────────────────────────────────────────────────────────────────────────
  * View: pengumuman/edit.php – Form Edit Pengumuman
  * ───────────────────────────────────────────────────────────────────────────
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 $activePage = 'pengumuman';
@@ -28,12 +28,12 @@ $p = $pengumuman;
     <div class="card">
         <div class="card-body">
             <form id="form-pengumuman" 
-                  data-action="<?= url('/pengumuman/' . $p['id'] . '/edit') ?>"
+                  data-action="<?= url('/pengumuman/' . $p['id'] . '/edit'); ?>"
                   data-method="POST"
                   enctype="multipart/form-data">
                 
                 <!-- CSRF Token -->
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
                 <!-- Judul -->
                 <div class="mb-3">
@@ -43,7 +43,7 @@ $p = $pengumuman;
                            name="judul" 
                            class="form-control" 
                            placeholder="Masukkan judul pengumuman"
-                           value="<?= htmlspecialchars($p['judul']) ?>"
+                           value="<?= htmlspecialchars($p['judul']); ?>"
                            maxlength="255"
                            required>
                     <small class="form-text text-muted" id="err-judul"></small>
@@ -57,7 +57,7 @@ $p = $pengumuman;
                               class="form-control" 
                               rows="6"
                               placeholder="Masukkan konten pengumuman..."
-                              required><?= htmlspecialchars($p['konten']) ?></textarea>
+                              required><?= htmlspecialchars($p['konten']); ?></textarea>
                     <small class="form-text text-muted" id="err-konten"></small>
                 </div>
 
@@ -70,17 +70,17 @@ $p = $pengumuman;
                                 class="form-select" 
                                 required>
                             <option value="">-- Pilih Target --</option>
-                            <option value="semua" <?= ($p['target'] === 'semua') ? 'selected' : '' ?>>Semua</option>
-                            <option value="siswa" <?= ($p['target'] === 'siswa') ? 'selected' : '' ?>>Siswa</option>
-                            <option value="guru" <?= ($p['target'] === 'guru') ? 'selected' : '' ?>>Guru</option>
-                            <option value="ortu" <?= ($p['target'] === 'ortu') ? 'selected' : '' ?>>Orang Tua</option>
-                            <option value="kelas" <?= ($p['target'] === 'kelas') ? 'selected' : '' ?>>Kelas Tertentu</option>
+                            <option value="semua" <?= ($p['target'] === 'semua') ? 'selected' : ''; ?>>Semua</option>
+                            <option value="siswa" <?= ($p['target'] === 'siswa') ? 'selected' : ''; ?>>Siswa</option>
+                            <option value="guru" <?= ($p['target'] === 'guru') ? 'selected' : ''; ?>>Guru</option>
+                            <option value="ortu" <?= ($p['target'] === 'ortu') ? 'selected' : ''; ?>>Orang Tua</option>
+                            <option value="kelas" <?= ($p['target'] === 'kelas') ? 'selected' : ''; ?>>Kelas Tertentu</option>
                         </select>
                         <small class="form-text text-muted" id="err-target"></small>
                     </div>
 
                     <!-- Kelas (muncul jika target=kelas) -->
-                    <div class="col-md-6 mb-3" id="div-kelas" style="display: <?= ($p['target'] === 'kelas') ? 'block' : 'none' ?>;">
+                    <div class="col-md-6 mb-3" id="div-kelas" style="display: <?= ($p['target'] === 'kelas') ? 'block' : 'none'; ?>;">
                         <label for="kelas_id" class="form-label">Kelas <span class="text-danger">*</span></label>
                         <select id="kelas_id" 
                                 name="kelas_id" 
@@ -88,8 +88,8 @@ $p = $pengumuman;
                             <option value="">-- Pilih Kelas --</option>
                             <?php foreach ($kelas as $k) :
                                 ?>
-                                <option value="<?= $k['id'] ?>" <?= ($p['kelas_id'] == $k['id']) ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($k['nama_kelas']) ?>
+                                <option value="<?= $k['id']; ?>" <?= ($p['kelas_id'] == $k['id']) ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($k['nama_kelas']); ?>
                                 </option>
                                 <?php
                             endforeach; ?>
@@ -106,7 +106,7 @@ $p = $pengumuman;
                                id="tanggal_publish" 
                                name="tanggal_publish" 
                                class="form-control"
-                               value="<?= date('Y-m-d\TH:i', strtotime($p['tanggal_publish'])) ?>"
+                               value="<?= date('Y-m-d\TH:i', strtotime($p['tanggal_publish'])); ?>"
                                required>
                         <small class="form-text text-muted" id="err-tanggal_publish"></small>
                     </div>
@@ -118,7 +118,7 @@ $p = $pengumuman;
                                id="tanggal_expired" 
                                name="tanggal_expired" 
                                class="form-control"
-                               value="<?= $p['tanggal_expired'] ? date('Y-m-d\TH:i', strtotime($p['tanggal_expired'])) : '' ?>">
+                               value="<?= $p['tanggal_expired'] ? date('Y-m-d\TH:i', strtotime($p['tanggal_expired'])) : ''; ?>">
                         <small class="form-text text-muted">Biarkan kosong jika tidak ada batasan</small>
                         <small class="form-text text-muted" id="err-tanggal_expired" style="display: block;"></small>
                     </div>
@@ -131,7 +131,7 @@ $p = $pengumuman;
                     <?php if (!empty($p['lampiran'])) :
                         ?>
                         <div class="alert alert-info mb-2">
-                            Ÿ“Ž File saat ini: <strong><?= htmlspecialchars($p['lampiran']) ?></strong>
+                            Ÿ“Ž File saat ini: <strong><?= htmlspecialchars($p['lampiran']); ?></strong>
                         </div>
                         <?php
                     endif; ?>
@@ -174,7 +174,7 @@ $p = $pengumuman;
                                name="is_pinned" 
                                class="form-check-input" 
                                value="1"
-                               <?= $p['is_pinned'] ? 'checked' : '' ?>>
+                               <?= $p['is_pinned'] ? 'checked' : ''; ?>>
                         <label class="form-check-label" for="is_pinned">
                             Ÿ“Œ Jadikan pengumuman penting (tampil di atas)
                         </label>

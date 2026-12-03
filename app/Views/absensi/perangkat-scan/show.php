@@ -4,18 +4,18 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
 
 <div id="perangkat-show-app"
-     data-id="<?= (int)$perangkat['id'] ?>"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>"
-     data-pairing-url="<?= htmlspecialchars($pairingUrl ?? '', ENT_QUOTES) ?>"
-     data-paired="<?= $isPaired ? '1' : '0' ?>"
-     data-nama="<?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES) ?>"
-     data-expires="<?= htmlspecialchars($perangkat['pairing_expires_at'] ?? '', ENT_QUOTES) ?>">
+     data-id="<?= (int) $perangkat['id']; ?>"
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>"
+     data-pairing-url="<?= htmlspecialchars($pairingUrl ?? '', ENT_QUOTES); ?>"
+     data-paired="<?= $isPaired ? '1' : '0'; ?>"
+     data-nama="<?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES); ?>"
+     data-expires="<?= htmlspecialchars($perangkat['pairing_expires_at'] ?? '', ENT_QUOTES); ?>">
 
 <div class="container-fluid py-4" style="max-width:860px">
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h2>📱 <?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES) ?></h2>
-        <a href="<?= url('/absensi/perangkat-scan') ?>" class="btn btn-outline-secondary">
+        <h2>📱 <?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES); ?></h2>
+        <a href="<?= url('/absensi/perangkat-scan'); ?>" class="btn btn-outline-secondary">
             ← Kembali ke Daftar
         </a>
     </div>
@@ -31,39 +31,39 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <td class="text-muted" style="width:38%">Nama</td>
-                            <td><strong><?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES) ?></strong></td>
+                            <td><strong><?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES); ?></strong></td>
                         </tr>
                         <tr>
                             <td class="text-muted">Status</td>
                             <td>
-                                <span class="badge <?= (bool)$perangkat['is_active'] ? 'bg-success' : 'bg-secondary' ?>"
+                                <span class="badge <?= (bool) $perangkat['is_active'] ? 'bg-success' : 'bg-secondary'; ?>"
                                       id="status-badge">
-                                    <?= (bool)$perangkat['is_active'] ? '✅ Aktif' : '⏸ Nonaktif' ?>
+                                    <?= (bool) $perangkat['is_active'] ? '✅ Aktif' : '⏸ Nonaktif'; ?>
                                 </span>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-muted">Terdaftar</td>
-                            <td><?= date('d/m/Y H:i', strtotime($perangkat['created_at'])) ?></td>
+                            <td><?= date('d/m/Y H:i', strtotime($perangkat['created_at'])); ?></td>
                         </tr>
                         <tr>
                             <td class="text-muted">Didaftarkan oleh</td>
-                            <td><?= htmlspecialchars($perangkat['registered_by_name'] ?? '—', ENT_QUOTES) ?></td>
+                            <td><?= htmlspecialchars($perangkat['registered_by_name'] ?? '—', ENT_QUOTES); ?></td>
                         </tr>
                         <tr>
                             <td class="text-muted">Terakhir dipakai</td>
                             <td>
-                                <?= $perangkat['last_used_at'] ? date('d/m/Y H:i', strtotime($perangkat['last_used_at'])) : '—' ?>
+                                <?= $perangkat['last_used_at'] ? date('d/m/Y H:i', strtotime($perangkat['last_used_at'])) : '—'; ?>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-muted">IP terakhir</td>
-                            <td><?= htmlspecialchars($perangkat['last_ip'] ?? '—', ENT_QUOTES) ?></td>
+                            <td><?= htmlspecialchars($perangkat['last_ip'] ?? '—', ENT_QUOTES); ?></td>
                         </tr>
                         <?php if ($perangkat['catatan']) : ?>
                         <tr>
                             <td class="text-muted">Catatan</td>
-                            <td><?= htmlspecialchars($perangkat['catatan'], ENT_QUOTES) ?></td>
+                            <td><?= htmlspecialchars($perangkat['catatan'], ENT_QUOTES); ?></td>
                         </tr>
                         <?php endif; ?>
                     </table>
@@ -76,10 +76,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <div class="card-body d-grid gap-2">
 
                     <!-- Toggle aktif/nonaktif -->
-                    <button class="btn <?= (bool)$perangkat['is_active'] ? 'btn-warning' : 'btn-success' ?>"
+                    <button class="btn <?= (bool) $perangkat['is_active'] ? 'btn-warning' : 'btn-success'; ?>"
                             id="btn-toggle">
-                        <i class="fas fa-<?= (bool)$perangkat['is_active'] ? 'pause' : 'play' ?>"></i>
-                        <?= (bool)$perangkat['is_active'] ? 'Nonaktifkan Perangkat' : 'Aktifkan Perangkat' ?>
+                        <i class="fas fa-<?= (bool) $perangkat['is_active'] ? 'pause' : 'play'; ?>"></i>
+                        <?= (bool) $perangkat['is_active'] ? 'Nonaktifkan Perangkat' : 'Aktifkan Perangkat'; ?>
                     </button>
 
                     <!-- Buat ulang QR pairing -->
@@ -117,13 +117,13 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <div class="card-body text-center">
                         <p class="text-muted small mb-3">
                             Arahkan kamera HP petugas ke QR ini untuk mengaktifkan portal scan.<br>
-                            QR berlaku sampai: <strong><?= date('H:i:s', strtotime($perangkat['pairing_expires_at'])) ?></strong>
+                            QR berlaku sampai: <strong><?= date('H:i:s', strtotime($perangkat['pairing_expires_at'])); ?></strong>
                             <span id="countdown-badge" class="badge bg-warning text-dark ms-1"></span>
                         </p>
                         <div id="qr-canvas-here" class="d-flex justify-content-center mb-3"></div>
                         <div class="bg-light rounded p-2">
                             <small class="font-monospace text-break" id="qr-url-display">
-                                <?= htmlspecialchars($pairingUrl, ENT_QUOTES) ?>
+                                <?= htmlspecialchars($pairingUrl, ENT_QUOTES); ?>
                             </small>
                         </div>
                     </div>
@@ -157,7 +157,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>Hapus perangkat <strong><?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES) ?></strong>?</p>
+                <p>Hapus perangkat <strong><?= htmlspecialchars($perangkat['nama_perangkat'], ENT_QUOTES); ?></strong>?</p>
                 <p class="text-muted small">HP yang sudah terpasang tidak akan bisa login ke portal scan.</p>
             </div>
             <div class="modal-footer">

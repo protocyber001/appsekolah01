@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Admin hanya yang bisa manage tahun ajaran
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class TahunAjaranController extends Controller
 {
     private $model;
@@ -18,60 +17,60 @@ class TahunAjaranController extends Controller
 
     /**
      * Halaman list tahun ajaran
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $data = $this->model->getAllTahunAjaran();
-// Ambil usage info untuk setiap tahun ajaran
+        // Ambil usage info untuk setiap tahun ajaran
         foreach ($data as &$item) {
             $item['usage'] = $this->model->isUsed($item['id']);
         }
 
         $this->view('tahun_ajaran/index', [
-            'activePage'    => 'tahun_ajaran',
-            'pageTitle'     => 'Tahun Ajaran',
-            'tahunAjaran'   => $data,
-            'scripts'       => ['tahun_ajaran'],
-            'breadcrumbs'   => [
-                ['label' => 'Tahun Ajaran', 'url' => null]
-            ]
+            'activePage' => 'tahun_ajaran',
+            'pageTitle' => 'Tahun Ajaran',
+            'tahunAjaran' => $data,
+            'scripts' => ['tahun_ajaran'],
+            'breadcrumbs' => [
+                ['label' => 'Tahun Ajaran', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Halaman tambah tahun ajaran
-*/
+     */
     public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->view('tahun_ajaran/create', [
             'activePage' => 'tahun_ajaran',
-            'pageTitle'  => 'Tambah Tahun Ajaran',
-            'scripts'    => ['tahun_ajaran'],
+            'pageTitle' => 'Tambah Tahun Ajaran',
+            'scripts' => ['tahun_ajaran'],
             'breadcrumbs' => [
                 ['label' => 'Tahun Ajaran', 'url' => url('/tahun-ajaran')],
-                ['label' => 'Tambah Tahun Ajaran', 'url' => null]
-            ]
+                ['label' => 'Tambah Tahun Ajaran', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Proses simpan tahun ajaran baru
-*/
+     */
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-// Ambil input
+        // Ambil input
         $tahun = trim($this->getPost('tahun', ''));
         $semester = trim($this->getPost('semester', ''));
         $tanggalMulai = trim($this->getPost('tanggal_mulai', ''));
         $tanggalSelesai = trim($this->getPost('tanggal_selesai', ''));
-// Validasi
+        // Validasi
         $errors = [];
         if (empty($tahun)) {
             $errors['tahun'] = 'Tahun wajib diisi';
@@ -110,13 +109,13 @@ class TahunAjaranController extends Controller
 
         try {
             $taData = [
-                'tahun'           => $tahun,
-                'semester'        => $semester,
-                'tanggal_mulai'   => $tanggalMulai,
-                'tanggal_selesai' => $tanggalSelesai
+                'tahun' => $tahun,
+                'semester' => $semester,
+                'tanggal_mulai' => $tanggalMulai,
+                'tanggal_selesai' => $tanggalSelesai,
             ];
             $this->model->insertTahunAjaran($taData);
-// Log tahun ajaran creation
+            // Log tahun ajaran creation
             $taId = $this->model->findIdByTahunSemester($tahun, $semester);
             if ($taId) {
                 ActivityLogger::created('tahun_ajaran', $taId, $taData);
@@ -130,7 +129,7 @@ class TahunAjaranController extends Controller
 
     /**
      * Halaman edit tahun ajaran
-*/
+     */
     public function edit($id = 0): void
     {
         $this->requireAuth();
@@ -149,20 +148,20 @@ class TahunAjaranController extends Controller
 
         $data['usage'] = $this->model->isUsed($id);
         $this->view('tahun_ajaran/edit', [
-            'activePage'   => 'tahun_ajaran',
-            'pageTitle'    => 'Edit Tahun Ajaran',
-            'tahunAjaran'  => $data,
-            'scripts'      => ['tahun_ajaran'],
-            'breadcrumbs'  => [
+            'activePage' => 'tahun_ajaran',
+            'pageTitle' => 'Edit Tahun Ajaran',
+            'tahunAjaran' => $data,
+            'scripts' => ['tahun_ajaran'],
+            'breadcrumbs' => [
                 ['label' => 'Tahun Ajaran', 'url' => url('/tahun-ajaran')],
-                ['label' => 'Edit Tahun Ajaran', 'url' => null]
-            ]
+                ['label' => 'Edit Tahun Ajaran', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Proses update tahun ajaran
-*/
+     */
     public function update($id = 0): void
     {
         $this->requireAuth();
@@ -180,7 +179,7 @@ class TahunAjaranController extends Controller
         $tanggalMulai = trim($this->getPost('tanggal_mulai', ''));
         $tanggalSelesai = trim($this->getPost('tanggal_selesai', ''));
         $isActive = (int) ($this->getPost('is_active', 0));
-// Validasi
+        // Validasi
         $errors = [];
         if (empty($tahun)) {
             $errors['tahun'] = 'Tahun wajib diisi';
@@ -218,18 +217,18 @@ class TahunAjaranController extends Controller
         }
 
         try {
-// Get old data for audit trail
+            // Get old data for audit trail
             $oldData = $this->model->findById($id);
             $updateData = [
-                'tahun'           => $tahun,
-                'semester'        => $semester,
-                'tanggal_mulai'   => $tanggalMulai,
-                'tanggal_selesai' => $tanggalSelesai
+                'tahun' => $tahun,
+                'semester' => $semester,
+                'tanggal_mulai' => $tanggalMulai,
+                'tanggal_selesai' => $tanggalSelesai,
             ];
             $this->model->updateTahunAjaran($id, $updateData);
-// Log tahun ajaran update
+            // Log tahun ajaran update
             ActivityLogger::updated('tahun_ajaran', $id, $oldData ?? [], $updateData);
-// Handle is_active — jika checkbox dicentang
+            // Handle is_active — jika checkbox dicentang
             if ($isActive == 1) {
                 $this->model->setAktif($id);
             }
@@ -242,7 +241,7 @@ class TahunAjaranController extends Controller
 
     /**
      * Proses hapus tahun ajaran
-*/
+     */
     public function destroy($id = 0): void
     {
         $this->requireAuth();
@@ -264,7 +263,7 @@ class TahunAjaranController extends Controller
         // Cek apakah dipakai
         $used = $this->model->isUsed($id);
         if ($used['total'] > 0) {
-            $msg = "Tidak bisa dihapus. Sudah digunakan di: ";
+            $msg = 'Tidak bisa dihapus. Sudah digunakan di: ';
             $parts = [];
             if ($used['spp'] > 0) {
                 $parts[] = "SPP ({$used['spp']})";
@@ -286,7 +285,7 @@ class TahunAjaranController extends Controller
         try {
             $tahunAjaranLabel = $data['tahun'] . ' Semester ' . $data['semester'];
             $this->model->deleteTahunAjaran($id);
-// Log tahun ajaran delete
+            // Log tahun ajaran delete
             ActivityLogger::deleted('tahun_ajaran', $id, $tahunAjaranLabel);
             Response::success('Tahun Ajaran berhasil dihapus');
         } catch (\Exception $e) {

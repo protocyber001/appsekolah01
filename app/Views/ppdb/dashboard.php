@@ -18,11 +18,11 @@
     <div class="container-fluid d-flex align-items-center justify-content-between">
         <span>
             <i class="fas fa-user-secret me-2"></i>
-            Anda sedang melihat sebagai <strong><?= htmlspecialchars($_SESSION['user']['nama_lengkap'] ?? '') ?></strong>
+            Anda sedang melihat sebagai <strong><?= htmlspecialchars($_SESSION['user']['nama_lengkap'] ?? ''); ?></strong>
             (Login As Admin)
         </span>
-        <form method="POST" action="<?= url('/admin/ppdb/exit-impersonate') ?>">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+        <form method="POST" action="<?= url('/admin/ppdb/exit-impersonate'); ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
             <button type="submit" class="btn btn-sm btn-warning">
                 <i class="fas fa-arrow-left me-1"></i> Kembali ke Admin
             </button>
@@ -33,7 +33,7 @@
 
 <div id="ppdb-app"
      class="container-fluid mt-4"
-     data-upload-url="<?= htmlspecialchars(url('/ppdb/berkas/upload'), ENT_QUOTES) ?>">
+     data-upload-url="<?= htmlspecialchars(url('/ppdb/berkas/upload'), ENT_QUOTES); ?>">
     <!-- Header Section -->
     <div class="row mb-4">
         <div class="col-md-8">
@@ -41,14 +41,14 @@
                 <i class="fas fa-user-circle"></i> Dashboard PPDB
             </h2>
             <p class="text-muted">
-                Halo, <strong><?= htmlspecialchars($calon['nama_lengkap'] ?? '') ?></strong>!
+                Halo, <strong><?= htmlspecialchars($calon['nama_lengkap'] ?? ''); ?></strong>!
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary me-2">
+            <a href="<?= htmlspecialchars(url('/ppdb/email-temp'), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-sm btn-outline-primary me-2">
                 <i class="fas fa-envelope"></i> Inbox Email Saya
             </a>
-            <form method="GET" action="<?= url('/ppdb/logout') ?>" style="display: inline;">
+            <form method="GET" action="<?= url('/ppdb/logout'); ?>" style="display: inline;">
                 <button type="submit" class="btn btn-sm btn-outline-danger">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </button>
@@ -72,19 +72,19 @@
                             'aktif' => 100,
                             'ditolak' => 100,
                         ];
-                        $currentPercent = $statusPercentages[$calon['status']] ?? 0;
-                        ?>
+$currentPercent = $statusPercentages[$calon['status']] ?? 0;
+?>
                         <div 
                             class="progress-bar progress-bar-striped" 
                             role="progressbar" 
-                            style="width: <?= $currentPercent ?>%"
+                            style="width: <?= $currentPercent; ?>%"
                         >
-                            <?= $currentPercent ?>%
+                            <?= $currentPercent; ?>%
                         </div>
                     </div>
                     <p class="small text-muted mt-2 mb-0">
                         Status saat ini: 
-                        <strong class="text-uppercase"><?= htmlspecialchars($calon['status'] ?? '') ?></strong>
+                        <strong class="text-uppercase"><?= htmlspecialchars($calon['status'] ?? ''); ?></strong>
                     </p>
                 </div>
             </div>
@@ -103,42 +103,42 @@
                     <div class="row">
                         <div class="col-md-6">
                             <p class="small text-muted">Nama Lengkap</p>
-                            <p class="fw-bold"><?= htmlspecialchars($calon['nama_lengkap']) ?></p>
+                            <p class="fw-bold"><?= htmlspecialchars($calon['nama_lengkap']); ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Email</p>
-                            <p class="fw-bold"><?= htmlspecialchars($calon['email']) ?></p>
+                            <p class="fw-bold"><?= htmlspecialchars($calon['email']); ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">No. HP</p>
-                            <p class="fw-bold"><?= htmlspecialchars($calon['no_hp']) ?></p>
+                            <p class="fw-bold"><?= htmlspecialchars($calon['no_hp']); ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Tanggal Lahir</p>
-                            <p class="fw-bold"><?= date('d-m-Y', strtotime($calon['tanggal_lahir'] ?? '')) ?></p>
+                            <p class="fw-bold"><?= date('d-m-Y', strtotime($calon['tanggal_lahir'] ?? '')); ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Tempat Lahir</p>
-                            <p class="fw-bold"><?= htmlspecialchars($calon['tempat_lahir'] ?? '-') ?></p>
+                            <p class="fw-bold"><?= htmlspecialchars($calon['tempat_lahir'] ?? '-'); ?></p>
                             <?php
-                                $lahirParts = array_filter([
-                                    $calon['desa_lahir']      ?? '',
-                                    $calon['kecamatan_lahir'] ?? '',
-                                    $calon['kota_lahir']      ?? '',
-                                    $calon['provinsi_lahir']  ?? '',
-                                ]);
-                                if (!empty($lahirParts)):
-                            ?>
-                            <p class="small text-muted mb-0"><i class="fas fa-map-pin me-1"></i><?= htmlspecialchars(implode(', ', $lahirParts)) ?></p>
+        $lahirParts = array_filter([
+            $calon['desa_lahir'] ?? '',
+            $calon['kecamatan_lahir'] ?? '',
+            $calon['kota_lahir'] ?? '',
+            $calon['provinsi_lahir'] ?? '',
+        ]);
+if (!empty($lahirParts)):
+    ?>
+                            <p class="small text-muted mb-0"><i class="fas fa-map-pin me-1"></i><?= htmlspecialchars(implode(', ', $lahirParts)); ?></p>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Jenis Kelamin</p>
-                            <p class="fw-bold"><?= $calon['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?></p>
+                            <p class="fw-bold"><?= $calon['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan'; ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Agama</p>
-                            <p class="fw-bold"><?= htmlspecialchars($calon['agama'] ?? '-') ?></p>
+                            <p class="fw-bold"><?= htmlspecialchars($calon['agama'] ?? '-'); ?></p>
                         </div>
                         <div class="col-12 mt-2">
                             <hr class="my-2">
@@ -146,19 +146,19 @@
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Provinsi</p>
-                            <p class="fw-bold"><?= $calon['provinsi_domisili'] ? htmlspecialchars($calon['provinsi_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>' ?></p>
+                            <p class="fw-bold"><?= $calon['provinsi_domisili'] ? htmlspecialchars($calon['provinsi_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>'; ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Kabupaten/Kota</p>
-                            <p class="fw-bold"><?= $calon['kota_domisili'] ? htmlspecialchars($calon['kota_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>' ?></p>
+                            <p class="fw-bold"><?= $calon['kota_domisili'] ? htmlspecialchars($calon['kota_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>'; ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Kecamatan</p>
-                            <p class="fw-bold"><?= $calon['kecamatan_domisili'] ? htmlspecialchars($calon['kecamatan_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>' ?></p>
+                            <p class="fw-bold"><?= $calon['kecamatan_domisili'] ? htmlspecialchars($calon['kecamatan_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>'; ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Desa/Kelurahan</p>
-                            <p class="fw-bold"><?= $calon['desa_domisili'] ? htmlspecialchars($calon['desa_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>' ?></p>
+                            <p class="fw-bold"><?= $calon['desa_domisili'] ? htmlspecialchars($calon['desa_domisili']) : '<span class="text-muted fst-italic">Belum diisi</span>'; ?></p>
                         </div>
                     </div>
                 </div>
@@ -172,21 +172,21 @@
                     // domisili fields ditangani sebagai cascading selects — jangan render sebagai text input
                 ];
 
-                $allProfileFields = [
-                    'tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir',
-                    'kewarganegaraan', 'alamat', 'no_kk',
-                    'provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili',
-                ];
+$allProfileFields = [
+    'tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir',
+    'kewarganegaraan', 'alamat', 'no_kk',
+    'provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili',
+];
 
-                $birthFields = ['tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir'];
-                $showBirthCompletion = true; // selalu tampilkan
+$birthFields = ['tempat_lahir', 'provinsi_lahir', 'kota_lahir', 'kecamatan_lahir', 'desa_lahir'];
+$showBirthCompletion = true; // selalu tampilkan
 
-                $domisiliFields = ['provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili'];
-                $showDomisiliCompletion = true; // selalu tampilkan
+$domisiliFields = ['provinsi_domisili', 'kota_domisili', 'kecamatan_domisili', 'desa_domisili'];
+$showDomisiliCompletion = true; // selalu tampilkan
 
-                $hasAnyMissing = !empty($missingProfileFields ?? []);
-                $isLocked = $isPersonalDataLocked ?? false;
-            ?>
+$hasAnyMissing = !empty($missingProfileFields ?? []);
+$isLocked = $isPersonalDataLocked ?? false;
+?>
             <?php if ($isLocked): ?>
             <div class="card mb-4 border-secondary">
                 <div class="card-header bg-secondary-subtle">
@@ -201,9 +201,9 @@
                 </div>
             </div>
             <?php else: ?>
-            <div class="card mb-4 border-<?= $hasAnyMissing ? 'warning' : 'primary' ?>">
-                <div class="card-header bg-<?= $hasAnyMissing ? 'warning-subtle' : 'primary-subtle' ?>">
-                    <h5 class="mb-0"><i class="fas fa-user-edit"></i> <?= $hasAnyMissing ? 'Lengkapi Data Pribadi' : 'Edit Data Pribadi' ?></h5>
+            <div class="card mb-4 border-<?= $hasAnyMissing ? 'warning' : 'primary'; ?>">
+                <div class="card-header bg-<?= $hasAnyMissing ? 'warning-subtle' : 'primary-subtle'; ?>">
+                    <h5 class="mb-0"><i class="fas fa-user-edit"></i> <?= $hasAnyMissing ? 'Lengkapi Data Pribadi' : 'Edit Data Pribadi'; ?></h5>
                 </div>
                 <div class="card-body">
                     <?php if ($hasAnyMissing): ?>
@@ -212,8 +212,8 @@
                     </div>
                     <?php endif; ?>
 
-                    <form id="formCompletePersonalData" method="POST" action="<?= htmlspecialchars(url('/ppdb/dashboard/personal-data'), ENT_QUOTES, 'UTF-8') ?>" class="row g-3">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <form id="formCompletePersonalData" method="POST" action="<?= htmlspecialchars(url('/ppdb/dashboard/personal-data'), ENT_QUOTES, 'UTF-8'); ?>" class="row g-3">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
                         <?php if ($showBirthCompletion): ?>
                             <div class="col-12">
@@ -222,10 +222,10 @@
                             </div>
 
                             <div id="lahirDataDashboard"
-                                 data-provinsi="<?= htmlspecialchars((string)($calon['provinsi_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-kota="<?= htmlspecialchars((string)($calon['kota_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-kecamatan="<?= htmlspecialchars((string)($calon['kecamatan_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-desa="<?= htmlspecialchars((string)($calon['desa_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-provinsi="<?= htmlspecialchars((string) ($calon['provinsi_lahir'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-kota="<?= htmlspecialchars((string) ($calon['kota_lahir'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-kecamatan="<?= htmlspecialchars((string) ($calon['kecamatan_lahir'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-desa="<?= htmlspecialchars((string) ($calon['desa_lahir'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                                  style="display:none"></div>
 
                             <div class="col-md-6">
@@ -256,7 +256,7 @@
                                 </select>
                             </div>
 
-                            <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars((string)($calon['tempat_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars((string) ($calon['tempat_lahir'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
 
                             <div class="col-12">
                                 <div class="form-text">
@@ -272,10 +272,10 @@
                             </div>
 
                             <div id="domisiliDataDashboard"
-                                 data-provinsi="<?= htmlspecialchars((string)($calon['provinsi_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-kota="<?= htmlspecialchars((string)($calon['kota_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-kecamatan="<?= htmlspecialchars((string)($calon['kecamatan_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                 data-desa="<?= htmlspecialchars((string)($calon['desa_domisili'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                 data-provinsi="<?= htmlspecialchars((string) ($calon['provinsi_domisili'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-kota="<?= htmlspecialchars((string) ($calon['kota_domisili'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-kecamatan="<?= htmlspecialchars((string) ($calon['kecamatan_domisili'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                 data-desa="<?= htmlspecialchars((string) ($calon['desa_domisili'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                                  style="display:none"></div>
 
                             <div class="col-md-6">
@@ -309,17 +309,17 @@
 
                         <?php foreach ($fieldLabels as $field => $label): ?>
                             <div class="col-md-6">
-                                <label for="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>" class="form-label">
-                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?> <span class="text-danger">*</span>
+                                <label for="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8'); ?>" class="form-label">
+                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?> <span class="text-danger">*</span>
                                 </label>
                                 <input
-                                    id="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>"
+                                    id="field-<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8'); ?>"
                                     type="text"
                                     class="form-control"
-                                    name="<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8') ?>"
+                                    name="<?= htmlspecialchars($field, ENT_QUOTES, 'UTF-8'); ?>"
                                     maxlength="255"
-                                    value="<?= htmlspecialchars((string)($calon[$field] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-                                    <?= $field === 'no_kk' ? 'inputmode="numeric" pattern="[0-9]{16}"' : '' ?>
+                                    value="<?= htmlspecialchars((string) ($calon[$field] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                    <?= $field === 'no_kk' ? 'inputmode="numeric" pattern="[0-9]{16}"' : ''; ?>
                                     required
                                 >
                                 <?php if ($field === 'no_kk'): ?>
@@ -332,8 +332,8 @@
                         <?php endforeach; ?>
 
                         <div class="col-12">
-                            <button type="submit" class="btn btn-<?= $hasAnyMissing ? 'warning' : 'primary' ?>">
-                                <i class="fas fa-save"></i> <?= $hasAnyMissing ? 'Simpan Data Pelengkap' : 'Simpan Perubahan' ?>
+                            <button type="submit" class="btn btn-<?= $hasAnyMissing ? 'warning' : 'primary'; ?>">
+                                <i class="fas fa-save"></i> <?= $hasAnyMissing ? 'Simpan Data Pelengkap' : 'Simpan Perubahan'; ?>
                             </button>
                         </div>
                     </form>
@@ -355,7 +355,7 @@
                     <p class="text-muted mb-3">
                         Upload dan kelola dokumen persyaratan serta bukti prestasi Anda.
                     </p>
-                    <a href="<?= htmlspecialchars(url('/ppdb/dokumen'), ENT_QUOTES) ?>" class="btn btn-primary">
+                    <a href="<?= htmlspecialchars(url('/ppdb/dokumen'), ENT_QUOTES); ?>" class="btn btn-primary">
                         <i class="fas fa-folder-open"></i> Kelola Dokumen
                     </a>
                 </div>
@@ -369,14 +369,14 @@
                     <h5 class="mb-0">
                         <i class="fas fa-clipboard-list"></i> Hasil Seleksi
                         <?php
-                        $badgeClass = match ($hasilSeleksi['status_seleksi']) {
-                            'diterima' => 'bg-success',
-                            'ditolak' => 'bg-danger',
-                            default => 'bg-warning',
-                        };
-                        ?>
-                        <span class="badge <?= $badgeClass ?> ms-2">
-                            <?= ucfirst(htmlspecialchars($hasilSeleksi['status_seleksi'])) ?>
+            $badgeClass = match ($hasilSeleksi['status_seleksi']) {
+                'diterima' => 'bg-success',
+                'ditolak' => 'bg-danger',
+                default => 'bg-warning',
+            };
+                ?>
+                        <span class="badge <?= $badgeClass; ?> ms-2">
+                            <?= ucfirst(htmlspecialchars($hasilSeleksi['status_seleksi'])); ?>
                         </span>
                     </h5>
                 </div>
@@ -384,11 +384,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <p class="small text-muted">Nilai Akhir</p>
-                            <p class="h5 fw-bold"><?= number_format($hasilSeleksi['nilai_akhir'] ?? 0, 2) ?></p>
+                            <p class="h5 fw-bold"><?= number_format($hasilSeleksi['nilai_akhir'] ?? 0, 2); ?></p>
                         </div>
                         <div class="col-md-6">
                             <p class="small text-muted">Urutan Ranking</p>
-                            <p class="h5 fw-bold"># <?= $hasilSeleksi['urutan_rangking'] ?? '-' ?></p>
+                            <p class="h5 fw-bold"># <?= $hasilSeleksi['urutan_rangking'] ?? '-'; ?></p>
                         </div>
                     </div>
                     <?php if ($hasilSeleksi['status_seleksi'] === 'diterima'): ?>
@@ -414,19 +414,19 @@
                 </div>
                 <div class="card-body">
                     <?php if ($pembayaran): ?>
-                    <div class="alert alert-<?= $pembayaran['status'] === 'verified' ? 'success' : 'warning' ?>">
+                    <div class="alert alert-<?= $pembayaran['status'] === 'verified' ? 'success' : 'warning'; ?>">
                         <p class="small mb-0">
-                            Status: <strong><?= ucfirst(htmlspecialchars($pembayaran['status'])) ?></strong>
+                            Status: <strong><?= ucfirst(htmlspecialchars($pembayaran['status'])); ?></strong>
                         </p>
                         <p class="small mb-0">
-                            Nominal: Rp <?= number_format($pembayaran['nominal'] ?? 0, 0, ',', '.') ?>
+                            Nominal: Rp <?= number_format($pembayaran['nominal'] ?? 0, 0, ',', '.'); ?>
                         </p>
                     </div>
                     <?php else: ?>
                     <p class="text-muted">
                         Anda harus melakukan pembayaran uang pendaftaran sebelum melanjutkan ke registrasi ulang.
                     </p>
-                    <a href="<?= url('/ppdb/pembayaran') ?>" class="btn btn-primary">
+                    <a href="<?= url('/ppdb/pembayaran'); ?>" class="btn btn-primary">
                         <i class="fas fa-money-bill-wave"></i> Lakukan Pembayaran
                     </a>
                     <?php endif; ?>
@@ -442,8 +442,8 @@
                 <div class="card-body">
                     <h6><i class="fas fa-calendar"></i> Tahun Ajaran</h6>
                     <p class="h5 fw-bold" style="line-height: 1.2;">
-                        <?= htmlspecialchars($calon['tahun']) ?><br>
-                        <small class="text-muted fw-normal">Semester <?= htmlspecialchars($calon['semester'] ?? '') ?></small>
+                        <?= htmlspecialchars($calon['tahun']); ?><br>
+                        <small class="text-muted fw-normal">Semester <?= htmlspecialchars($calon['semester'] ?? ''); ?></small>
                     </p>
                 </div>
             </div>
@@ -456,32 +456,32 @@
                 <div class="card-body">
                     <?php if ($seleksi): ?>
                     <div class="timeline">
-                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_mulai']) ? 'completed' : '' ?>">
+                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_mulai']) ? 'completed' : ''; ?>">
                             <div class="timeline-marker"></div>
                             <div class="timeline-content">
                                 <p class="small text-muted mb-1">Pendaftaran Dibuka</p>
                                 <p class="small fw-bold">
-                                    <?= date('d-m-Y', strtotime($seleksi['tanggal_mulai'])) ?>
+                                    <?= date('d-m-Y', strtotime($seleksi['tanggal_mulai'])); ?>
                                 </p>
                             </div>
                         </div>
 
-                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_selesai']) ? 'completed' : '' ?>">
+                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_selesai']) ? 'completed' : ''; ?>">
                             <div class="timeline-marker"></div>
                             <div class="timeline-content">
                                 <p class="small text-muted mb-1">Pendaftaran Ditutup</p>
                                 <p class="small fw-bold">
-                                    <?= date('d-m-Y', strtotime($seleksi['tanggal_selesai'])) ?>
+                                    <?= date('d-m-Y', strtotime($seleksi['tanggal_selesai'])); ?>
                                 </p>
                             </div>
                         </div>
 
-                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_pengumuman']) ? 'completed' : '' ?>">
+                        <div class="timeline-item <?= strtotime('now') >= strtotime($seleksi['tanggal_pengumuman']) ? 'completed' : ''; ?>">
                             <div class="timeline-marker"></div>
                             <div class="timeline-content">
                                 <p class="small text-muted mb-1">Pengumuman Hasil</p>
                                 <p class="small fw-bold">
-                                    <?= date('d-m-Y H:i', strtotime($seleksi['tanggal_pengumuman'])) ?>
+                                    <?= date('d-m-Y H:i', strtotime($seleksi['tanggal_pengumuman'])); ?>
                                 </p>
                             </div>
                         </div>

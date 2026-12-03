@@ -13,8 +13,7 @@
  * Role global tetap `guru`, sedangkan status wali kelas berasal dari
  * assignment pada tabel `wali_kelas`.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class WaliKelasMiddleware
 {
     /**
@@ -36,7 +35,7 @@ class WaliKelasMiddleware
         $guruModel = new GuruModel();
         $tahunAjaranModel = new TahunAjaranModel();
         $waliKelasModel = new WaliKelasModel();
-        $guru = $guruModel->getByUserId((int)$_SESSION['user_id']);
+        $guru = $guruModel->getByUserId((int) $_SESSION['user_id']);
         if (!$guru) {
             $this->handleForbidden('Data guru tidak ditemukan untuk akun ini.');
         }
@@ -46,7 +45,10 @@ class WaliKelasMiddleware
             $this->handleForbidden('Tahun ajaran aktif belum ditentukan.');
         }
 
-        $waliKelas = $waliKelasModel->getWaliKelasForGuru((int)$guru['id'], (int)$tahunAktif['id']);
+        $waliKelas = $waliKelasModel->getWaliKelasForGuru(
+    (int) $guru['id'],
+    (int) $tahunAktif['id']
+);
         if (!$waliKelas) {
             $this->handleForbidden('Anda bukan wali kelas pada tahun ajaran aktif.');
         }
@@ -93,7 +95,7 @@ class WaliKelasMiddleware
 
     /**
      * Cek apakah request AJAX.
-*/
+     */
     private function isAjaxRequest(): bool
     {
         return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
@@ -102,7 +104,7 @@ class WaliKelasMiddleware
 
     /**
      * Cek apakah request API.
-*/
+     */
     private function isApiRequest(): bool
     {
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';

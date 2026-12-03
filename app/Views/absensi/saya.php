@@ -1,4 +1,4 @@
-﻿<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/header.php'; ?>
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -8,7 +8,7 @@
 
     <?php if (isset($_SESSION['flash_error'])) : ?>
         <div class="alert alert-danger alert-dismissible fade show">
-            <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES) ?>
+            <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES); ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         <?php unset($_SESSION['flash_error']); ?>
@@ -20,19 +20,19 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <h5><?= htmlspecialchars($nama_lengkap ?? $_SESSION['user']['nama_lengkap'] ?? 'Siswa', ENT_QUOTES) ?></h5>
+                            <h5><?= htmlspecialchars($nama_lengkap ?? $_SESSION['user']['nama_lengkap'] ?? 'Siswa', ENT_QUOTES); ?></h5>
                             <?php if ($tahunAjaran) : ?>
                                 <p class="text-muted mb-0">
-                                    Tahun Ajaran: <strong><?= htmlspecialchars($tahunAjaran['tahun'], ENT_QUOTES) ?></strong> 
-                                    - Semester <?= htmlspecialchars($tahunAjaran['semester'], ENT_QUOTES) ?>
+                                    Tahun Ajaran: <strong><?= htmlspecialchars($tahunAjaran['tahun'], ENT_QUOTES); ?></strong> 
+                                    - Semester <?= htmlspecialchars($tahunAjaran['semester'], ENT_QUOTES); ?>
                                 </p>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6 text-end">
                             <div class="d-inline-block text-center">
                                 <h2 class="mb-0">
-                                    <span class="badge <?= $persenKehadiran >= 75 ? 'bg-success' : ($persenKehadiran >= 50 ? 'bg-warning' : 'bg-danger') ?>">
-                                        <?= $persenKehadiran ?>%
+                                    <span class="badge <?= $persenKehadiran >= 75 ? 'bg-success' : ($persenKehadiran >= 50 ? 'bg-warning' : 'bg-danger'); ?>">
+                                        <?= $persenKehadiran; ?>%
                                     </span>
                                 </h2>
                                 <small class="text-muted">Persentase Kehadiran</small>
@@ -56,7 +56,7 @@
             <div class="card shadow-sm border-success">
                 <div class="card-body text-center">
                     <div class="display-4 text-success">✅</div>
-                    <h3 class="mt-2"><?= (int)$statistik['hadir'] ?></h3>
+                    <h3 class="mt-2"><?= (int) $statistik['hadir']; ?></h3>
                     <p class="text-muted mb-0">Hadir</p>
                 </div>
             </div>
@@ -65,7 +65,7 @@
             <div class="card shadow-sm border-warning">
                 <div class="card-body text-center">
                     <div class="display-4 text-warning">🤒</div>
-                    <h3 class="mt-2"><?= (int)$statistik['sakit'] ?></h3>
+                    <h3 class="mt-2"><?= (int) $statistik['sakit']; ?></h3>
                     <p class="text-muted mb-0">Sakit</p>
                 </div>
             </div>
@@ -74,7 +74,7 @@
             <div class="card shadow-sm border-info">
                 <div class="card-body text-center">
                     <div class="display-4 text-info">📋</div>
-                    <h3 class="mt-2"><?= (int)$statistik['izin'] ?></h3>
+                    <h3 class="mt-2"><?= (int) $statistik['izin']; ?></h3>
                     <p class="text-muted mb-0">Izin</p>
                 </div>
             </div>
@@ -83,7 +83,7 @@
             <div class="card shadow-sm border-danger">
                 <div class="card-body text-center">
                     <div class="display-4 text-danger">❌</div>
-                    <h3 class="mt-2"><?= (int)$statistik['alpa'] ?></h3>
+                    <h3 class="mt-2"><?= (int) $statistik['alpa']; ?></h3>
                     <p class="text-muted mb-0">Alpa</p>
                 </div>
             </div>
@@ -95,7 +95,7 @@
             <h5 class="mb-0">Statistik Kehadiran Semester Ini</h5>
         </div>
         <div class="card-body">
-            <?php if ((int)$statistik['total_hari'] === 0) : ?>
+            <?php if ((int) $statistik['total_hari'] === 0) : ?>
                 <div class="alert alert-info mb-0">
                     🔭 Belum ada data absensi tercatat untuk semester ini.
                 </div>
@@ -103,17 +103,17 @@
                 <div class="mb-4">
                     <label class="form-label"><strong>Progress Kehadiran</strong></label>
                     <div class="progress" style="height: 30px;">
-                        <div class="progress-bar <?= $persenKehadiran >= 75 ? 'bg-success' : ($persenKehadiran >= 50 ? 'bg-warning' : 'bg-danger') ?>" 
+                        <div class="progress-bar <?= $persenKehadiran >= 75 ? 'bg-success' : ($persenKehadiran >= 50 ? 'bg-warning' : 'bg-danger'); ?>" 
                              role="progressbar" 
-                             style="width: <?= $persenKehadiran ?>%"
-                             aria-valuenow="<?= $persenKehadiran ?>" 
+                             style="width: <?= $persenKehadiran; ?>%"
+                             aria-valuenow="<?= $persenKehadiran; ?>" 
                              aria-valuemin="0" 
                              aria-valuemax="100">
-                            <?= $persenKehadiran ?>%
+                            <?= $persenKehadiran; ?>%
                         </div>
                     </div>
                     <small class="text-muted">
-                        Hadir <?= (int)$statistik['hadir'] ?> dari <?= (int)$statistik['total_hari'] ?> hari
+                        Hadir <?= (int) $statistik['hadir']; ?> dari <?= (int) $statistik['total_hari']; ?> hari
                     </small>
                 </div>
 
@@ -125,23 +125,23 @@
                             <tbody>
                                 <tr>
                                     <td><span class="badge bg-success">Hadir</span></td>
-                                    <td class="text-end"><strong><?= (int)$statistik['hadir'] ?> hari</strong></td>
+                                    <td class="text-end"><strong><?= (int) $statistik['hadir']; ?> hari</strong></td>
                                 </tr>
                                 <tr>
                                     <td><span class="badge bg-warning">Sakit</span></td>
-                                    <td class="text-end"><strong><?= (int)$statistik['sakit'] ?> hari</strong></td>
+                                    <td class="text-end"><strong><?= (int) $statistik['sakit']; ?> hari</strong></td>
                                 </tr>
                                 <tr>
                                     <td><span class="badge bg-info">Izin</span></td>
-                                    <td class="text-end"><strong><?= (int)$statistik['izin'] ?> hari</strong></td>
+                                    <td class="text-end"><strong><?= (int) $statistik['izin']; ?> hari</strong></td>
                                 </tr>
                                 <tr>
                                     <td><span class="badge bg-danger">Alpa</span></td>
-                                    <td class="text-end"><strong><?= (int)$statistik['alpa'] ?> hari</strong></td>
+                                    <td class="text-end"><strong><?= (int) $statistik['alpa']; ?> hari</strong></td>
                                 </tr>
                                 <tr class="table-secondary">
                                     <td><strong>Total</strong></td>
-                                    <td class="text-end"><strong><?= (int)$statistik['total_hari'] ?> hari</strong></td>
+                                    <td class="text-end"><strong><?= (int) $statistik['total_hari']; ?> hari</strong></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -152,8 +152,8 @@
                             <ul class="mb-0">
                                 <li>Standar kehadiran minimal: <strong>75%</strong></li>
                                 <li>Kehadiran Anda saat ini: 
-                                    <strong class="<?= $persenKehadiran >= 75 ? 'text-success' : 'text-danger' ?>">
-                                        <?= $persenKehadiran ?>%
+                                    <strong class="<?= $persenKehadiran >= 75 ? 'text-success' : 'text-danger'; ?>">
+                                        <?= $persenKehadiran; ?>%
                                     </strong>
                                 </li>
                                 <?php if ($persenKehadiran < 75) : ?>

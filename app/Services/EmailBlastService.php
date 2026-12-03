@@ -11,7 +11,6 @@
  * - Email templating
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class EmailBlastService
 {
     private PDO $pdo;
@@ -41,8 +40,8 @@ class EmailBlastService
         string $body,
         array $options = []
     ) {
-        $stmt = $this->pdo->prepare("
-            INSERT INTO " . self::TABLE . " (
+        $stmt = $this->pdo->prepare('
+            INSERT INTO ' . self::TABLE . ' (
                 to_email, to_name, user_id,
                 subject, body, is_html,
                 source_type, source_id
@@ -51,7 +50,7 @@ class EmailBlastService
                 :subject, :body, :is_html,
                 :source_type, :source_id
             )
-        ");
+        ');
 
         $result = $stmt->execute([
             ':to_email' => $toEmail,
@@ -64,7 +63,7 @@ class EmailBlastService
             ':source_id' => $options['source_id'] ?? null,
         ]);
 
-        return $result ? (int)$this->pdo->lastInsertId() : false;
+        return $result ? (int) $this->pdo->lastInsertId() : false;
     }
 
     /**
@@ -244,9 +243,9 @@ class EmailBlastService
     public function processQueue(int $limit = self::BATCH_SIZE): array
     {
         // Get pending emails
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT *
-            FROM " . self::TABLE . "
+            FROM ' . self::TABLE . "
             WHERE status = 'pending'
             AND attempt_count < :max_retries
             ORDER BY created_at ASC
@@ -355,11 +354,10 @@ class EmailBlastService
                 // Mark as sent
                 $this->markAsSent($email['id']);
                 return true;
-            } else {
-                // Mark as failed
-                $this->markAsFailed($email['id'], 'Mail function returned false');
-                return false;
             }
+            // Mark as failed
+            $this->markAsFailed($email['id'], 'Mail function returned false');
+            return false;
         } catch (Exception $e) {
             $this->markAsFailed($email['id'], $e->getMessage());
             return false;
@@ -375,8 +373,8 @@ class EmailBlastService
      */
     private function markAsSent(int $emailId): bool
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            UPDATE ' . self::TABLE . "
             SET status = 'sent', sent_at = NOW(), attempt_count = attempt_count + 1
             WHERE id = :id
         ");
@@ -394,8 +392,8 @@ class EmailBlastService
      */
     private function markAsFailed(int $emailId, string $error): bool
     {
-        $stmt = $this->pdo->prepare("
-            UPDATE " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            UPDATE ' . self::TABLE . "
             SET status = 'failed',
                 last_error = :error,
                 attempt_count = attempt_count + 1
@@ -421,8 +419,8 @@ class EmailBlastService
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                 SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) as sent,
                 SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed
-            FROM " . self::TABLE . "
-        ");
+            FROM " . self::TABLE . '
+        ');
 
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: [
@@ -442,9 +440,9 @@ class EmailBlastService
      */
     public function getFailedEmails(int $limit = 20): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT *
-            FROM " . self::TABLE . "
+            FROM ' . self::TABLE . "
             WHERE status = 'failed'
             ORDER BY created_at DESC
             LIMIT :limit
@@ -465,10 +463,10 @@ class EmailBlastService
      */
     public function retryEmail(int $emailId): bool
     {
-        $stmt = $this->pdo->prepare("
-            SELECT * FROM " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            SELECT * FROM ' . self::TABLE . '
             WHERE id = :id
-        ");
+        ');
 
         $stmt->execute([':id' => $emailId]);
         $email = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -478,8 +476,8 @@ class EmailBlastService
         }
 
         // Reset status to pending
-        $stmt = $this->pdo->prepare("
-            UPDATE " . self::TABLE . "
+        $stmt = $this->pdo->prepare('
+            UPDATE ' . self::TABLE . "
             SET status = 'pending', last_error = NULL, attempt_count = 0
             WHERE id = :id
         ");

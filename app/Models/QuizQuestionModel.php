@@ -7,7 +7,6 @@
  * CRUD operations for quiz questions (normalized table structure)
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class QuizQuestionModel extends Model
 {
     protected string $table = 'quiz_questions';
@@ -22,13 +21,13 @@ class QuizQuestionModel extends Model
      */
     public function getByMateri(int $materiId): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT qq.*
             FROM quiz_questions qq
             WHERE qq.materi_id = :materi_id
             AND qq.deleted_at IS NULL
             ORDER BY qq.question_number ASC
-        ");
+        ');
         $stmt->execute([':materi_id' => $materiId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -97,12 +96,12 @@ class QuizQuestionModel extends Model
      */
     public function getOptionsForQuestion(int $questionId): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT id, option_letter, option_text, is_correct
             FROM quiz_options
             WHERE pertanyaan_id = :question_id
             ORDER BY option_letter ASC
-        ");
+        ');
         $stmt->execute([':question_id' => $questionId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -116,7 +115,7 @@ class QuizQuestionModel extends Model
      */
     public function create(array $data): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             INSERT INTO quiz_questions (
                 materi_id, question_number, question_text, question_type,
                 points, explanation, is_graded_automatically, correct_answer_text
@@ -124,7 +123,7 @@ class QuizQuestionModel extends Model
                 :materi_id, :question_number, :question_text, :question_type,
                 :points, :explanation, :is_graded_automatically, :correct_answer_text
             )
-        ");
+        ');
 
         $result = $stmt->execute([
             ':materi_id' => $data['materi_id'],
@@ -134,10 +133,10 @@ class QuizQuestionModel extends Model
             ':points' => $data['points'] ?? 10,
             ':explanation' => $data['explanation'] ?? null,
             ':is_graded_automatically' => $data['is_graded_automatically'] ?? 1,
-            ':correct_answer_text' => $data['correct_answer_text'] ?? null
+            ':correct_answer_text' => $data['correct_answer_text'] ?? null,
         ]);
 
-        return $result ? (int)$this->pdo->lastInsertId() : 0;
+        return $result ? (int) $this->pdo->lastInsertId() : 0;
     }
 
     /**
@@ -155,7 +154,7 @@ class QuizQuestionModel extends Model
 
         $allowedFields = [
             'question_text', 'question_type', 'points',
-            'explanation', 'is_graded_automatically', 'correct_answer_text'
+            'explanation', 'is_graded_automatically', 'correct_answer_text',
         ];
 
         foreach ($allowedFields as $field) {
@@ -169,7 +168,7 @@ class QuizQuestionModel extends Model
             return false;
         }
 
-        $sql = "UPDATE quiz_questions SET " . implode(', ', $updates) . " WHERE id = :id";
+        $sql = 'UPDATE quiz_questions SET ' . implode(', ', $updates) . ' WHERE id = :id';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
@@ -184,15 +183,15 @@ class QuizQuestionModel extends Model
      */
     public function delete(int $id, ?int $deletedBy = null): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE quiz_questions
             SET deleted_at = NOW(), deleted_by = :deleted_by
             WHERE id = :id AND deleted_at IS NULL
-        ");
+        ');
 
         return $stmt->execute([
             ':id' => $id,
-            ':deleted_by' => $deletedBy ?? ($_SESSION['user']['id'] ?? null)
+            ':deleted_by' => $deletedBy ?? ($_SESSION['user']['id'] ?? null),
         ]);
     }
 
@@ -205,14 +204,14 @@ class QuizQuestionModel extends Model
      */
     public function countByMateri(int $materiId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(*) as count
             FROM quiz_questions
             WHERE materi_id = :materi_id AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':materi_id' => $materiId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return (int)($result['count'] ?? 0);
+        return (int) ($result['count'] ?? 0);
     }
 
     /**
@@ -248,11 +247,11 @@ class QuizQuestionModel extends Model
      */
     public function restore(int $id): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE quiz_questions
             SET deleted_at = NULL, deleted_by = NULL
             WHERE id = :id
-        ");
+        ');
         return $stmt->execute([':id' => $id]);
     }
 }

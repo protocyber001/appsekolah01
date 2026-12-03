@@ -265,21 +265,21 @@
 <div class="login-wrapper">
     <div class="login-container">
             <div class="login-header">
-                <h1><?= htmlspecialchars($siteSettings['nama_sekolah'] ?? APP_NAME, ENT_QUOTES, 'UTF-8') ?></h1>
+                <h1><?= htmlspecialchars($siteSettings['nama_sekolah'] ?? APP_NAME, ENT_QUOTES, 'UTF-8'); ?></h1>
                 <p>Silakan login untuk melanjutkan</p>
             </div>
             
             <!-- Flash Messages -->
             <?php if (isset($_SESSION['flash_error'])) : ?>
                 <div class="alert alert-error">
-                    <?= htmlspecialchars($_SESSION['flash_error']) ?>
+                    <?= htmlspecialchars($_SESSION['flash_error']); ?>
                     <?php unset($_SESSION['flash_error']); ?>
                 </div>
             <?php endif; ?>
             
             <?php if (isset($_SESSION['flash_info'])) : ?>
                 <div class="alert alert-info">
-                    <?= htmlspecialchars($_SESSION['flash_info']) ?>
+                    <?= htmlspecialchars($_SESSION['flash_info']); ?>
                     <?php unset($_SESSION['flash_info']); ?>
                 </div>
             <?php endif; ?>
@@ -289,7 +289,7 @@
                  so form submits to current host (192.168.0.100 or localhost) -->
             <form id="manual-login-form" method="POST" action="/login" style="display: block;">
                 <!-- CSRF Token -->
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
                 
                 <div class="form-group">
                     <label for="email">Email</label>
@@ -323,7 +323,7 @@
             
             <!-- QR Code Login Section -->
             <div id="qr-login-section" class="qr-section">
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
                 
                 <!-- Status Message Container -->
                 <div id="qr-status-message" style="margin-bottom: 1rem;"></div>
@@ -381,5 +381,5 @@
 
     <div class="login-footer">
         <p>&copy; 2026 Sistem Manajemen Sekolah. All rights reserved.</p>
-        <p>Version 1.0.0 | PHP <?= PHP_VERSION ?></p>
+        <p>Version 1.0.0 | PHP <?= PHP_VERSION; ?></p>
     </div>

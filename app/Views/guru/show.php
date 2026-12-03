@@ -3,10 +3,9 @@
 /**
  * View: Detail Data Guru
  * Data dari Controller: $guru (array dengan relasi mapel)
-*/
-
-$fotoUrl = !empty($guru['foto']) ? fotoUrl((string)$guru['foto'], 'guru') : url('/assets/img/avatar-placeholder.png');
-$status = isset($guru['status']) && $guru['status'] !== null ? (string)$guru['status'] : 'aktif';
+ */
+$fotoUrl = !empty($guru['foto']) ? fotoUrl((string) $guru['foto'], 'guru') : url('/assets/img/avatar-placeholder.png');
+$status = isset($guru['status']) && $guru['status'] !== null ? (string) $guru['status'] : 'aktif';
 $statusBadge = match ($status) {
     'aktif' => '<span class="badge badge-success">Aktif</span>',
     'cuti' => '<span class="badge badge-warning">Cuti</span>',
@@ -19,13 +18,13 @@ $statusBadge = match ($status) {
 <div class="page-header">
     <div class="page-header-left">
         <h1>Detail Data Guru</h1>
-        <p>Informasi lengkap guru <?= htmlspecialchars($guru['nama_lengkap']) ?></p>
+        <p>Informasi lengkap guru <?= htmlspecialchars($guru['nama_lengkap']); ?></p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/guru/' . (int)$guru['id'] . '/edit') ?>" class="btn btn-primary">
+        <a href="<?= url('/guru/' . (int) $guru['id'] . '/edit'); ?>" class="btn btn-primary">
             Edit
         </a>
-        <a href="<?= url('/guru') ?>" class="btn btn-outline">
+        <a href="<?= url('/guru'); ?>" class="btn btn-outline">
             Kembali
         </a>
     </div>
@@ -35,27 +34,26 @@ $statusBadge = match ($status) {
     <!-- Section: Foto dan Info Utama -->
     <div class="detail-section detail-header">
         <div class="detail-foto">
-            <img src="<?= $fotoUrl ?>" 
-                 alt="<?= htmlspecialchars($guru['nama_lengkap']) ?>"
-                 onerror="this.onerror=null;this.src='<?= url('/assets/img/avatar-placeholder.png') ?>'">
+            <img src="<?= $fotoUrl; ?>" 
+                 alt="<?= htmlspecialchars($guru['nama_lengkap']); ?>"
+                 onerror="this.onerror=null;this.src='<?= url('/assets/img/avatar-placeholder.png'); ?>'">
         </div>
         <div class="detail-info">
-            <h2><?= htmlspecialchars($guru['nama_lengkap']) ?></h2>
+            <h2><?= htmlspecialchars($guru['nama_lengkap']); ?></h2>
             <p class="detail-subtitle">
-                NIP: <?= htmlspecialchars($guru['nip']) ?> 
-                | <?= $guru['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?>
+                NIP: <?= htmlspecialchars($guru['nip']); ?> 
+                | <?= $guru['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan'; ?>
             </p>
             <div class="detail-badges">
-                <?= $statusBadge ?>
+                <?= $statusBadge; ?>
                 <?php if ($guru['is_active']) :
                     ?>
                     <span class="badge badge-info">Akun Aktif</span>
-                    <?php
-                else :
-                    ?>
+                    <?php else :
+                        ?>
                     <span class="badge badge-danger">Akun Nonaktif</span>
                     <?php
-                endif; ?>
+                    endif; ?>
             </div>
         </div>
     </div>
@@ -84,7 +82,7 @@ $statusBadge = match ($status) {
                     <table class="detail-table">
                     <tr>
                         <th>Email</th>
-                        <td><?= htmlspecialchars($guru['email']) ?></td>
+                        <td><?= htmlspecialchars($guru['email']); ?></td>
                     </tr>
                     <tr>
                         <th>Status Akun</th>
@@ -92,12 +90,11 @@ $statusBadge = match ($status) {
                             <?php if ($guru['is_active']) :
                                 ?>
                                 <span class="badge badge-success">Aktif</span>
-                                <?php
-                            else :
-                                ?>
+                                <?php else :
+                                    ?>
                                 <span class="badge badge-danger">Nonaktif</span>
                                 <?php
-                            endif; ?>
+                                endif; ?>
                         </td>
                     </tr>
                 </table>
@@ -112,31 +109,31 @@ $statusBadge = match ($status) {
                     <table class="detail-table">
                     <tr>
                         <th>NIP</th>
-                        <td><?= htmlspecialchars($guru['nip']) ?></td>
+                        <td><?= htmlspecialchars($guru['nip']); ?></td>
                     </tr>
                     <tr>
                         <th>Jenis Kelamin</th>
-                        <td><?= $guru['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?></td>
+                        <td><?= $guru['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan'; ?></td>
                     </tr>
                     <tr>
                         <th>Tempat Lahir</th>
-                        <td><?= htmlspecialchars($guru['tempat_lahir'] ?? '—') ?></td>
+                        <td><?= htmlspecialchars($guru['tempat_lahir'] ?? '—'); ?></td>
                     </tr>
                     <tr>
                         <th>Tanggal Lahir</th>
-                        <td><?= htmlspecialchars($guru['tanggal_lahir'] ?? '—') ?></td>
+                        <td><?= htmlspecialchars($guru['tanggal_lahir'] ?? '—'); ?></td>
                     </tr>
                     <tr>
                         <th>No HP</th>
-                        <td><?= htmlspecialchars($guru['no_hp'] ?? '—') ?></td>
+                        <td><?= htmlspecialchars($guru['no_hp'] ?? '—'); ?></td>
                     </tr>
                     <tr>
                         <th>Alamat</th>
-                        <td><?= nl2br(htmlspecialchars($guru['alamat'] ?? '—')) ?></td>
+                        <td><?= nl2br(htmlspecialchars($guru['alamat'] ?? '—')); ?></td>
                     </tr>
                     <tr>
                         <th>Status</th>
-                        <td><?= $statusBadge ?></td>
+                        <td><?= $statusBadge; ?></td>
                     </tr>
                 </table>
                 </div>
@@ -148,9 +145,9 @@ $statusBadge = match ($status) {
             <div class="detail-section">
                 <?php
                 // Pisahkan mapel aktif dan di gudang
-                $mapelAktif = array_filter($mapel_guru ?? [], fn($m) => $m['status_mapel'] === 'aktif');
-                $mapelGudang = array_filter($mapel_guru ?? [], fn($m) => $m['status_mapel'] === 'gudang');
-                ?>
+                $mapelAktif = array_filter($mapel_guru ?? [], fn ($m) => $m['status_mapel'] === 'aktif');
+$mapelGudang = array_filter($mapel_guru ?? [], fn ($m) => $m['status_mapel'] === 'gudang');
+?>
                 
                 <?php if (!empty($mapelAktif)) :
                     ?>
@@ -160,7 +157,7 @@ $statusBadge = match ($status) {
                             <?php foreach ($mapelAktif as $m) :
                                 ?>
                                 <span class="badge badge-mapel aktif">
-                                    <?= htmlspecialchars($m['kode'] ?? '—') ?> — <?= htmlspecialchars($m['nama'] ?? '—') ?>
+                                    <?= htmlspecialchars($m['kode'] ?? '—'); ?> — <?= htmlspecialchars($m['nama'] ?? '—'); ?>
                                 </span>
                                 <?php
                             endforeach; ?>
@@ -178,7 +175,7 @@ $statusBadge = match ($status) {
                                 ?>
                                 <span class="badge badge-mapel gudang" 
                                       title="Mapel ini sedang di Gudang (soft deleted)">
-                                    🗑️ <?= htmlspecialchars($m['kode'] ?? '—') ?> — <?= htmlspecialchars($m['nama'] ?? '—') ?>
+                                    🗑️ <?= htmlspecialchars($m['kode'] ?? '—'); ?> — <?= htmlspecialchars($m['nama'] ?? '—'); ?>
                                 </span>
                                 <?php
                             endforeach; ?>
@@ -202,13 +199,13 @@ $statusBadge = match ($status) {
                     <table class="detail-table">
                     <tr>
                         <th>Terdaftar Sejak</th>
-                        <td><?= date('d F Y, H:i', strtotime($guru['created_at'])) ?></td>
+                        <td><?= date('d F Y, H:i', strtotime($guru['created_at'])); ?></td>
                     </tr>
                     <?php if (!empty($guru['updated_at'])) :
                         ?>
                     <tr>
                         <th>Terakhir Diperbarui</th>
-                        <td><?= date('d F Y, H:i', strtotime($guru['updated_at'])) ?></td>
+                        <td><?= date('d F Y, H:i', strtotime($guru['updated_at'])); ?></td>
                     </tr>
                         <?php
                     endif; ?>

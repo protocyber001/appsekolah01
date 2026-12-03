@@ -17,7 +17,6 @@
  * Router::add('GET', '/nilai', 'NilaiController', 'index', ['auth', 'role:admin,guru'])
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class RoleMiddleware
 {
     /**
@@ -45,8 +44,8 @@ class RoleMiddleware
         $allowedRoles = $this->allowedRoles;
 
         // Ambil role user dari session
-        $userRole  = $_SESSION['user']['role'] ?? null;
-        $ppdbRole  = $_SESSION['user']['ppdb_role'] ?? null;   // ex: 'panitia_ppdb'
+        $userRole = $_SESSION['user']['role'] ?? null;
+        $ppdbRole = $_SESSION['user']['ppdb_role'] ?? null;   // ex: 'panitia_ppdb'
 
         // Cek apakah user punya role yang sesuai (termasuk ppdb_role dari session)
         $hasAccess = $userRole && in_array($userRole, $allowedRoles);
@@ -75,8 +74,8 @@ class RoleMiddleware
         if ($this->isAjaxRequest() || $this->isApiRequest()) {
             // Return JSON response
             Response::forbidden(
-                "Akses ditolak. Role '{$userRole}' tidak memiliki akses ke resource ini. " .
-                "Role yang diizinkan: " . implode(', ', $allowedRoles)
+                "Akses ditolak. Role '{$userRole}' tidak memiliki akses ke resource ini. "
+                . 'Role yang diizinkan: ' . implode(', ', $allowedRoles)
             );
         }
 
@@ -88,11 +87,11 @@ class RoleMiddleware
         if (file_exists($view403)) {
             // Extract data untuk view
             $data = [
-                'userName'      => $userName,
-                'userRole'      => $userRole,
-                'allowedRoles'  => $allowedRoles,
-                'message'       => 'Anda tidak memiliki akses ke halaman ini.',
-                'isWaliKelas'   => false,
+                'userName' => $userName,
+                'userRole' => $userRole,
+                'allowedRoles' => $allowedRoles,
+                'message' => 'Anda tidak memiliki akses ke halaman ini.',
+                'isWaliKelas' => false,
             ];
             extract($data);
 

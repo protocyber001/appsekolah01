@@ -7,13 +7,12 @@
  * 1. endroid/qr-code (simplest, lightweight)
  * 2. bacon/bacon-qr-code (pure PHP, comprehensive)
  * 3. SimpleQrCode (built-in fallback)
-*/
-
+ */
 class QrCodeFactory
 {
     private static $qrDir = null;
     private static $urlBase = '/qr-codes';
-    public static function init()
+    public static function init(): void
     {
         if (!defined('STORAGE_PATH')) {
             define('STORAGE_PATH', __DIR__ . '/../../storage');
@@ -27,7 +26,7 @@ class QrCodeFactory
 
     /**
      * Generate QR code using best available method
-*/
+     */
     public static function generate(string $text, string $filename = null, int $size = 250): array
     {
         self::init();
@@ -37,7 +36,7 @@ class QrCodeFactory
 
         $filepath = self::$qrDir . '/' . $filename . '.png';
         try {
-        // Try endroid/qr-code first (professional, lightweight)
+            // Try endroid/qr-code first (professional, lightweight)
             if (class_exists('Endroid\QrCode\QrCode')) {
                 return self::generateWithEndroid($text, $filepath, $size);
             }
@@ -55,10 +54,10 @@ class QrCodeFactory
             // Fall back to SimpleQrCode (basic GD implementation)
             return SimpleQrCode::generate($text, $filename, $size);
         } catch (Exception $e) {
-            error_log("QrCodeFactory error: " . $e->getMessage());
+            error_log('QrCodeFactory error: ' . $e->getMessage());
             return [
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
         }
     }
@@ -66,16 +65,16 @@ class QrCodeFactory
     /**
      * Generate using endroid/qr-code (preferred)
      * Install: composer require endroid/qr-code
-*/
+     */
     private static function generateWithEndroid(string $text, string $filepath, int $size): array
     {
         try {
             $qrCode = new \Endroid\QrCode\QrCode($text);
             $qrCode->setSize($size);
             $qrCode->setMargin(2);
-// Save to file
+            // Save to file
             $qrCode->writeFile($filepath);
-// Convert to base64
+            // Convert to base64
             $base64 = base64_encode(file_get_contents($filepath));
             return [
                 'success' => true,
@@ -83,7 +82,7 @@ class QrCodeFactory
                 'url' => self::$urlBase . '/' . basename($filepath),
                 'data_uri' => 'data:image/png;base64,' . $base64,
                 'size' => filesize($filepath),
-                'method' => 'endroid/qr-code'
+                'method' => 'endroid/qr-code',
             ];
         } catch (Exception $e) {
             throw $e;
@@ -93,7 +92,7 @@ class QrCodeFactory
     /**
      * Generate using bacon/bacon-qr-code
      * Install: composer require bacon/bacon-qr-code
-*/
+     */
     private static function generateWithBacon(string $text, string $filepath, int $size): array
     {
         try {
@@ -103,7 +102,7 @@ class QrCodeFactory
             );
             $writer = new \BaconQrCode\Writer($renderer);
             $writer->writeFile($text, $filepath);
-// Convert to base64
+            // Convert to base64
             $base64 = base64_encode(file_get_contents($filepath));
             return [
                 'success' => true,
@@ -111,7 +110,7 @@ class QrCodeFactory
                 'url' => self::$urlBase . '/' . basename($filepath),
                 'data_uri' => 'data:image/png;base64,' . $base64,
                 'size' => filesize($filepath),
-                'method' => 'bacon/bacon-qr-code'
+                'method' => 'bacon/bacon-qr-code',
             ];
         } catch (Exception $e) {
             throw $e;
@@ -120,7 +119,7 @@ class QrCodeFactory
 
     /**
      * Get info about available QR libraries
-*/
+     */
     public static function getAvailableMethods(): array
     {
         return [
@@ -133,7 +132,7 @@ class QrCodeFactory
 
     /**
      * Get the preferred/active method
-*/
+     */
     public static function getActiveMethod(): string
     {
         if (class_exists('Endroid\QrCode\QrCode')) {

@@ -4,7 +4,6 @@
  * View: 403 Forbidden Error Page
  * Ditampilkan ketika user tidak punya akses
  */
-
 http_response_code(403);
 ?>
 <!DOCTYPE html>
@@ -13,8 +12,8 @@ http_response_code(403);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>403 — Akses Ditolak — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+    <title>403 — Akses Ditolak — <?= htmlspecialchars(APP_NAME); ?></title>
+    <link rel="stylesheet" href="<?= asset('css/app.css'); ?>">
     <style>
         #content {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -63,7 +62,7 @@ http_response_code(403);
             <span class="error-icon">🚫</span>
             <h1 class="error-title">403 — Akses Ditolak</h1>
             <div class="error-code">HTTP 403</div>
-            <p class="error-message"><?= htmlspecialchars('Anda tidak memiliki izin untuk mengakses halaman ini.') ?></p>
+            <p class="error-message"><?= htmlspecialchars('Anda tidak memiliki izin untuk mengakses halaman ini.'); ?></p>
             <a href="/dashboard" class="btn-back">← Kembali ke Dashboard</a>
         </div>
     </div>

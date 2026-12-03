@@ -2,7 +2,7 @@
 /**
  * View: Admin Edit Calon Siswa
  * Path: app/Views/ppdb/admin-edit-calon.php
- * 
+ *
  * Form untuk edit data calon siswa
  */
 ?>
@@ -16,9 +16,9 @@
             <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
             <?php foreach ($breadcrumbs ?? [] as $i => $crumb): ?>
                 <?php if ($crumb['url']): ?>
-                    <li class="breadcrumb-item"><a href="<?= htmlspecialchars($crumb['url']) ?>"><?= htmlspecialchars($crumb['label']) ?></a></li>
+                    <li class="breadcrumb-item"><a href="<?= htmlspecialchars($crumb['url']); ?>"><?= htmlspecialchars($crumb['label']); ?></a></li>
                 <?php else: ?>
-                    <li class="breadcrumb-item active"><?= htmlspecialchars($crumb['label']) ?></li>
+                    <li class="breadcrumb-item active"><?= htmlspecialchars($crumb['label']); ?></li>
                 <?php endif; ?>
             <?php endforeach; ?>
         </ol>
@@ -30,7 +30,7 @@
             <h2 class="page-title mb-0">
                 <i class="fas fa-edit"></i> Edit Data Calon Siswa
             </h2>
-            <p class="text-muted mt-2">ID: #<?= (int)$calon['id'] ?></p>
+            <p class="text-muted mt-2">ID: #<?= (int) $calon['id']; ?></p>
         </div>
     </div>
 
@@ -39,15 +39,15 @@
         <div class="card-header bg-light border-bottom">
             <h5 class="mb-0">
                 <i class="fas fa-user"></i> 
-                <?= htmlspecialchars($calon['nama_lengkap'] ?? 'N/A') ?>
+                <?= htmlspecialchars($calon['nama_lengkap'] ?? 'N/A'); ?>
             </h5>
             <small class="text-muted d-block mt-1">
-                Email: <?= htmlspecialchars($calon['email'] ?? 'N/A') ?>
+                Email: <?= htmlspecialchars($calon['email'] ?? 'N/A'); ?>
             </small>
         </div>
 
         <div class="card-body">
-            <form id="editForm" method="POST" action="#" data-id="<?= (int)$calon['id'] ?>">
+            <form id="editForm" method="POST" action="#" data-id="<?= (int) $calon['id']; ?>">
                 <!-- Nama Lengkap -->
                 <div class="mb-3">
                     <label for="nama_lengkap" class="form-label">
@@ -59,7 +59,7 @@
                         class="form-control" 
                         id="nama_lengkap" 
                         name="nama_lengkap"
-                        value="<?= htmlspecialchars($calon['nama_lengkap'] ?? '') ?>"
+                        value="<?= htmlspecialchars($calon['nama_lengkap'] ?? ''); ?>"
                         required
                     >
                     <div class="invalid-feedback" id="error-nama_lengkap"></div>
@@ -74,7 +74,7 @@
                         type="email" 
                         class="form-control" 
                         id="email" 
-                        value="<?= htmlspecialchars($calon['email'] ?? '') ?>"
+                        value="<?= htmlspecialchars($calon['email'] ?? ''); ?>"
                         disabled
                     >
                     <small class="text-muted">Email tidak bisa diubah</small>
@@ -90,7 +90,7 @@
                         class="form-control" 
                         id="no_hp" 
                         name="no_hp"
-                        value="<?= htmlspecialchars($calon['no_hp'] ?? '') ?>"
+                        value="<?= htmlspecialchars($calon['no_hp'] ?? ''); ?>"
                     >
                     <div class="invalid-feedback" id="error-no_hp"></div>
                 </div>
@@ -101,10 +101,10 @@
 
                 <!-- Data PHP untuk pre-fill JS lahir -->
                 <div id="lahirData"
-                     data-provinsi="<?= htmlspecialchars($calon['provinsi_lahir'] ?? '', ENT_QUOTES) ?>"
-                     data-kota="<?= htmlspecialchars($calon['kota_lahir'] ?? '', ENT_QUOTES) ?>"
-                     data-kecamatan="<?= htmlspecialchars($calon['kecamatan_lahir'] ?? '', ENT_QUOTES) ?>"
-                     data-desa="<?= htmlspecialchars($calon['desa_lahir'] ?? '', ENT_QUOTES) ?>"
+                     data-provinsi="<?= htmlspecialchars($calon['provinsi_lahir'] ?? '', ENT_QUOTES); ?>"
+                     data-kota="<?= htmlspecialchars($calon['kota_lahir'] ?? '', ENT_QUOTES); ?>"
+                     data-kecamatan="<?= htmlspecialchars($calon['kecamatan_lahir'] ?? '', ENT_QUOTES); ?>"
+                     data-desa="<?= htmlspecialchars($calon['desa_lahir'] ?? '', ENT_QUOTES); ?>"
                      style="display:none"></div>
 
                 <div class="mb-3">
@@ -142,7 +142,7 @@
                     <select class="form-select" id="desa_lahir" name="desa_lahir">
                         <option value="">-- Pilih Desa/Kelurahan --</option>
                     </select>
-                    <small class="text-muted">Saat disimpan, kolom <strong>Tempat Lahir</strong> akan diperbarui mengikuti nilai Desa/Kelurahan ini. Tersimpan saat ini: <strong><?= htmlspecialchars($calon['tempat_lahir'] ?? '-') ?></strong></small>
+                    <small class="text-muted">Saat disimpan, kolom <strong>Tempat Lahir</strong> akan diperbarui mengikuti nilai Desa/Kelurahan ini. Tersimpan saat ini: <strong><?= htmlspecialchars($calon['tempat_lahir'] ?? '-'); ?></strong></small>
                 </div>
 
                 <!-- Domisili -->
@@ -151,10 +151,10 @@
 
                 <!-- Data PHP untuk pre-fill JS -->
                 <div id="domisiliData"
-                     data-provinsi="<?= htmlspecialchars($calon['provinsi_domisili'] ?? '', ENT_QUOTES) ?>"
-                     data-kota="<?= htmlspecialchars($calon['kota_domisili'] ?? '', ENT_QUOTES) ?>"
-                     data-kecamatan="<?= htmlspecialchars($calon['kecamatan_domisili'] ?? '', ENT_QUOTES) ?>"
-                     data-desa="<?= htmlspecialchars($calon['desa_domisili'] ?? '', ENT_QUOTES) ?>"
+                     data-provinsi="<?= htmlspecialchars($calon['provinsi_domisili'] ?? '', ENT_QUOTES); ?>"
+                     data-kota="<?= htmlspecialchars($calon['kota_domisili'] ?? '', ENT_QUOTES); ?>"
+                     data-kecamatan="<?= htmlspecialchars($calon['kecamatan_domisili'] ?? '', ENT_QUOTES); ?>"
+                     data-desa="<?= htmlspecialchars($calon['desa_domisili'] ?? '', ENT_QUOTES); ?>"
                      style="display:none"></div>
 
                 <div class="mb-3">
@@ -201,9 +201,9 @@
 
                 <!-- Hidden koordinat domisili (diisi otomatis saat desa dipilih / marker digeser) -->
                 <input type="hidden" id="lat_domisili" name="lat_domisili"
-                       value="<?= htmlspecialchars($calon['lat_domisili'] ?? '', ENT_QUOTES) ?>">
+                       value="<?= htmlspecialchars($calon['lat_domisili'] ?? '', ENT_QUOTES); ?>">
                 <input type="hidden" id="lon_domisili" name="lon_domisili"
-                       value="<?= htmlspecialchars($calon['lon_domisili'] ?? '', ENT_QUOTES) ?>">
+                       value="<?= htmlspecialchars($calon['lon_domisili'] ?? '', ENT_QUOTES); ?>">
 
                 <!-- Peta Interaktif Domisili -->
                 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -230,7 +230,7 @@
                             <i class="fas fa-map-pin"></i>
                             Koordinat: <strong id="domisili-coords-display">
                                 <?php if (!empty($calon['lat_domisili']) && !empty($calon['lon_domisili'])): ?>
-                                    <?= htmlspecialchars($calon['lat_domisili']) ?>, <?= htmlspecialchars($calon['lon_domisili']) ?>
+                                    <?= htmlspecialchars($calon['lat_domisili']); ?>, <?= htmlspecialchars($calon['lon_domisili']); ?>
                                 <?php else: ?>
                                     Belum diatur
                                 <?php endif; ?>
@@ -255,7 +255,7 @@
                         name="alamat"
                         rows="3"
                         placeholder="Nama jalan, nomor rumah, dll."
-                    ><?= htmlspecialchars($calon['alamat'] ?? '') ?></textarea>
+                    ><?= htmlspecialchars($calon['alamat'] ?? ''); ?></textarea>
                     <div class="form-text text-muted"><i class="fas fa-info-circle me-1"></i>RT RW DUSUN &mdash; sesuai KTP</div>
                     <div class="invalid-feedback" id="error-alamat"></div>
                 </div>
@@ -277,10 +277,10 @@
                         <option value="">-- Pilih Status --</option>
                         <?php foreach ($statusOptions ?? [] as $key => $label): ?>
                             <option 
-                                value="<?= htmlspecialchars($key) ?>"
-                                <?= (string)$calon['status'] === $key ? 'selected' : '' ?>
+                                value="<?= htmlspecialchars($key); ?>"
+                                <?= (string) $calon['status'] === $key ? 'selected' : ''; ?>
                             >
-                                <?= htmlspecialchars($label) ?>
+                                <?= htmlspecialchars($label); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -298,9 +298,9 @@
                         name="status_pembayaran"
                     >
                         <option value="">-- Pilih Status --</option>
-                        <option value="belum" <?= ($calon['status_pembayaran'] ?? '') === 'belum' ? 'selected' : '' ?>>Belum Bayar</option>
-                        <option value="lunas" <?= ($calon['status_pembayaran'] ?? '') === 'lunas' ? 'selected' : '' ?>>Lunas</option>
-                        <option value="gratis" <?= ($calon['status_pembayaran'] ?? '') === 'gratis' ? 'selected' : '' ?>>Gratis</option>
+                        <option value="belum" <?= ($calon['status_pembayaran'] ?? '') === 'belum' ? 'selected' : ''; ?>>Belum Bayar</option>
+                        <option value="lunas" <?= ($calon['status_pembayaran'] ?? '') === 'lunas' ? 'selected' : ''; ?>>Lunas</option>
+                        <option value="gratis" <?= ($calon['status_pembayaran'] ?? '') === 'gratis' ? 'selected' : ''; ?>>Gratis</option>
                     </select>
                 </div>
 
@@ -313,7 +313,7 @@
                         type="text" 
                         class="form-control" 
                         id="tahun_ajaran" 
-                        value="<?= htmlspecialchars($calon['tahun'] ?? '') ?> - <?= htmlspecialchars($calon['semester'] ?? '') ?>"
+                        value="<?= htmlspecialchars($calon['tahun'] ?? ''); ?> - <?= htmlspecialchars($calon['semester'] ?? ''); ?>"
                         disabled
                     >
                 </div>
@@ -326,7 +326,7 @@
                     <div class="alert alert-info mb-0">
                         <?php if ($calon['email_verified_at']): ?>
                             <i class="fas fa-check-circle text-success"></i>
-                            <strong>Terverifikasi</strong> pada <?= date('d/m/Y H:i', strtotime($calon['email_verified_at'])) ?>
+                            <strong>Terverifikasi</strong> pada <?= date('d/m/Y H:i', strtotime($calon['email_verified_at'])); ?>
                         <?php else: ?>
                             <i class="fas fa-clock text-warning"></i>
                             <strong>Belum Terverifikasi</strong>
@@ -338,10 +338,10 @@
                 <div class="row mt-4 pt-3 border-top">
                     <div class="col-md-6">
                         <small class="text-muted d-block">
-                            <strong>Dibuat:</strong> <?= date('d/m/Y H:i', strtotime($calon['created_at'] ?? '')) ?>
+                            <strong>Dibuat:</strong> <?= date('d/m/Y H:i', strtotime($calon['created_at'] ?? '')); ?>
                         </small>
                         <small class="text-muted d-block">
-                            <strong>Diubah:</strong> <?= date('d/m/Y H:i', strtotime($calon['updated_at'] ?? '')) ?>
+                            <strong>Diubah:</strong> <?= date('d/m/Y H:i', strtotime($calon['updated_at'] ?? '')); ?>
                         </small>
                     </div>
                 </div>
@@ -352,7 +352,7 @@
                         type="button" 
                         class="btn btn-primary" 
                         id="saveBtn"
-                        data-id="<?= (int)$calon['id'] ?>"
+                        data-id="<?= (int) $calon['id']; ?>"
                     >
                         <i class="fas fa-save"></i> Simpan Perubahan
                     </button>
@@ -599,11 +599,11 @@ const _AdminEditCalonInlineOld = {
 (function () {
     'use strict';
 
-    var initLat  = <?= (isset($calon['lat_domisili']) && $calon['lat_domisili'] !== '' && $calon['lat_domisili'] !== null) ? (float)$calon['lat_domisili'] : 'null' ?>;
-    var initLng  = <?= (isset($calon['lon_domisili']) && $calon['lon_domisili'] !== '' && $calon['lon_domisili'] !== null) ? (float)$calon['lon_domisili'] : 'null' ?>;
-    var sekolahLat  = <?= (float)($sekolahLat ?? 0) ?>;
-    var sekolahLon  = <?= (float)($sekolahLon ?? 0) ?>;
-    var sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')) ?>;
+    var initLat  = <?= (isset($calon['lat_domisili']) && $calon['lat_domisili'] !== '' && $calon['lat_domisili'] !== null) ? (float) $calon['lat_domisili'] : 'null'; ?>;
+    var initLng  = <?= (isset($calon['lon_domisili']) && $calon['lon_domisili'] !== '' && $calon['lon_domisili'] !== null) ? (float) $calon['lon_domisili'] : 'null'; ?>;
+    var sekolahLat  = <?= (float) ($sekolahLat ?? 0); ?>;
+    var sekolahLon  = <?= (float) ($sekolahLon ?? 0); ?>;
+    var sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')); ?>;
 
     var latInput   = document.getElementById('lat_domisili');
     var lngInput   = document.getElementById('lon_domisili');

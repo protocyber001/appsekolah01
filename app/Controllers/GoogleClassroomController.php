@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Handle OAuth2, class mappings, roster sync, and grade passback
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class GoogleClassroomController extends Controller
 {
     private GoogleClassroomSettingsModel $settingsModel;
@@ -43,8 +42,8 @@ class GoogleClassroomController extends Controller
                 : '',
             'breadcrumbs' => [
                 ['label' => 'Pengaturan', 'url' => url('/pengaturan')],
-                ['label' => 'Google Classroom', 'url' => null]
-            ]
+                ['label' => 'Google Classroom', 'url' => null],
+            ],
         ], ['google-classroom']);
     }
 
@@ -80,7 +79,7 @@ class GoogleClassroomController extends Controller
             $this->settingsModel->initialize([
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
-                'redirect_uri' => url('/admin/google-classroom/callback')
+                'redirect_uri' => url('/admin/google-classroom/callback'),
             ]);
         } else {
             // Update existing settings
@@ -90,7 +89,7 @@ class GoogleClassroomController extends Controller
         Response::json([
             'success' => true,
             'message' => 'Kredensial Google Classroom berhasil disimpan',
-            'auth_url' => $this->getAuthorizationUrl()
+            'auth_url' => $this->getAuthorizationUrl(),
         ]);
     }
 
@@ -122,21 +121,21 @@ class GoogleClassroomController extends Controller
         if ($error) {
             $errorDesc = $_GET['error_description'] ?? $error;
             http_response_code(403);
-            echo "Google authorization declined: " . htmlspecialchars($errorDesc);
+            echo 'Google authorization declined: ' . htmlspecialchars($errorDesc);
             return;
         }
 
         if (!$code) {
             http_response_code(400);
-            echo "Authorization code not found";
+            echo 'Authorization code not found';
             return;
         }
 
         $settings = $this->settingsModel->getCurrent();
         if (!$settings) {
             http_response_code(500);
-            echo "Google Classroom settings not configured";
-            error_log("Google Classroom callback: Settings not configured");
+            echo 'Google Classroom settings not configured';
+            error_log('Google Classroom callback: Settings not configured');
             return;
         }
 
@@ -150,8 +149,8 @@ class GoogleClassroomController extends Controller
 
         if (!$tokens) {
             http_response_code(500);
-            echo "Failed to exchange authorization code. Check error logs for details.";
-            error_log("Google Classroom callback: Failed to exchange code for tokens");
+            echo 'Failed to exchange authorization code. Check error logs for details.';
+            error_log('Google Classroom callback: Failed to exchange code for tokens');
             return;
         }
 
@@ -186,7 +185,7 @@ class GoogleClassroomController extends Controller
 
         Response::json([
             'success' => true,
-            'message' => 'Google Classroom integration berhasil dinonaktifkan'
+            'message' => 'Google Classroom integration berhasil dinonaktifkan',
         ]);
     }
 
@@ -206,7 +205,7 @@ class GoogleClassroomController extends Controller
         }
 
         Response::json([
-            'success'  => true,
+            'success' => true,
             'auth_url' => $this->getAuthorizationUrl(),
         ]);
     }
@@ -249,7 +248,7 @@ class GoogleClassroomController extends Controller
 
         Response::json([
             'success' => true,
-            'data' => $courses
+            'data' => $courses,
         ]);
     }
 
@@ -270,7 +269,7 @@ class GoogleClassroomController extends Controller
 
         // Parse JSON body
         $input = json_decode($rawInput, true) ?? [];
-        $kelasId = (int)($input['kelas_id'] ?? 0);
+        $kelasId = (int) ($input['kelas_id'] ?? 0);
         $googleClassroomId = trim($input['google_classroom_id'] ?? '');
 
         if (!$kelasId || !$googleClassroomId) {
@@ -303,7 +302,7 @@ class GoogleClassroomController extends Controller
         // This avoids DB 23000 duplicate-key errors caused by soft-delete leaving index slots
         // occupied.
         $deletedByKelas = $this->mappingModel->findAnyByKelasId($kelasId);
-        $deletedByGc    = $this->mappingModel->findAnyByGcId($googleClassroomId);
+        $deletedByGc = $this->mappingModel->findAnyByGcId($googleClassroomId);
 
         if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
             // If the GC slot is also held by a DIFFERENT soft-deleted row, free it first.
@@ -327,9 +326,9 @@ class GoogleClassroomController extends Controller
             // No conflicting soft-deleted rows — normal INSERT.
             try {
                 $mappingId = $this->mappingModel->createMapping([
-                    'kelas_id'            => $kelasId,
+                    'kelas_id' => $kelasId,
                     'google_classroom_id' => $googleClassroomId,
-                    'sync_status'         => 'pending',
+                    'sync_status' => 'pending',
                 ]);
             } catch (\PDOException $e) {
                 if ($e->getCode() === '23000') {
@@ -345,7 +344,7 @@ class GoogleClassroomController extends Controller
             Response::json([
                 'success' => true,
                 'message' => 'Kelas berhasil dipetakan ke Google Classroom',
-                'data' => ['mapping_id' => $mappingId]
+                'data' => ['mapping_id' => $mappingId],
             ]);
         } else {
             Response::error('Gagal membuat pemetaan', 500);
@@ -379,8 +378,8 @@ class GoogleClassroomController extends Controller
         }
 
         try {
-            $pdo         = $this->settingsModel->getPdo();
-            $userId      = $_SESSION['user']['id'] ?? 0;
+            $pdo = $this->settingsModel->getPdo();
+            $userId = $_SESSION['user']['id'] ?? 0;
             $syncService = new GoogleClassroomSyncService($pdo, $userId);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
@@ -390,7 +389,7 @@ class GoogleClassroomController extends Controller
                 'success' => true,
                 'message' => 'Roster berhasil disinkronisasi: ' . $result['students'] . 'siswa, '
                     . $result['teachers'] . 'guru',
-                'data'    => [
+                'data' => [
                     'students_synced' => $result['students'],
                     'teachers_synced' => $result['teachers'],
                 ],
@@ -447,8 +446,8 @@ class GoogleClassroomController extends Controller
             foreach ($mappings as $mapping) {
                 try {
                     $result = $syncService->syncRosterForMapping($mapping);
-                    $studentsSynced += (int)($result['students'] ?? 0);
-                    $teachersSynced += (int)($result['teachers'] ?? 0);
+                    $studentsSynced += (int) ($result['students'] ?? 0);
+                    $teachersSynced += (int) ($result['teachers'] ?? 0);
                 } catch (Exception $e) {
                     $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
                         . ($mapping['kelas_id'] ?? '?'));
@@ -503,8 +502,8 @@ class GoogleClassroomController extends Controller
         }
 
         try {
-            $pdo         = $this->settingsModel->getPdo();
-            $userId      = $_SESSION['user']['id'] ?? 0;
+            $pdo = $this->settingsModel->getPdo();
+            $userId = $_SESSION['user']['id'] ?? 0;
             $syncService = new GoogleClassroomSyncService($pdo, $userId);
             $api = new GoogleClassroomAPI($accessToken);
 
@@ -599,8 +598,8 @@ class GoogleClassroomController extends Controller
             foreach ($mappings as $mapping) {
                 try {
                     $result = $syncService->pushRosterToGoogle($mapping);
-                    $studentsPushed += (int)($result['students_pushed'] ?? 0);
-                    $teachersPushed += (int)($result['teachers_pushed'] ?? 0);
+                    $studentsPushed += (int) ($result['students_pushed'] ?? 0);
+                    $teachersPushed += (int) ($result['teachers_pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
                         $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
                             . ($mapping['kelas_id'] ?? '?'));
@@ -662,14 +661,14 @@ class GoogleClassroomController extends Controller
         }
 
         try {
-            $pdo         = $this->settingsModel->getPdo();
-            $userId      = $_SESSION['user']['id'] ?? 0;
+            $pdo = $this->settingsModel->getPdo();
+            $userId = $_SESSION['user']['id'] ?? 0;
             $syncService = new GoogleClassroomSyncService($pdo, $userId);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $result = $syncService->syncGradesForMapping($mapping);
-            $gradesSynced = (int)($result['grades_synced'] ?? 0);
-            $gradesSkipped = (int)($result['grades_skipped'] ?? 0);
+            $gradesSynced = (int) ($result['grades_synced'] ?? 0);
+            $gradesSkipped = (int) ($result['grades_skipped'] ?? 0);
             $message = $gradesSkipped > 0
                 ? 'Nilai berhasil disinkronisasi (' . $gradesSynced . 'nilai dipush, '
                     . $gradesSkipped . 'submission dilewati karena belum ada nilai lokal)'
@@ -678,7 +677,7 @@ class GoogleClassroomController extends Controller
             Response::json([
                 'success' => true,
                 'message' => $message,
-                'data'    => $result,
+                'data' => $result,
             ]);
         } catch (Exception $e) {
             Response::error('Sync grades gagal: ' . $e->getMessage(), 500);
@@ -731,8 +730,8 @@ class GoogleClassroomController extends Controller
                 return;
             }
 
-            $gradesSynced = (int)($result['grades_synced'] ?? 0);
-            $gradesSkipped = (int)($result['grades_skipped'] ?? 0);
+            $gradesSynced = (int) ($result['grades_synced'] ?? 0);
+            $gradesSkipped = (int) ($result['grades_skipped'] ?? 0);
             $errorCount = is_array($result['errors'] ?? null) ? count($result['errors']) : 0;
             if ($errorCount > 0 && $gradesSkipped > 0) {
                 $message = 'Sinkronisasi semua nilai selesai dengan ' . $errorCount . 'kendala ('
@@ -787,8 +786,8 @@ class GoogleClassroomController extends Controller
         }
 
         try {
-            $pdo         = $this->settingsModel->getPdo();
-            $userId      = $_SESSION['user']['id'] ?? 0;
+            $pdo = $this->settingsModel->getPdo();
+            $userId = $_SESSION['user']['id'] ?? 0;
             $syncService = new GoogleClassroomSyncService($pdo, $userId);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
@@ -797,7 +796,7 @@ class GoogleClassroomController extends Controller
             Response::json([
                 'success' => true,
                 'message' => "{$result['pushed']} materi berhasil dipush ke Google Classroom",
-                'data'    => $result,
+                'data' => $result,
             ]);
         } catch (Exception $e) {
             Response::error('Sync materials gagal: ' . $e->getMessage(), 500);
@@ -849,7 +848,7 @@ class GoogleClassroomController extends Controller
             foreach ($mappings as $mapping) {
                 try {
                     $result = $syncService->syncMaterials($mapping);
-                    $totalPushed += (int)($result['pushed'] ?? 0);
+                    $totalPushed += (int) ($result['pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
                         $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
                             . ($mapping['kelas_id'] ?? '?'));
@@ -896,12 +895,12 @@ class GoogleClassroomController extends Controller
         $rawInput = file_get_contents('php://input');
         $this->validateCsrf();
 
-        $input            = json_decode($rawInput, true) ?? [];
-        $courseName       = trim($input['course_name'] ?? '');
-        $section          = trim($input['section'] ?? '');
-        $description      = trim($input['description'] ?? '');
-        $room             = trim($input['room'] ?? '');
-        $kelasId          = (int)($input['kelas_id'] ?? 0);
+        $input = json_decode($rawInput, true) ?? [];
+        $courseName = trim($input['course_name'] ?? '');
+        $section = trim($input['section'] ?? '');
+        $description = trim($input['description'] ?? '');
+        $room = trim($input['room'] ?? '');
+        $kelasId = (int) ($input['kelas_id'] ?? 0);
 
         if (!$courseName) {
             Response::error('Nama kelas Google Classroom harus diisi', 422);
@@ -920,28 +919,28 @@ class GoogleClassroomController extends Controller
             return;
         }
 
-        $api    = new GoogleClassroomAPI($accessToken);
+        $api = new GoogleClassroomAPI($accessToken);
         $course = $api->createCourse([
-            'name'        => $courseName,
-            'section'     => $section,
+            'name' => $courseName,
+            'section' => $section,
             'description' => $description,
-            'room'        => $room,
+            'room' => $room,
         ]);
 
         if (!$course || empty($course['id'])) {
-            $err     = $api->getLastError();
+            $err = $api->getLastError();
             $errBody = json_decode($err['body'] ?? '{}', true);
-            $errMsg  = $errBody['error']['message'] ?? '';
+            $errMsg = $errBody['error']['message'] ?? '';
 
             if (
                 $err['http_code'] === 403
                 && stripos($errMsg, 'insufficient authentication scopes') !== false
             ) {
                 Response::json([
-                    'success'      => false,
+                    'success' => false,
                     'needs_reauth' => true,
-                    'auth_url'     => $this->getAuthorizationUrl(),
-                    'message'      => 'Token Google Classroom tidak memiliki izin menulis. '
+                    'auth_url' => $this->getAuthorizationUrl(),
+                    'message' => 'Token Google Classroom tidak memiliki izin menulis. '
                         . 'Anda akan diarahkan ulang ke Google untuk memberikan '
                         . 'izin...',
                 ], 403);
@@ -964,9 +963,9 @@ class GoogleClassroomController extends Controller
         }
 
         $responseData = [
-            'google_classroom_id'   => $course['id'],
+            'google_classroom_id' => $course['id'],
             'google_classroom_name' => $course['name'],
-            'alternate_link'        => $course['alternateLink'] ?? null,
+            'alternate_link' => $course['alternateLink'] ?? null,
         ];
 
         // If a local kelas was selected, also create the mapping automatically
@@ -985,7 +984,7 @@ class GoogleClassroomController extends Controller
 
             // Restore soft-deleted slot if needed, otherwise INSERT.
             $deletedByKelas = $this->mappingModel->findAnyByKelasId($kelasId);
-            $deletedByGc    = $this->mappingModel->findAnyByGcId($course['id']);
+            $deletedByGc = $this->mappingModel->findAnyByGcId($course['id']);
 
             if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
                 if (
@@ -1003,9 +1002,9 @@ class GoogleClassroomController extends Controller
             } else {
                 try {
                     $mappingId = $this->mappingModel->createMapping([
-                        'kelas_id'            => $kelasId,
+                        'kelas_id' => $kelasId,
                         'google_classroom_id' => $course['id'],
-                        'sync_status'         => 'pending',
+                        'sync_status' => 'pending',
                     ]);
                 } catch (\PDOException $e) {
                     if ($e->getCode() === '23000') {
@@ -1024,7 +1023,7 @@ class GoogleClassroomController extends Controller
             'success' => true,
             'message' => 'Kelas Google Classroom berhasil dibuat'
                 . ($kelasId ? ' dan dipetakan' : ''),
-            'data'    => $responseData,
+            'data' => $responseData,
         ]);
     }
 
@@ -1047,7 +1046,7 @@ class GoogleClassroomController extends Controller
         if ($this->mappingModel->delete($mappingId)) {
             Response::json([
                 'success' => true,
-                'message' => 'Pemetaan berhasil dihapus'
+                'message' => 'Pemetaan berhasil dihapus',
             ]);
         } else {
             Response::error('Gagal menghapus pemetaan', 500);
@@ -1078,32 +1077,32 @@ class GoogleClassroomController extends Controller
             return;
         }
 
-        $api      = new GoogleClassroomAPI($accessToken);
+        $api = new GoogleClassroomAPI($accessToken);
         $mappings = $this->mappingModel->getAllSynced();
-        $result   = [];
+        $result = [];
 
         foreach ($mappings as $m) {
-            $gcId  = $m['google_classroom_id'] ?? '';
+            $gcId = $m['google_classroom_id'] ?? '';
             if (!$gcId) {
                 continue;
             }
 
             $course = $api->getCourse($gcId);
             $result[] = [
-                'mapping_id'          => $m['id'],
-                'kelas_name'          => $m['kelas_name'] ?? 'Kelas ' . $m['kelas_id'],
+                'mapping_id' => $m['id'],
+                'kelas_name' => $m['kelas_name'] ?? 'Kelas ' . $m['kelas_id'],
                 'google_classroom_id' => $gcId,
-                'gc_course_name'      => $course['name'] ?? '-',
-                'enrollment_code'     => $course['enrollmentCode'] ?? null,
-                'alternate_link'      => $course['alternateLink'] ?? null,
-                'student_count'       => $course['numberOfStudents'] ?? null,
+                'gc_course_name' => $course['name'] ?? '-',
+                'enrollment_code' => $course['enrollmentCode'] ?? null,
+                'alternate_link' => $course['alternateLink'] ?? null,
+                'student_count' => $course['numberOfStudents'] ?? null,
             ];
         }
 
         Response::json([
             'success' => true,
-            'data'    => $result,
-            'total'   => count($result),
+            'data' => $result,
+            'total' => count($result),
         ]);
     }
 
@@ -1116,13 +1115,13 @@ class GoogleClassroomController extends Controller
     {
         $this->requireAuth('admin');
 
-        $limit = (int)($_GET['limit'] ?? 50);
+        $limit = (int) ($_GET['limit'] ?? 50);
         $logs = $this->settingsModel->getSyncLogs($limit);
 
         Response::json([
             'success' => true,
             'data' => $logs,
-            'total' => count($logs)
+            'total' => count($logs),
         ]);
     }
 
@@ -1141,7 +1140,7 @@ class GoogleClassroomController extends Controller
         Response::json([
             'success' => true,
             'data' => $kelas,
-            'total' => count($kelas)
+            'total' => count($kelas),
         ]);
     }
 }

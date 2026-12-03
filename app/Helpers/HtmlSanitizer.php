@@ -8,7 +8,6 @@
  * preserving safe formatting tags (bold, italic, underline, color, highlight)
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class HtmlSanitizer
 {
     /**
@@ -38,7 +37,7 @@ class HtmlSanitizer
         // Allow safe block and inline elements
         $config->set('HTML.AllowedElements', [
             'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'mark', 'span', 'a',
-            'blockquote', 'pre', 'code'
+            'blockquote', 'pre', 'code',
         ]);
 
         // Allow only safe attributes
@@ -46,7 +45,7 @@ class HtmlSanitizer
             'span@style',
             'a@href',
             'a@target',
-            'a@rel'
+            'a@rel',
         ]);
 
         // Only allow inline CSS
@@ -55,7 +54,7 @@ class HtmlSanitizer
             'background-color' => true,
             'text-decoration' => true,
             'font-weight' => true,
-            'font-style' => true
+            'font-style' => true,
         ]);
 
         // Whitelist URLs
@@ -91,7 +90,7 @@ class HtmlSanitizer
             'button',
         ];
         foreach ($dangerous as $tag) {
-            $html = preg_replace("/<{$tag}[^>]*>.*?<\/{$tag}>/is", '', $html);
+            $html = preg_replace("/<{$tag}[^>]*>.*?<\\/{$tag}>/is", '', $html);
             $html = preg_replace("/<{$tag}[^>]*>/is", '', $html);
         }
 
@@ -191,7 +190,7 @@ class HtmlSanitizer
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
             'image/webp' => 'webp',
-            'image/gif' => 'gif'
+            'image/gif' => 'gif',
         ];
         return $mimeMap[$mimeType] ?? null;
     }

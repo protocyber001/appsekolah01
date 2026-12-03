@@ -7,7 +7,6 @@
  * Mengelola email yang dikirim dan diterima dalam sistem internal
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class EmailModel extends Model
 {
     protected string $table = 'emails';
@@ -45,32 +44,32 @@ class EmailModel extends Model
         // Filter berdasarkan status
         if (!empty($filters['status'])) {
             if ($filters['status'] === 'unread') {
-                $query .= " AND e.is_read = 0";
+                $query .= ' AND e.is_read = 0';
             } elseif ($filters['status'] === 'starred') {
-                $query .= " AND e.is_starred = 1";
+                $query .= ' AND e.is_starred = 1';
             } elseif ($filters['status'] === 'archived') {
-                $query .= " AND e.is_archived = 1";
+                $query .= ' AND e.is_archived = 1';
             }
         } else {
             // Default: tampilkan email yang tidak diarchived
-            $query .= " AND e.is_archived = 0";
+            $query .= ' AND e.is_archived = 0';
         }
 
         // Filter pencarian
         if (!empty($filters['search'])) {
-            $query .= " AND (e.subject LIKE :search OR u_from.nama_lengkap LIKE :search)";
+            $query .= ' AND (e.subject LIKE :search OR u_from.nama_lengkap LIKE :search)';
             $params[':search'] = '%' . $filters['search'] . '%';
         }
 
         // Sorting
-        $query .= " ORDER BY e.sent_at DESC";
+        $query .= ' ORDER BY e.sent_at DESC';
 
         // Pagination
         if (!empty($filters['limit'])) {
             $offset = $filters['offset'] ?? 0;
-            $query .= " LIMIT :limit OFFSET :offset";
-            $params[':limit'] = (int)$filters['limit'];
-            $params[':offset'] = (int)$offset;
+            $query .= ' LIMIT :limit OFFSET :offset';
+            $params[':limit'] = (int) $filters['limit'];
+            $params[':offset'] = (int) $offset;
         }
 
         $stmt = $this->pdo->prepare($query);
@@ -118,19 +117,19 @@ class EmailModel extends Model
 
         // Filter pencarian
         if (!empty($filters['search'])) {
-            $query .= " AND (e.subject LIKE :search OR u_to.nama_lengkap LIKE :search)";
+            $query .= ' AND (e.subject LIKE :search OR u_to.nama_lengkap LIKE :search)';
             $params[':search'] = '%' . $filters['search'] . '%';
         }
 
         // Sorting
-        $query .= " ORDER BY e.sent_at DESC";
+        $query .= ' ORDER BY e.sent_at DESC';
 
         // Pagination
         if (!empty($filters['limit'])) {
             $offset = $filters['offset'] ?? 0;
-            $query .= " LIMIT :limit OFFSET :offset";
-            $params[':limit'] = (int)$filters['limit'];
-            $params[':offset'] = (int)$offset;
+            $query .= ' LIMIT :limit OFFSET :offset';
+            $params[':limit'] = (int) $filters['limit'];
+            $params[':offset'] = (int) $offset;
         }
 
         $stmt = $this->pdo->prepare($query);
@@ -171,7 +170,7 @@ class EmailModel extends Model
 
         $stmt->execute([
             ':id' => $emailId,
-            ':user_id' => $userId
+            ':user_id' => $userId,
         ]);
 
         $email = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -197,7 +196,7 @@ class EmailModel extends Model
         ?string $attachmentPath = null
     ): int|false {
         // Validasi user tujuan ada dan tidak dihapus
-        $stmt = $this->pdo->prepare("SELECT id FROM users WHERE id = :id AND deleted_at IS NULL");
+        $stmt = $this->pdo->prepare('SELECT id FROM users WHERE id = :id AND deleted_at IS NULL');
         $stmt->execute([':id' => $toUserId]);
 
         if (!$stmt->fetch()) {
@@ -227,7 +226,7 @@ class EmailModel extends Model
             ':to_user_id' => $toUserId,
             ':subject' => $subject,
             ':body' => $body,
-            ':attachment_path' => $attachmentPath
+            ':attachment_path' => $attachmentPath,
         ]);
 
         return $result ? $this->pdo->lastInsertId() : false;
@@ -320,7 +319,7 @@ class EmailModel extends Model
         $stmt->execute([':user_id' => $userId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return (int)($result['count'] ?? 0);
+        return (int) ($result['count'] ?? 0);
     }
 
     /**
@@ -337,7 +336,7 @@ class EmailModel extends Model
 
         return $stmt->execute([
             ':id' => $emailId,
-            ':user_id' => $userId
+            ':user_id' => $userId,
         ]);
     }
 

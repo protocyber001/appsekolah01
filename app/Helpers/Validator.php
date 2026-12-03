@@ -20,7 +20,6 @@
  * - regex:pattern    : cocokkan dengan regex pattern
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class Validator
 {
     /**
@@ -117,7 +116,7 @@ class Validator
         // Min length
         if (str_starts_with($rule, 'min:')) {
             $min = (int) substr($rule, 4);
-            if (!empty($value) && strlen((string)$value) < $min) {
+            if (!empty($value) && strlen((string) $value) < $min) {
                 $this->errors[$field] = $this->getMessage($field, 'min', ['min' => $min]);
                 return;
             }
@@ -126,7 +125,7 @@ class Validator
         // Max length
         if (str_starts_with($rule, 'max:')) {
             $max = (int) substr($rule, 4);
-            if (!empty($value) && strlen((string)$value) > $max) {
+            if (!empty($value) && strlen((string) $value) > $max) {
                 $this->errors[$field] = $this->getMessage($field, 'max', ['max' => $max]);
                 return;
             }
@@ -152,9 +151,9 @@ class Validator
         if (str_starts_with($rule, 'in:')) {
             $allowed = explode(',', substr($rule, 3));
             if (!empty($value) && !in_array($value, $allowed)) {
-                                $this->errors[$field] = $this->getMessage($field, 'in', [
+                $this->errors[$field] = $this->getMessage($field, 'in', [
                     'values' => implode(', ', $allowed),
-                                ]);
+                ]);
                 return;
             }
         }
@@ -231,7 +230,7 @@ class Validator
 
             // Exclude ID jika ada (untuk update)
             if ($exceptId !== null) {
-                $sql .= " AND id != :id";
+                $sql .= ' AND id != :id';
                 $params[':id'] = $exceptId;
             }
 
@@ -239,7 +238,7 @@ class Validator
             $stmt->execute($params);
             $result = $stmt->fetch();
 
-            return (int)$result['count'] === 0;
+            return (int) $result['count'] === 0;
         } catch (Exception $e) {
             // Jika error database, anggap tidak unique (safe default)
             return false;
@@ -261,17 +260,17 @@ class Validator
         $fieldName = ucwords(str_replace('_', ' ', $field));
 
         $messages = [
-            'required'  => "{$fieldName} wajib diisi.",
-            'email'     => "{$fieldName} harus berupa alamat email yang valid.",
-            'min'       => "{$fieldName} minimal {$params['min']} karakter.",
-            'max'       => "{$fieldName} maksimal {$params['max']} karakter.",
-            'numeric'   => "{$fieldName} harus berupa angka.",
-            'integer'   => "{$fieldName} harus berupa bilangan bulat.",
-            'in'        => "{$fieldName} harus salah satu dari: {$params['values']}.",
-            'date'      => "{$fieldName} harus berupa tanggal yang valid (format: YYYY-MM-DD).",
-            'unique'    => "{$fieldName} sudah terdaftar.",
+            'required' => "{$fieldName} wajib diisi.",
+            'email' => "{$fieldName} harus berupa alamat email yang valid.",
+            'min' => "{$fieldName} minimal {$params['min']} karakter.",
+            'max' => "{$fieldName} maksimal {$params['max']} karakter.",
+            'numeric' => "{$fieldName} harus berupa angka.",
+            'integer' => "{$fieldName} harus berupa bilangan bulat.",
+            'in' => "{$fieldName} harus salah satu dari: {$params['values']}.",
+            'date' => "{$fieldName} harus berupa tanggal yang valid (format: YYYY-MM-DD).",
+            'unique' => "{$fieldName} sudah terdaftar.",
             'confirmed' => "{$fieldName} tidak cocok dengan konfirmasi.",
-            'regex'     => "{$fieldName} format tidak valid.",
+            'regex' => "{$fieldName} format tidak valid.",
         ];
 
         return $messages[$rule] ?? "{$fieldName} tidak valid.";

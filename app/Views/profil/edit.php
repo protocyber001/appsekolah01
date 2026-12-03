@@ -15,7 +15,7 @@
                     <div id="fotoProfil" 
                         style="width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 50%; overflow: hidden; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 3px solid #007bff;">
                         <?php if (!empty($profile['foto_url']) || !empty($profile['foto'])) : ?>
-                            <img src="<?= htmlspecialchars($profile['foto_url'] ?? $profile['foto']) ?>" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover;">
+                            <img src="<?= htmlspecialchars($profile['foto_url'] ?? $profile['foto']); ?>" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover;">
                         <?php else : ?>
                             <div style="font-size: 60px;">
                                 <?php
@@ -23,10 +23,10 @@
                                     'admin' => '🔐',
                                     'guru' => '👨‍🫶',
                                     'siswa' => '👨‍🎓',
-                                    'ortu' => '👨‍👩‍👧'
+                                    'ortu' => '👨‍👩‍👧',
                                 ];
-                                echo $roleEmoji[$activeRole] ?? '👤';
-                                ?>
+                            echo $roleEmoji[$activeRole] ?? '👤';
+                            ?>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -58,16 +58,16 @@
                 <div class="card-body small">
                     <div class="mb-3">
                         <span class="text-muted fw-bold">Email:</span><br>
-                        <code><?= htmlspecialchars($profile['email']) ?></code>
+                        <code><?= htmlspecialchars($profile['email']); ?></code>
                     </div>
                     <div class="mb-3">
                         <span class="text-muted fw-bold">Role:</span><br>
-                        <span class="badge bg-primary"><?= ucfirst($profile['role']) ?></span>
+                        <span class="badge bg-primary"><?= ucfirst($profile['role']); ?></span>
                     </div>
                     <div>
                         <span class="text-muted fw-bold">Bergabung:</span><br>
                         <small class="text-muted">
-                            <?= date('d M Y', strtotime($profile['created_at'] ?? date('Y-m-d'))) ?>
+                            <?= date('d M Y', strtotime($profile['created_at'] ?? date('Y-m-d'))); ?>
                         </small>
                     </div>
                 </div>
@@ -86,7 +86,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Nama Lengkap</label>
                             <input type="text" name="nama_lengkap" class="form-control" 
-                                value="<?= htmlspecialchars($profile['nama_lengkap'] ?? '') ?>" required>
+                                value="<?= htmlspecialchars($profile['nama_lengkap'] ?? ''); ?>" required>
                             <small class="form-text text-muted">Nama lengkap sesuai identitas resmi</small>
                         </div>
 
@@ -95,7 +95,7 @@
                             <label class="form-label fw-bold">Nomor Telepon</label>
                             <input type="tel" name="nomor_telp" class="form-control" 
                                 placeholder="+62 8XX XXXX XXXX atau 08XX XXXX XXXX"
-                                value="<?= htmlspecialchars($profile['nomor_telp'] ?? '') ?>">
+                                value="<?= htmlspecialchars($profile['nomor_telp'] ?? ''); ?>">
                             <small class="form-text text-muted">Format: +62 atau 0, diikuti 9-12 digit</small>
                         </div>
 
@@ -103,7 +103,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">Alamat Lengkap</label>
                             <textarea name="alamat_lengkap" class="form-control" rows="3" 
-                                placeholder="Contoh: Jl. Pendidikan No. 1, Kel. Cerdas, Kec. Pintar, Kota Belajar, 12345"><?= htmlspecialchars($profile['alamat_lengkap'] ?? '') ?></textarea>
+                                placeholder="Contoh: Jl. Pendidikan No. 1, Kel. Cerdas, Kec. Pintar, Kota Belajar, 12345"><?= htmlspecialchars($profile['alamat_lengkap'] ?? ''); ?></textarea>
                             <small class="form-text text-muted">Alamat tempat tinggal saat ini</small>
                         </div>
 

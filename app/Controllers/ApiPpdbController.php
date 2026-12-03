@@ -49,7 +49,7 @@ class ApiPpdbController extends Controller
                 return false;
             }
 
-            $tanggalPengumuman = trim((string)($row['tanggal_pengumuman'] ?? ''));
+            $tanggalPengumuman = trim((string) ($row['tanggal_pengumuman'] ?? ''));
             if ($tanggalPengumuman === '') {
                 return false;
             }
@@ -90,7 +90,7 @@ class ApiPpdbController extends Controller
     public function getCalonDetail($calonId)
     {
         try {
-            $calon = $this->calonModel->findById((int)$calonId);
+            $calon = $this->calonModel->findById((int) $calonId);
 
             if (!$calon) {
                 return $this->errorResponse('Calon siswa tidak ditemukan', 404);
@@ -115,7 +115,7 @@ class ApiPpdbController extends Controller
     {
         try {
             $stmt = $this->pdo->prepare(
-                "SELECT
+                'SELECT
                     hs.*,
                     hs.status_seleksi AS status,
                     hs.nilai_akhir AS nilai_tes,
@@ -123,9 +123,9 @@ class ApiPpdbController extends Controller
                 FROM hasil_seleksi hs
                 LEFT JOIN calon_siswa cs ON cs.id = hs.calon_id
                 WHERE hs.id = :id
-                LIMIT 1"
+                LIMIT 1'
             );
-            $stmt->execute([':id' => (int)$hasilId]);
+            $stmt->execute([':id' => (int) $hasilId]);
             $hasil = $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
 
             if (!$hasil) {
@@ -180,21 +180,21 @@ class ApiPpdbController extends Controller
                 return $this->errorResponse('Tidak ada data yang diupdate', 400);
             }
 
-            $stmt = $this->pdo->prepare("
+            $stmt = $this->pdo->prepare('
                 UPDATE hasil_seleksi
                 SET status_seleksi = :status,
                     catatan = :catatan,
                     updated_at = NOW()
                 WHERE id = :id
-            ");
+            ');
 
             $stmt->execute([
-                ':id' => (int)$hasilId,
+                ':id' => (int) $hasilId,
                 ':status' => $updateData['status'] ?? null,
                 ':catatan' => $updateData['catatan'] ?? null,
             ]);
 
-            activity_log('update', 'hasil_seleksi', (int)$hasilId, null, null, $updateData);
+            activity_log('update', 'hasil_seleksi', (int) $hasilId, null, null, $updateData);
 
             return $this->successResponse(null, 'Hasil seleksi berhasil diupdate');
         } catch (\Exception $e) {
@@ -258,7 +258,7 @@ class ApiPpdbController extends Controller
             }
 
             // Generate NIS berdasarkan kelas
-            $nis = $this->registrasiModel->generateNIS((int)$kelasId);
+            $nis = $this->registrasiModel->generateNIS((int) $kelasId);
 
             return $this->successResponse(['nis' => $nis], 'NIS berhasil dihasilkan');
         } catch (\Exception $e) {
@@ -353,14 +353,14 @@ class ApiPpdbController extends Controller
                 return $this->errorResponse('Data callback tidak lengkap', 400);
             }
 
-            $pembayaran = $this->pembayaranModel->findById((int)$pembayaranId);
+            $pembayaran = $this->pembayaranModel->findById((int) $pembayaranId);
             if (!$pembayaran) {
                 return $this->errorResponse('Data pembayaran tidak ditemukan', 404);
             }
 
             // Kepemilikan: hanya calon pemilik pembayaran yang boleh memicu callback simulasi ini
-            $userId = (int)($_SESSION['user']['id'] ?? 0);
-            if ((int)($pembayaran['calon_id'] ?? 0) !== $userId) {
+            $userId = (int) ($_SESSION['user']['id'] ?? 0);
+            if ((int) ($pembayaran['calon_id'] ?? 0) !== $userId) {
                 return $this->errorResponse('Akses ditolak', 403);
             }
 
@@ -379,25 +379,28 @@ class ApiPpdbController extends Controller
                     WHERE id = :id
                 ");
                 $stmt->execute([
-                    ':id' => (int)$pembayaranId,
+                    ':id' => (int) $pembayaranId,
                     ':transaction_id' => $transactionId,
                 ]);
 
-                activity_log('verify', 'pembayaran_pendaftaran', (int)$pembayaranId, [
+                activity_log('verify', 'pembayaran_pendaftaran', (int) $pembayaranId, [
                     'status' => 'verified',
                 ]);
 
                 // Update calon status
-                $this->calonModel->updateStatusPembayaran((int)$pembayaran['calon_id'], 'verified');
+                $this->calonModel->updateStatusPembayaran(
+    (int) $pembayaran['calon_id'],
+    'verified'
+);
             } elseif ($status === 'failed' || $status === 'expired') {
-                $stmt = $this->pdo->prepare("
+                $stmt = $this->pdo->prepare('
                     UPDATE pembayaran_pendaftaran
                     SET status = :status,
                         updated_at = NOW()
                     WHERE id = :id
-                ");
+                ');
                 $stmt->execute([
-                    ':id' => (int)$pembayaranId,
+                    ':id' => (int) $pembayaranId,
                     ':status' => $status === 'expired' ? 'expired' : 'pending',
                 ]);
             } else {
@@ -415,8 +418,8 @@ class ApiPpdbController extends Controller
      */
     protected function requireRole(string ...$roles): void
     {
-        $userRole = (string)($_SESSION['user']['role'] ?? '');
-        $ppdbRole = (string)($_SESSION['user']['ppdb_role'] ?? '');
+        $userRole = (string) ($_SESSION['user']['role'] ?? '');
+        $ppdbRole = (string) ($_SESSION['user']['ppdb_role'] ?? '');
 
         $hasAccess = in_array($userRole, $roles, true)
             || ($ppdbRole !== '' && in_array($ppdbRole, $roles, true));

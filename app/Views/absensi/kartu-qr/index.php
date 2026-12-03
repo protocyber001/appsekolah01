@@ -4,7 +4,6 @@
  * View: Cetak Kartu QR Siswa
  * Route: GET /absensi/kartu-qr?kelas_id={id}&tahun_ajaran_id={id}
  */
-
 ?>
 
 <!-- Filter (disembunyikan saat print) -->
@@ -18,16 +17,16 @@
 
     <div class="card mb-4">
         <div class="card-body">
-            <form method="GET" action="<?= url('/absensi/kartu-qr') ?>" class="row g-3 align-items-end">
+            <form method="GET" action="<?= url('/absensi/kartu-qr'); ?>" class="row g-3 align-items-end">
                 <div class="col-md-4">
                     <label for="tahun_ajaran_id" class="form-label fw-semibold">Tahun Ajaran</label>
                     <select class="form-select" id="tahun_ajaran_id" name="tahun_ajaran_id">
                         <?php foreach ($tahunAjaranList as $ta) :
                             ?>
-                        <option value="<?= (int)$ta['id'] ?>"
-                            <?= (int)$ta['id'] === $selectedTa ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($ta['tahun'] . ' — Sem. ' . $ta['semester'], ENT_QUOTES, 'UTF-8') ?>
-                            <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
+                        <option value="<?= (int) $ta['id']; ?>"
+                            <?= (int) $ta['id'] === $selectedTa ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($ta['tahun'] . ' — Sem. ' . $ta['semester'], ENT_QUOTES, 'UTF-8'); ?>
+                            <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
                         </option>
                             <?php
                         endforeach; ?>
@@ -39,10 +38,10 @@
                         <option value="">— Pilih Kelas —</option>
                         <?php foreach ($kelasList as $k) :
                             ?>
-                        <option value="<?= (int)$k['id'] ?>"
-                            <?= (int)$k['id'] === $selectedKelas ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
-                            (<?= (int)$k['jumlah_siswa'] ?> siswa)
+                        <option value="<?= (int) $k['id']; ?>"
+                            <?= (int) $k['id'] === $selectedKelas ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8'); ?>
+                            (<?= (int) $k['jumlah_siswa']; ?> siswa)
                         </option>
                             <?php
                         endforeach; ?>
@@ -72,22 +71,21 @@
     <div class="alert alert-info">
         <i class="fas fa-info-circle"></i> Tidak ada siswa ditemukan di kelas ini untuk tahun ajaran yang dipilih.
     </div>
-        <?php
-    elseif ($selectedKelas === 0) :
-        ?>
+        <?php elseif ($selectedKelas === 0) :
+            ?>
     <div class="alert alert-secondary">
         <i class="fas fa-hand-point-up"></i> Pilih tahun ajaran dan kelas untuk menampilkan kartu QR siswa.
     </div>
         <?php
-    endif; ?>
+        endif; ?>
 
     <?php if (!empty($siswaList)) :
         ?>
     <div class="d-flex align-items-center justify-content-between mb-3">
         <h6 class="mb-0 fw-semibold">
             <i class="fas fa-users"></i>
-            <?= htmlspecialchars($kelasInfo['nama_kelas'] ?? '', ENT_QUOTES, 'UTF-8') ?> —
-            <?= count($siswaList) ?> siswa
+            <?= htmlspecialchars($kelasInfo['nama_kelas'] ?? '', ENT_QUOTES, 'UTF-8'); ?> —
+            <?= count($siswaList); ?> siswa
         </h6>
         <span class="text-muted small">QR code di-render otomatis. Gunakan Ctrl+P atau tombol Cetak.</span>
     </div>
@@ -100,52 +98,51 @@
 
 <!-- ── Judul cetak (muncul saat print saja) ──────────────────────────────── -->
 <div class="print-only print-title">
-    <strong><?= htmlspecialchars($namaSekolah, ENT_QUOTES, 'UTF-8') ?></strong><br>
-    Kartu Absensi QR — <?= htmlspecialchars($kelasInfo['nama_kelas'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+    <strong><?= htmlspecialchars($namaSekolah, ENT_QUOTES, 'UTF-8'); ?></strong><br>
+    Kartu Absensi QR — <?= htmlspecialchars($kelasInfo['nama_kelas'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
 </div>
 
 <!-- ── Grid Kartu QR ─────────────────────────────────────────────────────── -->
 <div id="kartu-qr-grid">
     <?php foreach ($siswaList as $siswa) :
         ?>
-    <div class="kartu-qr-item" data-qr-token="<?= htmlspecialchars($siswa['qr_token'], ENT_QUOTES, 'UTF-8') ?>">
+    <div class="kartu-qr-item" data-qr-token="<?= htmlspecialchars($siswa['qr_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
         <!-- Foto -->
         <div class="kartu-foto">
             <?php if (!empty($siswa['foto'])) :
                 ?>
-            <img src="<?= htmlspecialchars(url($siswa['foto']), ENT_QUOTES, 'UTF-8') ?>"
+            <img src="<?= htmlspecialchars(url($siswa['foto']), ENT_QUOTES, 'UTF-8'); ?>"
                  alt="Foto" class="kartu-foto-img">
-                <?php
-            else :
-                ?>
+                <?php else :
+                    ?>
             <div class="kartu-foto-placeholder">
                 <i class="fas fa-user-circle"></i>
             </div>
                 <?php
-            endif; ?>
+                endif; ?>
         </div>
 
         <!-- Info siswa -->
         <div class="kartu-info">
-            <div class="kartu-nama"><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="kartu-nama"><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></div>
             <div class="kartu-detail">
                 <?php if (!empty($siswa['nis'])) :
                     ?>
-                NIS: <?= htmlspecialchars($siswa['nis'], ENT_QUOTES, 'UTF-8') ?><br>
+                NIS: <?= htmlspecialchars($siswa['nis'], ENT_QUOTES, 'UTF-8'); ?><br>
                     <?php
                 endif; ?>
                 <?php if (!empty($siswa['nisn'])) :
                     ?>
-                NISN: <?= htmlspecialchars($siswa['nisn'], ENT_QUOTES, 'UTF-8') ?>
+                NISN: <?= htmlspecialchars($siswa['nisn'], ENT_QUOTES, 'UTF-8'); ?>
                     <?php
                 endif; ?>
             </div>
             <div class="kartu-kelas">
-                <?= htmlspecialchars($siswa['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($siswa['nama_kelas'], ENT_QUOTES, 'UTF-8'); ?>
             </div>
             <div class="kartu-sekolah">
-                <?= htmlspecialchars($namaSekolah, ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($namaSekolah, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         </div>
 

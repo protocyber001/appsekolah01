@@ -10,15 +10,14 @@
  * - Siswa: jadwal pelajaran, nilai, absensi sendiri
  * - Ortu: data anak, nilai anak, tagihan SPP
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class DashboardController extends Controller
 {
     /**
      * Tampilkan dashboard sesuai role user
      * Route: GET /dashboard
      * Middleware: auth
-*/
+     */
     public function index(): void
     {
         $user = $this->authUser();
@@ -37,12 +36,12 @@ class DashboardController extends Controller
         $dashboardModel = new DashboardModel();
         $data = [
             'title' => 'Dashboard',
-            'user'  => $user,
+            'user' => $user,
         ];
-// Get unread messages count for all roles
+        // Get unread messages count for all roles
         require_once APP_PATH . '/Models/ConversationModel.php';
         $conversationModel = new ConversationModel();
-        $conversations = $conversationModel->getUserConversations((int)$user['id'], 1000, 0);
+        $conversations = $conversationModel->getUserConversations((int) $user['id'], 1000, 0);
         $totalUnread = 0;
         foreach ($conversations as $conv) {
             $totalUnread += (int) ($conv['unread_count'] ?? 0);
@@ -60,7 +59,7 @@ class DashboardController extends Controller
                 // Get user preferences untuk dashboard analytics
                 require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
                 $preferencesModel = new DashboardPreferencesModel();
-                $preferences = $preferencesModel->getByUserId((int)$user['id']);
+                $preferences = $preferencesModel->getByUserId((int) $user['id']);
                 $data['dashboardPreferences'] = $preferences;
 
                 // Merge academic analytics data (selalu ada)
@@ -89,27 +88,27 @@ class DashboardController extends Controller
                     $data['forumAnalytics'] = $analytics['forumAnalytics'] ?? [];
                 }
                 if ($preferences['show_gc_analytics'] ?? 1) {
-                    $data['googleClassroomAnalytics'] =
-                        $analytics['googleClassroomAnalytics'] ?? [];
+                    $data['googleClassroomAnalytics']
+                        = $analytics['googleClassroomAnalytics'] ?? [];
                 }
                 if ($preferences['show_activity_analytics'] ?? 1) {
-                    $data['accountActivityAnalytics'] =
-                        $analytics['accountActivityAnalytics'] ?? [];
+                    $data['accountActivityAnalytics']
+                        = $analytics['accountActivityAnalytics'] ?? [];
                 }
 
                 break;
             case 'guru':
-                $guruData = $dashboardModel->getGuruDashboard((int)$user['id']);
+                $guruData = $dashboardModel->getGuruDashboard((int) $user['id']);
                 $data = array_merge($data, $guruData);
 
                 break;
             case 'siswa':
-                $siswaData = $dashboardModel->getSiswaDashboard((int)$user['id']);
+                $siswaData = $dashboardModel->getSiswaDashboard((int) $user['id']);
                 $data = array_merge($data, $siswaData);
 
                 break;
             case 'ortu':
-                $ortuData = $dashboardModel->getOrtuDashboard((int)$user['id']);
+                $ortuData = $dashboardModel->getOrtuDashboard((int) $user['id']);
                 $data = array_merge($data, $ortuData);
 
                 break;
@@ -140,14 +139,14 @@ class DashboardController extends Controller
         Response::json([
             'success' => true,
             'data' => [
-                'total_siswa'    => (int)($stats['total_siswa'] ?? 0),
-                'total_guru'     => (int)($stats['total_guru'] ?? 0),
-                'total_kelas'    => (int)($stats['total_kelas'] ?? 0),
-                'hadir_hari_ini' => (int)($stats['siswa_hadir_hari_ini'] ?? 0),
-                'sakit_hari_ini' => (int)($stats['siswa_sakit_hari_ini'] ?? 0),
-                'izin_hari_ini'  => (int)($stats['siswa_izin_hari_ini'] ?? 0),
-                'alpa_hari_ini'  => (int)($stats['siswa_alpa_hari_ini'] ?? 0),
-            ]
+                'total_siswa' => (int) ($stats['total_siswa'] ?? 0),
+                'total_guru' => (int) ($stats['total_guru'] ?? 0),
+                'total_kelas' => (int) ($stats['total_kelas'] ?? 0),
+                'hadir_hari_ini' => (int) ($stats['siswa_hadir_hari_ini'] ?? 0),
+                'sakit_hari_ini' => (int) ($stats['siswa_sakit_hari_ini'] ?? 0),
+                'izin_hari_ini' => (int) ($stats['siswa_izin_hari_ini'] ?? 0),
+                'alpa_hari_ini' => (int) ($stats['siswa_alpa_hari_ini'] ?? 0),
+            ],
         ]);
     }
 
@@ -290,7 +289,7 @@ class DashboardController extends Controller
                 'by_type' => $chartByType,
                 'by_action' => $chartByAction,
                 'stats' => $stats,
-            ]
+            ],
         ]);
     }
 
@@ -313,11 +312,11 @@ class DashboardController extends Controller
             // Get preferences
             require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
             $preferencesModel = new DashboardPreferencesModel();
-            $preferences = $preferencesModel->getByUserId((int)$user['id']);
+            $preferences = $preferencesModel->getByUserId((int) $user['id']);
 
             Response::json([
                 'success' => true,
-                'data' => $preferences
+                'data' => $preferences,
             ]);
         } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Update preferences
@@ -326,7 +325,7 @@ class DashboardController extends Controller
             require_once APP_PATH . '/Models/DashboardPreferencesModel.php';
             $preferencesModel = new DashboardPreferencesModel();
 
-            $result = $preferencesModel->updatePreferences((int)$user['id'], $data);
+            $result = $preferencesModel->updatePreferences((int) $user['id'], $data);
 
             Response::json([
                 'success' => $result,
@@ -363,7 +362,7 @@ class DashboardController extends Controller
         $dashboardModel = new DashboardModel();
         $preferencesModel = new DashboardPreferencesModel();
 
-        $preferences = $preferencesModel->getByUserId((int)$user['id']);
+        $preferences = $preferencesModel->getByUserId((int) $user['id']);
         $analytics = $dashboardModel->getAdminAnalytics();
 
         $result = [];
@@ -397,7 +396,7 @@ class DashboardController extends Controller
 
         Response::json([
             'success' => true,
-            'data' => $result
+            'data' => $result,
         ]);
     }
 }

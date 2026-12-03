@@ -16,8 +16,7 @@
  * POST   /api/messages/{id}/read                  → mark as read
  * GET    /api/messages/unread-count               → get total unread count
  * GET    /api/users/search                        → search users bisa dichat
-*/
-
+ */
 class ChatController extends Controller
 {
     private $conversationModel;
@@ -45,12 +44,12 @@ class ChatController extends Controller
     /**
      * GET /pesan
      * Show chat page (UI)
-*/
+     */
     public function showChatPage()
     {
         return $this->view('chat/index', [
             'title' => 'Pesan',
-            'scripts' => ['chat']
+            'scripts' => ['chat'],
         ]);
     }
 
@@ -61,7 +60,7 @@ class ChatController extends Controller
     /**
      * GET /api/conversations
      * List semua conversation user
-*/
+     */
     public function getConversations()
     {
         $userId = $_SESSION['user']['id'];
@@ -84,14 +83,14 @@ class ChatController extends Controller
                     'last_message' => $conv['last_message'],
                     'last_message_at' => $conv['last_message_at'],
                     'is_muted' => (bool) $conv['is_muted'],
-                    'members' => $this->parseMembers($conv['other_members'] ?? '')
+                    'members' => $this->parseMembers($conv['other_members'] ?? ''),
                 ];
             }
 
             return Response::json([
                 'success' => true,
                 'data' => $result,
-                'total' => count($result)
+                'total' => count($result),
             ]);
         } catch (Exception $e) {
             return Response::error('Error loading conversations: ' . $e->getMessage(), 500);
@@ -136,7 +135,7 @@ class ChatController extends Controller
                     $broadcastId = (int) $pdo->lastInsertId();
 
                     // Auto-add all users to broadcast
-                    $usersStmt = $pdo->query("SELECT id FROM users WHERE deleted_at IS NULL");
+                    $usersStmt = $pdo->query('SELECT id FROM users WHERE deleted_at IS NULL');
                     $usersStmt->execute();
                     foreach ($usersStmt as $user) {
                         $pdo->prepare("
@@ -153,7 +152,7 @@ class ChatController extends Controller
                         'description' => '👥 Semua pengguna',
                         'icon' => '📢',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 } else {
                     $specialGroups[] = [
@@ -163,7 +162,7 @@ class ChatController extends Controller
                         'description' => '👥 Semua pengguna',
                         'icon' => '📢',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 }
             }
@@ -171,7 +170,7 @@ class ChatController extends Controller
             // 2. SUBJECT GROUPS (Dari mata pelajaran yang diajar/diambil)
             if ($userRole === 'guru') {
                 // Guru: grup per mata pelajaran yang diajar
-                $stmt = $pdo->prepare("
+                $stmt = $pdo->prepare('
                     SELECT DISTINCT m.id, m.nama as mapel_name
                     FROM jadwal_pelajaran jp
                     JOIN mapel m ON m.id = jp.mapel_id
@@ -179,7 +178,7 @@ class ChatController extends Controller
                     AND jp.deleted_at IS NULL
                     AND m.deleted_at IS NULL
                     ORDER BY m.nama ASC
-                ");
+                ');
                 $stmt->execute([':user_id' => $userId]);
 
                 foreach ($stmt as $mapel) {
@@ -205,7 +204,7 @@ class ChatController extends Controller
                         $createStmt->execute([
                             ':title' => $groupTitle,
                             ':desc' => $mapel['mapel_name'],
-                            ':user_id' => $userId
+                            ':user_id' => $userId,
                         ]);
                         $convId = (int) $pdo->lastInsertId();
                     } else {
@@ -226,12 +225,12 @@ class ChatController extends Controller
                         'description' => $mapel['mapel_name'],
                         'icon' => '📚',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 }
             } elseif ($userRole === 'siswa') {
                 // Siswa: grup per guru yang mengajar
-                $stmt = $pdo->prepare("
+                $stmt = $pdo->prepare('
                     SELECT DISTINCT jp.guru_id, u.nama_lengkap, m.nama as mapel_name
                     FROM jadwal_pelajaran jp
                     JOIN kelas k ON k.id = jp.kelas_id
@@ -244,7 +243,7 @@ class ChatController extends Controller
                     AND jp.deleted_at IS NULL
                     AND s.deleted_at IS NULL
                     ORDER BY u.nama_lengkap ASC
-                ");
+                ');
                 $stmt->execute([':user_id' => $userId]);
 
                 foreach ($stmt as $row) {
@@ -269,7 +268,7 @@ class ChatController extends Controller
                         $createStmt->execute([
                             ':title' => $groupTitle,
                             ':desc' => $row['mapel_name'],
-                            ':user_id' => $userId
+                            ':user_id' => $userId,
                         ]);
                         $convId = (int) $pdo->lastInsertId();
                     } else {
@@ -290,7 +289,7 @@ class ChatController extends Controller
                         'description' => $row['mapel_name'],
                         'icon' => '📚',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 }
             }
@@ -304,7 +303,7 @@ class ChatController extends Controller
                     $advisingClasses = [];
 
                     // Query 1: Classes teaching via jadwal_pelajaran
-                    $stmt1 = $pdo->prepare("
+                    $stmt1 = $pdo->prepare('
                         SELECT DISTINCT k.id, k.nama_kelas
                         FROM jadwal_pelajaran jp
                         JOIN kelas k ON k.id = jp.kelas_id
@@ -312,12 +311,12 @@ class ChatController extends Controller
                         AND jp.deleted_at IS NULL
                         AND k.deleted_at IS NULL
                         ORDER BY k.nama_kelas ASC
-                    ");
+                    ');
                     $stmt1->execute([':user_id' => $userId]);
                     $teachingClasses = $stmt1->fetchAll(PDO::FETCH_ASSOC);
 
                     // Query 2: Classes advising via wali_kelas
-                    $stmt2 = $pdo->prepare("
+                    $stmt2 = $pdo->prepare('
                         SELECT DISTINCT k.id, k.nama_kelas
                         FROM wali_kelas wk
                         JOIN kelas k ON k.id = wk.kelas_id
@@ -325,7 +324,7 @@ class ChatController extends Controller
                         AND wk.deleted_at IS NULL
                         AND k.deleted_at IS NULL
                         ORDER BY k.nama_kelas ASC
-                    ");
+                    ');
                     $stmt2->execute([':user_id' => $userId]);
                     $advisingClasses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 
@@ -344,7 +343,7 @@ class ChatController extends Controller
                     $stmt = array_values($allClassesMap);
                 } else {
                     // Siswa: grup kelas sendiri
-                    $stmt = $pdo->prepare("
+                    $stmt = $pdo->prepare('
                         SELECT DISTINCT k.id, k.nama_kelas
                         FROM siswa s
                         JOIN siswa_kelas sk ON sk.siswa_id = s.id
@@ -352,7 +351,7 @@ class ChatController extends Controller
                         WHERE s.user_id = :user_id
                         AND s.deleted_at IS NULL
                         AND k.deleted_at IS NULL
-                    ");
+                    ');
                     $stmt->execute([':user_id' => $userId]);
                     $stmt = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 }
@@ -379,7 +378,7 @@ class ChatController extends Controller
                         $createStmt->execute([
                             ':title' => $groupTitle,
                             ':desc' => $kelas['nama_kelas'],
-                            ':user_id' => $userId
+                            ':user_id' => $userId,
                         ]);
                         $convId = (int) $pdo->lastInsertId();
                     } else {
@@ -395,14 +394,14 @@ class ChatController extends Controller
 
                     // Auto-add wali kelas if this is a class group
                     if ($userRole === 'siswa') {
-                        $waliStmt = $pdo->prepare("
+                        $waliStmt = $pdo->prepare('
                             SELECT DISTINCT g.user_id
                             FROM wali_kelas wk
                             JOIN guru g ON g.id = wk.guru_id
                             WHERE wk.kelas_id = :kelas_id
                             AND wk.deleted_at IS NULL
                             AND g.deleted_at IS NULL
-                        ");
+                        ');
                         $waliStmt->execute([':kelas_id' => $kelas['id']]);
                         foreach ($waliStmt as $wali) {
                             $pdo->prepare("
@@ -420,7 +419,7 @@ class ChatController extends Controller
                         'description' => $kelas['nama_kelas'],
                         'icon' => '👥',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 }
             }
@@ -473,7 +472,7 @@ class ChatController extends Controller
                         'description' => '👨‍🏫 Komunikasi antar guru',
                         'icon' => '👥',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 } else {
                     $specialGroups[] = [
@@ -483,14 +482,14 @@ class ChatController extends Controller
                         'description' => '👨‍🏫 Komunikasi antar guru',
                         'icon' => '👥',
                         'member_count' => 0,
-                        'members' => []
+                        'members' => [],
                     ];
                 }
             }
 
             return Response::json([
                 'success' => true,
-                'data' => $specialGroups
+                'data' => $specialGroups,
             ]);
         } catch (Exception $e) {
             return Response::error('Error loading special groups: ' . $e->getMessage(), 500);
@@ -511,7 +510,7 @@ class ChatController extends Controller
      *     "description": "Diskusi MP Matematika"
      *   }
      * Note: Member add via POST /api/conversations/{id}/members/add
-    */
+     */
     public function createConversation()
     {
         $userId = $_SESSION['user']['id'];
@@ -552,7 +551,7 @@ class ChatController extends Controller
                     return Response::json([
                         'success' => true,
                         'data' => ['id' => (int) $existing['id']],
-                        'message' => 'Conversation sudah ada'
+                        'message' => 'Conversation sudah ada',
                     ]);
                 }
 
@@ -571,13 +570,13 @@ class ChatController extends Controller
                            ({$convId}, :target_id, 'member')
                 ")->execute([
                     ':user_id' => $userId,
-                    ':target_id' => $targetId
+                    ':target_id' => $targetId,
                 ]);
 
                 return Response::json([
                     'success' => true,
                     'data' => ['id' => (int) $convId],
-                    'message' => 'Conversation dibuat'
+                    'message' => 'Conversation dibuat',
                 ], 201);
             } elseif ($type === 'group') {
                 // ═════ TYPE: GROUP ═════
@@ -608,7 +607,7 @@ class ChatController extends Controller
                 $stmt->execute([
                     ':title' => $title,
                     ':desc' => $description ?: null,
-                    ':user_id' => $userId
+                    ':user_id' => $userId,
                 ]);
                 $convId = (int) $pdo->lastInsertId();
 
@@ -619,17 +618,16 @@ class ChatController extends Controller
                 ");
                 $ownerStmt->execute([
                     ':conv_id' => $convId,
-                    ':user_id' => $userId
+                    ':user_id' => $userId,
                 ]);
 
                 return Response::json([
                     'success' => true,
                     'data' => ['id' => (int) $convId],
-                    'message' => 'Group dibuat'
+                    'message' => 'Group dibuat',
                 ], 201);
-            } else {
-                return Response::error('type harus individual atau group', 400);
             }
+            return Response::error('type harus individual atau group', 400);
         } catch (Exception $e) {
             return Response::error('Error creating conversation: ' . $e->getMessage(), 500);
         }
@@ -643,7 +641,7 @@ class ChatController extends Controller
      *   "member_ids": [5, 6, 7],    // array of user IDs
      *   "role": "member"             // default: member, bisa moderator (owner only)
      * }
-    */
+     */
     public function addGroupMembers($conversationId)
     {
         $userId = $_SESSION['user']['id'];
@@ -704,12 +702,12 @@ class ChatController extends Controller
                 }
 
                 // Cek sudah member
-                $checkStmt = $pdo->prepare("
+                $checkStmt = $pdo->prepare('
                     SELECT id FROM conversation_members
                     WHERE conversation_id = :conv_id
                     AND user_id = :user_id
                     AND deleted_at IS NULL
-                ");
+                ');
                 $checkStmt->execute([':conv_id' => $conversationId, ':user_id' => $memberId]);
                 if ($checkStmt->fetch()) {
                     $errors[] = "{$member['nama_lengkap']} sudah menjadi member";
@@ -717,15 +715,15 @@ class ChatController extends Controller
                 }
 
                 // Insert member
-                $insertStmt = $pdo->prepare("
+                $insertStmt = $pdo->prepare('
                     INSERT INTO conversation_members (conversation_id, user_id, role)
                     VALUES (:conv_id, :user_id, :role)
-                ");
+                ');
                 if (
                     $insertStmt->execute([
                     ':conv_id' => $conversationId,
                     ':user_id' => $memberId,
-                    ':role' => $role
+                    ':role' => $role,
                     ])
                 ) {
                     $addedCount++;
@@ -736,9 +734,9 @@ class ChatController extends Controller
                 'success' => true,
                 'data' => [
                     'added_count' => $addedCount,
-                    'errors' => $errors
+                    'errors' => $errors,
                 ],
-                'message' => "{$addedCount} member ditambahkan"
+                'message' => "{$addedCount} member ditambahkan",
             ]);
         } catch (Exception $e) {
             return Response::error('Error adding members: ' . $e->getMessage(), 500);
@@ -750,7 +748,7 @@ class ChatController extends Controller
      * Remove member dari group conversation (soft delete)
      *
      * Query: none
-    */
+     */
     public function removeGroupMember($conversationId, $memberId)
     {
         $userId = $_SESSION['user']['id'];
@@ -784,7 +782,7 @@ class ChatController extends Controller
 
             // Soft delete member
             $pdo = $this->conversationModel->getPdo();
-            $stmt = $pdo->prepare("
+            $stmt = $pdo->prepare('
                 UPDATE conversation_members
                 SET deleted_at = NOW(),
                     deleted_by = :remover_id,
@@ -792,17 +790,17 @@ class ChatController extends Controller
                 WHERE conversation_id = :conv_id
                 AND user_id = :member_id
                 AND deleted_at IS NULL
-            ");
+            ');
             if (
                 $stmt->execute([
                 ':conv_id' => $conversationId,
                 ':member_id' => $memberId,
-                ':remover_id' => $userId
+                ':remover_id' => $userId,
                 ])
             ) {
                 return Response::json([
                     'success' => true,
-                    'message' => 'Member dihapus dari grup'
+                    'message' => 'Member dihapus dari grup',
                 ]);
             }
 
@@ -815,7 +813,7 @@ class ChatController extends Controller
     /**
      * GET /api/conversations/{id}/members
      * List semua member dari group (buat UI)
-    */
+     */
     public function getGroupMembers($conversationId)
     {
         $userId = $_SESSION['user']['id'];
@@ -864,14 +862,14 @@ class ChatController extends Controller
                         (string) ($m['foto'] ?? ''),
                         (string) ($m['user_role'] ?? ''),
                     ),
-                    'joined_at' => $m['joined_at']
+                    'joined_at' => $m['joined_at'],
                 ];
             }, $members);
 
             return Response::json([
                 'success' => true,
                 'data' => $result,
-                'total' => count($result)
+                'total' => count($result),
             ]);
         } catch (Exception $e) {
             return Response::error('Error getting members: ' . $e->getMessage(), 500);
@@ -881,22 +879,22 @@ class ChatController extends Controller
     /**
      * GET /api/users/search?q=keyword
      * Cari user yang bisa diajak chat
-*/
+     */
     public function searchUsers()
     {
         $userId = $_SESSION['user']['id'];
-        $role   = $_SESSION['user']['role'];
-        $q      = trim($_GET['q'] ?? '');
+        $role = $_SESSION['user']['role'];
+        $q = trim($_GET['q'] ?? '');
         if (strlen($q) < 2) {
             return Response::json(['success' => true, 'data' => []]);
         }
 
         try {
-            $pdo  = $this->userModel->getPdo();
+            $pdo = $this->userModel->getPdo();
             $like = '%' . $q . '%';
-// Admin bisa cari semua user aktif
+            // Admin bisa cari semua user aktif
             // Guru/siswa/ortu hanya user aktif (permission dicek saat create conversation)
-            $sql = "
+            $sql = '
                 SELECT id, nama_lengkap, role, foto
                 FROM users
                 WHERE deleted_at IS NULL
@@ -905,7 +903,7 @@ class ChatController extends Controller
                 AND (nama_lengkap LIKE :q1 OR email LIKE :q2)
                 ORDER BY nama_lengkap ASC
                 LIMIT 20
-            ";
+            ';
             $stmt = $pdo->prepare($sql);
             $stmt->execute([':uid' => $userId, ':q1' => $like, ':q2' => $like]);
             $users = $stmt->fetchAll();
@@ -916,10 +914,10 @@ class ChatController extends Controller
                     (string) ($u['role'] ?? ''),
                 );
                 return [
-                    'id'           => (int) $u['id'],
+                    'id' => (int) $u['id'],
                     'nama_lengkap' => $u['nama_lengkap'],
-                    'role'         => $u['role'],
-                    'foto'         => $fotoUrlResolved,
+                    'role' => $u['role'],
+                    'foto' => $fotoUrlResolved,
                 ];
             }, $users);
             return Response::json(['success' => true, 'data' => $result]);
@@ -935,7 +933,7 @@ class ChatController extends Controller
     /**
      * GET /api/conversations/{id}/messages
      * Load messages dengan pagination atau polling
-*/
+     */
     public function getMessages($conversationId)
     {
         $userId = $_SESSION['user']['id'];
@@ -944,19 +942,19 @@ class ChatController extends Controller
         $limit = min((int) ($_GET['limit'] ?? 30), 100);
         $since = $_GET['since'] ?? null;
         try {
-        // Cek permission
+            // Cek permission
             if (!$this->permissionService->canReadConversation($userId, $conversationId)) {
                 return Response::error('Anda tidak bisa akses conversation ini', 403);
             }
 
             // Load messages
             if ($since) {
-// Polling - ambil pesan baru sejak timestamp
+                // Polling - ambil pesan baru sejak timestamp
                 $messages = $this->messageModel->getNewerThan($conversationId, $since);
             } else {
-        // Initial load dengan pagination
+                // Initial load dengan pagination
                 $messages = $this->messageModel->getByConversation($conversationId, $page, $limit);
-        // Mark all as read
+                // Mark all as read
                 $this->messageModel->markConversationAsRead($conversationId, $userId);
             }
 
@@ -968,30 +966,30 @@ class ChatController extends Controller
                         $msg['reply_to'] = [
                             'id' => (int) $msg['reply_to_message_id'],
                             'sender_name' => $msg['reply_sender_name'] ?? 'Unknown',
-                            'message_text' => $msg['reply_message_text']
+                            'message_text' => $msg['reply_message_text'],
                         ];
                     }
                 }
                 return $msg;
             }, $messages);
-        // Normalisasi URL foto & attachment agar tidak broken
-                    $messages = array_map(function ($msg) {
+            // Normalisasi URL foto & attachment agar tidak broken
+            $messages = array_map(function ($msg) {
 
-                        $msg['foto'] = $this->resolveUserFotoUrl(
-                            (string) ($msg['foto'] ?? ''),
-                            (string) ($msg['role'] ?? ''),
-                        );
-                        $msg['attachment_path'] = $this->resolveAttachmentUrl(
-                            (string) ($msg['attachment_path'] ?? '')
-                        );
-                        return $msg;
-                    }, $messages);
+                $msg['foto'] = $this->resolveUserFotoUrl(
+                    (string) ($msg['foto'] ?? ''),
+                    (string) ($msg['role'] ?? ''),
+                );
+                $msg['attachment_path'] = $this->resolveAttachmentUrl(
+                    (string) ($msg['attachment_path'] ?? '')
+                );
+                return $msg;
+            }, $messages);
             return Response::json([
                         'success' => true,
                         'data' => $messages,
                         'page' => $page,
                         'limit' => $limit,
-                        'total' => $this->messageModel->getCount($conversationId)
+                        'total' => $this->messageModel->getCount($conversationId),
             ]);
         } catch (Exception $e) {
             return Response::error('Error loading messages: ' . $e->getMessage(), 500);
@@ -1019,7 +1017,7 @@ class ChatController extends Controller
             return Response::json([
                 'success' => true,
                 'data' => $dates,
-                'today' => date('Y-m-d')
+                'today' => date('Y-m-d'),
             ]);
         } catch (Exception $e) {
             return Response::error('Error loading available dates: ' . $e->getMessage(), 500);
@@ -1057,7 +1055,7 @@ class ChatController extends Controller
                         $msg['reply_to'] = [
                             'id' => (int) $msg['reply_to_message_id'],
                             'sender_name' => $msg['reply_sender_name'] ?? 'Unknown',
-                            'message_text' => $msg['reply_message_text']
+                            'message_text' => $msg['reply_message_text'],
                         ];
                     }
                 }
@@ -1081,7 +1079,7 @@ class ChatController extends Controller
                 'data' => $messages,
                 'days_ago' => $daysAgo,
                 'range' => $daysRange,
-                'count' => count($messages)
+                'count' => count($messages),
             ]);
         } catch (Exception $e) {
             return Response::error('Error loading older messages: ' . $e->getMessage(), 500);
@@ -1097,35 +1095,35 @@ class ChatController extends Controller
      *   "reply_to_message_id": null,
      *   "attachment": <file>
      * }
-*/
+     */
     public function sendMessage($conversationId)
     {
         $userId = $_SESSION['user']['id'];
         $conversationId = (int) $conversationId;
         try {
-        // Validasi CSRF (akan auto-return 403 via Response::error jika invalid)
+            // Validasi CSRF (akan auto-return 403 via Response::error jika invalid)
             $this->validateCsrf();
-        // Cek permission
+            // Cek permission
             if (!$this->permissionService->canSendMessage($userId, $conversationId)) {
                 return Response::error('Anda tidak bisa kirim pesan', 403);
             }
 
             $messageText = trim($_POST['message_text'] ?? '');
             $replyToId = (int) ($_POST['reply_to_message_id'] ?? 0) ?: null;
-        // Validasi
+            // Validasi
             if (empty($messageText) && empty($_FILES['attachment'] ?? null)) {
                 return Response::error('Pesan atau attachment wajib diisi', 400);
             }
 
             $messageText = substr($messageText, 0, 5000);
-        // Validasi reply target harus berada di conversation yang sama dan tidak terhapus
+            // Validasi reply target harus berada di conversation yang sama dan tidak terhapus
             $replyToData = null;
             if ($replyToId) {
                 $replyMsg = $this->messageModel->findById($replyToId);
                 if (
-                    !$replyMsg ||
-                    !empty($replyMsg['deleted_at']) ||
-                    (int) ($replyMsg['conversation_id'] ?? 0) !== $conversationId
+                    !$replyMsg
+                    || !empty($replyMsg['deleted_at'])
+                    || (int) ($replyMsg['conversation_id'] ?? 0) !== $conversationId
                 ) {
                     return Response::error('Pesan yang dibalas tidak valid', 422);
                 }
@@ -1134,7 +1132,7 @@ class ChatController extends Controller
                 $replyToData = [
                     'id' => (int) $replyMsg['id'],
                     'sender_name' => $replySender['nama_lengkap'] ?? 'Unknown',
-                    'message_text' => $replyMsg['message_text'] ?? ''
+                    'message_text' => $replyMsg['message_text'] ?? '',
                 ];
             }
 
@@ -1145,7 +1143,7 @@ class ChatController extends Controller
             if (!empty($_FILES['attachment'])) {
                 $file = $_FILES['attachment'];
                 $maxSize = 10 * 1024 * 1024;
-    // 10MB
+                // 10MB
 
                 // Validasi file
                 if ($file['size'] > $maxSize) {
@@ -1159,7 +1157,7 @@ class ChatController extends Controller
                 'image/webp',
                 'application/pdf',
                 'application/msword',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 ];
                 if (!in_array($file['type'], $allowedTypes)) {
                     return Response::error('Tipe file tidak diizinkan', 400);
@@ -1176,7 +1174,8 @@ class ChatController extends Controller
 
                 // Fallback: simpan lokal jika host gratis tidak tersedia / gagal
                 if (empty($attachmentPath)) {
-    // Simpan di public/storage/messages agar bisa diakses via URL /storage/messages/*
+                    // Simpan di public/storage/messages agar bisa diakses
+// via URL /storage/messages/*
                     $uploadDir = PUBLIC_PATH
                         . DIRECTORY_SEPARATOR
                         . 'storage'
@@ -1223,15 +1222,15 @@ class ChatController extends Controller
             if ($conversation && $conversation['conversation_type'] === 'group') {
                 // Get member IDs untuk audit log
                 $pdo = $this->conversationModel->getPdo();
-                $stmt = $pdo->prepare("
+                $stmt = $pdo->prepare('
                     SELECT user_id FROM conversation_members
                     WHERE conversation_id = :conv_id
                     AND deleted_at IS NULL
                     AND user_id != :sender_id
-                ");
+                ');
                 $stmt->execute([':conv_id' => $conversationId, ':sender_id' => $userId]);
                 $members = $stmt->fetchAll();
-                $memberIds = array_map(fn($m) => (int)$m['user_id'], $members);
+                $memberIds = array_map(fn ($m) => (int) $m['user_id'], $members);
 
                 // Log audit: group message sent
                 $this->auditLog->logGroupMessage(
@@ -1245,7 +1244,7 @@ class ChatController extends Controller
 
             // Notify other members
             $this->notifyNewMessage($conversationId, $userId, $messageId);
-// Get message details untuk response
+            // Get message details untuk response
             $message = $this->messageModel->findById($messageId);
             return Response::json([
                 'success' => true,
@@ -1262,8 +1261,8 @@ class ChatController extends Controller
                     'reply_to' => $replyToData,
                     'attachment_path' => $this->resolveAttachmentUrl((string) $attachmentPath),
                     'attachment_mime_type' => $mimeType,
-                    'created_at' => date('c')
-                ]
+                    'created_at' => date('c'),
+                ],
             ], 201);
         } catch (Exception $e) {
             return Response::error('Error sending message: ' . $e->getMessage(), 500);
@@ -1273,7 +1272,7 @@ class ChatController extends Controller
     /**
      * DELETE /api/messages/{id}
      * Soft delete message
-*/
+     */
     public function deleteMessage($messageId)
     {
         $userId = $_SESSION['user']['id'];
@@ -1304,7 +1303,7 @@ class ChatController extends Controller
     /**
      * POST /api/messages/{id}/read
      * Mark message sebagai read
-*/
+     */
     public function markAsRead($messageId)
     {
         $userId = $_SESSION['user']['id'];
@@ -1362,7 +1361,7 @@ class ChatController extends Controller
                 $result[] = [
                 'id' => (int) $parts[0],
                 'nama_lengkap' => $parts[1],
-                'foto' => $fotoUrlResolved
+                'foto' => $fotoUrlResolved,
                 ];
             }
         }
@@ -1463,7 +1462,7 @@ class ChatController extends Controller
     /**
      * Upload image ke ImgBB (host gratis) jika IMGBB_API_KEY tersedia.
      * Return URL gambar jika sukses, null jika gagal / tidak tersedia.
-*/
+     */
     private function uploadImageToFreeHost(array $file): ?string
     {
         $apiKey = trim((string) ($_ENV['IMGBB_API_KEY'] ?? ''));
@@ -1513,7 +1512,7 @@ class ChatController extends Controller
         return $url !== '' ? $url : null;
     }
 
-    private function notifyNewMessage(int $conversationId, int $senderId, int $messageId)
+    private function notifyNewMessage(int $conversationId, int $senderId, int $messageId): void
     {
         // Get sender info
         $sender = $this->userModel->findById($senderId);
@@ -1525,16 +1524,16 @@ class ChatController extends Controller
 
         // Get all members
         $pdo = $this->conversationModel->getPdo();
-        $stmt = $pdo->prepare("
+        $stmt = $pdo->prepare('
             SELECT user_id FROM conversation_members
             WHERE conversation_id = :conv_id
             AND user_id != :sender_id
             AND deleted_at IS NULL
             AND left_at IS NULL
-        ");
+        ');
         $stmt->execute([
             ':conv_id' => $conversationId,
-            ':sender_id' => $senderId
+            ':sender_id' => $senderId,
         ]);
         $members = $stmt->fetchAll();
 
@@ -1596,13 +1595,13 @@ class ChatController extends Controller
     /**
      * GET /api/messages/unread-count
      * Get total unread messages count for current user
-*/
+     */
     public function getUnreadCount()
     {
         $userId = $_SESSION['user']['id'];
         try {
             $conversations = $this->conversationModel->getUserConversations($userId, 1000, 0);
-        // Get all conversations
+            // Get all conversations
 
             $totalUnread = 0;
             foreach ($conversations as $conv) {
@@ -1611,7 +1610,7 @@ class ChatController extends Controller
 
             return Response::json([
                 'success' => true,
-                'data' => ['total_unread' => $totalUnread]
+                'data' => ['total_unread' => $totalUnread],
             ]);
         } catch (Exception $e) {
             return Response::error('Error getting unread count: ' . $e->getMessage(), 500);

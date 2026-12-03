@@ -11,7 +11,7 @@
  * GET  /api/absensi/qr-generate/{siswa_id} — Generate QR code untuk siswa
  *
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../Helpers/QrCodeGenerator.php';
 class AbsensiQrController extends Controller
@@ -28,13 +28,13 @@ class AbsensiQrController extends Controller
      * Halaman QR Scanner untuk check-in absensi
      * Route: GET /absensi/qr-scanner
      * Untuk: Guru, Siswa (untuk self check-in)
-*/
+     */
     public function scanner(): void
     {
         $this->requireAuth();
         $user = $this->authUser();
         $userRole = $user['role'];
-// Guru bisa scan semua siswa, siswa hanya bisa self check-in
+        // Guru bisa scan semua siswa, siswa hanya bisa self check-in
         $data = [
             'title' => 'QR Check-in Absensi',
             'activePage' => 'absensi',
@@ -67,7 +67,7 @@ class AbsensiQrController extends Controller
      *     "status": "Hadir"
      *   }
      * }
-*/
+     */
     public function apiCheckIn(): void
     {
         $this->requireAuth();
@@ -89,19 +89,19 @@ class AbsensiQrController extends Controller
             return;
         }
 
-        $siswaId = (int)$matches[1];
+        $siswaId = (int) $matches[1];
         $tanggal = $matches[2];
         $user = $this->authUser();
         $userRole = $user['role'];
-// Validasi: siswa hanya bisa check-in dirinya sendiri
+        // Validasi: siswa hanya bisa check-in dirinya sendiri
         if ($userRole === 'siswa') {
             $currentSiswaId = $this->model->getSiswaIdFromUser($user['id'], 'siswa');
             if ($currentSiswaId !== $siswaId) {
-                                $this->json(
-                                    ['success' => false,
-                                    'message' => 'Anda hanya bisa check-in diri sendiri'],
-                                    403,
-                                );
+                $this->json(
+                    ['success' => false,
+                    'message' => 'Anda hanya bisa check-in diri sendiri'],
+                    403,
+                );
                 return;
             }
         }
@@ -112,7 +112,7 @@ class AbsensiQrController extends Controller
             $this->json([
                 'success' => false,
                 'message' => 'Anda sudah melakukan check-in hari ini',
-                'data' => $existingAbsensi
+                'data' => $existingAbsensi,
             ], 400);
             return;
         }
@@ -155,8 +155,8 @@ class AbsensiQrController extends Controller
                     'kelas' => $siswaDetail['nama_kelas'],
                     'tanggal' => $tanggal,
                     'waktu' => $waktuCheckIn,
-                    'status' => 'Hadir'
-                ]
+                    'status' => 'Hadir',
+                ],
             ]);
         } else {
             $this->json(['success' => false, 'message' => 'Gagal menyimpan absensi'], 500);
@@ -179,19 +179,19 @@ class AbsensiQrController extends Controller
      *     "tanggal": "2026-03-07"
      *   }
      * }
-*/
+     */
     public function apiGenerateQr(int $siswaId): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
-// Validate tanggal format
+        // Validate tanggal format
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
-                        $this->json(
-                            ['success' => false,
-                            'message' => 'Format tanggal tidak valid (Y-m-d)'],
-                            400,
-                        );
+            $this->json(
+                ['success' => false,
+                'message' => 'Format tanggal tidak valid (Y-m-d)'],
+                400,
+            );
             return;
         }
 
@@ -220,8 +220,8 @@ class AbsensiQrController extends Controller
                     'qr_data' => $qrData,
                     'siswa_id' => $siswaId,
                     'nama_siswa' => $siswa['nama_lengkap'],
-                    'tanggal' => $tanggal
-                ]
+                    'tanggal' => $tanggal,
+                ],
             ]);
         } catch (Exception $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 500);
@@ -235,20 +235,20 @@ class AbsensiQrController extends Controller
      * Query string: ?kelas_id=1&tanggal=2026-03-07&tahun_ajaran_id=1
      *
      * Response: Array of QR codes
-*/
+     */
     public function apiGenerateQrBulk(): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
-        $kelasId = (int)($_GET['kelas_id'] ?? 0);
-        $tahunAjaranId = (int)($_GET['tahun_ajaran_id'] ?? 0);
+        $kelasId = (int) ($_GET['kelas_id'] ?? 0);
+        $tahunAjaranId = (int) ($_GET['tahun_ajaran_id'] ?? 0);
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
         if (!$kelasId || !$tahunAjaranId) {
-                        $this->json(
-                            ['success' => false,
-                            'message' => 'kelas_id dan tahun_ajaran_id required'],
-                            400,
-                        );
+            $this->json(
+                ['success' => false,
+                'message' => 'kelas_id dan tahun_ajaran_id required'],
+                400,
+            );
             return;
         }
 
@@ -274,7 +274,7 @@ class AbsensiQrController extends Controller
                     ];
                 }
             } catch (Exception $e) {
-    // Skip jika gagal
+                // Skip jika gagal
                 continue;
             }
         }
@@ -282,7 +282,7 @@ class AbsensiQrController extends Controller
         $this->json([
             'success' => true,
             'total' => count($qrCodes),
-            'data' => $qrCodes
+            'data' => $qrCodes,
         ]);
     }
 
@@ -290,12 +290,12 @@ class AbsensiQrController extends Controller
      * Halaman untuk print QR codes dalam format A4 sheet
      * Route: GET /absensi/qr-print/{kelas_id}
      * Query: ?tanggal=2026-03-07&tahun_ajaran_id=1
-*/
+     */
     public function printQrCodes(int $kelasId): void
     {
         $this->requireAuth();
         $this->requireRole('admin', 'guru');
-        $tahunAjaranId = (int)($_GET['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($_GET['tahun_ajaran_id'] ?? 0);
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
         if (!$tahunAjaranId) {
             $this->redirect('/absensi');
@@ -306,7 +306,7 @@ class AbsensiQrController extends Controller
         $siswaList = $this->model->getSiswaByKelas($kelasId, $tahunAjaranId);
         $kelasModel = new KelasModel();
         $kelas = $kelasModel->findById($kelasId);
-// Generate QR codes
+        // Generate QR codes
         $qrCodes = [];
         foreach ($siswaList as $siswa) {
             $qrData = "siswa_{$siswa['id']}_{$tanggal}";

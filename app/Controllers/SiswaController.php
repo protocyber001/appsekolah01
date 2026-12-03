@@ -12,8 +12,7 @@
  * âœ“ Semua query via SiswaModel
  * âœ“ Semua output via view() atau Response::json()
  * ══════════════════════════════
-*/
-
+ */
 class SiswaController extends Controller
 {
     private SiswaModel $model;
@@ -27,7 +26,7 @@ class SiswaController extends Controller
     /**
      * Halaman daftar siswa
      * Route: GET /siswa
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
@@ -43,27 +42,27 @@ class SiswaController extends Controller
         $savedFilters = [
             'search' => $_SESSION['siswa_filter_search'] ?? '',
             'kelas_id' => $_SESSION['siswa_filter_kelas_id'] ?? 0,
-            'tahun_ajaran_id' => $_SESSION['siswa_filter_tahun_ajaran_id'] ?? 0
+            'tahun_ajaran_id' => $_SESSION['siswa_filter_tahun_ajaran_id'] ?? 0,
         ];
 
         $this->view('siswa/index', [
-            'title'           => 'Data Siswa',
-            'siswa'           => $siswaList,
-            'kelas'           => $kelasList,
-            'tahunAjaran'     => $tahunAjaranList,
+            'title' => 'Data Siswa',
+            'siswa' => $siswaList,
+            'kelas' => $kelasList,
+            'tahunAjaran' => $tahunAjaranList,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'savedFilters'    => $savedFilters,
-            'flash'           => $this->getFlash('success') ?? $this->getFlash('error'),
-            'breadcrumbs'     => [
-                ['label' => 'Data Siswa', 'url' => null]
-            ]
+            'savedFilters' => $savedFilters,
+            'flash' => $this->getFlash('success') ?? $this->getFlash('error'),
+            'breadcrumbs' => [
+                ['label' => 'Data Siswa', 'url' => null],
+            ],
         ], ['siswa']);
     }
 
     /**
      * Halaman form tambah siswa
      * Route: GET /siswa/tambah
-*/
+     */
     public function create(): void
     {
         $this->requireAuth();
@@ -74,42 +73,42 @@ class SiswaController extends Controller
             'kelas' => $kelasList,
             'breadcrumbs' => [
                 ['label' => 'Data Siswa', 'url' => url('/siswa')],
-                ['label' => 'Tambah Siswa', 'url' => null]
-            ]
+                ['label' => 'Tambah Siswa', 'url' => null],
+            ],
         ], ['siswa']);
     }
 
     /**
      * Proses simpan siswa baru
      * Route: POST /siswa/tambah atau POST /api/siswa
-*/
+     */
     public function store(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
-// Ambil data dari form
-        $namaLengkap    = trim($this->getPost('nama_lengkap', ''));
-        $email          = trim($this->getPost('email', ''));
-        $password       = $this->getPost('password', '');
-        $passwordConf   = $this->getPost('password_confirmation', '');
-        $nisn           = trim($this->getPost('nisn', ''));
-        $nis            = trim($this->getPost('nis', ''));
-        $jenisKelamin   = $this->getPost('jenis_kelamin', '');
-        $tempatLahir    = trim($this->getPost('tempat_lahir', ''));
-        $tanggalLahir   = $this->getPost('tanggal_lahir', '');
-        $agama          = $this->getPost('agama', '');
-        $noHp           = trim($this->getPost('no_hp', ''));
-        $namaAyah       = trim($this->getPost('nama_ayah', ''));
-        $namaIbu        = trim($this->getPost('nama_ibu', ''));
-        $pekerjaanAyah  = trim($this->getPost('pekerjaan_ayah', ''));
-        $pekerjaanIbu   = trim($this->getPost('pekerjaan_ibu', ''));
-        $noHpOrtu       = trim($this->getPost('no_hp_ortu', ''));
-        $alamat         = trim($this->getPost('alamat', ''));
-        $kelasId        = (int) $this->getPost('kelas_id', 0);
-        $tanggalMasuk   = $this->getPost('tanggal_masuk', date('Y-m-d'));
-        $status         = $this->getPost('status', 'aktif');
-// Validasi server-side
+        // Ambil data dari form
+        $namaLengkap = trim($this->getPost('nama_lengkap', ''));
+        $email = trim($this->getPost('email', ''));
+        $password = $this->getPost('password', '');
+        $passwordConf = $this->getPost('password_confirmation', '');
+        $nisn = trim($this->getPost('nisn', ''));
+        $nis = trim($this->getPost('nis', ''));
+        $jenisKelamin = $this->getPost('jenis_kelamin', '');
+        $tempatLahir = trim($this->getPost('tempat_lahir', ''));
+        $tanggalLahir = $this->getPost('tanggal_lahir', '');
+        $agama = $this->getPost('agama', '');
+        $noHp = trim($this->getPost('no_hp', ''));
+        $namaAyah = trim($this->getPost('nama_ayah', ''));
+        $namaIbu = trim($this->getPost('nama_ibu', ''));
+        $pekerjaanAyah = trim($this->getPost('pekerjaan_ayah', ''));
+        $pekerjaanIbu = trim($this->getPost('pekerjaan_ibu', ''));
+        $noHpOrtu = trim($this->getPost('no_hp_ortu', ''));
+        $alamat = trim($this->getPost('alamat', ''));
+        $kelasId = (int) $this->getPost('kelas_id', 0);
+        $tanggalMasuk = $this->getPost('tanggal_masuk', date('Y-m-d'));
+        $status = $this->getPost('status', 'aktif');
+        // Validasi server-side
         $errors = [];
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
             $errors['nama_lengkap'] = 'Nama lengkap minimal 3 karakter.';
@@ -118,7 +117,7 @@ class SiswaController extends Controller
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Email tidak valid.';
         } else {
-        // Cek email sudah dipakai â€” via Model
+            // Cek email sudah dipakai â€” via Model
             if ($this->model->isEmailExists($email)) {
                 $errors['email'] = 'Email sudah digunakan.';
             }
@@ -159,7 +158,7 @@ class SiswaController extends Controller
         if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
             $fotoUpload = $this->handleFotoUpload($_FILES['foto']);
             if (is_array($fotoUpload)) {
-        // Ada error
+                // Ada error
                 $errors['foto'] = $fotoUpload['error'];
             } else {
                 $fotoFilename = $fotoUpload;
@@ -178,32 +177,32 @@ class SiswaController extends Controller
 
         // Hash password
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
-// Siapkan data
+        // Siapkan data
         $data = [
-            'email'          => $email,
-            'password'       => $passwordHash,
-            'nama_lengkap'   => $namaLengkap,
-            'nisn'           => $nisn,
-            'nis'            => $nis,
-            'jenis_kelamin'  => $jenisKelamin,
-            'tempat_lahir'   => $tempatLahir,
-            'tanggal_lahir'  => $tanggalLahir,
-            'agama'          => $agama,
-            'no_hp'          => $noHp,
-            'nama_ayah'      => $namaAyah,
-            'nama_ibu'       => $namaIbu,
+            'email' => $email,
+            'password' => $passwordHash,
+            'nama_lengkap' => $namaLengkap,
+            'nisn' => $nisn,
+            'nis' => $nis,
+            'jenis_kelamin' => $jenisKelamin,
+            'tempat_lahir' => $tempatLahir,
+            'tanggal_lahir' => $tanggalLahir,
+            'agama' => $agama,
+            'no_hp' => $noHp,
+            'nama_ayah' => $namaAyah,
+            'nama_ibu' => $namaIbu,
             'pekerjaan_ayah' => $pekerjaanAyah,
-            'pekerjaan_ibu'  => $pekerjaanIbu,
-            'no_hp_ortu'     => $noHpOrtu,
-            'alamat'         => $alamat,
-            'foto'           => $fotoFilename,
-            'kelas_id'       => $kelasId,
-            'tanggal_masuk'  => $tanggalMasuk,
-            'status'         => $status
+            'pekerjaan_ibu' => $pekerjaanIbu,
+            'no_hp_ortu' => $noHpOrtu,
+            'alamat' => $alamat,
+            'foto' => $fotoFilename,
+            'kelas_id' => $kelasId,
+            'tanggal_masuk' => $tanggalMasuk,
+            'status' => $status,
         ];
         try {
             $siswaId = $this->model->createSiswa($data);
-        // Log siswa creation
+            // Log siswa creation
             ActivityLogger::created('siswa', $siswaId, $data);
             if ($this->isAjaxRequest()) {
                 Response::success('Siswa berhasil ditambahkan.', ['id' => $siswaId], 201);
@@ -212,7 +211,7 @@ class SiswaController extends Controller
                 $this->redirect('/siswa');
             }
         } catch (Exception $e) {
-            error_log("SiswaController::store error: " . $e->getMessage());
+            error_log('SiswaController::store error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan data siswa.', 500);
             } else {
@@ -225,7 +224,7 @@ class SiswaController extends Controller
     /**
      * Halaman detail siswa
      * Route: GET /siswa/{id}
-*/
+     */
     public function show(int $id): void
     {
         $this->requireAuth();
@@ -241,15 +240,15 @@ class SiswaController extends Controller
             'siswa' => $siswa,
             'breadcrumbs' => [
                 ['label' => 'Data Siswa', 'url' => url('/siswa')],
-                ['label' => htmlspecialchars($siswa['nama_lengkap']), 'url' => null]
-            ]
+                ['label' => htmlspecialchars($siswa['nama_lengkap']), 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Halaman form edit siswa
      * Route: GET /siswa/{id}/edit
-*/
+     */
     public function edit(int $id): void
     {
         $this->requireAuth();
@@ -267,15 +266,15 @@ class SiswaController extends Controller
             'kelas' => $kelasList,
             'breadcrumbs' => [
                 ['label' => 'Data Siswa', 'url' => url('/siswa')],
-                ['label' => 'Edit: ' . htmlspecialchars($siswa['nama_lengkap']), 'url' => null]
-            ]
+                ['label' => 'Edit: ' . htmlspecialchars($siswa['nama_lengkap']), 'url' => null],
+            ],
         ], ['siswa']);
     }
 
     /**
      * Proses update data siswa
      * Route: POST /siswa/{id}/edit
-*/
+     */
     public function update(int $id): void
     {
         $this->requireAuth();
@@ -292,39 +291,39 @@ class SiswaController extends Controller
         }
 
         // Ambil data dari form
-        $namaLengkap    = trim($this->getPost('nama_lengkap', ''));
-        $email          = trim($this->getPost('email', ''));
-        $password       = $this->getPost('password', '');
-// opsional
-        $passwordConf   = $this->getPost('password_confirmation', '');
-        $nisn           = trim($this->getPost('nisn', ''));
-        $nis            = trim($this->getPost('nis', ''));
-        $jenisKelamin   = $this->getPost('jenis_kelamin', '');
-        $tempatLahir    = trim($this->getPost('tempat_lahir', ''));
-        $tanggalLahir   = $this->getPost('tanggal_lahir', '');
-        $agama          = $this->getPost('agama', '');
-        $noHp           = trim($this->getPost('no_hp', ''));
-        $namaAyah       = trim($this->getPost('nama_ayah', ''));
-        $namaIbu        = trim($this->getPost('nama_ibu', ''));
-        $pekerjaanAyah  = trim($this->getPost('pekerjaan_ayah', ''));
-        $pekerjaanIbu   = trim($this->getPost('pekerjaan_ibu', ''));
-        $noHpOrtu       = trim($this->getPost('no_hp_ortu', ''));
-        $alamat         = trim($this->getPost('alamat', ''));
-        $kelasId        = (int) $this->getPost('kelas_id', 0);
-        $tanggalMasuk   = $this->getPost('tanggal_masuk', $siswa['tanggal_masuk']);
-        $status         = $this->getPost('status', $siswa['status']);
+        $namaLengkap = trim($this->getPost('nama_lengkap', ''));
+        $email = trim($this->getPost('email', ''));
+        $password = $this->getPost('password', '');
+        // opsional
+        $passwordConf = $this->getPost('password_confirmation', '');
+        $nisn = trim($this->getPost('nisn', ''));
+        $nis = trim($this->getPost('nis', ''));
+        $jenisKelamin = $this->getPost('jenis_kelamin', '');
+        $tempatLahir = trim($this->getPost('tempat_lahir', ''));
+        $tanggalLahir = $this->getPost('tanggal_lahir', '');
+        $agama = $this->getPost('agama', '');
+        $noHp = trim($this->getPost('no_hp', ''));
+        $namaAyah = trim($this->getPost('nama_ayah', ''));
+        $namaIbu = trim($this->getPost('nama_ibu', ''));
+        $pekerjaanAyah = trim($this->getPost('pekerjaan_ayah', ''));
+        $pekerjaanIbu = trim($this->getPost('pekerjaan_ibu', ''));
+        $noHpOrtu = trim($this->getPost('no_hp_ortu', ''));
+        $alamat = trim($this->getPost('alamat', ''));
+        $kelasId = (int) $this->getPost('kelas_id', 0);
+        $tanggalMasuk = $this->getPost('tanggal_masuk', $siswa['tanggal_masuk']);
+        $status = $this->getPost('status', $siswa['status']);
 
         // LOCATION CODES — Tempat Lahir & Alamat
-        $provinsiLahirCode      = trim($this->getPost('provinsi_lahir_code', ''));
-        $kabupatenLahirCode     = trim($this->getPost('kabupaten_lahir_code', ''));
-        $kecamatanLahirCode     = trim($this->getPost('kecamatan_lahir_code', ''));
-        $desaLahirCode          = trim($this->getPost('desa_lahir_code', ''));
-        $provinsiAlamatCode     = trim($this->getPost('provinsi_alamat_code', ''));
-        $kabupatenAlamatCode    = trim($this->getPost('kabupaten_alamat_code', ''));
-        $kecamatanAlamatCode    = trim($this->getPost('kecamatan_alamat_code', ''));
-        $desaAlamatCode         = trim($this->getPost('desa_alamat_code', ''));
+        $provinsiLahirCode = trim($this->getPost('provinsi_lahir_code', ''));
+        $kabupatenLahirCode = trim($this->getPost('kabupaten_lahir_code', ''));
+        $kecamatanLahirCode = trim($this->getPost('kecamatan_lahir_code', ''));
+        $desaLahirCode = trim($this->getPost('desa_lahir_code', ''));
+        $provinsiAlamatCode = trim($this->getPost('provinsi_alamat_code', ''));
+        $kabupatenAlamatCode = trim($this->getPost('kabupaten_alamat_code', ''));
+        $kecamatanAlamatCode = trim($this->getPost('kecamatan_alamat_code', ''));
+        $desaAlamatCode = trim($this->getPost('desa_alamat_code', ''));
 
-// Validasi
+        // Validasi
         $errors = [];
         if (empty($namaLengkap) || strlen($namaLengkap) < 3) {
             $errors['nama_lengkap'] = 'Nama lengkap minimal 3 karakter.';
@@ -333,7 +332,7 @@ class SiswaController extends Controller
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Email tidak valid.';
         } else {
-        // Cek email sudah dipakai user lain â€” via Model
+            // Cek email sudah dipakai user lain â€” via Model
             if ($this->model->isEmailExists($email, $siswa['user_id'])) {
                 $errors['email'] = 'Email sudah digunakan user lain.';
             }
@@ -381,7 +380,7 @@ class SiswaController extends Controller
             if (is_array($fotoUpload)) {
                 $errors['foto'] = $fotoUpload['error'];
             } else {
-    // Hapus foto lama
+                // Hapus foto lama
                 if (!empty($siswa['foto'])) {
                     $oldFoto = UPLOAD_PATH . '/foto_siswa/' . $siswa['foto'];
                     if (file_exists($oldFoto)) {
@@ -396,72 +395,71 @@ class SiswaController extends Controller
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
                 return;
-            } else {
-                $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
-                $this->redirect('/siswa/' . $id . '/edit');
-                return;
             }
+            $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
+            $this->redirect('/siswa/' . $id . '/edit');
+            return;
         }
 
         // Siapkan data
         $siswaData = [
-            'nisn'                  => $nisn,
-            'nis'                   => $nis,
-            'jenis_kelamin'         => $jenisKelamin,
-            'tempat_lahir'          => $tempatLahir,
-            'tanggal_lahir'         => $tanggalLahir,
-            'agama'                 => $agama,
-            'no_hp'                 => $noHp,
-            'nama_ayah'             => $namaAyah,
-            'nama_ibu'              => $namaIbu,
-            'pekerjaan_ayah'        => $pekerjaanAyah,
-            'pekerjaan_ibu'         => $pekerjaanIbu,
-            'no_hp_ortu'            => $noHpOrtu,
-            'alamat'                => $alamat,
-            'kelas_id'              => $kelasId,
-            'tanggal_masuk'         => $tanggalMasuk,
-            'status'                => $status,
+            'nisn' => $nisn,
+            'nis' => $nis,
+            'jenis_kelamin' => $jenisKelamin,
+            'tempat_lahir' => $tempatLahir,
+            'tanggal_lahir' => $tanggalLahir,
+            'agama' => $agama,
+            'no_hp' => $noHp,
+            'nama_ayah' => $namaAyah,
+            'nama_ibu' => $namaIbu,
+            'pekerjaan_ayah' => $pekerjaanAyah,
+            'pekerjaan_ibu' => $pekerjaanIbu,
+            'no_hp_ortu' => $noHpOrtu,
+            'alamat' => $alamat,
+            'kelas_id' => $kelasId,
+            'tanggal_masuk' => $tanggalMasuk,
+            'status' => $status,
             // Location codes
-            'provinsi_lahir_code'   => $provinsiLahirCode ?: null,
-            'kabupaten_lahir_code'  => $kabupatenLahirCode ?: null,
-            'kecamatan_lahir_code'  => $kecamatanLahirCode ?: null,
-            'desa_lahir_code'       => $desaLahirCode ?: null,
-            'provinsi_alamat_code'  => $provinsiAlamatCode ?: null,
+            'provinsi_lahir_code' => $provinsiLahirCode ?: null,
+            'kabupaten_lahir_code' => $kabupatenLahirCode ?: null,
+            'kecamatan_lahir_code' => $kecamatanLahirCode ?: null,
+            'desa_lahir_code' => $desaLahirCode ?: null,
+            'provinsi_alamat_code' => $provinsiAlamatCode ?: null,
             'kabupaten_alamat_code' => $kabupatenAlamatCode ?: null,
             'kecamatan_alamat_code' => $kecamatanAlamatCode ?: null,
-            'desa_alamat_code'      => $desaAlamatCode ?: null
+            'desa_alamat_code' => $desaAlamatCode ?: null,
         ];
         if ($fotoFilename !== null) {
             $siswaData['foto'] = $fotoFilename;
         }
 
         $userData = [
-            'email'        => $email,
-            'nama_lengkap' => $namaLengkap
+            'email' => $email,
+            'nama_lengkap' => $namaLengkap,
         ];
         if (!empty($password)) {
             $userData['password'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         }
 
         try {
-// Get old data for audit trail
+            // Get old data for audit trail
             $oldSiswa = $this->model->findByIdWithDetail($id);
             $this->model->updateSiswa($id, $siswaData, $userData);
-// Combine all update data for logging
+            // Combine all update data for logging
             $allUpdateData = array_merge($siswaData, $userData);
             $allOldData = $oldSiswa;
-// Has full detail including user fields
+            // Has full detail including user fields
             ActivityLogger::updated('siswa', $id, $allOldData, $allUpdateData);
             if ($this->isAjaxRequest()) {
                 Response::success('Data siswa berhasil diperbarui.', [
-                    'redirect' => url('/siswa/' . $id)
+                    'redirect' => url('/siswa/' . $id),
                 ]);
             } else {
                 $_SESSION['flash_success'] = 'Data siswa berhasil diperbarui.';
                 $this->redirect('/siswa/' . $id);
             }
         } catch (Exception $e) {
-            error_log("SiswaController::update error: " . $e->getMessage());
+            error_log('SiswaController::update error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui data siswa.', 500);
             } else {
@@ -474,68 +472,63 @@ class SiswaController extends Controller
     /**
      * Soft delete siswa (pindah ke Gudang)
      * Route: POST /siswa/{id}/hapus
-*/
+     */
     public function destroy(int $id): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
         $this->validateCsrf();
         try {
-        // Ambil data siswa dulu untuk nama di response
+            // Ambil data siswa dulu untuk nama di response
             $siswa = $this->model->findByIdWithDetail($id);
             if (!$siswa) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Siswa tidak ditemukan.');
                     return;
-                } else {
-                    $_SESSION['flash_error'] = 'Siswa tidak ditemukan.';
-                    $this->redirect('/siswa');
-                    return;
                 }
+                $_SESSION['flash_error'] = 'Siswa tidak ditemukan.';
+                $this->redirect('/siswa');
+                return;
             }
 
             $namaSiswa = $siswa['nama_lengkap'] ?? 'Siswa';
-        // Soft delete siswa (foto TIDAK dihapus dari storage)
+            // Soft delete siswa (foto TIDAK dihapus dari storage)
             $result = $this->model->deleteSiswa($id);
             if ($result) {
-    // Log soft delete to gudang
+                // Log soft delete to gudang
                 ActivityLogger::deleted('siswa', $id, $namaSiswa);
                 if ($this->isAjaxRequest()) {
                     Response::success('Siswa ' . $namaSiswa . 'dipindahkan ke Gudang. Data dapat '
                         . 'dikembalikan kapan saja.');
                     return;
-                } else {
-                    $_SESSION['flash_success'] = "Siswa {$namaSiswa} dipindahkan ke Gudang.";
-                    $this->redirect('/siswa');
-                    return;
                 }
-            } else {
-                if ($this->isAjaxRequest()) {
-                            Response::error('Gagal memindahkan siswa ke Gudang.', 500);
-                            return;
-                } else {
-                        $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
-                        $this->redirect('/siswa');
-                        return;
-                }
-            }
-        } catch (Exception $e) {
-            error_log("SiswaController::destroy error: " . $e->getMessage());
-            if ($this->isAjaxRequest()) {
-                Response::error('Gagal memindahkan siswa ke Gudang.', 500);
-                return;
-            } else {
-                $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
+                $_SESSION['flash_success'] = "Siswa {$namaSiswa} dipindahkan ke Gudang.";
                 $this->redirect('/siswa');
                 return;
             }
+            if ($this->isAjaxRequest()) {
+                Response::error('Gagal memindahkan siswa ke Gudang.', 500);
+                return;
+            }
+            $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
+            $this->redirect('/siswa');
+            return;
+        } catch (Exception $e) {
+            error_log('SiswaController::destroy error: ' . $e->getMessage());
+            if ($this->isAjaxRequest()) {
+                Response::error('Gagal memindahkan siswa ke Gudang.', 500);
+                return;
+            }
+            $_SESSION['flash_error'] = 'Gagal memindahkan siswa ke Gudang.';
+            $this->redirect('/siswa');
+            return;
         }
     }
 
     /**
      * Restore siswa dari Gudang
      * Route: POST /siswa/{id}/restore
-*/
+     */
     public function restore(int $id): void
     {
         $this->requireAuth();
@@ -547,55 +540,51 @@ class SiswaController extends Controller
                 if ($this->isAjaxRequest()) {
                     Response::success('Siswa berhasil dikembalikan dari Gudang.');
                     return;
-                } else {
-                    $_SESSION['flash_success'] = 'Siswa berhasil dikembalikan dari Gudang.';
-                    $this->redirect('/siswa');
-                    return;
                 }
-            } else {
-                if ($this->isAjaxRequest()) {
-                    Response::notFound('Siswa tidak ditemukan di Gudang.');
-                    return;
-                } else {
-                    $_SESSION['flash_error'] = 'Siswa tidak ditemukan di Gudang.';
-                    $this->redirect('/siswa');
-                    return;
-                }
-            }
-        } catch (Exception $e) {
-            error_log("SiswaController::restore error: " . $e->getMessage());
-            if ($this->isAjaxRequest()) {
-                Response::error('Gagal mengembalikan siswa.', 500);
-                return;
-            } else {
-                $_SESSION['flash_error'] = 'Gagal mengembalikan siswa.';
+                $_SESSION['flash_success'] = 'Siswa berhasil dikembalikan dari Gudang.';
                 $this->redirect('/siswa');
                 return;
             }
+            if ($this->isAjaxRequest()) {
+                Response::notFound('Siswa tidak ditemukan di Gudang.');
+                return;
+            }
+            $_SESSION['flash_error'] = 'Siswa tidak ditemukan di Gudang.';
+            $this->redirect('/siswa');
+            return;
+        } catch (Exception $e) {
+            error_log('SiswaController::restore error: ' . $e->getMessage());
+            if ($this->isAjaxRequest()) {
+                Response::error('Gagal mengembalikan siswa.', 500);
+                return;
+            }
+            $_SESSION['flash_error'] = 'Gagal mengembalikan siswa.';
+            $this->redirect('/siswa');
+            return;
         }
     }
 
     /**
      * API: Daftar siswa (JSON untuk AJAX)
      * Route: GET /api/siswa
-*/
+     */
     public function apiIndex(): void
     {
         $this->requireAuth();
         try {
-            $search                = $this->getQuery('search', '');
-            $kelasId               = (int) $this->getQuery('kelas_id', 0);
-            $tahunAjaranId         = (int) $this->getQuery('tahun_ajaran_id', 0);
-            $excludeTahunAjaranId  = (int) $this->getQuery('exclude_tahun_ajaran_id', 0);
-            $page                  = max(1, (int) $this->getQuery('page', 1));
-            $perPage               = max(1, min(100, (int) $this->getQuery('per_page', 10)));
+            $search = $this->getQuery('search', '');
+            $kelasId = (int) $this->getQuery('kelas_id', 0);
+            $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
+            $excludeTahunAjaranId = (int) $this->getQuery('exclude_tahun_ajaran_id', 0);
+            $page = max(1, (int) $this->getQuery('page', 1));
+            $perPage = max(1, min(100, (int) $this->getQuery('per_page', 10)));
 
             // Simpan filter state ke session
             $_SESSION['siswa_filter_search'] = $search;
             $_SESSION['siswa_filter_kelas_id'] = $kelasId;
             $_SESSION['siswa_filter_tahun_ajaran_id'] = $tahunAjaranId;
 
-        // Fetch data with SQL-level filtering
+            // Fetch data with SQL-level filtering
             if (!empty($search)) {
                 $data = $this->model->search($search, $kelasId, $tahunAjaranId);
             } elseif ($kelasId > 0) {
@@ -608,7 +597,7 @@ class SiswaController extends Controller
             if ($excludeTahunAjaranId > 0) {
                 $data = $this->model->excludeByTahunAjaran($data, $excludeTahunAjaranId);
                 $data = array_values($data);
-            // Re-index array
+                // Re-index array
             }
 
             // Deduplicate siswa (jika ada multiple entries untuk tahun ajaran berbeda)
@@ -619,7 +608,7 @@ class SiswaController extends Controller
                 if (!isset($seen[$siswaId])) {
                     $seen[$siswaId] = true;
                     $deduped[] = $siswa;
-        // Ambil first entry saja
+                    // Ambil first entry saja
                 }
             }
             $data = $deduped;
@@ -666,7 +655,7 @@ class SiswaController extends Controller
         // Generate nama file unik
         $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = 'siswa_' . time() . '_' . uniqid() . '.' . $ext;
-// Pastikan folder ada
+        // Pastikan folder ada
         $uploadDir = UPLOAD_PATH . '/foto_siswa';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);
@@ -685,7 +674,7 @@ class SiswaController extends Controller
      * API: Update tahun ajaran untuk siswa (single atau bulk)
      * POST: /api/siswa/tahun-ajaran
      * Body: { siswa_id: [array atau single], tahun_ajaran_id: int }
-*/
+     */
     public function apiUpdateTahunAjaran(): void
     {
         $this->requireAuth();
@@ -699,7 +688,7 @@ class SiswaController extends Controller
 
             $siswaIds = $data['siswa_id'];
             $tahunAjaranId = (int) $data['tahun_ajaran_id'];
-        // Convert ke array jika single value
+            // Convert ke array jika single value
             if (!is_array($siswaIds)) {
                 $siswaIds = [(int) $siswaIds];
             } else {
@@ -714,23 +703,23 @@ class SiswaController extends Controller
             // Update siswa_kelas : hapus record lama dan insert baru (per siswa per tahun ajaran)
             $updated = 0;
             foreach ($siswaIds as $siswaId) {
-            // Cek apakah siswa dapat kelas
-                        $siswaDetail = $this->model->findById($siswaId);
+                // Cek apakah siswa dapat kelas
+                $siswaDetail = $this->model->findById($siswaId);
                 if (!$siswaDetail) {
                     continue;
-        // Skip jika siswa tidak ditemukan
+                    // Skip jika siswa tidak ditemukan
                 }
 
-            // Cari kelas siswa dari siswa_kelas (tahun ajaran manapun)
+                // Cari kelas siswa dari siswa_kelas (tahun ajaran manapun)
                 $kelasDetail = $this->model->getKelasBySiswaId($siswaId);
                 if (!$kelasDetail) {
                     continue;
-    // Skip jika siswa belum punya kelas
+                    // Skip jika siswa belum punya kelas
                 }
 
-            // Hapus record siswa_kelas lama untuk tahun ajaran ini
+                // Hapus record siswa_kelas lama untuk tahun ajaran ini
                 $this->model->deleteSiswaKelas($siswaId, $tahunAjaranId);
-// Insert baru
+                // Insert baru
                 $result = $this->model->insertSiswaKelas(
                     $siswaId,
                     $kelasDetail['kelas_id'],
@@ -743,7 +732,7 @@ class SiswaController extends Controller
 
             Response::success("Berhasil update {$updated} siswa ke tahun ajaran baru", [
                 'updated' => $updated,
-                'total' => count($siswaIds)
+                'total' => count($siswaIds),
             ]);
         } catch (\Exception $e) {
             error_log('SiswaController::apiUpdateTahunAjaran error: ' . $e->getMessage());

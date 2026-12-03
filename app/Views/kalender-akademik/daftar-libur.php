@@ -4,7 +4,6 @@
  * kalender-akademik/daftar-libur.php — Manajemen hari libur
  * Variables: $tahunAjaranAktif, $tahunAjaranId, $daftarTahunAjaran, $daftarLibur, $liburByJenis
  */
-
 ?>
 
 <div class="container-fluid mt-4">
@@ -27,9 +26,9 @@
             <select id="tahunAjaranFilter" class="form-control" onchange="filterByTahunAjaran()">
                 <?php foreach ($daftarTahunAjaran as $ta) :
                     ?>
-                <option value="<?= $ta['id'] ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> 
-                    (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>)
+                <option value="<?= $ta['id']; ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : ''; ?>>
+                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> 
+                    (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?>)
                 </option>
                     <?php
                 endforeach; ?>
@@ -73,34 +72,33 @@
                     <tbody>
                         <?php
                         $libursNasional = $liburByJenis['nasional'] ?? [];
-                        if (empty($libursNasional)) :
-                            ?>
+if (empty($libursNasional)) :
+    ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada hari libur nasional
                             </td>
                         </tr>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <?php foreach ($libursNasional as $libur) :
                                 ?>
                             <tr>
                                 <td>
-                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
+                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])); ?></strong>
                                 </td>
-                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?></td>
+                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?></td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES) ?>
+                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES); ?>
                                     </small>
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-warning" 
-                                        onclick="editLibur(<?= $libur['id'] ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?>', '<?= $libur['tanggal'] ?>', '<?= $libur['jenis'] ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES) ?>')">
+                                        onclick="editLibur(<?= $libur['id']; ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?>', '<?= $libur['tanggal']; ?>', '<?= $libur['jenis']; ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES); ?>')">
                                         ✏️ Edit
                                     </button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id'] ?>)">
+                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id']; ?>)">
                                         🗑️ Hapus
                                     </button>
                                 </td>
@@ -108,7 +106,7 @@
                                 <?php
                             endforeach; ?>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -128,35 +126,34 @@
                     </thead>
                     <tbody>
                         <?php
-                        $libursLokal = $liburByJenis['lokal'] ?? [];
-                        if (empty($libursLokal)) :
-                            ?>
+                            $libursLokal = $liburByJenis['lokal'] ?? [];
+if (empty($libursLokal)) :
+    ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada hari libur lokal
                             </td>
                         </tr>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <?php foreach ($libursLokal as $libur) :
                                 ?>
                             <tr>
                                 <td>
-                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
+                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])); ?></strong>
                                 </td>
-                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?></td>
+                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?></td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES) ?>
+                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES); ?>
                                     </small>
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-warning" 
-                                        onclick="editLibur(<?= $libur['id'] ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?>', '<?= $libur['tanggal'] ?>', '<?= $libur['jenis'] ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES) ?>')">
+                                        onclick="editLibur(<?= $libur['id']; ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?>', '<?= $libur['tanggal']; ?>', '<?= $libur['jenis']; ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES); ?>')">
                                         ✏️ Edit
                                     </button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id'] ?>)">
+                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id']; ?>)">
                                         🗑️ Hapus
                                     </button>
                                 </td>
@@ -164,7 +161,7 @@
                                 <?php
                             endforeach; ?>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -184,35 +181,34 @@
                     </thead>
                     <tbody>
                         <?php
-                        $liburSekolah = $liburByJenis['sekolah'] ?? [];
-                        if (empty($liburSekolah)) :
-                            ?>
+                            $liburSekolah = $liburByJenis['sekolah'] ?? [];
+if (empty($liburSekolah)) :
+    ?>
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">
                                 Tidak ada cuti sekolah
                             </td>
                         </tr>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <?php foreach ($liburSekolah as $libur) :
                                 ?>
                             <tr>
                                 <td>
-                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])) ?></strong>
+                                    <strong><?= date('d M Y', strtotime($libur['tanggal'])); ?></strong>
                                 </td>
-                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?></td>
+                                <td><?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?></td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES) ?>
+                                        <?= htmlspecialchars($libur['keterangan'] ?? '-', ENT_QUOTES); ?>
                                     </small>
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-warning" 
-                                        onclick="editLibur(<?= $libur['id'] ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES) ?>', '<?= $libur['tanggal'] ?>', '<?= $libur['jenis'] ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES) ?>')">
+                                        onclick="editLibur(<?= $libur['id']; ?>, '<?= htmlspecialchars($libur['nama'], ENT_QUOTES); ?>', '<?= $libur['tanggal']; ?>', '<?= $libur['jenis']; ?>', '<?= htmlspecialchars($libur['keterangan'] ?? '', ENT_QUOTES); ?>')">
                                         ✏️ Edit
                                     </button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id'] ?>)">
+                                    <button class="btn btn-sm btn-danger" onclick="deleteLibur(<?= $libur['id']; ?>)">
                                         🗑️ Hapus
                                     </button>
                                 </td>
@@ -220,7 +216,7 @@
                                 <?php
                             endforeach; ?>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -238,7 +234,7 @@
             </div>
             <div class="modal-body">
                 <form id="tambahLiburForm">
-                    <input type="hidden" name="tahun_ajaran_id" value="<?= $tahunAjaranId ?>">
+                    <input type="hidden" name="tahun_ajaran_id" value="<?= $tahunAjaranId; ?>">
 
                     <div class="mb-3">
                         <label class="form-label">Nama Hari Libur</label>
@@ -323,7 +319,7 @@
 </div>
 
 <script>
-    const tahunAjaranId = <?= $tahunAjaranId ?>;
+    const tahunAjaranId = <?= $tahunAjaranId; ?>;
 
     document.getElementById('tambahLiburForm').addEventListener('submit', function(e) {
         e.preventDefault();
