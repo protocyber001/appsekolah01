@@ -45,8 +45,9 @@ class ActivityLogger
     /**
      * Log aksi generic ke activity_log
      *
-     * @param string $aksi       Enum: login, logout, create, update, soft_delete, restore, export,
-     * purge
+     * @param string $aksi       Aksi audit. Enum kanonik: login, logout, create, update,
+     * soft_delete, restore, export, purge. Aksi lain TETAP dicatat setelah dinormalisasi
+     * ke snake_case (tidak ada audit trail yang dibuang diam-diam).
      * @param string $modul      Nama modul: siswa, guru, nilai, absensi, spp, dsb
      * @param int|null $recordId ID dari record yang diakses (null untuk login/logout)
      * @param array|null $dataLama Data sebelum perubahan (untuk update/delete)
@@ -64,7 +65,15 @@ class ActivityLogger
         string $keterangan = '',
     ): void {
         try {
-            // Validasi aksi
+            // Normalisasi & validasi aksi
+            $aksi = strtolower(trim($aksi));
+            if ($aksi === '') {
+                return;
+                // Fail silently untuk aksi kosong
+            }
+
+            // Enum kanonik (dipakai untuk filter laporan). Aksi di luar daftar ini
+            // tetap dicatat setelah dinormalisasi ke snake_case.
             $validAksi = [
                 'login',
                 'logout',
@@ -75,9 +84,12 @@ class ActivityLogger
                 'export',
                 'purge',
             ];
-            if (!in_array($aksi, $validAksi)) {
-                return;
-                // Fail silently untuk aksi invalid
+            if (!in_array($aksi, $validAksi, true)) {
+                $aksi = trim((string) preg_replace('/[^a-z0-9]+/', '_', $aksi), '_');
+                if ($aksi === '') {
+                    return;
+                    // Fail silently jika hasil normalisasi kosong
+                }
             }
 
             // Ambil koneksi PDO

@@ -36,10 +36,21 @@ function activity_log(
         // Konversi metadata ke JSON jika ada
         $metadataJson = $metadata ? json_encode($metadata, JSON_UNESCAPED_UNICODE) : null;
 
-        // Log ke file atau database (opsional)
+        // Log ke file (audit ringan)
         $timestamp = date('Y-m-d H:i:s');
         error_log('[' . $timestamp . '] ACTION: ' . $action . '| MODULE: ' . $module . '| ENTITY: '
             . $entityId . '| USER: ' . $userId . '(' . $userRole . ') | IP: ' . $ipAddress);
+
+        // Persist ke tabel activity_log (audit trail permanen) via ActivityLogger.
+        // oldValue/newValue (string) dibungkus agar sesuai kolom data_lama/data_baru.
+        ActivityLogger::log(
+            $action,
+            $module,
+            $entityId,
+            $oldValue !== null ? ['nilai' => $oldValue] : null,
+            $newValue !== null ? ['nilai' => $newValue] : null,
+            $metadata !== null ? (string) json_encode($metadata, JSON_UNESCAPED_UNICODE) : ''
+        );
     } catch (Exception $e) {
         error_log('Activity log error: ' . $e->getMessage());
     }

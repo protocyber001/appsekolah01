@@ -41,6 +41,19 @@ class AdminController
         // Simpan sesi admin yang asli
         $_SESSION['original_user'] = $_SESSION['user'];
 
+        // Audit trail: catat SEBELUM sesi ditukar agar tercatat sebagai admin
+        ActivityLogger::log(
+            'impersonate_start',
+            'user',
+            (int) ($targetUser['id'] ?? 0),
+            null,
+            [
+                'target_email' => $targetUser['email'] ?? '',
+                'target_role' => $targetUser['role'] ?? '',
+            ],
+            'Admin memulai impersonasi ke user #' . (int) ($targetUser['id'] ?? 0)
+        );
+
         // Ganti sesi saat ini dengan format user session standar aplikasi
         $_SESSION['user_id'] = (int) $targetUser['id'];
         $_SESSION['user'] = [
@@ -53,10 +66,6 @@ class AdminController
 
         // Regenerasi session ID untuk keamanan
         session_regenerate_id(true);
-
-        // TODO: Tambahkan logging di sini
-        // ActivityLogger::log('Impersonation started by admin ' . $_SESSION['original_user']['id']
-        // . ' for user ' . $targetUser['id']);
 
         // Redirect ke dashboard umum untuk semua role (dashboard support semua role)
         $redirectUrl = '/dashboard';
@@ -95,8 +104,15 @@ class AdminController
         // Regenerasi session ID untuk keamanan
         session_regenerate_id(true);
 
-        // TODO: Tambahkan logging di sini
-        // ActivityLogger::log('Impersonation ended for admin ' . $originalUser['id']);
+        // Audit trail: sesi sudah kembali ke admin
+        ActivityLogger::log(
+            'impersonate_end',
+            'user',
+            (int) ($originalUser['id'] ?? 0),
+            null,
+            null,
+            'Admin mengakhiri impersonasi'
+        );
 
         // Redirect kembali ke dashboard admin
         header('Location: /dashboard');
