@@ -167,6 +167,16 @@ class ActivityLogController extends Controller
             'restore',
             'export',
             'purge',
+            'user_created',
+            'user_updated',
+            'user_deleted',
+            'user_status_changed',
+            'user_password_reset',
+            'login_locked',
+            'login_blocked_locked',
+            'qr_cleanup',
+            'impersonate_start',
+            'impersonate_end',
         ];
         $this->view('activity-log/index', [
             'title' => 'Activity Log — Audit Trail',

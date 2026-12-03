@@ -9,7 +9,7 @@ class PengaturanController extends Controller
 {
     public function __construct()
     {
-        $this->applyMiddleware(new AuthMiddleware());
+        $this->applyMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
     }
 
     public function index(): void
