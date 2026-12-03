@@ -1,0 +1,49 @@
+name: TMP Baseline Generator
+
+# WORKFLOW SEMENTARA — menghasilkan:
+# - phpstan-baseline.neon (baseline error phpstan existing)
+# - laporan php-cs-fixer (file yang perlu diperbaiki)
+# Hapus workflow ini setelah baseline diterapkan.
+
+on:
+  push:
+    branches: ['vibe/phpstan-config-fix-dc1fc1']
+
+jobs:
+  generate-baseline:
+    name: Generate Baseline (TMP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo, pdo_mysql
+          coverage: none
+          tools: composer:latest
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest
+
+      - name: Generate phpstan baseline
+        run: |
+          ./vendor/bin/phpstan analyse --level=5 --generate-baseline --no-progress --memory-limit=1G > baseline-out.txt 2>&1 || true
+          cat baseline-out.txt
+
+      - name: PHP-CS-Fixer dry run report
+        run: |
+          ./vendor/bin/php-cs-fixer fix --dry-run --diff > csfixer-report.txt 2>&1 || true
+          tail -30 csfixer-report.txt
+
+      - name: Upload baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-files
+          path: |
+            phpstan-baseline.neon
+            baseline-out.txt
+            csfixer-report.txt
+          if-no-files-found: warn
