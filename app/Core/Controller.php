@@ -274,16 +274,15 @@ abstract class Controller
      */
     protected function isAjaxRequest(): bool
     {
-        foreach ($_SERVER as $name => $value) {
-            if (
-                strcasecmp((string) $name, 'HTTP_X_REQUESTED_WITH') === 0
-                && strtolower(trim((string) $value)) === 'xmlhttprequest'
-            ) {
-                return true;
-            }
+        if (function_exists('getallheaders')) {
+            $headers = array_change_key_case((array) getallheaders(), CASE_LOWER);
+            $requestedWith = (string) ($headers['x-requested-with'] ?? '');
+        } else {
+            // CLI / SAPI tanpa getallheaders — tidak pernah AJAX
+            $requestedWith = '';
         }
 
-        return false;
+        return strtolower(trim($requestedWith)) === 'xmlhttprequest';
     }
 
     /**
