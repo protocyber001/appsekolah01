@@ -34,11 +34,6 @@ parameters:
   reportPossiblyNonexistentConstantArrayOffset: true
 
   ignoreErrors:
-    # Allow dynamic properties for Models
-    - 
-      message: '#Cannot access offset of non-offable type#'
-      path: app/Core/Model.php
-
     # Allow dynamic PDO usage
     - 
       message: '#Call to an undefined method#'
