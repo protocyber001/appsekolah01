@@ -3,7 +3,7 @@
 /**
  * PeminjamanModel
  * Model untuk mengelola peminjaman inventaris
- * 
+ *
  * Routes:
  *   GET  /peminjaman                    → index (list semua peminjaman)
  *   GET  /peminjaman/tambah             → create (form tambah)
@@ -12,7 +12,7 @@
  *   GET  /peminjaman/{id}/edit          → edit (form edit)
  *   POST /peminjaman/{id}/edit          → update (simpan perubahan)
  *   POST /peminjaman/{id}/kembali       → returnitem (update status kembali)
- *   
+ *
  *   API:
  *   GET  /api/peminjaman                → apiIndex (list + filter)
  *   POST /api/peminjaman/{id}/kembali   → apiReturn (mark as returned)
@@ -33,10 +33,12 @@ class PeminjamanModel extends Model
 
     /**
      * Get filtered peminjaman dengan pagination
+     *
      * @param string $search - Cari by peminjam_nama, keperluan
      * @param string $status - Filter by status
      * @param int $page
      * @param int $perPage
+     *
      * @return array ['data' => [...], 'total' => int]
      */
     public function getFiltered(
@@ -296,19 +298,24 @@ class PeminjamanModel extends Model
         $stats = [];
 
         // Total peminjaman
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE deleted_at IS NULL");
+        $result = $this->pdo->query(
+            "SELECT COUNT(*) as cnt FROM {$this->table} WHERE deleted_at IS NULL"
+        );
         $stats['total'] = (int)$result->fetchColumn();
 
         // Masih dipinjam
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'dipinjam' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'dipinjam\' AND deleted_at IS NULL');
         $stats['dipinjam'] = (int)$result->fetchColumn();
 
         // Dikembalikan
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'dikembalikan' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'dikembalikan\' AND deleted_at IS NULL');
         $stats['dikembalikan'] = (int)$result->fetchColumn();
 
         // Hilang
-        $result = $this->pdo->query("SELECT COUNT(*) as cnt FROM {$this->table} WHERE status = 'hilang' AND deleted_at IS NULL");
+        $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
+            . '= \'hilang\' AND deleted_at IS NULL');
         $stats['hilang'] = (int)$result->fetchColumn();
 
         return $stats;

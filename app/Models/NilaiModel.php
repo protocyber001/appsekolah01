@@ -17,9 +17,10 @@ class NilaiModel extends Model
      * Ambil semua nilai siswa di kelas untuk mapel tertentu
      * Include LEFT JOIN ke nilai_siswa untuk semua jenis nilai
      *
-     * @param  int $kelasId
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
+     * @param int $kelasId
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getNilaiSiswaByKelasMapel(int $kelasId, int $mapelId, int $tahunAjaranId): array
@@ -59,7 +60,8 @@ class NilaiModel extends Model
 
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        // Fallback: jika kosong, ambil dari siswa yang pernah di kelas ini (tahun ajaran manapun) tetapi masih aktif
+        // Fallback: jika kosong, ambil dari siswa yang pernah di kelas ini (tahun ajaran manapun)
+        // tetapi masih aktif
         if (empty($rows)) {
             $sql2 = "
                 SELECT DISTINCT
@@ -128,7 +130,9 @@ class NilaiModel extends Model
                     $nilaiArray[] = (float)$data['nilai'];
                 }
             }
-            $siswa['nilai_akhir'] = !empty($nilaiArray) ? round(array_sum($nilaiArray) / count($nilaiArray), 2) : 0;
+            $siswa['nilai_akhir'] = !empty($nilaiArray)
+                ? round(array_sum($nilaiArray) / count($nilaiArray), 2)
+                : 0;
         }
         unset($siswa);
 
@@ -138,9 +142,10 @@ class NilaiModel extends Model
     /**
      * Hitung nilai akhir berbobot per siswa di kelas untuk mapel tertentu
      *
-     * @param  int $kelasId
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
+     * @param int $kelasId
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getNilaiAkhirByKelas(int $kelasId, int $mapelId, int $tahunAjaranId): array
@@ -184,8 +189,9 @@ class NilaiModel extends Model
      * Ambil rekap nilai SEMUA mapel untuk semua siswa di kelas
      * Return: nama_siswa, [mapel1], [mapel2], ..., rata_rata, peringkat_kelas
      *
-     * @param  int $kelasId
-     * @param  int $tahunAjaranId
+     * @param int $kelasId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getRekapNilaiKelas(int $kelasId, int $tahunAjaranId): array
@@ -287,9 +293,10 @@ class NilaiModel extends Model
     /**
      * Helper: Hitung nilai akhir untuk 1 siswa 1 mapel
      *
-     * @param  int $siswaId
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     *
      * @return float
      */
     private function getNilaiAkhirSiswaMapel(int $siswaId, int $mapelId, int $tahunAjaranId): float
@@ -318,8 +325,9 @@ class NilaiModel extends Model
     /**
      * Ambil peringkat siswa di kelas
      *
-     * @param  int $kelasId
-     * @param  int $tahunAjaranId
+     * @param int $kelasId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getPeringkatKelas(int $kelasId, int $tahunAjaranId): array
@@ -331,8 +339,9 @@ class NilaiModel extends Model
     /**
      * Ambil peringkat siswa setingkat (semua kelas dengan tingkat sama)
      *
-     * @param  int $tingkat
-     * @param  int $tahunAjaranId
+     * @param int $tingkat
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getPeringkatSetingkat(int $tingkat, int $tahunAjaranId): array
@@ -378,8 +387,9 @@ class NilaiModel extends Model
     /**
      * Ambil peringkat siswa — di kelas sendiri dan di seluruh kelas setingkat (paralel)
      *
-     * @param  int $siswaId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $tahunAjaranId
+     *
      * @return array|null null jika siswa tidak memiliki kelas
      */
     public function getPeringkatSiswaById(int $siswaId, int $tahunAjaranId): ?array
@@ -445,8 +455,9 @@ class NilaiModel extends Model
     /**
      * Ambil semua nilai untuk 1 siswa
      *
-     * @param  int $siswaId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getNilaiBySiswa(int $siswaId, int $tahunAjaranId): array
@@ -513,7 +524,11 @@ class NilaiModel extends Model
             $nilaiDetail = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
             // Hitung nilai akhir
-            $nilaiAkhir = $this->getNilaiAkhirSiswaMapel($siswaId, $mapel['mapel_id'], $tahunAjaranId);
+            $nilaiAkhir = $this->getNilaiAkhirSiswaMapel(
+                $siswaId,
+                $mapel['mapel_id'],
+                $tahunAjaranId,
+            );
 
             // Ambil KKM
             $kkmModel = new KkmModel();
@@ -539,21 +554,28 @@ class NilaiModel extends Model
     /**
      * Simpan nilai batch untuk kelas-mapel tertentu
      *
-     * @param  array $nilaiList [['siswa_id'=>1,'jenis_nilai'=>'UH','nilai'=>85],...]
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
-     * @param  int $inputBy User ID yang input
+     * @param array $nilaiList [['siswa_id'=>1,'jenis_nilai'=>'UH','nilai'=>85],...]
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     * @param int $inputBy User ID yang input
+     *
      * @return bool
      */
-    public function simpanNilaiBatch(array $nilaiList, int $mapelId, int $tahunAjaranId, int $inputBy): bool
-    {
+    public function simpanNilaiBatch(
+        array $nilaiList,
+        int $mapelId,
+        int $tahunAjaranId,
+        int $inputBy,
+    ): bool {
         try {
             $this->pdo->beginTransaction();
 
             $sql = "
                 INSERT INTO {$this->table} 
-                (siswa_id, mapel_id, tahun_ajaran_id, jenis_nilai, nilai, keterangan, created_at, updated_at)
-                VALUES (:siswa_id, :mapel_id, :tahun_ajaran_id, :jenis_nilai, :nilai, :keterangan, NOW(), NOW())
+                (siswa_id, mapel_id, tahun_ajaran_id, jenis_nilai, nilai,
+                    keterangan, created_at, updated_at)
+                VALUES (:siswa_id, :mapel_id, :tahun_ajaran_id, :jenis_nilai,
+                    :nilai, :keterangan, NOW(), NOW())
                 ON DUPLICATE KEY UPDATE 
                     nilai = VALUES(nilai),
                     keterangan = VALUES(keterangan),
@@ -624,15 +646,17 @@ class NilaiModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $stmt = $this->pdo->query("SELECT id, tahun, semester, is_active FROM tahun_ajaran ORDER BY tahun DESC, semester DESC");
+        $stmt = $this->pdo->query('SELECT id, tahun, semester, is_active FROM tahun_ajaran '
+            . 'ORDER BY tahun DESC, semester DESC');
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Ambil siswa_id dari user_id berdasarkan role
      *
-     * @param  int $userId
-     * @param  string $userRole
+     * @param int $userId
+     * @param string $userRole
+     *
      * @return int
      */
     public function getSiswaIdFromUser(int $userId, string $userRole): int
@@ -660,8 +684,9 @@ class NilaiModel extends Model
     /**
      * Ambil info kelas siswa berdasarkan siswa_id dan tahun ajaran
      *
-     * @param  int $siswaId
-     * @param  int $tahunAjaranId
+     * @param int $siswaId
+     * @param int $tahunAjaranId
+     *
      * @return array|false
      */
     public function getKelasInfoBySiswa(int $siswaId, int $tahunAjaranId)
@@ -688,7 +713,8 @@ class NilaiModel extends Model
      * - D: 55 - 64
      * - E: < 55
      *
-     * @param  float $nilai Nilai numerik
+     * @param float $nilai Nilai numerik
+     *
      * @return string Grade letter
      */
     public function getNilaiGrade(float $nilai): string
@@ -709,7 +735,8 @@ class NilaiModel extends Model
     /**
      * Get deskripsi predikat dari grade letter
      *
-     * @param  string $grade Grade letter (A, B, C, D, E)
+     * @param string $grade Grade letter (A, B, C, D, E)
+     *
      * @return string Predikat deskripsi
      */
     public function getPredikat(string $grade): string
@@ -727,7 +754,8 @@ class NilaiModel extends Model
     /**
      * Get CSS class untuk styling grade badge
      *
-     * @param  string $grade Grade letter
+     * @param string $grade Grade letter
+     *
      * @return string CSS class name
      */
     public function getGradeClass(string $grade): string
@@ -744,7 +772,8 @@ class NilaiModel extends Model
     /**
      * Get detail siswa untuk raport PDF
      *
-     * @param  int $siswaId
+     * @param int $siswaId
+     *
      * @return array|null
      */
     public function getSiswaDetail(int $siswaId, int $tahunAjaranId = 0): ?array
@@ -767,7 +796,8 @@ class NilaiModel extends Model
             FROM siswa s
             JOIN users u ON s.user_id = u.id
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
-            LEFT JOIN wali_kelas wk ON sk.kelas_id = wk.kelas_id AND wk.tahun_ajaran_id = ? AND wk.deleted_at IS NULL
+            LEFT JOIN wali_kelas wk ON sk.kelas_id = wk.kelas_id AND
+                wk.tahun_ajaran_id = ? AND wk.deleted_at IS NULL
             LEFT JOIN guru g ON wk.guru_id = g.id AND g.deleted_at IS NULL
             LEFT JOIN users gu ON g.user_id = gu.id
             LEFT JOIN users gu2 ON g.user_id = gu2.id
@@ -784,7 +814,8 @@ class NilaiModel extends Model
     /**
      * Ambil rata-rata nilai per kelas (untuk chart)
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array [['kelas_nama' => '...', 'rata_rata' => 75.5], ...]
      */
     public function getRataRataNilaiPerKelas(int $tahunAjaranId): array
@@ -811,7 +842,8 @@ class NilaiModel extends Model
     /**
      * Ambil distribusi grade per kelas
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array [['kelas_nama' => '...', 'A' => 5, 'B' => 8, ...], ...]
      */
     public function getDistribusiGradePerKelas(int $tahunAjaranId): array
@@ -828,7 +860,8 @@ class NilaiModel extends Model
             FROM kelas k
             LEFT JOIN siswa_kelas sk ON k.id = sk.kelas_id AND sk.tahun_ajaran_id = ?
             LEFT JOIN siswa s ON sk.siswa_id = s.id AND s.deleted_at IS NULL AND s.status = 'aktif'
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE k.deleted_at IS NULL
             GROUP BY k.id, k.nama_kelas
             ORDER BY k.nama_kelas ASC
@@ -842,8 +875,9 @@ class NilaiModel extends Model
     /**
      * Ambil top performers (siswa dengan rata-rata nilai tertinggi)
      *
-     * @param  int $tahunAjaranId
-     * @param  int $limit
+     * @param int $tahunAjaranId
+     * @param int $limit
+     *
      * @return array
      */
     public function getTopPerformers(int $tahunAjaranId, int $limit = 5): array
@@ -859,7 +893,8 @@ class NilaiModel extends Model
             JOIN users u ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
             JOIN kelas k ON sk.kelas_id = k.id
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE s.deleted_at IS NULL
             AND s.status = 'aktif'
             GROUP BY s.id, u.nama_lengkap, s.nisn, k.nama_kelas
@@ -876,8 +911,9 @@ class NilaiModel extends Model
     /**
      * Ambil bottom performers (siswa dengan rata-rata nilai terendah)
      *
-     * @param  int $tahunAjaranId
-     * @param  int $limit
+     * @param int $tahunAjaranId
+     * @param int $limit
+     *
      * @return array
      */
     public function getBottomPerformers(int $tahunAjaranId, int $limit = 5): array
@@ -893,7 +929,8 @@ class NilaiModel extends Model
             JOIN users u ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = ?
             JOIN kelas k ON sk.kelas_id = k.id
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = ? AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                ? AND ns.nilai > 0
             WHERE s.deleted_at IS NULL
             AND s.status = 'aktif'
             GROUP BY s.id, u.nama_lengkap, s.nisn, k.nama_kelas
@@ -910,22 +947,28 @@ class NilaiModel extends Model
     /**
      * Ambil statistik ketuntasan KKM per kelas
      *
-     * @param  int $tahunAjaranId
-     * @return array [['kelas_nama' => '...', 'lulus' => 25, 'tidak_lulus' => 5, 'persentase_lulus' => 83.33], ...]
+     * @param int $tahunAjaranId
+     *
+     * @return array [['kelas_nama' => '...', 'lulus' => 25, 'tidak_lulus' => 5, 'persentase_lulus'
+     * => 83.33], ...]
      */
     public function getStatistikKetuntasanPerKelas(int $tahunAjaranId): array
     {
         $sql = "
             SELECT 
                 k.nama_kelas,
-                SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS lulus,
-                SUM(CASE WHEN (ns.nilai < k.kkm AND k.kkm > 0) OR (ns.nilai < 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS tidak_lulus,
-                ROUND(SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) * 100.0 / 
+                SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR (ns.nilai >=
+                    75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS lulus,
+                SUM(CASE WHEN (ns.nilai < k.kkm AND k.kkm > 0) OR (ns.nilai <
+                    75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) AS tidak_lulus,
+                ROUND(SUM(CASE WHEN (ns.nilai >= k.kkm AND k.kkm > 0) OR
+                    (ns.nilai >= 75 AND k.kkm IS NULL) THEN 1 ELSE 0 END) * 100.0 / 
                     NULLIF(COUNT(DISTINCT ns.id), 0), 2) AS persentase_lulus
             FROM kelas k
             LEFT JOIN siswa_kelas sk ON k.id = sk.kelas_id AND sk.tahun_ajaran_id = :tahun_ajaran_id
             LEFT JOIN siswa s ON sk.siswa_id = s.id AND s.deleted_at IS NULL AND s.status = 'aktif'
-            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id = :tahun_ajaran_id AND ns.nilai > 0
+            LEFT JOIN nilai_siswa ns ON s.id = ns.siswa_id AND ns.tahun_ajaran_id =
+                :tahun_ajaran_id AND ns.nilai > 0
             WHERE k.deleted_at IS NULL
             AND k.tahun_ajaran_id = :tahun_ajaran_id
             GROUP BY k.id, k.nama_kelas
@@ -940,29 +983,42 @@ class NilaiModel extends Model
     /**
      * Ambil siswa di kelas wali kelas yang ada nilai kosong (mapel/jenis apapun)
      * Digunakan di dashboard guru — kartu peringatan wali kelas
-     *
      * Logika: setiap (siswa × mapel) seharusnya punya 5 jenis nilai.
      * Siswa yang total terisi < (jumlah_mapel × 5) dianggap belum lengkap.
      *
-     * @param  int $kelasId       ID kelas yang diwalii
-     * @param  int $tahunAjaranId ID tahun ajaran aktif
-     * @param  int $limit         Maks baris dikembalikan (default 25)
-     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn',
-     *                            'total_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
+     * @param int $kelasId       ID kelas yang diwalii
+     * @param int $tahunAjaranId ID tahun ajaran aktif
+     * @param int $limit         Maks baris dikembalikan (default 25)
+     *
+     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'total_mapel',
+     * 'total_expected', 'total_terisi', 'jumlah_kosong']
      */
-    public function getSiswaKelasNilaiKosong(int $kelasId, int $tahunAjaranId, int $limit = 25): array
-    {
+    public function getSiswaKelasNilaiKosong(
+        int $kelasId,
+        int $tahunAjaranId,
+        int $limit = 25,
+    ): array {
         $sql = "
             SELECT
                 s.id                                                                   AS siswa_id,
                 u.nama_lengkap,
                 s.nis,
                 s.nisn,
-                COUNT(DISTINCT jp.mapel_id)                                            AS total_mapel,
-                (COUNT(DISTINCT jp.mapel_id) * 5)                                      AS total_expected,
-                COUNT(DISTINCT CONCAT(ns.mapel_id, '|', ns.jenis_nilai))               AS total_terisi,
+                COUNT(DISTINCT jp.mapel_id)
+                           AS total_mapel,
+                (COUNT(DISTINCT jp.mapel_id) * 5)
+                           AS total_expected,
+                                COUNT(
+                    DISTINCT CONCAT(ns.mapel_id,
+                    '|',
+                    ns.jenis_nilai),
+                )               AS total_terisi,
                 ((COUNT(DISTINCT jp.mapel_id) * 5)
-                    - COUNT(DISTINCT CONCAT(ns.mapel_id, '|', ns.jenis_nilai)))        AS jumlah_kosong
+                                        - COUNT(
+                        DISTINCT CONCAT(ns.mapel_id,
+                        '|',
+                        ns.jenis_nilai),
+                    ))        AS jumlah_kosong
             FROM siswa s
             JOIN users u  ON s.user_id = u.id
             JOIN siswa_kelas sk ON s.id = sk.siswa_id
@@ -1002,19 +1058,21 @@ class NilaiModel extends Model
      * Ambil siswa yang nilai mapel yang diampu guru masih kosong
      * Satu baris per (siswa × mapel), sehingga satu siswa bisa muncul
      * lebih dari sekali jika guru mengampu beberapa mapel.
-     *
      * Logika: setiap (siswa × mapel yang diajarkan guru di kelas itu)
      * seharusnya punya tepat 5 jenis nilai. Baris dengan < 5 dikembalikan.
      *
-     * @param  int $guruId        ID guru (tabel guru.id)
-     * @param  int $tahunAjaranId ID tahun ajaran aktif
-     * @param  int $limit         Maks baris dikembalikan (default 25)
-     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn',
-     *                            'nama_kelas', 'mapel_id', 'nama_mapel',
-     *                            'total_expected', 'total_terisi', 'jumlah_kosong']
+     * @param int $guruId        ID guru (tabel guru.id)
+     * @param int $tahunAjaranId ID tahun ajaran aktif
+     * @param int $limit         Maks baris dikembalikan (default 25)
+     *
+     * @return array             ['siswa_id', 'nama_lengkap', 'nis', 'nisn', 'nama_kelas',
+     * 'mapel_id', 'nama_mapel', 'total_expected', 'total_terisi', 'jumlah_kosong']
      */
-    public function getSiswaMapelGuruNilaiKosong(int $guruId, int $tahunAjaranId, int $limit = 25): array
-    {
+    public function getSiswaMapelGuruNilaiKosong(
+        int $guruId,
+        int $tahunAjaranId,
+        int $limit = 25,
+    ): array {
         $sql = "
             SELECT
                 s.id                                    AS siswa_id,

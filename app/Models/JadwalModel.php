@@ -19,11 +19,12 @@ class JadwalModel extends Model
     protected string $pk = 'id';
     protected bool $softDelete = true;
 /**
-     * Ambil semua jadwal dengan detail lengkap (JOIN ke tabel terkait)
-     *
-     * @param  array $filter Filter opsional: kelas_id, guru_id, hari, tahun_ajaran_id
-     * @return array
-*/
+ * Ambil semua jadwal dengan detail lengkap (JOIN ke tabel terkait)
+ *
+ * @param array $filter Filter opsional: kelas_id, guru_id, hari, tahun_ajaran_id
+ *
+ * @return array
+ */
     public function getAllWithDetail(array $filter = []): array
     {
         $sql = "
@@ -96,9 +97,10 @@ class JadwalModel extends Model
     /**
      * Ambil jadwal by ID dengan detail lengkap
      *
-     * @param  int $id ID jadwal
+     * @param int $id ID jadwal
+     *
      * @return array|false
-*/
+     */
     public function findByIdWithDetail(int $id): array|false
     {
         $sql = "
@@ -144,10 +146,11 @@ class JadwalModel extends Model
     /**
      * Ambil jadwal berdasarkan kelas dan tahun ajaran
      *
-     * @param  int $kelasId ID kelas
-     * @param  int $tahunAjaranId ID tahun ajaran
+     * @param int $kelasId ID kelas
+     * @param int $tahunAjaranId ID tahun ajaran
+     *
      * @return array
-*/
+     */
     public function getByKelas(int $kelasId, int $tahunAjaranId): array
     {
         return $this->getAllWithDetail([
@@ -159,10 +162,11 @@ class JadwalModel extends Model
     /**
      * Ambil jadwal berdasarkan guru dan tahun ajaran
      *
-     * @param  int $guruId ID guru
-     * @param  int $tahunAjaranId ID tahun ajaran
+     * @param int $guruId ID guru
+     * @param int $tahunAjaranId ID tahun ajaran
+     *
      * @return array
-*/
+     */
     public function getByGuru(int $guruId, int $tahunAjaranId): array
     {
         return $this->getAllWithDetail([
@@ -174,11 +178,12 @@ class JadwalModel extends Model
     /**
      * Get schedules for a guru on a specific day
      *
-     * @param  int $guruId Guru ID
-     * @param  string $hari Day name (Senin, Selasa, etc.)
-     * @param  int $tahunAjaranId Active school year ID
+     * @param int $guruId Guru ID
+     * @param string $hari Day name (Senin, Selasa, etc.)
+     * @param int $tahunAjaranId Active school year ID
+     *
      * @return array Schedule list
-*/
+     */
     public function getByGuruDanHari(int $guruId, string $hari, int $tahunAjaranId): array
     {
         return $this->getAllWithDetail([
@@ -191,11 +196,12 @@ class JadwalModel extends Model
     /**
      * Get schedules for a class on a specific day
      *
-     * @param  int $kelasId Class ID
-     * @param  string $hari Day name (Senin, Selasa, etc.)
-     * @param  int $tahunAjaranId Active school year ID
+     * @param int $kelasId Class ID
+     * @param string $hari Day name (Senin, Selasa, etc.)
+     * @param int $tahunAjaranId Active school year ID
+     *
      * @return array Schedule list
-*/
+     */
     public function getByKelasDanHari(int $kelasId, string $hari, int $tahunAjaranId): array
     {
         return $this->getAllWithDetail([
@@ -208,16 +214,23 @@ class JadwalModel extends Model
     /**
      * Cek apakah ada benturan jadwal untuk kelas di hari dan jam yang sama
      *
-     * @param  int $kelasId ID kelas
-     * @param  string $hari Hari (Senin, Selasa, dst)
-     * @param  string $jamMulai Jam mulai (HH:MM)
-     * @param  string $jamSelesai Jam selesai (HH:MM)
-     * @param  int $tahunAjaranId ID tahun ajaran
-     * @param  int $excludeId ID jadwal yang dikecualikan (untuk edit)
+     * @param int $kelasId ID kelas
+     * @param string $hari Hari (Senin, Selasa, dst)
+     * @param string $jamMulai Jam mulai (HH:MM)
+     * @param string $jamSelesai Jam selesai (HH:MM)
+     * @param int $tahunAjaranId ID tahun ajaran
+     * @param int $excludeId ID jadwal yang dikecualikan (untuk edit)
+     *
      * @return bool True jika ada benturan
-*/
-    public function cekBenturan(int $kelasId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): bool
-    {
+     */
+    public function cekBenturan(
+        int $kelasId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): bool {
         try {
             $sql = "
                 SELECT COUNT(*) as jumlah
@@ -260,16 +273,23 @@ class JadwalModel extends Model
     /**
      * Cek apakah ada benturan jadwal untuk guru di hari dan jam yang sama
      *
-     * @param  int $guruId ID guru
-     * @param  string $hari Hari (Senin, Selasa, dst)
-     * @param  string $jamMulai Jam mulai (HH:MM)
-     * @param  string $jamSelesai Jam selesai (HH:MM)
-     * @param  int $tahunAjaranId ID tahun ajaran
-     * @param  int $excludeId ID jadwal yang dikecualikan (untuk edit)
+     * @param int $guruId ID guru
+     * @param string $hari Hari (Senin, Selasa, dst)
+     * @param string $jamMulai Jam mulai (HH:MM)
+     * @param string $jamSelesai Jam selesai (HH:MM)
+     * @param int $tahunAjaranId ID tahun ajaran
+     * @param int $excludeId ID jadwal yang dikecualikan (untuk edit)
+     *
      * @return bool True jika ada benturan
-*/
-    public function cekBenturanGuru(int $guruId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): bool
-    {
+     */
+    public function cekBenturanGuru(
+        int $guruId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): bool {
         try {
             $sql = "
                 SELECT COUNT(*) as jumlah
@@ -313,7 +333,7 @@ class JadwalModel extends Model
      * Ambil daftar kelas untuk dropdown
      *
      * @return array
-*/
+     */
     public function getKelasList(): array
     {
         $sql = "
@@ -331,7 +351,7 @@ class JadwalModel extends Model
      * Ambil daftar guru untuk dropdown
      *
      * @return array
-*/
+     */
     public function getGuruList(): array
     {
         $sql = "
@@ -361,7 +381,7 @@ class JadwalModel extends Model
      * Ambil daftar mapel untuk dropdown
      *
      * @return array
-*/
+     */
     public function getMapelList(): array
     {
         $sql = "
@@ -378,7 +398,7 @@ class JadwalModel extends Model
      * Ambil daftar tahun ajaran untuk dropdown
      *
      * @return array
-*/
+     */
     public function getTahunAjaranList(): array
     {
         $sql = "
@@ -395,7 +415,7 @@ class JadwalModel extends Model
      * Ambil tahun ajaran aktif
      *
      * @return array|false
-*/
+     */
     public function getTahunAjaranAktif(): array|false
     {
         $sql = "
@@ -412,9 +432,10 @@ class JadwalModel extends Model
     /**
      * Ambil ID guru berdasarkan user_id (untuk cek guru yang sedang login)
      *
-     * @param  int $userId user_id dari session
+     * @param int $userId user_id dari session
+     *
      * @return int|false ID guru atau false jika tidak ditemukan
-*/
+     */
     public function getGuruIdByUserId(int $userId): int|false
     {
         $sql = "
@@ -434,9 +455,10 @@ class JadwalModel extends Model
      * Ambil daftar kelas yang diajar oleh guru tertentu
      * Digunakan untuk filter absensi, jadwal, dan modul lain yang di-scope per guru
      *
-     * @param  int $guruId ID guru
+     * @param int $guruId ID guru
+     *
      * @return array [['id' => 1, 'nama_kelas' => 'X-A', ...], ...]
-*/
+     */
     public function getKelasByGuruId(int $guruId): array
     {
         $sql = "
@@ -460,14 +482,19 @@ class JadwalModel extends Model
     /**
      * Update posisi jadwal (drag-drop)
      *
-     * @param  int $id ID jadwal
-     * @param  string $hari Hari baru (Senin, Selasa, ...)
-     * @param  string $jamMulai Jam mulai baru (format H:i:s)
-     * @param  string $jamSelesai Jam selesai baru (format H:i:s)
+     * @param int $id ID jadwal
+     * @param string $hari Hari baru (Senin, Selasa, ...)
+     * @param string $jamMulai Jam mulai baru (format H:i:s)
+     * @param string $jamSelesai Jam selesai baru (format H:i:s)
+     *
      * @return bool True jika berhasil update
-*/
-    public function updatePosition(int $id, string $hari, string $jamMulai, string $jamSelesai): bool
-    {
+     */
+    public function updatePosition(
+        int $id,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+    ): bool {
         $sql = "
             UPDATE jadwal_pelajaran
             SET hari = :hari,
@@ -491,8 +518,14 @@ class JadwalModel extends Model
     /**
      * Ambil data jadwal yang benturan (kelas)
 */
-    public function ambilBenturan(int $kelasId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): array
-    {
+    public function ambilBenturan(
+        int $kelasId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array {
         $sql = "
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,
@@ -531,8 +564,14 @@ class JadwalModel extends Model
     /**
      * Ambil data jadwal untuk guru yang benturan
 */
-    public function ambilBenturanGuru(int $guruId, string $hari, string $jamMulai, string $jamSelesai, int $tahunAjaranId, int $excludeId = 0): array
-    {
+    public function ambilBenturanGuru(
+        int $guruId,
+        string $hari,
+        string $jamMulai,
+        string $jamSelesai,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array {
         $sql = "
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,

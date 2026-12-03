@@ -77,6 +77,8 @@
          sehingga mencampur deklarasi simbol dan side effect memang wajar -->
     <rule ref="PSR1.Files.SideEffects">
         <exclude-pattern>*/Controllers/*</exclude-pattern>
+        <exclude-pattern>*/Config/app.php</exclude-pattern>
+        <exclude-pattern>*/Config/helpers.php</exclude-pattern>
         <exclude-pattern>*/public/index.php</exclude-pattern>
     </rule>
 

@@ -16,23 +16,27 @@ class EmailHelper
 {
     /**
      * Send email verification link for PPDB registration
-     * 
+     *
      * @param string $email Recipient email
      * @param int $calonId Calon siswa ID
      * @param string $verificationToken Random token for verification
+     *
      * @return bool Success or failure
      */
-    public static function sendVerification(string $email, int $calonId, string $verificationToken): bool
-    {
+    public static function sendVerification(
+        string $email,
+        int $calonId,
+        string $verificationToken,
+    ): bool {
         try {
             $subject = "Verifikasi Email - Pendaftaran PPDB";
-            
+
             // Generate verification link
             $verificationLink = url("/ppdb/verify/{$verificationToken}");
-            
+
             // Build HTML email body
             $body = self::buildVerificationEmailBody($email, $verificationLink);
-            
+
             // Send via SMTP
             return self::sendViaSMTP($email, $subject, $body);
         } catch (Exception $e) {
@@ -43,23 +47,24 @@ class EmailHelper
 
     /**
      * Send password reset email
-     * 
+     *
      * @param string $email Recipient email
      * @param string $resetToken Token for password reset
      * @param string $name User name
+     *
      * @return bool Success or failure
      */
     public static function sendPasswordReset(string $email, string $resetToken, string $name): bool
     {
         try {
             $subject = "Reset Password - Sistem Manajemen Sekolah";
-            
+
             // Generate reset link
             $resetLink = url("/reset-password/{$resetToken}");
-            
+
             // Build HTML email body
             $body = self::buildPasswordResetEmailBody($name, $resetLink);
-            
+
             // Send via SMTP
             return self::sendViaSMTP($email, $subject, $body);
         } catch (Exception $e) {
@@ -70,10 +75,11 @@ class EmailHelper
 
     /**
      * Send generic notification email
-     * 
+     *
      * @param string $email Recipient email
      * @param string $subject Email subject
      * @param string $htmlBody HTML email body
+     *
      * @return bool Success or failure
      */
     public static function send(string $email, string $subject, string $htmlBody): bool
@@ -90,10 +96,11 @@ class EmailHelper
      * Send email via SMTP (PHPMailer) or fallback to PHP mail()
      * Development: Emails are logged to file for verification
      * Production: Use SMTP (Gmail, SendGrid, etc)
-     * 
+     *
      * @param string $to Recipient email
      * @param string $subject Email subject
      * @param string $htmlBody HTML email body
+     *
      * @return bool Success or failure
      */
     private static function sendViaSMTP(string $to, string $subject, string $htmlBody): bool
@@ -103,44 +110,52 @@ class EmailHelper
         // This allows testing PPDB registration without external SMTP
         // Production: Will use real SMTP configuration
         // ═════════════════════════════════════════════════════════════════════
-        
+
         // Always log verification emails for development
-        if (stripos($subject, 'Verifikasi Email') !== false || stripos($subject, 'Verification') !== false) {
+        if (
+            stripos($subject, 'Verifikasi Email') !== false
+            || stripos($subject, 'Verification') !== false
+        ) {
             self::logVerificationEmail($to, $subject, $htmlBody);
             error_log("Email logged to file for: $to");
-            
+
             // Also send to TempEmail if configured
             $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
             if ($provider === 'tempemail') {
-                $apiUrl = $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+                                $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+                ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
                 $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
                 self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail);
             }
-            
+
             return true;
         }
-        
+
         // Check if PHPMailer is available
         $phpmailerPath = ROOT_PATH . '/vendor/autoload.php';
-        
+
         // Try PHPMailer if available AND class exists
         if (file_exists($phpmailerPath)) {
             try {
                 require_once $phpmailerPath;
-                
+
                 // Check if class actually exists before using
                 if (class_exists('PHPMailer\PHPMailer\PHPMailer')) {
                     $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
 
                     // SMTP Configuration
                     $mail->isSMTP();
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Host = $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com';
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Port = (int)($_ENV['SMTP_PORT'] ?? 587);
                     $mail->SMTPSecure = $_ENV['SMTP_ENCRYPTION'] ?? 'tls';
                     $mail->SMTPAuth = true;
 
                     // Credentials
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Username = $_ENV['SMTP_USERNAME'] ?? '';
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Password = $_ENV['SMTP_PASSWORD'] ?? '';
 
                     // From
@@ -152,9 +167,12 @@ class EmailHelper
                     $mail->addAddress($to);
 
                     // Subject & Body
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Subject = $subject;
                     $mail->isHTML(true);
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Body = $htmlBody;
+                    // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->AltBody = strip_tags($htmlBody);
 
                     // Send
@@ -163,6 +181,7 @@ class EmailHelper
                     if ($result) {
                         error_log("Email sent successfully to: $to (via PHPMailer)");
                     } else {
+                        // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                         error_log("Failed to send email to: $to - Error: " . $mail->ErrorInfo);
                     }
 
@@ -172,20 +191,21 @@ class EmailHelper
                 error_log("PHPMailer Error: " . $e->getMessage() . " - Falling back to PHP mail()");
             }
         }
-        
+
         // Try TempEmail API (development)
         $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
         if ($provider === 'tempemail') {
-            $apiUrl = $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
+                        $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+            ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
             $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
-            
+
             if (self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail)) {
                 error_log("Email sent successfully to: $to (via TempEmail API)");
                 return true;
             }
             error_log("TempEmail API failed for: $to, falling back to PHP mail()");
         }
-        
+
         // Fallback to basic PHP mail() function
         return self::sendViaPhpMail($to, $subject, $htmlBody);
     }
@@ -193,20 +213,24 @@ class EmailHelper
     /**
      * Log verification emails for development/testing
      * Saves email details to storage/logs/ppdb-verification-emails.log
-     * 
+     *
      * @param string $to Recipient email
      * @param string $subject Email subject
      * @param string $htmlBody HTML email body
+     *
      * @return void
      */
-    private static function logVerificationEmail(string $to, string $subject, string $htmlBody): void
-    {
+    private static function logVerificationEmail(
+        string $to,
+        string $subject,
+        string $htmlBody,
+    ): void {
         error_log("[logVerificationEmail] Called for: $to");
         try {
             $logFile = defined('STORAGE_PATH')
                 ? STORAGE_PATH . '/logs/ppdb-verification-emails.log'
                 : __DIR__ . '/../../storage/logs/ppdb-verification-emails.log';
-            
+
             // Ensure directory exists
             $logDir = dirname($logFile);
             if (!is_dir($logDir)) {
@@ -231,20 +255,26 @@ class EmailHelper
 
             // Append to log file
             file_put_contents($logFile, $logEntry, FILE_APPEND);
-            
+
             error_log("PPDB Verification email logged for: $to");
         } catch (\Throwable $e) {
-            error_log("Failed to log verification email: " . $e->getMessage() . ' | ' . $e->getFile() . ':' . $e->getLine());
+            error_log("Failed to log verification email: "
+                . $e->getMessage()
+                . ' | '
+                . $e->getFile()
+                . ':'
+                . $e->getLine());
         }
     }
 
     /**
      * Fallback: Send email via PHP mail() function
      * (Jika PHPMailer tidak tersedia, gunakan built-in PHP mail)
-     * 
+     *
      * @param string $to Recipient email
      * @param string $subject Email subject
      * @param string $htmlBody HTML email body
+     *
      * @return bool Success or failure
      */
     private static function sendViaPhpMail(string $to, string $subject, string $htmlBody): bool
@@ -276,10 +306,16 @@ class EmailHelper
      * @param string $htmlBody HTML email body
      * @param string $apiUrl TempEmail API base URL
      * @param string $fromEmail Sender email
+     *
      * @return bool Success or failure
      */
-    private static function sendViaTempemail(string $to, string $subject, string $htmlBody, string $apiUrl, string $fromEmail): bool
-    {
+    private static function sendViaTempemail(
+        string $to,
+        string $subject,
+        string $htmlBody,
+        string $apiUrl,
+        string $fromEmail,
+    ): bool {
         try {
             $postData = http_build_query([
                 'from'      => $fromEmail,
@@ -299,7 +335,7 @@ class EmailHelper
                 'ssl' => [
                     'verify_peer'      => false,
                     'verify_peer_name' => false,
-                    'allow_self_signed'=> true,
+                    'allow_self_signed' => true,
                 ],
             ]);
 
@@ -326,13 +362,16 @@ class EmailHelper
 
     /**
      * Build HTML body for email verification
-     * 
+     *
      * @param string $email User email
      * @param string $verificationLink Verification link
+     *
      * @return string HTML email body
      */
-    private static function buildVerificationEmailBody(string $email, string $verificationLink): string
-    {
+    private static function buildVerificationEmailBody(
+        string $email,
+        string $verificationLink,
+    ): string {
         $schoolName = $_ENV['APP_NAME'] ?? 'Sistem Manajemen Sekolah';
         $currentYear = date('Y');
 
@@ -457,10 +496,12 @@ class EmailHelper
         <div class="content">
             <div class="greeting">
                 <strong>Terima kasih telah mendaftar!</strong>
-                Kami menerima permintaan pendaftaran dari email <strong>{$email}</strong> untuk Pendaftaran Peserta Didik Baru (PPDB).
+                Kami menerima permintaan pendaftaran dari email
+                    <strong>{$email}</strong> untuk Pendaftaran Peserta Didik Baru (PPDB).
             </div>
 
-            <p>Klik tombol di bawah untuk memverifikasi email Anda dan menyelesaikan pendaftaran:</p>
+            <p>Klik tombol di bawah untuk memverifikasi email Anda dan
+                menyelesaikan pendaftaran:</p>
 
             <!-- Verification Box -->
             <div class="verification-box">
@@ -479,7 +520,8 @@ class EmailHelper
             <!-- Warning -->
             <div class="warning">
                 <div class="warning-title">⏰ Link berlaku 24 jam</div>
-                Link verifikasi akan kadaluarsa dalam 24 jam. Jika sudah kadaluarsa, silakan lakukan pendaftaran ulang.
+                Link verifikasi akan kadaluarsa dalam 24 jam. Jika sudah
+                    kadaluarsa, silakan lakukan pendaftaran ulang.
             </div>
 
             <p>Pertanyaan? Hubungi kami di admin@sekolah.local</p>
@@ -501,9 +543,10 @@ HTML;
 
     /**
      * Build HTML body for password reset email
-     * 
+     *
      * @param string $name User name
      * @param string $resetLink Password reset link
+     *
      * @return string HTML email body
      */
     private static function buildPasswordResetEmailBody(string $name, string $resetLink): string
@@ -605,7 +648,8 @@ HTML;
             </div>
 
             <div class="warning">
-                <strong>Keamanan:</strong> Link ini akan kadaluarsa dalam 1 jam. Jika Anda tidak meminta reset password, abaikan email ini.
+                <strong>Keamanan:</strong> Link ini akan kadaluarsa dalam 1
+                    jam. Jika Anda tidak meminta reset password, abaikan email ini.
             </div>
 
             <p>Pertanyaan? Hubungi kami di admin@sekolah.local</p>
@@ -620,4 +664,3 @@ HTML;
 HTML;
     }
 }
-?>

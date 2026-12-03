@@ -26,14 +26,11 @@ class QuizController
     /**
      * Store quiz questions & options from form input
      * Called from MateriController::store() when tipe='kuis'
-     * 
+     *
      * @param int $materiId
-     * @param array $quizData [
-     *   'questions' => [
-     *     0 => ['text' => '...', 'type' => 'multiple_choice', 'options' => ['A' => 'text', 'B' => '...'], 'correct' => 'A', 'points' => 10],
-     *     ...
-     *   ]
-     * ]
+     * @param array $quizData [ 'questions' => [ 0 => ['text' => '...', 'type' => 'multiple_choice',
+     * 'options' => ['A' => 'text', 'B' => '...'], 'correct' => 'A', 'points' => 10], ... ] ]
+     *
      * @return bool
      */
     public function store(int $materiId, array $quizData): bool
@@ -55,7 +52,11 @@ class QuizController
                     'question_type' => $q['type'] ?? 'multiple_choice',
                     'points' => $q['points'] ?? 10,
                     'explanation' => $q['explanation'] ?? null,
-                    'is_graded_automatically' => in_array($q['type'] ?? 'multiple_choice', ['multiple_choice', 'true_false']) ? 1 : 0
+                                        'is_graded_automatically' => in_array(
+                                            $q['type'] ?? 'multiple_choice',
+                                            ['multiple_choice',
+                                            'true_false'],
+                                        ) ? 1 : 0
                 ]);
 
                 if (!$questionId) {
@@ -68,7 +69,7 @@ class QuizController
 
                     foreach ($q['options'] as $optionLetter => $optionText) {
                         $isCorrect = ($optionLetter === $correctAnswer) ? 1 : 0;
-                        
+
                         $this->optionModel->createOption(
                             $questionId,
                             $optionLetter,
@@ -88,8 +89,9 @@ class QuizController
 
     /**
      * Get all questions with options for a quiz (materi)
-     * 
+     *
      * @param int $materiId
+     *
      * @return array
      */
     public function getQuiz(int $materiId): array
@@ -108,10 +110,11 @@ class QuizController
 
     /**
      * Submit student quiz answers
-     * 
+     *
      * @param int $submissionId
      * @param int $materiId
      * @param array $answers [questionId => studentAnswer, ...]
+     *
      * @return bool
      */
     public function submitAnswers(int $submissionId, int $materiId, array $answers): bool
@@ -122,7 +125,11 @@ class QuizController
 
             foreach ($answers as $questionId => $studentAnswer) {
                 // Save answer
-                $answerId = $this->answerModel->saveAnswer($submissionId, (int)$questionId, $studentAnswer);
+                $answerId = $this->answerModel->saveAnswer(
+                    $submissionId,
+                    (int)$questionId,
+                    $studentAnswer,
+                );
 
                 // Find question details
                 $question = null;
@@ -133,12 +140,15 @@ class QuizController
                     }
                 }
 
-                if (!$question) continue;
+                if (!$question) {
+                    continue;
+                }
 
                 // Auto-grade MCQ & True/False
                 if (in_array($question['question_type'], ['multiple_choice', 'true_false'])) {
                     $correctOption = $this->optionModel->getCorrectOption((int)$questionId);
-                    $isCorrect = ($correctOption && $correctOption['option_letter'] === strtoupper($studentAnswer));
+                    $isCorrect = ($correctOption
+                        && $correctOption['option_letter'] === strtoupper($studentAnswer));
                     $pointsEarned = $isCorrect ? $question['points'] : 0;
 
                     $this->answerModel->gradeAnswer(
@@ -164,10 +174,12 @@ class QuizController
 
     /**
      * Get quiz results for a submission
-     * 
+     *
      * @param int $submissionId
      * @param int $materiId
-     * @return array ['total_questions' => ..., 'answered' => ..., 'correct' => ..., 'score' => ..., 'percentage' => ..., 'questions' => [...]]
+     *
+     * @return array ['total_questions' => ..., 'answered' => ..., 'correct' => ..., 'score' => ...,
+     * 'percentage' => ..., 'questions' => [...]]
      */
     public function getResults(int $submissionId, int $materiId): array
     {
@@ -221,7 +233,10 @@ class QuizController
                 }
 
                 // Add options for MCQ review
-                if ($q['question_type'] === 'multiple_choice' || $q['question_type'] === 'true_false') {
+                if (
+                    $q['question_type'] === 'multiple_choice'
+                    || $q['question_type'] === 'true_false'
+                ) {
                     $questionResult['options'] = $this->optionModel->getByQuestion($q['id']);
                 }
 
@@ -230,7 +245,10 @@ class QuizController
 
             // Calculate percentage
             if ($results['total_points'] > 0) {
-                $results['percentage'] = round(($results['earned_points'] / $results['total_points']) * 100, 2);
+                $results['percentage'] = round(
+                    ($results['earned_points'] / $results['total_points']) * 100,
+                    2,
+                );
             }
 
             return $results;
@@ -242,22 +260,28 @@ class QuizController
 
     /**
      * Grade manual essay/short answer
-     * 
+     *
      * @param int $answerId
      * @param bool $isCorrect
      * @param int $pointsEarned
      * @param int|null $gradedBy (teacher ID)
+     *
      * @return bool
      */
-    public function gradeAnswer(int $answerId, bool $isCorrect, int $pointsEarned, ?int $gradedBy = null): bool
-    {
+    public function gradeAnswer(
+        int $answerId,
+        bool $isCorrect,
+        int $pointsEarned,
+        ?int $gradedBy = null,
+    ): bool {
         return $this->answerModel->gradeAnswer($answerId, $isCorrect, $pointsEarned, $gradedBy);
     }
 
     /**
      * Get pending questions needing manual grading
-     * 
+     *
      * @param int $materiId
+     *
      * @return array
      */
     public function getPendingGrading(int $materiId): array
@@ -269,7 +293,7 @@ class QuizController
                 'root',
                 'Dvqfgjv9aWnkxxt'
             );
-            
+
             $stmt = $pdo->prepare("
                 SELECT qa.id, qa.submission_id, qa.pertanyaan_id, qa.student_answer,
                        qq.question_text, qq.question_type, qq.points,

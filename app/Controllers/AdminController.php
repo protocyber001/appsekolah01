@@ -59,14 +59,18 @@ class AdminController
         session_regenerate_id(true);
 
         // TODO: Tambahkan logging di sini
-        // ActivityLogger::log('Impersonation started by admin ' . $_SESSION['original_user']['id'] . ' for user ' . $targetUser['id']);
+        // ActivityLogger::log('Impersonation started by admin ' . $_SESSION['original_user']['id']
+        // . ' for user ' . $targetUser['id']);
 
         // Redirect ke dashboard umum untuk semua role (dashboard support semua role)
         $redirectUrl = '/dashboard';
 
         Response::json([
             'success' => true,
-            'message' => 'Berhasil login sebagai ' . ($targetUser['nama_lengkap'] ?? $targetUser['nama'] ?? 'user'),
+            'message' => 'Berhasil login sebagai '
+                . ($targetUser['nama_lengkap']
+                ?? $targetUser['nama']
+                ?? 'user'),
             'redirectUrl' => $redirectUrl
         ]);
     }

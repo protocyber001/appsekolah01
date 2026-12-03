@@ -19,8 +19,12 @@ class SppModel extends Model
 /**
      * Ambil SPP berdasarkan bulan, tahun, dengan filter kelas
 */
-    public function getByBulanTahun(int $bulan, int $tahun, int $tahunAjaranId, int $kelasId = 0): array
-    {
+    public function getByBulanTahun(
+        int $bulan,
+        int $tahun,
+        int $tahunAjaranId,
+        int $kelasId = 0,
+    ): array {
         $sql = "
             SELECT sp.id, sp.siswa_id, sp.tahun_ajaran_id, sp.bulan, sp.tahun,
                    sp.nominal, sp.tanggal_bayar, sp.status, sp.metode_bayar,
@@ -174,8 +178,12 @@ class SppModel extends Model
     /**
      * Ambil statistik dashboard untuk bulan ini
 */
-    public function getStatistikDashboard(int $tahunAjaranId, int $bulan = 0, int $tahun = 0, int $kelasId = 0): array
-    {
+    public function getStatistikDashboard(
+        int $tahunAjaranId,
+        int $bulan = 0,
+        int $tahun = 0,
+        int $kelasId = 0,
+    ): array {
         // Jika tidak ada parameter, gunakan bulan/tahun sekarang
         if ($bulan == 0) {
             $bulan = (int) date('n');
@@ -214,7 +222,8 @@ class SppModel extends Model
                            THEN sp.nominal ELSE 0 END) as total_pemasukan
             FROM spp_payments sp
             LEFT JOIN siswa s ON s.id = sp.siswa_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                sp.tahun_ajaran_id
             WHERE {$where}
         ";
         $stmt = $this->pdo->prepare($sqlBulanIni);
@@ -225,7 +234,8 @@ class SppModel extends Model
             SELECT SUM(sp.nominal) as total_tunggakan
             FROM spp_payments sp
             LEFT JOIN siswa s ON s.id = sp.siswa_id
-            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                sp.tahun_ajaran_id
             WHERE sp.bulan = :bulan
             AND sp.tahun = :tahun
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
@@ -346,14 +356,19 @@ class SppModel extends Model
     /**
      * Generate tagihan SPP bulanan untuk semua siswa aktif
      *
-     * @param  int $bulan Bulan 1-12
-     * @param  int $tahun Tahun
-     * @param  int $tahunAjaranId ID tahun ajaran
-     * @param  float $nominal Nominal SPP
+     * @param int $bulan Bulan 1-12
+     * @param int $tahun Tahun
+     * @param int $tahunAjaranId ID tahun ajaran
+     * @param float $nominal Nominal SPP
+     *
      * @return int Jumlah tagihan yang dibuat
-*/
-    public function generateTagihanBulanan(int $bulan, int $tahun, int $tahunAjaranId, float $nominal): int
-    {
+     */
+    public function generateTagihanBulanan(
+        int $bulan,
+        int $tahun,
+        int $tahunAjaranId,
+        float $nominal,
+    ): int {
         try {
 // Start transaction
             $this->pdo->beginTransaction();
@@ -373,7 +388,8 @@ class SppModel extends Model
             $sqlInsert = "
                 INSERT IGNORE INTO spp_payments
                 (siswa_id, tahun_ajaran_id, bulan, tahun, nominal, status, created_at, updated_at)
-                VALUES (:siswa_id, :tahun_ajaran_id, :bulan, :tahun, :nominal, 'belum', NOW(), NOW())
+                VALUES (:siswa_id, :tahun_ajaran_id, :bulan, :tahun, :nominal,
+                    'belum', NOW(), NOW())
             ";
             $stmt = $this->pdo->prepare($sqlInsert);
             $jumlahDibuat = 0;
@@ -511,9 +527,11 @@ class SppModel extends Model
     /**
      * Ambil statistik SPP per kelas (jumlah lunas vs tunggakan)
      *
-     * @param  int $tahunAjaranId
-     * @return array [['kelas_nama' => '...', 'lunas' => 20, 'belum' => 5, 'persentase_lunas' => 80], ...]
-*/
+     * @param int $tahunAjaranId
+     *
+     * @return array [['kelas_nama' => '...', 'lunas' => 20, 'belum' => 5, 'persentase_lunas' =>
+     * 80], ...]
+     */
     public function getStatistikSppPerKelas(int $tahunAjaranId): array
     {
         $sql = "
@@ -543,9 +561,10 @@ class SppModel extends Model
     /**
      * Ambil jumlah siswa dengan tunggakan SPP
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return int
-*/
+     */
     public function countSiswaWithArrears(int $tahunAjaranId): int
     {
         $sql = "
@@ -564,9 +583,10 @@ class SppModel extends Model
     /**
      * Ambil total tunggakan SPP
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return float
-*/
+     */
     public function getTotalArrears(int $tahunAjaranId): float
     {
         $sql = "
@@ -585,10 +605,11 @@ class SppModel extends Model
     /**
      * Ambil siswa dengan tunggakan SPP tertinggi
      *
-     * @param  int $tahunAjaranId
-     * @param  int $limit
+     * @param int $tahunAjaranId
+     * @param int $limit
+     *
      * @return array
-*/
+     */
     public function getSiswaWithHighestArrears(int $tahunAjaranId, int $limit = 10): array
     {
         $sql = "
@@ -621,9 +642,10 @@ class SppModel extends Model
     /**
      * Ambil detail pembayaran SPP untuk kwitansi
      *
-     * @param  int $paymentId
+     * @param int $paymentId
+     *
      * @return array|null
-*/
+     */
     public function getPaymentDetail(int $paymentId): ?array
     {
         $sql = "
@@ -656,9 +678,10 @@ class SppModel extends Model
     /**
      * Cari pembayaran berdasarkan order ID dari payment gateway
      *
-     * @param  string $orderId
+     * @param string $orderId
+     *
      * @return array|null
-*/
+     */
     public function findByOrderId(string $orderId): ?array
     {
         $sql = "
@@ -675,11 +698,12 @@ class SppModel extends Model
     /**
      * Update status pembayaran SPP
      *
-     * @param  int $id
-     * @param  string $status (lunas|belum|gagal|pending)
-     * @param  array $data Additional fields to update
+     * @param int $id
+     * @param string $status (lunas|belum|gagal|pending)
+     * @param array $data Additional fields to update
+     *
      * @return bool
-*/
+     */
     public function updatePaymentStatus(int $id, string $status, array $data = []): bool
     {
         $updates = ['status = :status', 'updated_at = NOW()'];
@@ -707,9 +731,10 @@ class SppModel extends Model
     /**
      * Store payment order tracking info
      *
-     * @param  array $data
+     * @param array $data
+     *
      * @return bool
-*/
+     */
     public function storePaymentOrder(array $data): bool
     {
         // Update spp_payments dengan order_id dan snap_token

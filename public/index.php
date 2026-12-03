@@ -78,8 +78,8 @@ try {
     if (class_exists('PengaturanModel')) {
         $pengaturanModel = new PengaturanModel();
         $settings = $pengaturanModel->getSessionTimeouts();
-        $sessionLifetime = $isSmartphone ? 
-            $settings['smartphone'] : 
+        $sessionLifetime = $isSmartphone ?
+            $settings['smartphone'] :
             $settings['desktop'];
     }
 } catch (Exception $e) {

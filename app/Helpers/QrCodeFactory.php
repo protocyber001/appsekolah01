@@ -97,7 +97,10 @@ class QrCodeFactory
     private static function generateWithBacon(string $text, string $filepath, int $size): array
     {
         try {
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size), new \BaconQrCode\Renderer\Image\GdImageBackend());
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size),
+                new \BaconQrCode\Renderer\Image\GdImageBackend(),
+            );
             $writer = new \BaconQrCode\Writer($renderer);
             $writer->writeFile($text, $filepath);
 // Convert to base64

@@ -1,9 +1,9 @@
-﻿<?php
+<?php
 
 /**
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
  * SiswaController â€” CRUD Data Siswa
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
  * Menangani semua operasi terkait data siswa untuk role admin.
  *
  * ATURAN:
@@ -11,7 +11,7 @@
  * âœ— Tidak ada HTML output langsung
  * âœ“ Semua query via SiswaModel
  * âœ“ Semua output via view() atau Response::json()
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ══════════════════════════════
 */
 
 class SiswaController extends Controller
@@ -38,14 +38,14 @@ class SiswaController extends Controller
         $tahunAjaranModel = new TahunAjaranModel();
         $tahunAjaranList = $tahunAjaranModel->getAll();
         $tahunAjaranAktif = $tahunAjaranModel->getAktif();
-        
+
         // Baca filter tersimpan dari session
         $savedFilters = [
             'search' => $_SESSION['siswa_filter_search'] ?? '',
             'kelas_id' => $_SESSION['siswa_filter_kelas_id'] ?? 0,
             'tahun_ajaran_id' => $_SESSION['siswa_filter_tahun_ajaran_id'] ?? 0
         ];
-        
+
         $this->view('siswa/index', [
             'title'           => 'Data Siswa',
             'siswa'           => $siswaList,
@@ -501,7 +501,8 @@ class SiswaController extends Controller
     // Log soft delete to gudang
                 ActivityLogger::deleted('siswa', $id, $namaSiswa);
                 if ($this->isAjaxRequest()) {
-                    Response::success("Siswa {$namaSiswa} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
+                    Response::success('Siswa ' . $namaSiswa . 'dipindahkan ke Gudang. Data dapat '
+                        . 'dikembalikan kapan saja.');
                     return;
                 } else {
                     $_SESSION['flash_success'] = "Siswa {$namaSiswa} dipindahkan ke Gudang.";
@@ -588,12 +589,12 @@ class SiswaController extends Controller
             $excludeTahunAjaranId  = (int) $this->getQuery('exclude_tahun_ajaran_id', 0);
             $page                  = max(1, (int) $this->getQuery('page', 1));
             $perPage               = max(1, min(100, (int) $this->getQuery('per_page', 10)));
-            
+
             // Simpan filter state ke session
             $_SESSION['siswa_filter_search'] = $search;
             $_SESSION['siswa_filter_kelas_id'] = $kelasId;
             $_SESSION['siswa_filter_tahun_ajaran_id'] = $tahunAjaranId;
-            
+
         // Fetch data with SQL-level filtering
             if (!empty($search)) {
                 $data = $this->model->search($search, $kelasId, $tahunAjaranId);
@@ -637,9 +638,10 @@ class SiswaController extends Controller
     /**
      * Handle upload foto siswa
      *
-     * @param  array $file $_FILES['foto']
+     * @param array $file $_FILES['foto']
+     *
      * @return string|array String filename jika sukses, array error jika gagal
-*/
+     */
     private function handleFotoUpload(array $file): string|array
     {
         // Validasi error upload
@@ -729,7 +731,11 @@ class SiswaController extends Controller
             // Hapus record siswa_kelas lama untuk tahun ajaran ini
                 $this->model->deleteSiswaKelas($siswaId, $tahunAjaranId);
 // Insert baru
-                $result = $this->model->insertSiswaKelas($siswaId, $kelasDetail['kelas_id'], $tahunAjaranId);
+                $result = $this->model->insertSiswaKelas(
+                    $siswaId,
+                    $kelasDetail['kelas_id'],
+                    $tahunAjaranId,
+                );
                 if ($result) {
                     $updated++;
                 }

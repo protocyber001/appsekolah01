@@ -68,7 +68,7 @@ class JadwalPiketController extends Controller
     public function store(): void
     {
         $this->validateCsrf();
-        $data = $this->_validateInput();
+        $data = $this->validateInput();
         if (isset($data['error'])) {
             $this->json(['success' => false, 'message' => $data['error']], 422);
         }
@@ -102,7 +102,7 @@ class JadwalPiketController extends Controller
     public function update(int $id): void
     {
         $this->validateCsrf();
-        $data = $this->_validateInput();
+        $data = $this->validateInput();
         if (isset($data['error'])) {
             $this->json(['success' => false, 'message' => $data['error']], 422);
         }
@@ -161,7 +161,7 @@ class JadwalPiketController extends Controller
      * Validasi + sanitasi input form jadwal.
      * Return array data atau ['error' => string]
 */
-    private function _validateInput(): array
+    private function validateInput(): array
     {
         $guruId        = (int)$this->getPost('guru_id', 0);
         $tahunAjaranId = (int)$this->getPost('tahun_ajaran_id', 0);

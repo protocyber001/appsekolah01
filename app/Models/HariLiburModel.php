@@ -11,12 +11,13 @@ class HariLiburModel extends Model
     protected string $table = 'hari_libur';
     protected bool $softDelete = true;
 /**
-     * Ambil daftar hari libur per tahun ajaran
+ * Ambil daftar hari libur per tahun ajaran
  *
-     * @param  int $tahunAjaranId
-     * @param  string $jenis Filter by jenis (null = semua)
-     * @return array
-*/
+ * @param int $tahunAjaranId
+ * @param string $jenis Filter by jenis (null = semua)
+ *
+ * @return array
+ */
     public function getByTahunAjaran(int $tahunAjaranId, ?string $jenis = null): array
     {
         $sql = "
@@ -44,10 +45,11 @@ class HariLiburModel extends Model
     /**
      * Cek apakah tanggal tertentu adalah hari libur
      *
-     * @param  int $tahunAjaranId
-     * @param  string $tanggal (format: YYYY-MM-DD)
+     * @param int $tahunAjaranId
+     * @param string $tanggal (format: YYYY-MM-DD)
+     *
      * @return array|null Libur info atau null jika bukan libur
-*/
+     */
     public function isLibur(int $tahunAjaranId, string $tanggal): ?array
     {
         $sql = "
@@ -69,11 +71,12 @@ class HariLiburModel extends Model
     /**
      * Ambil hari libur dalam range tanggal
      *
-     * @param  int $tahunAjaranId
-     * @param  string $dateStart
-     * @param  string $dateEnd
+     * @param int $tahunAjaranId
+     * @param string $dateStart
+     * @param string $dateEnd
+     *
      * @return array
-*/
+     */
     public function getByDateRange(int $tahunAjaranId, string $dateStart, string $dateEnd): array
     {
         $sql = "
@@ -97,16 +100,12 @@ class HariLiburModel extends Model
     /**
      * Create hari libur
      *
-     * @param  array $data {
-     *     'tahun_ajaran_id': 1,
-     *     'nama': 'Hari Raya Idul Fitri',
-     *     'tanggal': '2026-04-10',
-     *     'jenis': 'nasional',
-     *     'keterangan': '...'
-     * }
-     * @param  int $userId
+     * @param array $data { 'tahun_ajaran_id': 1, 'nama': 'Hari Raya Idul Fitri', 'tanggal':
+     * '2026-04-10', 'jenis': 'nasional', 'keterangan': '...' }
+     * @param int $userId
+     *
      * @return int ID
-*/
+     */
     public function createLibur(array $data, int $userId): int
     {
         $sql = "
@@ -130,10 +129,11 @@ class HariLiburModel extends Model
     /**
      * Update hari libur
      *
-     * @param  int $id
-     * @param  array $data
+     * @param int $id
+     * @param array $data
+     *
      * @return bool
-*/
+     */
     public function updateLibur(int $id, array $data): bool
     {
         $updates = [];
@@ -151,7 +151,9 @@ class HariLiburModel extends Model
         }
 
         $updates[] = "updated_at = NOW()";
-        $sql = "UPDATE hari_libur SET " . implode(', ', $updates) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE hari_libur SET "
+            . implode(', ', $updates)
+            . " WHERE id = :id AND deleted_at IS NULL";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($bindings);
     }
@@ -159,10 +161,11 @@ class HariLiburModel extends Model
     /**
      * Delete hari libur (soft delete)
      *
-     * @param  int $id
-     * @param  int $userId
+     * @param int $id
+     * @param int $userId
+     *
      * @return bool
-*/
+     */
     public function deleteLibur(int $id, int $userId): bool
     {
         $sql = "
@@ -177,11 +180,12 @@ class HariLiburModel extends Model
     /**
      * Bulk create libur (untuk import libur nasional, dll)
      *
-     * @param  array $liburList [{nama, tanggal, jenis}, ...]
-     * @param  int $tahunAjaranId
-     * @param  int $userId
+     * @param array $liburList [{nama, tanggal, jenis}, ...]
+     * @param int $tahunAjaranId
+     * @param int $userId
+     *
      * @return int Jumlah berhasil dibuat
-*/
+     */
     public function bulkCreate(array $liburList, int $tahunAjaranId, int $userId): int
     {
         $count = 0;

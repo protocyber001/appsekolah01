@@ -102,11 +102,23 @@ class PemeliharaanController extends Controller
         }
 
         $data['created_by'] = $_SESSION['user']['id'];
-        $data['biaya'] = $data['biaya'] ? (float)str_replace(['.', ','], ['', '.'], $data['biaya']) : 0;
+                $data['biaya'] = $data['biaya'] ? (float)str_replace(
+                    ['.',
+                    ','],
+                    ['',
+                    '.'],
+                    $data['biaya'],
+                ) : 0;
 
         try {
             $id = $this->model->createPemeliharaan($data);
-            $this->model->addRiwayat($id, null, $data['status'] ?? 'terjadwal', $_SESSION['user']['id'], 'Pemeliharaan dibuat');
+            $this->model->addRiwayat(
+                $id,
+                null,
+                $data['status'] ?? 'terjadwal',
+                $_SESSION['user']['id'],
+                'Pemeliharaan dibuat',
+            );
 
             return Response::json([
                 'success' => true,
@@ -213,7 +225,13 @@ class PemeliharaanController extends Controller
         }
 
         $data['updated_by'] = $_SESSION['user']['id'];
-        $data['biaya'] = $data['biaya'] ? (float)str_replace(['.', ','], ['', '.'], $data['biaya']) : 0;
+                $data['biaya'] = $data['biaya'] ? (float)str_replace(
+                    ['.',
+                    ','],
+                    ['',
+                    '.'],
+                    $data['biaya'],
+                ) : 0;
 
         try {
             $this->model->updatePemeliharaan((int)$id, $data);
@@ -277,11 +295,18 @@ class PemeliharaanController extends Controller
         $search = $_GET['search'] ?? '';
         $status = $_GET['status'] ?? '';
         $tipe = $_GET['tipe'] ?? '';
-        $inventaris_id = (int)($_GET['inventaris_id'] ?? 0);
+        $inventarisId = (int)($_GET['inventaris_id'] ?? 0);
         $page = (int)($_GET['page'] ?? 1);
         $perPage = (int)($_GET['per_page'] ?? 15);
 
-        $result = $this->model->getFiltered($search, $status, $tipe, $inventaris_id, $page, $perPage);
+        $result = $this->model->getFiltered(
+            $search,
+            $status,
+            $tipe,
+            $inventarisId,
+            $page,
+            $perPage,
+        );
 
         return Response::json([
             'success' => true,

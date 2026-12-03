@@ -238,7 +238,8 @@ class CommunicationSettingsController extends Controller
         }
 
         // Log loaded settings for debugging
-        error_log('[loadSettings] Loaded twilio_phone: ' . ($result['twilio_phone'] ?? 'NOT_FOUND'));
+        error_log('[loadSettings] Loaded twilio_phone: '
+            . ($result['twilio_phone'] ?? 'NOT_FOUND'));
 
         return $result;
     }
@@ -270,13 +271,14 @@ class CommunicationSettingsController extends Controller
         ];
 
         // Log what we're saving
-        error_log('[saveSettings] Saving twilio_phone: ' . ($settingsToSave['twilio_phone'] ?? 'EMPTY'));
+        error_log('[saveSettings] Saving twilio_phone: '
+            . ($settingsToSave['twilio_phone'] ?? 'EMPTY'));
 
         // Save to pengaturan table using PengaturanModel
         require_once APP_PATH . '/Models/PengaturanModel.php';
         $pengaturanModel = new PengaturanModel();
         $pengaturanModel->updatePengaturan($settingsToSave);
-        
+
         error_log('[saveSettings] Settings saved successfully');
     }
 }

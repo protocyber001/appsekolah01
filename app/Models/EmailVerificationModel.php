@@ -16,8 +16,11 @@ class EmailVerificationModel extends Model
     /**
      * Buat token verifikasi email baru
      */
-    public function createVerificationToken(int $userId, string $email, int $expiresIn = 3600): string
-    {
+    public function createVerificationToken(
+        int $userId,
+        string $email,
+        int $expiresIn = 3600,
+    ): string {
         // Hapus token lama yang belum terverifikasi
         $stmt = $this->pdo->prepare("
             DELETE FROM {$this->table}

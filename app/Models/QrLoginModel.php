@@ -23,7 +23,7 @@ class QrLoginModel extends Model
      * Generate token baru untuk QR code
      *
      * @return array ['token' => 'abc123...', 'hash' => 'sha256...', 'expires_at' => 'Y-m-d H:i:s']
-*/
+     */
     public function generateToken(): array
     {
         // Generate random token (64 char hex = 32 bytes)
@@ -51,14 +51,18 @@ class QrLoginModel extends Model
     /**
      * Generate QR code untuk token (offline version menggunakan QrCodeGenerator)
      *
-     * @param  string $token Token dari generateToken()
-     * @param  int $size Size QR code dalam pixel
-     * @param  string $hostSelection Host selection: 'localhost' atau 'lan'
+     * @param string $token Token dari generateToken()
+     * @param int $size Size QR code dalam pixel
+     * @param string $hostSelection Host selection: 'localhost' atau 'lan'
+     *
      * @return array QR code data dari QrCodeGenerator::generate()
      * @throws Exception Jika QrCodeGenerator gagal
-*/
-    public function generateQrForToken(string $token, int $size = 250, string $hostSelection = 'localhost'): array
-    {
+     */
+    public function generateQrForToken(
+        string $token,
+        int $size = 250,
+        string $hostSelection = 'localhost',
+    ): array {
         if (empty($token)) {
             throw new Exception('Invalid token for QR generation');
         }
@@ -97,9 +101,10 @@ class QrLoginModel extends Model
     /**
      * Ambil data QR session berdasarkan token
      *
-     * @param  string $token Token dari QR code (bukan hash)
+     * @param string $token Token dari QR code (bukan hash)
+     *
      * @return array|false Session data atau false
-*/
+     */
     public function getByToken(string $token): array|false
     {
         $hash = hash('sha256', $token);
@@ -127,14 +132,19 @@ class QrLoginModel extends Model
      * Confirm login dari HP
      * Set user_id yang scan dan update status ke 'confirmed'
      *
-     * @param  string $token Token dari QR code
-     * @param  int $userId User ID yang scan (dari HP session)
-     * @param  string|null $userAgent User-Agent HP
-     * @param  string|null $ipAddress IP address HP
+     * @param string $token Token dari QR code
+     * @param int $userId User ID yang scan (dari HP session)
+     * @param string|null $userAgent User-Agent HP
+     * @param string|null $ipAddress IP address HP
+     *
      * @return bool Success status
-*/
-    public function confirmLogin(string $token, int $userId, ?string $userAgent = null, ?string $ipAddress = null): bool
-    {
+     */
+    public function confirmLogin(
+        string $token,
+        int $userId,
+        ?string $userAgent = null,
+        ?string $ipAddress = null,
+    ): bool {
         $hash = hash('sha256', $token);
 // Validasi: token harus exist, pending, dan belum expired
         $session = $this->getByToken($token);
@@ -163,9 +173,10 @@ class QrLoginModel extends Model
      * Mark token sebagai sudah digunakan / expired
      * Dipanggil setelah PC berhasil create session
      *
-     * @param  string $token Token dari QR code
+     * @param string $token Token dari QR code
+     *
      * @return bool Success status
-*/
+     */
     public function expireToken(string $token): bool
     {
         $hash = hash('sha256', $token);
@@ -181,9 +192,10 @@ class QrLoginModel extends Model
      * Cancel QR login session
      * User klik cancel di PC atau HP
      *
-     * @param  string $token Token dari QR code
+     * @param string $token Token dari QR code
+     *
      * @return bool Success status
-*/
+     */
     public function cancelLogin(string $token): bool
     {
         $hash = hash('sha256', $token);
@@ -200,9 +212,10 @@ class QrLoginModel extends Model
      * Cleanup: Hapus token yang sudah expired
      * Jalankan secara berkala (cron job)
      *
-     * @param  int $hoursOld Hapus token lebih lama dari N jam (default 24 jam)
+     * @param int $hoursOld Hapus token lebih lama dari N jam (default 24 jam)
+     *
      * @return int Jumlah rows yang dihapus
-*/
+     */
     public function cleanupExpired(int $hoursOld = 24): int
     {
         $sql = "DELETE FROM {$this->table} 
@@ -218,9 +231,10 @@ class QrLoginModel extends Model
      * Get token yang masih pending (belum confirmed / expired)
      * Untuk debug & monitoring
      *
-     * @param  int $limit Jumlah limit
+     * @param int $limit Jumlah limit
+     *
      * @return array
-*/
+     */
     public function getPendingTokens(int $limit = 50): array
     {
         $sql = "SELECT id, status, created_at, expires_at 
@@ -237,8 +251,9 @@ class QrLoginModel extends Model
     /**
      * Get statistics untuk monitoring
      *
-     * @return array ['total' => int, 'pending' => int, 'confirmed' => int, 'expired' => int, 'cancelled' => int]
-*/
+     * @return array ['total' => int, 'pending' => int, 'confirmed' => int, 'expired' => int,
+     * 'cancelled' => int]
+     */
     public function getStats(): array
     {
         $sql = "SELECT 

@@ -16,8 +16,11 @@ class GoogleClassroomOAuth
     /**
      * Get authorization URL for user to click
      */
-    public static function getAuthorizationUrl(string $clientId, string $redirectUri, array $scopes = []): string
-    {
+    public static function getAuthorizationUrl(
+        string $clientId,
+        string $redirectUri,
+        array $scopes = [],
+    ): string {
         $defaultScopes = [
             // Courses — full manage (create, update, list)
             'https://www.googleapis.com/auth/classroom.courses',
@@ -33,7 +36,7 @@ class GoogleClassroomOAuth
         ];
 
         $scopes = !empty($scopes) ? $scopes : $defaultScopes;
-        
+
         $params = [
             'client_id' => $clientId,
             'redirect_uri' => $redirectUri,
@@ -49,8 +52,12 @@ class GoogleClassroomOAuth
     /**
      * Exchange authorization code for tokens
      */
-    public static function exchangeCodeForTokens(string $code, string $clientId, string $clientSecret, string $redirectUri): ?array
-    {
+    public static function exchangeCodeForTokens(
+        string $code,
+        string $clientId,
+        string $clientSecret,
+        string $redirectUri,
+    ): ?array {
         $payload = [
             'code' => $code,
             'client_id' => $clientId,
@@ -60,7 +67,7 @@ class GoogleClassroomOAuth
         ];
 
         $response = self::makeRequest('POST', self::$tokenEndpoint, $payload);
-        
+
         if ($response && isset($response['access_token'])) {
             return [
                 'access_token' => $response['access_token'],
@@ -76,8 +83,11 @@ class GoogleClassroomOAuth
     /**
      * Refresh access token using refresh token
      */
-    public static function refreshAccessToken(string $refreshToken, ?string $clientId = null, ?string $clientSecret = null): ?array
-    {
+    public static function refreshAccessToken(
+        string $refreshToken,
+        ?string $clientId = null,
+        ?string $clientSecret = null,
+    ): ?array {
         // Get credentials from settings if not provided
         if (!$clientId || !$clientSecret) {
             $settings = (new GoogleClassroomSettingsModel())->getCurrent();

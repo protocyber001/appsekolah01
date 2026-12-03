@@ -37,6 +37,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync roster for all mapped classes
+     *
      * @return array Results with sync statistics
      */
     public function syncAllRosters(): array
@@ -85,6 +86,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync roster for specific mapping
+     *
      * @return array Results for this mapping
      */
     public function syncRosterForMapping(array $mapping): array
@@ -147,15 +149,20 @@ class GoogleClassroomSyncService
     /**
      * Sync individual student from Google Classroom to local database
      * Fetches the student details (including email) from Google Classroom API
-     * 
+     *
      * @param array $gStudent Google Classroom student object (from listStudents)
      * @param int $mappingId ID of google_classroom_mapping row
      * @param string $courseId Google Classroom course ID (to fetch full student details)
      * @param int $kelasId Local kelas ID to constrain fallback matching
+     *
      * @return bool Success
      */
-    private function syncStudent(array $gStudent, int $mappingId, string $courseId, int $kelasId): bool
-    {
+    private function syncStudent(
+        array $gStudent,
+        int $mappingId,
+        string $courseId,
+        int $kelasId,
+    ): bool {
         try {
             $googleUserId = $gStudent['userId'] ?? null;
 
@@ -198,7 +205,8 @@ class GoogleClassroomSyncService
             // Upsert — UNIQUE(siswa_id, google_classroom_mapping_id)
             $stmt = $this->pdo->prepare("
                 INSERT INTO google_classroom_students
-                    (google_classroom_mapping_id, siswa_id, google_user_id, google_email, enrollment_state, synced_at)
+                    (google_classroom_mapping_id, siswa_id, google_user_id,
+                        google_email, enrollment_state, synced_at)
                 VALUES (?, ?, ?, ?, 'ACTIVE', NOW())
                 ON DUPLICATE KEY UPDATE
                     google_user_id   = VALUES(google_user_id),
@@ -220,8 +228,10 @@ class GoogleClassroomSyncService
 
     /**
      * Sync individual teacher from Google Classroom to local database
+     *
      * @param array $gTeacher Google Classroom teacher object
      * @param int $mappingId ID of google_classroom_mapping row
+     *
      * @return bool Success
      */
     private function syncTeacher(array $gTeacher, int $mappingId, string $courseId): bool
@@ -397,7 +407,11 @@ class GoogleClassroomSyncService
             return null;
         }
 
-        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM google_classroom_students\n            WHERE google_classroom_mapping_id = :mapping_id\n              AND google_user_id = :google_user_id\n            LIMIT 1\n        ");
+        $stmt = $this->pdo->prepare("\n            SELECT siswa_id\n            FROM "
+            . "google_classroom_students\n            WHERE "
+            . "google_classroom_mapping_id = :mapping_id\n             "
+            . "AND google_user_id = :google_user_id\n            LIMIT "
+            . "1\n");
         $stmt->execute([
             ':mapping_id' => $mappingId,
             ':google_user_id' => $googleUserId,
@@ -413,7 +427,15 @@ class GoogleClassroomSyncService
      */
     private function findNextUnmappedSiswaIdInMapping(int $kelasId, int $mappingId): ?int
     {
-        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM siswa s\n            INNER JOIN siswa_kelas sk ON sk.siswa_id = s.id\n            WHERE sk.kelas_id = :kelas_id\n              AND s.deleted_at IS NULL\n              AND NOT EXISTS (\n                    SELECT 1\n                    FROM google_classroom_students gcs\n                    WHERE gcs.google_classroom_mapping_id = :mapping_id\n                      AND gcs.siswa_id = s.id\n              )\n            ORDER BY s.id ASC\n            LIMIT 1\n        ");
+        $stmt = $this->pdo->prepare("\n            SELECT s.id AS siswa_id\n            FROM "
+            . "siswa s\n            INNER JOIN siswa_kelas sk ON "
+            . "sk.siswa_id = s.id\n            WHERE sk.kelas_id = "
+            . ":kelas_id\n              AND s.deleted_at IS NULL\n     "
+            . "AND NOT EXISTS (\n                    SELECT 1\n        "
+            . "FROM google_classroom_students gcs\n                    "
+            . "WHERE gcs.google_classroom_mapping_id = :mapping_id\n   "
+            . "AND gcs.siswa_id = s.id\n              )\n            "
+            . "ORDER BY s.id ASC\n            LIMIT 1\n");
         $stmt->execute([
             ':kelas_id' => $kelasId,
             ':mapping_id' => $mappingId,
@@ -476,7 +498,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. '
+                        . 'Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
                     break;
                 }
 
@@ -485,7 +508,9 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola '
+                        . 'anggota kelas.'
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
 
@@ -493,7 +518,8 @@ class GoogleClassroomSyncService
                 if ($res || ($lastError['http_code'] ?? 0) === 409) {
                     $stmt = $this->pdo->prepare("
                         INSERT INTO google_classroom_students
-                            (siswa_id, google_classroom_mapping_id, google_email, enrollment_state, synced_at)
+                            (siswa_id, google_classroom_mapping_id,
+                                google_email, enrollment_state, synced_at)
                         VALUES
                             (:siswa_id, :mapping_id, :google_email, 'ACTIVE', NOW())
                         ON DUPLICATE KEY UPDATE
@@ -508,7 +534,13 @@ class GoogleClassroomSyncService
                     ]);
                     $studentsPushed++;
                 } else {
-                    $errors[] = 'Siswa ' . $student['email'] . ': ' . $errMsg . ' (HTTP ' . ($lastError['http_code'] ?? 0) . ')';
+                    $errors[] = 'Siswa '
+                        . $student['email']
+                        . ': '
+                        . $errMsg
+                        . ' (HTTP '
+                        . ($lastError['http_code'] ?? 0)
+                        . ')';
                 }
             } catch (Exception $e) {
                 $errors[] = 'Siswa ' . $student['email'] . ': ' . $e->getMessage();
@@ -553,7 +585,8 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
-                    $errors[] = 'Google Classroom token tidak memiliki scope roster. Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
+                    $errors[] = 'Google Classroom token tidak memiliki scope roster. '
+                        . 'Klik Otorisasi Ulang (Update Izin) lalu login ulang Google.';
                     break;
                 }
 
@@ -562,7 +595,9 @@ class GoogleClassroomSyncService
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
-                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola anggota kelas. Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
+                    $errors[] = 'Akun Google yang dipakai belum memiliki izin mengelola '
+                        . 'anggota kelas.'
+                        . 'Gunakan akun owner/teacher kelas tersebut atau admin Google Workspace.';
                     break;
                 }
 
@@ -583,7 +618,13 @@ class GoogleClassroomSyncService
                     ]);
                     $teachersPushed++;
                 } else {
-                    $errors[] = 'Guru ' . $teacher['email'] . ': ' . $errMsg . ' (HTTP ' . ($lastError['http_code'] ?? 0) . ')';
+                    $errors[] = 'Guru '
+                        . $teacher['email']
+                        . ': '
+                        . $errMsg
+                        . ' (HTTP '
+                        . ($lastError['http_code'] ?? 0)
+                        . ')';
                 }
             } catch (Exception $e) {
                 $errors[] = 'Guru ' . $teacher['email'] . ': ' . $e->getMessage();
@@ -605,6 +646,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync grades from local system to Google Classroom
+     *
      * @return array Results with grade sync statistics
      */
     public function syncAllGrades(): array
@@ -658,6 +700,7 @@ class GoogleClassroomSyncService
 
     /**
      * Sync grades for specific mapping — push local grades to Google Classroom
+     *
      * @return array Results for this mapping
      */
     public function syncGradesForMapping(array $mapping): array
@@ -682,7 +725,10 @@ class GoogleClassroomSyncService
         foreach ($works as $work) {
             try {
                 // Fetch all GC student submissions for this coursework
-                $gcSubmissions = $this->api->listSubmissions($courseId, $work['google_coursework_id']);
+                $gcSubmissions = $this->api->listSubmissions(
+                    $courseId,
+                    $work['google_coursework_id'],
+                );
                 if (!$gcSubmissions || !isset($gcSubmissions['studentSubmissions'])) {
                     continue;
                 }
@@ -691,7 +737,9 @@ class GoogleClassroomSyncService
                     $gradesSeen++;
                     $gcStudentId = $gcSub['userId'] ?? null;
                     $gcSubId     = $gcSub['id'] ?? null;
-                    if (!$gcStudentId || !$gcSubId) continue;
+                    if (!$gcStudentId || !$gcSubId) {
+                        continue;
+                    }
 
                     // Find local siswa via google_classroom_students mapping
                     $siswaStmt = $this->pdo->prepare("
@@ -701,7 +749,9 @@ class GoogleClassroomSyncService
                     ");
                     $siswaStmt->execute([$gcStudentId, $mappingId]);
                     $studentMap = $siswaStmt->fetch();
-                    if (!$studentMap) continue;
+                    if (!$studentMap) {
+                        continue;
+                    }
 
                     // Get local grade from submissions table
                     $subStmt = $this->pdo->prepare("
@@ -761,7 +811,8 @@ class GoogleClassroomSyncService
                         $gradesSynced++;
                     } else {
                         $lastError = $this->api->getLastError();
-                        $errors[] = "Gagal push nilai coursework {$work['google_coursework_id']} (HTTP "
+                        $errors[] = 'Gagal push nilai coursework ' . $work['google_coursework_id']
+                            . '(HTTP '
                                   . ($lastError['http_code'] ?? 0) . ")";
                     }
                 }
@@ -790,8 +841,11 @@ class GoogleClassroomSyncService
      * Fallback graded submission lookup for fake/test datasets.
      * Pick first graded submission in mapped class for the same materi.
      */
-    private function findFallbackGradedSubmissionInKelas(int $materiId, int $kelasId, array $excludeSubmissionIds = []): ?array
-    {
+    private function findFallbackGradedSubmissionInKelas(
+        int $materiId,
+        int $kelasId,
+        array $excludeSubmissionIds = [],
+    ): ?array {
         $whereExclude = '';
         $params = [
             ':materi_id' => $materiId,
@@ -830,9 +884,11 @@ class GoogleClassroomSyncService
 
     /**
      * Push single grade to Google Classroom
+     *
      * @param array $submission Google submission data
      * @param array $coursework Google coursework data
      * @param int $kelasId Local class ID
+     *
      * @return bool Success
      */
     private function syncGradeToGoogle(array $submission, array $coursework, int $mappingId): bool
@@ -901,6 +957,7 @@ class GoogleClassroomSyncService
 
     /**
      * Log sync activity for audit trail
+     *
      * @param string   $action    Sync action type (roster_sync, grades_sync, materials_sync)
      * @param array    $data      Sync result data
      * @param int|null $mappingId google_classroom_mapping.id (null for global syncs)
@@ -1001,6 +1058,7 @@ class GoogleClassroomSyncService
      * Only pushes materi not yet in google_classroom_works for this mapping.
      *
      * @param array $mapping Row from google_classroom_mapping (must include 'kelas_id')
+     *
      * @return array ['pushed' => int, 'errors' => string[]]
      */
     public function syncMaterials(array $mapping): array
@@ -1028,7 +1086,9 @@ class GoogleClassroomSyncService
                 LIMIT 1
             ");
             $existsStmt->execute([$materi['id'], $mappingId]);
-            if ($existsStmt->fetch()) continue;
+            if ($existsStmt->fetch()) {
+                continue;
+            }
 
             try {
                 $courseworkData = [
@@ -1068,13 +1128,15 @@ class GoogleClassroomSyncService
                         $result['id'],
                         $materi['judul'],
                         $materi['deskripsi'] ?? null,
-                        $materi['deadline']  ?? null,
+                        $materi['deadline'] ?? null,
                     ]);
                     $pushed++;
                 } else {
                     $lastErr = $this->api->getLastError();
                     $errMsg  = $this->api->getLastErrorMessage();
-                    $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP " . ($lastErr['http_code'] ?? 0) . ")";
+                    $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP "
+                        . ($lastErr['http_code'] ?? 0)
+                        . ")";
                 }
             } catch (Exception $e) {
                 $errors[] = "Materi '{$materi['judul']}': " . $e->getMessage();

@@ -1,7 +1,5 @@
 <?php
 
-require_once __DIR__ . '/../Core/Model.php';
-
 class PengaturanModel extends Model
 {
     protected string $table = 'pengaturan';
@@ -69,11 +67,12 @@ class PengaturanModel extends Model
                 'session_timeout_desktop'    => '3600',   // 1 jam
             ];
             $defaults = array_merge($defaults, $sessionDefaults);
-            
+
             foreach ($defaults as $nama => $nilai) {
                 if (!in_array($nama, $existing)) {
                     $stmt = $this->pdo->prepare(
-                        "INSERT IGNORE INTO {$this->table} (nama_pengaturan, nilai_pengaturan) VALUES (:n, :v)"
+                        'INSERT IGNORE INTO ' . $this->table . '(nama_pengaturan, '
+                            . 'nilai_pengaturan) VALUES (:n, :v)'
                     );
                     $stmt->execute([':n' => $nama, ':v' => $nilai]);
                 }
@@ -118,7 +117,8 @@ class PengaturanModel extends Model
         try {
             foreach ($data as $nama => $nilai) {
                 $stmt = $this->pdo->prepare(
-                    "UPDATE {$this->table} SET nilai_pengaturan = :nilai WHERE nama_pengaturan = :nama"
+                    'UPDATE ' . $this->table . 'SET nilai_pengaturan = :nilai WHERE '
+                        . 'nama_pengaturan = :nama'
                 );
                 $stmt->execute([':nilai' => $nilai, ':nama' => $nama]);
             }
@@ -135,7 +135,8 @@ class PengaturanModel extends Model
     public function updateLogo(string $path): bool
     {
         $stmt = $this->pdo->prepare(
-            "UPDATE {$this->table} SET nilai_pengaturan = :path WHERE nama_pengaturan = 'logo_sekolah'"
+            'UPDATE ' . $this->table . 'SET nilai_pengaturan = :path WHERE nama_pengaturan = '
+                . '\'logo_sekolah\''
         );
         $ok = $stmt->execute([':path' => $path]);
         self::clearCache();
@@ -145,7 +146,8 @@ class PengaturanModel extends Model
     public function updateBanner(string $path): bool
     {
         $stmt = $this->pdo->prepare(
-            "UPDATE {$this->table} SET nilai_pengaturan = :path WHERE nama_pengaturan = 'banner_web'"
+            'UPDATE ' . $this->table . 'SET nilai_pengaturan = :path WHERE nama_pengaturan = '
+                . '\'banner_web\''
         );
         $ok = $stmt->execute([':path' => $path]);
         self::clearCache();
@@ -160,7 +162,7 @@ class PengaturanModel extends Model
     public function getSessionTimeouts(): array
     {
         $settings = self::getCached();
-        
+
         return [
             'smartphone' => (int)($settings['session_timeout_smartphone'] ?? 21600),
             'desktop'    => (int)($settings['session_timeout_desktop'] ?? 3600),
@@ -172,7 +174,9 @@ class PengaturanModel extends Model
      */
     public function getValue(string $nama, ?string $default = null): ?string
     {
-        $stmt = $this->pdo->prepare("SELECT nilai_pengaturan FROM {$this->table} WHERE nama_pengaturan = :nama LIMIT 1");
+        $stmt = $this->pdo->prepare(
+            "SELECT nilai_pengaturan FROM {$this->table} WHERE nama_pengaturan = :nama LIMIT 1"
+        );
         $stmt->execute([':nama' => $nama]);
         $value = $stmt->fetchColumn();
 
@@ -191,7 +195,8 @@ class PengaturanModel extends Model
         $stmt = $this->pdo->prepare(
             "INSERT INTO {$this->table} (nama_pengaturan, nilai_pengaturan)
              VALUES (:nama, :nilai)
-             ON DUPLICATE KEY UPDATE nilai_pengaturan = VALUES(nilai_pengaturan), updated_at = CURRENT_TIMESTAMP"
+             ON DUPLICATE KEY UPDATE nilai_pengaturan = VALUES(nilai_pengaturan),
+             updated_at = CURRENT_TIMESTAMP"
         );
 
         $ok = $stmt->execute([
@@ -211,12 +216,20 @@ class PengaturanModel extends Model
      *
      * @param int $sourceSeleksiId
      * @param array<int> $sourceHasilIds
+     *
      * @return array<int, array<int>> [source_hasil_id => [target_seleksi_id, ...]]
      */
-    public function getOfferTargetIdsBySourceHasilIds(int $sourceSeleksiId, array $sourceHasilIds): array
-    {
+    public function getOfferTargetIdsBySourceHasilIds(
+        int $sourceSeleksiId,
+        array $sourceHasilIds,
+    ): array {
         $sourceHasilIds = array_values(array_unique(array_map('intval', $sourceHasilIds)));
-        $sourceHasilIds = array_values(array_filter($sourceHasilIds, static fn(int $id): bool => $id > 0));
+                $sourceHasilIds = array_values(
+                    array_filter(
+                        $sourceHasilIds,
+                        static fn(int $id): bool => $id > 0
+                    ),
+                );
         if ($sourceSeleksiId <= 0 || empty($sourceHasilIds)) {
             return [];
         }
@@ -273,6 +286,7 @@ class PengaturanModel extends Model
     /**
      * Cari pending offer (belum digunakan) untuk calon tertentu.
      * Digunakan untuk menampilkan status "Ditawari ke {nama seleksi}" di halaman pengumuman.
+     *
      * @return array|null ['target_seleksi_id' => int, ...payload] atau null
      */
     public function getPendingOfferByCalon(int $calonId): ?array
@@ -291,15 +305,29 @@ class PengaturanModel extends Model
 
         foreach ($rows as $row) {
             $raw = (string)($row['nilai_pengaturan'] ?? '');
-            if ($raw === '') continue;
+            if ($raw === '') {
+                continue;
+            }
             $payload = json_decode($raw, true);
-            if (!is_array($payload)) continue;
-            if ((int)($payload['calon_id'] ?? 0) !== $calonId) continue;
-            if (!empty($payload['used_at'])) continue; // sudah digunakan
+            if (!is_array($payload)) {
+                continue;
+            }
+            if ((int)($payload['calon_id'] ?? 0) !== $calonId) {
+                continue;
+            }
+            if (!empty($payload['used_at'])) {
+                continue; // sudah digunakan
+            }
 
             // Cek belum kadaluarsa
             $expiresAt = (string)($payload['expires_at'] ?? '');
-            if ($expiresAt !== '' && strtotime($expiresAt) !== false && time() > strtotime($expiresAt)) continue;
+            if (
+                $expiresAt !== ''
+                && strtotime($expiresAt) !== false
+                && time() > strtotime($expiresAt)
+            ) {
+                continue;
+            }
 
             return $payload;
         }

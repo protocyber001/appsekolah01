@@ -40,20 +40,31 @@ class SubmissionController extends Controller
         $guru = $this->guruModel->getByUserId($_SESSION['user']['id']);
         if (!$guru || $materi['guru_id'] != $guru['id']) {
             http_response_code(403);
-            return Response::json(['success' => false, 'message' => 'Anda tidak memiliki akses ke materi ini']);
+                        return Response::json(
+                            ['success' => false,
+                            'message' => 'Anda tidak memiliki akses ke materi ini'],
+                        );
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-        
+
         $data = [
             'page_title' => 'Daftar Pengumpulan Tugas',
             'materi' => $materi,
             'submissions' => $submissions,
-            'pending_count' => count(array_filter($submissions, fn($s) => $s['status'] === 'submitted')),
+                        'pending_count' => count(
+                            array_filter(
+                                $submissions,
+                                fn($s) => $s['status'] === 'submitted'
+                            ),
+                        ),
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
-                ['label' => htmlspecialchars($materi['judul']), 'url' => url('/e-learning/' . $materi['id'])],
+                [
+                    'label' => htmlspecialchars($materi['judul']),
+                    'url' => url('/e-learning/' . $materi['id']),
+                ],
                 ['label' => 'Submissions', 'url' => null]
             ]
         ];
@@ -100,7 +111,7 @@ class SubmissionController extends Controller
             return Response::error('Data siswa tidak ditemukan', 400);
         }
         $siswaId = $siswa['id'];  // Use actual siswa_id from siswa table, not user_id
-        
+
         // Check if submission already exists
         $existing = $this->submissionModel->getByMateriSiswa($materiId, $siswaId);
         if ($existing && $materi['tipe'] !== 'kuis') {
@@ -108,7 +119,7 @@ class SubmissionController extends Controller
                 'submission' => 'Sudah ada'
             ]);
         }
-        
+
         // For quiz type, allow resubmission (update existing if present)
 
         // Handle file upload (if material type is dokumen/tugas)
@@ -128,7 +139,10 @@ class SubmissionController extends Controller
                 // Link submission (Google Docs, etc.)
                 $link = trim($_POST['jawaban_link'] ?? '');
                 if (empty($link) || !filter_var($link, FILTER_VALIDATE_URL)) {
-                    return Response::error('Link tidak valid. Pastikan URL lengkap (https://...)', 422);
+                    return Response::error(
+                        'Link tidak valid. Pastikan URL lengkap (https://...)',
+                        422,
+                    );
                 }
                 $jawaban = $link;
             } else {
@@ -148,7 +162,11 @@ class SubmissionController extends Controller
                     $detectedMime = finfo_file($finfo, $file['tmp_name']);
                     finfo_close($finfo);
                     if (!in_array($detectedMime, $allowedMimes)) {
-                        return Response::error('Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint yang diperbolehkan', 422);
+                        return Response::error(
+                            'Format file tidak diizinkan. Hanya PDF, Word, dan PowerPoint '
+                            . 'yang diperbolehkan',
+                            422,
+                        );
                     }
 
                     // Validate file size (max 50MB)
@@ -200,7 +218,8 @@ class SubmissionController extends Controller
                 $submissionData['status'] = 'submitted';
                 $submissionData['skor'] = (int)$_POST['quiz_score'];
                 $submissionData['feedback'] = sprintf(
-                    "Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian manual oleh guru.",
+                    'Skor otomatis (pilihan ganda): %d/100. Essay memerlukan penilaian '
+                        . 'manual oleh guru.',
                     (int)$_POST['quiz_score']
                 );
             } else {
@@ -229,8 +248,14 @@ class SubmissionController extends Controller
                 'success' => true,
                 'message' => $materi['tipe'] === 'kuis'
                     ? (!empty($_POST['has_essay'])
-                        ? 'Kuis berhasil disubmit! Skor pilihan ganda: ' . (int)($_POST['quiz_score'] ?? 0) . '/100. Essay akan dinilai guru.'
-                        : 'Kuis berhasil disubmit! Skor Anda: ' . (int)($_POST['quiz_score'] ?? 0) . '/100')
+                        ? 'Kuis berhasil disubmit! Skor pilihan ganda: '
+                            . (int)($_POST['quiz_score']
+                            ?? 0)
+                            . '/100. Essay akan dinilai guru.'
+                        : 'Kuis berhasil disubmit! Skor Anda: '
+                            . (int)($_POST['quiz_score']
+                            ?? 0)
+                            . '/100')
                     : 'Pengumpulan berhasil disimpan',
                 'submission_id' => $submissionId,
                 'redirect' => url("/submission/{$submissionId}")
@@ -273,13 +298,21 @@ class SubmissionController extends Controller
         $data = [
             'page_title' => 'Detail Pengumpulan',
             'submission' => $submission,
-            'can_edit' => $_SESSION['user']['role'] === 'siswa' && $submission['status'] === 'draft',
-            'can_grade' => $_SESSION['user']['role'] === 'guru' && $submission['status'] === 'submitted',
+            'can_edit' => $_SESSION['user']['role'] === 'siswa'
+                && $submission['status'] === 'draft',
+            'can_grade' => $_SESSION['user']['role'] === 'guru'
+                && $submission['status'] === 'submitted',
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
-                ['label' => htmlspecialchars($submission['materi_judul']), 'url' => url('/e-learning/' . $submission['materi_id'])],
-                ['label' => 'Submissions', 'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions')],
+                [
+                    'label' => htmlspecialchars($submission['materi_judul']),
+                    'url' => url('/e-learning/' . $submission['materi_id']),
+                ],
+                [
+                    'label' => 'Submissions',
+                    'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions'),
+                ],
                 ['label' => htmlspecialchars($submission['siswa_nama']), 'url' => null]
             ]
         ];
@@ -295,7 +328,10 @@ class SubmissionController extends Controller
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);
-            return $this->view('errors/403', ['message' => 'Hanya siswa yang dapat mengedit pengumpulan']);
+            return $this->view(
+                'errors/403',
+                ['message' => 'Hanya siswa yang dapat mengedit pengumpulan'],
+            );
         }
 
         $submission = $this->submissionModel->getById($submissionId);
@@ -307,7 +343,10 @@ class SubmissionController extends Controller
         // Check ownership
         if ($submission['siswa_id'] != $_SESSION['user']['id']) {
             http_response_code(403);
-            return $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke pengumpulan ini']);
+            return $this->view(
+                'errors/403',
+                ['message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
+            );
         }
 
         // Check status is draft or revise_requested
@@ -325,9 +364,18 @@ class SubmissionController extends Controller
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
-                ['label' => htmlspecialchars($submission['materi_judul']), 'url' => url('/e-learning/' . $submission['materi_id'])],
-                ['label' => 'Submissions', 'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions')],
-                ['label' => htmlspecialchars($submission['siswa_nama']), 'url' => url('/submission/' . $submission['id'])],
+                [
+                    'label' => htmlspecialchars($submission['materi_judul']),
+                    'url' => url('/e-learning/' . $submission['materi_id']),
+                ],
+                [
+                    'label' => 'Submissions',
+                    'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions'),
+                ],
+                [
+                    'label' => htmlspecialchars($submission['siswa_nama']),
+                    'url' => url('/submission/' . $submission['id']),
+                ],
                 ['label' => 'Edit', 'url' => null]
             ]
         ];
@@ -376,7 +424,7 @@ class SubmissionController extends Controller
 
         // Get material
         $materi = $this->materiModel->getById($submission['materi_id']);
-        
+
         // Check deadline
         if ($materi['deadline'] && strtotime($materi['deadline']) < time()) {
             return Response::error('Waktu pengumpulan telah berakhir', 422);
@@ -389,10 +437,13 @@ class SubmissionController extends Controller
         if (in_array($materi['tipe'], ['dokumen', 'tugas']) && isset($_FILES['file'])) {
             if ($_FILES['file']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['file'];
-                
+
                 // Validate file
-                $allowedMimes = ['application/pdf', 'application/msword', 
-                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                $allowedMimes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ];
                 if (!in_array($file['type'], $allowedMimes)) {
                     return Response::error('Format file tidak diizinkan', 422);
                 }
@@ -475,7 +526,10 @@ class SubmissionController extends Controller
         // Check ownership of material
         if ($submission['guru_id'] != $_SESSION['user']['id']) {
             http_response_code(403);
-            return $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke tugas ini']);
+            return $this->view(
+                'errors/403',
+                ['message' => 'Anda tidak memiliki akses ke tugas ini'],
+            );
         }
 
         $data = [
@@ -485,9 +539,18 @@ class SubmissionController extends Controller
             'breadcrumbs' => [
                 ['label' => 'E-Learning', 'url' => url('/e-learning')],
                 ['label' => 'Materi', 'url' => url('/e-learning')],
-                ['label' => htmlspecialchars($submission['materi_judul']), 'url' => url('/e-learning/' . $submission['materi_id'])],
-                ['label' => 'Submissions', 'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions')],
-                ['label' => htmlspecialchars($submission['siswa_nama']), 'url' => url('/submission/' . $submission['id'])],
+                [
+                    'label' => htmlspecialchars($submission['materi_judul']),
+                    'url' => url('/e-learning/' . $submission['materi_id']),
+                ],
+                [
+                    'label' => 'Submissions',
+                    'url' => url('/e-learning/' . $submission['materi_id'] . '/submissions'),
+                ],
+                [
+                    'label' => htmlspecialchars($submission['siswa_nama']),
+                    'url' => url('/submission/' . $submission['id']),
+                ],
                 ['label' => 'Nilai', 'url' => null]
             ]
         ];
@@ -598,7 +661,11 @@ class SubmissionController extends Controller
         $feedback = trim($_POST['feedback'] ?? '');
 
         try {
-            $this->submissionModel->requestRevision($submissionId, $feedback, $_SESSION['user']['id']);
+            $this->submissionModel->requestRevision(
+                $submissionId,
+                $feedback,
+                $_SESSION['user']['id'],
+            );
 
             // Log activity
             ActivityLog::log(
@@ -626,7 +693,10 @@ class SubmissionController extends Controller
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);
-            return $this->view('errors/403', ['message' => 'Hanya siswa yang dapat melihat nilai mereka']);
+            return $this->view(
+                'errors/403',
+                ['message' => 'Hanya siswa yang dapat melihat nilai mereka'],
+            );
         }
 
         // Get the siswa record for current user
@@ -689,7 +759,7 @@ class SubmissionController extends Controller
         }
 
         $submissions = $this->submissionModel->getByMateri($materiId);
-        
+
         return Response::json([
             'success' => true,
             'data' => $submissions,
@@ -732,7 +802,10 @@ class SubmissionController extends Controller
             $guru   = $this->guruModel->getByUserId($_SESSION['user']['id']);
             if (!$guru || !$materi || $materi['guru_id'] != $guru['id']) {
                 http_response_code(403);
-                Response::json(['success' => false, 'message' => 'Anda tidak memiliki akses ke pengumpulan ini']);
+                                Response::json(
+                                    ['success' => false,
+                                    'message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
+                                );
                 return;
             }
         }
@@ -824,4 +897,3 @@ class SubmissionController extends Controller
         exit;
     }
 }
-

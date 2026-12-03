@@ -46,7 +46,8 @@ class ActivityLogger
     /**
      * Log aksi generic ke activity_log
      *
-     * @param string $aksi       Enum: login, logout, create, update, soft_delete, restore, export, purge
+     * @param string $aksi       Enum: login, logout, create, update, soft_delete, restore, export,
+     * purge
      * @param string $modul      Nama modul: siswa, guru, nilai, absensi, spp, dsb
      * @param int|null $recordId ID dari record yang diakses (null untuk login/logout)
      * @param array|null $dataLama Data sebelum perubahan (untuk update/delete)
@@ -54,12 +55,27 @@ class ActivityLogger
      * @param string $keterangan  Catatan tambahan (optional)
      *
      * @return void (fail silently jika error)
-*/
-    public static function log(string $aksi, string $modul, ?int $recordId = null, ?array $dataLama = null, ?array $dataBaru = null, string $keterangan = ''): void
-    {
+     */
+    public static function log(
+        string $aksi,
+        string $modul,
+        ?int $recordId = null,
+        ?array $dataLama = null,
+        ?array $dataBaru = null,
+        string $keterangan = '',
+    ): void {
         try {
 // Validasi aksi
-            $validAksi = ['login', 'logout', 'create', 'update', 'soft_delete', 'restore', 'export', 'purge'];
+            $validAksi = [
+                'login',
+                'logout',
+                'create',
+                'update',
+                'soft_delete',
+                'restore',
+                'export',
+                'purge',
+            ];
             if (!in_array($aksi, $validAksi)) {
                 return;
             // Fail silently untuk aksi invalid
@@ -89,18 +105,38 @@ class ActivityLogger
             // Prepare query
             $query = "
                 INSERT INTO activity_log
-                    (user_id, aksi, modul, record_id, data_lama, data_baru, keterangan, ip_address, user_agent, created_at)
+                    (user_id, aksi, modul, record_id, data_lama, data_baru,
+                        keterangan, ip_address, user_agent, created_at)
                 VALUES
-                    (:user_id, :aksi, :modul, :record_id, :data_lama, :data_baru, :keterangan, :ip_address, :user_agent, NOW())
+                    (:user_id, :aksi, :modul, :record_id, :data_lama,
+                        :data_baru, :keterangan, :ip_address, :user_agent, NOW())
             ";
             $stmt = $pdo->prepare($query);
 // Bind parameters
             $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindValue(':aksi', $aksi, PDO::PARAM_STR);
             $stmt->bindValue(':modul', $modul, PDO::PARAM_STR);
-            $stmt->bindValue(':record_id', $recordId, is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL);
-            $stmt->bindValue(':data_lama', $dataLama ? json_encode($dataLama, JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR);
-            $stmt->bindValue(':data_baru', $dataBaru ? json_encode($dataBaru, JSON_UNESCAPED_UNICODE) : null, PDO::PARAM_STR);
+            $stmt->bindValue(
+                ':record_id',
+                $recordId,
+                is_int($recordId) ? PDO::PARAM_INT : PDO::PARAM_NULL,
+            );
+                        $stmt->bindValue(
+                            ':data_lama',
+                            $dataLama ? json_encode(
+                                $dataLama,
+                                JSON_UNESCAPED_UNICODE
+                            ) : null,
+                            PDO::PARAM_STR,
+                        );
+                        $stmt->bindValue(
+                            ':data_baru',
+                            $dataBaru ? json_encode(
+                                $dataBaru,
+                                JSON_UNESCAPED_UNICODE
+                            ) : null,
+                            PDO::PARAM_STR,
+                        );
             $stmt->bindValue(':keterangan', $keterangan, PDO::PARAM_STR);
             $stmt->bindValue(':ip_address', $ipAddress, PDO::PARAM_STR);
             $stmt->bindValue(':user_agent', $userAgent, PDO::PARAM_STR);
@@ -116,19 +152,24 @@ class ActivityLogger
     /**
      * Log login user
      *
-     * @param  int $userId ID user yang login
+     * @param int $userId ID user yang login
+     *
      * @return void
-*/
+     */
     /**
      * Log user login dengan tipe login (manual atau QR)
      *
-     * @param  int $userId User ID yang login
-     * @param  string $loginType 'manual' (email/password) atau 'qr' (QR code)
-     * @param  string $userEmail Email/username user (untuk tracking siapa yang login)
+     * @param int $userId User ID yang login
+     * @param string $loginType 'manual' (email/password) atau 'qr' (QR code)
+     * @param string $userEmail Email/username user (untuk tracking siapa yang login)
+     *
      * @return void
-*/
-    public static function login(int $userId, string $loginType = 'manual', string $userEmail = ''): void
-    {
+     */
+    public static function login(
+        int $userId,
+        string $loginType = 'manual',
+        string $userEmail = '',
+    ): void {
         $keterangan = match ($loginType) {
             'qr' => 'Login via QR Code — ' . $userEmail,
             'manual' => 'Login Manual (Email & Password) — ' . $userEmail,
@@ -141,7 +182,7 @@ class ActivityLogger
      * Log logout user
      *
      * @return void
-*/
+     */
     public static function logout(): void
     {
         self::log('logout', 'auth', null, null, null, 'Logout');
@@ -150,11 +191,12 @@ class ActivityLogger
     /**
      * Log data yang baru dibuat
      *
-     * @param  string $modul Nama modul (siswa, guru, kelas, dsb)
-     * @param  int $id ID record yang dibuat
-     * @param  array $data Data yang disimpan (akan dihapus field sensitif)
+     * @param string $modul Nama modul (siswa, guru, kelas, dsb)
+     * @param int $id ID record yang dibuat
+     * @param array $data Data yang disimpan (akan dihapus field sensitif)
+     *
      * @return void
-*/
+     */
     public static function created(string $modul, int $id, array $data = []): void
     {
         // Hapus field sensitif dari $data sebelum disimpan
@@ -165,12 +207,13 @@ class ActivityLogger
     /**
      * Log data yang diupdate
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang diupdate
-     * @param  array $dataLama Data sebelum update (original)
-     * @param  array $dataBaru Data setelah update (new)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang diupdate
+     * @param array $dataLama Data sebelum update (original)
+     * @param array $dataBaru Data setelah update (new)
+     *
      * @return void
-*/
+     */
     public static function updated(string $modul, int $id, array $dataLama, array $dataBaru): void
     {
         // Hanya simpan field yang berubah
@@ -194,11 +237,12 @@ class ActivityLogger
     /**
      * Log soft delete (pindah ke gudang)
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang dihapus
-     * @param  string $nama Nama/identifier record (untuk keterangan)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang dihapus
+     * @param string $nama Nama/identifier record (untuk keterangan)
+     *
      * @return void
-*/
+     */
     public static function deleted(string $modul, int $id, string $nama = ''): void
     {
         $keterangan = $nama ? "Gudang: {$nama}" : "Gudang";
@@ -208,11 +252,12 @@ class ActivityLogger
     /**
      * Log restore dari gudang
      *
-     * @param  string $modul Nama modul
-     * @param  int $id ID record yang di-restore
-     * @param  string $nama Nama/identifier record (untuk keterangan)
+     * @param string $modul Nama modul
+     * @param int $id ID record yang di-restore
+     * @param string $nama Nama/identifier record (untuk keterangan)
+     *
      * @return void
-*/
+     */
     public static function restored(string $modul, int $id, string $nama = ''): void
     {
         $keterangan = $nama ? "Restore: {$nama}" : "Restore";
@@ -222,10 +267,11 @@ class ActivityLogger
     /**
      * Log export data
      *
-     * @param  string $modul Nama modul yang diexport
-     * @param  string $format Format export (xlsx, csv, pdf, dsb)
+     * @param string $modul Nama modul yang diexport
+     * @param string $format Format export (xlsx, csv, pdf, dsb)
+     *
      * @return void
-*/
+     */
     public static function exported(string $modul, string $format = 'xlsx'): void
     {
         self::log('export', $modul, null, null, null, "Format: {$format}");
@@ -234,10 +280,11 @@ class ActivityLogger
     /**
      * Log purge data (hapus permanen)
      *
-     * @param  string $modul Nama modul
-     * @param  int $count Jumlah record yang dihapus
+     * @param string $modul Nama modul
+     * @param int $count Jumlah record yang dihapus
+     *
      * @return void
-*/
+     */
     public static function purged(string $modul, int $count = 0): void
     {
         $keterangan = $count > 0 ? "Purge {$count} record" : "Purge";
@@ -253,9 +300,10 @@ class ActivityLogger
     /**
      * Hapus field sensitif dari data array
      *
-     * @param  array $data Data yang akan disanitasi
+     * @param array $data Data yang akan disanitasi
+     *
      * @return array Data yang sudah dihapus field sensitif
-*/
+     */
     private static function sanitizeData(array $data): array
     {
         foreach (self::$sensitiveFields as $field) {
@@ -268,7 +316,7 @@ class ActivityLogger
      * Get PDO connection
      *
      * @return PDO|null
-*/
+     */
     private static function getConnection(): ?PDO
     {
         try {

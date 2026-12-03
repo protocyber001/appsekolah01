@@ -97,7 +97,11 @@ class AbsensiQrController extends Controller
         if ($userRole === 'siswa') {
             $currentSiswaId = $this->model->getSiswaIdFromUser($user['id'], 'siswa');
             if ($currentSiswaId !== $siswaId) {
-                $this->json(['success' => false, 'message' => 'Anda hanya bisa check-in diri sendiri'], 403);
+                                $this->json(
+                                    ['success' => false,
+                                    'message' => 'Anda hanya bisa check-in diri sendiri'],
+                                    403,
+                                );
                 return;
             }
         }
@@ -183,7 +187,11 @@ class AbsensiQrController extends Controller
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
 // Validate tanggal format
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
-            $this->json(['success' => false, 'message' => 'Format tanggal tidak valid (Y-m-d)'], 400);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Format tanggal tidak valid (Y-m-d)'],
+                            400,
+                        );
             return;
         }
 
@@ -236,7 +244,11 @@ class AbsensiQrController extends Controller
         $tahunAjaranId = (int)($_GET['tahun_ajaran_id'] ?? 0);
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
         if (!$kelasId || !$tahunAjaranId) {
-            $this->json(['success' => false, 'message' => 'kelas_id dan tahun_ajaran_id required'], 400);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'kelas_id dan tahun_ajaran_id required'],
+                            400,
+                        );
             return;
         }
 

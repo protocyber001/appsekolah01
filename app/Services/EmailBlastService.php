@@ -28,10 +28,11 @@ class EmailBlastService
     /**
      * Queue email untuk dikirim nanti
      *
-     * @param  string $toEmail Email penerima
-     * @param  string $subject Subject
-     * @param  string $body Body email (HTML)
-     * @param  array $options Opsi tambahan
+     * @param string $toEmail Email penerima
+     * @param string $subject Subject
+     * @param string $body Body email (HTML)
+     * @param array $options Opsi tambahan
+     *
      * @return int|false ID queue atau false
      */
     public function queue(
@@ -69,10 +70,11 @@ class EmailBlastService
     /**
      * Queue emails untuk banyak penerima (bulk)
      *
-     * @param  array $recipients Array of ['email' => '...', 'name' => '...', 'user_id' => ...]
-     * @param  string $subject Subject
-     * @param  string $body Body email
-     * @param  array $options Opsi
+     * @param array $recipients Array of ['email' => '...', 'name' => '...', 'user_id' => ...]
+     * @param string $subject Subject
+     * @param string $body Body email
+     * @param array $options Opsi
+     *
      * @return int Count emails yang di-queue
      */
     public function queueBulk(
@@ -103,10 +105,11 @@ class EmailBlastService
     /**
      * Queue email pengumuman ke target roles
      *
-     * @param  int $pengumumanId Pengumuman ID
-     * @param  string $title Judul pengumuman
-     * @param  string $content Isi pengumuman
-     * @param  array $targetRoles Roles: ['siswa', 'guru', 'ortu', ...]
+     * @param int $pengumumanId Pengumuman ID
+     * @param string $title Judul pengumuman
+     * @param string $content Isi pengumuman
+     * @param array $targetRoles Roles: ['siswa', 'guru', 'ortu', ...]
+     *
      * @return int Count emails queued
      */
     public function queuePengumuman(
@@ -141,7 +144,8 @@ class EmailBlastService
     /**
      * Get recipients by role
      *
-     * @param  array $roles Roles to target
+     * @param array $roles Roles to target
+     *
      * @return array Recipients with email, name, user_id
      */
     private function getRecipientsByRole(array $roles): array
@@ -177,8 +181,9 @@ class EmailBlastService
     /**
      * Generate HTML email untuk pengumuman
      *
-     * @param  string $title Judul
-     * @param  string $content Isi
+     * @param string $title Judul
+     * @param string $content Isi
+     *
      * @return string HTML email
      */
     private function generatePengumumanEmail(string $title, string $content): string
@@ -192,12 +197,16 @@ class EmailBlastService
                 <meta charset='UTF-8'>
                 <style>
                     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                    .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
-                    .header { background: #007bff; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
+                    .container { max-width: 600px; margin: 0 auto; padding:
+                        20px; background: #f9f9f9; }
+                    .header { background: #007bff; color: white; padding:
+                        20px; border-radius: 8px 8px 0 0; }
                     .header h1 { margin: 0; font-size: 24px; }
                     .content { background: white; padding: 20px; }
-                    .footer { background: #f0f0f0; padding: 15px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
-                    .btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+                    .footer { background: #f0f0f0; padding: 15px; text-align: center;
+                        font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
+                    .btn { display: inline-block; padding: 10px 20px; background: #007bff;
+                        color: white; text-decoration: none; border-radius: 4px; }
                 </style>
             </head>
             <body>
@@ -228,7 +237,8 @@ class EmailBlastService
     /**
      * Process email queue (run via cron/scheduler)
      *
-     * @param  int $limit Max emails to send per run
+     * @param int $limit Max emails to send per run
+     *
      * @return array Status hasil processing
      */
     public function processQueue(int $limit = self::BATCH_SIZE): array
@@ -314,7 +324,8 @@ class EmailBlastService
     /**
      * Send single email
      *
-     * @param  array $email Email record dari database
+     * @param array $email Email record dari database
+     *
      * @return bool Success
      */
     private function sendEmail(array $email): bool
@@ -322,10 +333,10 @@ class EmailBlastService
         try {
             // Load settings dari DB
             $settings = $this->getSettings();
-            
+
             $emailFrom = $settings['email_from'] ?? 'noreply@sekolah.local';
             $emailFromName = $settings['email_from_name'] ?? 'Sistem Sekolah';
-            
+
             // Prepare headers
             $headers = "MIME-Version: 1.0\r\n";
             $headers .= "Content-type: text/html; charset=UTF-8\r\n";
@@ -358,7 +369,8 @@ class EmailBlastService
     /**
      * Mark email as sent
      *
-     * @param  int $emailId Email ID
+     * @param int $emailId Email ID
+     *
      * @return bool Success
      */
     private function markAsSent(int $emailId): bool
@@ -375,8 +387,9 @@ class EmailBlastService
     /**
      * Mark email as failed
      *
-     * @param  int $emailId Email ID
-     * @param  string $error Error message
+     * @param int $emailId Email ID
+     * @param string $error Error message
+     *
      * @return bool Success
      */
     private function markAsFailed(int $emailId, string $error): bool
@@ -423,7 +436,8 @@ class EmailBlastService
     /**
      * Get failed emails untuk review
      *
-     * @param  int $limit Limit results
+     * @param int $limit Limit results
+     *
      * @return array Failed emails
      */
     public function getFailedEmails(int $limit = 20): array
@@ -445,7 +459,8 @@ class EmailBlastService
     /**
      * Retry failed email
      *
-     * @param  int $emailId Email ID
+     * @param int $emailId Email ID
+     *
      * @return bool Success
      */
     public function retryEmail(int $emailId): bool

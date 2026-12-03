@@ -279,19 +279,19 @@ class GuruController extends Controller
         $noHp           = trim($this->getPost('no_hp', ''));
         $alamat         = trim($this->getPost('alamat', ''));
         $alamatLocationCode = trim($this->getPost('alamat_location_code', ''));
-        
+
         // Extract separate location codes for Tempat Lahir
         $provinsiLahirCode  = trim($this->getPost('provinsi_lahir_code', ''));
         $kabupatenLahirCode = trim($this->getPost('kabupaten_lahir_code', ''));
         $kecamatanLahirCode = trim($this->getPost('kecamatan_lahir_code', ''));
         $desaLahirCode      = trim($this->getPost('desa_lahir_code', ''));
-        
+
         // Extract separate location codes for Alamat Domisili
         $provinsiAlamatCode  = trim($this->getPost('provinsi_alamat_code', ''));
         $kabupatenAlamatCode = trim($this->getPost('kabupaten_alamat_code', ''));
         $kecamatanAlamatCode = trim($this->getPost('kecamatan_alamat_code', ''));
         $desaAlamatCode      = trim($this->getPost('desa_alamat_code', ''));
-        
+
         $status         = $this->getPost('status', $guru['status']);
         $mapelIds       = $this->getPost('mapel_ids', []);
 // Validasi
@@ -340,9 +340,8 @@ class GuruController extends Controller
         if (!empty($mapelIds)) {
             if (!is_array($mapelIds)) {
                 $errors['mapel_ids'] = 'Format mata pelajaran tidak valid.';
-            }
-            // Jika mapel_ids dikirim tapi kosong, itu error
-            elseif (count($mapelIds) === 0) {
+            } elseif (count($mapelIds) === 0) {
+                // Jika mapel_ids dikirim tapi kosong, itu error
                 $errors['mapel_ids'] = 'Minimal pilih 1 mata pelajaran yang diampu.';
             }
         }
@@ -479,7 +478,8 @@ class GuruController extends Controller
     // Log soft delete to gudang
                 ActivityLogger::deleted('guru', $id, $namaGuru);
                 if ($this->isAjaxRequest()) {
-                    Response::success("Guru {$namaGuru} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
+                    Response::success('Guru ' . $namaGuru . 'dipindahkan ke Gudang. Data dapat '
+                        . 'dikembalikan kapan saja.');
                     return;
                 } else {
                     $_SESSION['flash_success'] = "Guru {$namaGuru} dipindahkan ke Gudang.";
@@ -603,9 +603,10 @@ class GuruController extends Controller
     /**
      * Handle upload foto guru
      *
-     * @param  array $file $_FILES['foto']
+     * @param array $file $_FILES['foto']
+     *
      * @return string|array String filename jika sukses, array error jika gagal
-*/
+     */
     private function handleFotoUpload(array $file): string|array
     {
         if ($file['error'] !== UPLOAD_ERR_OK) {

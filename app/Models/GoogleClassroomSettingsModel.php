@@ -56,7 +56,7 @@ class GoogleClassroomSettingsModel extends Model
                 updated_at = NOW()
             WHERE id = 1
         ");
-        
+
         return $stmt->execute([
             ':client_id' => $clientId,
             ':client_secret' => $clientSecret
@@ -69,7 +69,7 @@ class GoogleClassroomSettingsModel extends Model
     public function updateTokens(string $accessToken, ?string $refreshToken, int $expiresIn): bool
     {
         $expiresAt = date('Y-m-d H:i:s', time() + $expiresIn);
-        
+
         $stmt = $this->pdo->prepare("
             UPDATE google_classroom_settings 
             SET access_token = :access_token,
@@ -78,7 +78,7 @@ class GoogleClassroomSettingsModel extends Model
                 updated_at = NOW()
             WHERE id = 1
         ");
-        
+
         return $stmt->execute([
             ':access_token' => $accessToken,
             ':refresh_token' => $refreshToken,
@@ -92,7 +92,7 @@ class GoogleClassroomSettingsModel extends Model
     public function getValidAccessToken(): ?string
     {
         $settings = $this->getCurrent();
-        
+
         if (!$settings || !$settings['refresh_token']) {
             return null;
         }
@@ -133,7 +133,7 @@ class GoogleClassroomSettingsModel extends Model
                 updated_at = NOW()
             WHERE id = 1
         ");
-        
+
         return $stmt->execute([
             ':status' => $status,
             ':error' => $errorMessage
@@ -152,13 +152,13 @@ class GoogleClassroomSettingsModel extends Model
                 :client_id, :client_secret, :redirect_uri, 0
             )
         ");
-        
+
         $result = $stmt->execute([
             ':client_id' => $data['client_id'] ?? '',
             ':client_secret' => $data['client_secret'] ?? '',
             ':redirect_uri' => $data['redirect_uri'] ?? ''
         ]);
-        
+
         return $result ? (int)$this->pdo->lastInsertId() : 0;
     }
 
@@ -173,7 +173,7 @@ class GoogleClassroomSettingsModel extends Model
                 updated_at = NOW()
             WHERE id = 1
         ");
-        
+
         return $stmt->execute();
     }
 
@@ -188,7 +188,7 @@ class GoogleClassroomSettingsModel extends Model
                 updated_at = NOW()
             WHERE id = 1
         ");
-        
+
         return $stmt->execute();
     }
 
@@ -198,7 +198,7 @@ class GoogleClassroomSettingsModel extends Model
     public function getSyncLogs(int $limit = 50): array
     {
         $limit = min($limit, 100);
-        
+
         $stmt = $this->pdo->prepare("
             SELECT sl.*,
                    m.kelas_id,
@@ -218,7 +218,11 @@ class GoogleClassroomSettingsModel extends Model
             $payload = $this->decodeSyncLogMessage((string)($log['message'] ?? ''));
             $log['action_label'] = $this->formatSyncActionLabel((string)($log['action'] ?? ''));
             $log['status_label'] = $this->formatSyncStatusLabel((string)($log['status'] ?? ''));
-            $log['summary_message'] = $this->formatSyncLogSummary((string)($log['action'] ?? ''), $payload, (string)($log['message'] ?? ''));
+            $log['summary_message'] = $this->formatSyncLogSummary(
+                (string)($log['action'] ?? ''),
+                $payload,
+                (string)($log['message'] ?? ''),
+            );
             $log['summary_records'] = $this->formatSyncLogRecords(
                 (string)($log['action'] ?? ''),
                 $payload,
@@ -318,8 +322,11 @@ class GoogleClassroomSettingsModel extends Model
         return $result;
     }
 
-    private function formatSyncLogSummary(string $action, ?array $payload, string $fallbackMessage): string
-    {
+    private function formatSyncLogSummary(
+        string $action,
+        ?array $payload,
+        string $fallbackMessage,
+    ): string {
         if ($payload === null) {
             return $fallbackMessage !== '' ? $fallbackMessage : '-';
         }
@@ -374,13 +381,23 @@ class GoogleClassroomSettingsModel extends Model
             : ($fallbackMessage !== '' ? $fallbackMessage : '-');
     }
 
-    private function formatSyncLogRecords(string $action, ?array $payload, int $processed, int $failed): string
-    {
+    private function formatSyncLogRecords(
+        string $action,
+        ?array $payload,
+        int $processed,
+        int $failed,
+    ): string {
         if ($action === 'grades_sync' && $payload !== null) {
             $synced = (int)($payload['grades_synced'] ?? 0);
             $skipped = (int)($payload['grades_skipped'] ?? 0);
 
-            return sprintf('%d total • %d push • %d skip • %d fail', $processed, $synced, $skipped, $failed);
+            return sprintf(
+                '%d total • %d push • %d skip • %d fail',
+                $processed,
+                $synced,
+                $skipped,
+                $failed,
+            );
         }
 
         return sprintf('%d/%d', $processed, $failed);

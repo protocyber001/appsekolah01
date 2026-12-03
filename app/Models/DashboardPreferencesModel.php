@@ -16,7 +16,8 @@ class DashboardPreferencesModel extends Model
      * Get preferences untuk user tertentu
      * Jika belum ada, create default preferences
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return array Preferences data
      */
     public function getByUserId(int $userId): array
@@ -41,32 +42,35 @@ class DashboardPreferencesModel extends Model
     /**
      * Create default preferences untuk user baru
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return bool
      */
     public function createDefault(int $userId): bool
     {
         $stmt = $this->pdo->prepare("
             INSERT INTO {$this->table} 
-            (user_id, show_asset_analytics, show_elearning_analytics, show_forum_analytics, show_gc_analytics, show_activity_analytics)
+            (user_id, show_asset_analytics, show_elearning_analytics,
+                show_forum_analytics, show_gc_analytics, show_activity_analytics)
             VALUES (:user_id, 1, 1, 1, 1, 1)
             ON DUPLICATE KEY UPDATE user_id = user_id
         ");
-        
+
         return $stmt->execute([':user_id' => $userId]);
     }
 
     /**
      * Update preferensi user
      *
-     * @param  int $userId User ID
-     * @param  array $preferences Array of preferences to update
+     * @param int $userId User ID
+     * @param array $preferences Array of preferences to update
+     *
      * @return bool
      */
     public function updatePreferences(int $userId, array $preferences): bool
     {
         // Build update query berdasarkan preferences yang diberikan
-        $allowed_fields = [
+        $allowedFields = [
             'show_asset_analytics',
             'show_elearning_analytics',
             'show_forum_analytics',
@@ -76,29 +80,29 @@ class DashboardPreferencesModel extends Model
             'custom_settings'
         ];
 
-        $set_clauses = [];
+        $setClauses = [];
         $params = [':user_id' => $userId];
 
         foreach ($preferences as $key => $value) {
-            if (in_array($key, $allowed_fields)) {
+            if (in_array($key, $allowedFields)) {
                 if ($key === 'custom_settings') {
                     $value = json_encode($value);
                 }
-                $set_clauses[] = "$key = :$key";
+                $setClauses[] = "$key = :$key";
                 $params[":$key"] = $value;
             }
         }
 
-        if (empty($set_clauses)) {
+        if (empty($setClauses)) {
             return false;
         }
 
         // Tambah updated_at
-        $set_clause_str = implode(', ', $set_clauses) . ', updated_at = NOW()';
-        
+        $setClauseStr = implode(', ', $setClauses) . ', updated_at = NOW()';
+
         $stmt = $this->pdo->prepare("
             UPDATE {$this->table}
-            SET $set_clause_str
+            SET $setClauseStr
             WHERE user_id = :user_id
         ");
 
@@ -108,14 +112,15 @@ class DashboardPreferencesModel extends Model
     /**
      * Toggle specific analytics visibility
      *
-     * @param  int $userId User ID
-     * @param  string $analyticsType Type of analytics (asset, elearning, forum, gc, activity)
-     * @param  bool $show Show or hide
+     * @param int $userId User ID
+     * @param string $analyticsType Type of analytics (asset, elearning, forum, gc, activity)
+     * @param bool $show Show or hide
+     *
      * @return bool
      */
     public function toggleAnalytics(int $userId, string $analyticsType, bool $show): bool
     {
-        $field_map = [
+        $fieldMap = [
             'asset' => 'show_asset_analytics',
             'elearning' => 'show_elearning_analytics',
             'forum' => 'show_forum_analytics',
@@ -123,11 +128,11 @@ class DashboardPreferencesModel extends Model
             'activity' => 'show_activity_analytics',
         ];
 
-        if (!isset($field_map[$analyticsType])) {
+        if (!isset($fieldMap[$analyticsType])) {
             return false;
         }
 
-        $field = $field_map[$analyticsType];
+        $field = $fieldMap[$analyticsType];
         $stmt = $this->pdo->prepare("
             UPDATE {$this->table}
             SET $field = :show, updated_at = NOW()
@@ -143,7 +148,8 @@ class DashboardPreferencesModel extends Model
     /**
      * Get analytics yang enabled untuk user
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return array List of enabled analytics
      */
     public function getEnabledAnalytics(int $userId): array

@@ -97,7 +97,11 @@ class KalendarAkademikController extends Controller
 
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Tanggal mulai harus lebih awal dari tanggal selesai']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Tanggal mulai harus lebih awal '
+                                    . 'dari tanggal selesai'],
+                                );
                 exit;
             }
 
@@ -120,12 +124,21 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
-                echo json_encode(['success' => false, 'message' => 'Event dengan data yang sama sudah ada']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Event dengan data yang sama sudah ada'],
+                                );
             } else {
                 http_response_code(500);
-                echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan database: ' . $e->getMessage()]);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -198,7 +211,11 @@ class KalendarAkademikController extends Controller
 
             if (strtotime($tanggalMulai) > strtotime($tanggalSelesai)) {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Tanggal mulai harus lebih awal dari tanggal selesai']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Tanggal mulai harus lebih awal '
+                                    . 'dari tanggal selesai'],
+                                );
                 exit;
             }
 
@@ -216,12 +233,21 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
-                echo json_encode(['success' => false, 'message' => 'Event dengan data yang sama sudah ada']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Event dengan data yang sama sudah ada'],
+                                );
             } else {
                 http_response_code(500);
-                echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan database: ' . $e->getMessage()]);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -286,8 +312,13 @@ class KalendarAkademikController extends Controller
             $startDate = substr($start, 0, 10);
         // Ambil first 10 chars (YYYY-MM-DD)
             $endDate = substr($end, 0, 10);
-            error_log("DEBUG: apiEvents called with tahunAjaranId=$tahunAjaranId, startDate=$startDate, endDate=$endDate");
-            $events = $this->kalendarModel->getEventsByDateRange($tahunAjaranId, $startDate, $endDate);
+            error_log('DEBUG: apiEvents called with tahunAjaranId=' . $tahunAjaranId . ', '
+                . 'startDate=' . $startDate . ', endDate=' . $endDate);
+            $events = $this->kalendarModel->getEventsByDateRange(
+                $tahunAjaranId,
+                $startDate,
+                $endDate,
+            );
             error_log("DEBUG: getEventsByDateRange returned " . count($events) . " events");
         // Format untuk fullcalendar
             $formatted = array_map(function ($event) {
@@ -302,7 +333,11 @@ class KalendarAkademikController extends Controller
                     'extendedProps' => [
                         'type' => $event['event_type'],
                         'tipe' => $event['tipe'],
-                        'description' => htmlspecialchars($event['description'] ?? '', ENT_QUOTES, 'UTF-8')
+                        'description' => htmlspecialchars(
+                            $event['description'] ?? '',
+                            ENT_QUOTES,
+                            'UTF-8',
+                        )
                     ]
                 ];
             }, $events);
@@ -393,12 +428,21 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
-                echo json_encode(['success' => false, 'message' => 'Hari libur pada tanggal tersebut sudah ada']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                                );
             } else {
                 http_response_code(500);
-                echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan database: ' . $e->getMessage()]);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {
@@ -445,12 +489,21 @@ class KalendarAkademikController extends Controller
                 ob_clean();
             }
             // Handle duplicate entry (constraint violation)
-            if (strpos($e->getMessage(), '1062') !== false || strpos($e->getMessage(), 'Duplicate') !== false) {
+            if (
+                strpos($e->getMessage(), '1062') !== false
+                || strpos($e->getMessage(), 'Duplicate') !== false
+            ) {
                 http_response_code(409);
-                echo json_encode(['success' => false, 'message' => 'Hari libur pada tanggal tersebut sudah ada']);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Hari libur pada tanggal tersebut sudah ada'],
+                                );
             } else {
                 http_response_code(500);
-                echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan database: ' . $e->getMessage()]);
+                                echo json_encode(
+                                    ['success' => false,
+                                    'message' => 'Terjadi kesalahan database: ' . $e->getMessage()],
+                                );
             }
         } catch (\Exception $e) {
             if (ob_get_level() > 0) {

@@ -16,10 +16,10 @@ class GuruModel extends Model
     protected string $pk = 'id';
     protected bool $softDelete = true;
 /**
-     * Ambil semua guru (untuk dropdown/selection)
-     *
-     * @return array
-*/
+ * Ambil semua guru (untuk dropdown/selection)
+ *
+ * @return array
+ */
     public function getAllGuru(): array
     {
         $sql = "
@@ -47,7 +47,7 @@ class GuruModel extends Model
      * Ambil semua guru dengan data user dan mapel yang diampu
      *
      * @return array
-*/
+     */
     public function getAllWithMapel(): array
     {
         $sql = "
@@ -68,7 +68,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
@@ -94,14 +95,19 @@ class GuruModel extends Model
     /**
      * Override paginate() untuk include JOIN dengan users dan mapel
      *
-     * @param  int $page Current page (1-based)
-     * @param  int $perPage Records per page
-     * @param  array $conditions Tidak digunakan (untuk kompatibilitas parent class)
-     * @param  string $orderBy Tidak digunakan (untuk kompatibilitas parent class)
+     * @param int $page Current page (1-based)
+     * @param int $perPage Records per page
+     * @param array $conditions Tidak digunakan (untuk kompatibilitas parent class)
+     * @param string $orderBy Tidak digunakan (untuk kompatibilitas parent class)
+     *
      * @return array ['data' => [], 'total' => n, 'page' => n, 'per_page' => n]
-*/
-    public function paginate(int $page = 1, int $perPage = 20, array $conditions = [], string $orderBy = 'id DESC'): array
-    {
+     */
+    public function paginate(
+        int $page = 1,
+        int $perPage = 20,
+        array $conditions = [],
+        string $orderBy = 'id DESC',
+    ): array {
         // Pastikan page minimal 1
         $page = max(1, $page);
 // Count total guru (tidak dihapus)
@@ -133,7 +139,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
@@ -170,15 +177,17 @@ class GuruModel extends Model
     /**
      * Ambil detail guru by ID dengan semua relasi
      *
-     * @param  int $id ID guru
+     * @param int $id ID guru
+     *
      * @return array|false
-*/
+     */
     /**
      * Ambil data guru berdasarkan user_id
      *
-     * @param  int $userId ID dari tabel users
+     * @param int $userId ID dari tabel users
+     *
      * @return array|false Data guru atau false jika tidak ditemukan
-*/
+     */
     public function getByUserId(int $userId): array|false
     {
         $sql = "
@@ -232,9 +241,10 @@ class GuruModel extends Model
     /**
      * Ambil SEMUA mapel yang pernah diampu guru (aktif + di gudang)
      *
-     * @param  int $guruId
+     * @param int $guruId
+     *
      * @return array
-*/
+     */
     public function getMapelByGuru(int $guruId): array
     {
         $sql = "
@@ -260,9 +270,10 @@ class GuruModel extends Model
     /**
      * Cari guru berdasarkan NIP
      *
-     * @param  string $nip
+     * @param string $nip
+     *
      * @return array|false
-*/
+     */
     public function findByNip(string $nip): array|false
     {
         $sql = "SELECT * FROM guru WHERE nip = :nip AND deleted_at IS NULL LIMIT 1";
@@ -274,14 +285,16 @@ class GuruModel extends Model
     /**
      * Cek apakah email sudah terdaftar di tabel users
      *
-     * @param  string $email Email yang akan dicek
-     * @param  int|null $excludeUserId Kecualikan user_id tertentu (untuk update)
+     * @param string $email Email yang akan dicek
+     * @param int|null $excludeUserId Kecualikan user_id tertentu (untuk update)
+     *
      * @return bool
-*/
+     */
     public function isEmailExists(string $email, ?int $excludeUserId = null): bool
     {
         if ($excludeUserId !== null) {
-            $sql = "SELECT id FROM users WHERE email = :email AND id != :user_id AND deleted_at IS NULL LIMIT 1";
+            $sql = 'SELECT id FROM users WHERE email = :email AND id != :user_id AND '
+                . 'deleted_at IS NULL LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':user_id' => $excludeUserId]);
         } else {
@@ -295,12 +308,13 @@ class GuruModel extends Model
     /**
      * Buat guru baru (INSERT ke users, guru, dan guru_mapel dalam transaksi)
      *
-     * @param  array $userData Data user (email, password, nama_lengkap)
-     * @param  array $guruData Data guru (nip, jenis_kelamin, dll)
-     * @param  array $mapelIds Array ID mapel yang diampu
+     * @param array $userData Data user (email, password, nama_lengkap)
+     * @param array $guruData Data guru (nip, jenis_kelamin, dll)
+     * @param array $mapelIds Array ID mapel yang diampu
+     *
      * @return int ID guru yang baru dibuat
      * @throws Exception Jika gagal
-*/
+     */
     public function createGuru(array $userData, array $guruData, array $mapelIds): int
     {
         $this->pdo->beginTransaction();
@@ -343,7 +357,8 @@ class GuruModel extends Model
             $guruId = (int) $this->pdo->lastInsertId();
         // 3. Insert relasi guru_mapel
             if (!empty($mapelIds)) {
-                $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
+                $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES '
+                    . '(:guru_id, :mapel_id, NOW())';
                 $stmtMapel = $this->pdo->prepare($sqlMapel);
                 foreach ($mapelIds as $mapelId) {
                         $stmtMapel->execute([
@@ -364,19 +379,22 @@ class GuruModel extends Model
     /**
      * Update data guru, user, dan mapel
      *
-     * @param  int $id ID guru
-     * @param  array $userData Data tabel users
-     * @param  array $guruData Data tabel guru
-     * @param  array $mapelIds Array ID mapel yang diampu
+     * @param int $id ID guru
+     * @param array $userData Data tabel users
+     * @param array $guruData Data tabel guru
+     * @param array $mapelIds Array ID mapel yang diampu
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function updateGuru(int $id, array $userData, array $guruData, array $mapelIds): bool
     {
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmtGet = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL");
+            $stmtGet = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL"
+            );
             $stmtGet->execute([':id' => $id]);
             $guru = $stmtGet->fetch();
             if (!$guru) {
@@ -432,7 +450,11 @@ class GuruModel extends Model
             ";
         // Tambahkan update foto jika ada
             if (isset($guruData['foto'])) {
-                $sqlGuru = str_replace('updated_at = NOW()', 'foto = :foto, updated_at = NOW()', $sqlGuru);
+                $sqlGuru = str_replace(
+                    'updated_at = NOW()',
+                    'foto = :foto, updated_at = NOW()',
+                    $sqlGuru,
+                );
             }
 
                     $paramsGuru = [
@@ -463,21 +485,24 @@ class GuruModel extends Model
                     $stmtGuru->execute($paramsGuru);
         // 3. Update relasi guru_mapel - HANYA jika ada mapel_ids yang dikirim
         // Jika mapel_ids kosong (tidak dikirim), pertahankan relasi yang sudah ada
-        if (!empty($mapelIds)) {
-            // Hard delete relasi lama (ini boleh karena tabel relasi, bukan data utama)
-            $stmtDelMapel = $this->pdo->prepare("DELETE FROM guru_mapel WHERE guru_id = :guru_id");
-            $stmtDelMapel->execute([':guru_id' => $id]);
-            
-            // Insert relasi baru
-            $sqlMapel = "INSERT INTO guru_mapel (guru_id, mapel_id, created_at) VALUES (:guru_id, :mapel_id, NOW())";
-            $stmtMapel = $this->pdo->prepare($sqlMapel);
-            foreach ($mapelIds as $mapelId) {
-                $stmtMapel->execute([
-                    ':guru_id'  => $id,
-                    ':mapel_id' => (int) $mapelId
-                ]);
-            }
-        }
+                    if (!empty($mapelIds)) {
+                        // Hard delete relasi lama (ini boleh karena tabel relasi, bukan data utama)
+                        $stmtDelMapel = $this->pdo->prepare(
+                            "DELETE FROM guru_mapel WHERE guru_id = :guru_id"
+                        );
+                        $stmtDelMapel->execute([':guru_id' => $id]);
+
+                        // Insert relasi baru
+                        $sqlMapel = 'INSERT INTO guru_mapel (guru_id, mapel_id, created_at) '
+                            . 'VALUES (:guru_id, :mapel_id, NOW())';
+                        $stmtMapel = $this->pdo->prepare($sqlMapel);
+                        foreach ($mapelIds as $mapelId) {
+                            $stmtMapel->execute([
+                                ':guru_id'  => $id,
+                                ':mapel_id' => (int) $mapelId
+                            ]);
+                        }
+                    }
         // Jika mapelIds kosong/tidak dikirim, relasi mapel tetap tidak berubah
 
                     $this->pdo->commit();
@@ -491,16 +516,19 @@ class GuruModel extends Model
     /**
      * Soft Delete guru beserta user account-nya
      *
-     * @param  int $id ID guru
+     * @param int $id ID guru
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function deleteGuru(int $id): bool
     {
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmt = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NULL"
+            );
             $stmt->execute([':id' => $id]);
             $guru = $stmt->fetch();
             if (!$guru) {
@@ -535,16 +563,19 @@ class GuruModel extends Model
     /**
      * Restore guru yang sudah di-soft delete
      *
-     * @param  int $id ID guru
+     * @param int $id ID guru
+     *
      * @return bool
      * @throws Exception Jika gagal
-*/
+     */
     public function restoreGuru(int $id): bool
     {
         $this->pdo->beginTransaction();
         try {
         // Ambil user_id dari guru
-            $stmt = $this->pdo->prepare("SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NOT NULL");
+            $stmt = $this->pdo->prepare(
+                "SELECT user_id FROM guru WHERE id = :id AND deleted_at IS NOT NULL"
+            );
             $stmt->execute([':id' => $id]);
             $guru = $stmt->fetch();
             if (!$guru) {
@@ -578,7 +609,7 @@ class GuruModel extends Model
      * Ambil semua guru yang sudah dihapus (untuk Gudang)
      *
      * @return array
-*/
+     */
     public function getTrashedGuru(): array
     {
         $sql = "
@@ -606,9 +637,10 @@ class GuruModel extends Model
     /**
      * Cari guru berdasarkan keyword (nama atau NIP)
      *
-     * @param  string $keyword
+     * @param string $keyword
+     *
      * @return array
-*/
+     */
     public function search(string $keyword): array
     {
         $sql = "
@@ -625,7 +657,8 @@ class GuruModel extends Model
                 u.nama_lengkap AS nama,
                 u.is_active,
                 GROUP_CONCAT(m.nama ORDER BY m.nama SEPARATOR ', ') AS mapel_diampu,
-                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas SEPARATOR ', ') AS wali_kelas_diampu
+                GROUP_CONCAT(DISTINCT k.nama_kelas ORDER BY k.nama_kelas
+                    SEPARATOR ', ') AS wali_kelas_diampu
             FROM guru g
             INNER JOIN users u ON u.id = g.user_id
             LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
@@ -656,9 +689,10 @@ class GuruModel extends Model
     /**
      * Ambil guru yang mengampu mapel tertentu
      *
-     * @param  int $mapelId
+     * @param int $mapelId
+     *
      * @return array
-*/
+     */
     public function getByMapel(int $mapelId): array
     {
         $sql = "
@@ -683,7 +717,7 @@ class GuruModel extends Model
      * Hitung total guru (tidak dihapus)
      *
      * @return int
-*/
+     */
     public function countAktifGuru(): int
     {
         $sql = "SELECT COUNT(*) as total FROM guru WHERE deleted_at IS NULL";
@@ -695,10 +729,11 @@ class GuruModel extends Model
     /**
      * Cek apakah guru mengampu mapel tertentu
      *
-     * @param  int $userId
-     * @param  int $mapelId
+     * @param int $userId
+     * @param int $mapelId
+     *
      * @return bool
-*/
+     */
     public function isGuruMengampuMapel(int $userId, int $mapelId): bool
     {
         $stmt = $this->pdo->prepare("
@@ -717,9 +752,10 @@ class GuruModel extends Model
     /**
      * Ambil mapel yang diampu guru berdasarkan user_id
      *
-     * @param  int $userId
+     * @param int $userId
+     *
      * @return array
-*/
+     */
     public function getMapelByGuruUserId(int $userId): array
     {
         $stmt = $this->pdo->prepare("
@@ -740,10 +776,11 @@ class GuruModel extends Model
     /**
      * Update data guru berdasarkan user_id
      *
-     * @param  int $userId ID dari tabel users
-     * @param  array $data Data yang akan diupdate (e.g., ['no_hp' => '...', 'alamat' => '...'])
+     * @param int $userId ID dari tabel users
+     * @param array $data Data yang akan diupdate (e.g., ['no_hp' => '...', 'alamat' => '...'])
+     *
      * @return bool True jika berhasil, false jika gagal
-*/
+     */
     public function updateByUserId(int $userId, array $data): bool
     {
         if (empty($data)) {
@@ -754,7 +791,20 @@ class GuruModel extends Model
         $params = [':user_id' => $userId];
         foreach ($data as $key => $value) {
         // Whitelist kolom yang boleh diupdate
-            if (in_array($key, ['nip', 'gelar_depan', 'gelar_belakang', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'alamat', 'foto'])) {
+            if (
+                in_array(
+                    $key,
+                    ['nip',
+                    'gelar_depan',
+                    'gelar_belakang',
+                    'jenis_kelamin',
+                    'tempat_lahir',
+                    'tanggal_lahir',
+                    'no_hp',
+                    'alamat',
+                    'foto'],
+                )
+            ) {
                 $setClauses[] = "{$key} = :{$key}";
                 $params[":{$key}"] = $value;
             }
@@ -765,7 +815,9 @@ class GuruModel extends Model
 // Tidak ada field valid untuk diupdate
         }
 
-        $sql = "UPDATE guru SET " . implode(', ', $setClauses) . ", updated_at = NOW() WHERE user_id = :user_id";
+        $sql = "UPDATE guru SET "
+            . implode(', ', $setClauses)
+            . ", updated_at = NOW() WHERE user_id = :user_id";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }

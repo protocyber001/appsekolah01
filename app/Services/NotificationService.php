@@ -27,12 +27,13 @@ class NotificationService
     /**
      * Notify user dengan push notification
      *
-     * @param  int $userId User yang menerima notif
-     * @param  string $title Judul notif
-     * @param  string $message Isi pesan
-     * @param  string $sourceType Tipe sumber (chat, pengumuman, etc)
-     * @param  int|null $sourceId ID dari sumber
-     * @param  array $options Opsi tambahan
+     * @param int $userId User yang menerima notif
+     * @param string $title Judul notif
+     * @param string $message Isi pesan
+     * @param string $sourceType Tipe sumber (chat, pengumuman, etc)
+     * @param int|null $sourceId ID dari sumber
+     * @param array $options Opsi tambahan
+     *
      * @return int|false ID notif atau false
      */
     public function notify(
@@ -77,12 +78,13 @@ class NotificationService
     /**
      * Notify multiple users (for broadcasts)
      *
-     * @param  array $userIds User IDs
-     * @param  string $title Judul
-     * @param  string $message Pesan
-     * @param  string $sourceType Tipe sumber
-     * @param  int|null $sourceId ID sumber
-     * @param  array $options Opsi
+     * @param array $userIds User IDs
+     * @param string $title Judul
+     * @param string $message Pesan
+     * @param string $sourceType Tipe sumber
+     * @param int|null $sourceId ID sumber
+     * @param array $options Opsi
+     *
      * @return int Count notifikasi yang dibuat
      */
     public function notifyMultiple(
@@ -105,12 +107,13 @@ class NotificationService
     /**
      * Notify by role (admin, guru, siswa, ortu)
      *
-     * @param  string|array $roles Role(s) to notify
-     * @param  string $title Judul
-     * @param  string $message Pesan
-     * @param  string $sourceType Tipe sumber
-     * @param  int|null $sourceId ID sumber
-     * @param  array $options Opsi
+     * @param string|array $roles Role(s) to notify
+     * @param string $title Judul
+     * @param string $message Pesan
+     * @param string $sourceType Tipe sumber
+     * @param int|null $sourceId ID sumber
+     * @param array $options Opsi
+     *
      * @return int Count notifikasi
      */
     public function notifyByRole(
@@ -138,8 +141,9 @@ class NotificationService
     /**
      * Get unread notifications for user
      *
-     * @param  int $userId User ID
-     * @param  int $limit Limit results
+     * @param int $userId User ID
+     * @param int $limit Limit results
+     *
      * @return array Unread notifications
      */
     public function getUnread(int $userId, int $limit = 20): array
@@ -164,9 +168,10 @@ class NotificationService
     /**
      * Get all notifications for user with pagination
      *
-     * @param  int $userId User ID
-     * @param  int $page Page number
-     * @param  int $limit Items per page
+     * @param int $userId User ID
+     * @param int $page Page number
+     * @param int $limit Items per page
+     *
      * @return array Notifications
      */
     public function getUserNotifications(int $userId, int $page = 1, int $limit = 20): array
@@ -193,8 +198,9 @@ class NotificationService
     /**
      * Mark notification as read
      *
-     * @param  int $notificationId Notification ID
-     * @param  int $userId User ID (security check)
+     * @param int $notificationId Notification ID
+     * @param int $userId User ID (security check)
+     *
      * @return bool Success
      */
     public function markAsRead(int $notificationId, int $userId): bool
@@ -216,7 +222,8 @@ class NotificationService
     /**
      * Mark all as read for user
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return bool Success
      */
     public function markAllAsRead(int $userId): bool
@@ -235,7 +242,8 @@ class NotificationService
     /**
      * Get unread count
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return int Count
      */
     public function getUnreadCount(int $userId): int
@@ -255,8 +263,9 @@ class NotificationService
     /**
      * Check if notification type is enabled for user
      *
-     * @param  int $userId User ID
-     * @param  string $sourceType Source type (chat, pengumuman, etc)
+     * @param int $userId User ID
+     * @param string $sourceType Source type (chat, pengumuman, etc)
+     *
      * @return bool Enabled or not
      */
     private function isNotificationEnabled(int $userId, string $sourceType): bool
@@ -284,7 +293,8 @@ class NotificationService
     /**
      * Initialize default preferences for new user
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return bool Success
      */
     public function initializePreferences(int $userId): bool
@@ -301,8 +311,9 @@ class NotificationService
     /**
      * Update user notification preferences
      *
-     * @param  int $userId User ID
-     * @param  array $preferences Preference updates
+     * @param int $userId User ID
+     * @param array $preferences Preference updates
+     *
      * @return bool Success
      */
     public function updatePreferences(int $userId, array $preferences): bool
@@ -345,7 +356,8 @@ class NotificationService
     /**
      * Get user preferences
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return array Preferences
      */
     public function getPreferences(int $userId): array
@@ -362,8 +374,9 @@ class NotificationService
     /**
      * Delete notification (soft delete)
      *
-     * @param  int $notificationId Notification ID
-     * @param  int $userId User ID (security check)
+     * @param int $notificationId Notification ID
+     * @param int $userId User ID (security check)
+     *
      * @return bool Success
      */
     public function delete(int $notificationId, int $userId): bool
@@ -384,7 +397,8 @@ class NotificationService
     /**
      * Delete all notifications for user
      *
-     * @param  int $userId User ID
+     * @param int $userId User ID
+     *
      * @return bool Success
      */
     public function deleteAll(int $userId): bool

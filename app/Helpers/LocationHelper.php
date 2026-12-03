@@ -24,7 +24,10 @@ class LocationHelper
     public static function init(): void
     {
         if (empty(self::$archivePath)) {
-            self::$archivePath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.archive' . DIRECTORY_SEPARATOR;
+            self::$archivePath = dirname(
+                __DIR__,
+                2,
+            ) . DIRECTORY_SEPARATOR . '.archive' . DIRECTORY_SEPARATOR;
         }
     }
 
@@ -36,7 +39,7 @@ class LocationHelper
         self::init();
 
         $property = $type;
-        
+
         // Return jika sudah di-cache
         if (self::$$property !== null) {
             return self::$$property;

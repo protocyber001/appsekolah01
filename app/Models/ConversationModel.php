@@ -82,7 +82,12 @@ class ConversationModel extends Model
             LIMIT 1
         ");
 
-        $existing->execute([':user1a' => $userId1, ':user2a' => $userId2, ':user1b' => $userId1, ':user2b' => $userId2]);
+                $existing->execute(
+                    [':user1a' => $userId1,
+                    ':user2a' => $userId2,
+                    ':user1b' => $userId1,
+                    ':user2b' => $userId2],
+                );
         $result = $existing->fetch();
 
         if ($result) {
@@ -98,7 +103,8 @@ class ConversationModel extends Model
     public function createGroup(int $creatorId, string $title, string $description = ''): ?int
     {
         $stmt = $this->pdo->prepare("
-            INSERT INTO conversations (conversation_type, title, description, created_by, created_at)
+            INSERT INTO conversations (conversation_type, title, description,
+                created_by, created_at)
             VALUES ('group', :title, :description, :creator_id, NOW())
         ");
 

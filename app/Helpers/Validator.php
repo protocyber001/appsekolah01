@@ -53,8 +53,9 @@ class Validator
     /**
      * Static factory method untuk membuat instance dan langsung validasi
      *
-     * @param  array $data Data yang akan divalidasi
-     * @param  array $rules Rules validasi ['field' => 'required|email|min:5']
+     * @param array $data Data yang akan divalidasi
+     * @param array $rules Rules validasi ['field' => 'required|email|min:5']
+     *
      * @return self
      */
     public static function make(array $data, array $rules): self
@@ -89,9 +90,10 @@ class Validator
     /**
      * Terapkan satu rule ke field
      *
-     * @param  string $field Nama field
-     * @param  mixed $value Nilai field
-     * @param  string $rule Rule yang akan diterapkan
+     * @param string $field Nama field
+     * @param mixed $value Nilai field
+     * @param string $rule Rule yang akan diterapkan
+     *
      * @return void
      */
     private function applyRule(string $field, mixed $value, string $rule): void
@@ -150,7 +152,9 @@ class Validator
         if (str_starts_with($rule, 'in:')) {
             $allowed = explode(',', substr($rule, 3));
             if (!empty($value) && !in_array($value, $allowed)) {
-                $this->errors[$field] = $this->getMessage($field, 'in', ['values' => implode(', ', $allowed)]);
+                                $this->errors[$field] = $this->getMessage($field, 'in', [
+                    'values' => implode(', ', $allowed),
+                                ]);
                 return;
             }
         }
@@ -205,14 +209,19 @@ class Validator
     /**
      * Check apakah value unique di database
      *
-     * @param  string $table Nama tabel
-     * @param  string $column Nama kolom
-     * @param  mixed $value Nilai yang akan dicek
-     * @param  mixed $exceptId ID yang dikecualikan (untuk update)
+     * @param string $table Nama tabel
+     * @param string $column Nama kolom
+     * @param mixed $value Nilai yang akan dicek
+     * @param mixed $exceptId ID yang dikecualikan (untuk update)
+     *
      * @return bool True jika unique
      */
-    private function isUnique(string $table, string $column, mixed $value, mixed $exceptId = null): bool
-    {
+    private function isUnique(
+        string $table,
+        string $column,
+        mixed $value,
+        mixed $exceptId = null,
+    ): bool {
         try {
             require_once APP_PATH . '/Config/database.php';
             $pdo = getDbConnection();
@@ -240,9 +249,10 @@ class Validator
     /**
      * Get error message untuk rule tertentu
      *
-     * @param  string $field Nama field
-     * @param  string $rule Nama rule
-     * @param  array $params Parameter tambahan untuk message
+     * @param string $field Nama field
+     * @param string $rule Nama rule
+     * @param array $params Parameter tambahan untuk message
+     *
      * @return string Error message
      */
     private function getMessage(string $field, string $rule, array $params = []): string
@@ -316,7 +326,8 @@ class Validator
     /**
      * Get error untuk field tertentu
      *
-     * @param  string $field Nama field
+     * @param string $field Nama field
+     *
      * @return string|null Error message atau null jika tidak ada
      */
     public function error(string $field): string|null

@@ -16,22 +16,22 @@ class PengumumanModel extends Model
     protected string $table = 'pengumuman';
     protected string $pk = 'id';
 /**
-     * Ambil semua pengumuman dengan opsional filter, pagination, dan JOIN
-     * CATATAN: Method ini memiliki signature berbeda dari parent Model::getAll(),
-     * sehingga dinamai getAllWithFilter() untuk menghindari conflict
-     *
-     * Filter opsional yang didukung:
-     *   - status       : p.status = :status (draft|publish|archive)
-     *   - target_role  : p.target_role = :target_role
-     *   - kelas_id     : p.target_kelas_id = :kelas_id
-     *   - prioritas    : p.prioritas = :prioritas
-     *   - search       : p.judul LIKE :search (otomatis dibungkus %)
-     *
-     * @param  array $filter Filter kondisi
-     * @param  int $limit Jumlah records per halaman
-     * @param  int $offset Offset untuk pagination
-     * @return array Array pengumuman dengan nama_pembuat dan nama_kelas
-*/
+ * Ambil semua pengumuman dengan opsional filter, pagination, dan JOIN
+ * CATATAN: Method ini memiliki signature berbeda dari parent Model::getAll(),
+ * sehingga dinamai getAllWithFilter() untuk menghindari conflict
+ * Filter opsional yang didukung:
+ * - status       : p.status = :status (draft|publish|archive)
+ * - target_role  : p.target_role = :target_role
+ * - kelas_id     : p.target_kelas_id = :kelas_id
+ * - prioritas    : p.prioritas = :prioritas
+ * - search       : p.judul LIKE :search (otomatis dibungkus %)
+ *
+ * @param array $filter Filter kondisi
+ * @param int $limit Jumlah records per halaman
+ * @param int $offset Offset untuk pagination
+ *
+ * @return array Array pengumuman dengan nama_pembuat dan nama_kelas
+ */
     public function getAllWithFilter(array $filter = [], int $limit = 10, int $offset = 0): array
     {
         $where = [];
@@ -116,9 +116,10 @@ class PengumumanModel extends Model
     /**
      * Hitung total pengumuman dengan filter yang sama seperti getAll
      *
-     * @param  array $filter Filter kondisi (sama dengan getAll)
+     * @param array $filter Filter kondisi (sama dengan getAll)
+     *
      * @return int Total count
-*/
+     */
     public function countAll(array $filter = []): int
     {
         $where = [];
@@ -178,9 +179,10 @@ class PengumumanModel extends Model
     /**
      * Cari pengumuman by ID dengan JOIN users dan kelas
      *
-     * @param  int $id ID pengumuman
+     * @param int $id ID pengumuman
+     *
      * @return array|false Pengumuman detail atau false jika tidak ditemukan
-*/
+     */
     public function findById(int $id): array|false
     {
         $sql = "
@@ -217,7 +219,6 @@ class PengumumanModel extends Model
 
     /**
      * Ambil pengumuman yang dapat dilihat oleh user tertentu
-     *
      * Kriteria:
      * - Status HARUS 'publish'
      * - tanggal_publish <= hari ini ATAU tanggal_publish IS NULL
@@ -227,10 +228,11 @@ class PengumumanModel extends Model
      * - Untuk role lainnya: target_role IN ('semua', :role)
      * - Jika kelas_id diberikan: tambah filter target_kelas_id
      *
-     * @param  string $role Role user (admin|guru|siswa|ortu)
-     * @param  int|null $kelasId Opsional filter kelas (untuk siswa/guru)
+     * @param string $role Role user (admin|guru|siswa|ortu)
+     * @param int|null $kelasId Opsional filter kelas (untuk siswa/guru)
+     *
      * @return array Pengumuman yang visible
-*/
+     */
     public function getForUser(string $role, ?int $kelasId = null): array
     {
         $params = [];
@@ -283,15 +285,15 @@ class PengumumanModel extends Model
 
     /**
      * Buat pengumuman baru
-     *
      * Field yang diharapkan di $data:
      * - judul, isi, ringkasan, target_role, target_kelas_id,
-     *   status, prioritas, tanggal_publish, tanggal_kadaluarsa,
-     *   file_lampiran, dibuat_oleh
+     * status, prioritas, tanggal_publish, tanggal_kadaluarsa,
+     * file_lampiran, dibuat_oleh
      *
-     * @param  array $data Data pengumuman
+     * @param array $data Data pengumuman
+     *
      * @return int ID pengumuman baru (throws Exception jika gagal)
-*/
+     */
     public function create(array $data): int
     {
         if (empty($data)) {
@@ -331,10 +333,11 @@ class PengumumanModel extends Model
     /**
      * Update pengumuman (only fields yang ada di $data)
      *
-     * @param  int $id ID pengumuman
-     * @param  array $data Data yang akan diupdate
+     * @param int $id ID pengumuman
+     * @param array $data Data yang akan diupdate
+     *
      * @return bool True jika berhasil
-*/
+     */
     public function update(int $id, array $data): bool
     {
         if (empty($data)) {
@@ -363,10 +366,11 @@ class PengumumanModel extends Model
     /**
      * Soft delete — tandai pengumuman sebagai terhapus
      *
-     * @param  int $id ID pengumuman
-     * @param  int $userId ID user yang menghapus
+     * @param int $id ID pengumuman
+     * @param int $userId ID user yang menghapus
+     *
      * @return bool True jika berhasil
-*/
+     */
     public function softDelete(int $id, int $userId): bool
     {
         $sql = "
@@ -386,7 +390,7 @@ class PengumumanModel extends Model
      * Ambil pengumuman yang sudah dihapus (direcycle bin)
      *
      * @return array Pengumuman yang sudah dihapus dengan info penghapus
-*/
+     */
     public function getDeleted(): array
     {
         $sql = "
@@ -425,9 +429,10 @@ class PengumumanModel extends Model
     /**
      * Restore pengumuman dari recycle bin
      *
-     * @param  int $id ID pengumuman
+     * @param int $id ID pengumuman
+     *
      * @return bool True jika berhasil
-*/
+     */
     public function restore(int $id): bool
     {
         $sql = "
@@ -443,11 +448,12 @@ class PengumumanModel extends Model
     /**
      * Update status pengumuman
      *
-     * @param  int $id ID pengumuman
-     * @param  string $status Status baru (draft|publish|archive)
+     * @param int $id ID pengumuman
+     * @param string $status Status baru (draft|publish|archive)
+     *
      * @return bool True jika berhasil
      * @throws Exception Jika status tidak valid
-*/
+     */
     public function updateStatus(int $id, string $status): bool
     {
         $validStatus = ['draft', 'publish', 'archive'];
@@ -471,9 +477,10 @@ class PengumumanModel extends Model
     /**
      * Ambil pengumuman dengan status tertentu (untuk dashboard widget)
      *
-     * @param  string $status Status yang dicari (draft|publish|archive)
+     * @param string $status Status yang dicari (draft|publish|archive)
+     *
      * @return array Pengumuman dengan status tersebut, tanpa pagination
-*/
+     */
     public function getByStatus(string $status): array
     {
         $sql = "
@@ -508,9 +515,9 @@ class PengumumanModel extends Model
     /**
      * Hitung pengumuman per status (untuk dashboard stats)
      *
-     * @return array Array dengan key status, value count
-     *               contoh: ['draft' => 5, 'publish' => 12, 'archive' => 3]
-*/
+     * @return array Array dengan key status, value count contoh: ['draft' => 5, 'publish' => 12,
+     * 'archive' => 3]
+     */
     public function countByStatus(): array
     {
         $sql = "

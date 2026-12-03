@@ -17,7 +17,9 @@ class MarkdownHelper
 {
     /**
      * Parse Markdown syntax dengan XSS protection
+     *
      * @param string $text Teks dengan Markdown syntax
+     *
      * @return string HTML yang sudah di-escape
      */
     public static function parse($text)
@@ -48,7 +50,10 @@ class MarkdownHelper
 
                 // Validasi URL (block javascript:, data:, dll)
                 if (preg_match('/^(https?:\/\/|\/)/i', $href)) {
-                    return '<a href="' . htmlspecialchars($href, ENT_QUOTES) . '" target="_blank">' . $linkText . '</a>';
+                    return '<a href="' . htmlspecialchars(
+                        $href,
+                        ENT_QUOTES,
+                    ) . '" target="_blank">' . $linkText . '</a>';
                 }
                 // Jika URL invalid, return text aja
                 return $linkText;
@@ -64,8 +69,10 @@ class MarkdownHelper
 
     /**
      * Parse dengan limit length (untuk preview)
+     *
      * @param string $text Teks dengan Markdown syntax
      * @param int $limit Jumlah karakter maksimal (0 = unlimited)
+     *
      * @return string HTML yang sudah di-escape
      */
     public static function parsePreview($text, $limit = 200)

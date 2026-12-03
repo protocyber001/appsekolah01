@@ -43,22 +43,13 @@ class PaymentGatewayHelper
     /**
      * Create Snap transaction & return token
      *
-     * @param  array $params {
-     *     'order_id': 'KWT-20260307-00001',  // Unique order ID
-     *     'gross_amount': 500000,             // Amount in IDR
-     *     'customer_name': 'Budi Santoso',
-     *     'customer_email': 'budi@example.com',
-     *     'customer_phone': '081234567890',
-     *     'item_details': [
-     *         ['id' => 'SPP-JAN', 'price' => 500000, 'quantity' => 1, 'name' => 'SPP Januari']
-     *     ]
-     * }
-     * @return array {
-     *     'success': true,
-     *     'snapToken': 'abc123...',
-     *     'redirectUrl': '...'
-     * }
-*/
+     * @param array $params { 'order_id': 'KWT-20260307-00001',  // Unique order ID 'gross_amount':
+     * 500000,             // Amount in IDR 'customer_name': 'Budi Santoso', 'customer_email':
+     * 'budi@example.com', 'customer_phone': '081234567890', 'item_details': [ ['id' => 'SPP-JAN',
+     * 'price' => 500000, 'quantity' => 1, 'name' => 'SPP Januari'] ] }
+     *
+     * @return array { 'success': true, 'snapToken': 'abc123...', 'redirectUrl': '...' }
+     */
     public static function createSnapTransaction(array $params): array
     {
         try {
@@ -110,15 +101,12 @@ class PaymentGatewayHelper
     /**
      * Verify payment status dari Midtrans
      *
-     * @param  string $orderId
-     * @return array {
-     *     'status': 'settlement|pending|cancel|deny|expire',
-     *     'transactionStatus': '...',
-     *     'grossAmount': 500000,
-     *     'orderTime': '...',
-     *     'paymentType': 'credit_card|bank_transfer|gopay|...'
-     * }
-*/
+     * @param string $orderId
+     *
+     * @return array { 'status': 'settlement|pending|cancel|deny|expire', 'transactionStatus':
+     * '...', 'grossAmount': 500000, 'orderTime': '...', 'paymentType':
+     * 'credit_card|bank_transfer|gopay|...' }
+     */
     public static function checkPaymentStatus(string $orderId): array
     {
         try {
@@ -146,12 +134,17 @@ class PaymentGatewayHelper
     /**
      * Verify webhook notification signature
      *
-     * @param  string $orderId
-     * @param  string $signature
+     * @param string $orderId
+     * @param string $signature
+     *
      * @return bool
-*/
-    public static function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signature): bool
-    {
+     */
+    public static function verifySignature(
+        string $orderId,
+        string $statusCode,
+        string $grossAmount,
+        string $signature,
+    ): bool {
         self::init();
 // Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
         $signString = $orderId . $statusCode . $grossAmount . self::$serverKey;
@@ -162,15 +155,12 @@ class PaymentGatewayHelper
     /**
      * Process webhook notification dari Midtrans
      *
-     * @param  array $notification {
-     *     'order_id': '...',
-     *     'transaction_status': 'settlement|pending|cancel|...',
-     *     'fraud_status': 'accept|deny',
-     *     'gross_amount': 500000,
-     *     'signature_key': '...'
-     * }
+     * @param array $notification { 'order_id': '...', 'transaction_status':
+     * 'settlement|pending|cancel|...', 'fraud_status': 'accept|deny', 'gross_amount': 500000,
+     * 'signature_key': '...' }
+     *
      * @return array
-*/
+     */
     public static function processNotification(array $notification): array
     {
         try {
@@ -178,7 +168,12 @@ class PaymentGatewayHelper
 
             // Verify signature
             if (
-                !self::verifySignature($notification['order_id'], $notification['status_code'], $notification['gross_amount'], $notification['signature_key'])
+                !self::verifySignature(
+                    $notification['order_id'],
+                    $notification['status_code'],
+                    $notification['gross_amount'],
+                    $notification['signature_key'],
+                )
             ) {
                 return [
                     'success' => false,

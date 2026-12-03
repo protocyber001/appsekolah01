@@ -29,7 +29,8 @@ class QrLoginController extends Controller
      * Generate QR code token baru
      * Route: POST /api/qr-login/generate
      * Body: { host: "localhost" | "lan" }
-     * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in: 300 }
+     * Response: { success: true, token: "...", qr_image: "data:image/png;base64,...", expires_in:
+     * 300 }
      *
      * Security:
      * - Rate limiting: max 10 attempts per 60 seconds
@@ -58,11 +59,16 @@ class QrLoginController extends Controller
         // Rate limiting check
         $maxAttempts = (int) (getenv('QR_LOGIN_MAX_ATTEMPTS') ?: 10);
         $windowSeconds = (int) (getenv('RATE_LIMIT_WINDOW') ?: 60);
-        $rateLimitResult = RateLimitHelper::checkRateLimit('qr_generate', $maxAttempts, $windowSeconds);
+        $rateLimitResult = RateLimitHelper::checkRateLimit(
+            'qr_generate',
+            $maxAttempts,
+            $windowSeconds,
+        );
         if (!$rateLimitResult['allowed']) {
             $this->json([
                 'success' => false,
-                'message' => "Terlalu banyak percobaan. Coba lagi dalam {$rateLimitResult['reset_in_seconds']} detik.",
+                'message' => 'Terlalu banyak percobaan. Coba lagi dalam '
+                    . $rateLimitResult['reset_in_seconds'] . 'detik.',
                 'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000
             ], 429);
             // Too Many Requests
@@ -158,15 +164,21 @@ class QrLoginController extends Controller
         if (!$this->authUser()) {
             $httpHost = $_SERVER['HTTP_HOST'] ?? '';
             error_log('[QR-Login] showScanConfirm: User not logged in. HTTP_HOST=' . $httpHost);
-            
+
             $_SESSION['flash_error'] = 'Silakan login terlebih dahulu dengan akun HP Anda';
             $_SESSION['redirect_after_login'] = '/qr-scan?token=' . urlencode($token);
-            
+
             // EXPLICIT REDIRECT dengan smart host detection
             // Jika HTTP_HOST non-localhost → gunakan IP-based redirect
-            if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+            if (
+                strpos($httpHost, 'localhost') === false
+                && strpos($httpHost, '127.0.0.1') === false
+                && !empty($httpHost)
+            ) {
                 // HP access via IP → force redirect ke IP
-                $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    ? 'https'
+                    : 'http';
                 $redirectUrl = $protocol . '://' . $httpHost . '/login';
                 error_log('[QR-Login] EXPLICIT REDIRECT: ' . $redirectUrl);
                 header('Location: ' . $redirectUrl);
@@ -257,19 +269,28 @@ class QrLoginController extends Controller
 
         // Success
         $httpHost = $_SERVER['HTTP_HOST'] ?? '';
-        
+
         // Build redirect URL dengan smart host detection
-        if (strpos($httpHost, 'localhost') === false && strpos($httpHost, '127.0.0.1') === false && !empty($httpHost)) {
+        if (
+            strpos($httpHost, 'localhost') === false
+            && strpos($httpHost, '127.0.0.1') === false
+            && !empty($httpHost)
+        ) {
             // IP-based access → use same IP untuk redirect
-            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                ? 'https'
+                : 'http';
             $redirectUrl = $protocol . '://' . $httpHost . '/dashboard';
         } else {
             // Localhost or default → use urlCurrent
             $redirectUrl = urlCurrent('/dashboard');
         }
-        
-        error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST=' . $httpHost . ', redirectUrl=' . $redirectUrl);
-        
+
+        error_log('[QR-Login] confirmLogin SUCCESS: HTTP_HOST='
+            . $httpHost
+            . ', redirectUrl='
+            . $redirectUrl);
+
         $this->json([
             'success' => true,
             'message' => 'Login berhasil dikonfirmasi!',

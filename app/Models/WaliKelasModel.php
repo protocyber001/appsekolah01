@@ -13,14 +13,15 @@ class WaliKelasModel extends Model
     protected string $table = 'wali_kelas';
     protected string $pk = 'id';
 /**
-     * Get all homeroom teachers with related data
-     * Override parent getAll to provide custom filtering and joins
-     *
-     * @param  array $conditions Filter conditions (renamed from $filter to match parent)
-     *                          Supports: tahun_ajaran_id, kelas_id, guru_id, include_deleted
-     * @param  string $orderBy ORDER BY clause (ignored, using custom ORDER BY)
-     * @return array
-*/
+ * Get all homeroom teachers with related data
+ * Override parent getAll to provide custom filtering and joins
+ *
+ * @param array $conditions Filter conditions (renamed from $filter to match parent) Supports:
+ * tahun_ajaran_id, kelas_id, guru_id, include_deleted
+ * @param string $orderBy ORDER BY clause (ignored, using custom ORDER BY)
+ *
+ * @return array
+ */
     public function getAll(array $conditions = [], string $orderBy = 'id DESC'): array
     {
         $wheres = [];
@@ -83,9 +84,10 @@ class WaliKelasModel extends Model
     /**
      * Get single homeroom record by ID
      *
-     * @param  int $id Wali kelas ID
+     * @param int $id Wali kelas ID
+     *
      * @return array|false
-*/
+     */
     public function findById(int $id): array|false
     {
         $sql = "
@@ -112,11 +114,12 @@ class WaliKelasModel extends Model
     /**
      * Check if a teacher is homeroom teacher for specific class and year
      *
-     * @param  int $guruId Teacher ID
-     * @param  int $kelasId Class ID
-     * @param  int $tahunAjaranId Academic year ID
+     * @param int $guruId Teacher ID
+     * @param int $kelasId Class ID
+     * @param int $tahunAjaranId Academic year ID
+     *
      * @return bool
-*/
+     */
     public function isWaliKelas(int $guruId, int $kelasId, int $tahunAjaranId): bool
     {
         $sql = "
@@ -139,10 +142,11 @@ class WaliKelasModel extends Model
      * Get homeroom class for a specific teacher in given year
      * Returns null if teacher is not homeroom in that year
      *
-     * @param  int $guruId Teacher ID
-     * @param  int $tahunAjaranId Academic year ID
+     * @param int $guruId Teacher ID
+     * @param int $tahunAjaranId Academic year ID
+     *
      * @return array|false
-*/
+     */
     public function getWaliKelasForGuru(int $guruId, int $tahunAjaranId): array|false
     {
         $sql = "
@@ -172,13 +176,17 @@ class WaliKelasModel extends Model
      * Check if teacher is already homeroom in another class for same year
      * Used for STRICT validation: 1 guru = 1 wali per tahun
      *
-     * @param  int $guruId Teacher ID
-     * @param  int $tahunAjaranId Academic year ID
-     * @param  int $excludeId Optional: exclude this record ID (for updates)
+     * @param int $guruId Teacher ID
+     * @param int $tahunAjaranId Academic year ID
+     * @param int $excludeId Optional: exclude this record ID (for updates)
+     *
      * @return array|false Returns conflicting record if exists, false otherwise
-*/
-    public function checkGuruTahunConflict(int $guruId, int $tahunAjaranId, int $excludeId = 0): array|false
-    {
+     */
+    public function checkGuruTahunConflict(
+        int $guruId,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array|false {
         $sql = "
             SELECT 
                 wk.id,
@@ -209,13 +217,17 @@ class WaliKelasModel extends Model
      * Check if a class already has an active homeroom teacher in a specific year.
      * Active means not soft deleted and not ended (`akhir_tgl` is still NULL).
      *
-     * @param  int $kelasId Class ID
-     * @param  int $tahunAjaranId Academic year ID
-     * @param  int $excludeId Optional record ID to exclude
+     * @param int $kelasId Class ID
+     * @param int $tahunAjaranId Academic year ID
+     * @param int $excludeId Optional record ID to exclude
+     *
      * @return array|false Returns conflicting active record if exists, false otherwise
-*/
-    public function checkKelasTahunConflict(int $kelasId, int $tahunAjaranId, int $excludeId = 0): array|false
-    {
+     */
+    public function checkKelasTahunConflict(
+        int $kelasId,
+        int $tahunAjaranId,
+        int $excludeId = 0,
+    ): array|false {
         $sql = "
             SELECT
                 wk.id,
@@ -250,7 +262,7 @@ class WaliKelasModel extends Model
      * Get active assigned class IDs grouped by academic year.
      *
      * @return array<int, array<int>> Map: tahun_ajaran_id => [kelas_id, ...]
-*/
+     */
     public function getAssignedClassIdsByTahunAjaran(): array
     {
         $sql = "
@@ -279,9 +291,10 @@ class WaliKelasModel extends Model
      * Create new homeroom teacher record
      * Override parent to add STRICT constraint validation (1 guru = 1 wali per tahun)
      *
-     * @param  array $data [guru_id, kelas_id, tahun_ajaran_id, mulai_tgl]
+     * @param array $data [guru_id, kelas_id, tahun_ajaran_id, mulai_tgl]
+     *
      * @return int Last inserted ID. Returns 0 if conflict with STRICT constraint.
-*/
+     */
     public function create(array $data): int
     {
         // Validation: check STRICT constraint (1 guru = 1 wali per tahun)
@@ -291,7 +304,10 @@ class WaliKelasModel extends Model
         // Return 0 instead of false to match parent signature
         }
 
-        $kelasConflict = $this->checkKelasTahunConflict($data['kelas_id'], $data['tahun_ajaran_id']);
+        $kelasConflict = $this->checkKelasTahunConflict(
+            $data['kelas_id'],
+            $data['tahun_ajaran_id'],
+        );
         if ($kelasConflict) {
             return 0;
         }
@@ -315,11 +331,12 @@ class WaliKelasModel extends Model
      * Override parent to support changing guru after initial assignment
      * Logic: mark old as ended, create new record
      *
-     * @param  int $id Current wali_kelas ID to update
-     * @param  array $data Update data. If contains 'guru_id', will mark old as ended and create new.
-     *                    Otherwise will do standard update (used by parent class contract).
+     * @param int $id Current wali_kelas ID to update
+     * @param array $data Update data. If contains 'guru_id', will mark old as ended and create new.
+     * Otherwise will do standard update (used by parent class contract).
+     *
      * @return bool
-*/
+     */
     public function update(int $id, array $data): bool
     {
         // If data is empty, nothing to update
@@ -337,7 +354,11 @@ class WaliKelasModel extends Model
         if (!empty($data['guru_id'])) {
             $guruIdBaru = (int)$data['guru_id'];
 // Check new teacher doesn't conflict (1 guru = 1 wali per tahun)
-            $conflict = $this->checkGuruTahunConflict($guruIdBaru, $existing['tahun_ajaran_id'], $id);
+            $conflict = $this->checkGuruTahunConflict(
+                $guruIdBaru,
+                $existing['tahun_ajaran_id'],
+                $id,
+            );
             if ($conflict) {
                 return false;
             }
@@ -376,9 +397,10 @@ class WaliKelasModel extends Model
      * Soft delete: mark as deleted
      * Override parent to ensure soft delete (parent already handles getting user_id from session)
      *
-     * @param  int $id Wali kelas ID
+     * @param int $id Wali kelas ID
+     *
      * @return bool True if successful
-*/
+     */
     public function delete(int $id): bool
     {
         // Parent class already handles soft delete with user_id from session
@@ -389,9 +411,10 @@ class WaliKelasModel extends Model
     /**
      * Restore soft-deleted record
      *
-     * @param  int $id Wali kelas ID
+     * @param int $id Wali kelas ID
+     *
      * @return bool
-*/
+     */
     public function restore(int $id): bool
     {
         $sql = "
@@ -408,7 +431,7 @@ class WaliKelasModel extends Model
      * Convenience method for dashboard
      *
      * @return array
-*/
+     */
     public function getAllActive(): array
     {
         $sql = "
@@ -431,10 +454,11 @@ class WaliKelasModel extends Model
     /**
      * Count students in homeroom class
      *
-     * @param  int $kelasId Class ID
-     * @param  int $tahunAjaranId Academic year ID
+     * @param int $kelasId Class ID
+     * @param int $tahunAjaranId Academic year ID
+     *
      * @return int
-*/
+     */
     public function countStudentsInClass(int $kelasId, int $tahunAjaranId): int
     {
         $sql = "

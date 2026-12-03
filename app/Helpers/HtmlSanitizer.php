@@ -34,7 +34,7 @@ class HtmlSanitizer
         require_once VENDOR_PATH . '/autoload.php';
 
         $config = \HTMLPurifier_Config::createDefault();
-        
+
         // Allow safe block and inline elements
         $config->set('HTML.AllowedElements', [
             'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'mark', 'span', 'a',
@@ -78,7 +78,18 @@ class HtmlSanitizer
         $html = html_entity_decode($html, ENT_QUOTES, 'UTF-8');
 
         // Remove dangerous tags: script, iframe, style, embed, etc.
-        $dangerous = ['script', 'iframe', 'object', 'embed', 'style', 'link', 'meta', 'form', 'input', 'button'];
+        $dangerous = [
+            'script',
+            'iframe',
+            'object',
+            'embed',
+            'style',
+            'link',
+            'meta',
+            'form',
+            'input',
+            'button',
+        ];
         foreach ($dangerous as $tag) {
             $html = preg_replace("/<{$tag}[^>]*>.*?<\/{$tag}>/is", '', $html);
             $html = preg_replace("/<{$tag}[^>]*>/is", '', $html);
@@ -103,7 +114,12 @@ class HtmlSanitizer
                         function ($colorMatch) {
                             $value = $colorMatch[1];
                             // Only allow valid colors
-                            if (preg_match('/^(#[0-9a-f]{3,6}|rgb\(\d+,\s*\d+,\s*\d+\)|[a-z]+)$/i', $value)) {
+                            if (
+                                preg_match(
+                                    '/^(#[0-9a-f]{3,6}|rgb\(\d+,\s*\d+,\s*\d+\)|[a-z]+)$/i',
+                                    $value,
+                                )
+                            ) {
                                 return htmlspecialchars($value, ENT_QUOTES);
                             }
                             return '';

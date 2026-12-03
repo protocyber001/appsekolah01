@@ -73,11 +73,13 @@ class AuthMiddleware
     /**
      * Handle request yang tidak terautentikasi
      *
-     * @param  string $message Custom error message
+     * @param string $message Custom error message
+     *
      * @return never
      */
-    private function handleUnauthenticated(string $message = 'Silakan login terlebih dahulu.'): never
-    {
+    private function handleUnauthenticated(
+        string $message = 'Silakan login terlebih dahulu.',
+    ): never {
         // Cek apakah ini request AJAX/API
         if ($this->isAjaxRequest() || $this->isApiRequest()) {
             // Return JSON response

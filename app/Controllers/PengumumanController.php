@@ -69,7 +69,8 @@ class PengumumanController extends Controller
             $pengumuman = $this->model->getAllWithFilter($filter, $limit, $offset);
             $totalData = $this->model->countAll($filter);
         } else {
-        // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement pagination)
+        // Siswa/ortu: pakai getForUser (tanpa pagination untuk simplicity, atau implement
+        // pagination)
             $pengumuman = $this->model->getForUser($userRole, $kelasId);
             $totalData = count($pengumuman);
         // Slice untuk pagination
@@ -134,7 +135,9 @@ class PengumumanController extends Controller
         $prioritas = trim($this->getPost('prioritas', 'normal'));
         $tanggalPublish = trim($this->getPost('tanggal_publish', ''));
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
-        $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
+        $targetKelasId = !empty($this->getPost('target_kelas_id'))
+            ? (int)$this->getPost('target_kelas_id')
+            : null;
 // Validasi input
         $errors = [];
         if (empty($judul) || strlen($judul) > 255) {
@@ -167,7 +170,11 @@ class PengumumanController extends Controller
         }
 
         // Validasi tanggal kadaluarsa >= tanggal publish
-        if (!empty($tanggalPublish) && !empty($tanggalKadaluarsa) && $tanggalKadaluarsa < $tanggalPublish) {
+        if (
+            !empty($tanggalPublish)
+            && !empty($tanggalKadaluarsa)
+            && $tanggalKadaluarsa < $tanggalPublish
+        ) {
             $errors['tanggal_kadaluarsa'] = 'Tanggal kadaluarsa harus >= tanggal publish.';
         }
 
@@ -186,7 +193,13 @@ class PengumumanController extends Controller
             // Validasi ekstensi
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
-                Response::error('Tipe file tidak diizinkan. Ekstensi: ' . implode(', ', $allowedExt), 422);
+                                Response::error(
+                                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(
+                                        ', ',
+                                        $allowedExt
+                                    ),
+                                    422,
+                                );
             }
 
             // Validasi ukuran
@@ -205,7 +218,12 @@ class PengumumanController extends Controller
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
 // Sanitasi nama
             $fileLampiran = uniqid() . '_' . $baseName;
-            if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
+            if (
+                !move_uploaded_file(
+                    $_FILES['file_lampiran']['tmp_name'],
+                    $uploadDir . '/' . $fileLampiran,
+                )
+            ) {
                 Response::error('Gagal upload file', 500);
             }
         }
@@ -280,7 +298,10 @@ class PengumumanController extends Controller
         // Siswa/ortu: hanya bisa lihat yang status 'publish'
             if ($pengumuman['status'] !== 'publish') {
                 http_response_code(403);
-                $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke pengumuman ini']);
+                $this->view(
+                    'errors/403',
+                    ['message' => 'Anda tidak memiliki akses ke pengumuman ini'],
+                );
                 return;
             }
         }
@@ -357,7 +378,9 @@ class PengumumanController extends Controller
         $prioritas = trim($this->getPost('prioritas', 'normal'));
         $tanggalPublish = trim($this->getPost('tanggal_publish', ''));
         $tanggalKadaluarsa = trim($this->getPost('tanggal_kadaluarsa', ''));
-        $targetKelasId = !empty($this->getPost('target_kelas_id')) ? (int)$this->getPost('target_kelas_id') : null;
+        $targetKelasId = !empty($this->getPost('target_kelas_id'))
+            ? (int)$this->getPost('target_kelas_id')
+            : null;
         $hapusLampiran = $this->getPost('hapus_lampiran', 0);
 // Validasi input (sama dengan store)
         $errors = [];
@@ -391,7 +414,11 @@ class PengumumanController extends Controller
         }
 
         // Validasi tanggal kadaluarsa >= tanggal publish
-        if (!empty($tanggalPublish) && !empty($tanggalKadaluarsa) && $tanggalKadaluarsa < $tanggalPublish) {
+        if (
+            !empty($tanggalPublish)
+            && !empty($tanggalKadaluarsa)
+            && $tanggalKadaluarsa < $tanggalPublish
+        ) {
             $errors['tanggal_kadaluarsa'] = 'Tanggal kadaluarsa harus >= tanggal publish.';
         }
 
@@ -409,7 +436,13 @@ class PengumumanController extends Controller
             $maxSize = 5 * 1024 * 1024;
             $ext = strtolower(pathinfo($_FILES['file_lampiran']['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowedExt)) {
-                Response::error('Tipe file tidak diizinkan. Ekstensi: ' . implode(', ', $allowedExt), 422);
+                                Response::error(
+                                    'Tipe file tidak diizinkan. Ekstensi: ' . implode(
+                                        ', ',
+                                        $allowedExt
+                                    ),
+                                    422,
+                                );
             }
 
             if ($_FILES['file_lampiran']['size'] > $maxSize) {
@@ -433,7 +466,12 @@ class PengumumanController extends Controller
             $baseName = basename($_FILES['file_lampiran']['name']);
             $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $baseName);
             $fileLampiran = uniqid() . '_' . $baseName;
-            if (!move_uploaded_file($_FILES['file_lampiran']['tmp_name'], $uploadDir . '/' . $fileLampiran)) {
+            if (
+                !move_uploaded_file(
+                    $_FILES['file_lampiran']['tmp_name'],
+                    $uploadDir . '/' . $fileLampiran,
+                )
+            ) {
                 Response::error('Gagal upload file', 500);
             }
         } elseif ($hapusLampiran == '1') {
@@ -571,9 +609,10 @@ class PengumumanController extends Controller
     /**
      * Helper: Cek apakah user adalah admin atau pemilik resource
      *
-     * @param  int $dibuatOleh ID user pembuat
+     * @param int $dibuatOleh ID user pembuat
+     *
      * @return bool
-*/
+     */
     private function isAdminOrOwner(int $dibuatOleh): bool
     {
         $userRole = $_SESSION['user']['role'] ?? null;
@@ -584,8 +623,9 @@ class PengumumanController extends Controller
     /**
      * Helper: Validasi format tanggal
      *
-     * @param  string $date Tanggal dalam string
-     * @param  string $format Format yang diharapkan (e.g., 'Y-m-d')
+     * @param string $date Tanggal dalam string
+     * @param string $format Format yang diharapkan (e.g., 'Y-m-d')
+     *
      * @return bool
      */
     private function isValidDate(string $date, string $format = 'Y-m-d'): bool
@@ -598,8 +638,9 @@ class PengumumanController extends Controller
      * Broadcast pengumuman notifications to target users
      * Respects user notification preferences
      *
-     * @param  int $pengumumanId
-     * @param  array $data Pengumuman data
+     * @param int $pengumumanId
+     * @param array $data Pengumuman data
+     *
      * @return void
      */
     private function broadcastPengumumanNotification(int $pengumumanId, array $data): void
@@ -653,7 +694,8 @@ class PengumumanController extends Controller
                         "Pengumuman Terbaru: {$judul}",
                         "<p><strong>{$judul}</strong></p>
                         <p>{$ringkasan}</p>
-                        <p><a href='" . url("/pengumuman/detail/{$pengumumanId}") . "'>Baca Selengkapnya</a></p>"
+                        <p><a href='" . url("/pengumuman/detail/{$pengumumanId}")
+                        . "'>Baca Selengkapnya</a></p>"
                     );
                 }
 

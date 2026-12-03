@@ -13,7 +13,9 @@ class GoogleClassroomAPI
     private string $accessToken;
     private static string $apiEndpoint = 'https://classroom.googleapis.com/v1';
 
-    /** Last raw error from the API (HTTP code + body) */
+    /**
+ * Last raw error from the API (HTTP code + body)
+*/
     private array $lastError = ['http_code' => 0, 'body' => ''];
 
     public function __construct(string $accessToken)
@@ -128,22 +130,31 @@ class GoogleClassroomAPI
     /**
      * Get student submissions for a coursework
      */
-    public function listSubmissions(string $courseId, string $courseworkId, ?string $pageToken = null): ?array
-    {
+    public function listSubmissions(
+        string $courseId,
+        string $courseworkId,
+        ?string $pageToken = null,
+    ): ?array {
         $params = ['pageSize' => 100];
         if ($pageToken) {
             $params['pageToken'] = $pageToken;
         }
 
-        $url = self::$apiEndpoint . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions?" . http_build_query($params);
+        $url = self::$apiEndpoint
+            . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions?"
+            . http_build_query($params);
         return $this->apiRequest('GET', $url);
     }
 
     /**
      * Update student submission grade
      */
-    public function gradeSubmission(string $courseId, string $courseworkId, string $submissionId, array $gradeData): ?array
-    {
+    public function gradeSubmission(
+        string $courseId,
+        string $courseworkId,
+        string $submissionId,
+        array $gradeData,
+    ): ?array {
         $url = self::$apiEndpoint
              . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId"
              . "?updateMask=draftGrade,assignedGrade";
@@ -160,9 +171,13 @@ class GoogleClassroomAPI
     /**
      * Return submission to student
      */
-    public function returnSubmission(string $courseId, string $courseworkId, string $submissionId): ?array
-    {
-        $url = self::$apiEndpoint . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId:return";
+    public function returnSubmission(
+        string $courseId,
+        string $courseworkId,
+        string $submissionId,
+    ): ?array {
+        $url = self::$apiEndpoint
+            . "/courses/$courseId/courseWork/$courseworkId/studentSubmissions/$submissionId:return";
         return $this->apiRequest('POST', $url, []);
     }
 
@@ -170,6 +185,7 @@ class GoogleClassroomAPI
      * Create a new course (classroom) on Google Classroom
      *
      * @param array $courseData {name, section?, description?, room?, ownerId?}
+     *
      * @return array|null  Full Course resource returned by API, or null on failure
      */
     public function createCourse(array $courseData): ?array
@@ -201,7 +217,7 @@ class GoogleClassroomAPI
     public function createCoursework(string $courseId, array $courseworkData): ?array
     {
         $url = self::$apiEndpoint . "/courses/$courseId/courseWork";
-        
+
         $payload = [
             'title' => $courseworkData['title'],
             'description' => $courseworkData['description'] ?? '',
@@ -272,12 +288,19 @@ class GoogleClassroomAPI
         }
 
         $this->lastError = ['http_code' => $httpCode, 'body' => (string)$response];
-        error_log("Google Classroom API Error: HTTP $httpCode - $curlError - " . substr($response ?? '', 0, 200));
+                error_log(
+                    "Google Classroom API Error: HTTP $httpCode - $curlError - " . substr(
+                        $response ?? '',
+                        0,
+                        200
+                    ),
+                );
         return null;
     }
 
     /**
      * Return details of the last failed API request
+     *
      * @return array{http_code: int, body: string}
      */
     public function getLastError(): array
@@ -310,7 +333,8 @@ class GoogleClassroomAPI
      */
     public function getAccessTokenScopes(): array
     {
-        $url = 'https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=' . urlencode($this->accessToken);
+        $url = 'https://www.googleapis.com/oauth2/v1/tokeninfo?access_token='
+            . urlencode($this->accessToken);
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -341,6 +365,7 @@ class GoogleClassroomAPI
      * Check whether current access token has all required scopes.
      *
      * @param string[] $requiredScopes
+     *
      * @return array{ok: bool, missing: array}
      */
     public function hasRequiredScopes(array $requiredScopes): array

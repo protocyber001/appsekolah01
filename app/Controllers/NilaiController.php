@@ -348,14 +348,30 @@ class NilaiController extends Controller
         // ── Akumulasi nilai semua mapel ──────────────────────────────────
         $nilaiAktif      = array_filter($nilai, fn($n) => $n['nilai_akhir'] > 0);
         $jumlahAda       = count($nilaiAktif);
-        $rataRataAll     = $jumlahAda > 0 ? array_sum(array_column(array_values($nilaiAktif), 'nilai_akhir')) / $jumlahAda : 0.0;
+                $rataRataAll = $jumlahAda > 0 ? array_sum(
+                    array_column(
+                        array_values($nilaiAktif),
+                        'nilai_akhir'
+                    ),
+                ) / $jumlahAda : 0
+            . 0;
         $gradeAll        = $this->model->getNilaiGrade($rataRataAll);
 
         $akumulasi = [
             'total_mapel'        => count($nilai),
             'jumlah_ada_nilai'   => $jumlahAda,
-            'jumlah_lulus'       => count(array_filter($nilai, fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0)),
-            'jumlah_tidak_lulus' => count(array_filter($nilai, fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0)),
+                        'jumlah_lulus'       => count(
+                            array_filter(
+                                $nilai,
+                                fn($n) => $n['lulus'] && $n['nilai_akhir'] > 0
+                            ),
+                        ),
+                        'jumlah_tidak_lulus' => count(
+                            array_filter(
+                                $nilai,
+                                fn($n) => !$n['lulus'] && $n['nilai_akhir'] > 0
+                            ),
+                        ),
             'jumlah_belum_nilai' => count(array_filter($nilai, fn($n) => $n['nilai_akhir'] <= 0)),
             'rata_rata'          => round($rataRataAll, 2),
             'grade'              => $gradeAll,
@@ -364,7 +380,9 @@ class NilaiController extends Controller
         ];
 
         // ── Peringkat kelas & setingkat ──────────────────────────────────
-        $peringkat = !empty($nilai) ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId) : null;
+        $peringkat = !empty($nilai)
+            ? $this->model->getPeringkatSiswaById($siswaId, $tahunAjaranId)
+            : null;
 
         $this->view('nilai/siswa', [
             'activePage'       => 'nilai',
@@ -540,7 +558,9 @@ class NilaiController extends Controller
 
         try {
             // Cari tahun ajaran sebelumnya yang memiliki KKM
-            $sourceTahunAjaranId = $this->kkmModel->findPreviousTahunAjaranWithKkm($targetTahunAjaranId);
+            $sourceTahunAjaranId = $this->kkmModel->findPreviousTahunAjaranWithKkm(
+                $targetTahunAjaranId
+            );
 
             if (!$sourceTahunAjaranId) {
                 Response::error('Tidak ada tahun ajaran sebelumnya dengan data KKM.', 404);
@@ -548,7 +568,10 @@ class NilaiController extends Controller
             }
 
             // Duplikasi KKM dari source ke target
-            $count = $this->kkmModel->duplicateKkmFromTahunAjaran($sourceTahunAjaranId, $targetTahunAjaranId);
+            $count = $this->kkmModel->duplicateKkmFromTahunAjaran(
+                $sourceTahunAjaranId,
+                $targetTahunAjaranId,
+            );
 
             Response::success("KKM berhasil diduplikasi. {$count} mapel ditambahkan.", [
                 'source_tahun_ajaran_id' => $sourceTahunAjaranId,
@@ -639,7 +662,11 @@ class NilaiController extends Controller
         if (is_dir($logoPath)) {
             $files = glob($logoPath . '/logo_*.{png,jpg,jpeg}', GLOB_BRACE);
             if (!empty($files)) {
-                usort($files, fn($a, $b) => filemtime($b) - filemtime($a)); // Sort by modified time desc
+                                usort(
+                                    $files,
+                                    fn($a,
+                                    $b) => filemtime($b) - filemtime($a),
+                                ); // Sort by modified time desc
                 $logoFile = $files[0];
                 $logoData = file_get_contents($logoFile);
                 $logoMime = mime_content_type($logoFile);
@@ -668,7 +695,8 @@ class NilaiController extends Controller
         $logoHtml = '';
         if ($logoBase64) {
             $logoHtml = <<<'LOGO'
-            <img src="{$logoBase64}" alt="Logo Sekolah" style="height: 60px; display: inline-block; margin-right: 12px;">
+            <img src="{$logoBase64}" alt="Logo Sekolah" style="height: 60px;
+                display: inline-block; margin-right: 12px;">
 LOGO;
             $logoHtml = str_replace('{$logoBase64}', $logoBase64, $logoHtml);
         }
@@ -827,7 +855,8 @@ LOGO;
     </div>
 
     <!-- ── Judul ── -->
-    <div style="text-align:center; font-size:13px; font-weight:bold; color:#1a3a52; margin-bottom:6px;">
+    <div style="text-align:center; font-size:13px; font-weight:bold; color:#1a3a52;
+        margin-bottom:6px;">
         RAPORT NILAI SISWA
     </div>
     <div style="text-align:right; font-size:8.5px; color:#555; margin-bottom:10px;">
@@ -891,9 +920,11 @@ HTML;
                 <td style="text-align:center;">{$no}</td>
                 <td>{$n['nama_mapel']}</td>
                 <td style="text-align:center; font-weight:bold;">{$n['nilai_akhir']}</td>
-                <td style="text-align:center; font-weight:bold; color:{$gradeColor};">{$n['grade']}</td>
+                <td style="text-align:center; font-weight:bold;
+                    color:{$gradeColor};">{$n['grade']}</td>
                 <td>{$n['predikat']}</td>
-                <td style="text-align:center; font-weight:bold; color:{$statusColor};">{$statusText}</td>
+                <td style="text-align:center; font-weight:bold;
+                    color:{$statusColor};">{$statusText}</td>
             </tr>
 HTML;
             $no++;
@@ -944,7 +975,8 @@ HTML;
     </table>
 
     <div class="note">
-        Catatan: Raport ini adalah dokumen resmi. Hubungi pihak sekolah jika terdapat kekeliruan data.
+        Catatan: Raport ini adalah dokumen resmi. Hubungi pihak sekolah jika terdapat
+            kekeliruan data.
     </div>
 
 </body>

@@ -316,7 +316,10 @@ class MapelController extends Controller
         // Cek apakah masih digunakan di jadwal
         if ($this->model->isUsedByJadwal($id)) {
             $count = $this->model->countUsageInJadwal($id);
-            Response::error("Mata pelajaran masih digunakan di {$count} jadwal. Tidak bisa dihapus.", 422);
+            Response::error(
+                "Mata pelajaran masih digunakan di {$count} jadwal. Tidak bisa dihapus.",
+                422,
+            );
             return;
         }
 
@@ -455,7 +458,9 @@ class MapelController extends Controller
             $success = $this->model->syncGuruPengampu($id, $guruIds);
             if ($success) {
                 $jumlah = count($guruIds);
-                $message = $jumlah > 0 ? "Berhasil menyimpan {$jumlah} guru pengampu" : 'Berhasil menghapus semua guru pengampu';
+                $message = $jumlah > 0
+                    ? "Berhasil menyimpan {$jumlah} guru pengampu"
+                    : 'Berhasil menghapus semua guru pengampu';
                 if ($this->isAjaxRequest()) {
                     Response::success($message);
                 } else {

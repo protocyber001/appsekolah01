@@ -17,22 +17,29 @@ class Router
 {
     /**
      * Daftar routes yang terdaftar
-     * Format: ['method' => 'GET', 'path' => '/user/{id}', 'controller' => 'UserController', 'action' => 'show', 'middleware' => []]
+     * Format: ['method' => 'GET', 'path' => '/user/{id}', 'controller' => 'UserController',
+     * 'action' => 'show', 'middleware' => []]
      */
     private static array $routes = [];
 
     /**
      * Register route baru
      *
-     * @param  string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
-     * @param  string $path URL path dengan optional dynamic parameter (/user/{id})
-     * @param  string $controller Nama controller class (tanpa namespace)
-     * @param  string $action Method di controller yang akan dipanggil
-     * @param  array $middleware Array middleware yang akan dijalankan sebelum controller
+     * @param string $method HTTP Method (GET, POST, PUT, DELETE, PATCH)
+     * @param string $path URL path dengan optional dynamic parameter (/user/{id})
+     * @param string $controller Nama controller class (tanpa namespace)
+     * @param string $action Method di controller yang akan dipanggil
+     * @param array $middleware Array middleware yang akan dijalankan sebelum controller
+     *
      * @return void
      */
-    public static function add(string $method, string $path, string $controller, string $action, array $middleware = []): void
-    {
+    public static function add(
+        string $method,
+        string $path,
+        string $controller,
+        string $action,
+        array $middleware = [],
+    ): void {
         self::$routes[] = [
             'method'     => strtoupper($method),
             'path'       => $path,
@@ -45,7 +52,8 @@ class Router
     /**
      * Dispatch request ke controller yang sesuai
      *
-     * @param  string $url URL dari query string ($_GET['url'])
+     * @param string $url URL dari query string ($_GET['url'])
+     *
      * @return void
      */
     public static function dispatch(string $url): void
@@ -108,7 +116,9 @@ class Router
 
                 // Cek method exist
                 if (!method_exists($controller, $action)) {
-                    throw new Exception("Method '{$action}' tidak ditemukan di controller '{$controllerClass}'.");
+                    throw new Exception(
+                        "Method '{$action}' tidak ditemukan di controller '{$controllerClass}'."
+                    );
                 }
 
                 // Panggil controller method dengan parameter
@@ -125,7 +135,8 @@ class Router
     /**
      * Jalankan middleware secara berurutan
      *
-     * @param  array $middlewares Array middleware names
+     * @param array $middlewares Array middleware names
+     *
      * @return void
      */
     private static function runMiddleware(array $middlewares): void
@@ -201,7 +212,8 @@ class Router
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Halaman Tidak Ditemukan</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f5f5f5; }
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px;
+            background: #f5f5f5; }
         h1 { font-size: 72px; margin: 0; color: #333; }
         p { font-size: 18px; color: #666; }
         a { color: #007bff; text-decoration: none; }

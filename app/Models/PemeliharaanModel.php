@@ -36,12 +36,12 @@ class PemeliharaanModel extends Model
      * Ambil semua pemeliharaan dengan filter & paginasi
      */
     public function getFiltered(
-        string $search   = '',
-        string $status   = '',
-        string $tipe     = '',
-        int    $inventaris_id = 0,
-        int    $page     = 1,
-        int    $perPage  = 15
+        string $search = '',
+        string $status = '',
+        string $tipe = '',
+        int $inventarisId = 0,
+        int $page = 1,
+        int $perPage = 15
     ): array {
         $where  = ['p.deleted_at IS NULL'];
         $params = [];
@@ -61,15 +61,16 @@ class PemeliharaanModel extends Model
             $params[':tipe'] = $tipe;
         }
 
-        if ($inventaris_id > 0) {
+        if ($inventarisId > 0) {
             $where[]              = 'p.inventaris_id = :inventaris_id';
-            $params[':inventaris_id'] = $inventaris_id;
+            $params[':inventaris_id'] = $inventarisId;
         }
 
         $whereClause = implode(' AND ', $where);
 
         // Total count
-        $totalSql = "SELECT COUNT(*) as cnt FROM {$this->table} p JOIN inventaris i ON p.inventaris_id = i.id WHERE {$whereClause}";
+        $totalSql = 'SELECT COUNT(*) as cnt FROM ' . $this->table . 'p JOIN inventaris i ON '
+            . 'p.inventaris_id = i.id WHERE ' . $whereClause;
         $totalStmt = $this->pdo->prepare($totalSql);
         $totalStmt->execute($params);
         $total = (int)$totalStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
@@ -128,7 +129,7 @@ class PemeliharaanModel extends Model
     /**
      * Ambil riwayat status pemeliharaan
      */
-    public function getRiwayat(int $pemeliharaan_id): array
+    public function getRiwayat(int $pemeliharaanId): array
     {
         $sql = "
             SELECT 
@@ -141,7 +142,7 @@ class PemeliharaanModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':id' => $pemeliharaan_id]);
+        $stmt->execute([':id' => $pemeliharaanId]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -170,7 +171,7 @@ class PemeliharaanModel extends Model
     /**
      * Cek ada pemeliharaan di tipe yang sama untuk inventaris ini
      */
-    public function isOngoingMaintenance(int $inventaris_id): bool
+    public function isOngoingMaintenance(int $inventarisId): bool
     {
         $sql = "
             SELECT COUNT(*) as cnt
@@ -181,7 +182,7 @@ class PemeliharaanModel extends Model
         ";
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':id' => $inventaris_id]);
+        $stmt->execute([':id' => $inventarisId]);
 
         return (bool)($stmt->fetch(PDO::FETCH_ASSOC)['cnt'] ?? 0);
     }
@@ -216,19 +217,25 @@ class PemeliharaanModel extends Model
     /**
      * Tambah riwayat status change
      */
-    public function addRiwayat(int $pemeliharaan_id, ?string $status_lama, string $status_baru, int $user_id, ?string $keterangan = null): void
-    {
+    public function addRiwayat(
+        int $pemeliharaanId,
+        ?string $statusLama,
+        string $statusBaru,
+        int $userId,
+        ?string $keterangan = null,
+    ): void {
         $sql = "
-            INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama, status_baru, user_id, keterangan, created_at)
+            INSERT INTO pemeliharaan_riwayat (pemeliharaan_id, status_lama,
+                status_baru, user_id, keterangan, created_at)
             VALUES (:id, :lama, :baru, :user, :ket, NOW())
         ";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':id'   => $pemeliharaan_id,
-            ':lama' => $status_lama,
-            ':baru' => $status_baru,
-            ':user' => $user_id,
+            ':id'   => $pemeliharaanId,
+            ':lama' => $statusLama,
+            ':baru' => $statusBaru,
+            ':user' => $userId,
             ':ket'  => $keterangan,
         ]);
     }
@@ -252,7 +259,9 @@ class PemeliharaanModel extends Model
             $params[":{$key}"] = $value;
         }
 
-        $sql = "UPDATE {$this->table} SET " . implode(', ', $sets) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE {$this->table} SET "
+            . implode(', ', $sets)
+            . " WHERE id = :id AND deleted_at IS NULL";
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
@@ -261,18 +270,26 @@ class PemeliharaanModel extends Model
     /**
      * Update status dengan auto-logging
      */
-    public function updateStatus(int $id, string $status_baru, int $user_id, ?string $keterangan = null): bool
-    {
+    public function updateStatus(
+        int $id,
+        string $statusBaru,
+        int $userId,
+        ?string $keterangan = null,
+    ): bool {
         // Get old status
         $old = $this->getDetail($id);
-        $status_lama = $old['status'] ?? null;
+        $statusLama = $old['status'] ?? null;
 
         // Update status
-        $updated = $this->updatePemeliharaan($id, ['status' => $status_baru, 'updated_by' => $user_id]);
+                $updated = $this->updatePemeliharaan(
+                    $id,
+                    ['status' => $statusBaru,
+                    'updated_by' => $userId],
+                );
 
         // Log riwayat
         if ($updated) {
-            $this->addRiwayat($id, $status_lama, $status_baru, $user_id, $keterangan);
+            $this->addRiwayat($id, $statusLama, $statusBaru, $userId, $keterangan);
         }
 
         return $updated;
@@ -285,11 +302,11 @@ class PemeliharaanModel extends Model
     /**
      * Soft delete pemeliharaan
      */
-    public function softDelete(int $id, int $user_id): bool
+    public function softDelete(int $id, int $userId): bool
     {
         return $this->updatePemeliharaan($id, [
             'deleted_at' => date('Y-m-d H:i:s'),
-            'deleted_by' => $user_id,
+            'deleted_by' => $userId,
         ]);
     }
 }

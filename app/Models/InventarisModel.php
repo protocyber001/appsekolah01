@@ -63,21 +63,23 @@ class InventarisModel extends Model
      * @param string $status     Filter status
      * @param int    $page       Halaman
      * @param int    $perPage    Jumlah per halaman
+     *
      * @return array ['data' => [...], 'total' => int]
      */
     public function getFiltered(
-        string $search   = '',
+        string $search = '',
         string $kategori = '',
-        string $kondisi  = '',
-        string $status   = '',
-        int    $page     = 1,
-        int    $perPage  = 15
+        string $kondisi = '',
+        string $status = '',
+        int $page = 1,
+        int $perPage = 15
     ): array {
         $where  = ['i.deleted_at IS NULL'];
         $params = [];
 
         if (!empty($search)) {
-            $where[]          = '(i.nama_barang LIKE :search OR i.kode_barang LIKE :search OR i.lokasi LIKE :search)';
+            $where[] = '(i.nama_barang LIKE :search OR i.kode_barang LIKE :search '
+                . 'OR i.lokasi LIKE :search)';
             $params[':search'] = '%' . $search . '%';
         }
         if (!empty($kategori)) {
@@ -200,7 +202,8 @@ class InventarisModel extends Model
      */
     public function isKodeBarangExists(string $kode, int $exceptId = 0): bool
     {
-        $sql    = "SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at IS NULL";
+        $sql    = 'SELECT COUNT(*) FROM inventaris WHERE kode_barang = :kode AND deleted_at '
+            . 'IS NULL';
         $params = [':kode' => $kode];
         if ($exceptId > 0) {
             $sql             .= " AND id != :except_id";
@@ -257,21 +260,21 @@ class InventarisModel extends Model
             ':kode_barang'     => $data['kode_barang'],
             ':nama_barang'     => $data['nama_barang'],
             ':kategori'        => $data['kategori'],
-            ':merk'            => $data['merk']            ?? null,
-            ':model'           => $data['model']           ?? null,
-            ':spesifikasi'     => $data['spesifikasi']     ?? null,
+            ':merk'            => $data['merk'] ?? null,
+            ':model'           => $data['model'] ?? null,
+            ':spesifikasi'     => $data['spesifikasi'] ?? null,
             ':tahun_pengadaan' => $data['tahun_pengadaan'] ?? null,
-            ':sumber_dana'     => $data['sumber_dana']     ?? null,
+            ':sumber_dana'     => $data['sumber_dana'] ?? null,
             ':harga_perolehan' => $data['harga_perolehan'] ?? 0,
-            ':jumlah'          => $data['jumlah']          ?? 1,
-            ':satuan'          => $data['satuan']          ?? 'unit',
-            ':kondisi'         => $data['kondisi']         ?? 'baik',
-            ':status'          => $data['status']          ?? 'tersedia',
-            ':lokasi'          => $data['lokasi']          ?? null,
-            ':keterangan'      => $data['keterangan']      ?? null,
-            ':foto'            => $data['foto']            ?? null,
-            ':created_by'      => $data['created_by']      ?? null,
-            ':updated_by'      => $data['created_by']      ?? null,
+            ':jumlah'          => $data['jumlah'] ?? 1,
+            ':satuan'          => $data['satuan'] ?? 'unit',
+            ':kondisi'         => $data['kondisi'] ?? 'baik',
+            ':status'          => $data['status'] ?? 'tersedia',
+            ':lokasi'          => $data['lokasi'] ?? null,
+            ':keterangan'      => $data['keterangan'] ?? null,
+            ':foto'            => $data['foto'] ?? null,
+            ':created_by'      => $data['created_by'] ?? null,
+            ':updated_by'      => $data['created_by'] ?? null,
         ]);
         return (int) $this->pdo->lastInsertId();
     }
@@ -309,18 +312,18 @@ class InventarisModel extends Model
             ':kode_barang'     => $data['kode_barang'],
             ':nama_barang'     => $data['nama_barang'],
             ':kategori'        => $data['kategori'],
-            ':merk'            => $data['merk']            ?? null,
-            ':model'           => $data['model']           ?? null,
-            ':spesifikasi'     => $data['spesifikasi']     ?? null,
+            ':merk'            => $data['merk'] ?? null,
+            ':model'           => $data['model'] ?? null,
+            ':spesifikasi'     => $data['spesifikasi'] ?? null,
             ':tahun_pengadaan' => $data['tahun_pengadaan'] ?? null,
-            ':sumber_dana'     => $data['sumber_dana']     ?? null,
+            ':sumber_dana'     => $data['sumber_dana'] ?? null,
             ':harga_perolehan' => $data['harga_perolehan'] ?? 0,
-            ':jumlah'          => $data['jumlah']          ?? 1,
-            ':satuan'          => $data['satuan']          ?? 'unit',
+            ':jumlah'          => $data['jumlah'] ?? 1,
+            ':satuan'          => $data['satuan'] ?? 'unit',
             ':kondisi'         => $data['kondisi'],
             ':status'          => $data['status'],
-            ':lokasi'          => $data['lokasi']          ?? null,
-            ':keterangan'      => $data['keterangan']      ?? null,
+            ':lokasi'          => $data['lokasi'] ?? null,
+            ':keterangan'      => $data['keterangan'] ?? null,
             ':foto'            => $data['foto'],
             ':updated_by'      => $userId,
             ':id'              => $id,
@@ -366,19 +369,21 @@ class InventarisModel extends Model
      * Tambah log perubahan kondisi secara manual
      */
     public function addKondisiLog(
-        int     $inventarisId,
+        int $inventarisId,
         ?string $kondisiLama,
-        string  $kondisiBaru,
+        string $kondisiBaru,
         ?string $statusLama,
-        string  $statusBaru,
+        string $statusBaru,
         ?string $keterangan,
-        int     $userId
+        int $userId
     ): void {
         $stmt = $this->pdo->prepare("
             INSERT INTO inventaris_kondisi_log
-                (inventaris_id, kondisi_lama, kondisi_baru, status_lama, status_baru, keterangan, user_id)
+                (inventaris_id, kondisi_lama, kondisi_baru, status_lama,
+                    status_baru, keterangan, user_id)
             VALUES
-                (:inventaris_id, :kondisi_lama, :kondisi_baru, :status_lama, :status_baru, :keterangan, :user_id)
+                (:inventaris_id, :kondisi_lama, :kondisi_baru, :status_lama,
+                    :status_baru, :keterangan, :user_id)
         ");
         $stmt->execute([
             ':inventaris_id' => $inventarisId,

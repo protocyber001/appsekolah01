@@ -111,7 +111,10 @@ class SimpleQrCode
     {
         try {
 // Use bacon library for proper QR encoding
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(10), new \BaconQrCode\Renderer\Image\GdImageBackend());
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(10),
+                new \BaconQrCode\Renderer\Image\GdImageBackend(),
+            );
             $writer = new \BaconQrCode\Writer($renderer);
             $image = $writer->writeString($text);
 // Return as image resource for rendering
@@ -229,23 +232,23 @@ class SimpleQrCode
 
         // Add format info around top-left
         $bits = sprintf('%015b', $format);
-        $bit_idx = 0;
+        $bitIdx = 0;
 
         // Horizontal part
         for ($i = 0; $i <= 8; $i++) {
             if ($i == 6) {
                 continue;
             }
-            if ($bit_idx < strlen($bits)) {
-                $qr[8][$i] = intval($bits[$bit_idx++]);
+            if ($bitIdx < strlen($bits)) {
+                $qr[8][$i] = intval($bits[$bitIdx++]);
             }
         }
 
         // Vertical part
-        $bit_idx = 0;
+        $bitIdx = 0;
         for ($i = 7; $i >= 0; $i--) {
-            if ($bit_idx < strlen($bits)) {
-                $qr[$i][8] = intval($bits[$bit_idx++]);
+            if ($bitIdx < strlen($bits)) {
+                $qr[$i][8] = intval($bits[$bitIdx++]);
             }
         }
     }
@@ -403,7 +406,14 @@ class SimpleQrCode
                     $color = $white;
                 }
 
-                imagefilledrectangle($image, $x * $moduleSize, $y * $moduleSize, ($x + 1) * $moduleSize - 1, ($y + 1) * $moduleSize - 1, $color);
+                imagefilledrectangle(
+                    $image,
+                    $x * $moduleSize,
+                    $y * $moduleSize,
+                    ($x + 1) * $moduleSize - 1,
+                    ($y + 1) * $moduleSize - 1,
+                    $color,
+                );
             }
         }
 

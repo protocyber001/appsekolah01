@@ -167,13 +167,19 @@ class ForumDiskusiController extends Controller
 
         // Validation
         $errors = [];
-        $kelas_id = (int)($_POST['kelas_id'] ?? 0);
+        $kelasId = (int)($_POST['kelas_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
         $deskripsi = trim($_POST['deskripsi'] ?? '');
 
-        if (!$judul) $errors['judul'] = 'Judul harus diisi';
-        if (strlen($judul) > 255) $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
-        if (!$kelas_id) $errors['kelas_id'] = 'Kelas harus dipilih';
+        if (!$judul) {
+            $errors['judul'] = 'Judul harus diisi';
+        }
+        if (strlen($judul) > 255) {
+            $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
+        }
+        if (!$kelasId) {
+            $errors['kelas_id'] = 'Kelas harus dipilih';
+        }
 
         // Check validation errors first
         if (!empty($errors)) {
@@ -183,8 +189,8 @@ class ForumDiskusiController extends Controller
 
         // Verify guru teaches this class
         $guruKelas = (new KelasModel())->getAllByGuru($guru['id']);
-        $isTeachingClass = in_array($kelas_id, array_column($guruKelas, 'id'));
-        
+        $isTeachingClass = in_array($kelasId, array_column($guruKelas, 'id'));
+
         if (!$isTeachingClass) {
             Response::error('Anda tidak mengajar kelas ini', 403);
             return;
@@ -196,7 +202,7 @@ class ForumDiskusiController extends Controller
 
         // Create forum
         $forumId = $this->forumModel->create([
-            'kelas_id' => $kelas_id,
+            'kelas_id' => $kelasId,
             'guru_id' => $guru['id'],
             'judul' => $judul,
             'deskripsi' => $deskripsi,
@@ -208,7 +214,7 @@ class ForumDiskusiController extends Controller
             // 🔔 Notify all students in the class about new forum
             // Create snippet of description (first 150 chars)
             $snippet = strlen($deskripsi) > 150 ? substr($deskripsi, 0, 150) . '...' : $deskripsi;
-            $this->notifyClassStudents($kelas_id, $user['id'], [
+            $this->notifyClassStudents($kelasId, $user['id'], [
                 'type' => 'new_forum',
                 'title' => 'Forum Baru: ' . $judul,
                 'message' => $snippet,
@@ -235,7 +241,7 @@ class ForumDiskusiController extends Controller
     public function editForm(int $id): void
     {
         $this->requireAuth('guru');
-        
+
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
             $this->view('errors/404', ['message' => 'Forum tidak ditemukan']);
@@ -252,12 +258,12 @@ class ForumDiskusiController extends Controller
         // Get available classes
         $guru = $this->guruModel->getByUserId($user['id']);
         $kelasModel = new KelasModel();
-        $kelas_list = $guru ? $kelasModel->getAllByGuru($guru['id']) : [];
+        $kelasList = $guru ? $kelasModel->getAllByGuru($guru['id']) : [];
 
         $this->view('forum/form-forum', [
             'title' => 'Edit Forum: ' . $forum['judul'],
             'forum' => $forum,
-            'kelas_list' => $kelas_list,
+            'kelas_list' => $kelasList,
             'form_action' => url("/forum/$id/edit"),
             'authUser' => $user,
             'user_role' => $user['role'],
@@ -298,9 +304,15 @@ class ForumDiskusiController extends Controller
         $deskripsi = trim($_POST['deskripsi'] ?? '');
         $status = $_POST['status'] ?? 'open';
 
-        if (!$judul) $errors['judul'] = 'Judul harus diisi';
-        if (strlen($judul) > 255) $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
-        if (!in_array($status, ['open', 'closed'])) $errors['status'] = 'Status tidak valid';
+        if (!$judul) {
+            $errors['judul'] = 'Judul harus diisi';
+        }
+        if (strlen($judul) > 255) {
+            $errors['judul'] = 'Judul terlalu panjang (max 255 karakter)';
+        }
+        if (!in_array($status, ['open', 'closed'])) {
+            $errors['status'] = 'Status tidak valid';
+        }
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
@@ -464,13 +476,17 @@ class ForumDiskusiController extends Controller
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0755, true);
                     }
-                    $safeName = uniqid('fa_') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
+                    $safeName = uniqid('fa_')
+                        . '_'
+                        . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
                     $dest = $uploadDir . '/' . $safeName;
                     if (move_uploaded_file($file['tmp_name'], $dest)) {
                         $relPath = 'forum/' . date('Y/m/d') . '/' . $safeName;
                         $this->forumModel->getPdo()->prepare("
-                            INSERT INTO forum_attach (forum_id, komentar_id, nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
-                            VALUES (:forum_id, :komentar_id, :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
+                            INSERT INTO forum_attach (forum_id, komentar_id,
+                                nama_file, path_file, tipe_file, ukuran_file, uploaded_by)
+                            VALUES (:forum_id, :komentar_id,
+                                :nama_file, :path_file, :tipe_file, :ukuran_file, :uploaded_by)
                         ")->execute([
                             ':forum_id'    => $id,
                             ':komentar_id' => $komentarId,
@@ -486,11 +502,13 @@ class ForumDiskusiController extends Controller
 
             // Get full comment data (with attachments)
             $komentar = $this->komentarModel->getById($komentarId);
-            
+
             // 🔔 Notify ALL students in the class
             $currentUser = $this->authUser();
             $notifType = $parentId ? 'reply_comment' : 'new_comment';
-            $notifTitle = $parentId ? 'Balasan Komentar di ' . $forum['judul'] : 'Komentar Baru di ' . $forum['judul'];
+            $notifTitle = $parentId ? 'Balasan Komentar di '
+                . $forum['judul'] : 'Komentar Baru di '
+                . $forum['judul'];
             // Create snippet of konten (first 150 chars)
             $snippet = strlen($konten) > 150 ? substr($konten, 0, 150) . '...' : $konten;
 
@@ -502,7 +520,7 @@ class ForumDiskusiController extends Controller
                 'comment_id' => $komentarId,
                 'created_by' => $currentUser['id']
             ]);
-            
+
             Response::json([
                 'success' => true,
                 'message' => 'Komentar berhasil ditambahkan',
@@ -602,7 +620,7 @@ class ForumDiskusiController extends Controller
 
         $user = $this->authUser();
         $forum = $this->forumModel->getById($komentar['forum_id']);
-        
+
         // Check if user is comment creator, forum creator, or admin
         $isCommentCreator = $komentar['user_id'] === $user['id'];
         $isForumCreator = $forum && $forum['created_by'] === $user['id'];
@@ -620,7 +638,8 @@ class ForumDiskusiController extends Controller
             $replyCount = $this->komentarModel->countReplies($id);
             if ($replyCount > 0) {
                 Response::error(
-                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa mengedit atau menambah versi baru.',
+                    'Komentar tidak dapat dihapus karena sudah ada balasan. Anda hanya bisa '
+                        . 'mengedit atau menambah versi baru.',
                     403
                 );
                 return;
@@ -693,17 +712,17 @@ class ForumDiskusiController extends Controller
             $students = $this->siswaModel->getByKelas($kelasId);
             foreach ($students as $siswa) {
                 $uid = (int)$siswa['user_id'];
-                
+
                 // Skip: actor of the action (no self-notification)
                 if ($uid === $excludeUserId) {
                     continue;
                 }
-                
+
                 // Skip: already notified in this batch
                 if (in_array($uid, $notifiedUserIds, true)) {
                     continue;
                 }
-                
+
                 // Create notification
                 $notificationModel->create(array_merge($notifData, [
                     'user_id' => $uid
@@ -716,9 +735,12 @@ class ForumDiskusiController extends Controller
                 $forum = $this->forumModel->getById((int)$notifData['forum_id']);
                 if ($forum) {
                     $creatorId = (int)$forum['created_by'];
-                    
+
                     // Skip: creator is the actor OR creator already in notified list
-                    if ($creatorId !== $excludeUserId && !in_array($creatorId, $notifiedUserIds, true)) {
+                    if (
+                        $creatorId !== $excludeUserId
+                        && !in_array($creatorId, $notifiedUserIds, true)
+                    ) {
                         $notificationModel->create(array_merge($notifData, [
                             'user_id' => $creatorId
                         ]));
@@ -751,12 +773,15 @@ class ForumDiskusiController extends Controller
                 Response::error('Akses ditolak', 403);
                 exit;
             }
-            
+
             // Check if guru teaches this class (via wali_kelas table)
             $tahunAjaranAktif = (new KelasModel())->getTahunAjaranAktif();
             $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : 0;
-            
-            if (!$tahunAjaranId || !((new WaliKelasModel())->isWaliKelas($guru['id'], $kelasId, $tahunAjaranId))) {
+
+            if (
+                !$tahunAjaranId
+                || !((new WaliKelasModel())->isWaliKelas($guru['id'], $kelasId, $tahunAjaranId))
+            ) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
                 exit;
@@ -808,7 +833,11 @@ class ForumDiskusiController extends Controller
         $disposition = str_starts_with($mime, 'image/') ? 'inline' : 'attachment';
 
         header('Content-Type: ' . $mime);
-        header('Content-Disposition: ' . $disposition . '; filename="' . addslashes(basename($filePath)) . '"');
+        header('Content-Disposition: '
+            . $disposition
+            . '; filename="'
+            . addslashes(basename($filePath))
+            . '"');
         header('Content-Length: ' . filesize($filePath));
         header('Cache-Control: no-store');
         readfile($filePath);

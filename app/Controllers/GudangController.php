@@ -56,7 +56,18 @@ class GudangController extends Controller
         $page = max(1, (int)($this->getQuery('page', 1)));
         $perPage = 50;
 // Daftar tabel yang punya soft delete
-        $tabelList = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
+        $tabelList = [
+            'siswa',
+            'guru',
+            'kelas',
+            'mapel',
+            'jadwal',
+            'nilai',
+            'absensi',
+            'spp',
+            'pengumuman',
+            'users',
+        ];
 // Ambil data terhapus dari semua tabel
         $allDeletedItems = [];
         foreach ($tabelList as $t) {
@@ -113,7 +124,18 @@ class GudangController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
 // Validasi tabel
-        $tabelList = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
+        $tabelList = [
+            'siswa',
+            'guru',
+            'kelas',
+            'mapel',
+            'jadwal',
+            'nilai',
+            'absensi',
+            'spp',
+            'pengumuman',
+            'users',
+        ];
         if (!in_array($tabel, $tabelList)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
             $this->redirect('/gudang');
@@ -176,7 +198,18 @@ class GudangController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
 // Validasi tabel
-        $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
+        $validTables = [
+            'siswa',
+            'guru',
+            'kelas',
+            'mapel',
+            'jadwal',
+            'nilai',
+            'absensi',
+            'spp',
+            'pengumuman',
+            'users',
+        ];
         if (!in_array($tabel, $validTables)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
             $this->redirect('/gudang');
@@ -225,7 +258,18 @@ class GudangController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 // Validasi tabel
-        $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
+        $validTables = [
+            'siswa',
+            'guru',
+            'kelas',
+            'mapel',
+            'jadwal',
+            'nilai',
+            'absensi',
+            'spp',
+            'pengumuman',
+            'users',
+        ];
         if (!in_array($tabel, $validTables)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Tabel tidak valid.', 400);
@@ -296,7 +340,18 @@ class GudangController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 // Validasi tabel
-        $validTables = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'nilai', 'absensi', 'spp', 'pengumuman', 'users'];
+        $validTables = [
+            'siswa',
+            'guru',
+            'kelas',
+            'mapel',
+            'jadwal',
+            'nilai',
+            'absensi',
+            'spp',
+            'pengumuman',
+            'users',
+        ];
         if (!in_array($tabel, $validTables)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Tabel tidak valid.', 400);
@@ -345,9 +400,12 @@ class GudangController extends Controller
 // Log purge activity
             ActivityLogger::purged($tabel, 1);
             if ($this->isAjaxRequest()) {
-                Response::success("⚠️ Data {$nama} telah di-purge (hard delete). Tidak bisa dikembalikan!");
+                Response::success(
+                    "⚠️ Data {$nama} telah di-purge (hard delete). Tidak bisa dikembalikan!"
+                );
             } else {
-                $_SESSION['flash_success'] = "⚠️ Data {$nama} telah di-purge (hard delete). Tidak bisa dikembalikan!";
+                $_SESSION['flash_success'] = '⚠️ Data ' . $nama . 'telah di-purge (hard delete). '
+                    . 'Tidak bisa dikembalikan!';
                 $this->redirect('/gudang/' . $tabel);
             }
         } catch (Exception $e) {
@@ -370,8 +428,12 @@ class GudangController extends Controller
     /**
      * Get deleted items dari tabel tertentu
 */
-    private function getDeletedItems(string $tabel, string $search = '', string $dateFrom = '', string $dateTo = ''): array
-    {
+    private function getDeletedItems(
+        string $tabel,
+        string $search = '',
+        string $dateFrom = '',
+        string $dateTo = '',
+    ): array {
         // Skip if table doesn't exist
         if (!$this->tableExists($tabel)) {
             error_log("GudangController::getDeletedItems - table '{$tabel}' does not exist");
@@ -426,7 +488,8 @@ class GudangController extends Controller
     private function tableExists(string $tabel): bool
     {
         try {
-            $query = "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tabel LIMIT 1";
+            $query = 'SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '
+                . 'DATABASE() AND TABLE_NAME = :tabel LIMIT 1';
             $stmt = getDbConnection()->prepare($query);
             $stmt->bindValue(':tabel', $tabel);
             $stmt->execute();
@@ -477,7 +540,8 @@ class GudangController extends Controller
 */
     private function getUserInfo(int $userId): array
     {
-        $query = "SELECT id, nama_lengkap, email FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1";
+        $query = 'SELECT id, nama_lengkap, email FROM users WHERE id = :id AND deleted_at IS '
+            . 'NULL LIMIT 1';
         $stmt = getDbConnection()->prepare($query);
         $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
         $stmt->execute();

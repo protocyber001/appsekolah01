@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * SubmissionModel — Student Submission & Grading Management
@@ -69,7 +70,7 @@ class SubmissionModel extends Model
             JOIN users u ON si.user_id = u.id
             WHERE s.materi_id = :materi_id AND s.deleted_at IS NULL
         ";
-        
+
         $params = [':materi_id' => $materiId];
 
         if ($status) {
@@ -107,13 +108,20 @@ class SubmissionModel extends Model
     {
         // Determine if this is an auto-graded submission (e.g., quiz)
         $isAutoGraded = isset($data['skor']) && $data['status'] === 'graded';
-        
+
         if ($isAutoGraded) {
             $stmt = $this->pdo->prepare("
                 INSERT INTO submissions (
-                    materi_id, siswa_id, file_path, jawaban_text, status, skor, feedback, submitted_at, graded_at
+                    materi_id, siswa_id, file_path, jawaban_text, status,
+                        skor, feedback, submitted_at, graded_at
                 ) VALUES (
-                    :materi_id, :siswa_id, :file_path, :jawaban_text, :status, :skor, :feedback, NOW(), NOW()
+                    :materi_id, :siswa_id, :file_path, :jawaban_text,
+                        :status, :skor, :feedback, NOW(
+                        (,
+                    )
+                        ),
+                        NOW(,
+                    ))
                 )
             ");
 
@@ -194,7 +202,9 @@ class SubmissionModel extends Model
         }
 
         $updates[] = 'updated_at = NOW()';
-        $sql = "UPDATE submissions SET " . implode(', ', $updates) . " WHERE id = :id AND deleted_at IS NULL";
+        $sql = "UPDATE submissions SET "
+            . implode(', ', $updates)
+            . " WHERE id = :id AND deleted_at IS NULL";
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
@@ -271,12 +281,16 @@ class SubmissionModel extends Model
      */
     private function updateGradebook(int $materiId): void
     {
-        $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id")->execute([':id' => $materiId]);
+        $materi = $this->pdo->prepare(
+            "SELECT * FROM materi WHERE id = :id"
+        )->execute([':id' => $materiId]);
         $materi = $this->pdo->prepare("SELECT * FROM materi WHERE id = :id");
         $materi->execute([':id' => $materiId]);
         $materiData = $materi->fetch(PDO::FETCH_ASSOC);
 
-        if (!$materiData) return;
+        if (!$materiData) {
+            return;
+        }
 
         // Calculate all students' grades for this material
         $stmt = $this->pdo->prepare("

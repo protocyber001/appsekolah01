@@ -16,14 +16,14 @@
 
 /**
  * Load Environment Variables dari file .env
- *
  * Format .env:
  * KEY=value
  * KEY="value with spaces"
  * KEY='value with spaces'
  * # Comment line
  *
- * @param  string $path Path ke file .env
+ * @param string $path Path ke file .env
+ *
  * @return void
  */
 function loadEnv(string $path): void
@@ -76,7 +76,9 @@ if (!defined('APP_ENV')) {
 if (!defined('APP_URL')) {
     $configuredAppUrl = trim($_ENV['APP_URL'] ?? '');
     $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    $host = $_SERVER['HTTP_HOST'] ?? ('localhost' . (!empty($_ENV['APP_PORT']) ? ':' . $_ENV['APP_PORT'] : ''));
+    $host = $_SERVER['HTTP_HOST'] ?? ('localhost'
+        . (!empty($_ENV['APP_PORT']) ? ':'
+        . $_ENV['APP_PORT'] : ''));
 
     define(
         'APP_URL',
@@ -158,11 +160,11 @@ if (APP_ENV === 'development') {
 
 /**
  * Generate URL untuk akses dari LAN (mesin lain di jaringan lokal)
- *
  * Jika APP_URL_LAN di-set di .env, gunakan itu.
  * Jika tidak, fallback ke APP_URL.
  *
- * @param  string $path Path relatif, contoh: '/dashboard'
+ * @param string $path Path relatif, contoh: '/dashboard'
+ *
  * @return string Full URL dengan APP_URL_LAN atau APP_URL
  */
 function urlLan(string $path = ''): string
@@ -177,7 +179,8 @@ function urlLan(string $path = ''): string
 /**
  * Generate URL untuk asset (css, js, img) dengan cache busting
  *
- * @param  string $path Path relatif ke public/assets/, contoh: 'css/app.css'
+ * @param string $path Path relatif ke public/assets/, contoh: 'css/app.css'
+ *
  * @return string Full URL ke asset
  */
 function asset(string $path = ''): string
@@ -204,8 +207,9 @@ function asset(string $path = ''): string
  * Generate URL untuk foto profil/guru dengan proper path handling
  * Handles multiple storage formats and normalizes them
  *
- * @param  string $fotoField Foto field value from database (could be filename or path)
- * @param  string $defaultType Type of foto: 'guru', 'siswa', etc. (used as fallback)
+ * @param string $fotoField Foto field value from database (could be filename or path)
+ * @param string $defaultType Type of foto: 'guru', 'siswa', etc. (used as fallback)
+ *
  * @return string Full URL ke foto, or empty string if no foto
  */
 function fotoUrl(string $fotoField = '', string $defaultType = 'guru'): string

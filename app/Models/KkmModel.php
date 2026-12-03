@@ -15,7 +15,8 @@ class KkmModel extends Model
     /**
      * Ambil semua KKM untuk tahun ajaran tertentu
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array
      */
     public function getByTahunAjaran(int $tahunAjaranId): array
@@ -42,8 +43,9 @@ class KkmModel extends Model
      * Ambil KKM untuk mapel tertentu di tahun ajaran tertentu
      * Jika tidak ada, return nilai default dari settings
      *
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     *
      * @return float
      */
     public function getKkmMapel(int $mapelId, int $tahunAjaranId): float
@@ -95,14 +97,19 @@ class KkmModel extends Model
     /**
      * Update atau insert KKM untuk mapel tertentu
      *
-     * @param  int $mapelId
-     * @param  int $tahunAjaranId
-     * @param  float $nilaiKkm
-     * @param  string|null $keterangan
+     * @param int $mapelId
+     * @param int $tahunAjaranId
+     * @param float $nilaiKkm
+     * @param string|null $keterangan
+     *
      * @return bool
      */
-    public function updateKkm(int $mapelId, int $tahunAjaranId, float $nilaiKkm, ?string $keterangan = null): bool
-    {
+    public function updateKkm(
+        int $mapelId,
+        int $tahunAjaranId,
+        float $nilaiKkm,
+        ?string $keterangan = null,
+    ): bool {
         // Validasi nilai KKM
         if ($nilaiKkm < 0 || $nilaiKkm > 100) {
             throw new \Exception("Nilai KKM harus antara 0-100");
@@ -131,7 +138,8 @@ class KkmModel extends Model
     /**
      * Inisialisasi KKM untuk semua mapel aktif di tahun ajaran tertentu
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return bool
      */
     public function initKkmTahunAjaran(int $tahunAjaranId): bool
@@ -158,8 +166,9 @@ class KkmModel extends Model
     /**
      * Batch update KKM untuk multiple mapel
      *
-     * @param  int $tahunAjaranId
-     * @param  array $kkmData [mapel_id => nilai_kkm, ...]
+     * @param int $tahunAjaranId
+     * @param array $kkmData [mapel_id => nilai_kkm, ...]
+     *
      * @return bool
      */
     public function updateKkmBatch(int $tahunAjaranId, array $kkmData): bool
@@ -182,7 +191,8 @@ class KkmModel extends Model
     /**
      * Cari tahun ajaran sebelumnya yang memiliki data KKM
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return int|null Tahun ajaran ID sebelumnya yang punya KKM, atau null jika tidak ada
      */
     public function findPreviousTahunAjaranWithKkm(int $tahunAjaranId): ?int
@@ -206,15 +216,19 @@ class KkmModel extends Model
      * Duplikat KKM dari tahun ajaran sumber ke tahun ajaran target
      * Hanya duplikat mapel yang ada di sumber dan tidak ada di target
      *
-     * @param  int $sourceTahunAjaranId
-     * @param  int $targetTahunAjaranId
+     * @param int $sourceTahunAjaranId
+     * @param int $targetTahunAjaranId
+     *
      * @return int Jumlah record yang ditambahkan
      */
-    public function duplicateKkmFromTahunAjaran(int $sourceTahunAjaranId, int $targetTahunAjaranId): int
-    {
+    public function duplicateKkmFromTahunAjaran(
+        int $sourceTahunAjaranId,
+        int $targetTahunAjaranId,
+    ): int {
         // Insert KKM dari source ke target, abaikan yang sudah ada
         $sql = "
-            INSERT IGNORE INTO {$this->table} (mapel_id, tahun_ajaran_id, nilai_kkm, created_at, updated_at)
+            INSERT IGNORE INTO {$this->table} (mapel_id, tahun_ajaran_id,
+                nilai_kkm, created_at, updated_at)
             SELECT mapel_id, :target_tahun_ajaran_id, nilai_kkm, NOW(), NOW()
             FROM {$this->table}
             WHERE tahun_ajaran_id = :source_tahun_ajaran_id

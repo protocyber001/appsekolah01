@@ -32,7 +32,9 @@ class KelasController extends Controller
         $this->requireRole('admin');
 // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
-        $kelasList = $this->model->getAllWithJumlahSiswa($tahunAjaranAktif ? $tahunAjaranAktif['id'] : null);
+        $kelasList = $this->model->getAllWithJumlahSiswa(
+            $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null
+        );
         $this->view('kelas/index', [
             'title'              => 'Data Kelas',
             'kelas'              => $kelasList,
@@ -147,7 +149,7 @@ class KelasController extends Controller
         // Ambil siswa berdasarkan tahun ajaran aktif
         $siswaList   = $this->model->getSiswaByKelas($id, $tahunAjaranId);
         $jumlahSiswa = count($siswaList);
-        
+
         // Ambil wali kelas sekarang
         $waliKelas = null;
         if ($tahunAjaranId) {
@@ -168,7 +170,7 @@ class KelasController extends Controller
             ]);
             $waliKelas = $stmt->fetch();
         }
-        
+
         $this->view('kelas/show', [
             'title'              => 'Detail Kelas — ' . htmlspecialchars($kelas['nama_kelas']),
             'kelas'              => $kelas,
@@ -321,7 +323,8 @@ class KelasController extends Controller
             // Cek apakah masih ada siswa aktif di kelas ini
             $jumlahSiswa = $this->model->countSiswaPerKelas($id);
             if ($jumlahSiswa > 0) {
-                $msg = "Kelas {$kelas['nama_kelas']} masih memiliki {$jumlahSiswa} siswa aktif. Pindahkan siswa terlebih dahulu.";
+                $msg = 'Kelas ' . $kelas['nama_kelas'] . 'masih memiliki ' . $jumlahSiswa . 'siswa '
+                    . 'aktif. Pindahkan siswa terlebih dahulu.';
                 if ($this->isAjaxRequest()) {
                     Response::error($msg, 422);
                     return;
@@ -337,7 +340,8 @@ class KelasController extends Controller
             // Log soft delete to gudang
                         ActivityLogger::deleted('kelas', $id, $namaKelas);
                 if ($this->isAjaxRequest()) {
-                    Response::success("Kelas {$namaKelas} dipindahkan ke Gudang. Data dapat dikembalikan kapan saja.");
+                    Response::success('Kelas ' . $namaKelas . 'dipindahkan ke Gudang. Data dapat '
+                        . 'dikembalikan kapan saja.');
                     return;
                 }
                 $_SESSION['flash_success'] = "Kelas {$namaKelas} dipindahkan ke Gudang.";
@@ -413,7 +417,12 @@ class KelasController extends Controller
             $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
             $tahunAjaranId = $tahunAjaranAktif ? $tahunAjaranAktif['id'] : null;
         // Query dengan tahun ajaran aktif
-            $result = $this->model->paginateWithJumlahSiswa($page, $perPage, !empty($search) ? $search : null, $tahunAjaranId);
+            $result = $this->model->paginateWithJumlahSiswa(
+                $page,
+                $perPage,
+                !empty($search) ? $search : null,
+                $tahunAjaranId,
+            );
             Response::json([
                 'success' => true,
                 'data'    => $result['data'],
@@ -434,12 +443,13 @@ class KelasController extends Controller
     /**
      * Validasi input kelas (reusable untuk store & update)
      *
-     * @param  string $nama
-     * @param  string $tingkat
-     * @param  string $tahunAjaran
-     * @param  int $kapasitas
+     * @param string $nama
+     * @param string $tingkat
+     * @param string $tahunAjaran
+     * @param int $kapasitas
+     *
      * @return array Error array (kosong jika valid)
-*/
+     */
     private function validateKelasInput(string $namaKelas, string $tingkat, int $kapasitas): array
     {
         $errors = [];

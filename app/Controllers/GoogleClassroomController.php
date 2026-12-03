@@ -30,15 +30,17 @@ class GoogleClassroomController extends Controller
 
         $settings = $this->settingsModel->getCurrent();
         $mappings = $this->mappingModel->getAllSynced();
-        $reauth_needed = isset($_GET['reauth']) && $_GET['reauth'] === '1';
+        $reauthNeeded = isset($_GET['reauth']) && $_GET['reauth'] === '1';
 
         $this->view('google-classroom/settings', [
             'title' => 'Google Classroom Integration',
             'settings' => $settings,
             'mappings' => $mappings,
             'is_enabled' => $settings && $settings['is_enabled'],
-            'reauth_needed' => $reauth_needed,
-            'auth_url' => ($settings && $settings['is_enabled']) ? $this->getAuthorizationUrl() : '',
+            'reauth_needed' => $reauthNeeded,
+            'auth_url' => ($settings && $settings['is_enabled'])
+                ? $this->getAuthorizationUrl()
+                : '',
             'breadcrumbs' => [
                 ['label' => 'Pengaturan', 'url' => url('/pengaturan')],
                 ['label' => 'Google Classroom', 'url' => null]
@@ -72,7 +74,7 @@ class GoogleClassroomController extends Controller
 
         // Get existing settings
         $existing = $this->settingsModel->getCurrent();
-        
+
         if (!$existing) {
             // Create new settings
             $this->settingsModel->initialize([
@@ -237,7 +239,9 @@ class GoogleClassroomController extends Controller
         // Fetch all courses (with pagination)
         do {
             $response = $api->listCourses($pageToken);
-            if (!$response) break;
+            if (!$response) {
+                break;
+            }
 
             $courses = array_merge($courses, $response['courses'] ?? []);
             $pageToken = $response['nextPageToken'] ?? null;
@@ -296,16 +300,25 @@ class GoogleClassroomController extends Controller
         }
 
         // Detect soft-deleted rows holding the UNIQUE slots and restore them instead of INSERT.
-        // This avoids DB 23000 duplicate-key errors caused by soft-delete leaving index slots occupied.
+        // This avoids DB 23000 duplicate-key errors caused by soft-delete leaving index slots
+        // occupied.
         $deletedByKelas = $this->mappingModel->findAnyByKelasId($kelasId);
         $deletedByGc    = $this->mappingModel->findAnyByGcId($googleClassroomId);
 
         if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
             // If the GC slot is also held by a DIFFERENT soft-deleted row, free it first.
-            if ($deletedByGc && !empty($deletedByGc['deleted_at']) && $deletedByGc['id'] !== $deletedByKelas['id']) {
+            if (
+                $deletedByGc
+                && !empty($deletedByGc['deleted_at'])
+                && $deletedByGc['id'] !== $deletedByKelas['id']
+            ) {
                 $this->mappingModel->freeDeletedGcSlot($deletedByGc['id']);
             }
-            $this->mappingModel->restoreMapping($deletedByKelas['id'], $kelasId, $googleClassroomId);
+            $this->mappingModel->restoreMapping(
+                $deletedByKelas['id'],
+                $kelasId,
+                $googleClassroomId,
+            );
             $mappingId = $deletedByKelas['id'];
         } elseif ($deletedByGc && !empty($deletedByGc['deleted_at'])) {
             $this->mappingModel->restoreMapping($deletedByGc['id'], $kelasId, $googleClassroomId);
@@ -358,7 +371,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -372,7 +388,8 @@ class GoogleClassroomController extends Controller
 
             Response::json([
                 'success' => true,
-                'message' => "Roster berhasil disinkronisasi: {$result['students']} siswa, {$result['teachers']} guru",
+                'message' => 'Roster berhasil disinkronisasi: ' . $result['students'] . 'siswa, '
+                    . $result['teachers'] . 'guru',
                 'data'    => [
                     'students_synced' => $result['students'],
                     'teachers_synced' => $result['teachers'],
@@ -395,7 +412,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -430,7 +450,8 @@ class GoogleClassroomController extends Controller
                     $studentsSynced += (int)($result['students'] ?? 0);
                     $teachersSynced += (int)($result['teachers'] ?? 0);
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
@@ -474,7 +495,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -490,7 +514,9 @@ class GoogleClassroomController extends Controller
             ]);
             if (!$scopeCheck['ok']) {
                 Response::error(
-                    'Token Google Classroom belum memiliki scope roster. Lakukan Otorisasi Ulang (Update Izin). Missing scope: ' . implode(', ', $scopeCheck['missing']),
+                    'Token Google Classroom belum memiliki scope roster. '
+                        . 'Lakukan Otorisasi Ulang (Update Izin). Missing scope: '
+                        . implode(', ', $scopeCheck['missing']),
                     403
                 );
                 return;
@@ -502,7 +528,8 @@ class GoogleClassroomController extends Controller
 
             Response::json([
                 'success' => true,
-                'message' => "Roster berhasil didorong: {$result['students_pushed']} siswa, {$result['teachers_pushed']} guru",
+                'message' => 'Roster berhasil didorong: ' . $result['students_pushed'] . 'siswa, '
+                    . $result['teachers_pushed'] . 'guru',
                 'data' => $result,
             ]);
         } catch (Exception $e) {
@@ -522,7 +549,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -552,7 +582,9 @@ class GoogleClassroomController extends Controller
             ]);
             if (!$scopeCheck['ok']) {
                 Response::error(
-                    'Token Google Classroom belum memiliki scope roster. Lakukan Otorisasi Ulang (Update Izin). Missing scope: ' . implode(', ', $scopeCheck['missing']),
+                    'Token Google Classroom belum memiliki scope roster. '
+                        . 'Lakukan Otorisasi Ulang (Update Izin). Missing scope: '
+                        . implode(', ', $scopeCheck['missing']),
                     403
                 );
                 return;
@@ -570,13 +602,15 @@ class GoogleClassroomController extends Controller
                     $studentsPushed += (int)($result['students_pushed'] ?? 0);
                     $teachersPushed += (int)($result['teachers_pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
-                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                            . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
                             $errors[] = "Kelas {$kelasName}: {$errorMessage}";
                         }
                     }
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
@@ -620,7 +654,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -634,7 +671,8 @@ class GoogleClassroomController extends Controller
             $gradesSynced = (int)($result['grades_synced'] ?? 0);
             $gradesSkipped = (int)($result['grades_skipped'] ?? 0);
             $message = $gradesSkipped > 0
-                ? "Nilai berhasil disinkronisasi ({$gradesSynced} nilai dipush, {$gradesSkipped} submission dilewati karena belum ada nilai lokal)"
+                ? 'Nilai berhasil disinkronisasi (' . $gradesSynced . 'nilai dipush, '
+                    . $gradesSkipped . 'submission dilewati karena belum ada nilai lokal)'
                 : "Nilai berhasil disinkronisasi ({$gradesSynced} nilai)";
 
             Response::json([
@@ -659,7 +697,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -674,7 +715,9 @@ class GoogleClassroomController extends Controller
             ]);
             if (!$scopeCheck['ok']) {
                 Response::error(
-                    'Token Google Classroom belum memiliki scope grade passback. Lakukan Otorisasi Ulang (Update Izin). Missing scope: ' . implode(', ', $scopeCheck['missing']),
+                    'Token Google Classroom belum memiliki scope grade passback. '
+                        . 'Lakukan Otorisasi Ulang (Update Izin). Missing scope: '
+                        . implode(', ', $scopeCheck['missing']),
                     403
                 );
                 return;
@@ -692,13 +735,19 @@ class GoogleClassroomController extends Controller
             $gradesSkipped = (int)($result['grades_skipped'] ?? 0);
             $errorCount = is_array($result['errors'] ?? null) ? count($result['errors']) : 0;
             if ($errorCount > 0 && $gradesSkipped > 0) {
-                $message = "Sinkronisasi semua nilai selesai dengan {$errorCount} kendala ({$gradesSynced} nilai berhasil dipush, {$gradesSkipped} submission dilewati)";
+                $message = 'Sinkronisasi semua nilai selesai dengan ' . $errorCount . 'kendala ('
+                    . $gradesSynced . 'nilai berhasil dipush, ' . $gradesSkipped . 'submission '
+                    . 'dilewati)';
             } elseif ($errorCount > 0) {
-                $message = "Sinkronisasi semua nilai selesai dengan {$errorCount} kendala ({$gradesSynced} nilai berhasil dipush)";
+                $message = 'Sinkronisasi semua nilai selesai dengan ' . $errorCount . 'kendala ('
+                    . $gradesSynced . 'nilai berhasil dipush)';
             } elseif ($gradesSkipped > 0) {
-                $message = "Sinkronisasi semua nilai selesai ({$gradesSynced} nilai berhasil dipush, {$gradesSkipped} submission dilewati karena belum ada nilai lokal)";
+                $message = 'Sinkronisasi semua nilai selesai (' . $gradesSynced . 'nilai berhasil '
+                    . 'dipush, ' . $gradesSkipped . 'submission dilewati karena belum ada nilai '
+                    . 'lokal)';
             } else {
-                $message = "Sinkronisasi semua nilai selesai ({$gradesSynced} nilai berhasil dipush)";
+                $message = 'Sinkronisasi semua nilai selesai (' . $gradesSynced . 'nilai berhasil '
+                    . 'dipush)';
             }
 
             Response::json([
@@ -730,7 +779,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -764,7 +816,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token invalid, silakan autentikasi ulang', 403);
+            Response::error(
+                'Google Classroom access token invalid, silakan autentikasi ulang',
+                403,
+            );
             return;
         }
 
@@ -796,20 +851,23 @@ class GoogleClassroomController extends Controller
                     $result = $syncService->syncMaterials($mapping);
                     $totalPushed += (int)($result['pushed'] ?? 0);
                     if (!empty($result['errors']) && is_array($result['errors'])) {
-                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                        $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                            . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
                             $errors[] = "Kelas {$kelasName}: {$errorMessage}";
                         }
                     }
                 } catch (Exception $e) {
-                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #' . ($mapping['kelas_id'] ?? '?'));
+                    $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
+                        . ($mapping['kelas_id'] ?? '?'));
                     $errors[] = "Kelas {$kelasName}: " . $e->getMessage();
                 }
             }
 
             $errorCount = count($errors);
             $message = $errorCount > 0
-                ? "Sinkronisasi semua materi selesai dengan {$errorCount} kendala ({$totalPushed} materi dipush)"
+                ? 'Sinkronisasi semua materi selesai dengan ' . $errorCount . 'kendala ('
+                    . $totalPushed . 'materi dipush)'
                 : "Sinkronisasi semua materi selesai ({$totalPushed} materi dipush)";
 
             Response::json([
@@ -875,21 +933,30 @@ class GoogleClassroomController extends Controller
             $errBody = json_decode($err['body'] ?? '{}', true);
             $errMsg  = $errBody['error']['message'] ?? '';
 
-            if ($err['http_code'] === 403 && stripos($errMsg, 'insufficient authentication scopes') !== false) {
+            if (
+                $err['http_code'] === 403
+                && stripos($errMsg, 'insufficient authentication scopes') !== false
+            ) {
                 Response::json([
                     'success'      => false,
                     'needs_reauth' => true,
                     'auth_url'     => $this->getAuthorizationUrl(),
-                    'message'      => 'Token Google Classroom tidak memiliki izin menulis. Anda akan diarahkan ulang ke Google untuk memberikan izin...',
+                    'message'      => 'Token Google Classroom tidak memiliki izin menulis. '
+                        . 'Anda akan diarahkan ulang ke Google untuk memberikan '
+                        . 'izin...',
                 ], 403);
             } elseif ($err['http_code'] === 403) {
                 Response::error(
-                    'Akses ditolak Google: ' . ($errMsg ?: 'Pastikan akun Google Anda terdaftar sebagai Teacher di Google Classroom.'),
+                    'Akses ditolak Google: ' . ($errMsg ?: 'Pastikan akun Google Anda '
+                        . 'terdaftar sebagai Teacher di '
+                        . 'Google Classroom.'),
                     403
                 );
             } else {
                 Response::error(
-                    'Gagal membuat kelas di Google Classroom' . ($errMsg ? ': ' . $errMsg : '. Cek log server untuk detail.'),
+                    'Gagal membuat kelas di Google Classroom'
+                        . ($errMsg ? ': '
+                        . $errMsg : '. Cek log server untuk detail.'),
                     500
                 );
             }
@@ -921,7 +988,11 @@ class GoogleClassroomController extends Controller
             $deletedByGc    = $this->mappingModel->findAnyByGcId($course['id']);
 
             if ($deletedByKelas && !empty($deletedByKelas['deleted_at'])) {
-                if ($deletedByGc && !empty($deletedByGc['deleted_at']) && $deletedByGc['id'] !== $deletedByKelas['id']) {
+                if (
+                    $deletedByGc
+                    && !empty($deletedByGc['deleted_at'])
+                    && $deletedByGc['id'] !== $deletedByKelas['id']
+                ) {
                     $this->mappingModel->freeDeletedGcSlot($deletedByGc['id']);
                 }
                 $this->mappingModel->restoreMapping($deletedByKelas['id'], $kelasId, $course['id']);
@@ -951,7 +1022,8 @@ class GoogleClassroomController extends Controller
 
         Response::json([
             'success' => true,
-            'message' => 'Kelas Google Classroom berhasil dibuat' . ($kelasId ? ' dan dipetakan' : ''),
+            'message' => 'Kelas Google Classroom berhasil dibuat'
+                . ($kelasId ? ' dan dipetakan' : ''),
             'data'    => $responseData,
         ]);
     }
@@ -999,7 +1071,10 @@ class GoogleClassroomController extends Controller
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
-            Response::error('Google Classroom access token tidak valid. Silakan otorisasi ulang.', 403);
+            Response::error(
+                'Google Classroom access token tidak valid. Silakan otorisasi ulang.',
+                403,
+            );
             return;
         }
 
@@ -1009,7 +1084,9 @@ class GoogleClassroomController extends Controller
 
         foreach ($mappings as $m) {
             $gcId  = $m['google_classroom_id'] ?? '';
-            if (!$gcId) continue;
+            if (!$gcId) {
+                continue;
+            }
 
             $course = $api->getCourse($gcId);
             $result[] = [

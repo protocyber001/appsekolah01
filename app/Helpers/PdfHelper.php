@@ -20,14 +20,19 @@ class PdfHelper
      * Download file PDF
      * Menampilkan dialog download ke user
      *
-     * @param  string $html HTML content untuk di-convert ke PDF
-     * @param  string $filename Nama file tanpa .pdf extension
-     * @param  string $orientation 'portrait' or 'landscape'
-     * @param  string $size Ukuran kertas: 'A4', 'Letter', etc
+     * @param string $html HTML content untuk di-convert ke PDF
+     * @param string $filename Nama file tanpa .pdf extension
+     * @param string $orientation 'portrait' or 'landscape'
+     * @param string $size Ukuran kertas: 'A4', 'Letter', etc
+     *
      * @return void
-*/
-    public static function download(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
-    {
+     */
+    public static function download(
+        string $html,
+        string $filename,
+        string $orientation = 'portrait',
+        string $size = 'A4',
+    ): void {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);
         $options->setIsRemoteEnabled(false);
@@ -36,22 +41,27 @@ class PdfHelper
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper($size, $orientation);
         $dompdf->render();
-        $filename_safe = self::sanitizeFilename($filename);
-        $dompdf->stream($filename_safe . '.pdf', ['Attachment' => true]);
+        $filenameSafe = self::sanitizeFilename($filename);
+        $dompdf->stream($filenameSafe . '.pdf', ['Attachment' => true]);
         exit;
     }
 
     /**
      * Preview PDF di browser (tidak download)
      *
-     * @param  string $html HTML content
-     * @param  string $filename Nama file tanpa .pdf
-     * @param  string $orientation 'portrait' or 'landscape'
-     * @param  string $size Ukuran kertas
+     * @param string $html HTML content
+     * @param string $filename Nama file tanpa .pdf
+     * @param string $orientation 'portrait' or 'landscape'
+     * @param string $size Ukuran kertas
+     *
      * @return void
-*/
-    public static function preview(string $html, string $filename, string $orientation = 'portrait', string $size = 'A4'): void
-    {
+     */
+    public static function preview(
+        string $html,
+        string $filename,
+        string $orientation = 'portrait',
+        string $size = 'A4',
+    ): void {
         $options = new \Dompdf\Options();
         $options->setIsHtml5ParserEnabled(true);
         $options->setIsRemoteEnabled(false);
@@ -60,25 +70,26 @@ class PdfHelper
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper($size, $orientation);
         $dompdf->render();
-        $filename_safe = self::sanitizeFilename($filename);
-        $dompdf->stream($filename_safe . '.pdf', ['Attachment' => false]);
+        $filenameSafe = self::sanitizeFilename($filename);
+        $dompdf->stream($filenameSafe . '.pdf', ['Attachment' => false]);
         exit;
     }
 
     /**
      * Build HTML template untuk laporan dengan header standar
      *
-     * @param  string $title Judul laporan
-     * @param  string $content HTML content tabel laporan
-     * @param  array $meta Metadata ['sekolah', 'dicetak_oleh', 'tanggal_cetak', etc]
+     * @param string $title Judul laporan
+     * @param string $content HTML content tabel laporan
+     * @param array $meta Metadata ['sekolah', 'dicetak_oleh', 'tanggal_cetak', etc]
+     *
      * @return string HTML lengkap siap di-convert PDF
-*/
+     */
     public static function buildTemplate(string $title, string $content, array $meta = []): string
     {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
-        $dicetak_oleh = $meta['dicetak_oleh'] ?? 'Admin';
-        $tanggal_cetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
-        $alamat_sekolah = $meta['alamat'] ?? '';
+        $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
+        $tanggalCetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
+        $alamatSekolah = $meta['alamat'] ?? '';
         $html = <<<HTML
 <!DOCTYPE html>
 <html>
@@ -228,13 +239,13 @@ class PdfHelper
 <body>
     <div class="header-sekolah">
         <div class="nama-sekolah">{$sekolah}</div>
-        <div class="alamat-sekolah">{$alamat_sekolah}</div>
+        <div class="alamat-sekolah">{$alamatSekolah}</div>
     </div>
     
     <div class="title-laporan">{$title}</div>
     
     <div class="meta-info">
-        Tahun Ajaran: {$meta['tahun']} | Dicetak oleh: {$dicetak_oleh} | {$tanggal_cetak}
+        Tahun Ajaran: {$meta['tahun']} | Dicetak oleh: {$dicetakOleh} | {$tanggalCetak}
     </div>
     
     <div class="divider"></div>
@@ -242,7 +253,7 @@ class PdfHelper
     {$content}
     
     <div class="footer">
-        Halaman <span style="float: right;">Generated PDF - {$tanggal_cetak}</span>
+        Halaman <span style="float: right;">Generated PDF - {$tanggalCetak}</span>
     </div>
 </body>
 </html>
@@ -254,9 +265,10 @@ HTML;
      * Sanitize filename untuk keamanan
      * Lowercase, ganti spasi & karakter dengan dash, tambah timestamp
      *
-     * @param  string $filename
+     * @param string $filename
+     *
      * @return string Filename yang aman
-*/
+     */
     private static function sanitizeFilename(string $filename): string
     {
         // Lowercase

@@ -35,18 +35,18 @@ class QrCodeGenerator
     /**
      * Generate QR Code dan save ke file
      * Return URL untuk serve image
-     *
      * Menggunakan smart priority:
      * 1. endroid/qr-code (jika installed)
      * 2. bacon/bacon-qr-code (jika installed)
      * 3. ProperQrCode (pure PHP fallback)
      * 4. SimpleQrCode (basic fallback)
      *
-     * @param  string $text Text/URL untuk di-encode ke QR
-     * @param  string $filename Nama file (tanpa extension)
-     * @param  int $size Ukuran QR dalam pixel
+     * @param string $text Text/URL untuk di-encode ke QR
+     * @param string $filename Nama file (tanpa extension)
+     * @param int $size Ukuran QR dalam pixel
+     *
      * @return array ['file_path' => '...', 'url' => '...', 'data_uri' => '...']
-*/
+     */
     public static function generate(string $text, string $filename = null, int $size = 250): array
     {
         // Priority 1: endroid/qr-code
@@ -65,7 +65,10 @@ class QrCodeGenerator
     private static function generateWithBacon(string $text, string $filepath, int $size): array
     {
         try {
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size), new \BaconQrCode\Renderer\Image\ImagickImageBackend());
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size),
+                new \BaconQrCode\Renderer\Image\ImagickImageBackend(),
+            );
             $writer = new \BaconQrCode\Writer($renderer);
             $writer->writeFile($text, $filepath);
 // Read file dan convert to base64
@@ -127,7 +130,8 @@ class QrCodeGenerator
             for ($i = 0; $i < $cells; $i++) {
                 for ($j = 0; $j < $cells; $j++) {
                     $hashIndex = (($i * $cells + $j) * 2) % strlen($hash);
-                    $byte = hexdec($hash[$hashIndex] . (isset($hash[$hashIndex + 1]) ? $hash[$hashIndex + 1] : '0'));
+                    $byte = hexdec($hash[$hashIndex]
+                        . (isset($hash[$hashIndex + 1]) ? $hash[$hashIndex + 1] : '0'));
                     $x1 = $j * $cellSize;
                     $y1 = $i * $cellSize;
                     $x2 = $x1 + $cellSize - 1;
@@ -163,7 +167,8 @@ class QrCodeGenerator
                 'url' => self::$urlBase . '/' . basename($filepath),
                 'data_uri' => 'data:image/png;base64,' . $base64,
                 'size' => $filesize,
-                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code for true QR codes'
+                'warning' => 'GD fallback: hash-based pattern. Install bacon/bacon-qr-code '
+                    . 'for true QR codes'
             ];
         } catch (Exception $e) {
             error_log("GD QR Generation failed: " . $e->getMessage());

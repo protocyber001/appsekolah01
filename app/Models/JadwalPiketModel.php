@@ -36,9 +36,10 @@ class JadwalPiketModel extends Model
      * Ambil semua jadwal piket untuk satu tahun ajaran.
      * Sertakan nama guru.
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array
-*/
+     */
     public function getAllByTahunAjaran(int $tahunAjaranId): array
     {
         $stmt = $this->pdo->prepare("
@@ -63,9 +64,10 @@ class JadwalPiketModel extends Model
      * Ambil jadwal piket hari ini untuk tahun ajaran tertentu.
      * Nama hari dihitung dari tanggal server (bahasa Indonesia).
      *
-     * @param  int $tahunAjaranId
+     * @param int $tahunAjaranId
+     *
      * @return array  Bisa lebih dari satu jika ada shift pagi & siang
-*/
+     */
     public function getPiketHariIni(int $tahunAjaranId): array
     {
         $hari = self::getHariIndonesia();
@@ -92,10 +94,11 @@ class JadwalPiketModel extends Model
      * Cek apakah guru tertentu merupakan petugas piket hari ini.
      * Dipakai di portal scan untuk menampilkan warning jika bukan piket.
      *
-     * @param  int $guruId
-     * @param  int $tahunAjaranId
+     * @param int $guruId
+     * @param int $tahunAjaranId
+     *
      * @return bool
-*/
+     */
     public function isGuruPiketHariIni(int $guruId, int $tahunAjaranId): bool
     {
         $hari = self::getHariIndonesia();
@@ -118,9 +121,10 @@ class JadwalPiketModel extends Model
     /**
      * Ambil satu jadwal piket lengkap dengan nama guru.
      *
-     * @param  int $id
+     * @param int $id
+     *
      * @return array|false
-*/
+     */
     public function findByIdWithGuru(int $id): array|false
     {
         $stmt = $this->pdo->prepare("
@@ -160,21 +164,31 @@ class JadwalPiketModel extends Model
     /**
      * Tambah jadwal piket baru.
      *
-     * @param  array $data [guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai, catatan]
+     * @param array $data [guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai, catatan]
+     *
      * @return int ID jadwal yang baru, atau 0 jika duplikat
-*/
+     */
     public function create(array $data): int
     {
         // Cek duplikat: guru yang sama, hari yang sama, sesi yang sama, tahun ajaran yang sama
-        if ($this->isDuplicate($data['guru_id'], $data['tahun_ajaran_id'], $data['hari'], $data['sesi'])) {
+        if (
+            $this->isDuplicate(
+                $data['guru_id'],
+                $data['tahun_ajaran_id'],
+                $data['hari'],
+                $data['sesi'],
+            )
+        ) {
             return 0;
         }
 
         $stmt = $this->pdo->prepare("
             INSERT INTO jadwal_piket
-                (guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai, is_active, catatan, created_at, updated_at)
+                (guru_id, tahun_ajaran_id, hari, sesi, jam_mulai, jam_selesai,
+                    is_active, catatan, created_at, updated_at)
             VALUES
-                (:guru_id, :ta_id, :hari, :sesi, :jam_mulai, :jam_selesai, 1, :catatan, NOW(), NOW())
+                (:guru_id, :ta_id, :hari, :sesi, :jam_mulai, :jam_selesai, 1,
+                    :catatan, NOW(), NOW())
         ");
         $stmt->execute([
             ':guru_id'    => (int)$data['guru_id'],
@@ -266,7 +280,7 @@ class JadwalPiketModel extends Model
      * Dapatkan nama hari dalam bahasa Indonesia dari tanggal hari ini.
      *
      * @return string 'Senin'|'Selasa'|'Rabu'|'Kamis'|'Jumat'|'Sabtu'|'Minggu'
-*/
+     */
     public static function getHariIndonesia(?string $tanggal = null): string
     {
         $ts = $tanggal ? strtotime($tanggal) : time();

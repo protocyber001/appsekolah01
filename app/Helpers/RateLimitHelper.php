@@ -16,13 +16,17 @@ class RateLimitHelper
     /**
      * Check apakah user sudah exceed rate limit
      *
-     * @param  string $key Identifier (misal: 'qr_generate', 'api_login', dst)
-     * @param  int $maxAttempts Max attempts allowed dalam window (default: 10)
-     * @param  int $windowSeconds Time window dalam detik (default: 60)
+     * @param string $key Identifier (misal: 'qr_generate', 'api_login', dst)
+     * @param int $maxAttempts Max attempts allowed dalam window (default: 10)
+     * @param int $windowSeconds Time window dalam detik (default: 60)
+     *
      * @return array ['allowed' => bool, 'remaining' => int, 'reset_at' => unix_timestamp]
-*/
-    public static function checkRateLimit(string $key, int $maxAttempts = 10, int $windowSeconds = 60): array
-    {
+     */
+    public static function checkRateLimit(
+        string $key,
+        int $maxAttempts = 10,
+        int $windowSeconds = 60,
+    ): array {
         // Initialize session storage
         if (!isset($_SESSION['rate_limit'])) {
             $_SESSION['rate_limit'] = [];
@@ -68,7 +72,7 @@ class RateLimitHelper
      * Reset rate limit untuk key tertentu
      *
      * @param string $key Identifier
-*/
+     */
     public static function resetRateLimit(string $key): void
     {
         $limitKey = "rl_{$key}";
@@ -81,13 +85,17 @@ class RateLimitHelper
      * Get current rate limit status (tanpa increment)
      * Untuk display info kepada user
      *
-     * @param  string $key Identifier
-     * @param  int $maxAttempts Max attempts
-     * @param  int $windowSeconds Time window
+     * @param string $key Identifier
+     * @param int $maxAttempts Max attempts
+     * @param int $windowSeconds Time window
+     *
      * @return array Status saat ini
-*/
-    public static function getStatus(string $key, int $maxAttempts = 10, int $windowSeconds = 60): array
-    {
+     */
+    public static function getStatus(
+        string $key,
+        int $maxAttempts = 10,
+        int $windowSeconds = 60,
+    ): array {
         $now = time();
         $limitKey = "rl_{$key}";
         $limitData = $_SESSION['rate_limit'][$limitKey] ?? null;

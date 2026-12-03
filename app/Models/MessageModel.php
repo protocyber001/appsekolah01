@@ -99,9 +99,11 @@ class MessageModel extends Model
 
     /**
      * Get messages dari date range (untuk loading older messages)
+     *
      * @param int $conversationId
      * @param int $daysAgo - mulai dari berapa hari yang lalu (0=hari ini, 1=kemarin, dll)
      * @param int $daysRange - jumlah hari yang ingin di-load (default 1 untuk satu hari spesifik)
+     *
      * @return array
      */
     public function getByDateRange(int $conversationId, int $daysAgo, int $daysRange = 1): array
@@ -170,23 +172,33 @@ class MessageModel extends Model
             ORDER BY message_date DESC
         ");
         $stmt->execute([':conv_id' => $conversationId]);
-        
+
         // Convert to key-value format: date => count
         $result = [];
         foreach ($stmt->fetchAll() as $row) {
             $result[$row['message_date']] = (int) $row['message_count'];
         }
-        
+
         return $result;
     }
 
     /**
-    {
+     * Create message baru.
+     */
+    public function createMessage(
+        int $conversationId,
+        int $senderId,
+        string $messageText,
+        ?int $replyToId = null,
+        ?string $attachmentPath = null,
+        ?string $mimeType = null,
+        ?int $fileSize = null
+    ): ?int {
         $stmt = $this->pdo->prepare("
-            INSERT INTO messages 
-            (conversation_id, sender_id, message_text, reply_to_message_id, 
+            INSERT INTO messages
+            (conversation_id, sender_id, message_text, reply_to_message_id,
              attachment_path, attachment_mime_type, attachment_size, created_at)
-            VALUES 
+            VALUES
             (:conv_id, :sender_id, :message, :reply_id, :attach, :mime, :size, NOW())
         ");
 

@@ -17,7 +17,6 @@
  * ═══════════════════════════════════════════════════════════════════════════
 */
 
-require_once __DIR__ . '/../Helpers/QrTokenHelper.php';
 class ScanDeviceModel extends Model
 {
     protected string $table    = 'scan_devices';
@@ -47,7 +46,7 @@ class ScanDeviceModel extends Model
      * Dipakai saat HP membuka /scan-portal untuk otorisasi.
      *
      * @return array|false — false jika tidak ditemukan / sudah di-softdelete
-*/
+     */
     public function findByDeviceToken(string $token): array|false
     {
         $stmt = $this->pdo->prepare("
@@ -65,7 +64,7 @@ class ScanDeviceModel extends Model
      * Hanya pairing_token yang belum expired dan belum dipakai (device_token masih NULL).
      *
      * @return array|false
-*/
+     */
     public function findByPairingToken(string $pairingToken): array|false
     {
         $stmt = $this->pdo->prepare("
@@ -86,13 +85,17 @@ class ScanDeviceModel extends Model
      * Langsung generate pairing_token — belum generate device_token permanen.
      * device_token dibuat saat HP menyelesaikan proses pairing.
      *
-     * @param  string $namaPerangkat  Nama deskriptif ("HP Piket Depan")
-     * @param  int    $registeredBy   user_id admin yang mendaftarkan
-     * @param  string $catatan        Opsional
+     * @param string $namaPerangkat  Nama deskriptif ("HP Piket Depan")
+     * @param int    $registeredBy   user_id admin yang mendaftarkan
+     * @param string $catatan        Opsional
+     *
      * @return array ['id' => int, 'pairing_token' => string, 'pairing_expires_at' => string]
-*/
-    public function createDevice(string $namaPerangkat, int $registeredBy, string $catatan = ''): array
-    {
+     */
+    public function createDevice(
+        string $namaPerangkat,
+        int $registeredBy,
+        string $catatan = '',
+    ): array {
         $pairingToken   = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
 // device_token diisi placeholder sementara — akan di-replace saat pairing selesai
@@ -130,10 +133,11 @@ class ScanDeviceModel extends Model
      * Selesaikan proses pairing: aktifkan perangkat.
      * Dipanggil saat HP membuka URL pairing dan pairing_token valid.
      *
-     * @param  int    $deviceId  ID dari scan_devices
-     * @param  string $ip        IP address HP yang melakukan pairing
+     * @param int    $deviceId  ID dari scan_devices
+     * @param string $ip        IP address HP yang melakukan pairing
+     *
      * @return bool
-*/
+     */
     public function completePairing(int $deviceId, string $ip = ''): bool
     {
         $stmt = $this->pdo->prepare("
@@ -155,7 +159,7 @@ class ScanDeviceModel extends Model
      * (jika pairing pertama kedaluwarsa, admin bisa minta QR baru).
      *
      * @return array ['pairing_token' => string, 'pairing_expires_at' => string]
-*/
+     */
     public function regeneratePairingToken(int $deviceId): array
     {
         $pairingToken   = QrTokenHelper::generatePairingToken();

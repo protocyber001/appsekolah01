@@ -19,7 +19,9 @@ class LaporanDinasModel extends Model
 
     /**
      * Rekap jumlah siswa per kelas, dikelompokkan per jenis kelamin.
+     *
      * @param int $tahunAjaranId
+     *
      * @return array  [{ kelas_id, nama_kelas, tingkat, jurusan, laki, perempuan, total }]
      */
     public function getRekapSiswaPerKelas(int $tahunAjaranId): array
@@ -68,7 +70,9 @@ class LaporanDinasModel extends Model
 
     /**
      * Rata-rata nilai dan tingkat kelulusan per kelas per mata pelajaran.
-     * @return array [{ kelas_id, nama_kelas, nama_mapel, rata_rata, jumlah_lulus, jumlah_siswa, persen_lulus }]
+     *
+     * @return array [{ kelas_id, nama_kelas, nama_mapel, rata_rata, jumlah_lulus, jumlah_siswa,
+     * persen_lulus }]
      */
     public function getRekapAkademikPerKelas(int $tahunAjaranId): array
     {
@@ -82,7 +86,10 @@ class LaporanDinasModel extends Model
                 ROUND(AVG(n.nilai), 2) AS rata_rata,
                 MAX(n.nilai)           AS nilai_tertinggi,
                 MIN(n.nilai)           AS nilai_terendah,
-                SUM(CASE WHEN n.nilai >= COALESCE(km.nilai_kkm, 70) THEN 1 ELSE 0 END) AS jumlah_lulus,
+                                SUM(
+                    CASE WHEN n.nilai >= COALESCE(km.nilai_kkm,
+                    70) THEN 1 ELSE 0 END,
+                ) AS jumlah_lulus,
                 COUNT(DISTINCT n.siswa_id) AS total_siswa
             FROM nilai_siswa n
             JOIN mapel mp ON mp.id = n.mapel_id AND mp.deleted_at IS NULL
@@ -111,7 +118,10 @@ class LaporanDinasModel extends Model
                 k.tingkat,
                 COUNT(DISTINCT n.siswa_id)  AS jumlah_siswa,
                 ROUND(AVG(n.nilai), 2)       AS rata_rata_sekolah,
-                SUM(CASE WHEN n.nilai >= COALESCE(km.nilai_kkm, 70) THEN 1 ELSE 0 END) AS jumlah_lulus,
+                                SUM(
+                    CASE WHEN n.nilai >= COALESCE(km.nilai_kkm,
+                    70) THEN 1 ELSE 0 END,
+                ) AS jumlah_lulus,
                 COUNT(n.id)                  AS total_nilai
             FROM nilai_siswa n
             JOIN mapel mp ON mp.id = n.mapel_id AND mp.deleted_at IS NULL
@@ -134,13 +144,19 @@ class LaporanDinasModel extends Model
 
     /**
      * Rekap persentase kehadiran per kelas untuk suatu periode.
+     *
      * @param int      $tahunAjaranId
      * @param int|null $bulan   (0 = semua bulan)
      * @param int|null $tahun
-     * @return array [{ kelas_id, nama_kelas, tingkat, total_hadir, total_sakit, total_izin, total_alpa, total_hari, persen_hadir }]
+     *
+     * @return array [{ kelas_id, nama_kelas, tingkat, total_hadir, total_sakit, total_izin,
+     * total_alpa, total_hari, persen_hadir }]
      */
-    public function getRekapKehadiranPerKelas(int $tahunAjaranId, ?int $bulan = null, ?int $tahun = null): array
-    {
+    public function getRekapKehadiranPerKelas(
+        int $tahunAjaranId,
+        ?int $bulan = null,
+        ?int $tahun = null,
+    ): array {
         $conditions = [
             "a.deleted_at IS NULL",
             "s.deleted_at IS NULL",

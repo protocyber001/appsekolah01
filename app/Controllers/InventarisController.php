@@ -93,7 +93,10 @@ class InventarisController extends Controller
         $errors = $this->validateData($data);
 
         // Cek duplikat kode barang
-        if (empty($errors['kode_barang']) && $this->model->isKodeBarangExists($data['kode_barang'])) {
+        if (
+            empty($errors['kode_barang'])
+            && $this->model->isKodeBarangExists($data['kode_barang'])
+        ) {
             $errors['kode_barang'] = 'Kode barang sudah digunakan.';
         }
 
@@ -115,7 +118,12 @@ class InventarisController extends Controller
         $id = $this->model->createInventaris($data);
         ActivityLogger::created('inventaris', $id, $data);
 
-        Response::json(['success' => true, 'message' => 'Barang berhasil ditambahkan.', 'data' => ['id' => $id]], 201);
+                Response::json(
+                    ['success' => true,
+                    'message' => 'Barang berhasil ditambahkan.',
+                    'data' => ['id' => $id]],
+                    201,
+                );
     }
 
     // ──────────────────────────────────────────────────────────
@@ -141,7 +149,7 @@ class InventarisController extends Controller
             'log'         => $log,
             'kondisiList' => InventarisModel::KONDISI,
             'statusList'  => InventarisModel::STATUS,
-            'kategoriList'=> InventarisModel::KATEGORI,
+            'kategoriList' => InventarisModel::KATEGORI,
             'breadcrumbs' => [
                 ['label' => 'Inventaris',                       'url' => url('/inventaris')],
                 ['label' => htmlspecialchars($item['nama_barang']), 'url' => null],
@@ -173,7 +181,10 @@ class InventarisController extends Controller
             'sumberDana'   => InventarisModel::SUMBER_DANA,
             'breadcrumbs'  => [
                 ['label' => 'Inventaris',                          'url' => url('/inventaris')],
-                ['label' => htmlspecialchars($item['nama_barang']), 'url' => url('/inventaris/' . $id)],
+                [
+                    'label' => htmlspecialchars($item['nama_barang']),
+                    'url' => url('/inventaris/' . $id),
+                ],
                 ['label' => 'Edit',                                'url' => null],
             ],
         ], ['inventaris']);
@@ -199,7 +210,10 @@ class InventarisController extends Controller
         $errors = $this->validateData($data);
 
         // Cek duplikat kode (abaikan id sendiri)
-        if (empty($errors['kode_barang']) && $this->model->isKodeBarangExists($data['kode_barang'], $id)) {
+        if (
+            empty($errors['kode_barang'])
+            && $this->model->isKodeBarangExists($data['kode_barang'], $id)
+        ) {
             $errors['kode_barang'] = 'Kode barang sudah digunakan.';
         }
 
@@ -265,7 +279,7 @@ class InventarisController extends Controller
 
         // Generate new kode_barang
         $newKode = $this->model->generateKodeBarang();
-        
+
         // Verify kode is unique (should be, but check anyway)
         if ($this->model->isKodeBarangExists($newKode)) {
             Response::error('Gagal membuat kode barang unik. Coba lagi.', 500);
@@ -346,7 +360,7 @@ class InventarisController extends Controller
             'total'      => $result['total'],
             'page'       => $page,
             'per_page'   => $perPage,
-            'total_pages'=> (int) ceil($result['total'] / $perPage),
+            'total_pages' => (int) ceil($result['total'] / $perPage),
         ]);
     }
 
@@ -389,7 +403,13 @@ class InventarisController extends Controller
             'keterangan_perubahan'  => $keterangan,
         ]), $userId);
 
-        ActivityLogger::updated('inventaris', $id, $item, ['kondisi' => $kondisi, 'status' => $status]);
+                ActivityLogger::updated(
+                    'inventaris',
+                    $id,
+                    $item,
+                    ['kondisi' => $kondisi,
+                    'status' => $status],
+                );
 
         Response::json(['success' => true, 'message' => 'Kondisi berhasil diperbarui.']);
     }
@@ -409,7 +429,16 @@ class InventarisController extends Controller
             'spesifikasi'            => trim($this->getPost('spesifikasi', '')) ?: null,
             'tahun_pengadaan'        => $this->getPost('tahun_pengadaan', '') ?: null,
             'sumber_dana'            => $this->getPost('sumber_dana', '') ?: null,
-            'harga_perolehan'        => (float) str_replace(['.', ','], ['', '.'], $this->getPost('harga_perolehan', '0')),
+                        'harga_perolehan'        => (float) str_replace(
+                            ['.',
+                            ','],
+                            ['',
+                            '.'],
+                            $this->getPost(
+                                'harga_perolehan',
+                                '0'
+                            ),
+                        ),
             'jumlah'                 => max(1, (int) $this->getPost('jumlah', 1)),
             'satuan'                 => trim($this->getPost('satuan', 'unit')) ?: 'unit',
             'kondisi'                => $this->getPost('kondisi', 'baik'),
@@ -427,7 +456,8 @@ class InventarisController extends Controller
         if (empty($data['kode_barang'])) {
             $errors['kode_barang'] = 'Kode barang wajib diisi.';
         } elseif (!preg_match('/^[A-Za-z0-9\-_]{3,50}$/', $data['kode_barang'])) {
-            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, underscore (3-50 karakter).';
+            $errors['kode_barang'] = 'Kode barang hanya boleh huruf, angka, strip, '
+                . 'underscore (3-50 karakter).';
         }
 
         if (empty($data['nama_barang']) || strlen($data['nama_barang']) < 3) {
@@ -453,6 +483,7 @@ class InventarisController extends Controller
 
     /**
      * Handle upload foto inventaris
+     *
      * @return string|null|array  filename | null (tidak ada) | ['error' => '...']
      */
     private function handleFotoUpload(): string|array|null
@@ -492,5 +523,4 @@ class InventarisController extends Controller
 
         return $filename;
     }
-
 }

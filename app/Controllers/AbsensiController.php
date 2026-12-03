@@ -54,7 +54,11 @@ class AbsensiController extends Controller
         } elseif ($role === 'guru') {
             $guruId = $this->jadwalModel->getGuruIdByUserId((int)$_SESSION['user']['id']);
             if ($guruId && !empty($tahunAjaran['id'])) {
-                $jadwalHariIni = $this->jadwalModel->getByGuruDanHari($guruId, $hari, (int)$tahunAjaran['id']);
+                $jadwalHariIni = $this->jadwalModel->getByGuruDanHari(
+                    $guruId,
+                    $hari,
+                    (int)$tahunAjaran['id'],
+                );
                 $kelasList = $this->extractUniqueKelasFromJadwal($jadwalHariIni);
         // Hitung jumlah siswa untuk setiap kelas
                 foreach ($kelasList as &$kelas) {
@@ -71,7 +75,11 @@ class AbsensiController extends Controller
 
         // Cek status absensi hari ini untuk setiap kelas
         foreach ($kelasList as &$kelas) {
-            $kelas['sudah_absen'] = $this->model->sudahAbsenHariIni($kelas['id'], $today, $tahunAjaran['id'] ?? 0);
+            $kelas['sudah_absen'] = $this->model->sudahAbsenHariIni(
+                $kelas['id'],
+                $today,
+                $tahunAjaran['id'] ?? 0,
+            );
         }
 
         $this->view('absensi/index', [
@@ -89,9 +97,10 @@ class AbsensiController extends Controller
     /**
      * Ambil daftar kelas unik dari jadwal guru hari ini.
      *
-     * @param  array $jadwalHariIni
+     * @param array $jadwalHariIni
+     *
      * @return array
-*/
+     */
     private function extractUniqueKelasFromJadwal(array $jadwalHariIni): array
     {
         $kelasMap = [];
@@ -151,9 +160,14 @@ class AbsensiController extends Controller
                 return;
             }
 
-            $guruJadwalPertama = $this->model->getGuruJadwalPertama($kelasId, $hari, $tahunAjaran['id']);
+            $guruJadwalPertama = $this->model->getGuruJadwalPertama(
+                $kelasId,
+                $hari,
+                $tahunAjaran['id'],
+            );
             if (!$guruJadwalPertama || $guruJadwalPertama['guru_id'] != $guru['id']) {
-                $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari ' . $hari;
+                $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari '
+                    . $hari;
                 $this->redirect('/absensi');
                 return;
             }
@@ -163,7 +177,11 @@ class AbsensiController extends Controller
         $siswaList = $this->model->getByKelasAndTanggal($kelasId, $tanggal, $tahunAjaran['id']);
         $sudahAbsen = $this->model->sudahAbsenHariIni($kelasId, $tanggal, $tahunAjaran['id']);
 // Ambil statistik absensi kelas hari ini
-        $statistik = $this->model->getStatistikByKelasAndTanggal($kelasId, $tanggal, $tahunAjaran['id']);
+        $statistik = $this->model->getStatistikByKelasAndTanggal(
+            $kelasId,
+            $tanggal,
+            $tahunAjaran['id'],
+        );
         $this->view('absensi/input', [
             'title' => 'Input Absensi - ' . $kelas['nama_kelas'],
             'kelas' => $kelas,
@@ -230,7 +248,13 @@ class AbsensiController extends Controller
             $tahunAjaranModel = new KelasModel();
             $tahunAjaran = $tahunAjaranModel->getTahunAjaranAktif();
 // Simpan batch
-            $success = $this->model->simpanAbsensiBatch($absensiList, $kelasId, $tanggal, $tahunAjaran['id'], $_SESSION['user']['id']);
+            $success = $this->model->simpanAbsensiBatch(
+                $absensiList,
+                $kelasId,
+                $tanggal,
+                $tahunAjaran['id'],
+                $_SESSION['user']['id'],
+            );
             if ($success) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Absensi berhasil disimpan');
@@ -312,7 +336,12 @@ class AbsensiController extends Controller
             $kelasSelected = $this->kelasModel->findById($kelasId);
         // Kelas tertentu: tampilkan detail per siswa
             if ($tipe === 'bulanan') {
-                $rekapData = $this->model->getRekapBulanan($kelasId, $bulan, $tahun, $tahunAjaranId);
+                $rekapData = $this->model->getRekapBulanan(
+                    $kelasId,
+                    $bulan,
+                    $tahun,
+                    $tahunAjaranId,
+                );
             } elseif ($tipe === 'semester') {
                 $rekapData = $this->model->getRekapSemester($kelasId, $tahunAjaranId);
             }

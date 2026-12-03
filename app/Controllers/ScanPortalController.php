@@ -114,17 +114,29 @@ class ScanPortalController extends Controller
 
         $device = $this->deviceModel->findByDeviceToken($deviceToken);
         if (!$device) {
-            $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali. Lakukan pairing ulang.'], 403);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Perangkat tidak dikenali. Lakukan pairing ulang.'],
+                            403,
+                        );
         }
 
         if (!(bool)$device['is_active']) {
-            $this->json(['success' => false, 'message' => 'Perangkat ini dinonaktifkan oleh admin.'], 403);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                            403,
+                        );
         }
 
         // Tahun ajaran aktif
         $tahunAjaran = $this->taModel->getAktif();
         if (!$tahunAjaran) {
-            $this->json(['success' => false, 'message' => 'Tidak ada tahun ajaran aktif. Hubungi admin.'], 503);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Tidak ada tahun ajaran aktif. Hubungi admin.'],
+                            503,
+                        );
         }
 
         $tahunAjaranId = (int)$tahunAjaran['id'];
@@ -143,7 +155,11 @@ class ScanPortalController extends Controller
                 ],
                 'tahun_ajaran'        => [
                     'id'    => $tahunAjaranId,
-                    'label' => ($tahunAjaran['tahun'] ?? '') . ' Sem ' . ($tahunAjaran['semester'] ?? ''),
+                    'label' => ($tahunAjaran['tahun']
+                        ?? '')
+                        . ' Sem '
+                        . ($tahunAjaran['semester']
+                        ?? ''),
                 ],
                 'piket_hari_ini'      => $piketHariIni,
                 'hari'                => JadwalPiketModel::getHariIndonesia(),
@@ -181,7 +197,11 @@ class ScanPortalController extends Controller
         $ip        = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         $completed = $this->deviceModel->completePairing((int)$device['id'], $ip);
         if (!$completed) {
-            $this->json(['success' => false, 'message' => 'Gagal mengaktifkan perangkat. Silakan coba lagi.'], 500);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Gagal mengaktifkan perangkat. Silakan coba lagi.'],
+                            500,
+                        );
         }
 
         // Return device_token untuk disimpan ke localStorage
@@ -204,7 +224,11 @@ class ScanPortalController extends Controller
         $deviceToken = trim($this->getPost('device_token', ''));
         $qrToken     = trim($this->getPost('qr_token', ''));
         if (!$deviceToken || !$qrToken) {
-            $this->json(['success' => false, 'message' => 'device_token dan qr_token wajib diisi'], 422);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'device_token dan qr_token wajib diisi'],
+                            422,
+                        );
         }
 
         // ── Validasi perangkat ─────────────────────────────────────────────────
@@ -214,7 +238,11 @@ class ScanPortalController extends Controller
         }
 
         if (!(bool)$device['is_active']) {
-            $this->json(['success' => false, 'message' => 'Perangkat ini dinonaktifkan oleh admin.'], 403);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                            403,
+                        );
         }
 
         // ── Lookup siswa by QR token ───────────────────────────────────────────
@@ -223,7 +251,8 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'QR_INVALID',
-                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di sekolah ini.',
+                'message' => 'QR tidak dikenali. Pastikan kartu QR milik siswa aktif di '
+                    . 'sekolah ini.',
             ], 404);
         }
 
@@ -231,7 +260,9 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'SISWA_INACTIVE',
-                'message' => ($siswa['nama_lengkap'] ?? 'Siswa') . ' sudah tidak aktif sebagai siswa.',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' sudah tidak aktif sebagai siswa.',
             ], 422);
         }
 
@@ -250,7 +281,9 @@ class ScanPortalController extends Controller
             $this->json([
                 'success' => false,
                 'code'    => 'NO_KELAS',
-                'message' => ($siswa['nama_lengkap'] ?? 'Siswa') . ' belum memiliki kelas untuk tahun ajaran ini.',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' belum memiliki kelas untuk tahun ajaran ini.',
             ], 422);
         }
 
@@ -259,12 +292,18 @@ class ScanPortalController extends Controller
         $settings   = PengaturanModel::getCached();
         $expiryDays = (int)($settings['qr_card_expiry'] ?? 0);
         if ($expiryDays > 0) {
-            $isValid = QrTokenHelper::isTokenValid($siswa['qr_token_generated_at'] ?? null, $expiryDays);
+            $isValid = QrTokenHelper::isTokenValid(
+                $siswa['qr_token_generated_at'] ?? null,
+                $expiryDays,
+            );
             if (!$isValid) {
                 $this->json([
                     'success' => false,
                     'code'    => 'TOKEN_EXPIRED',
-                    'message' => 'Kartu QR ' . ($siswa['nama_lengkap'] ?? '') . ' sudah kedaluwarsa. '
+                    'message' => 'Kartu QR '
+                        . ($siswa['nama_lengkap']
+                        ?? '')
+                        . ' sudah kedaluwarsa. '
                                . 'Admin perlu mencetak ulang kartu QR siswa.',
                 ], 422);
             }
@@ -278,7 +317,9 @@ class ScanPortalController extends Controller
             $tahunAjaranId
         );
         if ($existing) {
-            $waktuLama = isset($existing['waktu_check_in']) ? substr($existing['waktu_check_in'], 0, 5) : '??:??';
+            $waktuLama = isset($existing['waktu_check_in'])
+                ? substr($existing['waktu_check_in'], 0, 5)
+                : '??:??';
             $this->json([
                 'success' => false,
                 'code'    => 'DUPLICATE',
@@ -312,7 +353,11 @@ class ScanPortalController extends Controller
             'piket_guru_id'   => $piketGuruId,
         ]);
         if (!$checkInId) {
-            $this->json(['success' => false, 'message' => 'Gagal menyimpan absensi. Silakan coba lagi.'], 500);
+                        $this->json(
+                            ['success' => false,
+                            'message' => 'Gagal menyimpan absensi. Silakan coba lagi.'],
+                            500,
+                        );
         }
 
         // ── Catat penggunaan device ────────────────────────────────────────────

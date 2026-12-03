@@ -15,8 +15,9 @@ class QuizOptionModel extends Model
 
     /**
      * Get options for a question
-     * 
+     *
      * @param int $questionId
+     *
      * @return array
      */
     public function getByQuestion(int $questionId): array
@@ -33,8 +34,9 @@ class QuizOptionModel extends Model
 
     /**
      * Get correct option for a question
-     * 
+     *
      * @param int $questionId
+     *
      * @return array|null
      */
     public function getCorrectOption(int $questionId): ?array
@@ -51,15 +53,20 @@ class QuizOptionModel extends Model
 
     /**
      * Create new option
-     * 
+     *
      * @param int $questionId
      * @param string $optionLetter (A, B, C, D, E)
      * @param string $optionText
      * @param bool $isCorrect
+     *
      * @return int Option ID
      */
-    public function createOption(int $questionId, string $optionLetter, string $optionText, bool $isCorrect = false): int
-    {
+    public function createOption(
+        int $questionId,
+        string $optionLetter,
+        string $optionText,
+        bool $isCorrect = false,
+    ): int {
         $stmt = $this->pdo->prepare("
             INSERT INTO quiz_options (pertanyaan_id, option_letter, option_text, is_correct)
             VALUES (:pertanyaan_id, :option_letter, :option_text, :is_correct)
@@ -77,9 +84,10 @@ class QuizOptionModel extends Model
 
     /**
      * Create multiple options at once
-     * 
+     *
      * @param int $questionId
      * @param array $options [['letter' => 'A', 'text' => '...', 'correct' => false], ...]
+     *
      * @return array Created option IDs
      */
     public function createBatch(int $questionId, array $options): array
@@ -103,9 +111,10 @@ class QuizOptionModel extends Model
 
     /**
      * Update option
-     * 
+     *
      * @param int $id
      * @param array $data
+     *
      * @return bool
      */
     public function update(int $id, array $data): bool
@@ -126,8 +135,9 @@ class QuizOptionModel extends Model
 
     /**
      * Delete option
-     * 
+     *
      * @param int $id
+     *
      * @return bool
      */
     public function delete(int $id): bool
@@ -138,22 +148,26 @@ class QuizOptionModel extends Model
 
     /**
      * Delete all options for a question
-     * 
+     *
      * @param int $questionId
+     *
      * @return bool
      */
     public function deleteByQuestion(int $questionId): bool
     {
-        $stmt = $this->pdo->prepare("DELETE FROM quiz_options WHERE pertanyaan_id = :pertanyaan_id");
+        $stmt = $this->pdo->prepare(
+            "DELETE FROM quiz_options WHERE pertanyaan_id = :pertanyaan_id"
+        );
         return $stmt->execute([':pertanyaan_id' => $questionId]);
     }
 
     /**
      * Set correct answer for a question
      * (Only one can be correct for MCQ)
-     * 
+     *
      * @param int $questionId
      * @param string $correctLetter
+     *
      * @return bool
      */
     public function setCorrectAnswer(int $questionId, string $correctLetter): bool
@@ -179,8 +193,9 @@ class QuizOptionModel extends Model
 
     /**
      * Count options for a question
-     * 
+     *
      * @param int $questionId
+     *
      * @return int
      */
     public function countByQuestion(int $questionId): int
