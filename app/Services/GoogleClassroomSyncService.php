@@ -17,7 +17,7 @@ class GoogleClassroomSyncService
     private array $kelasStudentCandidatesCache = [];
     private ?array $guruCandidatesCache = null;
 
-    public function __construct(PDO $pdo, int $userId = 0)
+    public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
         $this->settingsModel = new GoogleClassroomSettingsModel();
@@ -30,17 +30,6 @@ class GoogleClassroomSyncService
     public function setApi(GoogleClassroomAPI $api): void
     {
         $this->api = $api;
-    }
-
-    private function api(): GoogleClassroomAPI
-    {
-        if ($this->api === null) {
-            throw new Exception(
-                'GoogleClassroomAPI belum diset. Panggil setApi() terlebih dahulu.'
-            );
-        }
-
-        return $this->api;
     }
 
     /**
@@ -895,79 +884,6 @@ class GoogleClassroomSyncService
         $row = $stmt->fetch();
 
         return $row ?: null;
-    }
-
-    /**
-     * Push single grade to Google Classroom
-     *
-     * @param array $submission Google submission data
-     * @param array $coursework Google coursework data
-     * @param int $kelasId Local class ID
-     *
-     * @return bool Success
-     */
-    private function syncGradeToGoogle(array $submission, array $coursework, int $mappingId): bool
-    {
-        try {
-            $studentId = $submission['userId'] ?? null;
-            $submissionId = $submission['id'] ?? null;
-            $courseId = $coursework['courseId'] ?? null;
-            $courseworkId = $coursework['id'] ?? null;
-
-            if (!$studentId || !$submissionId || !$courseId || !$courseworkId) {
-                return false;
-            }
-
-            // Find local siswa by GC user ID
-            $stmt = $this->pdo->prepare('
-                SELECT gcs.siswa_id
-                FROM google_classroom_students gcs
-                WHERE gcs.google_user_id = ? AND gcs.google_classroom_mapping_id = ?
-                LIMIT 1
-            ');
-            $stmt->execute([$studentId, $mappingId]);
-            $studentMap = $stmt->fetch();
-
-            if (!$studentMap) {
-                return false;
-            }
-
-            // Find the linked google_classroom_works row
-            $workStmt = $this->pdo->prepare('
-                SELECT id, materi_id FROM google_classroom_works
-                WHERE google_coursework_id = ? AND google_classroom_mapping_id = ?
-                  AND deleted_at IS NULL LIMIT 1
-            ');
-            $workStmt->execute([$courseworkId, $mappingId]);
-            $work = $workStmt->fetch();
-
-            if (!$work) {
-                return false;
-            }
-
-            // Get local grade from submissions
-            $gradeStmt = $this->pdo->prepare('
-                SELECT id, skor FROM submissions
-                WHERE materi_id = ? AND siswa_id = ?
-                  AND skor IS NOT NULL AND deleted_at IS NULL
-                LIMIT 1
-            ');
-            $gradeStmt->execute([$work['materi_id'], $studentMap['siswa_id']]);
-            $grade = $gradeStmt->fetch();
-
-            if (!$grade) {
-                return false;
-            }
-
-            return (bool) $this->api->gradeSubmission(
-                $courseId,
-                $courseworkId,
-                $submissionId,
-                ['grade' => (float) $grade['skor']]
-            );
-        } catch (Exception $e) {
-            return false;
-        }
     }
 
     /**

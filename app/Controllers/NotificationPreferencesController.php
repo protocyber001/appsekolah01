@@ -89,9 +89,6 @@ class NotificationPreferencesController extends Controller
         $userId = $_SESSION['user']['id'] ?? null;
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
 
-        // Validate data
-        $errors = [];
-
         // Build preferences array from submitted data
         $preferences = [
             'user_id' => $userId,
@@ -122,18 +119,14 @@ class NotificationPreferencesController extends Controller
             $preferences['email_frequency'] = 'immediate';
         }
 
-        if ($errors === []) {
-            try {
-                $this->notificationService->updatePreferences($userId, $preferences);
-                Response::json([
-                    'success' => true,
-                    'message' => 'Pengaturan notifikasi berhasil disimpan',
-                ]);
-            } catch (Exception $e) {
-                Response::error('Gagal menyimpan pengaturan: ' . $e->getMessage(), 500);
-            }
-        } else {
-            Response::error('Validasi gagal', 422, $errors);
+        try {
+            $this->notificationService->updatePreferences($userId, $preferences);
+            Response::json([
+                'success' => true,
+                'message' => 'Pengaturan notifikasi berhasil disimpan',
+            ]);
+        } catch (Exception $e) {
+            Response::error('Gagal menyimpan pengaturan: ' . $e->getMessage(), 500);
         }
     }
 }

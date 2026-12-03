@@ -18,17 +18,6 @@ class JadwalPiketModel extends Model
     protected string $table = 'jadwal_piket';
     protected bool $softDelete = true;
 
-    /**
-     * Mapping hari ke nomor (untuk sort)
-     */
-    private const HARI_ORDER = [
-        'Senin' => 1,
-        'Selasa' => 2,
-        'Rabu' => 3,
-        'Kamis' => 4,
-        'Jumat' => 5,
-        'Sabtu' => 6,
-    ];
     // ── READ ─────────────────────────────────────────────────────────────────
 
     /**

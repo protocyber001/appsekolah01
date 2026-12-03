@@ -274,7 +274,16 @@ abstract class Controller
      */
     protected function isAjaxRequest(): bool
     {
-        return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+        foreach ($_SERVER as $name => $value) {
+            if (
+                strcasecmp((string) $name, 'HTTP_X_REQUESTED_WITH') === 0
+                && strtolower(trim((string) $value)) === 'xmlhttprequest'
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
