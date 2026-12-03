@@ -1,0 +1,40 @@
+name: TMP Batch4 Raw Dump
+
+# WORKFLOW SEMENTARA — batch 4 (dump raw phpstan). Hapus setelah dipakai.
+
+on:
+  push:
+    branches: ['vibe/phpstan-batch4-dc1fc1']
+
+jobs:
+  dump:
+    name: Raw PHPStan Dump (TMP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo, pdo_mysql
+          coverage: none
+          tools: composer:latest
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest
+
+      - name: PHPStan raw dump (tanpa baseline)
+        run: |
+          grep -v 'phpstan-baseline.neon' phpstan.neon > phpstan-nb.neon
+          ./vendor/bin/phpstan analyse -c phpstan-nb.neon --error-format=raw --no-progress --memory-limit=1G > raw-errors.txt 2>&1 || true
+          rm phpstan-nb.neon
+          wc -l raw-errors.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch4-dump
+          path: raw-errors.txt
+          if-no-files-found: error
