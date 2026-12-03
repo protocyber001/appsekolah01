@@ -3,7 +3,6 @@
 /**
  * app/Views/activity-log/stats.php — Activity Statistics Dashboard
  */
-
 ?>
 
 <div class="container-fluid py-4">
@@ -24,7 +23,7 @@
             <div class="card text-center">
                 <div class="card-body">
                     <h4 class="card-title">🔓 Login</h4>
-                    <h2 class="text-success"><?= $today_stats['login'] ?></h2>
+                    <h2 class="text-success"><?= $today_stats['login']; ?></h2>
                 </div>
             </div>
         </div>
@@ -32,7 +31,7 @@
             <div class="card text-center">
                 <div class="card-body">
                     <h4 class="card-title">✨ Create</h4>
-                    <h2 class="text-primary"><?= $today_stats['create'] ?></h2>
+                    <h2 class="text-primary"><?= $today_stats['create']; ?></h2>
                 </div>
             </div>
         </div>
@@ -40,7 +39,7 @@
             <div class="card text-center">
                 <div class="card-body">
                     <h4 class="card-title">🔄 Update</h4>
-                    <h2 class="text-info"><?= $today_stats['update'] ?></h2>
+                    <h2 class="text-info"><?= $today_stats['update']; ?></h2>
                 </div>
             </div>
         </div>
@@ -48,7 +47,7 @@
             <div class="card text-center">
                 <div class="card-body">
                     <h4 class="card-title">🗑️ Delete</h4>
-                    <h2 class="text-danger"><?= $today_stats['soft_delete'] ?></h2>
+                    <h2 class="text-danger"><?= $today_stats['soft_delete']; ?></h2>
                 </div>
             </div>
         </div>
@@ -74,21 +73,21 @@
                             <tbody>
                                 <?php
                                 $total_aksi = array_sum(array_column($aksi_stats, 'total'));
-                                foreach ($aksi_stats as $stat) :
-                                    $percent = $total_aksi > 0 ? ($stat['total'] / $total_aksi) * 100 : 0;
-                                    ?>
+foreach ($aksi_stats as $stat) :
+    $percent = $total_aksi > 0 ? ($stat['total'] / $total_aksi) * 100 : 0;
+    ?>
                                     <tr>
-                                        <td><?= htmlspecialchars($stat['aksi']) ?></td>
+                                        <td><?= htmlspecialchars($stat['aksi']); ?></td>
                                         <td class="text-end">
                                             <div class="progress" style="height: 20px;">
-                                                <div class="progress-bar" style="width: <?= $percent ?>%">
-                                                    <?= $stat['total'] ?>
+                                                <div class="progress-bar" style="width: <?= $percent; ?>%">
+                                                    <?= $stat['total']; ?>
                                                 </div>
                                             </div>
                                         </td>
                                     </tr>
                                                                 <?php
-                                endforeach; ?>
+endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -113,22 +112,22 @@
                             </thead>
                             <tbody>
                                 <?php
-                                $total_modul = array_sum(array_column($modul_stats, 'total'));
-                                foreach ($modul_stats as $stat) :
-                                    $percent = $total_modul > 0 ? ($stat['total'] / $total_modul) * 100 : 0;
-                                    ?>
+$total_modul = array_sum(array_column($modul_stats, 'total'));
+foreach ($modul_stats as $stat) :
+    $percent = $total_modul > 0 ? ($stat['total'] / $total_modul) * 100 : 0;
+    ?>
                                     <tr>
-                                        <td><?= htmlspecialchars($stat['modul']) ?></td>
+                                        <td><?= htmlspecialchars($stat['modul']); ?></td>
                                         <td class="text-end">
                                             <div class="progress" style="height: 20px;">
-                                                <div class="progress-bar bg-info" style="width: <?= $percent ?>%">
-                                                    <?= $stat['total'] ?>
+                                                <div class="progress-bar bg-info" style="width: <?= $percent; ?>%">
+                                                    <?= $stat['total']; ?>
                                                 </div>
                                             </div>
                                         </td>
                                     </tr>
                                                                 <?php
-                                endforeach; ?>
+endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -161,18 +160,18 @@
                             ?>
                             <tr>
                                 <td>
-                                    <strong class="badge bg-primary"><?= $idx + 1 ?></strong>
+                                    <strong class="badge bg-primary"><?= $idx + 1; ?></strong>
                                 </td>
                                 <td>
-                                    <strong><?= htmlspecialchars($user['nama_lengkap'] ?? 'Unknown') ?></strong>
+                                    <strong><?= htmlspecialchars($user['nama_lengkap'] ?? 'Unknown'); ?></strong>
                                 </td>
                                 <td>
-                                    <small class="text-muted"><?= htmlspecialchars($user['email'] ?? '-') ?></small>
+                                    <small class="text-muted"><?= htmlspecialchars($user['email'] ?? '-'); ?></small>
                                 </td>
                                 <td class="text-end">
                                     <div class="progress" style="height: 20px; width: 150px; margin-left: auto;">
-                                        <div class="progress-bar bg-warning" style="width: <?= $percent ?>%">
-                                            <?= $user['total'] ?>
+                                        <div class="progress-bar bg-warning" style="width: <?= $percent; ?>%">
+                                            <?= $user['total']; ?>
                                         </div>
                                     </div>
                                 </td>
@@ -202,23 +201,23 @@
                     <tbody>
                         <?php
                         $max_timeline = max(array_column($timeline, 'total')) ?: 1;
-                        foreach ($timeline as $t) :
-                            $percent = ($t['total'] / $max_timeline) * 100;
-                            ?>
+foreach ($timeline as $t) :
+    $percent = ($t['total'] / $max_timeline) * 100;
+    ?>
                             <tr>
                                 <td style="width: 100px;">
-                                    <strong><?= htmlspecialchars($t['jam']) ?></strong>
+                                    <strong><?= htmlspecialchars($t['jam']); ?></strong>
                                 </td>
                                 <td>
                                     <div class="progress" style="height: 30px;">
-                                        <div class="progress-bar bg-success" style="width: <?= $percent ?>%">
-                                            <?= $t['total'] ?>
+                                        <div class="progress-bar bg-success" style="width: <?= $percent; ?>%">
+                                            <?= $t['total']; ?>
                                         </div>
                                     </div>
                                 </td>
                             </tr>
                                                 <?php
-                        endforeach; ?>
+endforeach; ?>
                     </tbody>
                 </table>
             </div>

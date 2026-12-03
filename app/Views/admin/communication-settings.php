@@ -4,7 +4,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Admin: Communication Settings — SMS Gateway & Email Blast Configuration
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
@@ -50,7 +50,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" id="sms_enabled"
                                    name="sms_enabled" value="1"
-                                   <?= ($settings['sms_enabled'] ?? false) ? 'checked' : '' ?>>
+                                   <?= ($settings['sms_enabled'] ?? false) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="sms_enabled">
                                 Aktifkan SMS Gateway
                             </label>
@@ -60,10 +60,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <label for="sms_gateway" class="form-label">Pilih Gateway:</label>
                             <select class="form-select" id="sms_gateway" name="sms_gateway"
                                     onchange="toggleSmsGateway()">
-                                <option value="twilio" <?= ($settings['sms_gateway'] ?? 'twilio') === 'twilio' ? 'selected' : '' ?>>
+                                <option value="twilio" <?= ($settings['sms_gateway'] ?? 'twilio') === 'twilio' ? 'selected' : ''; ?>>
                                     Twilio
                                 </option>
-                                <option value="whatsapp" <?= ($settings['sms_gateway'] ?? 'twilio') === 'whatsapp' ? 'selected' : '' ?>>
+                                <option value="whatsapp" <?= ($settings['sms_gateway'] ?? 'twilio') === 'whatsapp' ? 'selected' : ''; ?>>
                                     WhatsApp Business API
                                 </option>
                             </select>
@@ -75,7 +75,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <label for="twilio_account_sid" class="form-label">Twilio Account SID: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="twilio_account_sid"
                                        name="twilio_account_sid" required
-                                       value="<?= htmlspecialchars($settings['twilio_account_sid'] ?? '', ENT_QUOTES) ?>">
+                                       value="<?= htmlspecialchars($settings['twilio_account_sid'] ?? '', ENT_QUOTES); ?>">
                                 <small class="form-text text-muted">
                                     Dapatkan dari <a href="https://www.twilio.com/console" target="_blank">Twilio Console</a>
                                 </small>
@@ -86,7 +86,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="twilio_auth_token"
                                            name="twilio_auth_token" required
-                                           value="<?= htmlspecialchars($settings['twilio_auth_token'] ?? '', ENT_QUOTES) ?>">
+                                           value="<?= htmlspecialchars($settings['twilio_auth_token'] ?? '', ENT_QUOTES); ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
                                     </button>
@@ -98,7 +98,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <input type="text" class="form-control" id="twilio_phone"
                                        name="twilio_phone" required
                                        placeholder="+1234567890"
-                                       value="<?= htmlspecialchars($settings['twilio_phone'] ?? '', ENT_QUOTES) ?>">
+                                       value="<?= htmlspecialchars($settings['twilio_phone'] ?? '', ENT_QUOTES); ?>">
                                 <small class="form-text text-muted">Nomor telepon Twilio yang terdaftar (format: +country code + number)</small>
                             </div>
 
@@ -114,7 +114,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="whatsapp_api_key"
                                            name="whatsapp_api_key" required
-                                           value="<?= htmlspecialchars($settings['whatsapp_api_key'] ?? '', ENT_QUOTES) ?>">
+                                           value="<?= htmlspecialchars($settings['whatsapp_api_key'] ?? '', ENT_QUOTES); ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
                                     </button>
@@ -126,7 +126,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <input type="text" class="form-control" id="whatsapp_phone"
                                        name="whatsapp_phone" required
                                        placeholder="120363123456789"
-                                       value="<?= htmlspecialchars($settings['whatsapp_phone'] ?? '', ENT_QUOTES) ?>">
+                                       value="<?= htmlspecialchars($settings['whatsapp_phone'] ?? '', ENT_QUOTES); ?>">
                             </div>
 
                             <button type="button" class="btn btn-outline-primary btn-sm" onclick="testSms('whatsapp')">
@@ -155,7 +155,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" id="email_enabled"
                                    name="email_enabled" value="1"
-                                   <?= ($settings['email_enabled'] ?? false) ? 'checked' : '' ?>>
+                                   <?= ($settings['email_enabled'] ?? false) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="email_enabled">
                                 Aktifkan Email Blast
                             </label>
@@ -165,13 +165,13 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <label for="email_provider" class="form-label">Email Provider: <span class="text-danger">*</span></label>
                             <select class="form-select" id="email_provider" name="email_provider" required
                                     onchange="toggleEmailProvider()">
-                                <option value="smtp" <?= ($settings['email_provider'] ?? 'smtp') === 'smtp' ? 'selected' : '' ?>>
+                                <option value="smtp" <?= ($settings['email_provider'] ?? 'smtp') === 'smtp' ? 'selected' : ''; ?>>
                                     SMTP (Gmail, Office 365, dll)
                                 </option>
-                                <option value="php_mail" <?= ($settings['email_provider'] ?? 'smtp') === 'php_mail' ? 'selected' : '' ?>>
+                                <option value="php_mail" <?= ($settings['email_provider'] ?? 'smtp') === 'php_mail' ? 'selected' : ''; ?>>
                                     PHP Mail (Lokal Server)
                                 </option>
-                                <option value="sendgrid" <?= ($settings['email_provider'] ?? 'smtp') === 'sendgrid' ? 'selected' : '' ?>>
+                                <option value="sendgrid" <?= ($settings['email_provider'] ?? 'smtp') === 'sendgrid' ? 'selected' : ''; ?>>
                                     SendGrid
                                 </option>
                             </select>
@@ -182,14 +182,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <label for="email_from" class="form-label">Email Pengirim: <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" id="email_from"
                                    name="email_from" required
-                                   value="<?= htmlspecialchars($settings['email_from'] ?? '', ENT_QUOTES) ?>">
+                                   value="<?= htmlspecialchars($settings['email_from'] ?? '', ENT_QUOTES); ?>">
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="email_from_name" class="form-label">Nama Pengirim: <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="email_from_name"
                                    name="email_from_name" required
-                                   value="<?= htmlspecialchars($settings['email_from_name'] ?? '', ENT_QUOTES) ?>">
+                                   value="<?= htmlspecialchars($settings['email_from_name'] ?? '', ENT_QUOTES); ?>">
                         </div>
 
                         <!-- SMTP SETTINGS -->
@@ -201,7 +201,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <input type="text" class="form-control" id="smtp_host"
                                        name="smtp_host" required
                                        placeholder="smtp.gmail.com"
-                                       value="<?= htmlspecialchars($settings['smtp_host'] ?? '', ENT_QUOTES) ?>">
+                                       value="<?= htmlspecialchars($settings['smtp_host'] ?? '', ENT_QUOTES); ?>">
                             </div>
 
                             <div class="row">
@@ -210,17 +210,17 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                         <label for="smtp_port" class="form-label">SMTP Port: <span class="text-danger">*</span></label>
                                         <input type="number" class="form-control" id="smtp_port"
                                                name="smtp_port" required
-                                               value="<?= htmlspecialchars($settings['smtp_port'] ?? 587, ENT_QUOTES) ?>">
+                                               value="<?= htmlspecialchars($settings['smtp_port'] ?? 587, ENT_QUOTES); ?>">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="smtp_encryption" class="form-label">Encryption:</label>
                                         <select class="form-select" id="smtp_encryption" name="smtp_encryption">
-                                            <option value="tls" <?= ($settings['smtp_encryption'] ?? 'tls') === 'tls' ? 'selected' : '' ?>>
+                                            <option value="tls" <?= ($settings['smtp_encryption'] ?? 'tls') === 'tls' ? 'selected' : ''; ?>>
                                                 TLS
                                             </option>
-                                            <option value="ssl" <?= ($settings['smtp_encryption'] ?? 'tls') === 'ssl' ? 'selected' : '' ?>>
+                                            <option value="ssl" <?= ($settings['smtp_encryption'] ?? 'tls') === 'ssl' ? 'selected' : ''; ?>>
                                                 SSL
                                             </option>
                                         </select>
@@ -232,7 +232,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <label for="smtp_username" class="form-label">SMTP Username: <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="smtp_username"
                                        name="smtp_username" required
-                                       value="<?= htmlspecialchars($settings['smtp_username'] ?? '', ENT_QUOTES) ?>">
+                                       value="<?= htmlspecialchars($settings['smtp_username'] ?? '', ENT_QUOTES); ?>">
                             </div>
 
                             <div class="form-group mb-3">
@@ -240,7 +240,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="smtp_password"
                                            name="smtp_password" required
-                                           value="<?= htmlspecialchars($settings['smtp_password'] ?? '', ENT_QUOTES) ?>">
+                                           value="<?= htmlspecialchars($settings['smtp_password'] ?? '', ENT_QUOTES); ?>">
                                     <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
                                         👁️
                                     </button>
@@ -255,7 +255,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <label for="batch_email_delay" class="form-label">Batch Email Delay (detik):</label>
                             <input type="number" class="form-control" id="batch_email_delay"
                                    name="batch_email_delay"
-                                   value="<?= htmlspecialchars($settings['batch_email_delay'] ?? 300, ENT_QUOTES) ?>">
+                                   value="<?= htmlspecialchars($settings['batch_email_delay'] ?? 300, ENT_QUOTES); ?>">
                             <small class="form-text text-muted">
                                 Jeda waktu antara pengiriman email batch (untuk menghindari rate limiting)
                             </small>

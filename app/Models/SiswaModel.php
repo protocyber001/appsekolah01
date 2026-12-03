@@ -6,24 +6,22 @@
  * Semua operasi database terkait siswa ada di sini.
  * Query menggunakan JOIN untuk relasi users dan kelas.
  * Semua method menggunakan Prepared Statement untuk keamanan.
-*/
-
-
+ */
 class SiswaModel extends Model
 {
     protected string $table = 'siswa';
     protected string $pk = 'id';
-/**
- * Ambil semua siswa dengan data user dan kelas
- * Optionally filter by tahun_ajaran_id
- *
- * @param int $tahunAjaranId Optional tahun_ajaran_id to filter
- *
- * @return array
- */
+    /**
+     * Ambil semua siswa dengan data user dan kelas
+     * Optionally filter by tahun_ajaran_id
+     *
+     * @param int $tahunAjaranId Optional tahun_ajaran_id to filter
+     *
+     * @return array
+     */
     public function getAllWithKelas(int $tahunAjaranId = 0): array
     {
-        $sql = "
+        $sql = '
             SELECT DISTINCT
                 s.id,
                 s.nisn,
@@ -58,14 +56,14 @@ class SiswaModel extends Model
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             LEFT JOIN tahun_ajaran ta ON sk.tahun_ajaran_id = ta.id
             WHERE s.deleted_at IS NULL AND u.deleted_at IS NULL
-        ";
+        ';
 
         // Add tahun_ajaran filter if specified
         if ($tahunAjaranId > 0) {
-            $sql .= " AND sk.tahun_ajaran_id = :tahun_ajaran_id";
+            $sql .= ' AND sk.tahun_ajaran_id = :tahun_ajaran_id';
         }
 
-        $sql .= " ORDER BY u.nama_lengkap ASC";
+        $sql .= ' ORDER BY u.nama_lengkap ASC';
         $stmt = $this->pdo->prepare($sql);
 
         if ($tahunAjaranId > 0) {
@@ -86,7 +84,7 @@ class SiswaModel extends Model
      */
     public function findByIdWithDetail(int $id): array|false
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.*,
                 u.email,
@@ -103,7 +101,7 @@ class SiswaModel extends Model
             WHERE s.id = :id
             AND s.deleted_at IS NULL AND u.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         return $stmt->fetch() ?: false;
@@ -118,7 +116,7 @@ class SiswaModel extends Model
      */
     public function findByNisn(string $nisn): array|false
     {
-        $sql = "SELECT * FROM siswa WHERE nisn = :nisn LIMIT 1";
+        $sql = 'SELECT * FROM siswa WHERE nisn = :nisn LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':nisn' => $nisn]);
         return $stmt->fetch() ?: false;
@@ -133,7 +131,7 @@ class SiswaModel extends Model
      */
     public function findByNis(string $nis): array|false
     {
-        $sql = "SELECT * FROM siswa WHERE nis = :nis LIMIT 1";
+        $sql = 'SELECT * FROM siswa WHERE nis = :nis LIMIT 1';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':nis' => $nis]);
         return $stmt->fetch() ?: false;
@@ -150,11 +148,11 @@ class SiswaModel extends Model
     public function isEmailExists(string $email, ?int $excludeUserId = null): bool
     {
         if ($excludeUserId !== null) {
-            $sql = "SELECT id FROM users WHERE email = :email AND id != :user_id LIMIT 1";
+            $sql = 'SELECT id FROM users WHERE email = :email AND id != :user_id LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email, ':user_id' => $excludeUserId]);
         } else {
-            $sql = "SELECT id FROM users WHERE email = :email LIMIT 1";
+            $sql = 'SELECT id FROM users WHERE email = :email LIMIT 1';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':email' => $email]);
         }
@@ -173,20 +171,20 @@ class SiswaModel extends Model
     {
         $this->pdo->beginTransaction();
         try {
-        // 1. Insert ke tabel users
+            // 1. Insert ke tabel users
             $sqlUser = "
                 INSERT INTO users (email, password, nama_lengkap, role, is_active, created_at)
                 VALUES (:email, :password, :nama_lengkap, 'siswa', 1, NOW())
             ";
             $stmtUser = $this->pdo->prepare($sqlUser);
             $stmtUser->execute([
-                ':email'        => $data['email'],
-                ':password'     => $data['password'], // sudah di-hash di controller
-                ':nama_lengkap' => $data['nama_lengkap']
+                ':email' => $data['email'],
+                ':password' => $data['password'], // sudah di-hash di controller
+                ':nama_lengkap' => $data['nama_lengkap'],
             ]);
             $userId = (int) $this->pdo->lastInsertId();
-        // 2. Insert ke tabel siswa
-                    $sqlSiswa = "
+            // 2. Insert ke tabel siswa
+            $sqlSiswa = '
                 INSERT INTO siswa (
                     user_id, nisn, nis, jenis_kelamin, tempat_lahir, tanggal_lahir,
                     agama, no_hp, nama_ayah, nama_ibu, pekerjaan_ayah, pekerjaan_ibu,
@@ -196,42 +194,42 @@ class SiswaModel extends Model
                     :agama, :no_hp, :nama_ayah, :nama_ibu, :pekerjaan_ayah, :pekerjaan_ibu,
                     :no_hp_ortu, :alamat, :foto, :tanggal_masuk, :status, NOW()
                 )
-            ";
+            ';
             $stmtSiswa = $this->pdo->prepare($sqlSiswa);
             $stmtSiswa->execute([
-                        ':user_id'        => $userId,
-                        ':nisn'           => $data['nisn'],
-                        ':nis'            => $data['nis'],
-                        ':jenis_kelamin'  => $data['jenis_kelamin'],
-                        ':tempat_lahir'   => $data['tempat_lahir'] ?? null,
-                        ':tanggal_lahir'  => $data['tanggal_lahir'] ?? null,
-                        ':agama'          => $data['agama'] ?? null,
-                        ':no_hp'          => $data['no_hp'] ?? null,
-                        ':nama_ayah'      => $data['nama_ayah'] ?? null,
-                        ':nama_ibu'       => $data['nama_ibu'] ?? null,
+                        ':user_id' => $userId,
+                        ':nisn' => $data['nisn'],
+                        ':nis' => $data['nis'],
+                        ':jenis_kelamin' => $data['jenis_kelamin'],
+                        ':tempat_lahir' => $data['tempat_lahir'] ?? null,
+                        ':tanggal_lahir' => $data['tanggal_lahir'] ?? null,
+                        ':agama' => $data['agama'] ?? null,
+                        ':no_hp' => $data['no_hp'] ?? null,
+                        ':nama_ayah' => $data['nama_ayah'] ?? null,
+                        ':nama_ibu' => $data['nama_ibu'] ?? null,
                         ':pekerjaan_ayah' => $data['pekerjaan_ayah'] ?? null,
-                        ':pekerjaan_ibu'  => $data['pekerjaan_ibu'] ?? null,
-                        ':no_hp_ortu'     => $data['no_hp_ortu'] ?? null,
-                        ':alamat'         => $data['alamat'] ?? null,
-                        ':foto'           => $data['foto'] ?? null,
-                        ':tanggal_masuk'  => $data['tanggal_masuk'] ?? date('Y-m-d'),
-                        ':status'         => $data['status'] ?? 'aktif'
+                        ':pekerjaan_ibu' => $data['pekerjaan_ibu'] ?? null,
+                        ':no_hp_ortu' => $data['no_hp_ortu'] ?? null,
+                        ':alamat' => $data['alamat'] ?? null,
+                        ':foto' => $data['foto'] ?? null,
+                        ':tanggal_masuk' => $data['tanggal_masuk'] ?? date('Y-m-d'),
+                        ':status' => $data['status'] ?? 'aktif',
             ]);
             $siswaId = (int) $this->pdo->lastInsertId();
-        // 3. Insert relasi siswa_kelas jika kelas_id ada
+            // 3. Insert relasi siswa_kelas jika kelas_id ada
             if (!empty($data['kelas_id'])) {
-                $sqlKelas = "
+                $sqlKelas = '
                     INSERT INTO siswa_kelas (siswa_id, kelas_id, tahun_ajaran_id)
                     SELECT :siswa_id, :kelas_id, id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1
-                ";
+                ';
                 $stmtKelas = $this->pdo->prepare($sqlKelas);
                 $stmtKelas->execute([
                     ':siswa_id' => $siswaId,
-                    ':kelas_id' => (int) $data['kelas_id']
+                    ':kelas_id' => (int) $data['kelas_id'],
                 ]);
             }
 
-                    $this->pdo->commit();
+            $this->pdo->commit();
             return $siswaId;
         } catch (Exception $e) {
             $this->pdo->rollBack();
@@ -253,8 +251,8 @@ class SiswaModel extends Model
     {
         $this->pdo->beginTransaction();
         try {
-        // Ambil user_id dari siswa
-            $stmtGet = $this->pdo->prepare("SELECT user_id FROM siswa WHERE id = :id");
+            // Ambil user_id dari siswa
+            $stmtGet = $this->pdo->prepare('SELECT user_id FROM siswa WHERE id = :id');
             $stmtGet->execute([':id' => $id]);
             $siswa = $stmtGet->fetch();
             if (!$siswa) {
@@ -262,31 +260,31 @@ class SiswaModel extends Model
             }
 
             // 1. Update tabel users
-            $sqlUser = "
+            $sqlUser = '
                 UPDATE users 
                 SET nama_lengkap = :nama_lengkap,
                     email = :email,
                     updated_at = NOW()
                 WHERE id = :user_id
-            ";
+            ';
             $stmtUser = $this->pdo->prepare($sqlUser);
             $stmtUser->execute([
                 ':nama_lengkap' => $userData['nama_lengkap'],
-                ':email'        => $userData['email'],
-                ':user_id'      => $siswa['user_id']
+                ':email' => $userData['email'],
+                ':user_id' => $siswa['user_id'],
             ]);
-        // Update password hanya jika diisi
+            // Update password hanya jika diisi
             if (!empty($userData['password'])) {
-                $sqlPass = "UPDATE users SET password = :password WHERE id = :user_id";
+                $sqlPass = 'UPDATE users SET password = :password WHERE id = :user_id';
                 $stmtPass = $this->pdo->prepare($sqlPass);
                 $stmtPass->execute([
                     ':password' => $userData['password'], // sudah di-hash
-                    ':user_id'  => $siswa['user_id']
+                    ':user_id' => $siswa['user_id'],
                 ]);
             }
 
-                    // 2. Update tabel siswa
-                    $sqlSiswa = "
+            // 2. Update tabel siswa
+            $sqlSiswa = '
                 UPDATE siswa SET
                     nisn = :nisn,
                     nis = :nis,
@@ -313,8 +311,8 @@ class SiswaModel extends Model
                     desa_alamat_code = :desa_alamat_code,
                     updated_at = NOW()
                 WHERE id = :id
-            ";
-        // Tambahkan update foto jika ada
+            ';
+            // Tambahkan update foto jika ada
             if (isset($siswaData['foto'])) {
                 $sqlSiswa = str_replace(
                     'updated_at = NOW()',
@@ -323,65 +321,65 @@ class SiswaModel extends Model
                 );
             }
 
-                    $paramsSiswa = [
-                        ':nisn'                  => $siswaData['nisn'],
-                        ':nis'                   => $siswaData['nis'],
-                        ':jenis_kelamin'        => $siswaData['jenis_kelamin'],
-                        ':tempat_lahir'         => $siswaData['tempat_lahir'] ?? null,
-                        ':tanggal_lahir'        => $siswaData['tanggal_lahir'] ?? null,
-                        ':agama'                => $siswaData['agama'] ?? null,
-                        ':no_hp'                => $siswaData['no_hp'] ?? null,
-                        ':nama_ayah'            => $siswaData['nama_ayah'] ?? null,
-                        ':nama_ibu'             => $siswaData['nama_ibu'] ?? null,
-                        ':pekerjaan_ayah'       => $siswaData['pekerjaan_ayah'] ?? null,
-                        ':pekerjaan_ibu'        => $siswaData['pekerjaan_ibu'] ?? null,
-                        ':no_hp_ortu'           => $siswaData['no_hp_ortu'] ?? null,
-                        ':alamat'               => $siswaData['alamat'] ?? null,
-                        ':tanggal_masuk'        => $siswaData['tanggal_masuk'] ?? date('Y-m-d'),
-                        ':status'               => $siswaData['status'] ?? 'aktif',
-                        ':provinsi_lahir_code'  => $siswaData['provinsi_lahir_code'] ?? null,
-                        ':kabupaten_lahir_code' => $siswaData['kabupaten_lahir_code'] ?? null,
-                        ':kecamatan_lahir_code' => $siswaData['kecamatan_lahir_code'] ?? null,
-                        ':desa_lahir_code'      => $siswaData['desa_lahir_code'] ?? null,
-                        ':provinsi_alamat_code' => $siswaData['provinsi_alamat_code'] ?? null,
-                        ':kabupaten_alamat_code' => $siswaData['kabupaten_alamat_code'] ?? null,
-                        ':kecamatan_alamat_code' => $siswaData['kecamatan_alamat_code'] ?? null,
-                        ':desa_alamat_code'     => $siswaData['desa_alamat_code'] ?? null,
-                        ':id'                   => $id
-                    ];
-                    if (isset($siswaData['foto'])) {
-                        $paramsSiswa[':foto'] = $siswaData['foto'];
-                    }
+            $paramsSiswa = [
+                ':nisn' => $siswaData['nisn'],
+                ':nis' => $siswaData['nis'],
+                ':jenis_kelamin' => $siswaData['jenis_kelamin'],
+                ':tempat_lahir' => $siswaData['tempat_lahir'] ?? null,
+                ':tanggal_lahir' => $siswaData['tanggal_lahir'] ?? null,
+                ':agama' => $siswaData['agama'] ?? null,
+                ':no_hp' => $siswaData['no_hp'] ?? null,
+                ':nama_ayah' => $siswaData['nama_ayah'] ?? null,
+                ':nama_ibu' => $siswaData['nama_ibu'] ?? null,
+                ':pekerjaan_ayah' => $siswaData['pekerjaan_ayah'] ?? null,
+                ':pekerjaan_ibu' => $siswaData['pekerjaan_ibu'] ?? null,
+                ':no_hp_ortu' => $siswaData['no_hp_ortu'] ?? null,
+                ':alamat' => $siswaData['alamat'] ?? null,
+                ':tanggal_masuk' => $siswaData['tanggal_masuk'] ?? date('Y-m-d'),
+                ':status' => $siswaData['status'] ?? 'aktif',
+                ':provinsi_lahir_code' => $siswaData['provinsi_lahir_code'] ?? null,
+                ':kabupaten_lahir_code' => $siswaData['kabupaten_lahir_code'] ?? null,
+                ':kecamatan_lahir_code' => $siswaData['kecamatan_lahir_code'] ?? null,
+                ':desa_lahir_code' => $siswaData['desa_lahir_code'] ?? null,
+                ':provinsi_alamat_code' => $siswaData['provinsi_alamat_code'] ?? null,
+                ':kabupaten_alamat_code' => $siswaData['kabupaten_alamat_code'] ?? null,
+                ':kecamatan_alamat_code' => $siswaData['kecamatan_alamat_code'] ?? null,
+                ':desa_alamat_code' => $siswaData['desa_alamat_code'] ?? null,
+                ':id' => $id,
+            ];
+            if (isset($siswaData['foto'])) {
+                $paramsSiswa[':foto'] = $siswaData['foto'];
+            }
 
-                    $stmtSiswa = $this->pdo->prepare($sqlSiswa);
-                    $stmtSiswa->execute($paramsSiswa);
-        // 3. Update relasi siswa_kelas jika kelas_id ada
-                    if (isset($siswaData['kelas_id'])) {
-        // Hapus relasi lama di tahun ajaran aktif
-                        $sqlDelKelas = "
+            $stmtSiswa = $this->pdo->prepare($sqlSiswa);
+            $stmtSiswa->execute($paramsSiswa);
+            // 3. Update relasi siswa_kelas jika kelas_id ada
+            if (isset($siswaData['kelas_id'])) {
+                // Hapus relasi lama di tahun ajaran aktif
+                $sqlDelKelas = '
                     DELETE sk FROM siswa_kelas sk
                     INNER JOIN tahun_ajaran ta ON ta.id = sk.tahun_ajaran_id AND ta.is_active = 1
                     WHERE sk.siswa_id = :siswa_id
-                ";
-                        $stmtDel = $this->pdo->prepare($sqlDelKelas);
-                        $stmtDel->execute([':siswa_id' => $id]);
-        // Insert relasi baru jika kelas_id tidak kosong
-                        if (!empty($siswaData['kelas_id'])) {
-                            $sqlInsKelas = "
+                ';
+                $stmtDel = $this->pdo->prepare($sqlDelKelas);
+                $stmtDel->execute([':siswa_id' => $id]);
+                // Insert relasi baru jika kelas_id tidak kosong
+                if (!empty($siswaData['kelas_id'])) {
+                    $sqlInsKelas = '
                         INSERT INTO siswa_kelas (siswa_id, kelas_id, tahun_ajaran_id)
                         SELECT :siswa_id, :kelas_id, id FROM
                             tahun_ajaran WHERE is_active = 1 LIMIT 1
-                    ";
-                            $stmtIns = $this->pdo->prepare($sqlInsKelas);
-                            $stmtIns->execute([
-                                ':siswa_id' => $id,
-                                ':kelas_id' => (int) $siswaData['kelas_id']
-                            ]);
-                        }
-                    }
+                    ';
+                    $stmtIns = $this->pdo->prepare($sqlInsKelas);
+                    $stmtIns->execute([
+                        ':siswa_id' => $id,
+                        ':kelas_id' => (int) $siswaData['kelas_id'],
+                    ]);
+                }
+            }
 
-                    $this->pdo->commit();
-                    return true;
+            $this->pdo->commit();
+            return true;
         } catch (Exception $e) {
             $this->pdo->rollBack();
             throw $e;
@@ -400,9 +398,9 @@ class SiswaModel extends Model
     {
         $this->pdo->beginTransaction();
         try {
-        // Ambil user_id dari siswa
+            // Ambil user_id dari siswa
             $stmt = $this->pdo->prepare(
-                "SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NULL"
+                'SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NULL'
             );
             $stmt->execute([':id' => $id]);
             $siswa = $stmt->fetch();
@@ -413,19 +411,19 @@ class SiswaModel extends Model
 
             // Ambil user_id dari session untuk deleted_by
             $userId = $_SESSION['user']['id'] ?? 0;
-        // Soft delete siswa
-            $stmtSiswa = $this->pdo->prepare("
+            // Soft delete siswa
+            $stmtSiswa = $this->pdo->prepare('
                 UPDATE siswa 
                 SET deleted_at = NOW(), deleted_by = :user_id 
                 WHERE id = :id AND deleted_at IS NULL
-            ");
+            ');
             $stmtSiswa->execute([':id' => $id, ':user_id' => $userId]);
-        // Soft delete user
-                    $stmtUser = $this->pdo->prepare("
+            // Soft delete user
+            $stmtUser = $this->pdo->prepare('
                 UPDATE users 
                 SET deleted_at = NOW(), deleted_by = :user_id 
                 WHERE id = :target_user_id AND deleted_at IS NULL
-            ");
+            ');
             $stmtUser->execute([':target_user_id' => $siswa['user_id'], ':user_id' => $userId]);
             $this->pdo->commit();
             return true;
@@ -447,9 +445,9 @@ class SiswaModel extends Model
     {
         $this->pdo->beginTransaction();
         try {
-        // Ambil user_id dari siswa
+            // Ambil user_id dari siswa
             $stmt = $this->pdo->prepare(
-                "SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NOT NULL"
+                'SELECT user_id FROM siswa WHERE id = :id AND deleted_at IS NOT NULL'
             );
             $stmt->execute([':id' => $id]);
             $siswa = $stmt->fetch();
@@ -459,18 +457,18 @@ class SiswaModel extends Model
             }
 
             // Restore siswa
-            $stmtSiswa = $this->pdo->prepare("
+            $stmtSiswa = $this->pdo->prepare('
                 UPDATE siswa 
                 SET deleted_at = NULL, deleted_by = NULL 
                 WHERE id = :id AND deleted_at IS NOT NULL
-            ");
+            ');
             $stmtSiswa->execute([':id' => $id]);
-        // Restore user
-                    $stmtUser = $this->pdo->prepare("
+            // Restore user
+            $stmtUser = $this->pdo->prepare('
                 UPDATE users 
                 SET deleted_at = NULL, deleted_by = NULL 
                 WHERE id = :user_id AND deleted_at IS NOT NULL
-            ");
+            ');
             $stmtUser->execute([':user_id' => $siswa['user_id']]);
             $this->pdo->commit();
             return true;
@@ -487,7 +485,7 @@ class SiswaModel extends Model
      */
     public function getTrashedSiswa(): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id,
                 s.nisn,
@@ -507,7 +505,7 @@ class SiswaModel extends Model
             LEFT JOIN kelas k ON sk.kelas_id = k.id
             WHERE s.deleted_at IS NOT NULL
             ORDER BY s.deleted_at DESC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -524,7 +522,7 @@ class SiswaModel extends Model
      */
     public function search(string $keyword, int $kelasId = 0, int $tahunAjaranId = 0): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id,
                 s.nisn,
@@ -549,25 +547,25 @@ class SiswaModel extends Model
             LEFT JOIN tahun_ajaran ta ON sk.tahun_ajaran_id = ta.id
             WHERE (u.nama_lengkap LIKE :keyword1 OR s.nisn LIKE :keyword2 OR s.nis LIKE :keyword3)
             AND s.deleted_at IS NULL AND u.deleted_at IS NULL
-        ";
+        ';
         $keywordParam = '%' . $keyword . '%';
         $params = [
             ':keyword1' => $keywordParam,
             ':keyword2' => $keywordParam,
-            ':keyword3' => $keywordParam
+            ':keyword3' => $keywordParam,
         ];
         if ($kelasId > 0) {
-            $sql .= " AND sk.kelas_id = :kelas_id";
+            $sql .= ' AND sk.kelas_id = :kelas_id';
             $params[':kelas_id'] = $kelasId;
         }
 
         // Add tahun_ajaran filter if specified
         if ($tahunAjaranId > 0) {
-            $sql .= " AND sk.tahun_ajaran_id = :tahun_ajaran_id";
+            $sql .= ' AND sk.tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
         }
 
-        $sql .= " ORDER BY s.id DESC";
+        $sql .= ' ORDER BY s.id DESC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
@@ -584,7 +582,7 @@ class SiswaModel extends Model
      */
     public function getByKelas(int $kelasId, int $tahunAjaranId = 0): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id,
                 s.nisn,
@@ -609,13 +607,13 @@ class SiswaModel extends Model
             LEFT JOIN tahun_ajaran ta ON sk.tahun_ajaran_id = ta.id
             WHERE sk.kelas_id = :kelas_id
             AND s.deleted_at IS NULL
-        ";
-// Add tahun_ajaran filter if specified
+        ';
+        // Add tahun_ajaran filter if specified
         if ($tahunAjaranId > 0) {
-            $sql .= " AND sk.tahun_ajaran_id = :tahun_ajaran_id";
+            $sql .= ' AND sk.tahun_ajaran_id = :tahun_ajaran_id';
         }
 
-        $sql .= " ORDER BY u.nama_lengkap ASC";
+        $sql .= ' ORDER BY u.nama_lengkap ASC';
         $stmt = $this->pdo->prepare($sql);
         $params = [':kelas_id' => $kelasId];
         if ($tahunAjaranId > 0) {
@@ -633,7 +631,7 @@ class SiswaModel extends Model
      */
     public function countAktifSiswa(): int
     {
-        $sql = "SELECT COUNT(*) as total FROM siswa WHERE deleted_at IS NULL";
+        $sql = 'SELECT COUNT(*) as total FROM siswa WHERE deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return (int) $stmt->fetch()['total'];
@@ -646,7 +644,7 @@ class SiswaModel extends Model
      */
     public function countByKelas(): array
     {
-        $sql = "
+        $sql = '
             SELECT 
                 k.nama_kelas AS kelas_nama,
                 k.tingkat,
@@ -656,7 +654,7 @@ class SiswaModel extends Model
             LEFT JOIN siswa s ON s.id = sk.siswa_id AND s.deleted_at IS NULL
             GROUP BY k.id, k.nama_kelas, k.tingkat
             ORDER BY k.tingkat ASC, k.nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -671,7 +669,7 @@ class SiswaModel extends Model
      */
     public function countSiswaByKelas(int $kelasId): int
     {
-        $sql = "
+        $sql = '
             SELECT COUNT(s.id) as total 
             FROM siswa s
             INNER JOIN siswa_kelas sk ON s.id = sk.siswa_id
@@ -679,7 +677,7 @@ class SiswaModel extends Model
             WHERE sk.kelas_id = :kelas_id
             AND s.deleted_at IS NULL
             AND ta.is_active = 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':kelas_id' => $kelasId]);
         return (int) $stmt->fetch()['total'];
@@ -695,7 +693,7 @@ class SiswaModel extends Model
      */
     public function getByUserId(int $userId): array|false
     {
-        $sql = "
+        $sql = '
             SELECT 
                 s.id,
                 s.nisn,
@@ -725,7 +723,7 @@ class SiswaModel extends Model
             WHERE s.user_id = :user_id
             AND s.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':user_id' => $userId]);
         return $stmt->fetch();
@@ -733,10 +731,10 @@ class SiswaModel extends Model
 
     /**
      * Ambil kelas siswa untuk tahun ajaran spesifik
-*/
+     */
     public function getKelasByUserId(int $userId, int $tahunAjaranId): array|false
     {
-        $sql = "
+        $sql = '
             SELECT 
                 sk.id,
                 sk.siswa_id,
@@ -751,11 +749,11 @@ class SiswaModel extends Model
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND s.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':user_id' => $userId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch();
     }
@@ -771,7 +769,7 @@ class SiswaModel extends Model
     public function getKelasCurrent(int $userId): array|false
     {
         // First try: get from active tahun_ajaran
-        $sql = "
+        $sql = '
             SELECT 
                 sk.siswa_id,
                 sk.tahun_ajaran_id,
@@ -786,7 +784,7 @@ class SiswaModel extends Model
             AND ta.is_active = 1
             AND s.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':user_id' => $userId]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -795,7 +793,7 @@ class SiswaModel extends Model
         }
 
         // Fallback: get from most recent tahun_ajaran
-        $sql = "
+        $sql = '
             SELECT 
                 sk.siswa_id,
                 sk.tahun_ajaran_id,
@@ -810,7 +808,7 @@ class SiswaModel extends Model
             AND s.deleted_at IS NULL
             ORDER BY ta.tahun DESC
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':user_id' => $userId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -825,7 +823,7 @@ class SiswaModel extends Model
      */
     public function getKelasBySiswaId(int $siswaId)
     {
-        $sql = "
+        $sql = '
             SELECT DISTINCT
                 sk.kelas_id,
                 k.nama_kelas,
@@ -834,9 +832,9 @@ class SiswaModel extends Model
             JOIN kelas k ON sk.kelas_id = k.id
             WHERE sk.siswa_id = :siswa_id
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':siswa_id' => (int)$siswaId]);
+        $stmt->execute([':siswa_id' => (int) $siswaId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
     }
 
@@ -850,15 +848,15 @@ class SiswaModel extends Model
      */
     public function deleteSiswaKelas(int $siswaId, int $tahunAjaranId): int
     {
-        $sql = "
+        $sql = '
             DELETE FROM siswa_kelas
             WHERE siswa_id = :siswa_id
             AND tahun_ajaran_id = :tahun_ajaran_id
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':siswa_id' => (int)$siswaId,
-            ':tahun_ajaran_id' => (int)$tahunAjaranId
+            ':siswa_id' => (int) $siswaId,
+            ':tahun_ajaran_id' => (int) $tahunAjaranId,
         ]);
         return $stmt->rowCount();
     }
@@ -874,18 +872,18 @@ class SiswaModel extends Model
      */
     public function insertSiswaKelas(int $siswaId, int $kelasId, int $tahunAjaranId): bool
     {
-        $sql = "
+        $sql = '
             INSERT INTO siswa_kelas (siswa_id, kelas_id, tahun_ajaran_id)
             VALUES (:siswa_id, :kelas_id, :tahun_ajaran_id)
             ON DUPLICATE KEY UPDATE
                 kelas_id = VALUES(kelas_id),
                 tahun_ajaran_id = VALUES(tahun_ajaran_id)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':siswa_id' => (int)$siswaId,
-            ':kelas_id' => (int)$kelasId,
-            ':tahun_ajaran_id' => (int)$tahunAjaranId
+            ':siswa_id' => (int) $siswaId,
+            ':kelas_id' => (int) $kelasId,
+            ':tahun_ajaran_id' => (int) $tahunAjaranId,
         ]);
     }
 
@@ -907,21 +905,21 @@ class SiswaModel extends Model
         return array_filter($siswaData, function ($siswa) use ($excludeTahunAjaranId) {
 
             // Check if siswa has this tahun_ajaran assignment
-            $sql = "
+            $sql = '
                 SELECT sk.tahun_ajaran_id 
                 FROM siswa_kelas sk 
                 WHERE sk.siswa_id = :siswa_id 
                 AND sk.tahun_ajaran_id = :tahun_ajaran_id
                 LIMIT 1
-            ";
+            ';
             $stmt = $this->pdo->prepare($sql);
             try {
                 $stmt->execute([
-                    ':siswa_id' => (int)$siswa['id'],
-                    ':tahun_ajaran_id' => (int)$excludeTahunAjaranId
+                    ':siswa_id' => (int) $siswa['id'],
+                    ':tahun_ajaran_id' => (int) $excludeTahunAjaranId,
                 ]);
             } catch (Exception $e) {
-            // If query fails, skip this siswa (include it)
+                // If query fails, skip this siswa (include it)
                 return true;
             }
             // Return true if NOT found (include in result), false if found (exclude from result)
@@ -948,17 +946,17 @@ class SiswaModel extends Model
             // Need to check if siswa has this tahun_ajaran assignment
             // We need to do a database lookup for each siswa
             // to verify their tahun_ajaran_id matches the filter
-            $sql = "
+            $sql = '
                 SELECT sk.tahun_ajaran_id 
                 FROM siswa_kelas sk 
                 WHERE sk.siswa_id = :siswa_id 
                 AND sk.tahun_ajaran_id = :tahun_ajaran_id
                 LIMIT 1
-            ";
+            ';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
                 ':siswa_id' => $siswa['id'],
-                ':tahun_ajaran_id' => $tahunAjaranId
+                ':tahun_ajaran_id' => $tahunAjaranId,
             ]);
             return $stmt->fetch() !== false;
         });
@@ -981,14 +979,14 @@ class SiswaModel extends Model
         require_once APP_PATH . '/Helpers/QrTokenHelper.php';
         require_once APP_PATH . '/Models/PengaturanModel.php';
         $token = QrTokenHelper::generateFromSettings($siswaId);
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE siswa
             SET qr_token              = :token,
                 qr_token_generated_at = NOW(),
                 updated_at            = NOW()
             WHERE id         = :id
               AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':token' => $token, ':id' => $siswaId]);
         return $token;
     }
@@ -1003,7 +1001,7 @@ class SiswaModel extends Model
      */
     public function findByQrToken(string $token): array|false
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT
                 s.id,
                 s.nisn,
@@ -1020,7 +1018,7 @@ class SiswaModel extends Model
               AND s.deleted_at IS NULL
               AND u.deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':token' => $token]);
         return $stmt->fetch() ?: false;
     }
@@ -1036,7 +1034,7 @@ class SiswaModel extends Model
      */
     public function getKelasAktif(int $siswaId, int $tahunAjaranId): array|false
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT
                 sk.kelas_id,
                 k.nama_kelas,
@@ -1046,9 +1044,9 @@ class SiswaModel extends Model
             WHERE sk.siswa_id         = :siswa_id
               AND sk.tahun_ajaran_id  = :tahun_ajaran_id
             LIMIT 1
-        ");
+        ');
         $stmt->execute([
-            ':siswa_id'        => $siswaId,
+            ':siswa_id' => $siswaId,
             ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         return $stmt->fetch(\PDO::FETCH_ASSOC) ?: false;
@@ -1064,9 +1062,9 @@ class SiswaModel extends Model
      */
     public function ensureQrToken(int $siswaId): string
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT qr_token FROM siswa WHERE id = :id AND deleted_at IS NULL LIMIT 1
-        ");
+        ');
         $stmt->execute([':id' => $siswaId]);
         $row = $stmt->fetch();
         if ($row && !empty($row['qr_token'])) {
@@ -1092,12 +1090,12 @@ class SiswaModel extends Model
         $siswaList = $stmt->fetchAll(PDO::FETCH_COLUMN);
         $count = 0;
         foreach ($siswaList as $siswaId) {
-            $token = QrTokenHelper::generateFromSettings((int)$siswaId);
-            $upd   = $this->pdo->prepare("
+            $token = QrTokenHelper::generateFromSettings((int) $siswaId);
+            $upd = $this->pdo->prepare('
                 UPDATE siswa
                 SET qr_token = :token, qr_token_generated_at = NOW(), updated_at = NOW()
                 WHERE id = :id
-            ");
+            ');
             $upd->execute([':token' => $token, ':id' => $siswaId]);
             $count++;
         }
@@ -1108,10 +1106,10 @@ class SiswaModel extends Model
     /**
      * Ambil siswa per kelas lengkap dengan qr_token untuk cetak kartu QR.
      * Token di-generate otomatis jika siswa belum punya.
-*/
+     */
     public function getSiswaForKartuQr(int $kelasId, int $tahunAjaranId): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT
                 s.id,
                 s.nisn,
@@ -1132,16 +1130,16 @@ class SiswaModel extends Model
               AND s.deleted_at       IS NULL
               AND u.deleted_at       IS NULL
             ORDER BY u.nama_lengkap ASC
-        ");
+        ');
         $stmt->execute([
-            ':kelas_id'        => $kelasId,
+            ':kelas_id' => $kelasId,
             ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         $rows = $stmt->fetchAll();
-// Pastikan semua siswa punya token
+        // Pastikan semua siswa punya token
         foreach ($rows as &$row) {
             if (empty($row['qr_token'])) {
-                $row['qr_token'] = $this->ensureQrToken((int)$row['id']);
+                $row['qr_token'] = $this->ensureQrToken((int) $row['id']);
             }
         }
         unset($row);
@@ -1161,11 +1159,11 @@ class SiswaModel extends Model
 
         $setClauses = [];
         $params = [':user_id' => $userId];
-// Whitelist kolom yang boleh diupdate
+        // Whitelist kolom yang boleh diupdate
         $allowedColumns = [
             'nisn', 'nis', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama',
             'no_hp', 'nama_ayah', 'nama_ibu', 'pekerjaan_ayah', 'pekerjaan_ibu',
-            'no_hp_ortu', 'alamat', 'foto', 'tanggal_masuk', 'status'
+            'no_hp_ortu', 'alamat', 'foto', 'tanggal_masuk', 'status',
         ];
         foreach ($data as $key => $value) {
             if (in_array($key, $allowedColumns)) {
@@ -1176,12 +1174,12 @@ class SiswaModel extends Model
 
         if (empty($setClauses)) {
             return false;
-// Tidak ada field valid untuk diupdate
+            // Tidak ada field valid untuk diupdate
         }
 
-        $sql = "UPDATE siswa SET "
+        $sql = 'UPDATE siswa SET '
             . implode(', ', $setClauses)
-            . ", updated_at = NOW() WHERE user_id = :user_id";
+            . ', updated_at = NOW() WHERE user_id = :user_id';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }

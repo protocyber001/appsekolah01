@@ -11,13 +11,12 @@
  * - Process login di PC
  * - Cleanup token expired
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class QrLoginModel extends Model
 {
     protected string $table = 'qr_login_sessions';
     protected bool $softDelete = false;
-// Tabel ini tidak pakai soft delete
+    // Tabel ini tidak pakai soft delete
 
     /**
      * Generate token baru untuk QR code
@@ -29,22 +28,22 @@ class QrLoginModel extends Model
         // Generate random token (64 char hex = 32 bytes)
         $token = bin2hex(random_bytes(32));
         $hash = hash('sha256', $token);
-// Calculate expires_at (5 menit dari sekarang)
+        // Calculate expires_at (5 menit dari sekarang)
         $ttl = getenv('QR_LOGIN_TTL') ?: 300;
-// default 5 menit
+        // default 5 menit
         $expiresAt = date('Y-m-d H:i:s', time() + $ttl);
-// Insert ke database
+        // Insert ke database
         $sql = "INSERT INTO {$this->table} (token_hash, status, expires_at) 
                 VALUES (:hash, 'pending', :expires_at)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':hash' => $hash,
-            ':expires_at' => $expiresAt
+            ':expires_at' => $expiresAt,
         ]);
         return [
             'token' => $token,
             'hash' => $hash,
-            'expires_at' => $expiresAt
+            'expires_at' => $expiresAt,
         ];
     }
 
@@ -94,7 +93,7 @@ class QrLoginModel extends Model
             'size' => $size,
             'host_selection' => $hostSelection,
             'base_url' => $baseUrl,
-            'expires_in_seconds' => intval(getenv('QR_LOGIN_TTL') ?: 300)
+            'expires_in_seconds' => intval(getenv('QR_LOGIN_TTL') ?: 300),
         ];
     }
 
@@ -120,7 +119,7 @@ class QrLoginModel extends Model
 
         // Cek apakah sudah expired
         if ($result['status'] !== 'cancelled' && strtotime($result['expires_at']) < time()) {
-// Expire token jika sudah melewati waktu TTL
+            // Expire token jika sudah melewati waktu TTL
             $this->expireToken($hash);
             return false;
         }
@@ -146,7 +145,7 @@ class QrLoginModel extends Model
         ?string $ipAddress = null,
     ): bool {
         $hash = hash('sha256', $token);
-// Validasi: token harus exist, pending, dan belum expired
+        // Validasi: token harus exist, pending, dan belum expired
         $session = $this->getByToken($token);
         if (!$session || $session['status'] !== 'pending') {
             return false;
@@ -165,7 +164,7 @@ class QrLoginModel extends Model
             ':hash' => $hash,
             ':user_id' => $userId,
             ':user_agent' => $userAgent,
-            ':ip_address' => $ipAddress
+            ':ip_address' => $ipAddress,
         ]);
     }
 
@@ -271,7 +270,7 @@ class QrLoginModel extends Model
             'pending' => 0,
             'confirmed' => 0,
             'expired' => 0,
-            'cancelled' => 0
+            'cancelled' => 0,
         ];
     }
 }

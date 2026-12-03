@@ -10,7 +10,6 @@
  * - Finalisasi registrasi (create user + siswa)
  * - Get daftar registrasi ulang
  */
-
 class RegistrasiUlangModel extends Model
 {
     protected string $table = 'registrasi_ulang';
@@ -102,10 +101,10 @@ class RegistrasiUlangModel extends Model
             LEFT JOIN kelas k ON ru.kelas_id = k.id
             WHERE cs.tahun_ajaran_id = :tahun_ajaran_id
               AND ru.deleted_at IS NULL" . (
-            !empty($status) ? " AND ru.status = :status" : ""
-        ) . "
+            !empty($status) ? ' AND ru.status = :status' : ''
+        ) . '
             ORDER BY ru.tanggal_registrasi DESC
-            LIMIT " . (($page - 1) * $perPage) . ", " . $perPage;
+            LIMIT ' . (($page - 1) * $perPage) . ', ' . $perPage;
 
         $stmt = $this->pdo->prepare($sql);
         $params = [':tahun_ajaran_id' => $tahunAjaranId];
@@ -198,7 +197,7 @@ class RegistrasiUlangModel extends Model
         }
 
         // Check di tabel siswa
-        $sql2 = "SELECT COUNT(*) as cnt FROM siswa WHERE nisn = :nisn AND deleted_at IS NULL";
+        $sql2 = 'SELECT COUNT(*) as cnt FROM siswa WHERE nisn = :nisn AND deleted_at IS NULL';
         $stmt2 = $this->pdo->prepare($sql2);
         $stmt2->execute([':nisn' => $nisn]);
         $result2 = $stmt2->fetch(PDO::FETCH_ASSOC);
@@ -227,7 +226,7 @@ class RegistrasiUlangModel extends Model
         }
 
         // Check di tabel siswa
-        $sql2 = "SELECT COUNT(*) as cnt FROM siswa WHERE nis = :nis AND deleted_at IS NULL";
+        $sql2 = 'SELECT COUNT(*) as cnt FROM siswa WHERE nis = :nis AND deleted_at IS NULL';
         $stmt2 = $this->pdo->prepare($sql2);
         $stmt2->execute([':nis' => $nis]);
         $result2 = $stmt2->fetch(PDO::FETCH_ASSOC);

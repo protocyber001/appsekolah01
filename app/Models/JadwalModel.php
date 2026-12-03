@@ -11,20 +11,19 @@
  *
  * Relasi JOIN dengan: kelas, mapel, guru, users, tahun_ajaran
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class JadwalModel extends Model
 {
     protected string $table = 'jadwal_pelajaran';
     protected string $pk = 'id';
     protected bool $softDelete = true;
-/**
- * Ambil semua jadwal dengan detail lengkap (JOIN ke tabel terkait)
- *
- * @param array $filter Filter opsional: kelas_id, guru_id, hari, tahun_ajaran_id
- *
- * @return array
- */
+    /**
+     * Ambil semua jadwal dengan detail lengkap (JOIN ke tabel terkait)
+     *
+     * @param array $filter Filter opsional: kelas_id, guru_id, hari, tahun_ajaran_id
+     *
+     * @return array
+     */
     public function getAllWithDetail(array $filter = []): array
     {
         $sql = "
@@ -62,33 +61,33 @@ class JadwalModel extends Model
         ";
         $params = [];
         $whereConditions = [];
-// Filter opsional
+        // Filter opsional
         if (!empty($filter['kelas_id'])) {
-            $whereConditions[] = "jp.kelas_id = :kelas_id";
+            $whereConditions[] = 'jp.kelas_id = :kelas_id';
             $params[':kelas_id'] = (int) $filter['kelas_id'];
         }
 
         if (!empty($filter['guru_id'])) {
-            $whereConditions[] = "jp.guru_id = :guru_id";
+            $whereConditions[] = 'jp.guru_id = :guru_id';
             $params[':guru_id'] = (int) $filter['guru_id'];
         }
 
         if (!empty($filter['hari'])) {
-            $whereConditions[] = "jp.hari = :hari";
+            $whereConditions[] = 'jp.hari = :hari';
             $params[':hari'] = $filter['hari'];
         }
 
         if (!empty($filter['tahun_ajaran_id'])) {
-            $whereConditions[] = "jp.tahun_ajaran_id = :tahun_ajaran_id";
+            $whereConditions[] = 'jp.tahun_ajaran_id = :tahun_ajaran_id';
             $params[':tahun_ajaran_id'] = (int) $filter['tahun_ajaran_id'];
         }
 
         // Tambahkan kondisi filter ke query
         if (!empty($whereConditions)) {
-            $sql .= " AND " . implode(" AND ", $whereConditions);
+            $sql .= ' AND ' . implode(' AND ', $whereConditions);
         }
 
-        $sql .= " ORDER BY jp.hari ASC, jp.jam_mulai ASC";
+        $sql .= ' ORDER BY jp.hari ASC, jp.jam_mulai ASC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
@@ -155,7 +154,7 @@ class JadwalModel extends Model
     {
         return $this->getAllWithDetail([
             'kelas_id' => $kelasId,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
     }
 
@@ -171,7 +170,7 @@ class JadwalModel extends Model
     {
         return $this->getAllWithDetail([
             'guru_id' => $guruId,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
     }
 
@@ -189,7 +188,7 @@ class JadwalModel extends Model
         return $this->getAllWithDetail([
             'guru_id' => $guruId,
             'hari' => $hari,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
     }
 
@@ -207,7 +206,7 @@ class JadwalModel extends Model
         return $this->getAllWithDetail([
             'kelas_id' => $kelasId,
             'hari' => $hari,
-            'tahun_ajaran_id' => $tahunAjaranId
+            'tahun_ajaran_id' => $tahunAjaranId,
         ]);
     }
 
@@ -232,7 +231,7 @@ class JadwalModel extends Model
         int $excludeId = 0,
     ): bool {
         try {
-            $sql = "
+            $sql = '
                 SELECT COUNT(*) as jumlah
                 FROM jadwal_pelajaran
                 WHERE kelas_id = :kelas_id
@@ -243,7 +242,7 @@ class JadwalModel extends Model
                 AND (
                     (jam_mulai < :jam_selesai AND jam_selesai > :jam_mulai)
                 )
-            ";
+            ';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
                 ':kelas_id' => $kelasId,
@@ -251,7 +250,7 @@ class JadwalModel extends Model
                 ':jam_mulai' => $jamMulai,
                 ':jam_selesai' => $jamSelesai,
                 ':tahun_ajaran_id' => $tahunAjaranId,
-                ':exclude_id' => $excludeId
+                ':exclude_id' => $excludeId,
             ]);
             $result = $stmt->fetch();
             return $result['jumlah'] > 0;
@@ -263,9 +262,9 @@ class JadwalModel extends Model
                 'jamMulai' => $jamMulai,
                 'jamSelesai' => $jamSelesai,
                 'tahunAjaranId' => $tahunAjaranId,
-                'excludeId' => $excludeId
+                'excludeId' => $excludeId,
             ]));
-        // Return false untuk safety jika ada error
+            // Return false untuk safety jika ada error
             return false;
         }
     }
@@ -291,7 +290,7 @@ class JadwalModel extends Model
         int $excludeId = 0,
     ): bool {
         try {
-            $sql = "
+            $sql = '
                 SELECT COUNT(*) as jumlah
                 FROM jadwal_pelajaran
                 WHERE guru_id = :guru_id
@@ -302,7 +301,7 @@ class JadwalModel extends Model
                 AND (
                     (jam_mulai < :jam_selesai AND jam_selesai > :jam_mulai)
                 )
-            ";
+            ';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
                 ':guru_id' => $guruId,
@@ -310,7 +309,7 @@ class JadwalModel extends Model
                 ':jam_mulai' => $jamMulai,
                 ':jam_selesai' => $jamSelesai,
                 ':tahun_ajaran_id' => $tahunAjaranId,
-                ':exclude_id' => $excludeId
+                ':exclude_id' => $excludeId,
             ]);
             $result = $stmt->fetch();
             return $result['jumlah'] > 0;
@@ -322,9 +321,9 @@ class JadwalModel extends Model
                 'jamMulai' => $jamMulai,
                 'jamSelesai' => $jamSelesai,
                 'tahunAjaranId' => $tahunAjaranId,
-                'excludeId' => $excludeId
+                'excludeId' => $excludeId,
             ]));
-        // Return false untuk safety jika ada error
+            // Return false untuk safety jika ada error
             return false;
         }
     }
@@ -336,12 +335,12 @@ class JadwalModel extends Model
      */
     public function getKelasList(): array
     {
-        $sql = "
+        $sql = '
             SELECT id, nama_kelas, tingkat, jurusan
             FROM kelas
             WHERE deleted_at IS NULL
             ORDER BY tingkat ASC, nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -384,11 +383,11 @@ class JadwalModel extends Model
      */
     public function getMapelList(): array
     {
-        $sql = "
+        $sql = '
             SELECT id, kode, nama, deskripsi AS kelompok
             FROM mapel
             ORDER BY nama ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -401,11 +400,11 @@ class JadwalModel extends Model
      */
     public function getTahunAjaranList(): array
     {
-        $sql = "
+        $sql = '
             SELECT id, tahun, semester, is_active
             FROM tahun_ajaran
             ORDER BY tahun DESC, semester DESC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
@@ -418,12 +417,12 @@ class JadwalModel extends Model
      */
     public function getTahunAjaranAktif(): array|false
     {
-        $sql = "
+        $sql = '
             SELECT id, tahun, semester, is_active
             FROM tahun_ajaran
             WHERE is_active = 1
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         return $stmt->fetch();
@@ -438,13 +437,13 @@ class JadwalModel extends Model
      */
     public function getGuruIdByUserId(int $userId): int|false
     {
-        $sql = "
+        $sql = '
             SELECT id 
             FROM guru
             WHERE user_id = :user_id
             AND deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':user_id' => $userId]);
         $result = $stmt->fetch();
@@ -461,7 +460,7 @@ class JadwalModel extends Model
      */
     public function getKelasByGuruId(int $guruId): array
     {
-        $sql = "
+        $sql = '
             SELECT DISTINCT
                 k.id,
                 k.nama_kelas,
@@ -473,7 +472,7 @@ class JadwalModel extends Model
             WHERE jp.guru_id = :guru_id
             AND jp.deleted_at IS NULL
             ORDER BY k.tingkat ASC, k.nama_kelas ASC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':guru_id' => $guruId]);
         return $stmt->fetchAll();
@@ -495,7 +494,7 @@ class JadwalModel extends Model
         string $jamMulai,
         string $jamSelesai,
     ): bool {
-        $sql = "
+        $sql = '
             UPDATE jadwal_pelajaran
             SET hari = :hari,
                 jam_mulai = :jam_mulai,
@@ -504,20 +503,20 @@ class JadwalModel extends Model
             WHERE id = :id
             AND deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $result = $stmt->execute([
-            ':hari'       => $hari,
-            ':jam_mulai'  => $jamMulai,
+            ':hari' => $hari,
+            ':jam_mulai' => $jamMulai,
             ':jam_selesai' => $jamSelesai,
-            ':id'         => $id
+            ':id' => $id,
         ]);
         return $result && $stmt->rowCount() > 0;
     }
 
     /**
      * Ambil data jadwal yang benturan (kelas)
-*/
+     */
     public function ambilBenturan(
         int $kelasId,
         string $hari,
@@ -526,7 +525,7 @@ class JadwalModel extends Model
         int $tahunAjaranId,
         int $excludeId = 0,
     ): array {
-        $sql = "
+        $sql = '
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,
                 k.nama_kelas,
@@ -540,18 +539,18 @@ class JadwalModel extends Model
                 AND j.hari = :hari
                 AND j.deleted_at IS NULL
                 AND !(j.jam_selesai <= :jam_mulai OR j.jam_mulai >= :jam_selesai)
-        ";
+        ';
         if ($excludeId > 0) {
-            $sql .= " AND j.id != :exclude_id";
+            $sql .= ' AND j.id != :exclude_id';
         }
 
         $stmt = $this->pdo->prepare($sql);
         $params = [
-            ':kelas_id'        => $kelasId,
+            ':kelas_id' => $kelasId,
             ':tahun_ajaran_id' => $tahunAjaranId,
-            ':hari'            => $hari,
-            ':jam_mulai'       => $jamMulai,
-            ':jam_selesai'     => $jamSelesai,
+            ':hari' => $hari,
+            ':jam_mulai' => $jamMulai,
+            ':jam_selesai' => $jamSelesai,
         ];
         if ($excludeId > 0) {
             $params[':exclude_id'] = $excludeId;
@@ -563,7 +562,7 @@ class JadwalModel extends Model
 
     /**
      * Ambil data jadwal untuk guru yang benturan
-*/
+     */
     public function ambilBenturanGuru(
         int $guruId,
         string $hari,
@@ -572,7 +571,7 @@ class JadwalModel extends Model
         int $tahunAjaranId,
         int $excludeId = 0,
     ): array {
-        $sql = "
+        $sql = '
             SELECT 
                 j.id, j.hari, j.jam_mulai, j.jam_selesai,
                 k.nama_kelas,
@@ -586,18 +585,18 @@ class JadwalModel extends Model
                 AND j.hari = :hari
                 AND j.deleted_at IS NULL
                 AND !(j.jam_selesai <= :jam_mulai OR j.jam_mulai >= :jam_selesai)
-        ";
+        ';
         if ($excludeId > 0) {
-            $sql .= " AND j.id != :exclude_id";
+            $sql .= ' AND j.id != :exclude_id';
         }
 
         $stmt = $this->pdo->prepare($sql);
         $params = [
-            ':guru_id'         => $guruId,
+            ':guru_id' => $guruId,
             ':tahun_ajaran_id' => $tahunAjaranId,
-            ':hari'            => $hari,
-            ':jam_mulai'       => $jamMulai,
-            ':jam_selesai'     => $jamSelesai,
+            ':hari' => $hari,
+            ':jam_mulai' => $jamMulai,
+            ':jam_selesai' => $jamSelesai,
         ];
         if ($excludeId > 0) {
             $params[':exclude_id'] = $excludeId;

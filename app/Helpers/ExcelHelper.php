@@ -13,7 +13,9 @@
  * - Export CSV dengan BOM UTF-8 (kompatibel Excel)
  * - Formatter khusus untuk setiap jenis laporan
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
+
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 class ExcelHelper
 {
@@ -37,16 +39,16 @@ class ExcelHelper
     ): void {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-// Set properties
+        // Set properties
         $spreadsheet->getProperties()
             ->setTitle($title)
             ->setCreator(APP_NAME ?? 'Sekolah')
             ->setDescription($title);
-// Calculate last column letter based on header count
-        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(
+        // Calculate last column letter based on header count
+        $lastCol = Coordinate::stringFromColumnIndex(
             count($headers)
         );
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Row 1: Nama sekolah (merged A1:lastCol)
         // ─────────────────────────────────────────────────────────
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
@@ -60,7 +62,7 @@ class ExcelHelper
             ->getStartColor()->setARGB('FF2C3E50');
         $sheet->getStyle('A1')->getFont()->getColor()->setARGB('FFFFFFFF');
         $sheet->getRowDimension(1)->setRowHeight(18);
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Row 2: Judul laporan (merged)
         // ─────────────────────────────────────────────────────────
         $sheet->setCellValue('A2', $title);
@@ -68,7 +70,7 @@ class ExcelHelper
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(12);
         $sheet->getStyle('A2')->getAlignment()->setHorizontal('center');
         $sheet->getRowDimension(2)->setRowHeight(16);
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Row 3: Metadata (Tahun Ajaran, Dicetak, dll)
         // ─────────────────────────────────────────────────────────
         $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
@@ -80,16 +82,16 @@ class ExcelHelper
         $sheet->getStyle('A3')->getFont()->setSize(9)->getColor()->setARGB('FF666666');
         $sheet->getStyle('A3')->getAlignment()->setHorizontal('center');
         $sheet->getRowDimension(3)->setRowHeight(14);
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Row 4: Kosong (spacer)
         // ─────────────────────────────────────────────────────────
         $sheet->getRowDimension(4)->setRowHeight(5);
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Row 5: Header kolom
         // ─────────────────────────────────────────────────────────
         $headerRow = 5;
         foreach ($headers as $col => $header) {
-            $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1);
+            $colLetter = Coordinate::stringFromColumnIndex($col + 1);
             $sheet->setCellValue($colLetter . $headerRow, $header);
             $sheet->getStyle($colLetter . $headerRow)->getFont()->setBold(true)->setColor(
                 new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFFFF')
@@ -101,22 +103,21 @@ class ExcelHelper
             $sheet->getStyle(
                 $colLetter . $headerRow
             )->getAlignment()->setHorizontal('center')->setWrapText(true)->setVertical('center');
-        // Add border to header cells
+            // Add border to header cells
             $sheet->getStyle($colLetter . $headerRow)->getBorders()->getAllBorders()
                 ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)
                 ->getColor()->setARGB('FF1a252f');
         }
         $sheet->getRowDimension($headerRow)->setRowHeight(18);
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Data rows (row 6+)
         // ─────────────────────────────────────────────────────────
         foreach ($rows as $rowIdx => $rowData) {
             $excelRow = $headerRow + 1 + $rowIdx;
             foreach ($rowData as $col => $value) {
-                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate
-                    ::stringFromColumnIndex($col + 1);
+                $colLetter = Coordinate::stringFromColumnIndex($col + 1);
                 $sheet->setCellValue($colLetter . $excelRow, $value);
-            // Alternating row colors
+                // Alternating row colors
                 if ($rowIdx % 2 === 0) {
                     $sheet->getStyle(
                         $colLetter . $excelRow
@@ -128,7 +129,7 @@ class ExcelHelper
                 $sheet->getStyle($colLetter . $excelRow)->getBorders()->getAllBorders()
                     ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)
                     ->getColor()->setARGB('FFCCCCCC');
-            // Alignment - left align untuk text columns
+                // Alignment - left align untuk text columns
                 $sheet->getStyle($colLetter
                     . $excelRow)->getAlignment()->setHorizontal('left')->setVertical('top');
             }
@@ -138,25 +139,25 @@ class ExcelHelper
         // Auto-size columns dengan constraint width
         // ─────────────────────────────────────────────────────────
         foreach ($headers as $col => $header) {
-            $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1);
-// Set wrap text untuk semua cell di kolom ini
+            $colLetter = Coordinate::stringFromColumnIndex($col + 1);
+            // Set wrap text untuk semua cell di kolom ini
             $sheet->getStyle($colLetter . ':' . $colLetter)->getAlignment()->setWrapText(true);
-// Calculate minimum width based on header length
+            // Calculate minimum width based on header length
             $headerLen = strlen($header);
             $minWidth = max($headerLen + 2, 12);
-// Header length + 2 for padding, minimum 12
+            // Header length + 2 for padding, minimum 12
 
             // Auto-size dengan batasan
             $sheet->getColumnDimension($colLetter)->setAutoSize(true);
-// Get current width and apply constraints
+            // Get current width and apply constraints
             $width = $sheet->getColumnDimension($colLetter)->getWidth();
             $calculatedWidth = $width ?: $minWidth;
-// Cap maximum width untuk mencegah column terlalu lebar (wrapping akan handle overflow)
+            // Cap maximum width untuk mencegah column terlalu lebar (wrapping akan handle overflow)
             if ($calculatedWidth < $minWidth) {
                 $sheet->getColumnDimension($colLetter)->setWidth($minWidth);
             } elseif ($calculatedWidth > 45) {
                 $sheet->getColumnDimension($colLetter)->setWidth(45);
-            // Enable wrap untuk wide content
+                // Enable wrap untuk wide content
                 $sheet->getStyle($colLetter . ':' . $colLetter)->getAlignment()->setWrapText(true);
             } else {
                 $sheet->getColumnDimension($colLetter)->setWidth($calculatedWidth);
@@ -170,14 +171,14 @@ class ExcelHelper
         // Adjust row heights untuk wrapped text
         for ($r = 6; $r <= $headerRow + count($rows); $r++) {
             $sheet->getRowDimension($r)->setRowHeight(-1);
-// Auto-adjust untuk wrap text
+            // Auto-adjust untuk wrap text
         }
 
         // ─────────────────────────────────────────────────────────
         // Freeze panes (header row)
         // ─────────────────────────────────────────────────────────
         $sheet->freezePane('A6');
-// ─────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
         // Output
         // ─────────────────────────────────────────────────────────
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -205,16 +206,16 @@ class ExcelHelper
             . self::sanitizeFilename($filename)
             . '.csv"');
         $output = fopen('php://output', 'w');
-// BOM UTF-8 — agar Excel baca encoding dengan benar
+        // BOM UTF-8 — agar Excel baca encoding dengan benar
         fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-// Header row
+        // Header row
         fputcsv($output, $headers);
-// Data rows
+        // Data rows
         foreach ($rows as $row) {
-// Sanitize newlines dalam cell
+            // Sanitize newlines dalam cell
             $sanitizedRow = array_map(function ($cell) {
 
-                return str_replace(["\r\n", "\r", "\n"], " ", (string)$cell);
+                return str_replace(["\r\n", "\r", "\n"], ' ', (string) $cell);
             }, $row);
             fputcsv($output, $sanitizedRow);
         }
@@ -297,20 +298,20 @@ class ExcelHelper
                 $item['nama_lengkap'] ?? '',
                 $item['nama_kelas'] ?? '',
                 $item['nama_mapel'] ?? '',
-                $item['nilai_uh'] > 0 ? number_format((float)$item['nilai_uh'], 2, ',', '.') : '-',
+                $item['nilai_uh'] > 0 ? number_format((float) $item['nilai_uh'], 2, ',', '.') : '-',
                 $item['nilai_uts'] > 0
-                    ? number_format((float)$item['nilai_uts'], 2, ',', '.')
+                    ? number_format((float) $item['nilai_uts'], 2, ',', '.')
                     : '-',
                 $item['nilai_uas'] > 0
-                    ? number_format((float)$item['nilai_uas'], 2, ',', '.')
+                    ? number_format((float) $item['nilai_uas'], 2, ',', '.')
                     : '-',
                 $item['nilai_tugas'] > 0
-                    ? number_format((float)$item['nilai_tugas'], 2, ',', '.')
+                    ? number_format((float) $item['nilai_tugas'], 2, ',', '.')
                     : '-',
                 $item['nilai_praktik'] > 0
-                    ? number_format((float)$item['nilai_praktik'], 2, ',', '.')
+                    ? number_format((float) $item['nilai_praktik'], 2, ',', '.')
                     : '-',
-                number_format((float)($item['nilai_rata'] ?? 0), 1, ',', '.'),
+                number_format((float) ($item['nilai_rata'] ?? 0), 1, ',', '.'),
                 $status,
             ];
         }
@@ -329,7 +330,7 @@ class ExcelHelper
         $rows = [];
         foreach ($data as $idx => $item) {
             $bulanTahun = date_create($item['bulan'] ?? '')->format('m/Y') ?? '';
-            $nominal = 'Rp ' . number_format((int)($item['jumlah'] ?? 0), 0, ',', '.');
+            $nominal = 'Rp ' . number_format((int) ($item['jumlah'] ?? 0), 0, ',', '.');
             $tglBayar = $item['tgl_bayar']
                 ? date_create($item['tgl_bayar'])->format('d/m/Y')
                 : '-';
@@ -363,13 +364,13 @@ class ExcelHelper
     {
         // Lowercase
         $filename = strtolower($filename);
-// Ganti karakter non-alphanumeric dengan dash
+        // Ganti karakter non-alphanumeric dengan dash
         $filename = preg_replace('/[^a-z0-9-_]/', '-', $filename);
-// Hilangkan dash berturut-turut
+        // Hilangkan dash berturut-turut
         $filename = preg_replace('/-+/', '-', $filename);
-// Trim dash di awal dan akhir
+        // Trim dash di awal dan akhir
         $filename = trim($filename, '-');
-// Tambah timestamp
+        // Tambah timestamp
         $timestamp = date('Ymd_His');
         $filename = $filename . '_' . $timestamp;
         return $filename;

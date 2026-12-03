@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * CRUD operations for forum topic comments/replies
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class ForumKomentarModel extends Model
 {
     protected string $table = 'forum_komentar';
@@ -18,7 +17,7 @@ class ForumKomentarModel extends Model
      */
     public function getByForum(int $forumId, int $limit = 100): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT fk.*,
                    u.nama_lengkap as user_nama,
                    u.foto as user_foto,
@@ -30,7 +29,7 @@ class ForumKomentarModel extends Model
             GROUP BY fk.id
             ORDER BY COALESCE(fk.parent_id, fk.id) ASC, fk.parent_id IS NULL DESC, fk.created_at ASC
             LIMIT :limit
-        ");
+        ');
         $stmt->bindValue(':forum_id', $forumId, PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
@@ -42,14 +41,14 @@ class ForumKomentarModel extends Model
      */
     public function getById(int $id): ?array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT fk.*,
                    u.nama_lengkap as user_nama,
                    u.foto as user_foto
             FROM forum_komentar fk
             LEFT JOIN users u ON fk.user_id = u.id
             WHERE fk.id = :id AND fk.deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -66,7 +65,7 @@ class ForumKomentarModel extends Model
             ':user_id' => $data['user_id'],
             ':konten' => $data['konten'],
             ':is_approved' => $data['is_approved'] ?? 1,
-            ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0
+            ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0,
         ];
 
         // Add parent_id if provided (for nested replies)
@@ -76,12 +75,12 @@ class ForumKomentarModel extends Model
             $values[':parent_id'] = $data['parent_id'];
         }
 
-        $sql = "INSERT INTO forum_komentar (" . implode(', ', $columns) . ") 
-                VALUES (" . implode(', ', $placeholders) . ")";
+        $sql = 'INSERT INTO forum_komentar (' . implode(', ', $columns) . ') 
+                VALUES (' . implode(', ', $placeholders) . ')';
 
         $stmt = $this->pdo->prepare($sql);
         $result = $stmt->execute($values);
-        return $result ? (int)$this->pdo->lastInsertId() : 0;
+        return $result ? (int) $this->pdo->lastInsertId() : 0;
     }
 
     /**
@@ -105,10 +104,10 @@ class ForumKomentarModel extends Model
         }
 
         $params[':updated_by'] = $_SESSION['user']['id'] ?? 0;
-        $updates[] = "updated_by = :updated_by";
-        $updates[] = "updated_at = NOW()";
+        $updates[] = 'updated_by = :updated_by';
+        $updates[] = 'updated_at = NOW()';
 
-        $sql = "UPDATE forum_komentar SET " . implode(", ", $updates) . " WHERE id = :id";
+        $sql = 'UPDATE forum_komentar SET ' . implode(', ', $updates) . ' WHERE id = :id';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
@@ -118,10 +117,10 @@ class ForumKomentarModel extends Model
      */
     public function countByForum(int $forumId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(*) as count FROM forum_komentar
             WHERE forum_id = :forum_id AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':forum_id' => $forumId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return $result['count'] ?? 0;
@@ -161,10 +160,10 @@ class ForumKomentarModel extends Model
      */
     public function softDelete(int $id, int $deletedBy): bool
     {
-        $sql = "UPDATE forum_komentar
+        $sql = 'UPDATE forum_komentar
                 SET deleted_at = NOW(),
                     deleted_by = :deleted_by
-                WHERE id = :id AND deleted_at IS NULL";
+                WHERE id = :id AND deleted_at IS NULL';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id, ':deleted_by' => $deletedBy]);
     }
@@ -178,14 +177,14 @@ class ForumKomentarModel extends Model
      */
     public function countReplies(int $parentId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(*) as count 
             FROM forum_komentar 
             WHERE parent_id = :parent_id AND deleted_at IS NULL
-        ");
+        ');
         $stmt->execute([':parent_id' => $parentId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return (int)($result['count'] ?? 0);
+        return (int) ($result['count'] ?? 0);
     }
 
     /**
@@ -218,26 +217,26 @@ class ForumKomentarModel extends Model
             $historyArray[] = [
                 'konten' => $currentKonten,
                 'edited_at' => date('Y-m-d H:i:s'),
-                'edited_by' => $editedBy
+                'edited_by' => $editedBy,
             ];
         }
 
         $newHistory = json_encode($historyArray);
 
         // Update konten and edit_history
-        $sql = "UPDATE forum_komentar 
+        $sql = 'UPDATE forum_komentar 
                 SET konten = :konten,
                     edit_history = :edit_history,
                     updated_by = :updated_by,
                     updated_at = NOW()
-                WHERE id = :id";
+                WHERE id = :id';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
             ':konten' => $newKonten,
             ':edit_history' => $newHistory,
             ':updated_by' => $editedBy,
-            ':id' => $id
+            ':id' => $id,
         ]);
     }
 }

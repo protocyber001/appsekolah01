@@ -12,7 +12,7 @@
  * - Session regenerate setelah login sukses
  * - CSRF token divalidasi di setiap POST
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../Helpers/LoginAttemptTracker.php';
 class AuthController extends Controller
@@ -21,7 +21,7 @@ class AuthController extends Controller
      * Tampilkan halaman login
      * Route: GET / atau GET /login
      * Middleware: guest (redirect ke dashboard jika sudah login)
-*/
+     */
     public function loginPage(): void
     {
         // Jika sudah login, redirect ke dashboard
@@ -45,7 +45,7 @@ class AuthController extends Controller
         }
 
         $this->view('auth/login', [
-            'title' => 'Login'
+            'title' => 'Login',
         ], ['qr-login']);
     }
 
@@ -53,7 +53,7 @@ class AuthController extends Controller
      * Proses login
      * Route: POST /login
      * Middleware: guest
-*/
+     */
     public function login(): void
     {
         // Validasi CSRF token
@@ -83,8 +83,8 @@ class AuthController extends Controller
         $lockStatus = $tracker->isLocked($email, $clientIp);
         if ($lockStatus['locked']) {
             $_SESSION['flash_error'] = 'Akun Anda terkunci akibat terlalu banyak percobaan '
-                . 'login gagal.' .
-                                       'Coba lagi setelah 15 menit atau gunakan QR Code Login.';
+                . 'login gagal.'
+                                       . 'Coba lagi setelah 15 menit atau gunakan QR Code Login.';
             // Log failed login attempt
             ActivityLogger::log(
                 'login_blocked_locked',
@@ -201,17 +201,17 @@ class AuthController extends Controller
         // Simpan data user ke session
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
-            'id'          => $user['id'],
-            'email'       => $user['email'],
-            'nama'        => $user['nama_lengkap'],
+            'id' => $user['id'],
+            'email' => $user['email'],
+            'nama' => $user['nama_lengkap'],
             'nama_lengkap' => $user['nama_lengkap'],
-            'role'        => $user['role'],
+            'role' => $user['role'],
         ];
 
         // Jika user adalah guru, cek apakah dia panitia PPDB
         if ($user['role'] === 'guru') {
             $panitiaModel = new PanitiaModel();
-            if ($panitiaModel->isPanitia((int)$user['id'])) {
+            if ($panitiaModel->isPanitia((int) $user['id'])) {
                 $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
             }
         }
@@ -246,7 +246,7 @@ class AuthController extends Controller
      * Setelah logout, user akan di-redirect ke halaman yang sedang diakses sebelum logout.
      * Contoh: logout dari /absensi/rekap → di-redirect ke /login → login → kembali ke
      * /absensi/rekap
-*/
+     */
     public function logout(): void
     {
         // Capture user data sebelum session dihapus
@@ -314,7 +314,7 @@ class AuthController extends Controller
 
         exit(json_encode([
             'success' => true,
-            'token' => $_SESSION['csrf_token']
+            'token' => $_SESSION['csrf_token'],
         ]));
     }
 
@@ -327,7 +327,7 @@ class AuthController extends Controller
      *
      * NOTE: QR login BYPASS LoginAttemptTracker lock — akun tetap bisa login via QR
      *       meskipun terkunci karena 3x gagal login manual
-*/
+     */
     public function processQr(): void
     {
         // Validasi CSRF
@@ -336,19 +336,19 @@ class AuthController extends Controller
         if (empty($token)) {
             $this->json([
                 'success' => false,
-                'message' => 'Token tidak ditemukan'
+                'message' => 'Token tidak ditemukan',
             ], 400);
             return;
         }
 
         // Get QR login model
         $qrModel = new QrLoginModel();
-// Validasi token
+        // Validasi token
         $session = $qrModel->getByToken($token);
         if (!$session) {
             $this->json([
                 'success' => false,
-                'message' => 'QR Code sudah kadaluarsa'
+                'message' => 'QR Code sudah kadaluarsa',
             ], 410);
             return;
         }
@@ -357,7 +357,7 @@ class AuthController extends Controller
         if ($session['status'] !== 'confirmed') {
             $this->json([
                 'success' => false,
-                'message' => 'QR Code belum dikonfirmasi atau sudah digunakan'
+                'message' => 'QR Code belum dikonfirmasi atau sudah digunakan',
             ], 409);
             return;
         }
@@ -369,7 +369,7 @@ class AuthController extends Controller
         if (!$user) {
             $this->json([
                 'success' => false,
-                'message' => 'User tidak ditemukan'
+                'message' => 'User tidak ditemukan',
             ], 404);
             return;
         }
@@ -378,7 +378,7 @@ class AuthController extends Controller
         if (!$user['is_active']) {
             $this->json([
                 'success' => false,
-                'message' => 'Akun Anda tidak aktif'
+                'message' => 'Akun Anda tidak aktif',
             ], 403);
             return;
         }
@@ -417,7 +417,7 @@ class AuthController extends Controller
         // Set session user (sama seperti login manual)
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user'] = [
-            'id'   => $user['id'],
+            'id' => $user['id'],
             'email' => $user['email'],
             'nama' => $user['nama_lengkap'],
             'role' => $user['role'],
@@ -426,22 +426,22 @@ class AuthController extends Controller
         // Jika user guru adalah panitia PPDB, sinkronkan ke session.
         if ($user['role'] === 'guru') {
             $panitiaModel = new PanitiaModel();
-            if ($panitiaModel->isPanitia((int)$user['id'])) {
+            if ($panitiaModel->isPanitia((int) $user['id'])) {
                 $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
             }
         }
 
         $_SESSION['last_activity'] = time();
-// Update last_login
+        // Update last_login
         $userModel->update($user['id'], ['last_login' => date('Y-m-d H:i:s')]);
-// Reset failed login attempts (bypass lock with QR)
+        // Reset failed login attempts (bypass lock with QR)
         $tracker = new LoginAttemptTracker();
         $tracker->resetAttempts($user['email'], $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-// Log QR login activity (via QR code)
+        // Log QR login activity (via QR code)
         ActivityLogger::login($user['id'], 'qr', $user['email']);
-// Mark token sebagai expired (sudah digunakan)
+        // Mark token sebagai expired (sudah digunakan)
         $qrModel->expireToken($token);
-// TODO: Log activity via activity_log table
+        // TODO: Log activity via activity_log table
         // $this->logActivity('QR_CODE_LOGIN', 'Login via QR Code', 'users', $user['id']);
 
         // Tentukan redirect URL: gunakan redirect_after_login jika ada, fallback ke dashboard
@@ -454,7 +454,7 @@ class AuthController extends Controller
         $this->json([
             'success' => true,
             'message' => 'Login berhasil via QR Code',
-            'redirect' => $redirectUrl
+            'redirect' => $redirectUrl,
         ]);
     }
 }

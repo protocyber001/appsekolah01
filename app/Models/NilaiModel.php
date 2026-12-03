@@ -52,10 +52,10 @@ class NilaiModel extends Model
 
         $stmt = $this->pdo->prepare($sql1);
         $stmt->execute([
-            ':kelas_id'        => $kelasId,
-            ':mapel_id'        => $mapelId,
+            ':kelas_id' => $kelasId,
+            ':mapel_id' => $mapelId,
             ':tahun_ajaran_ns' => $tahunAjaranId,
-            ':tahun_ajaran_sk' => $tahunAjaranId
+            ':tahun_ajaran_sk' => $tahunAjaranId,
         ]);
 
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -88,8 +88,8 @@ class NilaiModel extends Model
 
             $stmt = $this->pdo->prepare($sql2);
             $stmt->execute([
-                ':kelas_id'        => $kelasId,
-                ':mapel_id'        => $mapelId,
+                ':kelas_id' => $kelasId,
+                ':mapel_id' => $mapelId,
                 ':tahun_ajaran_ns' => $tahunAjaranId,
             ]);
 
@@ -103,21 +103,21 @@ class NilaiModel extends Model
 
             if (!isset($siswaMap[$siswaId])) {
                 $siswaMap[$siswaId] = [
-                    'siswa_id'     => $siswaId,
+                    'siswa_id' => $siswaId,
                     'nama_lengkap' => $row['nama_lengkap'],
-                    'nisn'         => $row['nisn'],
-                    'nis'          => $row['nis'],
-                    'foto'         => $row['foto'],
-                    'kkm'          => (float)($row['kkm'] ?? 0), // Simpan KKM dari SQL
-                    'nilai'        => [] // Array of jenis_nilai => nilai
+                    'nisn' => $row['nisn'],
+                    'nis' => $row['nis'],
+                    'foto' => $row['foto'],
+                    'kkm' => (float) ($row['kkm'] ?? 0), // Simpan KKM dari SQL
+                    'nilai' => [], // Array of jenis_nilai => nilai
                 ];
             }
 
             if ($row['jenis_nilai']) {
                 $siswaMap[$siswaId]['nilai'][$row['jenis_nilai']] = [
-                    'nilai_id'   => $row['nilai_id'],
-                    'nilai'      => $row['nilai'],
-                    'keterangan' => $row['keterangan']
+                    'nilai_id' => $row['nilai_id'],
+                    'nilai' => $row['nilai'],
+                    'keterangan' => $row['keterangan'],
                 ];
             }
         }
@@ -127,7 +127,7 @@ class NilaiModel extends Model
             $nilaiArray = [];
             foreach ($siswa['nilai'] as $jenis => $data) {
                 if ($data['nilai'] && $data['nilai'] > 0) {
-                    $nilaiArray[] = (float)$data['nilai'];
+                    $nilaiArray[] = (float) $data['nilai'];
                 }
             }
             $siswa['nilai_akhir'] = !empty($nilaiArray)
@@ -177,9 +177,9 @@ class NilaiModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':kelas_id'        => $kelasId,
-            ':mapel_id'        => $mapelId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':kelas_id' => $kelasId,
+            ':mapel_id' => $mapelId,
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -218,7 +218,7 @@ class NilaiModel extends Model
         $siswaList = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         // Ambil semua mapel aktif untuk tahun ajaran ini
-        $sqlMapel = "
+        $sqlMapel = '
             SELECT DISTINCT 
                 m.id AS mapel_id,
                 m.kode,
@@ -231,7 +231,7 @@ class NilaiModel extends Model
             AND m.is_active = 1
             AND jp.deleted_at IS NULL
             ORDER BY m.nama ASC
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sqlMapel);
         $stmt->execute([':kelas_id' => $kelasId, ':tahun_ajaran_id' => $tahunAjaranId]);
@@ -241,14 +241,14 @@ class NilaiModel extends Model
         $rekap = [];
         foreach ($siswaList as $siswa) {
             $siswaData = [
-                'siswa_id'     => $siswa['siswa_id'],
+                'siswa_id' => $siswa['siswa_id'],
                 'nama_lengkap' => $siswa['nama_lengkap'],
-                'nis'          => $siswa['nis'] ?? null,
-                'nisn'         => $siswa['nisn'],
-                'mapel'        => [],
-                'total_nilai'  => 0,
+                'nis' => $siswa['nis'] ?? null,
+                'nisn' => $siswa['nisn'],
+                'mapel' => [],
+                'total_nilai' => 0,
                 'jumlah_mapel' => 0,
-                'rata_rata'    => 0
+                'rata_rata' => 0,
             ];
 
             foreach ($mapelList as $mapel) {
@@ -286,7 +286,7 @@ class NilaiModel extends Model
 
         return [
             'siswa' => $rekap,
-            'mapel' => $mapelList
+            'mapel' => $mapelList,
         ];
     }
 
@@ -301,7 +301,7 @@ class NilaiModel extends Model
      */
     private function getNilaiAkhirSiswaMapel(int $siswaId, int $mapelId, int $tahunAjaranId): float
     {
-        $sql = "
+        $sql = '
             SELECT SUM(ns.nilai * (bn.bobot / 100)) AS nilai_akhir
             FROM nilai_siswa ns
             JOIN bobot_nilai bn ON bn.jenis_nilai = ns.jenis_nilai
@@ -309,13 +309,13 @@ class NilaiModel extends Model
             WHERE ns.siswa_id = :siswa_id
             AND ns.mapel_id = :mapel_id
             AND ns.tahun_ajaran_id = :tahun_ajaran_id
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':siswa_id'        => $siswaId,
-            ':mapel_id'        => $mapelId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':siswa_id' => $siswaId,
+            ':mapel_id' => $mapelId,
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
 
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -347,12 +347,12 @@ class NilaiModel extends Model
     public function getPeringkatSetingkat(int $tingkat, int $tahunAjaranId): array
     {
         // Ambil semua kelas dengan tingkat yang sama
-        $sqlKelas = "
+        $sqlKelas = '
             SELECT id 
             FROM kelas 
             WHERE tingkat = :tingkat
             AND deleted_at IS NULL
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sqlKelas);
         $stmt->execute([':tingkat' => $tingkat]);
@@ -395,7 +395,7 @@ class NilaiModel extends Model
     public function getPeringkatSiswaById(int $siswaId, int $tahunAjaranId): ?array
     {
         // Ambil kelas_id, tingkat, dan nama_kelas siswa
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT sk.kelas_id, k.tingkat, k.nama_kelas
             FROM siswa_kelas sk
             JOIN kelas k ON sk.kelas_id = k.id
@@ -403,7 +403,7 @@ class NilaiModel extends Model
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND k.deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':siswa_id' => $siswaId, ':tahun_ajaran_id' => $tahunAjaranId]);
         $kelas = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -416,7 +416,7 @@ class NilaiModel extends Model
 
         // --- Peringkat di kelas sendiri ---
         $rekapKelas = $this->getRekapNilaiKelas($kelasId, $tahunAjaranId);
-        $listKelas  = $rekapKelas['siswa'];
+        $listKelas = $rekapKelas['siswa'];
         $totalKelas = count($listKelas);
 
         $peringkatKelas = null;
@@ -424,13 +424,13 @@ class NilaiModel extends Model
         foreach ($listKelas as $s) {
             if ((int) $s['siswa_id'] === $siswaId) {
                 $peringkatKelas = (int) $s['peringkat'];
-                $rataRata       = (float) $s['rata_rata'];
+                $rataRata = (float) $s['rata_rata'];
                 break;
             }
         }
 
         // --- Peringkat setingkat (kelas paralel) ---
-        $listParalel  = $this->getPeringkatSetingkat((int) $tingkat, $tahunAjaranId);
+        $listParalel = $this->getPeringkatSetingkat((int) $tingkat, $tahunAjaranId);
         $totalParalel = count($listParalel);
 
         $peringkatParalel = null;
@@ -442,13 +442,13 @@ class NilaiModel extends Model
         }
 
         return [
-            'peringkat_kelas'   => $peringkatKelas,
-            'total_kelas'       => $totalKelas,
+            'peringkat_kelas' => $peringkatKelas,
+            'total_kelas' => $totalKelas,
             'peringkat_paralel' => $peringkatParalel,
-            'total_paralel'     => $totalParalel,
-            'rata_rata'         => $rataRata,
-            'nama_kelas'        => $kelas['nama_kelas'],
-            'tingkat'           => $tingkat,
+            'total_paralel' => $totalParalel,
+            'rata_rata' => $rataRata,
+            'nama_kelas' => $kelas['nama_kelas'],
+            'tingkat' => $tingkat,
         ];
     }
 
@@ -463,7 +463,7 @@ class NilaiModel extends Model
     public function getNilaiBySiswa(int $siswaId, int $tahunAjaranId): array
     {
         // Ambil kelas siswa
-        $sqlKelas = "
+        $sqlKelas = '
             SELECT kelas_id, tingkat
             FROM siswa_kelas sk
             JOIN kelas k ON sk.kelas_id = k.id
@@ -471,7 +471,7 @@ class NilaiModel extends Model
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND k.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sqlKelas);
         $stmt->execute([':siswa_id' => $siswaId, ':tahun_ajaran_id' => $tahunAjaranId]);
@@ -482,7 +482,7 @@ class NilaiModel extends Model
         }
 
         // Ambil semua mapel yang diajarkan di kelas ini
-        $sqlMapel = "
+        $sqlMapel = '
             SELECT DISTINCT 
                 m.id AS mapel_id,
                 m.kode,
@@ -495,31 +495,31 @@ class NilaiModel extends Model
             AND m.is_active = 1
             AND jp.deleted_at IS NULL
             ORDER BY m.nama ASC
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sqlMapel);
         $stmt->execute([
-            ':kelas_id'        => $kelasInfo['kelas_id'],
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':kelas_id' => $kelasInfo['kelas_id'],
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
         $mapelList = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         $nilai = [];
         foreach ($mapelList as $mapel) {
             // Ambil nilai detail per jenis
-            $sqlNilai = "
+            $sqlNilai = '
                 SELECT jenis_nilai, nilai, keterangan
                 FROM nilai_siswa
                 WHERE siswa_id = :siswa_id
                 AND mapel_id = :mapel_id
                 AND tahun_ajaran_id = :tahun_ajaran_id
-            ";
+            ';
 
             $stmt = $this->pdo->prepare($sqlNilai);
             $stmt->execute([
-                ':siswa_id'        => $siswaId,
-                ':mapel_id'        => $mapel['mapel_id'],
-                ':tahun_ajaran_id' => $tahunAjaranId
+                ':siswa_id' => $siswaId,
+                ':mapel_id' => $mapel['mapel_id'],
+                ':tahun_ajaran_id' => $tahunAjaranId,
             ]);
             $nilaiDetail = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -535,16 +535,16 @@ class NilaiModel extends Model
             $kkm = $kkmModel->getKkmMapel($mapel['mapel_id'], $tahunAjaranId);
 
             $nilai[] = [
-                'mapel_id'    => $mapel['mapel_id'],
-                'kode_mapel'  => $mapel['kode'],
-                'nama_mapel'  => $mapel['nama_mapel'],
-                'detail'      => $nilaiDetail,
+                'mapel_id' => $mapel['mapel_id'],
+                'kode_mapel' => $mapel['kode'],
+                'nama_mapel' => $mapel['nama_mapel'],
+                'detail' => $nilaiDetail,
                 'nilai_akhir' => $nilaiAkhir,
-                'kkm'         => $kkm,
-                'lulus'       => $nilaiAkhir >= $kkm,
-                'grade'       => $this->getNilaiGrade($nilaiAkhir),
-                'predikat'    => $this->getPredikat($this->getNilaiGrade($nilaiAkhir)),
-                'grade_class' => $this->getGradeClass($this->getNilaiGrade($nilaiAkhir))
+                'kkm' => $kkm,
+                'lulus' => $nilaiAkhir >= $kkm,
+                'grade' => $this->getNilaiGrade($nilaiAkhir),
+                'predikat' => $this->getPredikat($this->getNilaiGrade($nilaiAkhir)),
+                'grade_class' => $this->getGradeClass($this->getNilaiGrade($nilaiAkhir)),
             ];
         }
 
@@ -599,16 +599,16 @@ class NilaiModel extends Model
 
                 // Validasi range
                 if ($nilai > 100) {
-                    throw new \Exception("Nilai tidak boleh lebih dari 100");
+                    throw new \Exception('Nilai tidak boleh lebih dari 100');
                 }
 
                 $stmt->execute([
-                    ':siswa_id'        => (int) $item['siswa_id'],
-                    ':mapel_id'        => $mapelId,
+                    ':siswa_id' => (int) $item['siswa_id'],
+                    ':mapel_id' => $mapelId,
                     ':tahun_ajaran_id' => $tahunAjaranId,
-                    ':jenis_nilai'     => $item['jenis_nilai'],
-                    ':nilai'           => $nilai,
-                    ':keterangan'      => $item['keterangan'] ?? null
+                    ':jenis_nilai' => $item['jenis_nilai'],
+                    ':nilai' => $nilai,
+                    ':keterangan' => $item['keterangan'] ?? null,
                 ]);
             }
 
@@ -627,12 +627,12 @@ class NilaiModel extends Model
      */
     public function getTahunAjaranAktif()
     {
-        $stmt = $this->pdo->query("SELECT * FROM tahun_ajaran WHERE is_active = 1 LIMIT 1");
+        $stmt = $this->pdo->query('SELECT * FROM tahun_ajaran WHERE is_active = 1 LIMIT 1');
         $ta = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if (!$ta) {
             // Fallback: ambil tahun ajaran terakhir
-            $stmt = $this->pdo->query("SELECT * FROM tahun_ajaran ORDER BY id DESC LIMIT 1");
+            $stmt = $this->pdo->query('SELECT * FROM tahun_ajaran ORDER BY id DESC LIMIT 1');
             $ta = $stmt->fetch(\PDO::FETCH_ASSOC);
         }
 
@@ -662,23 +662,22 @@ class NilaiModel extends Model
     public function getSiswaIdFromUser(int $userId, string $userRole): int
     {
         if ($userRole === 'siswa') {
-            $stmt = $this->pdo->prepare("SELECT id FROM siswa WHERE user_id = :user_id LIMIT 1");
+            $stmt = $this->pdo->prepare('SELECT id FROM siswa WHERE user_id = :user_id LIMIT 1');
             $stmt->execute([':user_id' => $userId]);
             $siswa = $stmt->fetch(\PDO::FETCH_ASSOC);
             return (int) ($siswa['id'] ?? 0);
-        } else {
-            // Ortu: ambil siswa_id anak (simplified - asumsi 1 anak)
-            $stmt = $this->pdo->prepare("
+        }
+        // Ortu: ambil siswa_id anak (simplified - asumsi 1 anak)
+        $stmt = $this->pdo->prepare("
                 SELECT s.id 
                 FROM siswa s
                 JOIN users u ON s.user_id = u.id
                 WHERE u.id = :user_id OR u.email LIKE CONCAT('%', :user_id, '%')
                 LIMIT 1
             ");
-            $stmt->execute([':user_id' => $userId]);
-            $siswa = $stmt->fetch(\PDO::FETCH_ASSOC);
-            return (int) ($siswa['id'] ?? 0);
-        }
+        $stmt->execute([':user_id' => $userId]);
+        $siswa = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return (int) ($siswa['id'] ?? 0);
     }
 
     /**
@@ -691,7 +690,7 @@ class NilaiModel extends Model
      */
     public function getKelasInfoBySiswa(int $siswaId, int $tahunAjaranId)
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT k.nama_kelas, k.tingkat
             FROM siswa_kelas sk
             JOIN kelas k ON sk.kelas_id = k.id
@@ -699,7 +698,7 @@ class NilaiModel extends Model
             AND sk.tahun_ajaran_id = :tahun_ajaran_id
             AND k.deleted_at IS NULL
             LIMIT 1
-        ");
+        ');
         $stmt->execute([':siswa_id' => $siswaId, ':tahun_ajaran_id' => $tahunAjaranId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
     }
@@ -727,9 +726,8 @@ class NilaiModel extends Model
             return 'C';
         } elseif ($nilai >= 55) {
             return 'D';
-        } else {
-            return 'E';
         }
+        return 'E';
     }
 
     /**
@@ -746,7 +744,7 @@ class NilaiModel extends Model
             'B' => 'Baik',
             'C' => 'Cukup',
             'D' => 'Kurang',
-            'E' => 'Sangat Kurang'
+            'E' => 'Sangat Kurang',
         ];
         return $predikat[$grade] ?? 'Tidak Ada';
     }
@@ -765,7 +763,7 @@ class NilaiModel extends Model
             'B' => 'badge-info',       // Biru
             'C' => 'badge-warning',    // Kuning
             'D' => 'badge-orange',     // Orange
-            'E' => 'badge-danger'      // Merah
+            'E' => 'badge-danger',      // Merah
         ];
         return $class[$grade] ?? 'badge-secondary';
     }

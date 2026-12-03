@@ -1,10 +1,10 @@
-﻿<?php
+<?php
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  * View: pengumuman/create.php — Form Buat Pengumuman Baru
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 $activePage = 'pengumuman';
@@ -27,12 +27,12 @@ $activePage = 'pengumuman';
     <div class="card">
         <div class="card-body">
             <form id="form-pengumuman" 
-                  data-action="<?= url('/pengumuman/tambah') ?>"
+                  data-action="<?= url('/pengumuman/tambah'); ?>"
                   data-method="POST"
                   enctype="multipart/form-data">
                 
                 <!-- CSRF Token -->
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
                 <!-- Judul -->
                 <div class="mb-3">
@@ -86,8 +86,8 @@ $activePage = 'pengumuman';
                             <option value="">-- Pilih Kelas --</option>
                             <?php foreach ($kelas as $k) :
                                 ?>
-                                <option value="<?= $k['id'] ?>">
-                                    <?= htmlspecialchars($k['nama_kelas']) ?>
+                                <option value="<?= $k['id']; ?>">
+                                    <?= htmlspecialchars($k['nama_kelas']); ?>
                                 </option>
                                 <?php
                             endforeach; ?>
@@ -104,7 +104,7 @@ $activePage = 'pengumuman';
                                id="tanggal_publish" 
                                name="tanggal_publish" 
                                class="form-control"
-                               value="<?= date('Y-m-d\TH:i') ?>"
+                               value="<?= date('Y-m-d\TH:i'); ?>"
                                required>
                         <small class="form-text text-muted" id="err-tanggal_publish"></small>
                     </div>

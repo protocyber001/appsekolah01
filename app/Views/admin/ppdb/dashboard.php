@@ -2,7 +2,7 @@
 /**
  * View: Dashboard Analytics PPDB
  * Path: app/Views/admin/ppdb/dashboard.php
- * 
+ *
  * Menampilkan statistik dan analitik PPDB:
  * - Jumlah pengunjung unik
  * - Jumlah pendaftar unik (breakdown gender)
@@ -23,19 +23,19 @@
                 Dashboard Analytics PPDB
             </h2>
             <p class="text-muted small">
-                Periode PPDB: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-') ?></strong>
-                (<?= htmlspecialchars($seleksi['tanggal_mulai'] ?? '-') ?> s/d <?= htmlspecialchars($seleksi['tanggal_selesai'] ?? '-') ?>)
-                — Tahun Ajaran Tujuan: <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? '-') ?></strong>
+                Periode PPDB: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-'); ?></strong>
+                (<?= htmlspecialchars($seleksi['tanggal_mulai'] ?? '-'); ?> s/d <?= htmlspecialchars($seleksi['tanggal_selesai'] ?? '-'); ?>)
+                — Tahun Ajaran Tujuan: <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? '-'); ?></strong>
             </p>
         </div>
         <div class="col-md-4">
-            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/dashboard')) ?>" class="mt-2 mt-md-0">
+            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/dashboard')); ?>" class="mt-2 mt-md-0">
                 <label for="seleksi_id" class="form-label small text-muted mb-1">Periode PPDB</label>
                 <select id="seleksi_id" name="seleksi_id" class="form-select form-select-sm" onchange="this.form.submit()">
                     <?php foreach (($seleksiList ?? []) as $s): ?>
-                        <option value="<?= (int)$s['id'] ?>" <?= ((int)($seleksi['id'] ?? 0) === (int)$s['id']) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars((string)($s['nama'] ?? ('Periode #' . (int)$s['id']))) ?>
-                            — <?= htmlspecialchars((string)($s['tanggal_mulai'] ?? '-')) ?> s/d <?= htmlspecialchars((string)($s['tanggal_selesai'] ?? '-')) ?>
+                        <option value="<?= (int) $s['id']; ?>" <?= ((int) ($seleksi['id'] ?? 0) === (int) $s['id']) ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars((string) ($s['nama'] ?? ('Periode #' . (int) $s['id']))); ?>
+                            — <?= htmlspecialchars((string) ($s['tanggal_mulai'] ?? '-')); ?> s/d <?= htmlspecialchars((string) ($s['tanggal_selesai'] ?? '-')); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -52,7 +52,7 @@
                         <div class="col">
                             <span class="text-muted small fw-bold text-uppercase">Pengunjung Unik</span>
                             <span class="h2 fw-bold d-block mt-2">
-                                <?= number_format($analytics['unique_visitors'] ?? 0) ?>
+                                <?= number_format($analytics['unique_visitors'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="col-auto">
@@ -69,12 +69,12 @@
 
     <!-- Row 1: Statistik Dasar -->
     <?php
-        $totalPendaftar = (int)($analytics['unique_registrants']['total'] ?? 0);
-        $totalVerified = (int)($analytics['verified']['total'] ?? 0);
-        $totalWithLogin = (int)($analytics['with_login']['total'] ?? 0);
-        $totalUnverified = max(0, $totalPendaftar - $totalVerified);
-        $totalNeverLogin = max(0, $totalPendaftar - $totalWithLogin);
-    ?>
+        $totalPendaftar = (int) ($analytics['unique_registrants']['total'] ?? 0);
+$totalVerified = (int) ($analytics['verified']['total'] ?? 0);
+$totalWithLogin = (int) ($analytics['with_login']['total'] ?? 0);
+$totalUnverified = max(0, $totalPendaftar - $totalVerified);
+$totalNeverLogin = max(0, $totalPendaftar - $totalWithLogin);
+?>
     <div class="row mb-4">
         <!-- Pendaftar Unik -->
         <div class="col-md-4">
@@ -87,7 +87,7 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Pendaftar</span>
                             <span class="text-primary fw-bold">
-                                <?= number_format($analytics['unique_registrants']['total'] ?? 0) ?>
+                                <?= number_format($analytics['unique_registrants']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
@@ -100,7 +100,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['unique_registrants']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['unique_registrants']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -109,7 +109,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['unique_registrants']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['unique_registrants']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -126,7 +126,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Email Terverifikasi</h6>
                         <?php if ($totalUnverified > 0): ?>
-                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&email_filter=unverified') ?>"
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&email_filter=unverified'); ?>"
                            class="btn btn-light btn-sm py-0 px-2"
                            title="Lihat daftar pendaftar yang emailnya belum terverifikasi">
                             <i class="fas fa-list-ul me-1"></i>List
@@ -139,11 +139,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Verified</span>
                             <span class="text-success fw-bold">
-                                <?= number_format($analytics['verified']['total'] ?? 0) ?>
+                                <?= number_format($analytics['verified']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
-                            <div class="progress-bar bg-success" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['verified']['total'] / $analytics['unique_registrants']['total']) * 100) : 0 ?>%;"></div>
+                            <div class="progress-bar bg-success" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['verified']['total'] / $analytics['unique_registrants']['total']) * 100) : 0; ?>%;"></div>
                         </div>
                     </div>
                     <hr />
@@ -152,7 +152,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['verified']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['verified']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -161,7 +161,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['verified']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['verified']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -178,7 +178,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Pernah Login</h6>
                         <?php if ($totalNeverLogin > 0): ?>
-                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&login_filter=never_login') ?>"
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&login_filter=never_login'); ?>"
                            class="btn btn-light btn-sm py-0 px-2"
                            title="Lihat daftar pendaftar yang belum pernah login">
                             <i class="fas fa-list-ul me-1"></i>List
@@ -191,11 +191,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Login</span>
                             <span class="text-warning fw-bold">
-                                <?= number_format($analytics['with_login']['total'] ?? 0) ?>
+                                <?= number_format($analytics['with_login']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
-                            <div class="progress-bar bg-warning" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['with_login']['total'] / $analytics['unique_registrants']['total']) * 100) : 0 ?>%;"></div>
+                            <div class="progress-bar bg-warning" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['with_login']['total'] / $analytics['unique_registrants']['total']) * 100) : 0; ?>%;"></div>
                         </div>
                     </div>
                     <hr />
@@ -204,7 +204,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['with_login']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['with_login']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -213,7 +213,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['with_login']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['with_login']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -232,8 +232,8 @@
                 <div class="card-header bg-danger text-white py-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Berkas Belum Lengkap</h6>
-                        <?php if ((int)($analytics['incomplete_berkas']['total'] ?? 0) > 0): ?>
-                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=incomplete') ?>"
+                        <?php if ((int) ($analytics['incomplete_berkas']['total'] ?? 0) > 0): ?>
+                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&berkas_filter=incomplete'); ?>"
                            class="btn btn-light btn-sm py-0 px-2"
                            title="Lihat daftar pendaftar berkas belum lengkap">
                             <i class="fas fa-list-ul me-1"></i>List
@@ -246,11 +246,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Incompleted</span>
                             <span class="text-danger fw-bold">
-                                <?= number_format($analytics['incomplete_berkas']['total'] ?? 0) ?>
+                                <?= number_format($analytics['incomplete_berkas']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
-                            <div class="progress-bar bg-danger" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['incomplete_berkas']['total'] / $analytics['unique_registrants']['total']) * 100) : 0 ?>%;"></div>
+                            <div class="progress-bar bg-danger" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['incomplete_berkas']['total'] / $analytics['unique_registrants']['total']) * 100) : 0; ?>%;"></div>
                         </div>
                     </div>
                     <hr />
@@ -259,7 +259,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['incomplete_berkas']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['incomplete_berkas']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -268,7 +268,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['incomplete_berkas']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['incomplete_berkas']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -284,8 +284,8 @@
                 <div class="card-header bg-warning text-white py-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Berkas Lengkap & Belum Terverifikasi</h6>
-                        <?php if ((int)($analytics['uploaded_not_verified']['total'] ?? 0) > 0): ?>
-                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified') ?>"
+                        <?php if ((int) ($analytics['uploaded_not_verified']['total'] ?? 0) > 0): ?>
+                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified'); ?>"
                            class="btn btn-light btn-sm py-0 px-2"
                            title="Lihat daftar pendaftar berkas lengkap namun belum terverifikasi">
                             <i class="fas fa-list-ul me-1"></i>List
@@ -298,11 +298,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Pending</span>
                             <span class="text-warning fw-bold">
-                                <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0) ?>
+                                <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
-                            <div class="progress-bar bg-warning" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['uploaded_not_verified']['total'] / $analytics['unique_registrants']['total']) * 100) : 0 ?>%;"></div>
+                            <div class="progress-bar bg-warning" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['uploaded_not_verified']['total'] / $analytics['unique_registrants']['total']) * 100) : 0; ?>%;"></div>
                         </div>
                     </div>
                     <hr />
@@ -311,7 +311,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['uploaded_not_verified']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['uploaded_not_verified']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -320,7 +320,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['uploaded_not_verified']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['uploaded_not_verified']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -341,11 +341,11 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold">Total Completed</span>
                             <span class="text-success fw-bold">
-                                <?= number_format($analytics['complete_berkas']['total'] ?? 0) ?>
+                                <?= number_format($analytics['complete_berkas']['total'] ?? 0); ?>
                             </span>
                         </div>
                         <div class="progress" style="height: 5px;">
-                            <div class="progress-bar bg-success" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['complete_berkas']['total'] / $analytics['unique_registrants']['total']) * 100) : 0 ?>%;"></div>
+                            <div class="progress-bar bg-success" style="width: <?= ($analytics['unique_registrants']['total'] > 0) ? (($analytics['complete_berkas']['total'] / $analytics['unique_registrants']['total']) * 100) : 0; ?>%;"></div>
                         </div>
                     </div>
                     <hr />
@@ -354,7 +354,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-male text-info"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['complete_berkas']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['complete_berkas']['laki'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Laki-laki</small>
                             </div>
@@ -363,7 +363,7 @@
                             <div class="mb-2">
                                 <i class="fas fa-female text-danger"></i>
                                 <div class="fw-bold text-dark">
-                                    <?= number_format($analytics['complete_berkas']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['complete_berkas']['perempuan'] ?? 0); ?>
                                 </div>
                                 <small class="text-muted">Perempuan</small>
                             </div>
@@ -395,97 +395,97 @@
                             <tr>
                                 <td><strong>Pendaftar Unik</strong></td>
                                 <td class="text-center fw-bold text-primary">
-                                    <?= number_format($analytics['unique_registrants']['total'] ?? 0) ?>
+                                    <?= number_format($analytics['unique_registrants']['total'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['unique_registrants']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['unique_registrants']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['unique_registrants']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['unique_registrants']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td><strong>Email Terverifikasi</strong></td>
                                 <td class="text-center fw-bold text-success">
-                                    <?= number_format($analytics['verified']['total'] ?? 0) ?>
+                                    <?= number_format($analytics['verified']['total'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['verified']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['verified']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['verified']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['verified']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td><strong>Pernah Login</strong></td>
                                 <td class="text-center fw-bold text-warning">
-                                    <?= number_format($analytics['with_login']['total'] ?? 0) ?>
+                                    <?= number_format($analytics['with_login']['total'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['with_login']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['with_login']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['with_login']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['with_login']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                             <tr class="table-secondary">
                                 <td><strong>Masih Draft</strong></td>
                                 <td class="text-center fw-bold">
-                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&status=draft') ?>"
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&status=draft'); ?>"
                                        class="text-decoration-none fw-bold"
                                        title="Lihat daftar pendaftar dengan status draft">
-                                        <?= number_format((int)($analytics['draft']['total'] ?? 0)) ?>
+                                        <?= number_format((int) ($analytics['draft']['total'] ?? 0)); ?>
                                     </a>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format((int)($analytics['draft']['laki'] ?? 0)) ?>
+                                    <?= number_format((int) ($analytics['draft']['laki'] ?? 0)); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format((int)($analytics['draft']['perempuan'] ?? 0)) ?>
+                                    <?= number_format((int) ($analytics['draft']['perempuan'] ?? 0)); ?>
                                 </td>
                             </tr>
                             <tr class="table-danger">
                                 <td><strong>Berkas Belum Lengkap</strong></td>
                                 <td class="text-center fw-bold">
-                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=incomplete') ?>"
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&berkas_filter=incomplete'); ?>"
                                        class="text-decoration-none fw-bold"
                                        title="Lihat daftar pendaftar berkas belum lengkap">
-                                        <?= number_format($analytics['incomplete_berkas']['total'] ?? 0) ?>
+                                        <?= number_format($analytics['incomplete_berkas']['total'] ?? 0); ?>
                                     </a>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['incomplete_berkas']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['incomplete_berkas']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['incomplete_berkas']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['incomplete_berkas']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                             <tr class="table-warning">
                                 <td><strong>Berkas Lengkap & Belum Terverifikasi</strong></td>
                                 <td class="text-center fw-bold">
-                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified') ?>"
+                                                <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&berkas_filter=uploaded_not_verified'); ?>"
                                        class="text-decoration-none fw-bold"
                                        title="Lihat daftar pendaftar berkas lengkap namun belum terverifikasi">
-                                        <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0) ?>
+                                        <?= number_format($analytics['uploaded_not_verified']['total'] ?? 0); ?>
                                     </a>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['uploaded_not_verified']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['uploaded_not_verified']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['uploaded_not_verified']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['uploaded_not_verified']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                             <tr class="table-success">
                                 <td><strong>Berkas Lengkap & Terverifikasi</strong></td>
                                 <td class="text-center fw-bold">
-                                    <?= number_format($analytics['complete_berkas']['total'] ?? 0) ?>
+                                    <?= number_format($analytics['complete_berkas']['total'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['complete_berkas']['laki'] ?? 0) ?>
+                                    <?= number_format($analytics['complete_berkas']['laki'] ?? 0); ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= number_format($analytics['complete_berkas']['perempuan'] ?? 0) ?>
+                                    <?= number_format($analytics['complete_berkas']['perempuan'] ?? 0); ?>
                                 </td>
                             </tr>
                         </tbody>
@@ -497,11 +497,11 @@
 
     <!-- Berkas Terverifikasi: Lusa, Kemarin, Hari Ini -->
     <?php
-        $bbd = $dailyTrends['berkas_by_day'] ?? ['dates' => [], 'rows' => [], 'totals' => []];
-        $bbdDates   = $bbd['dates']  ?? [];
-        $bbdRows    = $bbd['rows']   ?? [];
-        $bbdTotals  = $bbd['totals'] ?? [];
-    ?>
+    $bbd = $dailyTrends['berkas_by_day'] ?? ['dates' => [], 'rows' => [], 'totals' => []];
+$bbdDates = $bbd['dates'] ?? [];
+$bbdRows = $bbd['rows'] ?? [];
+$bbdTotals = $bbd['totals'] ?? [];
+?>
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
@@ -523,15 +523,15 @@
                                 <th>Jenis Berkas</th>
                                 <th class="text-center">
                                     Lusa<br>
-                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['lusa'] ?? '') ?></small>
+                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['lusa'] ?? ''); ?></small>
                                 </th>
                                 <th class="text-center">
                                     Kemarin<br>
-                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['kemarin'] ?? '') ?></small>
+                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['kemarin'] ?? ''); ?></small>
                                 </th>
                                 <th class="text-center">
                                     Hari Ini<br>
-                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['hari_ini'] ?? '') ?></small>
+                                    <small class="text-muted fw-normal"><?= htmlspecialchars($bbdDates['hari_ini'] ?? ''); ?></small>
                                 </th>
                                 <th class="text-center">Total 3 Hari</th>
                             </tr>
@@ -539,18 +539,18 @@
                         <tbody>
                             <?php foreach ($bbdRows as $r): ?>
                             <tr>
-                                <td><?= htmlspecialchars($r['label']) ?></td>
-                                <td class="text-center <?= $r['lusa'] > 0 ? 'fw-bold text-success' : 'text-muted' ?>">
-                                    <?= $r['lusa'] > 0 ? number_format($r['lusa']) : '<span class="opacity-50">—</span>' ?>
+                                <td><?= htmlspecialchars($r['label']); ?></td>
+                                <td class="text-center <?= $r['lusa'] > 0 ? 'fw-bold text-success' : 'text-muted'; ?>">
+                                    <?= $r['lusa'] > 0 ? number_format($r['lusa']) : '<span class="opacity-50">—</span>'; ?>
                                 </td>
-                                <td class="text-center <?= $r['kemarin'] > 0 ? 'fw-bold text-success' : 'text-muted' ?>">
-                                    <?= $r['kemarin'] > 0 ? number_format($r['kemarin']) : '<span class="opacity-50">—</span>' ?>
+                                <td class="text-center <?= $r['kemarin'] > 0 ? 'fw-bold text-success' : 'text-muted'; ?>">
+                                    <?= $r['kemarin'] > 0 ? number_format($r['kemarin']) : '<span class="opacity-50">—</span>'; ?>
                                 </td>
-                                <td class="text-center <?= $r['hari_ini'] > 0 ? 'fw-bold text-primary' : 'text-muted' ?>">
-                                    <?= $r['hari_ini'] > 0 ? number_format($r['hari_ini']) : '<span class="opacity-50">—</span>' ?>
+                                <td class="text-center <?= $r['hari_ini'] > 0 ? 'fw-bold text-primary' : 'text-muted'; ?>">
+                                    <?= $r['hari_ini'] > 0 ? number_format($r['hari_ini']) : '<span class="opacity-50">—</span>'; ?>
                                 </td>
                                 <td class="text-center fw-bold">
-                                    <?= number_format($r['lusa'] + $r['kemarin'] + $r['hari_ini']) ?>
+                                    <?= number_format($r['lusa'] + $r['kemarin'] + $r['hari_ini']); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -558,11 +558,11 @@
                         <tfoot class="table-secondary">
                             <tr class="fw-bold">
                                 <td>Total Semua Jenis</td>
-                                <td class="text-center"><?= number_format($bbdTotals['lusa'] ?? 0) ?></td>
-                                <td class="text-center"><?= number_format($bbdTotals['kemarin'] ?? 0) ?></td>
-                                <td class="text-center text-primary"><?= number_format($bbdTotals['hari_ini'] ?? 0) ?></td>
+                                <td class="text-center"><?= number_format($bbdTotals['lusa'] ?? 0); ?></td>
+                                <td class="text-center"><?= number_format($bbdTotals['kemarin'] ?? 0); ?></td>
+                                <td class="text-center text-primary"><?= number_format($bbdTotals['hari_ini'] ?? 0); ?></td>
                                 <td class="text-center">
-                                    <?= number_format(($bbdTotals['lusa'] ?? 0) + ($bbdTotals['kemarin'] ?? 0) + ($bbdTotals['hari_ini'] ?? 0)) ?>
+                                    <?= number_format(($bbdTotals['lusa'] ?? 0) + ($bbdTotals['kemarin'] ?? 0) + ($bbdTotals['hari_ini'] ?? 0)); ?>
                                 </td>
                             </tr>
                         </tfoot>
@@ -574,10 +574,10 @@
 
     <!-- Akumulasi Berkas Terverifikasi Mulai Awal Periode -->
     <?php
-        $accum = $dailyTrends['accumulation'] ?? ['rows' => [], 'totals' => []];
-        $accumRows = $accum['rows'] ?? [];
-        $accumTotals = $accum['totals'] ?? [];
-    ?>
+    $accum = $dailyTrends['accumulation'] ?? ['rows' => [], 'totals' => []];
+$accumRows = $accum['rows'] ?? [];
+$accumTotals = $accum['totals'] ?? [];
+?>
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
@@ -608,24 +608,24 @@
                             <tr>
                                 <td>
                                     <?php if ($r['percent'] < 100 && $r['total_berkas'] > 0): ?>
-                                                     <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0) . '&jenis_berkas_pending=' . urlencode($r['jenis'])) ?>" 
+                                                     <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0) . '&jenis_berkas_pending=' . urlencode($r['jenis'])); ?>" 
                                            class="btn btn-sm btn-outline-warning text-decoration-none">
-                                            <i class="fas fa-search me-1"></i><?= htmlspecialchars($r['label']) ?>
+                                            <i class="fas fa-search me-1"></i><?= htmlspecialchars($r['label']); ?>
                                         </a>
                                     <?php else: ?>
-                                        <strong><?= htmlspecialchars($r['label']) ?></strong>
+                                        <strong><?= htmlspecialchars($r['label']); ?></strong>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= $r['total_berkas'] > 0 ? number_format($r['total_berkas']) : '<span class="text-muted">—</span>' ?>
+                                    <?= $r['total_berkas'] > 0 ? number_format($r['total_berkas']) : '<span class="text-muted">—</span>'; ?>
                                 </td>
-                                <td class="text-center <?= $r['verified_count'] > 0 ? 'fw-bold text-success' : 'text-muted' ?>">
-                                    <?= $r['verified_count'] > 0 ? number_format($r['verified_count']) : '<span class="opacity-50">—</span>' ?>
+                                <td class="text-center <?= $r['verified_count'] > 0 ? 'fw-bold text-success' : 'text-muted'; ?>">
+                                    <?= $r['verified_count'] > 0 ? number_format($r['verified_count']) : '<span class="opacity-50">—</span>'; ?>
                                 </td>
                                 <td class="text-center">
                                     <?php if ($r['total_berkas'] > 0): ?>
-                                        <span class="fw-semibold <?= $r['percent'] >= 75 ? 'text-success' : ($r['percent'] >= 50 ? 'text-warning' : 'text-danger') ?>">
-                                            <?= number_format($r['percent'], 1) ?>%
+                                        <span class="fw-semibold <?= $r['percent'] >= 75 ? 'text-success' : ($r['percent'] >= 50 ? 'text-warning' : 'text-danger'); ?>">
+                                            <?= number_format($r['percent'], 1); ?>%
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
@@ -633,11 +633,11 @@
                                 </td>
                                 <td>
                                     <div class="progress" style="height: 18px;">
-                                        <div class="progress-bar <?= $r['percent'] >= 75 ? 'bg-success' : ($r['percent'] >= 50 ? 'bg-warning' : 'bg-danger') ?>" 
-                                             style="width: <?= $r['percent'] ?>%; position: relative;">
+                                        <div class="progress-bar <?= $r['percent'] >= 75 ? 'bg-success' : ($r['percent'] >= 50 ? 'bg-warning' : 'bg-danger'); ?>" 
+                                             style="width: <?= $r['percent']; ?>%; position: relative;">
                                             <?php if ($r['percent'] >= 15): ?>
                                                 <span class="small text-white fw-bold" style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); white-space: nowrap;">
-                                                    <?= number_format($r['percent'], 0) ?>%
+                                                    <?= number_format($r['percent'], 0); ?>%
                                                 </span>
                                             <?php endif; ?>
                                         </div>
@@ -650,21 +650,21 @@
                             <tr class="fw-bold">
                                 <td>Total Semua Jenis</td>
                                 <td class="text-center">
-                                    <?= $accumTotals['total_berkas'] > 0 ? number_format($accumTotals['total_berkas']) : '<span class="text-muted">—</span>' ?>
+                                    <?= $accumTotals['total_berkas'] > 0 ? number_format($accumTotals['total_berkas']) : '<span class="text-muted">—</span>'; ?>
                                 </td>
                                 <td class="text-center text-success">
-                                    <?= $accumTotals['verified_count'] > 0 ? number_format($accumTotals['verified_count']) : '<span class="text-muted">—</span>' ?>
+                                    <?= $accumTotals['verified_count'] > 0 ? number_format($accumTotals['verified_count']) : '<span class="text-muted">—</span>'; ?>
                                 </td>
                                 <td class="text-center">
-                                    <span class="fw-semibold <?= $accumTotals['percent'] >= 75 ? 'text-success' : ($accumTotals['percent'] >= 50 ? 'text-warning' : 'text-danger') ?>">
-                                        <?= number_format($accumTotals['percent'], 1) ?>%
+                                    <span class="fw-semibold <?= $accumTotals['percent'] >= 75 ? 'text-success' : ($accumTotals['percent'] >= 50 ? 'text-warning' : 'text-danger'); ?>">
+                                        <?= number_format($accumTotals['percent'], 1); ?>%
                                     </span>
                                 </td>
                                 <td>
                                     <div class="progress" style="height: 22px;">
-                                        <div class="progress-bar bg-info" style="width: <?= $accumTotals['percent'] ?>%; position: relative;">
+                                        <div class="progress-bar bg-info" style="width: <?= $accumTotals['percent']; ?>%; position: relative;">
                                             <span class="small text-white fw-bold" style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); white-space: nowrap;">
-                                                <?= number_format($accumTotals['percent'], 1) ?>%
+                                                <?= number_format($accumTotals['percent'], 1); ?>%
                                             </span>
                                         </div>
                                     </div>
@@ -679,10 +679,10 @@
 
     <!-- Statistik Pendaftar yang Mengupload Berkas Prestasi -->
     <?php
-        $prestasi = $dailyTrends['prestasi_stats'] ?? ['rows' => [], 'totals' => []];
-        $prestasiRows = $prestasi['rows'] ?? [];
-        $prestasiTotals = $prestasi['totals'] ?? [];
-    ?>
+    $prestasi = $dailyTrends['prestasi_stats'] ?? ['rows' => [], 'totals' => []];
+$prestasiRows = $prestasi['rows'] ?? [];
+$prestasiTotals = $prestasi['totals'] ?? [];
+?>
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
@@ -717,11 +717,11 @@
                         <tbody>
                             <?php foreach ($prestasiRows as $p): ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($p['label']) ?></strong></td>
+                                <td><strong><?= htmlspecialchars($p['label']); ?></strong></td>
                                 <td class="text-center">
                                     <?php if ($p['pending'] > 0): ?>
                                         <span class="badge bg-warning text-dark fw-semibold">
-                                            <?= number_format($p['pending']) ?>
+                                            <?= number_format($p['pending']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted opacity-50">—</span>
@@ -730,7 +730,7 @@
                                 <td class="text-center">
                                     <?php if ($p['verified'] > 0): ?>
                                         <span class="badge bg-success fw-semibold">
-                                            <?= number_format($p['verified']) ?>
+                                            <?= number_format($p['verified']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted opacity-50">—</span>
@@ -739,14 +739,14 @@
                                 <td class="text-center">
                                     <?php if ($p['rejected'] > 0): ?>
                                         <span class="badge bg-danger fw-semibold">
-                                            <?= number_format($p['rejected']) ?>
+                                            <?= number_format($p['rejected']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted opacity-50">—</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center fw-bold">
-                                    <?= $p['total'] > 0 ? number_format($p['total']) : '<span class="text-muted">—</span>' ?>
+                                    <?= $p['total'] > 0 ? number_format($p['total']) : '<span class="text-muted">—</span>'; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -757,7 +757,7 @@
                                 <td class="text-center">
                                     <?php if ($prestasiTotals['pending'] > 0): ?>
                                         <span class="badge bg-warning text-dark" style="font-size: 0.95em;">
-                                            <?= number_format($prestasiTotals['pending']) ?>
+                                            <?= number_format($prestasiTotals['pending']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
@@ -766,7 +766,7 @@
                                 <td class="text-center">
                                     <?php if ($prestasiTotals['verified'] > 0): ?>
                                         <span class="badge bg-success" style="font-size: 0.95em;">
-                                            <?= number_format($prestasiTotals['verified']) ?>
+                                            <?= number_format($prestasiTotals['verified']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
@@ -775,14 +775,14 @@
                                 <td class="text-center">
                                     <?php if ($prestasiTotals['rejected'] > 0): ?>
                                         <span class="badge bg-danger" style="font-size: 0.95em;">
-                                            <?= number_format($prestasiTotals['rejected']) ?>
+                                            <?= number_format($prestasiTotals['rejected']); ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">
-                                    <?= $prestasiTotals['total'] > 0 ? number_format($prestasiTotals['total']) : '<span class="text-muted">—</span>' ?>
+                                    <?= $prestasiTotals['total'] > 0 ? number_format($prestasiTotals['total']) : '<span class="text-muted">—</span>'; ?>
                                 </td>
                             </tr>
                         </tfoot>
@@ -892,13 +892,13 @@
     <!-- Model 1: Provinsi Tempat Lahir                             -->
     <!-- ============================================================ -->
     <?php
-        $distribusiProvinsi = $distribusiProvinsi ?? [];
-        $dpLabels    = array_column($distribusiProvinsi, 'provinsi');
-        $dpTotal     = array_map('intval', array_column($distribusiProvinsi, 'total'));
-        $dpLaki      = array_map('intval', array_column($distribusiProvinsi, 'laki'));
-        $dpPerempuan = array_map('intval', array_column($distribusiProvinsi, 'perempuan'));
-        $dpGrandTotal = array_sum($dpTotal);
-    ?>
+    $distribusiProvinsi = $distribusiProvinsi ?? [];
+$dpLabels = array_column($distribusiProvinsi, 'provinsi');
+$dpTotal = array_map('intval', array_column($distribusiProvinsi, 'total'));
+$dpLaki = array_map('intval', array_column($distribusiProvinsi, 'laki'));
+$dpPerempuan = array_map('intval', array_column($distribusiProvinsi, 'perempuan'));
+$dpGrandTotal = array_sum($dpTotal);
+?>
 
     <div class="row mb-5">
         <div class="col-12">
@@ -932,17 +932,17 @@
                             <?php foreach ($distribusiProvinsi as $i => $dp): ?>
                             <?php $pct = $dpGrandTotal > 0 ? round($dp['total'] / $dpGrandTotal * 100, 1) : 0; ?>
                             <tr>
-                                <td class="ps-3 text-muted small"><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($dp['provinsi']) ?></td>
-                                <td class="text-center text-primary"><?= (int)$dp['laki'] ?></td>
-                                <td class="text-center text-danger"><?= (int)$dp['perempuan'] ?></td>
-                                <td class="text-center fw-bold"><?= (int)$dp['total'] ?></td>
+                                <td class="ps-3 text-muted small"><?= $i + 1; ?></td>
+                                <td class="fw-semibold"><?= htmlspecialchars($dp['provinsi']); ?></td>
+                                <td class="text-center text-primary"><?= (int) $dp['laki']; ?></td>
+                                <td class="text-center text-danger"><?= (int) $dp['perempuan']; ?></td>
+                                <td class="text-center fw-bold"><?= (int) $dp['total']; ?></td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center gap-1">
                                         <div class="progress flex-grow-1" style="height:6px;">
-                                            <div class="progress-bar bg-info" style="width:<?= $pct ?>%"></div>
+                                            <div class="progress-bar bg-info" style="width:<?= $pct; ?>%"></div>
                                         </div>
-                                        <span class="small text-muted" style="min-width:36px"><?= $pct ?>%</span>
+                                        <span class="small text-muted" style="min-width:36px"><?= $pct; ?>%</span>
                                     </div>
                                 </td>
                             </tr>
@@ -954,9 +954,9 @@
                         <tfoot class="table-secondary">
                             <tr class="fw-bold">
                                 <td colspan="2" class="ps-3">TOTAL</td>
-                                <td class="text-center text-primary"><?= array_sum($dpLaki) ?></td>
-                                <td class="text-center text-danger"><?= array_sum($dpPerempuan) ?></td>
-                                <td class="text-center"><?= $dpGrandTotal ?></td>
+                                <td class="text-center text-primary"><?= array_sum($dpLaki); ?></td>
+                                <td class="text-center text-danger"><?= array_sum($dpPerempuan); ?></td>
+                                <td class="text-center"><?= $dpGrandTotal; ?></td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -982,14 +982,14 @@
     <!-- Model 1b: Kabupaten/Kota Tempat Lahir                      -->
     <!-- ============================================================ -->
     <?php
-        $distribusiKabupatenLahir = $distribusiKabupatenLahir ?? [];
-        $dklLabels    = array_column($distribusiKabupatenLahir, 'kabupaten');
-        $dklProvinsi  = array_column($distribusiKabupatenLahir, 'provinsi');
-        $dklTotal     = array_map('intval', array_column($distribusiKabupatenLahir, 'total'));
-        $dklLaki      = array_map('intval', array_column($distribusiKabupatenLahir, 'laki'));
-        $dklPerempuan = array_map('intval', array_column($distribusiKabupatenLahir, 'perempuan'));
-        $dklGrandTotal = array_sum($dklTotal);
-    ?>
+    $distribusiKabupatenLahir = $distribusiKabupatenLahir ?? [];
+$dklLabels = array_column($distribusiKabupatenLahir, 'kabupaten');
+$dklProvinsi = array_column($distribusiKabupatenLahir, 'provinsi');
+$dklTotal = array_map('intval', array_column($distribusiKabupatenLahir, 'total'));
+$dklLaki = array_map('intval', array_column($distribusiKabupatenLahir, 'laki'));
+$dklPerempuan = array_map('intval', array_column($distribusiKabupatenLahir, 'perempuan'));
+$dklGrandTotal = array_sum($dklTotal);
+?>
 
     <div class="row mb-5 mt-3">
         <div class="col-12">
@@ -1024,18 +1024,18 @@
                             <?php foreach ($distribusiKabupatenLahir as $i => $dkl): ?>
                             <?php $pct = $dklGrandTotal > 0 ? round($dkl['total'] / $dklGrandTotal * 100, 1) : 0; ?>
                             <tr>
-                                <td class="ps-3 text-muted small"><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($dkl['kabupaten']) ?></td>
-                                <td class="text-muted small"><?= htmlspecialchars($dkl['provinsi'] ?? '') ?></td>
-                                <td class="text-center text-primary"><?= (int)$dkl['laki'] ?></td>
-                                <td class="text-center text-danger"><?= (int)$dkl['perempuan'] ?></td>
-                                <td class="text-center fw-bold"><?= (int)$dkl['total'] ?></td>
+                                <td class="ps-3 text-muted small"><?= $i + 1; ?></td>
+                                <td class="fw-semibold"><?= htmlspecialchars($dkl['kabupaten']); ?></td>
+                                <td class="text-muted small"><?= htmlspecialchars($dkl['provinsi'] ?? ''); ?></td>
+                                <td class="text-center text-primary"><?= (int) $dkl['laki']; ?></td>
+                                <td class="text-center text-danger"><?= (int) $dkl['perempuan']; ?></td>
+                                <td class="text-center fw-bold"><?= (int) $dkl['total']; ?></td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center gap-1">
                                         <div class="progress flex-grow-1" style="height:6px;">
-                                            <div class="progress-bar bg-warning" style="width:<?= $pct ?>%"></div>
+                                            <div class="progress-bar bg-warning" style="width:<?= $pct; ?>%"></div>
                                         </div>
-                                        <span class="small text-muted" style="min-width:36px"><?= $pct ?>%</span>
+                                        <span class="small text-muted" style="min-width:36px"><?= $pct; ?>%</span>
                                     </div>
                                 </td>
                             </tr>
@@ -1047,9 +1047,9 @@
                         <tfoot class="table-secondary">
                             <tr class="fw-bold">
                                 <td colspan="3" class="ps-3">TOTAL</td>
-                                <td class="text-center text-primary"><?= array_sum($dklLaki) ?></td>
-                                <td class="text-center text-danger"><?= array_sum($dklPerempuan) ?></td>
-                                <td class="text-center"><?= $dklGrandTotal ?></td>
+                                <td class="text-center text-primary"><?= array_sum($dklLaki); ?></td>
+                                <td class="text-center text-danger"><?= array_sum($dklPerempuan); ?></td>
+                                <td class="text-center"><?= $dklGrandTotal; ?></td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -1075,23 +1075,23 @@
     <!-- Model 2: Kecamatan Domisili                                -->
     <!-- ============================================================ -->
     <?php
-        // Variabel dpd* tetap digunakan oleh Bubble Map di bawah
-        $distribusiProvinsiDomisili = $distribusiProvinsiDomisili ?? [];
-        $dpdLabels    = array_column($distribusiProvinsiDomisili, 'provinsi');
-        $dpdTotal     = array_map('intval', array_column($distribusiProvinsiDomisili, 'total'));
-        $dpdLaki      = array_map('intval', array_column($distribusiProvinsiDomisili, 'laki'));
-        $dpdPerempuan = array_map('intval', array_column($distribusiProvinsiDomisili, 'perempuan'));
-        $dpdGrandTotal = array_sum($dpdTotal);
+    // Variabel dpd* tetap digunakan oleh Bubble Map di bawah
+    $distribusiProvinsiDomisili = $distribusiProvinsiDomisili ?? [];
+$dpdLabels = array_column($distribusiProvinsiDomisili, 'provinsi');
+$dpdTotal = array_map('intval', array_column($distribusiProvinsiDomisili, 'total'));
+$dpdLaki = array_map('intval', array_column($distribusiProvinsiDomisili, 'laki'));
+$dpdPerempuan = array_map('intval', array_column($distribusiProvinsiDomisili, 'perempuan'));
+$dpdGrandTotal = array_sum($dpdTotal);
 
-        // Variabel baru: distribusi per kecamatan domisili
-        $distribusiKecamatanDomisili = $distribusiKecamatanDomisili ?? [];
-        $dkkLabels    = array_column($distribusiKecamatanDomisili, 'kecamatan');
-        $dkkKota      = array_column($distribusiKecamatanDomisili, 'kota');
-        $dkkTotal     = array_map('intval', array_column($distribusiKecamatanDomisili, 'total'));
-        $dkkLaki      = array_map('intval', array_column($distribusiKecamatanDomisili, 'laki'));
-        $dkkPerempuan = array_map('intval', array_column($distribusiKecamatanDomisili, 'perempuan'));
-        $dkkGrandTotal = array_sum($dkkTotal);
-    ?>
+// Variabel baru: distribusi per kecamatan domisili
+$distribusiKecamatanDomisili = $distribusiKecamatanDomisili ?? [];
+$dkkLabels = array_column($distribusiKecamatanDomisili, 'kecamatan');
+$dkkKota = array_column($distribusiKecamatanDomisili, 'kota');
+$dkkTotal = array_map('intval', array_column($distribusiKecamatanDomisili, 'total'));
+$dkkLaki = array_map('intval', array_column($distribusiKecamatanDomisili, 'laki'));
+$dkkPerempuan = array_map('intval', array_column($distribusiKecamatanDomisili, 'perempuan'));
+$dkkGrandTotal = array_sum($dkkTotal);
+?>
 
     <div class="row mb-5">
         <div class="col-12">
@@ -1126,18 +1126,18 @@
                             <?php foreach ($distribusiKecamatanDomisili as $i => $dk): ?>
                             <?php $pct = $dkkGrandTotal > 0 ? round($dk['total'] / $dkkGrandTotal * 100, 1) : 0; ?>
                             <tr>
-                                <td class="ps-3 text-muted small"><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($dk['kecamatan']) ?></td>
-                                <td class="text-muted small"><?= htmlspecialchars($dk['kota'] ?? '') ?></td>
-                                <td class="text-center text-primary"><?= (int)$dk['laki'] ?></td>
-                                <td class="text-center text-danger"><?= (int)$dk['perempuan'] ?></td>
-                                <td class="text-center fw-bold"><?= (int)$dk['total'] ?></td>
+                                <td class="ps-3 text-muted small"><?= $i + 1; ?></td>
+                                <td class="fw-semibold"><?= htmlspecialchars($dk['kecamatan']); ?></td>
+                                <td class="text-muted small"><?= htmlspecialchars($dk['kota'] ?? ''); ?></td>
+                                <td class="text-center text-primary"><?= (int) $dk['laki']; ?></td>
+                                <td class="text-center text-danger"><?= (int) $dk['perempuan']; ?></td>
+                                <td class="text-center fw-bold"><?= (int) $dk['total']; ?></td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center gap-1">
                                         <div class="progress flex-grow-1" style="height:6px;">
-                                            <div class="progress-bar bg-success" style="width:<?= $pct ?>%"></div>
+                                            <div class="progress-bar bg-success" style="width:<?= $pct; ?>%"></div>
                                         </div>
-                                        <span class="small text-muted" style="min-width:36px"><?= $pct ?>%</span>
+                                        <span class="small text-muted" style="min-width:36px"><?= $pct; ?>%</span>
                                     </div>
                                 </td>
                             </tr>
@@ -1149,9 +1149,9 @@
                         <tfoot class="table-secondary">
                             <tr class="fw-bold">
                                 <td colspan="3" class="ps-3">TOTAL</td>
-                                <td class="text-center text-primary"><?= array_sum($dkkLaki) ?></td>
-                                <td class="text-center text-danger"><?= array_sum($dkkPerempuan) ?></td>
-                                <td class="text-center"><?= $dkkGrandTotal ?></td>
+                                <td class="text-center text-primary"><?= array_sum($dkkLaki); ?></td>
+                                <td class="text-center text-danger"><?= array_sum($dkkPerempuan); ?></td>
+                                <td class="text-center"><?= $dkkGrandTotal; ?></td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -1209,7 +1209,7 @@
     <div class="row text-center text-muted small mt-4">
         <div class="col">
             <p class="mb-0">Data diperbarui secara real-time dari database</p>
-            <p class="mb-0"><em>Update terakhir: <?= date('d M Y H:i:s') ?></em></p>
+            <p class="mb-0"><em>Update terakhir: <?= date('d M Y H:i:s'); ?></em></p>
         </div>
     </div>
 </div>
@@ -1225,11 +1225,11 @@
     new Chart(cumulativeCtx, {
         type: 'line',
         data: {
-            labels: <?= json_encode($dailyTrends['cumulative']['dates'] ?? []) ?>,
+            labels: <?= json_encode($dailyTrends['cumulative']['dates'] ?? []); ?>,
             datasets: [
                 {
                     label: 'Total Pendaftar',
-                    data: <?= json_encode($dailyTrends['cumulative']['registrants'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['cumulative']['registrants'] ?? []); ?>,
                     borderColor: '#3498db',
                     backgroundColor: 'rgba(52, 152, 219, 0.1)',
                     fill: true,
@@ -1239,7 +1239,7 @@
                 },
                 {
                     label: 'Email Verified',
-                    data: <?= json_encode($dailyTrends['cumulative']['verified'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['cumulative']['verified'] ?? []); ?>,
                     borderColor: '#27ae60',
                     backgroundColor: 'rgba(39, 174, 96, 0.1)',
                     fill: true,
@@ -1249,7 +1249,7 @@
                 },
                 {
                     label: 'Upload Berkas',
-                    data: <?= json_encode($dailyTrends['cumulative']['with_login'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['cumulative']['with_login'] ?? []); ?>,
                     borderColor: '#f39c12',
                     backgroundColor: 'rgba(243, 156, 18, 0.1)',
                     fill: true,
@@ -1285,18 +1285,18 @@
     let chartDailyRegistrants = new Chart(dailyRegCtx, {
         type: 'bar',
         data: {
-            labels: <?= json_encode($dailyTrends['daily_registrants']['dates'] ?? []) ?>,
+            labels: <?= json_encode($dailyTrends['daily_registrants']['dates'] ?? []); ?>,
             datasets: [
                 {
                     label: 'Laki-laki',
-                    data: <?= json_encode($dailyTrends['daily_registrants']['laki'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['daily_registrants']['laki'] ?? []); ?>,
                     backgroundColor: '#3498db',
                     borderColor: '#2980b9',
                     borderWidth: 1
                 },
                 {
                     label: 'Perempuan',
-                    data: <?= json_encode($dailyTrends['daily_registrants']['perempuan'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['daily_registrants']['perempuan'] ?? []); ?>,
                     backgroundColor: '#e74c3c',
                     borderColor: '#c0392b',
                     borderWidth: 1
@@ -1337,11 +1337,11 @@
     let chartDailyRegistrantsTotal = new Chart(dailyRegTotalCtx, {
         type: 'line',
         data: {
-            labels: <?= json_encode($dailyTrends['daily_registrants']['dates'] ?? []) ?>,
+            labels: <?= json_encode($dailyTrends['daily_registrants']['dates'] ?? []); ?>,
             datasets: [
                 {
                     label: 'Laki-laki',
-                    data: <?= json_encode($dailyTrends['daily_registrants']['laki'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['daily_registrants']['laki'] ?? []); ?>,
                     borderColor: '#3498db',
                     backgroundColor: 'rgba(52, 152, 219, 0.05)',
                     fill: false,
@@ -1354,7 +1354,7 @@
                 },
                 {
                     label: 'Perempuan',
-                    data: <?= json_encode($dailyTrends['daily_registrants']['perempuan'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['daily_registrants']['perempuan'] ?? []); ?>,
                     borderColor: '#e74c3c',
                     backgroundColor: 'rgba(231, 76, 60, 0.05)',
                     fill: false,
@@ -1367,16 +1367,16 @@
                 },
                 {
                     label: 'Total Pendaftar Baru',
-                    data: <?php 
-                        $dates = $dailyTrends['daily_registrants']['dates'] ?? [];
-                        $lakis = $dailyTrends['daily_registrants']['laki'] ?? [];
-                        $perempuans = $dailyTrends['daily_registrants']['perempuan'] ?? [];
-                        $totals = [];
-                        for ($i = 0; $i < count($lakis); $i++) {
-                            $totals[] = ($lakis[$i] ?? 0) + ($perempuans[$i] ?? 0);
-                        }
-                        echo json_encode($totals);
-                    ?>,
+                    data: <?php
+                    $dates = $dailyTrends['daily_registrants']['dates'] ?? [];
+$lakis = $dailyTrends['daily_registrants']['laki'] ?? [];
+$perempuans = $dailyTrends['daily_registrants']['perempuan'] ?? [];
+$totals = [];
+for ($i = 0; $i < count($lakis); $i++) {
+    $totals[] = ($lakis[$i] ?? 0) + ($perempuans[$i] ?? 0);
+}
+echo json_encode($totals);
+?>,
                     borderColor: '#9b59b6',
                     backgroundColor: 'rgba(155, 89, 182, 0.1)',
                     fill: true,
@@ -1453,16 +1453,16 @@
     new Chart(dailyBerkasCtx, {
         type: 'bar',
         data: {
-            labels: <?= json_encode($dailyTrends['berkas']['dates'] ?? []) ?>,
+            labels: <?= json_encode($dailyTrends['berkas']['dates'] ?? []); ?>,
             datasets: [
                 {
                     label: 'Berkas Lengkap',
-                    data: <?= json_encode($dailyTrends['berkas']['complete'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['berkas']['complete'] ?? []); ?>,
                     backgroundColor: '#27ae60'
                 },
                 {
                     label: 'Berkas Belum Lengkap',
-                    data: <?= json_encode($dailyTrends['berkas']['incomplete'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['berkas']['incomplete'] ?? []); ?>,
                     backgroundColor: '#e74c3c'
                 }
             ]
@@ -1492,11 +1492,11 @@
     new Chart(dailyBerkasApprovedCtx, {
         type: 'bar',
         data: {
-            labels: <?= json_encode($dailyTrends['berkas_approved']['dates'] ?? []) ?>,
+            labels: <?= json_encode($dailyTrends['berkas_approved']['dates'] ?? []); ?>,
             datasets: [
                 {
                     label: 'Laki-laki',
-                    data: <?= json_encode($dailyTrends['berkas_approved']['laki'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['berkas_approved']['laki'] ?? []); ?>,
                     backgroundColor: '#3498db',
                     borderColor: '#2980b9',
                     borderWidth: 1,
@@ -1505,7 +1505,7 @@
                 },
                 {
                     label: 'Perempuan',
-                    data: <?= json_encode($dailyTrends['berkas_approved']['perempuan'] ?? []) ?>,
+                    data: <?= json_encode($dailyTrends['berkas_approved']['perempuan'] ?? []); ?>,
                     backgroundColor: '#e74c3c',
                     borderColor: '#c0392b',
                     borderWidth: 1,
@@ -1514,15 +1514,15 @@
                 },
                 {
                     label: 'Total Berkas Disetujui',
-                    data: <?php 
-                        $lakis = $dailyTrends['berkas_approved']['laki'] ?? [];
-                        $perempuans = $dailyTrends['berkas_approved']['perempuan'] ?? [];
-                        $totals = [];
-                        for ($i = 0; $i < count($lakis); $i++) {
-                            $totals[] = ($lakis[$i] ?? 0) + ($perempuans[$i] ?? 0);
-                        }
-                        echo json_encode($totals);
-                    ?>,
+                    data: <?php
+    $lakis = $dailyTrends['berkas_approved']['laki'] ?? [];
+$perempuans = $dailyTrends['berkas_approved']['perempuan'] ?? [];
+$totals = [];
+for ($i = 0; $i < count($lakis); $i++) {
+    $totals[] = ($lakis[$i] ?? 0) + ($perempuans[$i] ?? 0);
+}
+echo json_encode($totals);
+?>,
                     borderColor: '#9b59b6',
                     backgroundColor: 'rgba(155, 89, 182, 0.1)',
                     borderWidth: 3,
@@ -1598,10 +1598,10 @@
 
     // ===== DISTRIBUSI PROVINSI - LAHIR =====
     (function () {
-        const dpLabels    = <?= json_encode($dpLabels    ?? []) ?>;
-        const dpTotal     = <?= json_encode($dpTotal     ?? []) ?>;
-        const dpLaki      = <?= json_encode($dpLaki      ?? []) ?>;
-        const dpPerempuan = <?= json_encode($dpPerempuan ?? []) ?>;
+        const dpLabels    = <?= json_encode($dpLabels ?? []); ?>;
+        const dpTotal     = <?= json_encode($dpTotal ?? []); ?>;
+        const dpLaki      = <?= json_encode($dpLaki ?? []); ?>;
+        const dpPerempuan = <?= json_encode($dpPerempuan ?? []); ?>;
 
         const chartCtx = document.getElementById('chartProvinsiLahir');
         if (chartCtx && dpLabels.length > 0) {
@@ -1654,11 +1654,11 @@
 
     // ===== DISTRIBUSI KABUPATEN - LAHIR =====
     (function () {
-        const dklLabels    = <?= json_encode($dklLabels    ?? []) ?>;
-        const dklProvinsi  = <?= json_encode($dklProvinsi  ?? []) ?>;
-        const dklTotal     = <?= json_encode($dklTotal     ?? []) ?>;
-        const dklLaki      = <?= json_encode($dklLaki      ?? []) ?>;
-        const dklPerempuan = <?= json_encode($dklPerempuan ?? []) ?>;
+        const dklLabels    = <?= json_encode($dklLabels ?? []); ?>;
+        const dklProvinsi  = <?= json_encode($dklProvinsi ?? []); ?>;
+        const dklTotal     = <?= json_encode($dklTotal ?? []); ?>;
+        const dklLaki      = <?= json_encode($dklLaki ?? []); ?>;
+        const dklPerempuan = <?= json_encode($dklPerempuan ?? []); ?>;
 
         const chartCtx = document.getElementById('chartKabupatenLahir');
         if (chartCtx && dklLabels.length > 0) {
@@ -1718,11 +1718,11 @@
 
     // ===== DISTRIBUSI KECAMATAN - DOMISILI =====
     (function () {
-        const dkkLabels    = <?= json_encode($dkkLabels    ?? []) ?>;
-        const dkkKota      = <?= json_encode($dkkKota      ?? []) ?>;
-        const dkkTotal     = <?= json_encode($dkkTotal     ?? []) ?>;
-        const dkkLaki      = <?= json_encode($dkkLaki      ?? []) ?>;
-        const dkkPerempuan = <?= json_encode($dkkPerempuan ?? []) ?>;
+        const dkkLabels    = <?= json_encode($dkkLabels ?? []); ?>;
+        const dkkKota      = <?= json_encode($dkkKota ?? []); ?>;
+        const dkkTotal     = <?= json_encode($dkkTotal ?? []); ?>;
+        const dkkLaki      = <?= json_encode($dkkLaki ?? []); ?>;
+        const dkkPerempuan = <?= json_encode($dkkPerempuan ?? []); ?>;
 
         const chartCtx = document.getElementById('chartKecamatanDomisili');
         if (chartCtx && dkkLabels.length > 0) {
@@ -1782,25 +1782,25 @@
 
     // ===== PETA INTERAKTIF: Distribusi Provinsi (Leaflet Map) =====
     (function () {
-        const dpLabels    = <?= json_encode($dpLabels    ?? []) ?>;
-        const dpTotal     = <?= json_encode($dpTotal     ?? []) ?>;
-        const dpdLabels   = <?= json_encode($dpdLabels   ?? []) ?>;
-        const dpdTotal    = <?= json_encode($dpdTotal    ?? []) ?>;
-        const domisiliPoints = <?= json_encode(array_map(function($p) {
+        const dpLabels    = <?= json_encode($dpLabels ?? []); ?>;
+        const dpTotal     = <?= json_encode($dpTotal ?? []); ?>;
+        const dpdLabels   = <?= json_encode($dpdLabels ?? []); ?>;
+        const dpdTotal    = <?= json_encode($dpdTotal ?? []); ?>;
+        const domisiliPoints = <?= json_encode(array_map(function ($p) {
             return [
-                'id'                  => (int)$p['id'],
-                'nama_lengkap'        => htmlspecialchars($p['nama_lengkap'],        ENT_QUOTES, 'UTF-8'),
-                'lat'                 => (float)$p['lat_domisili'],
-                'lon'                 => (float)$p['lon_domisili'],
-                'desa_domisili'       => htmlspecialchars($p['desa_domisili']       ?? '', ENT_QUOTES, 'UTF-8'),
-                'kecamatan_domisili'  => htmlspecialchars($p['kecamatan_domisili']  ?? '', ENT_QUOTES, 'UTF-8'),
-                'kota_domisili'       => htmlspecialchars($p['kota_domisili']       ?? '', ENT_QUOTES, 'UTF-8'),
-                'provinsi_domisili'   => htmlspecialchars($p['provinsi_domisili']   ?? '', ENT_QUOTES, 'UTF-8'),
+                'id' => (int) $p['id'],
+                'nama_lengkap' => htmlspecialchars($p['nama_lengkap'], ENT_QUOTES, 'UTF-8'),
+                'lat' => (float) $p['lat_domisili'],
+                'lon' => (float) $p['lon_domisili'],
+                'desa_domisili' => htmlspecialchars($p['desa_domisili'] ?? '', ENT_QUOTES, 'UTF-8'),
+                'kecamatan_domisili' => htmlspecialchars($p['kecamatan_domisili'] ?? '', ENT_QUOTES, 'UTF-8'),
+                'kota_domisili' => htmlspecialchars($p['kota_domisili'] ?? '', ENT_QUOTES, 'UTF-8'),
+                'provinsi_domisili' => htmlspecialchars($p['provinsi_domisili'] ?? '', ENT_QUOTES, 'UTF-8'),
             ];
-        }, $domisiliPoints ?? [])) ?>;
-        const sekolahLat  = <?= (float)($sekolahLat  ?? 0) ?>;
-        const sekolahLon  = <?= (float)($sekolahLon  ?? 0) ?>;
-        const sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')) ?>;
+        }, $domisiliPoints ?? [])); ?>;
+        const sekolahLat  = <?= (float) ($sekolahLat ?? 0); ?>;
+        const sekolahLon  = <?= (float) ($sekolahLon ?? 0); ?>;
+        const sekolahNama = <?= json_encode(htmlspecialchars($sekolahNama ?? 'Sekolah', ENT_QUOTES, 'UTF-8')); ?>;
 
         // Koordinat geografis pusat kota/provinsi di Indonesia
         const provinceCoordinates = {
@@ -2027,7 +2027,7 @@
                 <div>
                     <div class="popup-header">
                         <strong style="color:#c0392b;">📍 Domisili</strong>
-                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa')) ?>/${p.id}" 
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/calon-siswa')); ?>/${p.id}" 
                            class="popup-detail-btn" 
                            title="Lihat Detail Pendaftar">
                             <i class="fas fa-eye"></i>

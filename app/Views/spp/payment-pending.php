@@ -4,7 +4,6 @@
  * spp/payment-pending.php — Pending Payment Page
  * Variables: $orderId, $message
  */
-
 ?>
 
 <div class="container mt-5">
@@ -28,7 +27,7 @@
                     <div class="alert alert-light border p-3 mb-4">
                         <p class="small text-muted mb-2">Nomor Pesanan</p>
                         <p style="font-family: monospace; color: #ffc107; font-weight: bold;">
-                            <?= htmlspecialchars($orderId, ENT_QUOTES) ?>
+                            <?= htmlspecialchars($orderId, ENT_QUOTES); ?>
                         </p>
                     </div>
 

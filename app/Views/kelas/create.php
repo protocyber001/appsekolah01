@@ -4,7 +4,6 @@
  * View: Formulir Tambah Kelas Baru
  * Data dari Controller: $guru (array — daftar guru untuk wali kelas)
  */
-
 ?>
 
 <div class="page-header">
@@ -21,11 +20,11 @@
 
 <div class="form-container">
     <form id="form-kelas"
-          data-action="<?= url('/kelas/tambah') ?>"
+          data-action="<?= url('/kelas/tambah'); ?>"
           method="POST">
 
         <!-- CSRF Token -->
-        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
         <!-- Section: Data Kelas -->
         <div class="form-section">

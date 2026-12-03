@@ -15,7 +15,7 @@
             </h3>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/admin/ppdb/seleksi/create') ?>" class="btn btn-primary">
+            <a href="<?= url('/admin/ppdb/seleksi/create'); ?>" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Buat Periode Baru
             </a>
         </div>
@@ -46,47 +46,47 @@
                     </tr>
                     <?php else: ?>
                         <?php foreach ($seleksiList as $seleksi): ?>
-                        <tr data-seleksi-id="<?= (int)$seleksi['id'] ?>">
-                            <td><?= htmlspecialchars($seleksi['nama'] ?? 'Reguler') ?></td>
-                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_mulai'])) ?></td>
-                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_selesai'])) ?></td>
-                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_pengumuman'])) ?></td>
+                        <tr data-seleksi-id="<?= (int) $seleksi['id']; ?>">
+                            <td><?= htmlspecialchars($seleksi['nama'] ?? 'Reguler'); ?></td>
+                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_mulai'])); ?></td>
+                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_selesai'])); ?></td>
+                            <td><?= date('d/m/Y', strtotime($seleksi['tanggal_pengumuman'])); ?></td>
                             <td>
                                 <?php
                                 $now = new DateTime();
-                                $start = new DateTime($seleksi['tanggal_mulai']);
-                                $end = new DateTime($seleksi['tanggal_selesai']);
-                                $announce = new DateTime($seleksi['tanggal_pengumuman']);
-                                
-                                if ($now < $start) {
-                                    $badgeClass = 'secondary';
-                                    $status = 'Belum Dimulai';
-                                } elseif ($now < $end) {
-                                    $badgeClass = 'primary';
-                                    $status = 'Aktif';
-                                } elseif ($now < $announce) {
-                                    $badgeClass = 'warning';
-                                    $status = 'Processing';
-                                } else {
-                                    $badgeClass = 'success';
-                                    $status = 'Diumumkan';
-                                }
-                                ?>
-                                <span class="badge bg-<?= $badgeClass ?>"><?= $status ?></span>
+                            $start = new DateTime($seleksi['tanggal_mulai']);
+                            $end = new DateTime($seleksi['tanggal_selesai']);
+                            $announce = new DateTime($seleksi['tanggal_pengumuman']);
+
+                            if ($now < $start) {
+                                $badgeClass = 'secondary';
+                                $status = 'Belum Dimulai';
+                            } elseif ($now < $end) {
+                                $badgeClass = 'primary';
+                                $status = 'Aktif';
+                            } elseif ($now < $announce) {
+                                $badgeClass = 'warning';
+                                $status = 'Processing';
+                            } else {
+                                $badgeClass = 'success';
+                                $status = 'Diumumkan';
+                            }
+                            ?>
+                                <span class="badge bg-<?= $badgeClass; ?>"><?= $status; ?></span>
                             </td>
                             <td class="text-center">
-                                <span class="badge bg-info" title="Total pendaftar: <?= (int)$seleksi['total_calon'] ?>">
-                                    <?= (int)$seleksi['total_calon'] ?>
+                                <span class="badge bg-info" title="Total pendaftar: <?= (int) $seleksi['total_calon']; ?>">
+                                    <?= (int) $seleksi['total_calon']; ?>
                                 </span>
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) ?>" 
+                                    <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id']); ?>" 
                                        class="btn btn-outline-info" title="Detail">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                     <button type="button" class="btn btn-outline-danger btn-delete" 
-                                            data-id="<?= (int)$seleksi['id'] ?>" title="Hapus">
+                                            data-id="<?= (int) $seleksi['id']; ?>" title="Hapus">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -108,17 +108,17 @@
                     <?php foreach ($pagination as $link): ?>
                         <?php if ($link['active']): ?>
                         <li class="page-item active">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php elseif ($link['url']): ?>
                         <li class="page-item">
-                            <a class="page-link" href="<?= htmlspecialchars($link['url']) ?>">
-                                <?= htmlspecialchars($link['label']) ?>
+                            <a class="page-link" href="<?= htmlspecialchars($link['url']); ?>">
+                                <?= htmlspecialchars($link['label']); ?>
                             </a>
                         </li>
                         <?php else: ?>
                         <li class="page-item disabled">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php endif; ?>
                     <?php endforeach; ?>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (confirm('Yakin akan menghapus periode ini? (Tunggu, ini soft delete - data aman)')) {
                 try {
-                    const response = await fetch('<?= url('/admin/ppdb/seleksi') ?>' + '/' + id, {
+                    const response = await fetch('<?= url('/admin/ppdb/seleksi'); ?>' + '/' + id, {
                         method: 'DELETE',
                         headers: {
                             'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content

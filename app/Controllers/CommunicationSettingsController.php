@@ -13,7 +13,6 @@
  * - POST /api/admin/test-email                  — Test Email
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class CommunicationSettingsController extends Controller
 {
     public function __construct()
@@ -36,7 +35,7 @@ class CommunicationSettingsController extends Controller
             'title' => 'Pengaturan Komunikasi - SMS & Email',
             'settings' => $settings,
             'smsGateways' => ['twilio', 'whatsapp'],
-            'emailProviders' => ['smtp', 'php_mail', 'sendgrid']
+            'emailProviders' => ['smtp', 'php_mail', 'sendgrid'],
         ]);
     }
 
@@ -119,7 +118,7 @@ class CommunicationSettingsController extends Controller
             $this->saveSettings($data);
             Response::json([
                 'success' => true,
-                'message' => 'Pengaturan komunikasi berhasil disimpan'
+                'message' => 'Pengaturan komunikasi berhasil disimpan',
             ]);
         } catch (Exception $e) {
             Response::error('Gagal menyimpan pengaturan: ' . $e->getMessage(), 500);
@@ -157,7 +156,7 @@ class CommunicationSettingsController extends Controller
 
             Response::json([
                 'success' => true,
-                'message' => 'SMS test telah dikirim ke ' . $phone
+                'message' => 'SMS test telah dikirim ke ' . $phone,
             ]);
         } catch (Exception $e) {
             Response::error('Gagal mengirim SMS: ' . $e->getMessage(), 500);
@@ -194,7 +193,7 @@ class CommunicationSettingsController extends Controller
 
             Response::json([
                 'success' => true,
-                'message' => 'Email test telah dikirim ke ' . $email
+                'message' => 'Email test telah dikirim ke ' . $email,
             ]);
         } catch (Exception $e) {
             Response::error('Gagal mengirim email: ' . $e->getMessage(), 500);
@@ -228,7 +227,7 @@ class CommunicationSettingsController extends Controller
             'smtp_encryption' => 'tls',
             'email_from' => 'noreply@sekolah.local',
             'email_from_name' => 'Sistem Sekolah',
-            'batch_email_delay' => 300
+            'batch_email_delay' => 300,
         ];
 
         // Merge database settings with defaults
@@ -267,7 +266,7 @@ class CommunicationSettingsController extends Controller
             'smtp_encryption' => $data['smtp_encryption'] ?? 'tls',
             'email_from' => $data['email_from'] ?? '',
             'email_from_name' => $data['email_from_name'] ?? '',
-            'batch_email_delay' => $data['batch_email_delay'] ?? 300
+            'batch_email_delay' => $data['batch_email_delay'] ?? 300,
         ];
 
         // Log what we're saving

@@ -14,12 +14,12 @@
                 <i class="fas fa-list"></i> Daftar Calon Siswa
             </h3>
             <p class="text-muted">
-                <?= htmlspecialchars($tahunAjaran['nama'] ?? 'N/A') ?> - 
-                <?= htmlspecialchars($seleksi['nama'] ?? 'Reguler') ?>
+                <?= htmlspecialchars($tahunAjaran['nama'] ?? 'N/A'); ?> - 
+                <?= htmlspecialchars($seleksi['nama'] ?? 'Reguler'); ?>
             </p>
         </div>
         <div class="col-md-4 text-end">
-            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) ?>" class="btn btn-secondary">
+            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id']); ?>" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -27,20 +27,20 @@
 
     <!-- Filter & Search -->
     <form method="GET" action="" id="formFilterCalon" class="row mb-3 g-2 align-items-center">
-        <input type="hidden" name="seleksi_id" value="<?= (int)$seleksi['id'] ?>">
+        <input type="hidden" name="seleksi_id" value="<?= (int) $seleksi['id']; ?>">
         <div class="col-md-4">
             <div class="input-group">
                 <span class="input-group-text"><i class="fas fa-search"></i></span>
                 <input type="text" class="form-control" name="cari" id="searchInput"
                        placeholder="Cari nama, email, no HP..."
-                       value="<?= htmlspecialchars($searchQuery ?? '') ?>">
+                       value="<?= htmlspecialchars($searchQuery ?? ''); ?>">
             </div>
         </div>
         <div class="col-md-3">
             <select name="status" id="filterStatus" class="form-select">
                 <option value="">-- Semua Status --</option>
                 <?php foreach (['draft' => 'Draft', 'lengkap' => 'Lengkap', 'seleksi' => 'Seleksi', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak'] as $val => $lbl): ?>
-                <option value="<?= $val ?>" <?= ($statusFilter ?? '') === $val ? 'selected' : '' ?>><?= $lbl ?></option>
+                <option value="<?= $val; ?>" <?= ($statusFilter ?? '') === $val ? 'selected' : ''; ?>><?= $lbl; ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -54,9 +54,9 @@
         </div>
         <div class="col-md-auto ms-auto">
             <span class="text-muted small">
-                Menampilkan <strong><?= number_format(count($calonList)) ?></strong>
-                dari <strong><?= number_format($totalCalon) ?></strong> calon
-                (halaman <?= $page ?> / <?= $totalPage ?>)
+                Menampilkan <strong><?= number_format(count($calonList)); ?></strong>
+                dari <strong><?= number_format($totalCalon); ?></strong> calon
+                (halaman <?= $page; ?> / <?= $totalPage; ?>)
             </span>
         </div>
     </form>
@@ -86,13 +86,14 @@
                         </td>
                     </tr>
                     <?php else: ?>
-                        <?php $no = ($page - 1) * $perPage; foreach ($calonList as $calon): $no++; ?>
-                        <tr data-calon-id="<?= (int)($calon['id'] ?? 0) ?>">
-                            <td class="text-center"><?= $no ?></td>
-                            <td class="fw-bold"><?= htmlspecialchars($calon['nama_lengkap']) ?></td>
+                        <?php $no = ($page - 1) * $perPage;
+                        foreach ($calonList as $calon): $no++; ?>
+                        <tr data-calon-id="<?= (int) ($calon['id'] ?? 0); ?>">
+                            <td class="text-center"><?= $no; ?></td>
+                            <td class="fw-bold"><?= htmlspecialchars($calon['nama_lengkap']); ?></td>
                             <td class="small">
-                                <div><?= htmlspecialchars($calon['email']) ?></div>
-                                <div class="text-muted"><?= htmlspecialchars($calon['no_hp']) ?></div>
+                                <div><?= htmlspecialchars($calon['email']); ?></div>
+                                <div class="text-muted"><?= htmlspecialchars($calon['no_hp']); ?></div>
                             </td>
                             <td>
                                 <?php
@@ -103,25 +104,25 @@
                                     'diterima' => ['success', 'Diterima'],
                                     'ditolak' => ['danger', 'Ditolak'],
                                 ];
-                                $status = $calon['status'] ?? 'draft';
-                                [$badgeClass, $badgeText] = $statusBadges[$status] ?? ['secondary', $status];
-                                ?>
-                                <span class="badge bg-<?= $badgeClass ?>"><?= $badgeText ?></span>
+                            $status = $calon['status'] ?? 'draft';
+                            [$badgeClass, $badgeText] = $statusBadges[$status] ?? ['secondary', $status];
+                            ?>
+                                <span class="badge bg-<?= $badgeClass; ?>"><?= $badgeText; ?></span>
                             </td>
                             <td class="text-center">
-                                <span class="badge bg-info"><?= (int)$calon['berkas_count'] ?></span>
+                                <span class="badge bg-info"><?= (int) $calon['berkas_count']; ?></span>
                             </td>
                             <td>
                                 <?php if (!empty($calon['hasil_status'])): ?>
                                     <?php
-                                    $hasilBadges = [
-                                        'diterima' => 'success',
-                                        'ditolak' => 'danger',
-                                        'cadangan' => 'warning',
-                                    ];
+                                $hasilBadges = [
+                                    'diterima' => 'success',
+                                    'ditolak' => 'danger',
+                                    'cadangan' => 'warning',
+                                ];
                                     ?>
-                                    <span class="badge bg-<?= $hasilBadges[$calon['hasil_status']] ?? 'secondary' ?>">
-                                        <?= ucfirst($calon['hasil_status']) ?>
+                                    <span class="badge bg-<?= $hasilBadges[$calon['hasil_status']] ?? 'secondary'; ?>">
+                                        <?= ucfirst($calon['hasil_status']); ?>
                                     </span>
                                 <?php else: ?>
                                     <span class="text-muted small">-</span>
@@ -137,8 +138,8 @@
                                         'gratis' => 'info',
                                     ];
                                     ?>
-                                    <span class="badge bg-<?= $bayarBadges[$calon['pembayaran_status']] ?? 'secondary' ?>">
-                                        <?= ucfirst($calon['pembayaran_status']) ?>
+                                    <span class="badge bg-<?= $bayarBadges[$calon['pembayaran_status']] ?? 'secondary'; ?>">
+                                        <?= ucfirst($calon['pembayaran_status']); ?>
                                     </span>
                                 <?php else: ?>
                                     <span class="text-muted small">-</span>
@@ -147,7 +148,7 @@
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <button type="button" class="btn btn-outline-info btn-view" 
-                                            data-id="<?= (int)$calon['id'] ?>" title="Lihat Detail">
+                                            data-id="<?= (int) $calon['id']; ?>" title="Lihat Detail">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
@@ -169,17 +170,17 @@
                     <?php foreach ($pagination as $link): ?>
                         <?php if ($link['active']): ?>
                         <li class="page-item active">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php elseif ($link['url']): ?>
                         <li class="page-item">
-                            <a class="page-link" href="<?= htmlspecialchars($link['url']) ?>">
-                                <?= htmlspecialchars($link['label']) ?>
+                            <a class="page-link" href="<?= htmlspecialchars($link['url']); ?>">
+                                <?= htmlspecialchars($link['label']); ?>
                             </a>
                         </li>
                         <?php else: ?>
                         <li class="page-item disabled">
-                            <span class="page-link"><?= htmlspecialchars($link['label']) ?></span>
+                            <span class="page-link"><?= htmlspecialchars($link['label']); ?></span>
                         </li>
                         <?php endif; ?>
                     <?php endforeach; ?>
@@ -216,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const contentDiv = document.getElementById('modalDetailContent');
             
             try {
-                const response = await Api.get('<?= url('/api/ppdb/calon') ?>/' + calonId);
+                const response = await Api.get('<?= url('/api/ppdb/calon'); ?>/' + calonId);
                 
                 if (response.success) {
                     const calon = response.data;

@@ -17,14 +17,14 @@ class KartuQrController extends Controller
 
     public function index(): void
     {
-        $kelasModel      = new KelasModel();
+        $kelasModel = new KelasModel();
         $pengaturanModel = new PengaturanModel();
 
-        $tahunAjaranList  = $kelasModel->getTahunAjaranList();
+        $tahunAjaranList = $kelasModel->getTahunAjaranList();
         $tahunAjaranAktif = $kelasModel->getTahunAjaranAktif();
 
-        $selectedTa    = (int)($_GET['tahun_ajaran_id'] ?? ($tahunAjaranAktif['id'] ?? 0));
-        $selectedKelas = (int)($_GET['kelas_id'] ?? 0);
+        $selectedTa = (int) ($_GET['tahun_ajaran_id'] ?? ($tahunAjaranAktif['id'] ?? 0));
+        $selectedKelas = (int) ($_GET['kelas_id'] ?? 0);
 
         $kelasList = $kelasModel->getAllWithJumlahSiswa($selectedTa ?: null);
         $siswaList = [];
@@ -32,31 +32,31 @@ class KartuQrController extends Controller
 
         if ($selectedKelas > 0 && $selectedTa > 0) {
             $siswaModel = new SiswaModel();
-            $siswaList  = $siswaModel->getSiswaForKartuQr($selectedKelas, $selectedTa);
+            $siswaList = $siswaModel->getSiswaForKartuQr($selectedKelas, $selectedTa);
 
             foreach ($kelasList as $k) {
-                if ((int)$k['id'] === $selectedKelas) {
+                if ((int) $k['id'] === $selectedKelas) {
                     $kelasInfo = $k;
                     break;
                 }
             }
         }
 
-        $pengaturan  = $pengaturanModel->getAllPengaturan();
+        $pengaturan = $pengaturanModel->getAllPengaturan();
         $namaSekolah = $pengaturan['nama_sekolah'] ?? 'Nama Sekolah';
 
         $this->view('absensi/kartu-qr/index', [
-            'title'            => 'Cetak Kartu QR Siswa',
-            'tahunAjaranList'  => $tahunAjaranList,
+            'title' => 'Cetak Kartu QR Siswa',
+            'tahunAjaranList' => $tahunAjaranList,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'selectedTa'       => $selectedTa,
-            'selectedKelas'    => $selectedKelas,
-            'kelasList'        => $kelasList,
-            'siswaList'        => $siswaList,
-            'kelasInfo'        => $kelasInfo,
-            'namaSekolah'      => $namaSekolah,
-            'scripts'          => ['kartuQr'],
-            'extraScripts'     => ['https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'],
+            'selectedTa' => $selectedTa,
+            'selectedKelas' => $selectedKelas,
+            'kelasList' => $kelasList,
+            'siswaList' => $siswaList,
+            'kelasInfo' => $kelasInfo,
+            'namaSekolah' => $namaSekolah,
+            'scripts' => ['kartuQr'],
+            'extraScripts' => ['https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'],
         ]);
     }
 }

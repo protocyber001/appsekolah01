@@ -2,10 +2,9 @@
 /**
  * View: Panel Nilai Khusus Bukti Prestasi PPDB
  */
-
 $masterByJenis = [];
 foreach (($masterPrestasi ?? []) as $m) {
-    $jenis = (string)($m['jenis_prestasi'] ?? '');
+    $jenis = (string) ($m['jenis_prestasi'] ?? '');
     if ($jenis === '') {
         continue;
     }
@@ -13,8 +12,8 @@ foreach (($masterPrestasi ?? []) as $m) {
         $masterByJenis[$jenis] = [];
     }
     $masterByJenis[$jenis][] = [
-        'tingkat' => (string)($m['tingkat'] ?? ''),
-        'poin_base' => (int)($m['poin_base'] ?? 0),
+        'tingkat' => (string) ($m['tingkat'] ?? ''),
+        'poin_base' => (int) ($m['poin_base'] ?? 0),
     ];
 }
 
@@ -43,28 +42,28 @@ $jenisBuktiLabels = [
         <div class="col-md-8">
             <h2 class="page-title mb-0"><i class="fas fa-award"></i> Panel Nilai Khusus Bukti Prestasi</h2>
             <p class="text-muted mt-2 mb-0">
-                Periode: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-') ?></strong>
+                Periode: <strong><?= htmlspecialchars($seleksi['nama'] ?? '-'); ?></strong>
             </p>
         </div>
     </div>
 
     <div class="card card-filter mb-4">
         <div class="card-body">
-            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/prestasi')) ?>" class="row g-3">
-                <input type="hidden" name="seleksi_id" value="<?= (int)($seleksi['id'] ?? 0) ?>">
+            <form method="GET" action="<?= htmlspecialchars(url('/admin/ppdb/prestasi')); ?>" class="row g-3">
+                <input type="hidden" name="seleksi_id" value="<?= (int) ($seleksi['id'] ?? 0); ?>">
                 <div class="col-md-10">
                     <label for="search" class="form-label">Cari Calon (Nama/Email)</label>
                     <input type="search"
                            class="form-control"
                            id="search"
                            name="search"
-                           value="<?= htmlspecialchars($search ?? '') ?>"
+                           value="<?= htmlspecialchars($search ?? ''); ?>"
                            placeholder="Masukkan nama atau email calon">
                 </div>
                 <div class="col-md-2 d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Cari</button>
-                    <?php if (trim((string)($search ?? '')) !== ''): ?>
-                        <a href="<?= htmlspecialchars(url('/admin/ppdb/prestasi') . '?seleksi_id=' . (int)($seleksi['id'] ?? 0)) ?>" class="btn btn-outline-secondary w-100">Reset</a>
+                    <?php if (trim((string) ($search ?? '')) !== ''): ?>
+                        <a href="<?= htmlspecialchars(url('/admin/ppdb/prestasi') . '?seleksi_id=' . (int) ($seleksi['id'] ?? 0)); ?>" class="btn btn-outline-secondary w-100">Reset</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -96,12 +95,12 @@ $jenisBuktiLabels = [
                     <?php foreach ($rows as $row): ?>
                         <tr>
                             <td>
-                                <strong><?= htmlspecialchars($row['nama_lengkap'] ?? '-') ?></strong>
-                                <div class="small text-muted"><?= htmlspecialchars($row['email'] ?? '-') ?></div>
+                                <strong><?= htmlspecialchars($row['nama_lengkap'] ?? '-'); ?></strong>
+                                <div class="small text-muted"><?= htmlspecialchars($row['email'] ?? '-'); ?></div>
                             </td>
                             <td>
-                                <?= htmlspecialchars($jenisBuktiLabels[$row['jenis_berkas'] ?? ''] ?? ($row['jenis_berkas'] ?? '-')) ?>
-                                <div class="small text-muted">Upload: <?= htmlspecialchars(date('d-m-Y H:i', strtotime((string)($row['uploaded_at'] ?? 'now')))) ?></div>
+                                <?= htmlspecialchars($jenisBuktiLabels[$row['jenis_berkas'] ?? ''] ?? ($row['jenis_berkas'] ?? '-')); ?>
+                                <div class="small text-muted">Upload: <?= htmlspecialchars(date('d-m-Y H:i', strtotime((string) ($row['uploaded_at'] ?? 'now')))); ?></div>
                             </td>
                             <td>
                                 <?php
@@ -110,32 +109,32 @@ $jenisBuktiLabels = [
                                     'rejected' => 'bg-danger',
                                     default => 'bg-warning text-dark',
                                 };
-                                ?>
-                                <span class="badge <?= $badge ?>"><?= htmlspecialchars((string)($row['status_berkas'] ?? 'pending')) ?></span>
+                        ?>
+                                <span class="badge <?= $badge; ?>"><?= htmlspecialchars((string) ($row['status_berkas'] ?? 'pending')); ?></span>
                             </td>
                             <td>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-primary btn-lihat-bukti"
-                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int)($row['berkas_id'] ?? 0)), ENT_QUOTES) ?>"
-                                        data-nama="<?= htmlspecialchars($jenisBuktiLabels[$row['jenis_berkas'] ?? ''] ?? ($row['jenis_berkas'] ?? '-'), ENT_QUOTES) ?>"
-                                        data-mime="<?= htmlspecialchars($row['mime_type'] ?? '', ENT_QUOTES) ?>"
+                                        data-url="<?= htmlspecialchars(url('/ppdb/berkas/' . (int) ($row['berkas_id'] ?? 0)), ENT_QUOTES); ?>"
+                                        data-nama="<?= htmlspecialchars($jenisBuktiLabels[$row['jenis_berkas'] ?? ''] ?? ($row['jenis_berkas'] ?? '-'), ENT_QUOTES); ?>"
+                                        data-mime="<?= htmlspecialchars($row['mime_type'] ?? '', ENT_QUOTES); ?>"
                                         title="Lihat bukti prestasi">
                                     <i class="fas fa-eye"></i> Lihat Bukti
                                 </button>
                             </td>
                             <td>
-                                <form method="POST" action="<?= htmlspecialchars(url('/admin/ppdb/prestasi/nilai')) ?>" class="row g-2">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-                                    <input type="hidden" name="berkas_id" value="<?= (int)($row['berkas_id'] ?? 0) ?>">
-                                    <input type="hidden" name="seleksi_id" value="<?= (int)($seleksi['id'] ?? 0) ?>">
-                                    <input type="hidden" name="search" value="<?= htmlspecialchars($search ?? '') ?>">
+                                <form method="POST" action="<?= htmlspecialchars(url('/admin/ppdb/prestasi/nilai')); ?>" class="row g-2">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                    <input type="hidden" name="berkas_id" value="<?= (int) ($row['berkas_id'] ?? 0); ?>">
+                                    <input type="hidden" name="seleksi_id" value="<?= (int) ($seleksi['id'] ?? 0); ?>">
+                                    <input type="hidden" name="search" value="<?= htmlspecialchars($search ?? ''); ?>">
 
                                     <div class="col-md-4">
                                         <select name="jenis_prestasi" class="form-select form-select-sm" required>
                                             <option value="">Jenis Prestasi</option>
                                             <?php foreach (array_keys($masterByJenis) as $jenis): ?>
-                                                <option value="<?= htmlspecialchars($jenis) ?>" <?= (($row['jenis_prestasi'] ?? '') === $jenis) ? 'selected' : '' ?>>
-                                                    <?= htmlspecialchars($jenis) ?>
+                                                <option value="<?= htmlspecialchars($jenis); ?>" <?= (($row['jenis_prestasi'] ?? '') === $jenis) ? 'selected' : ''; ?>>
+                                                    <?= htmlspecialchars($jenis); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -144,8 +143,8 @@ $jenisBuktiLabels = [
                                         <select name="tingkat" class="form-select form-select-sm" required>
                                             <option value="">Tingkat</option>
                                             <?php foreach ($tingkatOptions as $tk): ?>
-                                                <option value="<?= htmlspecialchars($tk) ?>" <?= (($row['tingkat'] ?? '') === $tk) ? 'selected' : '' ?>>
-                                                    <?= htmlspecialchars(ucfirst($tk)) ?>
+                                                <option value="<?= htmlspecialchars($tk); ?>" <?= (($row['tingkat'] ?? '') === $tk) ? 'selected' : ''; ?>>
+                                                    <?= htmlspecialchars(ucfirst($tk)); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -154,8 +153,8 @@ $jenisBuktiLabels = [
                                         <select name="peringkat" class="form-select form-select-sm" required>
                                             <option value="">Peringkat</option>
                                             <?php foreach ($peringkatOptions as $key => $label): ?>
-                                                <option value="<?= htmlspecialchars($key) ?>" <?= (($row['peringkat'] ?? '') === $key) ? 'selected' : '' ?>>
-                                                    <?= htmlspecialchars($label) ?>
+                                                <option value="<?= htmlspecialchars($key); ?>" <?= (($row['peringkat'] ?? '') === $key) ? 'selected' : ''; ?>>
+                                                    <?= htmlspecialchars($label); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -167,7 +166,7 @@ $jenisBuktiLabels = [
                                                min="0"
                                                max="100"
                                                step="1"
-                                               value="<?= htmlspecialchars((string)($row['poin_prestasi'] ?? 0)) ?>"
+                                               value="<?= htmlspecialchars((string) ($row['poin_prestasi'] ?? 0)); ?>"
                                                placeholder="Poin"
                                                required>
                                     </div>
@@ -175,14 +174,14 @@ $jenisBuktiLabels = [
                                         <input type="date"
                                                name="tanggal_pencapaian"
                                                class="form-control form-control-sm"
-                                               value="<?= htmlspecialchars(substr((string)($row['tanggal_pencapaian'] ?? ''), 0, 10)) ?>">
+                                               value="<?= htmlspecialchars(substr((string) ($row['tanggal_pencapaian'] ?? ''), 0, 10)); ?>">
                                     </div>
                                     <div class="col-md-6">
                                         <input type="text"
                                                name="catatan_verifikasi"
                                                class="form-control form-control-sm"
                                                maxlength="255"
-                                               value="<?= htmlspecialchars((string)($row['catatan_verifikasi'] ?? '')) ?>"
+                                               value="<?= htmlspecialchars((string) ($row['catatan_verifikasi'] ?? '')); ?>"
                                                placeholder="Catatan verifikasi (opsional)">
                                     </div>
                                     <div class="col-md-2 d-grid">
@@ -191,10 +190,10 @@ $jenisBuktiLabels = [
                                         </button>
                                     </div>
 
-                                    <?php if ((int)($row['verified'] ?? 0) === 1): ?>
+                                    <?php if ((int) ($row['verified'] ?? 0) === 1): ?>
                                         <div class="col-12 small text-success">
-                                            Terverifikasi oleh <?= htmlspecialchars((string)($row['verified_by_nama'] ?? 'System')) ?>
-                                            pada <?= htmlspecialchars((string)($row['verified_at'] ?? '-')) ?>
+                                            Terverifikasi oleh <?= htmlspecialchars((string) ($row['verified_by_nama'] ?? 'System')); ?>
+                                            pada <?= htmlspecialchars((string) ($row['verified_at'] ?? '-')); ?>
                                         </div>
                                     <?php endif; ?>
                                 </form>

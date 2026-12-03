@@ -9,7 +9,6 @@
  * Error:   { "success": false, "message": "...", "errors": {...} }
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class Response
 {
     /**
@@ -96,15 +95,15 @@ class Response
 
         $response = [
             'success' => true,
-            'data'    => $data,
+            'data' => $data,
             'pagination' => [
                 'current_page' => $page,
-                'per_page'     => $perPage,
-                'total'        => $total,
-                'total_pages'  => $lastPage,
-                'last_page'    => $lastPage,
-                'from'         => ($page - 1) * $perPage + 1,
-                'to'           => min($page * $perPage, $total),
+                'per_page' => $perPage,
+                'total' => $total,
+                'total_pages' => $lastPage,
+                'last_page' => $lastPage,
+                'from' => ($page - 1) * $perPage + 1,
+                'to' => min($page * $perPage, $total),
             ],
         ];
 

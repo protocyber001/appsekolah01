@@ -27,12 +27,12 @@ class PrestasiCalonSiswaModel extends Model
 
     public function getMasterJenisPrestasi(): array
     {
-        $sql = "
+        $sql = '
             SELECT jenis_prestasi, tingkat, poin_base
             FROM poin_prestasi_master
             WHERE aktif = 1
             ORDER BY jenis_prestasi ASC, tingkat ASC
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
@@ -51,10 +51,10 @@ class PrestasiCalonSiswaModel extends Model
             $params[$key] = $val;
         }
 
-        $where = "
+        $where = '
             b.deleted_at IS NULL
             AND cs.deleted_at IS NULL
-            AND b.jenis_berkas IN (" . implode(',', $inPlaceholders) . ")
+            AND b.jenis_berkas IN (' . implode(',', $inPlaceholders) . ')
             AND EXISTS (
                 SELECT 1
                 FROM nilai_calon_ppdb n
@@ -62,10 +62,10 @@ class PrestasiCalonSiswaModel extends Model
                   AND n.seleksi_id = :seleksi_id
                   AND n.deleted_at IS NULL
             )
-        ";
+        ';
 
         if ($search !== '') {
-            $where .= " AND (cs.nama_lengkap LIKE :search_nama OR cs.email LIKE :search_email)";
+            $where .= ' AND (cs.nama_lengkap LIKE :search_nama OR cs.email LIKE :search_email)';
             $like = '%' . $search . '%';
             $params[':search_nama'] = $like;
             $params[':search_email'] = $like;
@@ -125,16 +125,16 @@ class PrestasiCalonSiswaModel extends Model
         }
 
         $tanggal = $tanggalPencapaian ?: date('Y-m-d');
-        $judul = $this->mapJudulFromJenisBerkas((string)$bukti['jenis_berkas']);
+        $judul = $this->mapJudulFromJenisBerkas((string) $bukti['jenis_berkas']);
         $deskripsi = 'Penilaian khusus bukti prestasi oleh panitia/guru PPDB';
 
         $existing = $this->findPrestasiByCalonAndFile(
-            (int)$bukti['calon_id'],
-            (string)$bukti['file_path']
+            (int) $bukti['calon_id'],
+            (string) $bukti['file_path']
         );
 
         if ($existing) {
-            $sql = "
+            $sql = '
                 UPDATE prestasi_calon_siswa
                 SET jenis_prestasi = :jenis_prestasi,
                     tingkat = :tingkat,
@@ -150,7 +150,7 @@ class PrestasiCalonSiswaModel extends Model
                     is_deleted = 0,
                     updated_at = NOW()
                 WHERE id = :id
-            ";
+            ';
 
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([
@@ -163,11 +163,11 @@ class PrestasiCalonSiswaModel extends Model
                 ':poin_prestasi' => $poinPrestasi,
                 ':verified_by' => $verifiedBy,
                 ':catatan' => $catatan,
-                ':id' => (int)$existing['id'],
+                ':id' => (int) $existing['id'],
             ]);
         }
 
-        $sql = "
+        $sql = '
             INSERT INTO prestasi_calon_siswa (
                 calon_siswa_id,
                 jenis_prestasi,
@@ -203,18 +203,18 @@ class PrestasiCalonSiswaModel extends Model
                 NOW(),
                 NOW()
             )
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':calon_siswa_id' => (int)$bukti['calon_id'],
+            ':calon_siswa_id' => (int) $bukti['calon_id'],
             ':jenis_prestasi' => $jenisPrestasi,
             ':tingkat' => $tingkat,
             ':judul_prestasi' => $judul,
             ':deskripsi' => $deskripsi,
             ':peringkat' => $peringkat,
             ':tanggal_pencapaian' => $tanggal,
-            ':sertifikat_file' => (string)$bukti['file_path'],
+            ':sertifikat_file' => (string) $bukti['file_path'],
             ':poin_prestasi' => $poinPrestasi,
             ':verified_by' => $verifiedBy,
             ':catatan' => $catatan,
@@ -233,14 +233,14 @@ class PrestasiCalonSiswaModel extends Model
             $params[$key] = $val;
         }
 
-        $sql = "
+        $sql = '
             SELECT id, calon_id, jenis_berkas, file_path
             FROM berkas_calon
             WHERE id = :id
               AND deleted_at IS NULL
-              AND jenis_berkas IN (" . implode(',', $inPlaceholders) . ")
+              AND jenis_berkas IN (' . implode(',', $inPlaceholders) . ')
             LIMIT 1
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
@@ -249,14 +249,14 @@ class PrestasiCalonSiswaModel extends Model
 
     private function findPrestasiByCalonAndFile(int $calonId, string $filePath): array|false
     {
-        $sql = "
+        $sql = '
             SELECT id
             FROM prestasi_calon_siswa
             WHERE calon_siswa_id = :calon_id
               AND sertifikat_file = :sertifikat_file
               AND is_deleted = 0
             LIMIT 1
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([

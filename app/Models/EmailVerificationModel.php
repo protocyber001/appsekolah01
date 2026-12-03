@@ -7,7 +7,6 @@
  * Mengelola proses verifikasi email
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class EmailVerificationModel extends Model
 {
     protected string $table = 'email_verifications';
@@ -50,7 +49,7 @@ class EmailVerificationModel extends Model
             ':user_id' => $userId,
             ':email' => $email,
             ':token' => $token,
-            ':expires_at' => $expiresAt
+            ':expires_at' => $expiresAt,
         ]);
 
         return $token;
@@ -112,10 +111,10 @@ class EmailVerificationModel extends Model
 
         $stmt->execute([
             ':user_id' => $userId,
-            ':email' => $email
+            ':email' => $email,
         ]);
 
-        return (bool)$stmt->fetch();
+        return (bool) $stmt->fetch();
     }
 
     /**

@@ -9,7 +9,6 @@
  * - POST /admin/ppdb/panitia         → store()   – tambah panitia
  * - POST /admin/ppdb/panitia/{id}/hapus → destroy() – hapus panitia (soft delete)
  */
-
 class PanitiaController extends Controller
 {
     private PanitiaModel $panitiaModel;
@@ -28,14 +27,14 @@ class PanitiaController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
 
-        $panitia      = $this->panitiaModel->getAllWithGuru();
+        $panitia = $this->panitiaModel->getAllWithGuru();
         $guruTersedia = $this->panitiaModel->getGuruTersedia();
 
         $this->view('ppdb/admin-panitia', [
-            'title'        => 'Panitia PPDB',
-            'panitia'      => $panitia,
+            'title' => 'Panitia PPDB',
+            'panitia' => $panitia,
             'guruTersedia' => $guruTersedia,
-            'breadcrumbs'  => [
+            'breadcrumbs' => [
                 ['label' => 'PPDB',        'url' => '/admin/ppdb'],
                 ['label' => 'Panitia PPDB', 'url' => null],
             ],
@@ -54,7 +53,7 @@ class PanitiaController extends Controller
 
         $this->validateCsrf();
 
-        $userId = (int)($_POST['user_id'] ?? 0);
+        $userId = (int) ($_POST['user_id'] ?? 0);
 
         if ($userId <= 0) {
             http_response_code(422);
@@ -77,7 +76,7 @@ class PanitiaController extends Controller
         }
 
         $authUser = $this->authUser();
-        $ok = $this->panitiaModel->addPanitia($userId, (int)$authUser['id']);
+        $ok = $this->panitiaModel->addPanitia($userId, (int) $authUser['id']);
 
         if (!$ok) {
             http_response_code(500);
@@ -102,10 +101,10 @@ class PanitiaController extends Controller
 
         $this->validateCsrf();
 
-        $panitiaId = (int)$id;
-        $authUser  = $this->authUser();
+        $panitiaId = (int) $id;
+        $authUser = $this->authUser();
 
-        $ok = $this->panitiaModel->removePanitia($panitiaId, (int)$authUser['id']);
+        $ok = $this->panitiaModel->removePanitia($panitiaId, (int) $authUser['id']);
 
         if (!$ok) {
             http_response_code(404);

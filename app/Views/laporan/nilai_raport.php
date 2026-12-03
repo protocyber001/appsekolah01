@@ -6,8 +6,8 @@
         <a href="/laporan/nilai?<?= http_build_query([
             'tahun_ajaran_id' => $filter['tahun_ajaran_id'],
             'kelas_id' => $filter['kelas_id'],
-            'mapel_id' => $filter['mapel_id']
-        ]) ?>" class="btn btn-sm btn-secondary">← Kembali</a>
+            'mapel_id' => $filter['mapel_id'],
+        ]); ?>" class="btn btn-sm btn-secondary">← Kembali</a>
         <h1 class="h3 d-inline-block ms-2">📄 Raport Siswa</h1>
     </div>
 
@@ -18,12 +18,12 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="mb-2"><strong>NIS:</strong> <code><?= htmlspecialchars($siswa['nis'] ?? '', ENT_QUOTES) ?></code></p>
-                            <p class="mb-0"><strong>Nama:</strong> <?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES) ?></p>
+                            <p class="mb-2"><strong>NIS:</strong> <code><?= htmlspecialchars($siswa['nis'] ?? '', ENT_QUOTES); ?></code></p>
+                            <p class="mb-0"><strong>Nama:</strong> <?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES); ?></p>
                         </div>
                         <div class="col-md-6">
-                            <p class="mb-2"><strong>Tanggal Lahir:</strong> <?= !empty($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-' ?></p>
-                            <p class="mb-0"><strong>Jenis Kelamin:</strong> <?= ($siswa['jenis_kelamin'] === 'L') ? 'Laki-laki' : (($siswa['jenis_kelamin'] === 'P') ? 'Perempuan' : '-') ?></p>
+                            <p class="mb-2"><strong>Tanggal Lahir:</strong> <?= !empty($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-'; ?></p>
+                            <p class="mb-0"><strong>Jenis Kelamin:</strong> <?= ($siswa['jenis_kelamin'] === 'L') ? 'Laki-laki' : (($siswa['jenis_kelamin'] === 'P') ? 'Perempuan' : '-'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -34,7 +34,7 @@
             <div class="card bg-primary text-white text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">Rata-rata Semua Mapel</h6>
-                    <h2 class="mb-0"><?= number_format((float)($stats['rata_semua'] ?? 0), 1, ',', '.') ?></h2>
+                    <h2 class="mb-0"><?= number_format((float) ($stats['rata_semua'] ?? 0), 1, ',', '.'); ?></h2>
                 </div>
             </div>
         </div>
@@ -46,7 +46,7 @@
             <div class="card text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">Total Mapel</h6>
-                    <h3 class="mb-0 text-info"><?= (int)($stats['total_mapel'] ?? 0) ?></h3>
+                    <h3 class="mb-0 text-info"><?= (int) ($stats['total_mapel'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -54,7 +54,7 @@
             <div class="card text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">✅ Lulus KKM</h6>
-                    <h3 class="mb-0 text-success"><?= (int)($stats['lulus_count'] ?? 0) ?></h3>
+                    <h3 class="mb-0 text-success"><?= (int) ($stats['lulus_count'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -62,7 +62,7 @@
             <div class="card text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">❌ Tidak Lulus</h6>
-                    <h3 class="mb-0 text-danger"><?= (int)($stats['tidak_lulus_count'] ?? 0) ?></h3>
+                    <h3 class="mb-0 text-danger"><?= (int) ($stats['tidak_lulus_count'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -100,7 +100,7 @@
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <h5 class="alert-heading">⚠️ Data Raport Kosong</h5>
                 <p class="mb-0">
-                    Siswa <strong><?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES) ?></strong> 
+                    Siswa <strong><?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES); ?></strong> 
                     belum memiliki data nilai. Silakan input nilai terlebih dahulu di modul Nilai.
                 </p>
                 <hr>
@@ -132,51 +132,51 @@
                     <?php else : ?>
                         <?php foreach ($raportByMapel as $mapelNama => $nilai) : ?>
                             <?php $nilaiFirst = $nilai[0]; ?>
-                            <tr <?= !$nilaiFirst['lulus'] ? 'class="table-danger"' : '' ?>>
+                            <tr <?= !$nilaiFirst['lulus'] ? 'class="table-danger"' : ''; ?>>
                                 <td>
-                                    <strong><?= htmlspecialchars($mapelNama, ENT_QUOTES) ?></strong><br>
-                                    <small class="text-muted"><?= htmlspecialchars($nilaiFirst['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($nilaiFirst['semester'], ENT_QUOTES) ?></small>
+                                    <strong><?= htmlspecialchars($mapelNama, ENT_QUOTES); ?></strong><br>
+                                    <small class="text-muted"><?= htmlspecialchars($nilaiFirst['tahun'], ENT_QUOTES); ?> - Semester <?= htmlspecialchars($nilaiFirst['semester'], ENT_QUOTES); ?></small>
                                 </td>
                                 <td class="text-center nilai-cell">
-                                    <?php $uh = (float)($nilaiFirst['nilai_uh'] ?? 0); ?>
-                                    <span><?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-' ?></span>
+                                    <?php $uh = (float) ($nilaiFirst['nilai_uh'] ?? 0); ?>
+                                    <span><?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-'; ?></span>
                                 </td>
                                 <td class="text-center nilai-cell">
-                                    <?php $uts = (float)($nilaiFirst['nilai_uts'] ?? 0); ?>
-                                    <span><?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-' ?></span>
+                                    <?php $uts = (float) ($nilaiFirst['nilai_uts'] ?? 0); ?>
+                                    <span><?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-'; ?></span>
                                 </td>
                                 <td class="text-center nilai-cell">
-                                    <?php $uas = (float)($nilaiFirst['nilai_uas'] ?? 0); ?>
-                                    <span><?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-' ?></span>
+                                    <?php $uas = (float) ($nilaiFirst['nilai_uas'] ?? 0); ?>
+                                    <span><?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-'; ?></span>
                                 </td>
                                 <td class="text-center nilai-cell">
-                                    <?php $tugas = (float)($nilaiFirst['nilai_tugas'] ?? 0); ?>
-                                    <span><?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-' ?></span>
+                                    <?php $tugas = (float) ($nilaiFirst['nilai_tugas'] ?? 0); ?>
+                                    <span><?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-'; ?></span>
                                 </td>
                                 <td class="text-center nilai-cell">
-                                    <?php $praktik = (float)($nilaiFirst['nilai_praktik'] ?? 0); ?>
-                                    <span><?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-' ?></span>
+                                    <?php $praktik = (float) ($nilaiFirst['nilai_praktik'] ?? 0); ?>
+                                    <span><?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-'; ?></span>
                                 </td>
                                 <td class="text-center nilai-cell fw-bold">
                                     <?php
-                                        $rata = (float)($nilaiFirst['nilai_rata'] ?? 0);
-                                        $class = '';
-                                    if ($rata >= 85) {
-                                        $class = 'text-success';
-                                    } elseif ($rata >= 70) {
-                                        $class = 'text-warning';
-                                    } elseif ($rata > 0) {
-                                        $class = 'text-danger';
-                                    }
-                                    ?>
-                                    <span class="<?= $class ?>"><?= number_format($rata, 1, ',', '.') ?></span>
+                                        $rata = (float) ($nilaiFirst['nilai_rata'] ?? 0);
+                            $class = '';
+                            if ($rata >= 85) {
+                                $class = 'text-success';
+                            } elseif ($rata >= 70) {
+                                $class = 'text-warning';
+                            } elseif ($rata > 0) {
+                                $class = 'text-danger';
+                            }
+                            ?>
+                                    <span class="<?= $class; ?>"><?= number_format($rata, 1, ',', '.'); ?></span>
                                 </td>
                                 <td class="text-center">
-                                    <span><?= (int)($nilaiFirst['kkm'] ?? 0) ?></span>
+                                    <span><?= (int) ($nilaiFirst['kkm'] ?? 0); ?></span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge <?= $nilaiFirst['lulus'] ? 'bg-success' : 'bg-danger' ?>">
-                                        <?= $nilaiFirst['lulus'] ? '✅ Lulus' : '❌ Tidak Lulus' ?>
+                                    <span class="badge <?= $nilaiFirst['lulus'] ? 'bg-success' : 'bg-danger'; ?>">
+                                        <?= $nilaiFirst['lulus'] ? '✅ Lulus' : '❌ Tidak Lulus'; ?>
                                     </span>
                                 </td>
                             </tr>
@@ -194,7 +194,7 @@
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <h5 class="alert-heading">⚠️ Data Raport Kosong</h5>
                 <p class="mb-0">
-                    Siswa <strong><?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES) ?></strong> 
+                    Siswa <strong><?= htmlspecialchars($siswa['nama_lengkap'] ?? '', ENT_QUOTES); ?></strong> 
                     belum memiliki data nilai. Silakan input nilai terlebih dahulu di modul Nilai.
                 </p>
                 <hr>
@@ -228,42 +228,42 @@
                             <?php $firstItem = $nilaiList[0]; ?>
                             <tr class="table-primary fw-bold">
                                 <td colspan="9">
-                                    📅 <?= htmlspecialchars($firstItem['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($firstItem['semester'], ENT_QUOTES) ?>
+                                    📅 <?= htmlspecialchars($firstItem['tahun'], ENT_QUOTES); ?> - Semester <?= htmlspecialchars($firstItem['semester'], ENT_QUOTES); ?>
                                 </td>
                             </tr>
                             <?php foreach ($nilaiList as $item) : ?>
-                                <tr <?= !$item['lulus'] ? 'class="table-warning"' : '' ?>>
+                                <tr <?= !$item['lulus'] ? 'class="table-warning"' : ''; ?>>
                                     <td></td>
-                                    <td><?= htmlspecialchars($item['nama_mapel'], ENT_QUOTES) ?></td>
+                                    <td><?= htmlspecialchars($item['nama_mapel'], ENT_QUOTES); ?></td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uh = (float)($item['nilai_uh'] ?? 0); ?>
-                                        <?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-' ?>
+                                        <?php $uh = (float) ($item['nilai_uh'] ?? 0); ?>
+                                        <?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-'; ?>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uts = (float)($item['nilai_uts'] ?? 0); ?>
-                                        <?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-' ?>
+                                        <?php $uts = (float) ($item['nilai_uts'] ?? 0); ?>
+                                        <?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-'; ?>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uas = (float)($item['nilai_uas'] ?? 0); ?>
-                                        <?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-' ?>
+                                        <?php $uas = (float) ($item['nilai_uas'] ?? 0); ?>
+                                        <?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-'; ?>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $tugas = (float)($item['nilai_tugas'] ?? 0); ?>
-                                        <?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-' ?>
+                                        <?php $tugas = (float) ($item['nilai_tugas'] ?? 0); ?>
+                                        <?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-'; ?>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $praktik = (float)($item['nilai_praktik'] ?? 0); ?>
-                                        <?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-' ?>
+                                        <?php $praktik = (float) ($item['nilai_praktik'] ?? 0); ?>
+                                        <?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-'; ?>
                                     </td>
                                     <td class="text-center nilai-cell fw-bold">
-                                        <?php $rata = (float)($item['nilai_rata'] ?? 0); ?>
-                                        <span class="<?= $rata >= 70 ? 'text-success' : 'text-danger' ?>">
-                                            <?= number_format($rata, 1, ',', '.') ?>
+                                        <?php $rata = (float) ($item['nilai_rata'] ?? 0); ?>
+                                        <span class="<?= $rata >= 70 ? 'text-success' : 'text-danger'; ?>">
+                                            <?= number_format($rata, 1, ',', '.'); ?>
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge <?= $item['lulus'] ? 'bg-success' : 'bg-danger' ?>">
-                                            <?= $item['lulus'] ? '✅' : '❌' ?>
+                                        <span class="badge <?= $item['lulus'] ? 'bg-success' : 'bg-danger'; ?>">
+                                            <?= $item['lulus'] ? '✅' : '❌'; ?>
                                         </span>
                                     </td>
                                 </tr>

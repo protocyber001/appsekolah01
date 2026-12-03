@@ -10,7 +10,7 @@
     <!-- Filter Form -->
     <div class="card card-filter mb-3 shadow-sm">
         <div class="card-body">
-            <form method="GET" action="<?= url('/laporan/absensi') ?>" class="row g-2 align-items-end">
+            <form method="GET" action="<?= url('/laporan/absensi'); ?>" class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label">Tahun Ajaran <span class="text-danger">*</span></label>
                     <select name="tahun_ajaran_id" class="form-select form-select-sm" required>
@@ -18,11 +18,11 @@
                         <?php foreach ($tahunAjaranList as $ta) : ?>
                             <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
-                                $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
+                            $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
-                            <option value="<?= (int)$ta['id'] ?>"
-                                <?= ($filter['tahun_ajaran_id'] == $ta['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?><?= htmlspecialchars($activeLabel) ?>
+                            <option value="<?= (int) $ta['id']; ?>"
+                                <?= ($filter['tahun_ajaran_id'] == $ta['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?><?= htmlspecialchars($activeLabel); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -33,9 +33,9 @@
                     <select name="kelas_id" class="form-select form-select-sm" required>
                         <option value="">-- Pilih Kelas --</option>
                         <?php foreach ($kelasList as $kelas) : ?>
-                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>"
-                                <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
+                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES); ?>"
+                                <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -46,12 +46,12 @@
                     <select name="bulan" class="form-select form-select-sm">
                         <option value="">Semua</option>
                         <?php
-                            $bulan_names = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-                        foreach ($bulan_names as $idx => $nama_bulan) :
-                            ?>
-                            <option value="<?= $idx + 1 ?>" 
-                            <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($nama_bulan, ENT_QUOTES) ?>
+                            $bulan_names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            foreach ($bulan_names as $idx => $nama_bulan) :
+                ?>
+                            <option value="<?= $idx + 1; ?>" 
+                            <?= ($filter['bulan'] == ($idx + 1)) ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($nama_bulan, ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -60,17 +60,17 @@
                 <div class="col-md-2">
                     <label class="form-label">Tahun</label>
                     <input type="number" name="tahun" class="form-control form-control-sm" 
-                           value="<?= (int)($filter['tahun'] ?? date('Y')) ?>" min="2000" max="2099">
+                           value="<?= (int) ($filter['tahun'] ?? date('Y')); ?>" min="2000" max="2099">
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-select form-select-sm">
                         <option value="">Semua</option>
-                        <option value="H" <?= ($filter['status'] === 'H') ? 'selected' : '' ?>>Hadir</option>
-                        <option value="S" <?= ($filter['status'] === 'S') ? 'selected' : '' ?>>Sakit</option>
-                        <option value="I" <?= ($filter['status'] === 'I') ? 'selected' : '' ?>>Izin</option>
-                        <option value="A" <?= ($filter['status'] === 'A') ? 'selected' : '' ?>>Alpha</option>
+                        <option value="H" <?= ($filter['status'] === 'H') ? 'selected' : ''; ?>>Hadir</option>
+                        <option value="S" <?= ($filter['status'] === 'S') ? 'selected' : ''; ?>>Sakit</option>
+                        <option value="I" <?= ($filter['status'] === 'I') ? 'selected' : ''; ?>>Izin</option>
+                        <option value="A" <?= ($filter['status'] === 'A') ? 'selected' : ''; ?>>Alpha</option>
                     </select>
                 </div>
 
@@ -97,7 +97,7 @@
             <div class="card bg-success text-white text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">✅ Hadir</h6>
-                    <h2 class="mb-0"><?= (int)($stats['total_hadir'] ?? 0) ?></h2>
+                    <h2 class="mb-0"><?= (int) ($stats['total_hadir'] ?? 0); ?></h2>
                 </div>
             </div>
         </div>
@@ -105,7 +105,7 @@
             <div class="card bg-warning text-dark text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">🤒 Sakit</h6>
-                    <h2 class="mb-0"><?= (int)($stats['total_sakit'] ?? 0) ?></h2>
+                    <h2 class="mb-0"><?= (int) ($stats['total_sakit'] ?? 0); ?></h2>
                 </div>
             </div>
         </div>
@@ -113,7 +113,7 @@
             <div class="card bg-info text-white text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">📝 Izin</h6>
-                    <h2 class="mb-0"><?= (int)($stats['total_izin'] ?? 0) ?></h2>
+                    <h2 class="mb-0"><?= (int) ($stats['total_izin'] ?? 0); ?></h2>
                 </div>
             </div>
         </div>
@@ -121,7 +121,7 @@
             <div class="card bg-danger text-white text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">❌ Alpha</h6>
-                    <h2 class="mb-0"><?= (int)($stats['total_alpha'] ?? 0) ?></h2>
+                    <h2 class="mb-0"><?= (int) ($stats['total_alpha'] ?? 0); ?></h2>
                 </div>
             </div>
         </div>
@@ -129,7 +129,7 @@
             <div class="card bg-primary text-white text-center shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title mb-0">📊 % Kehadiran</h6>
-                    <h2 class="mb-0"><?= number_format((float)($stats['persen_hadir_rata'] ?? 0), 1) ?>%</h2>
+                    <h2 class="mb-0"><?= number_format((float) ($stats['persen_hadir_rata'] ?? 0), 1); ?>%</h2>
                 </div>
             </div>
         </div>
@@ -140,7 +140,7 @@
     <?php if (!empty($chartData)) : ?>
     <div id="laporan-chart-data" style="display:none"
          data-type="absensi"
-         data-chart='<?= $chartData ?>'></div>
+         data-chart='<?= $chartData; ?>'></div>
     <div id="laporan-charts-section" class="mb-3" style="display:none">
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center py-2">
@@ -167,20 +167,20 @@
     <?php if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) : ?>
     <div class="mb-3">
         <span class="text-muted me-2">📥 Export:</span>
-        <a href="/laporan/absensi/print?<?= http_build_query($filter) ?>"
+        <a href="/laporan/absensi/print?<?= http_build_query($filter); ?>"
            target="_blank" 
            class="btn btn-sm btn-outline-primary"
            id="btnPrint">
            🖨️ Print</a>
-        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])); ?>"
            class="btn btn-sm btn-outline-danger"
            id="btnPdf">
            📄 PDF</a>
-        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'excel'])); ?>"
            class="btn btn-sm btn-outline-success"
            id="btnExcel">
            📊 Excel</a>
-        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
+        <a href="/laporan/absensi?<?= http_build_query(array_merge($filter, ['format' => 'csv'])); ?>"
            class="btn btn-sm btn-outline-secondary"
            id="btnCsv">
            📋 CSV</a>
@@ -200,42 +200,42 @@
             <?php
                 $title_parts = ['📋 Laporan Absensi'];
 
-            if (!empty($filter['tahun_ajaran_id'])) {
-                $ta_info = '';
-                foreach ($tahunAjaranList as $ta) {
-                    if ($ta['id'] == $filter['tahun_ajaran_id']) {
-                        $ta_info = $ta['tahun'];
-                        break;
-                    }
-                }
-                if (!empty($ta_info)) {
-                    $title_parts[] = htmlspecialchars($ta_info, ENT_QUOTES);
+        if (!empty($filter['tahun_ajaran_id'])) {
+            $ta_info = '';
+            foreach ($tahunAjaranList as $ta) {
+                if ($ta['id'] == $filter['tahun_ajaran_id']) {
+                    $ta_info = $ta['tahun'];
+                    break;
                 }
             }
+            if (!empty($ta_info)) {
+                $title_parts[] = htmlspecialchars($ta_info, ENT_QUOTES);
+            }
+        }
 
-            if (!empty($filter['kelas_id'])) {
-                $kelas_name = '';
-                foreach ($kelasList as $kelas) {
-                    if ($kelas['id'] == $filter['kelas_id']) {
-                        $kelas_name = $kelas['nama_kelas'];
-                        break;
-                    }
-                }
-                if (!empty($kelas_name)) {
-                    $title_parts[] = htmlspecialchars($kelas_name, ENT_QUOTES);
+        if (!empty($filter['kelas_id'])) {
+            $kelas_name = '';
+            foreach ($kelasList as $kelas) {
+                if ($kelas['id'] == $filter['kelas_id']) {
+                    $kelas_name = $kelas['nama_kelas'];
+                    break;
                 }
             }
-
-            if (!empty($filter['bulan'])) {
-                $bulan_names = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                $bulan_name = $bulan_names[$filter['bulan']] ?? '';
-                if (!empty($bulan_name)) {
-                    $title_parts[] = $bulan_name;
-                }
+            if (!empty($kelas_name)) {
+                $title_parts[] = htmlspecialchars($kelas_name, ENT_QUOTES);
             }
+        }
 
-                echo implode(' - ', $title_parts);
-            ?>
+        if (!empty($filter['bulan'])) {
+            $bulan_names = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            $bulan_name = $bulan_names[$filter['bulan']] ?? '';
+            if (!empty($bulan_name)) {
+                $title_parts[] = $bulan_name;
+            }
+        }
+
+        echo implode(' - ', $title_parts);
+        ?>
         </h5>
     </div>
 
@@ -265,21 +265,21 @@
                     <?php else : ?>
                         <?php foreach ($rekap as $idx => $item) : ?>
                             <tr>
-                                <td><?= $idx + 1 ?></td>
-                                <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
-                                <td><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></td>
-                                <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES) ?></td>
-                                <td class="text-center"><?= (int)($item['jml_hadir'] ?? 0) ?></td>
-                                <td class="text-center"><?= (int)($item['jml_sakit'] ?? 0) ?></td>
-                                <td class="text-center"><?= (int)($item['jml_izin'] ?? 0) ?></td>
-                                <td class="text-center"><?= (int)($item['jml_alpha'] ?? 0) ?></td>
-                                <td class="text-center"><?= (int)($item['total_hari'] ?? 0) ?></td>
+                                <td><?= $idx + 1; ?></td>
+                                <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES); ?></code></td>
+                                <td><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES); ?></td>
+                                <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES); ?></td>
+                                <td class="text-center"><?= (int) ($item['jml_hadir'] ?? 0); ?></td>
+                                <td class="text-center"><?= (int) ($item['jml_sakit'] ?? 0); ?></td>
+                                <td class="text-center"><?= (int) ($item['jml_izin'] ?? 0); ?></td>
+                                <td class="text-center"><?= (int) ($item['jml_alpha'] ?? 0); ?></td>
+                                <td class="text-center"><?= (int) ($item['total_hari'] ?? 0); ?></td>
                                 <td class="text-center persen-kehadiran 
                                     <?php
-                                        $persen = (float)($item['persen_hadir'] ?? 0);
-                                        echo ($persen < 75) ? 'text-danger fw-bold' : '';
-                                    ?>">
-                                    <?= number_format($persen, 1) ?>%
+                                    $persen = (float) ($item['persen_hadir'] ?? 0);
+                            echo ($persen < 75) ? 'text-danger fw-bold' : '';
+                            ?>">
+                                    <?= number_format($persen, 1); ?>%
                                 </td>
                             </tr>
                         <?php endforeach; ?>

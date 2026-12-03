@@ -11,13 +11,12 @@
  * - $tahun: int year
  * - $bulanNama: string month name
  */
-
 ?>
 
 <?php
 $absensiList = is_array($absensiData ?? null) ? $absensiData : [];
-$bulanTerpilih = (int)($bulan ?? date('n'));
-$tahunTerpilih = (int)($tahun ?? date('Y'));
+$bulanTerpilih = (int) ($bulan ?? date('n'));
+$tahunTerpilih = (int) ($tahun ?? date('Y'));
 $bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
 ?>
@@ -58,7 +57,7 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small text-muted">Tahun</label>
-                    <input type="number" name="tahun" class="form-control" value="<?php echo (int)$tahunTerpilih; ?>">
+                    <input type="number" name="tahun" class="form-control" value="<?php echo (int) $tahunTerpilih; ?>">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100">
@@ -81,10 +80,10 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
     <div class="row mb-3">
         <?php
         $totalHadir = array_sum(array_column($absensiList, 'hadir'));
-        $totalIzin = array_sum(array_column($absensiList, 'izin'));
-        $totalSakit = array_sum(array_column($absensiList, 'sakit'));
-        $totalAlpa = array_sum(array_column($absensiList, 'alpa'));
-        ?>
+$totalIzin = array_sum(array_column($absensiList, 'izin'));
+$totalSakit = array_sum(array_column($absensiList, 'sakit'));
+$totalAlpa = array_sum(array_column($absensiList, 'alpa'));
+?>
         <div class="col-md-3 mb-2">
             <div class="card border-success">
                 <div class="card-body text-center">
@@ -130,7 +129,7 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
     <!-- Data Table -->
     <div class="card">
         <div class="card-header bg-light">
-            <h5 class="mb-0">Absensi <?php echo htmlspecialchars($bulanNama ?? 'N/A'); ?> <?php echo (int)$tahunTerpilih; ?></h5>
+            <h5 class="mb-0">Absensi <?php echo htmlspecialchars($bulanNama ?? 'N/A'); ?> <?php echo (int) $tahunTerpilih; ?></h5>
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
@@ -148,7 +147,8 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                 <tbody>
                     <?php if (!empty($absensiList)) :
                         ?>
-                        <?php $no = 1; foreach ($absensiList as $record) :
+                        <?php $no = 1;
+                        foreach ($absensiList as $record) :
                             ?>
                             <tr>
                                 <td><?php echo $no++; ?></td>
@@ -159,30 +159,29 @@ $bulanNama = $bulanList[$bulanTerpilih - 1] ?? 'N/A';
                                     <?php echo htmlspecialchars($record['nama_lengkap'] ?? 'N/A'); ?>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-success"><?php echo (int)($record['hadir'] ?? 0); ?></span>
+                                    <span class="badge bg-success"><?php echo (int) ($record['hadir'] ?? 0); ?></span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-warning"><?php echo (int)($record['izin'] ?? 0); ?></span>
+                                    <span class="badge bg-warning"><?php echo (int) ($record['izin'] ?? 0); ?></span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-danger"><?php echo (int)($record['sakit'] ?? 0); ?></span>
+                                    <span class="badge bg-danger"><?php echo (int) ($record['sakit'] ?? 0); ?></span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary"><?php echo (int)($record['alpa'] ?? 0); ?></span>
+                                    <span class="badge bg-secondary"><?php echo (int) ($record['alpa'] ?? 0); ?></span>
                                 </td>
                             </tr>
                             <?php
                         endforeach; ?>
-                        <?php
-                    else :
-                        ?>
+                        <?php else :
+                            ?>
                         <tr>
                             <td colspan="7" class="text-center py-4 text-muted">
                                 <i class="fas fa-inbox"></i> Tidak ada data absensi
                             </td>
                         </tr>
                         <?php
-                    endif; ?>
+                        endif; ?>
                 </tbody>
             </table>
         </div>

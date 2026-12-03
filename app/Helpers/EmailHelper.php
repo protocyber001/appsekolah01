@@ -11,7 +11,6 @@
  * Menggunakan SMTP configuration dari .env
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class EmailHelper
 {
     /**
@@ -29,7 +28,7 @@ class EmailHelper
         string $verificationToken,
     ): bool {
         try {
-            $subject = "Verifikasi Email - Pendaftaran PPDB";
+            $subject = 'Verifikasi Email - Pendaftaran PPDB';
 
             // Generate verification link
             $verificationLink = url("/ppdb/verify/{$verificationToken}");
@@ -40,7 +39,7 @@ class EmailHelper
             // Send via SMTP
             return self::sendViaSMTP($email, $subject, $body);
         } catch (Exception $e) {
-            error_log("EmailHelper::sendVerification error: " . $e->getMessage());
+            error_log('EmailHelper::sendVerification error: ' . $e->getMessage());
             return false;
         }
     }
@@ -57,7 +56,7 @@ class EmailHelper
     public static function sendPasswordReset(string $email, string $resetToken, string $name): bool
     {
         try {
-            $subject = "Reset Password - Sistem Manajemen Sekolah";
+            $subject = 'Reset Password - Sistem Manajemen Sekolah';
 
             // Generate reset link
             $resetLink = url("/reset-password/{$resetToken}");
@@ -68,7 +67,7 @@ class EmailHelper
             // Send via SMTP
             return self::sendViaSMTP($email, $subject, $body);
         } catch (Exception $e) {
-            error_log("EmailHelper::sendPasswordReset error: " . $e->getMessage());
+            error_log('EmailHelper::sendPasswordReset error: ' . $e->getMessage());
             return false;
         }
     }
@@ -87,7 +86,7 @@ class EmailHelper
         try {
             return self::sendViaSMTP($email, $subject, $htmlBody);
         } catch (Exception $e) {
-            error_log("EmailHelper::send error: " . $e->getMessage());
+            error_log('EmailHelper::send error: ' . $e->getMessage());
             return false;
         }
     }
@@ -122,7 +121,7 @@ class EmailHelper
             // Also send to TempEmail if configured
             $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
             if ($provider === 'tempemail') {
-                                $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+                $apiUrl = $_ENV['TEMPEMAIL_API_URL']
                 ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
                 $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
                 self::sendViaTempemail($to, $subject, $htmlBody, $apiUrl, $fromEmail);
@@ -148,7 +147,7 @@ class EmailHelper
                     // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
                     $mail->Host = $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com';
                     // phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
-                    $mail->Port = (int)($_ENV['SMTP_PORT'] ?? 587);
+                    $mail->Port = (int) ($_ENV['SMTP_PORT'] ?? 587);
                     $mail->SMTPSecure = $_ENV['SMTP_ENCRYPTION'] ?? 'tls';
                     $mail->SMTPAuth = true;
 
@@ -188,14 +187,14 @@ class EmailHelper
                     return $result;
                 }
             } catch (Exception $e) {
-                error_log("PHPMailer Error: " . $e->getMessage() . " - Falling back to PHP mail()");
+                error_log('PHPMailer Error: ' . $e->getMessage() . ' - Falling back to PHP mail()');
             }
         }
 
         // Try TempEmail API (development)
         $provider = strtolower($_ENV['EMAIL_PROVIDER'] ?? 'smtp');
         if ($provider === 'tempemail') {
-                        $apiUrl = $_ENV['TEMPEMAIL_API_URL']
+            $apiUrl = $_ENV['TEMPEMAIL_API_URL']
             ?? 'https://192.168.0.100:8901/api';  // TempEmail runs on 8901
             $fromEmail = $_ENV['TEMPEMAIL_FROM_EMAIL'] ?? 'ppdb@sekolah.local';
 
@@ -258,7 +257,7 @@ class EmailHelper
 
             error_log("PPDB Verification email logged for: $to");
         } catch (\Throwable $e) {
-            error_log("Failed to log verification email: "
+            error_log('Failed to log verification email: '
                 . $e->getMessage()
                 . ' | '
                 . $e->getFile()
@@ -318,22 +317,22 @@ class EmailHelper
     ): bool {
         try {
             $postData = http_build_query([
-                'from'      => $fromEmail,
-                'to'        => $to,
-                'subject'   => $subject,
+                'from' => $fromEmail,
+                'to' => $to,
+                'subject' => $subject,
                 'html_body' => $htmlBody,
             ]);
 
             $context = stream_context_create([
                 'http' => [
-                    'method'         => 'POST',
-                    'header'         => 'Content-Type: application/x-www-form-urlencoded',
-                    'content'        => $postData,
-                    'timeout'        => 10,
-                    'ignore_errors'  => true,
+                    'method' => 'POST',
+                    'header' => 'Content-Type: application/x-www-form-urlencoded',
+                    'content' => $postData,
+                    'timeout' => 10,
+                    'ignore_errors' => true,
                 ],
                 'ssl' => [
-                    'verify_peer'      => false,
+                    'verify_peer' => false,
                     'verify_peer_name' => false,
                     'allow_self_signed' => true,
                 ],
@@ -355,7 +354,7 @@ class EmailHelper
             error_log("TempEmail API: error for $to — " . ($result['message'] ?? 'Unknown'));
             return false;
         } catch (\Throwable $e) {
-            error_log("TempEmail API exception: " . $e->getMessage());
+            error_log('TempEmail API exception: ' . $e->getMessage());
             return false;
         }
     }

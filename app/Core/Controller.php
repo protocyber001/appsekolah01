@@ -13,7 +13,6 @@
  * - Auth helpers
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 abstract class Controller
 {
     private array $jsonBody = [];
@@ -79,12 +78,12 @@ abstract class Controller
     protected function view(string $viewPath, array $data = [], array $scripts = []): void
     {
         // Sinkronisasi role panitia PPDB untuk user guru agar view tidak perlu query DB.
-        if (isset($_SESSION['user']) && (string)($_SESSION['user']['role'] ?? '') === 'guru') {
-            $hasPpdbRole = (string)($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
+        if (isset($_SESSION['user']) && (string) ($_SESSION['user']['role'] ?? '') === 'guru') {
+            $hasPpdbRole = (string) ($_SESSION['user']['ppdb_role'] ?? '') === 'panitia_ppdb';
             if (!$hasPpdbRole && !empty($_SESSION['user']['id'])) {
                 try {
                     $panitiaModel = new PanitiaModel();
-                    if ($panitiaModel->isPanitia((int)$_SESSION['user']['id'])) {
+                    if ($panitiaModel->isPanitia((int) $_SESSION['user']['id'])) {
                         $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
                     }
                 } catch (Exception $e) {
@@ -279,8 +278,8 @@ abstract class Controller
      */
     protected function isAjaxRequest(): bool
     {
-        return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
-               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        return !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
+               && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
     }
 
     /**
@@ -315,20 +314,20 @@ abstract class Controller
         $sessionToken = $_SESSION['csrf_token'] ?? '';
 
         error_log('Controller::validateCsrf - Checking CSRF tokens:');
-                error_log(
-                    '- POST token: "' . substr(
-                        $token,
-                        0,
-                        20
-                    ) . '..." (length: ' . strlen($token) . ')',
-                );
-                error_log(
-                    '- SESSION token: "' . substr(
-                        $sessionToken,
-                        0,
-                        20
-                    ) . '..." (length: ' . strlen($sessionToken) . ')',
-                );
+        error_log(
+            '- POST token: "' . substr(
+                $token,
+                0,
+                20
+            ) . '..." (length: ' . strlen($token) . ')',
+        );
+        error_log(
+            '- SESSION token: "' . substr(
+                $sessionToken,
+                0,
+                20
+            ) . '..." (length: ' . strlen($sessionToken) . ')',
+        );
         error_log('- $_POST keys: ' . implode(', ', array_keys($_POST ?? [])));
         error_log('- Session ID: ' . session_id());
         error_log('- Tokens match: ' . (hash_equals($sessionToken, $token) ? 'YES' : 'NO'));
@@ -352,7 +351,6 @@ abstract class Controller
 
         error_log('✓ CSRF validation PASSED');
     }
-
 
     /**
      * Get authenticated user data dari session
@@ -407,9 +405,9 @@ abstract class Controller
             $requestUri = $_SERVER['REQUEST_URI'] ?? '';
             $strippedUri = strtok($requestUri, '?');
             if (
-                str_starts_with($strippedUri, '/ppdb/') &&
-                !str_starts_with($strippedUri, '/ppdb/logout') &&
-                !str_starts_with($strippedUri, '/ppdb/login')
+                str_starts_with($strippedUri, '/ppdb/')
+                && !str_starts_with($strippedUri, '/ppdb/logout')
+                && !str_starts_with($strippedUri, '/ppdb/login')
             ) {
                 $this->redirect('/ppdb/logout');
             } else {
@@ -436,7 +434,7 @@ abstract class Controller
         if (!$hasAccess) {
             http_response_code(403);
             $this->view('errors/403', [
-                'message' => 'Anda tidak memiliki akses ke halaman ini.'
+                'message' => 'Anda tidak memiliki akses ke halaman ini.',
             ]);
             exit;
         }

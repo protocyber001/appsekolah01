@@ -29,17 +29,17 @@
                     <span style="font-size:1.6rem; line-height:1;">📋</span>
                     <div class="flex-grow-1">
                         <div class="fw-bold mb-1" style="font-size:1.05rem;">
-                            <?= htmlspecialchars($seleksi['nama'] ?? 'Periode Seleksi') ?>
+                            <?= htmlspecialchars($seleksi['nama'] ?? 'Periode Seleksi'); ?>
                         </div>
                         <div class="small text-muted mb-1">
                             Tahun Ajaran
-                            <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? ($tahunAjaran['nama'] ?? '')) ?></strong>
+                            <strong><?= htmlspecialchars($tahunAjaran['tahun'] ?? ($tahunAjaran['nama'] ?? '')); ?></strong>
                         </div>
                         <div class="small">
                             <i class="fas fa-calendar-alt me-1"></i>
-                            <?= date('d M Y', strtotime($seleksi['tanggal_mulai'])) ?>
+                            <?= date('d M Y', strtotime($seleksi['tanggal_mulai'])); ?>
                             &ndash;
-                            <?= date('d M Y', strtotime($seleksi['tanggal_selesai'])) ?>
+                            <?= date('d M Y', strtotime($seleksi['tanggal_selesai'])); ?>
                             <?php if ($registrationOpen): ?>
                                 <span class="badge bg-success ms-2">Sedang Dibuka</span>
                             <?php else: ?>
@@ -49,7 +49,7 @@
                         <?php if (!empty($seleksi['keterangan'])): ?>
                         <div class="small text-muted mt-1">
                             <i class="fas fa-info-circle me-1"></i>
-                            <?= htmlspecialchars($seleksi['keterangan']) ?>
+                            <?= htmlspecialchars($seleksi['keterangan']); ?>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -61,7 +61,7 @@
             <?php if (!$registrationOpen): ?>
             <div class="alert alert-warning" role="alert">
                 <i class="fas fa-info-circle"></i>
-                <strong>Informasi:</strong> <?= htmlspecialchars($registrationInfoMessage ?? 'Periode pendaftaran berikut belum tersedia.', ENT_QUOTES, 'UTF-8') ?>
+                <strong>Informasi:</strong> <?= htmlspecialchars($registrationInfoMessage ?? 'Periode pendaftaran berikut belum tersedia.', ENT_QUOTES, 'UTF-8'); ?>
             </div>
             <?php endif; ?>
 
@@ -70,10 +70,10 @@
             <div class="card card-body">
                 <form id="formRegister" method="POST" action="/ppdb/register" novalidate>
                     <!-- CSRF Token -->
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
 
                     <!-- Tahun Ajaran (Hidden) -->
-                    <input type="hidden" name="tahun_ajaran_id" value="<?= htmlspecialchars($tahunAjaran['id'] ?? '') ?>" />
+                    <input type="hidden" name="tahun_ajaran_id" value="<?= htmlspecialchars($tahunAjaran['id'] ?? ''); ?>" />
 
                     <!-- Email -->
                     <div class="mb-3">
@@ -85,7 +85,7 @@
                             name="email" 
                             placeholder="nama@example.com"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <small class="text-muted d-block mt-1">Email akan digunakan untuk login dan verifikasi akun</small>
                         <div class="invalid-feedback" id="error-email"></div>
@@ -101,7 +101,7 @@
                             name="password" 
                             placeholder="Minimal 8 karakter"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <small class="text-muted d-block mt-1">Minimal 8 karakter, gabungan huruf besar, kecil, dan angka</small>
                         <div class="invalid-feedback" id="error-password"></div>
@@ -117,7 +117,7 @@
                             name="password_confirmation" 
                             placeholder="Ulangi password"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <div class="invalid-feedback" id="error-password_confirmation"></div>
                     </div>
@@ -134,7 +134,7 @@
                             name="nama_lengkap" 
                             placeholder="Nama lengkap sesuai KTP/Akta Kelahiran"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <div class="invalid-feedback" id="error-nama_lengkap"></div>
                     </div>
@@ -151,7 +151,7 @@
                                     name="jenis_kelamin" 
                                     value="L" 
                                     required
-                                    <?= $registrationOpen ? '' : 'disabled' ?>
+                                    <?= $registrationOpen ? '' : 'disabled'; ?>
                                 />
                                 <label class="form-check-label" for="jk_laki">Laki-laki</label>
                             </div>
@@ -163,7 +163,7 @@
                                     name="jenis_kelamin" 
                                     value="P" 
                                     required
-                                    <?= $registrationOpen ? '' : 'disabled' ?>
+                                    <?= $registrationOpen ? '' : 'disabled'; ?>
                                 />
                                 <label class="form-check-label" for="jk_perempuan">Perempuan</label>
                             </div>
@@ -178,7 +178,7 @@
                             class="form-select form-select-lg" 
                             id="provinsi_lahir" 
                             name="provinsi_lahir"
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         >
                             <option value="">-- Pilih Provinsi --</option>
                         </select>
@@ -192,7 +192,7 @@
                                 class="form-select form-select-lg" 
                                 id="kabupaten_lahir" 
                                 name="kabupaten_lahir"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <option value="">-- Pilih Kabupaten --</option>
                             </select>
@@ -204,7 +204,7 @@
                                 class="form-select form-select-lg" 
                                 id="kecamatan_lahir" 
                                 name="kecamatan_lahir"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <option value="">-- Pilih Kecamatan --</option>
                             </select>
@@ -218,7 +218,7 @@
                             class="form-select form-select-lg" 
                             id="desa_lahir" 
                             name="desa_lahir"
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         >
                             <option value="">-- Pilih Desa --</option>
                         </select>
@@ -233,7 +233,7 @@
                             id="tanggal_lahir" 
                             name="tanggal_lahir" 
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <div class="invalid-feedback" id="error-tanggal_lahir"></div>
                     </div>
@@ -241,7 +241,7 @@
                     <!-- Agama -->
                     <div class="mb-3">
                         <label for="agama" class="form-label fw-bold">Agama</label>
-                        <select class="form-select form-select-lg" id="agama" name="agama" <?= $registrationOpen ? '' : 'disabled' ?>>
+                        <select class="form-select form-select-lg" id="agama" name="agama" <?= $registrationOpen ? '' : 'disabled'; ?>>
                             <option value="">-- Pilih Agama --</option>
                             <option value="Islam">Islam</option>
                             <option value="Kristen">Kristen Protestan</option>
@@ -264,7 +264,7 @@
                             name="no_hp" 
                             placeholder="08xxxxxxxxxx atau +62xxxxxxxxxx"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <small class="text-muted d-block mt-1">Akan digunakan untuk komunikasi penting terkait PPDB</small>
                         <div class="invalid-feedback" id="error-no_hp"></div>
@@ -278,7 +278,7 @@
                             id="provinsi_domisili_code" 
                             name="provinsi_domisili"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         >
                             <option value="">-- Pilih Provinsi --</option>
                         </select>
@@ -293,7 +293,7 @@
                                 id="kota_domisili_code" 
                                 name="kota_domisili"
                                 required
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <option value="">-- Pilih Kabupaten --</option>
                             </select>
@@ -306,7 +306,7 @@
                                 id="kecamatan_domisili_code" 
                                 name="kecamatan_domisili"
                                 required
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <option value="">-- Pilih Kecamatan --</option>
                             </select>
@@ -321,7 +321,7 @@
                             id="desa_domisili_code" 
                             name="desa_domisili"
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         >
                             <option value="">-- Pilih Desa --</option>
                         </select>
@@ -337,7 +337,7 @@
                             name="alamat" 
                             rows="3" 
                             placeholder="Jl. ..., RT/RW ..., Kelurahan, Kecamatan, Kota"
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         ></textarea>
                         <div class="invalid-feedback" id="error-alamat"></div>
                     </div>
@@ -357,13 +357,13 @@
                                 class="form-control form-control-sm"
                                 placeholder="Cari alamat / nama tempat..."
                                 autocomplete="off"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                             <button
                                 type="button"
                                 class="btn btn-sm btn-outline-secondary"
                                 id="domisili-map-search-btn"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <i class="fas fa-search"></i>
                             </button>
@@ -372,7 +372,7 @@
                                 class="btn btn-sm btn-outline-info"
                                 id="domisili-map-gps-btn"
                                 title="Gunakan lokasi GPS"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <i class="fas fa-crosshairs"></i>
                             </button>
@@ -381,7 +381,7 @@
                                 class="btn btn-sm btn-outline-primary"
                                 id="domisili-map-route-btn"
                                 title="Tampilkan rute menuju sekolah"
-                                <?= $registrationOpen ? '' : 'disabled' ?>
+                                <?= $registrationOpen ? '' : 'disabled'; ?>
                             >
                                 <i class="fas fa-route"></i> Rute
                             </button>
@@ -389,9 +389,9 @@
                         <div id="domisili-map-dropdown" class="list-group" style="display:none;position:absolute;z-index:9999;max-width:500px;"></div>
                         <div
                             id="domisili-map"
-                            data-sekolah-lat="<?= htmlspecialchars((string)($sekolahLat ?? 0), ENT_QUOTES, 'UTF-8') ?>"
-                            data-sekolah-lon="<?= htmlspecialchars((string)($sekolahLon ?? 0), ENT_QUOTES, 'UTF-8') ?>"
-                            data-sekolah-nama="<?= htmlspecialchars((string)($sekolahNama ?? 'Sekolah'), ENT_QUOTES, 'UTF-8') ?>"
+                            data-sekolah-lat="<?= htmlspecialchars((string) ($sekolahLat ?? 0), ENT_QUOTES, 'UTF-8'); ?>"
+                            data-sekolah-lon="<?= htmlspecialchars((string) ($sekolahLon ?? 0), ENT_QUOTES, 'UTF-8'); ?>"
+                            data-sekolah-nama="<?= htmlspecialchars((string) ($sekolahNama ?? 'Sekolah'), ENT_QUOTES, 'UTF-8'); ?>"
                             style="height:300px;border-radius:8px;border:1px solid #dee2e6;"
                         ></div>
                         <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
@@ -414,7 +414,7 @@
                             id="no_kk" 
                             name="no_kk" 
                             placeholder="16 digit nomor KK"
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <div class="invalid-feedback" id="error-no_kk"></div>
                     </div>
@@ -429,7 +429,7 @@
                             id="setuju" 
                             name="setuju" 
                             required
-                            <?= $registrationOpen ? '' : 'disabled' ?>
+                            <?= $registrationOpen ? '' : 'disabled'; ?>
                         />
                         <label class="form-check-label" for="setuju">
                             Saya menyetujui <a href="#" target="_blank">syarat dan ketentuan</a> pendaftaran PPDB
@@ -442,14 +442,14 @@
                         type="submit" 
                         class="btn btn-primary btn-lg w-100" 
                         id="btnSubmit"
-                        <?= $registrationOpen ? '' : 'disabled' ?>
+                        <?= $registrationOpen ? '' : 'disabled'; ?>
                     >
                         <i class="fas fa-pencil-alt"></i> Daftar Sekarang
                     </button>
 
                     <!-- Login Link -->
                     <p class="text-center mt-3">
-                        Sudah terdaftar? <a href="<?= url('/ppdb/login') ?>">Masuk di sini</a>
+                        Sudah terdaftar? <a href="<?= url('/ppdb/login'); ?>">Masuk di sini</a>
                     </p>
                 </form>
             </div>
@@ -462,13 +462,13 @@
                     <?php if ($registrationOpen): ?>
                     <p class="small mb-2">
                         <strong>Periode Pendaftaran:</strong><br>
-                        <?= date('d-m-Y', strtotime($seleksi['tanggal_mulai'] ?? '')) ?> 
+                        <?= date('d-m-Y', strtotime($seleksi['tanggal_mulai'] ?? '')); ?> 
                         s/d 
-                        <?= date('d-m-Y', strtotime($seleksi['tanggal_selesai'] ?? '')) ?>
+                        <?= date('d-m-Y', strtotime($seleksi['tanggal_selesai'] ?? '')); ?>
                     </p>
                     <p class="small mb-2">
                         <strong>Pengumuman Hasil:</strong><br>
-                        <?= date('d-m-Y H:i', strtotime($seleksi['tanggal_pengumuman'] ?? '')) ?>
+                        <?= date('d-m-Y H:i', strtotime($seleksi['tanggal_pengumuman'] ?? '')); ?>
                     </p>
                     <?php endif; ?>
                     <p class="small">

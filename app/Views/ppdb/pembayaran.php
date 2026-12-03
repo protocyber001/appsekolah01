@@ -12,7 +12,7 @@
             <div class="card card-header-info mb-4">
                 <div class="card-body text-center">
                     <h2 class="card-title mb-0">Pembayaran Biaya Pendaftaran</h2>
-                    <p class="text-white small mb-0 mt-2">Tahun Ajaran <?= htmlspecialchars($tahunAjaran) ?></p>
+                    <p class="text-white small mb-0 mt-2">Tahun Ajaran <?= htmlspecialchars($tahunAjaran); ?></p>
                 </div>
             </div>
 
@@ -40,11 +40,11 @@
                     <div class="row mb-3">
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Nama Lengkap</label>
-                            <p><?= htmlspecialchars($calonSiswa['nama_lengkap']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['nama_lengkap']); ?></p>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Email</label>
-                            <p><?= htmlspecialchars($calonSiswa['email']) ?></p>
+                            <p><?= htmlspecialchars($calonSiswa['email']); ?></p>
                         </div>
                     </div>
                     <hr />
@@ -59,7 +59,7 @@
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label text-muted fw-bold small">Nomor Referensi</label>
-                            <p class="font-monospace"><?= htmlspecialchars($pembayaran['nomor_referensi'] ?? '-') ?></p>
+                            <p class="font-monospace"><?= htmlspecialchars($pembayaran['nomor_referensi'] ?? '-'); ?></p>
                         </div>
                     </div>
                     <hr />
@@ -68,14 +68,14 @@
                     <div class="bg-light p-3 rounded mb-3">
                         <p class="text-muted small mb-1">Nominal Pembayaran</p>
                         <h3 class="mb-0 text-primary">
-                            Rp <?= number_format($nominalPembayaran, 0, ',', '.') ?>
+                            Rp <?= number_format($nominalPembayaran, 0, ',', '.'); ?>
                         </h3>
                     </div>
 
                     <!-- Payment Status -->
                     <div class="alert alert-info small mb-0">
                         <i class="fas fa-info-circle"></i>
-                        <strong>Status Pembayaran:</strong> <span class="fw-bold"><?= ucfirst($pembayaranStatus) ?></span>
+                        <strong>Status Pembayaran:</strong> <span class="fw-bold"><?= ucfirst($pembayaranStatus); ?></span>
                     </div>
                 </div>
             </div>
@@ -187,9 +187,9 @@
                         Biaya pendaftaran Anda telah dikonfirmasi dan berhasil diproses.
                     </p>
                     <p class="small text-muted mb-4">
-                        Tanggal Pembayaran: <strong><?= date('d/m/Y H:i', strtotime($pembayaran['verified_at'] ?? 'now')) ?></strong>
+                        Tanggal Pembayaran: <strong><?= date('d/m/Y H:i', strtotime($pembayaran['verified_at'] ?? 'now')); ?></strong>
                     </p>
-                    <a href="<?= url('/ppdb/pengumuman') ?>" class="btn btn-success btn-lg">
+                    <a href="<?= url('/ppdb/pengumuman'); ?>" class="btn btn-success btn-lg">
                         <i class="fas fa-arrow-right"></i> Lanjut ke Pengumuman
                     </a>
                 </div>
@@ -258,7 +258,7 @@
             <li class="mb-2">Masuk ke menu "Transfer" atau "Pembayaran"</li>
             <li class="mb-2">Pilih bank tujuan sesuai instruksi</li>
             <li class="mb-2">Masukkan nomor virtual account yang diberikan</li>
-            <li class="mb-2">Masukkan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.') ?></strong></li>
+            <li class="mb-2">Masukkan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.'); ?></strong></li>
             <li class="mb-2">Verifikasi dan lanjutkan transaksi</li>
             <li>Pembayaran akan dikonfirmasi otomatis dalam 1x24 jam</li>
         </ol>
@@ -269,7 +269,7 @@
         <ol class="ps-3 mb-0">
             <li class="mb-2">Buka aplikasi e-wallet (GoPay, OVO, DANA)</li>
             <li class="mb-2">Pilih menu "Pembayaran" atau "Pay"</li>
-            <li class="mb-2">Masukkan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.') ?></strong></li>
+            <li class="mb-2">Masukkan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.'); ?></strong></li>
             <li class="mb-2">Kirim ke nomor yang kami berikan</li>
             <li class="mb-2">Tunggu notifikasi konfirmasi</li>
             <li>Pembayaran akan dikonfirmasi otomatis dalam 1 jam</li>
@@ -293,7 +293,7 @@
         <ol class="ps-3 mb-0">
             <li class="mb-2">Nomor Virtual Account akan ditampilkan</li>
             <li class="mb-2">Lakukan transfer melalui ATM atau e-banking</li>
-            <li class="mb-2">Gunakan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.') ?></strong></li>
+            <li class="mb-2">Gunakan nominal: <strong>Rp <?= number_format($nominalPembayaran, 0, ',', '.'); ?></strong></li>
             <li class="mb-2">Virtual Account berlaku hingga 1x24 jam</li>
             <li class="mb-2">Pembayaran dikonfirmasi otomatis setelah transfer</li>
             <li>Jika tidak terkonfirmasi, hubungi admin</li>
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         try {
             const response = await Api.post(
-                '<?= url('/ppdb/pembayaran/process') ?>',
+                '<?= url('/ppdb/pembayaran/process'); ?>',
                 {
                     metode: selectedMethod
                 }

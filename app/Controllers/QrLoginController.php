@@ -13,8 +13,7 @@
  * 4. HP: confirmLogin() → POST /api/qr-login/confirm → set status confirmed
  * 5. PC: Polling detect 'confirmed' → processQr() → create session
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class QrLoginController extends Controller
 {
     private QrLoginModel $qrModel;
@@ -35,7 +34,7 @@ class QrLoginController extends Controller
      * Security:
      * - Rate limiting: max 10 attempts per 60 seconds
      * - CSRF validation
-*/
+     */
     public function generate(): void
     {
         // Validasi CSRF
@@ -51,7 +50,7 @@ class QrLoginController extends Controller
         if (!getenv('QR_LOGIN_ENABLED')) {
             $this->json([
                 'success' => false,
-                'message' => 'QR Code Login tidak tersedia'
+                'message' => 'QR Code Login tidak tersedia',
             ], 403);
             return;
         }
@@ -69,7 +68,7 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Terlalu banyak percobaan. Coba lagi dalam '
                     . $rateLimitResult['reset_in_seconds'] . 'detik.',
-                'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000
+                'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000,
             ], 429);
             // Too Many Requests
             return;
@@ -91,7 +90,7 @@ class QrLoginController extends Controller
             'qr_data_uri' => $qrData['qr_data_uri'], // data:image/png;base64,...
             'expires_in' => $qrData['expires_in_seconds'],
             'host_selection' => $hostSelection,
-            'message' => 'QR Code berhasil dibuat (Offline)'
+            'message' => 'QR Code berhasil dibuat (Offline)',
         ]);
     }
 
@@ -99,14 +98,14 @@ class QrLoginController extends Controller
      * Check status token (polling dari PC)
      * Route: GET /api/qr-login/check/:token
      * Response: { success: true, status: "pending|confirmed|expired|cancelled", message: "..." }
-*/
+     */
     public function check(string $token): void
     {
         // Validasi token
         if (empty($token) || strlen($token) !== 64) {
             $this->json([
                 'success' => false,
-                'message' => 'Token tidak valid'
+                'message' => 'Token tidak valid',
             ], 400);
             return;
         }
@@ -118,7 +117,7 @@ class QrLoginController extends Controller
                 'success' => false,
                 'status' => 'expired',
                 'message' => 'QR Code sudah kadaluarsa',
-                'retry_after' => 1000
+                'retry_after' => 1000,
             ], 410);
             return;
         }
@@ -136,14 +135,14 @@ class QrLoginController extends Controller
             'success' => true,
             'status' => $status,
             'message' => $message,
-            'retry_after' => getenv('QR_LOGIN_POLLING_INTERVAL') ?: 1000
+            'retry_after' => getenv('QR_LOGIN_POLLING_INTERVAL') ?: 1000,
         ]);
     }
 
     /**
      * Show halaman confirm di HP
      * Route: GET /qr-scan?token=...
-*/
+     */
     public function showScanConfirm(): void
     {
         // Get token dari query string
@@ -183,18 +182,18 @@ class QrLoginController extends Controller
                 error_log('[QR-Login] EXPLICIT REDIRECT: ' . $redirectUrl);
                 header('Location: ' . $redirectUrl);
                 exit;
-            } else {
-                // Fallback: gunakan urlCurrent method
-                error_log('[QR-Login] Using urlCurrent() method');
-                $this->redirect('/login');
             }
+            // Fallback: gunakan urlCurrent method
+            error_log('[QR-Login] Using urlCurrent() method');
+            $this->redirect('/login');
+
             return;
         }
 
         // Get device info dari HP
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $ipAddress = $this->getClientIp();
-// Render confirm page
+        // Render confirm page
         $this->view('auth/qr-scan-confirm', [
             'title' => 'Konfirmasi Login',
             'token' => $token,
@@ -202,7 +201,7 @@ class QrLoginController extends Controller
             'ip_address' => $ipAddress,
             'device_info' => $this->getDeviceInfo($userAgent),
             'base_url' => urlCurrent(''),  // Pass correct base URL untuk client-side redirect
-            'current_host' => $_SERVER['HTTP_HOST'] ?? ''  // Debug info
+            'current_host' => $_SERVER['HTTP_HOST'] ?? '',  // Debug info
         ]);
     }
 
@@ -211,17 +210,17 @@ class QrLoginController extends Controller
      * Route: POST /api/qr-login/confirm
      * Body: { token: "...", csrf_token: "..." }
      * Response: { success: true, redirect: "..." }
-*/
+     */
     public function confirmLogin(): void
     {
         // Validasi CSRF
         $this->validateCsrf();
-// Get data
+        // Get data
         $token = $this->getPost('token');
         if (empty($token)) {
             $this->json([
                 'success' => false,
-                'message' => 'Token tidak ditemukan'
+                'message' => 'Token tidak ditemukan',
             ], 400);
             return;
         }
@@ -230,7 +229,7 @@ class QrLoginController extends Controller
         if (!$this->authUser()) {
             $this->json([
                 'success' => false,
-                'message' => 'Anda harus login terlebih dahulu'
+                'message' => 'Anda harus login terlebih dahulu',
             ], 401);
             return;
         }
@@ -240,7 +239,7 @@ class QrLoginController extends Controller
         if (!$session) {
             $this->json([
                 'success' => false,
-                'message' => 'QR Code sudah kadaluarsa atau tidak valid'
+                'message' => 'QR Code sudah kadaluarsa atau tidak valid',
             ], 410);
             return;
         }
@@ -249,7 +248,7 @@ class QrLoginController extends Controller
         if ($session['status'] !== 'pending') {
             $this->json([
                 'success' => false,
-                'message' => 'QR Code sudah digunakan atau dibatalkan'
+                'message' => 'QR Code sudah digunakan atau dibatalkan',
             ], 409);
             return;
         }
@@ -262,7 +261,7 @@ class QrLoginController extends Controller
         if (!$confirmed) {
             $this->json([
                 'success' => false,
-                'message' => 'Gagal mengkonfirmasi login'
+                'message' => 'Gagal mengkonfirmasi login',
             ], 500);
             return;
         }
@@ -294,21 +293,21 @@ class QrLoginController extends Controller
         $this->json([
             'success' => true,
             'message' => 'Login berhasil dikonfirmasi!',
-            'redirect' => $redirectUrl
+            'redirect' => $redirectUrl,
         ]);
     }
 
     /**
      * Cancel QR login
      * Route: POST /api/qr-login/cancel/:token
-*/
+     */
     public function cancelLogin(string $token): void
     {
         $this->validateCsrf();
         if (empty($token)) {
             $this->json([
                 'success' => false,
-                'message' => 'Token tidak ditemukan'
+                'message' => 'Token tidak ditemukan',
             ], 400);
             return;
         }
@@ -316,35 +315,34 @@ class QrLoginController extends Controller
         $cancelled = $this->qrModel->cancelLogin($token);
         $this->json([
             'success' => $cancelled,
-            'message' => $cancelled ? 'Login dibatalkan' : 'Gagal membatalkan login'
+            'message' => $cancelled ? 'Login dibatalkan' : 'Gagal membatalkan login',
         ]);
     }
 
     /**
      * Helper: Get client IP address
-*/
+     */
     private function getClientIp(): string
     {
         if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
             return $_SERVER['HTTP_CLIENT_IP'];
         } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
             return explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0];
-        } else {
-            return $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
         }
+        return $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
     }
 
     /**
      * Helper: Parse device info dari User-Agent
-*/
+     */
     private function getDeviceInfo(string $userAgent): array
     {
         $info = [
             'browser' => 'Unknown',
             'os' => 'Unknown',
-            'device_type' => 'Unknown'
+            'device_type' => 'Unknown',
         ];
-// Detect browser
+        // Detect browser
         if (strpos($userAgent, 'Chrome') !== false) {
             $info['browser'] = 'Chrome';
         } elseif (strpos($userAgent, 'Safari') !== false) {

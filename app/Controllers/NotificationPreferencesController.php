@@ -11,7 +11,6 @@
  * - POST /api/pengaturan-notifikasi      — Save preferences
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class NotificationPreferencesController extends Controller
 {
     private NotificationService $notificationService;
@@ -55,7 +54,7 @@ class NotificationPreferencesController extends Controller
                 'email_frequency' => 'immediate',
                 'quiet_hours_start' => '22:00',
                 'quiet_hours_end' => '06:00',
-                'quiet_hours_enabled' => false
+                'quiet_hours_enabled' => false,
             ];
         }
 
@@ -67,13 +66,13 @@ class NotificationPreferencesController extends Controller
                 'pengumuman' => 'Pengumuman',
                 'nilai' => 'Nilai & Raport',
                 'absensi' => 'Absensi',
-                'spp' => 'SPP & Pembayaran'
+                'spp' => 'SPP & Pembayaran',
             ],
             'freqOptions' => [
                 'immediate' => 'Langsung',
                 'daily' => 'Setiap Hari',
-                'weekly' => 'Setiap Minggu'
-            ]
+                'weekly' => 'Setiap Minggu',
+            ],
         ]);
     }
 
@@ -96,26 +95,26 @@ class NotificationPreferencesController extends Controller
         // Build preferences array from submitted data
         $preferences = [
             'user_id' => $userId,
-            'notify_chat' => (bool)($data['notify_chat'] ?? false),
-            'notify_pengumuman' => (bool)($data['notify_pengumuman'] ?? false),
-            'notify_nilai' => (bool)($data['notify_nilai'] ?? false),
-            'notify_absensi' => (bool)($data['notify_absensi'] ?? false),
-            'notify_spp' => (bool)($data['notify_spp'] ?? false),
-            'email_chat' => (bool)($data['email_chat'] ?? false),
-            'email_pengumuman' => (bool)($data['email_pengumuman'] ?? false),
-            'email_nilai' => (bool)($data['email_nilai'] ?? false),
-            'email_absensi' => (bool)($data['email_absensi'] ?? false),
-            'email_spp' => (bool)($data['email_spp'] ?? false),
-            'sms_chat' => (bool)($data['sms_chat'] ?? false),
-            'sms_pengumuman' => (bool)($data['sms_pengumuman'] ?? false),
-            'sms_nilai' => (bool)($data['sms_nilai'] ?? false),
-            'sms_absensi' => (bool)($data['sms_absensi'] ?? false),
-            'sms_spp' => (bool)($data['sms_spp'] ?? false),
-            'batch_email' => (bool)($data['batch_email'] ?? false),
+            'notify_chat' => (bool) ($data['notify_chat'] ?? false),
+            'notify_pengumuman' => (bool) ($data['notify_pengumuman'] ?? false),
+            'notify_nilai' => (bool) ($data['notify_nilai'] ?? false),
+            'notify_absensi' => (bool) ($data['notify_absensi'] ?? false),
+            'notify_spp' => (bool) ($data['notify_spp'] ?? false),
+            'email_chat' => (bool) ($data['email_chat'] ?? false),
+            'email_pengumuman' => (bool) ($data['email_pengumuman'] ?? false),
+            'email_nilai' => (bool) ($data['email_nilai'] ?? false),
+            'email_absensi' => (bool) ($data['email_absensi'] ?? false),
+            'email_spp' => (bool) ($data['email_spp'] ?? false),
+            'sms_chat' => (bool) ($data['sms_chat'] ?? false),
+            'sms_pengumuman' => (bool) ($data['sms_pengumuman'] ?? false),
+            'sms_nilai' => (bool) ($data['sms_nilai'] ?? false),
+            'sms_absensi' => (bool) ($data['sms_absensi'] ?? false),
+            'sms_spp' => (bool) ($data['sms_spp'] ?? false),
+            'batch_email' => (bool) ($data['batch_email'] ?? false),
             'email_frequency' => $data['email_frequency'] ?? 'immediate',
             'quiet_hours_start' => $data['quiet_hours_start'] ?? '22:00',
             'quiet_hours_end' => $data['quiet_hours_end'] ?? '06:00',
-            'quiet_hours_enabled' => (bool)($data['quiet_hours_enabled'] ?? false)
+            'quiet_hours_enabled' => (bool) ($data['quiet_hours_enabled'] ?? false),
         ];
 
         // Validate email frequency
@@ -128,7 +127,7 @@ class NotificationPreferencesController extends Controller
                 $this->notificationService->updatePreferences($userId, $preferences);
                 Response::json([
                     'success' => true,
-                    'message' => 'Pengaturan notifikasi berhasil disimpan'
+                    'message' => 'Pengaturan notifikasi berhasil disimpan',
                 ]);
             } catch (Exception $e) {
                 Response::error('Gagal menyimpan pengaturan: ' . $e->getMessage(), 500);

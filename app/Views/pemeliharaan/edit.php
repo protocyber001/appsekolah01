@@ -8,7 +8,7 @@ extract($viewData ?? []);
         <i class="fas fa-edit text-primary"></i>
         Edit Pemeliharaan
     </h1>
-    <small class="text-muted">ID: <?= $pemeliharaan['id'] ?? '' ?></small>
+    <small class="text-muted">ID: <?= $pemeliharaan['id'] ?? ''; ?></small>
 </div>
 
 <!-- Form -->
@@ -25,7 +25,7 @@ extract($viewData ?? []);
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Aset</label>
-                            <input type="text" class="form-control" readonly value="[<?= htmlspecialchars($pemeliharaan['kode_barang']) ?>] <?= htmlspecialchars($pemeliharaan['nama_barang']) ?>">
+                            <input type="text" class="form-control" readonly value="[<?= htmlspecialchars($pemeliharaan['kode_barang']); ?>] <?= htmlspecialchars($pemeliharaan['nama_barang']); ?>">
                             <small class="form-text text-muted">Aset tidak dapat diubah</small>
                         </div>
                     </div>
@@ -36,8 +36,8 @@ extract($viewData ?? []);
                             <select name="tipe_pemeliharaan" class="form-select" required>
                                 <option value="">-- Pilih Tipe --</option>
                                 <?php foreach ($tikeList ?? [] as $key => $label): ?>
-                                    <option value="<?= htmlspecialchars($key) ?>" <?= ($pemeliharaan['tipe_pemeliharaan'] ?? '') === $key ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($label) ?>
+                                    <option value="<?= htmlspecialchars($key); ?>" <?= ($pemeliharaan['tipe_pemeliharaan'] ?? '') === $key ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($label); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -49,14 +49,14 @@ extract($viewData ?? []);
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Tanggal Mulai <span class="text-danger">*</span></label>
-                            <input type="datetime-local" name="tanggal_mulai" class="form-control" value="<?= ($pemeliharaan['tanggal_mulai'] ?? '') ? str_replace(' ', 'T', $pemeliharaan['tanggal_mulai']) : '' ?>" required>
+                            <input type="datetime-local" name="tanggal_mulai" class="form-control" value="<?= ($pemeliharaan['tanggal_mulai'] ?? '') ? str_replace(' ', 'T', $pemeliharaan['tanggal_mulai']) : ''; ?>" required>
                         </div>
                     </div>
 
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Tanggal Selesai</label>
-                            <input type="datetime-local" name="tanggal_selesai" class="form-control" value="<?= ($pemeliharaan['tanggal_selesai'] ?? '') ? str_replace(' ', 'T', $pemeliharaan['tanggal_selesai']) : '' ?>">
+                            <input type="datetime-local" name="tanggal_selesai" class="form-control" value="<?= ($pemeliharaan['tanggal_selesai'] ?? '') ? str_replace(' ', 'T', $pemeliharaan['tanggal_selesai']) : ''; ?>">
                         </div>
                     </div>
                 </div>
@@ -70,28 +70,28 @@ extract($viewData ?? []);
 
                 <div class="mb-3">
                     <label class="form-label">Deskripsi Pekerjaan <span class="text-danger">*</span></label>
-                    <textarea name="deskripsi" class="form-control" rows="3" required><?= htmlspecialchars($pemeliharaan['deskripsi'] ?? '') ?></textarea>
+                    <textarea name="deskripsi" class="form-control" rows="3" required><?= htmlspecialchars($pemeliharaan['deskripsi'] ?? ''); ?></textarea>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Teknisi</label>
-                            <input type="text" name="teknisi" class="form-control" value="<?= htmlspecialchars($pemeliharaan['teknisi'] ?? '') ?>">
+                            <input type="text" name="teknisi" class="form-control" value="<?= htmlspecialchars($pemeliharaan['teknisi'] ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Biaya (Rp)</label>
-                            <input type="text" name="biaya" class="form-control" value="<?= ($pemeliharaan['biaya'] ?? 0) > 0 ? number_format($pemeliharaan['biaya'], 0, ',', '.') : '0' ?>" inputmode="numeric">
+                            <input type="text" name="biaya" class="form-control" value="<?= ($pemeliharaan['biaya'] ?? 0) > 0 ? number_format($pemeliharaan['biaya'], 0, ',', '.') : '0'; ?>" inputmode="numeric">
                         </div>
                     </div>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Suku Cadang yang Digunakan</label>
-                    <textarea name="suku_cadang_digunakan" class="form-control" rows="2"><?= htmlspecialchars($pemeliharaan['suku_cadang_digunakan'] ?? '') ?></textarea>
+                    <textarea name="suku_cadang_digunakan" class="form-control" rows="2"><?= htmlspecialchars($pemeliharaan['suku_cadang_digunakan'] ?? ''); ?></textarea>
                 </div>
 
                 <div class="mb-3">
@@ -99,8 +99,8 @@ extract($viewData ?? []);
                     <select name="status" class="form-select" required>
                         <option value="">-- Pilih Status --</option>
                         <?php foreach ($statusList ?? [] as $key => $label): ?>
-                            <option value="<?= htmlspecialchars($key) ?>" <?= ($pemeliharaan['status'] ?? '') === $key ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($label) ?>
+                            <option value="<?= htmlspecialchars($key); ?>" <?= ($pemeliharaan['status'] ?? '') === $key ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($label); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -115,7 +115,7 @@ extract($viewData ?? []);
 
                 <div class="mb-3">
                     <label class="form-label">Catatan</label>
-                    <textarea name="catatan" class="form-control" rows="3"><?= htmlspecialchars($pemeliharaan['catatan'] ?? '') ?></textarea>
+                    <textarea name="catatan" class="form-control" rows="3"><?= htmlspecialchars($pemeliharaan['catatan'] ?? ''); ?></textarea>
                 </div>
             </div>
 
@@ -124,13 +124,13 @@ extract($viewData ?? []);
                 <div class="row">
                     <div class="col-md-6">
                         <small class="text-muted">
-                            <i class="fas fa-user"></i> Dibuat oleh: <strong><?= htmlspecialchars($pemeliharaan['created_by_name'] ?? '-') ?></strong><br>
-                            <i class="fas fa-calendar"></i> Tanggal: <strong><?= date('d M Y H:i', strtotime($pemeliharaan['created_at'] ?? '')) ?></strong>
+                            <i class="fas fa-user"></i> Dibuat oleh: <strong><?= htmlspecialchars($pemeliharaan['created_by_name'] ?? '-'); ?></strong><br>
+                            <i class="fas fa-calendar"></i> Tanggal: <strong><?= date('d M Y H:i', strtotime($pemeliharaan['created_at'] ?? '')); ?></strong>
                         </small>
                     </div>
                     <div class="col-md-6 text-md-end">
                         <small class="text-muted">
-                            <i class="fas fa-history"></i> Diperbarui: <strong><?= date('d M Y H:i', strtotime($pemeliharaan['updated_at'] ?? '')) ?></strong>
+                            <i class="fas fa-history"></i> Diperbarui: <strong><?= date('d M Y H:i', strtotime($pemeliharaan['updated_at'] ?? '')); ?></strong>
                         </small>
                     </div>
                 </div>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
 
         try {
-            const response = await Api.post('/pemeliharaan/<?= $pemeliharaan['id'] ?? '' ?>/edit', Object.fromEntries(formData));
+            const response = await Api.post('/pemeliharaan/<?= $pemeliharaan['id'] ?? ''; ?>/edit', Object.fromEntries(formData));
 
             if (response.success) {
                 UI.toast('Pemeliharaan berhasil diperbarui', 'success');

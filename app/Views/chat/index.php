@@ -4,7 +4,6 @@
  * Chat Index View
  * Halaman percakapan dengan sidebar conversations dan main chat area
  */
-
 ?>
 
 <div id="chat-container" class="chat-container">

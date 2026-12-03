@@ -13,7 +13,7 @@
  * - 'role:guru'  → RoleMiddleware::handle('guru')
  * - 'role:siswa' → RoleMiddleware::handle('siswa')
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 // ── AUTHENTICATION ROUTES ────────────────────────────────────────────────────
 Router::add('GET', '/', 'AuthController', 'loginPage', ['guest']);
@@ -1350,7 +1350,7 @@ Router::add(
     'updateKondisi',
     ['auth',
     'role:admin'],
-);// ── PEMELIHARAAN & PERBAIKAN — Admin Only ────────────────────────────────────
+); // ── PEMELIHARAAN & PERBAIKAN — Admin Only ────────────────────────────────────
 Router::add('GET', '/pemeliharaan', 'PemeliharaanController', 'index', ['auth', 'role:admin']);
 Router::add(
     'GET',

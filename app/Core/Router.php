@@ -12,7 +12,6 @@
  * ZERO QUERY di file ini — hanya routing logic.
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class Router
 {
     /**
@@ -41,10 +40,10 @@ class Router
         array $middleware = [],
     ): void {
         self::$routes[] = [
-            'method'     => strtoupper($method),
-            'path'       => $path,
+            'method' => strtoupper($method),
+            'path' => $path,
             'controller' => $controller,
-            'action'     => $action,
+            'action' => $action,
             'middleware' => $middleware,
         ];
     }
@@ -89,9 +88,8 @@ class Router
                     return '([0-9]+)';
                 } elseif ($paramName === 'slug') {
                     return '([a-z0-9-]+)';
-                } else {
-                    return '([^/]+)';
                 }
+                return '([^/]+)';
             }, $route['path']);
 
             // Escape forward slash untuk regex
@@ -195,7 +193,7 @@ class Router
             echo json_encode([
                 'success' => false,
                 'message' => 'Endpoint tidak ditemukan.',
-                'code'    => 404,
+                'code' => 404,
             ]);
             exit;
         }

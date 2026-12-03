@@ -5,7 +5,6 @@
  * Path: app/Views/forum/form-forum.php
  * Create or edit forum topic
  */
-
 $forum = $forum ?? null;
 $isEdit = !empty($forum);
 
@@ -18,13 +17,13 @@ $isEdit = !empty($forum);
                 <div class="card-header bg-success text-white">
                     <h4 class="mb-0">
                         <i class="fas fa-edit"></i> 
-                        <?= $isEdit ? 'Edit Forum' : 'Buat Forum Baru' ?>
+                        <?= $isEdit ? 'Edit Forum' : 'Buat Forum Baru'; ?>
                     </h4>
                 </div>
 
                 <div class="card-body">
-                    <form id="forum-form" method="POST" action="<?= htmlspecialchars($form_action) ?>">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                    <form id="forum-form" method="POST" action="<?= htmlspecialchars($form_action); ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                         <!-- Kelas Selection -->
                         <div class="mb-3">
@@ -39,9 +38,9 @@ $isEdit = !empty($forum);
                                 required>
                                 <option value="">-- Pilih Kelas --</option>
                                 <?php foreach ($kelas_list as $k) : ?>
-                                    <option value="<?= $k['id'] ?>" 
-                                        <?= ($isEdit && $forum['kelas_id'] === $k['id']) ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($k['nama_kelas']) ?>
+                                    <option value="<?= $k['id']; ?>" 
+                                        <?= ($isEdit && $forum['kelas_id'] === $k['id']) ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($k['nama_kelas']); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -60,7 +59,7 @@ $isEdit = !empty($forum);
                                 name="judul" 
                                 class="form-control" 
                                 placeholder="Contoh: Diskusi Semester Gasal 2024"
-                                value="<?= $isEdit ? htmlspecialchars($forum['judul']) : '' ?>"
+                                value="<?= $isEdit ? htmlspecialchars($forum['judul']) : ''; ?>"
                                 maxlength="255"
                                 required>
                             <small class="form-text text-muted">
@@ -99,7 +98,7 @@ $isEdit = !empty($forum);
                                 class="form-control" 
                                 rows="5"
                                 placeholder="Jelaskan topik forum dan dapatkan partisipasi aktif dari siswa... (Gunakan **bold**, *italic*, [link](url))"
-                                maxlength="5000"><?= $isEdit ? htmlspecialchars($forum['deskripsi']) : '' ?></textarea>
+                                maxlength="5000"><?= $isEdit ? htmlspecialchars($forum['deskripsi']) : ''; ?></textarea>
                             <small class="form-text text-muted">
                                 <span id="desc-count">0</span>/5000 karakter — Gunakan <strong>Markdown</strong> untuk format teks
                             </small>
@@ -113,10 +112,10 @@ $isEdit = !empty($forum);
                                         <i class="fas fa-lock"></i> Status Forum
                                     </label>
                                     <select id="status" name="status" class="form-select">
-                                        <option value="open" <?= $forum['status'] === 'open' ? 'selected' : '' ?>>
+                                        <option value="open" <?= $forum['status'] === 'open' ? 'selected' : ''; ?>>
                                             <i class="fas fa-unlock"></i> Terbuka
                                         </option>
-                                        <option value="closed" <?= $forum['status'] === 'closed' ? 'selected' : '' ?>>
+                                        <option value="closed" <?= $forum['status'] === 'closed' ? 'selected' : ''; ?>>
                                             <i class="fas fa-lock"></i> Ditutup
                                         </option>
                                     </select>
@@ -133,7 +132,7 @@ $isEdit = !empty($forum);
                                             name="is_pinned" 
                                             class="form-check-input"
                                             value="1"
-                                            <?= $forum['is_pinned'] ? 'checked' : '' ?>>
+                                            <?= $forum['is_pinned'] ? 'checked' : ''; ?>>
                                         <label class="form-check-label" for="is_pinned">
                                             Sematkan di atas (prioritas tinggi)
                                         </label>
@@ -158,12 +157,12 @@ $isEdit = !empty($forum);
 
                         <!-- Buttons -->
                         <div class="d-flex gap-2 justify-content-end">
-                            <a href="<?= url('/forum') ?>" class="btn btn-secondary">
+                            <a href="<?= url('/forum'); ?>" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
                             <button type="submit" class="btn btn-success">
                                 <i class="fas fa-check"></i> 
-                                <?= $isEdit ? 'Perbarui' : 'Buat' ?> Forum
+                                <?= $isEdit ? 'Perbarui' : 'Buat'; ?> Forum
                             </button>
                         </div>
                     </form>

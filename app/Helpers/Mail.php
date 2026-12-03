@@ -7,8 +7,7 @@
  * Mengirim email ke user dengan berbagai tujuan (password change, notifications, dll)
  * Menggunakan PHP mail() function dengan setup simple headers.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class Mail
 {
     /**
@@ -27,30 +26,29 @@ class Mail
     ): bool {
         try {
             $schoolName = getenv('SCHOOL_NAME') ?: 'Sistem Manajemen Sekolah';
-// Prepare email headers
+            // Prepare email headers
             $headers = "MIME-Version: 1.0\r\n";
             $headers .= "Content-type: text/html; charset=UTF-8\r\n";
             $headers .= "From: noreply@sekolah.test\r\n";
             $headers .= "Reply-To: admin@sekolah.test\r\n";
-// Email subject
+            // Email subject
             $subject = "Pemberitahuan Perubahan Password - {$schoolName}";
-// Email body (HTML)
+            // Email body (HTML)
             $body = self::generatePasswordChangeEmailBody(
                 $recipientName,
                 $newPassword,
                 $schoolName,
             );
-// Send email
+            // Send email
             $result = mail($email, $subject, $body, $headers);
             if ($result) {
                 error_log("Email sent successfully to: $email");
                 return true;
-            } else {
-                error_log("Failed to send email to: $email");
-                return false;
             }
+            error_log("Failed to send email to: $email");
+            return false;
         } catch (Exception $e) {
-            error_log("Mail::sendPasswordChangeNotification error: " . $e->getMessage());
+            error_log('Mail::sendPasswordChangeNotification error: ' . $e->getMessage());
             return false;
         }
     }
@@ -173,19 +171,18 @@ HTML;
         try {
             $headers = $isHtml
                 ? "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\n"
-                : "";
+                : '';
             $headers .= "From: noreply@sekolah.test\r\n";
             $headers .= "Reply-To: admin@sekolah.test\r\n";
             $result = mail($email, $subject, $body, $headers);
             if ($result) {
                 error_log("Email sent to: $email");
                 return true;
-            } else {
-                error_log("Failed to send email to: $email");
-                return false;
             }
+            error_log("Failed to send email to: $email");
+            return false;
         } catch (Exception $e) {
-            error_log("Mail::send error: " . $e->getMessage());
+            error_log('Mail::send error: ' . $e->getMessage());
             return false;
         }
     }

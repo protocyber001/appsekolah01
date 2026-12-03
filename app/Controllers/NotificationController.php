@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * API endpoints for fetching and managing user notifications
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class NotificationController extends Controller
 {
     private NotificationModel $notificationModel;
@@ -34,7 +33,7 @@ class NotificationController extends Controller
         Response::json([
             'success' => true,
             'data' => $notifications,
-            'unread_count' => $unreadCount
+            'unread_count' => $unreadCount,
         ]);
     }
 
@@ -49,7 +48,7 @@ class NotificationController extends Controller
         $this->requireAuth();
         $user = $this->authUser();
 
-        $limit = (int)($_GET['limit'] ?? 50);
+        $limit = (int) ($_GET['limit'] ?? 50);
         $limit = min($limit, 100); // Max 100
 
         $notifications = $this->notificationModel->getByUser($user['id'], $limit);
@@ -57,7 +56,7 @@ class NotificationController extends Controller
         Response::json([
             'success' => true,
             'data' => $notifications,
-            'total' => count($notifications)
+            'total' => count($notifications),
         ]);
     }
 
@@ -79,7 +78,7 @@ class NotificationController extends Controller
         if ($marked) {
             Response::json([
                 'success' => true,
-                'message' => 'Notifikasi ditandai sebagai terbaca'
+                'message' => 'Notifikasi ditandai sebagai terbaca',
             ]);
         } else {
             Response::error('Gagal update notifikasi', 500);
@@ -102,7 +101,7 @@ class NotificationController extends Controller
         if ($marked) {
             Response::json([
                 'success' => true,
-                'message' => 'Semua notifikasi ditandai sebagai terbaca'
+                'message' => 'Semua notifikasi ditandai sebagai terbaca',
             ]);
         } else {
             Response::error('Gagal update notifikasi', 500);

@@ -12,7 +12,6 @@
  *   3. Tampilkan kamera jika valid
  * ─────────────────────────────────────────────────────────────────────────
  */
-
 $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absensi', ENT_QUOTES);
 ?>
 <!DOCTYPE html>
@@ -24,7 +23,7 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a237e">
-    <title>Portal Scan — <?= $namaSekolah ?></title>
+    <title>Portal Scan — <?= $namaSekolah; ?></title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 
@@ -438,7 +437,7 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
     <div class="portal-header">
         <div class="status-dot"></div>
         <div class="header-title">
-            <div class="school"><?= $namaSekolah ?></div>
+            <div class="school"><?= $namaSekolah; ?></div>
             <div class="device" id="device-label">Portal Scan Absensi</div>
         </div>
         <div class="clock-badge" id="clock">00:00:00</div>
@@ -518,10 +517,10 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <!-- Inject BASE_URL dari PHP -->
-<script>const BASE_URL = <?= json_encode(defined('BASE_URL') ? BASE_URL : '') ?>;</script>
+<script>const BASE_URL = <?= json_encode(defined('BASE_URL') ? BASE_URL : ''); ?>;</script>
 
 <!-- Module scan portal -->
-<script src="<?= url('/assets/js/modules/scanPortal.js') ?>"></script>
+<script src="<?= url('/assets/js/modules/scanPortal.js'); ?>"></script>
 
 </body>
 </html>

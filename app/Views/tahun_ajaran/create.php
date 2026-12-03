@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -12,11 +12,11 @@
             <div class="card">
                 <div class="card-body">
                     <form id="form-tahun-ajaran" 
-                          data-action="<?= url('/tahun-ajaran/tambah') ?>"
+                          data-action="<?= url('/tahun-ajaran/tambah'); ?>"
                           method="POST">
                         
                         <!-- CSRF Token -->
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                         <!-- Tahun -->
                         <div class="mb-3">

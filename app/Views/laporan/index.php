@@ -95,10 +95,10 @@
                         <?php foreach ($tahunAjaranList as $ta) : ?>
                             <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
-                                $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
+                            $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
-                            <option value="<?= htmlspecialchars($ta['id'], ENT_QUOTES) ?>">
-                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?><?= htmlspecialchars($activeLabel) ?>
+                            <option value="<?= htmlspecialchars($ta['id'], ENT_QUOTES); ?>">
+                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?><?= htmlspecialchars($activeLabel); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -110,8 +110,8 @@
                     <select name="kelas_id" id="kelas-select" class="form-select form-select-sm">
                         <option value="">-- Pilih Kelas --</option>
                         <?php foreach ($kelasList as $kelas) : ?>
-                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>">
-                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
+                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES); ?>">
+                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

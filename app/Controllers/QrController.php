@@ -11,7 +11,7 @@
  * GET /api/qr/storage-info — Get storage statistics
  *
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../Helpers/QrCodeGenerator.php';
 class QrController extends Controller
@@ -21,23 +21,23 @@ class QrController extends Controller
      * Route: GET /qr-codes/{filename}
      *
      * @param string $filename Filename tanpa path (from router)
-*/
+     */
     public function serveQr(string $filename = ''): void
     {
         if (!$filename) {
             http_response_code(400);
-            echo "Filename not provided";
+            echo 'Filename not provided';
             exit;
         }
 
         // Sanitize filename - prevent directory traversal
         $filename = basename($filename);
-// Remove extension (.png) if present and sanitize
+        // Remove extension (.png) if present and sanitize
         $filename = preg_replace('/\.png$/i', '', $filename);
         $filename = preg_replace('/[^a-zA-Z0-9_-]/', '', $filename);
         if (empty($filename)) {
             http_response_code(400);
-            echo "Invalid filename";
+            echo 'Invalid filename';
             exit;
         }
 
@@ -45,7 +45,7 @@ class QrController extends Controller
         $qr = QrCodeGenerator::get($filename);
         if (!$qr) {
             http_response_code(404);
-            echo "QR code not found";
+            echo 'QR code not found';
             exit;
         }
 
@@ -53,7 +53,7 @@ class QrController extends Controller
         header('Content-Type: image/png');
         header('Content-Length: ' . $qr['size']);
         header('Cache-Control: public, max-age=86400');
-// Cache untuk 24 jam
+        // Cache untuk 24 jam
         header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 86400) . ' GMT');
         readfile($qr['file_path']);
         exit;
@@ -68,7 +68,7 @@ class QrController extends Controller
      *   "text": "https://localhost:8902/qr-scan?token=...",
      *   "filename": "qr_session_123" (optional)
      * }
-*/
+     */
     public function generateQr(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -85,7 +85,7 @@ class QrController extends Controller
 
         $text = $input['text'];
         $filename = $input['filename'] ?? 'qr_' . uniqid();
-        $size = (int)($input['size'] ?? 250);
+        $size = (int) ($input['size'] ?? 250);
         try {
             $result = QrCodeGenerator::generate($text, $filename, $size);
             if (isset($result['error'])) {
@@ -100,8 +100,8 @@ class QrController extends Controller
                     'filename' => $filename,
                     'url' => $result['url'],
                     'data_uri' => $result['data_uri'],
-                    'size' => $result['size']
-                ]
+                    'size' => $result['size'],
+                ],
             ]);
         } catch (Exception $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 500);
@@ -111,14 +111,14 @@ class QrController extends Controller
     /**
      * Get QR code storage info
      * Route: GET /api/qr/storage-info
-*/
+     */
     public function getStorageInfo(): void
     {
         try {
             $info = QrCodeGenerator::getStorageInfo();
             $this->json([
                 'success' => true,
-                'data' => $info
+                'data' => $info,
             ]);
         } catch (Exception $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 500);
@@ -131,7 +131,7 @@ class QrController extends Controller
      *
      * Body:
      * { "days_old": 1 }
-*/
+     */
     public function cleanOld(): void
     {
         // Only allow from admin/authenticated users
@@ -141,7 +141,7 @@ class QrController extends Controller
         }
 
         $input = json_decode(file_get_contents('php://input'), true);
-        $daysOld = (int)($input['days_old'] ?? 1);
+        $daysOld = (int) ($input['days_old'] ?? 1);
         try {
             $deleted = QrCodeGenerator::cleanOld($daysOld);
 
@@ -156,7 +156,7 @@ class QrController extends Controller
             $this->json([
                         'success' => true,
                         'message' => "Deleted {$deleted} old QR codes",
-                        'deleted_count' => $deleted
+                        'deleted_count' => $deleted,
             ]);
         } catch (Exception $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 500);

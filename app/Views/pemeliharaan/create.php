@@ -14,7 +14,7 @@ extract($viewData ?? []);
 <div class="card shadow-sm">
     <div class="card-body">
         <form id="form-pemeliharaan" method="POST" action="">
-            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
             
             <!-- Identitas Pemeliharaan -->
             <div class="section mb-4">
@@ -29,9 +29,9 @@ extract($viewData ?? []);
                             <select name="inventaris_id" class="form-select" required>
                                 <option value="">-- Pilih Aset --</option>
                                 <?php foreach ($inventaris ?? [] as $item): ?>
-                                    <option value="<?= (int)$item['id'] ?>">
-                                        [<?= htmlspecialchars($item['kode_barang']) ?>]
-                                        <?= htmlspecialchars($item['nama_barang']) ?>
+                                    <option value="<?= (int) $item['id']; ?>">
+                                        [<?= htmlspecialchars($item['kode_barang']); ?>]
+                                        <?= htmlspecialchars($item['nama_barang']); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -45,8 +45,8 @@ extract($viewData ?? []);
                             <select name="tipe_pemeliharaan" class="form-select" required>
                                 <option value="">-- Pilih Tipe --</option>
                                 <?php foreach ($tipeList ?? [] as $key => $label): ?>
-                                    <option value="<?= htmlspecialchars($key) ?>">
-                                        <?= htmlspecialchars($label) ?>
+                                    <option value="<?= htmlspecialchars($key); ?>">
+                                        <?= htmlspecialchars($label); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -111,8 +111,8 @@ extract($viewData ?? []);
                     <select name="status" class="form-select" required>
                         <option value="">-- Pilih Status --</option>
                         <?php foreach ($statusList ?? [] as $key => $label): ?>
-                            <option value="<?= htmlspecialchars($key) ?>" <?= $key === 'terjadwal' ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($label) ?>
+                            <option value="<?= htmlspecialchars($key); ?>" <?= $key === 'terjadwal' ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($label); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

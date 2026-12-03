@@ -3,8 +3,7 @@
  * View: Proses Seleksi PPDB (Admin)
  * Path: app/Views/admin/ppdb/seleksi-proses.php
  */
-
-$namaTahap = strtolower(trim((string)($seleksi['nama'] ?? '')));
+$namaTahap = strtolower(trim((string) ($seleksi['nama'] ?? '')));
 $isAfirmasi = str_contains($namaTahap, 'afirmasi');
 ?>
 
@@ -36,7 +35,7 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                 </div>
                 <div class="card-body">
                     <form id="formProses" novalidate>
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>" />
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>" />
 
                         <!-- Tipe Sorting -->
                         <div class="mb-4">
@@ -59,9 +58,9 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                         <div class="mb-4">
                             <label for="maxDiterima" class="form-label fw-bold">Maksimal Calon Diterima <span class="text-danger">*</span></label>
                             <input type="number" class="form-control form-control-lg" id="maxDiterima" name="max_diterima" 
-                                   placeholder="Kosongkan/isi 0 untuk hitung otomatis dari persentase kebutuhan tahap" min="0" value="<?= (int)($defaultMaxDiterima ?? 0) ?>" required />
+                                   placeholder="Kosongkan/isi 0 untuk hitung otomatis dari persentase kebutuhan tahap" min="0" value="<?= (int) ($defaultMaxDiterima ?? 0); ?>" required />
                             <small class="text-muted">
-                                Total calon pendaftar: <strong><?= (int)$totalCalonCount ?></strong>
+                                Total calon pendaftar: <strong><?= (int) $totalCalonCount; ?></strong>
                             </small>
                             <div class="invalid-feedback" id="error-maxDiterima"></div>
                         </div>
@@ -70,18 +69,18 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                         <div class="mb-4">
                             <label for="maxCadangan" class="form-label fw-bold">Maksimal Calon Cadangan</label>
                             <input type="number" class="form-control form-control-lg" id="maxCadangan" name="max_cadangan" 
-                                   placeholder="Contoh: 50 (kosongkan jika tidak perlu)" min="0" value="<?= (int)($defaultMaxCadangan ?? 0) ?>" />
+                                   placeholder="Contoh: 50 (kosongkan jika tidak perlu)" min="0" value="<?= (int) ($defaultMaxCadangan ?? 0); ?>" />
                             <small class="text-muted">Sisa calon akan mendapat status Ditolak. Kosongkan jika semua yang tidak diterima langsung ditolak.</small>
                         </div>
 
                         <div class="alert alert-warning">
                             <p class="mb-2"><strong>Policy Aktif Tahap Ini</strong></p>
-                            <p class="mb-1">Persentase kebutuhan tahap: <strong><?= (int)($seleksi['persentase_kebutuhan'] ?? 100) ?>%</strong></p>
+                            <p class="mb-1">Persentase kebutuhan tahap: <strong><?= (int) ($seleksi['persentase_kebutuhan'] ?? 100); ?>%</strong></p>
                             <?php if ($isAfirmasi): ?>
                             <p class="mb-0">Tahap ini: <strong>Afirmasi</strong> (pengetatan domisili tidak diterapkan).</p>
                             <?php else: ?>
-                            <p class="mb-1">Kuota domisili dalam radius: <strong><?= (int)($seleksi['persentase_domisili'] ?? 90) ?>%</strong></p>
-                            <p class="mb-0">Radius domisili: <strong><?= htmlspecialchars((string)($seleksi['radius_domisili_km'] ?? '15')) ?> km</strong></p>
+                            <p class="mb-1">Kuota domisili dalam radius: <strong><?= (int) ($seleksi['persentase_domisili'] ?? 90); ?>%</strong></p>
+                            <p class="mb-0">Radius domisili: <strong><?= htmlspecialchars((string) ($seleksi['radius_domisili_km'] ?? '15')); ?> km</strong></p>
                             <?php endif; ?>
                         </div>
 
@@ -90,7 +89,7 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                             <button type="submit" class="btn btn-success btn-lg" id="btnProses">
                                 <i class="fas fa-play"></i> Mulai Proses Seleksi
                             </button>
-                            <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) ?>" class="btn btn-secondary btn-lg">
+                            <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id']); ?>" class="btn btn-secondary btn-lg">
                                 <i class="fas fa-arrow-left"></i> Batal
                             </a>
                         </div>
@@ -139,15 +138,15 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                 <div class="card-body small">
                     <div class="mb-3">
                         <label class="text-muted">Total Pendaftar</label>
-                        <p class="h6 mb-0"><?= (int)$totalCalonCount ?></p>
+                        <p class="h6 mb-0"><?= (int) $totalCalonCount; ?></p>
                     </div>
                     <div class="mb-3">
                         <label class="text-muted">Sudah Lengkap Berkas</label>
-                        <p class="h6 mb-0"><?= (int)$calonLengkapCount ?></p>
+                        <p class="h6 mb-0"><?= (int) $calonLengkapCount; ?></p>
                     </div>
                     <div class="mb-3">
                         <label class="text-muted">Sudah Ada Nilai Tes</label>
-                        <p class="h6 mb-0"><?= (int)$calonDenganNilaiCount ?></p>
+                        <p class="h6 mb-0"><?= (int) $calonDenganNilaiCount; ?></p>
                     </div>
                     <hr />
                     <div class="alert alert-sm alert-info">
@@ -209,11 +208,11 @@ $isAfirmasi = str_contains($namaTahap, 'afirmasi');
                     </div>
                     <hr />
                     <div class="d-flex gap-2">
-                        <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/hasil') ?>" 
+                        <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/hasil'); ?>" 
                            class="btn btn-primary">
                             <i class="fas fa-chart-line"></i> Lihat Hasil Lengkap
                         </a>
-                        <a href="<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id']) ?>" 
+                        <a href="<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id']); ?>" 
                            class="btn btn-secondary">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
@@ -267,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Send request
             const formData = new FormData(form);
-            const response = await fetch('<?= url('/admin/ppdb/seleksi/' . (int)$seleksi['id'] . '/proses') ?>', {
+            const response = await fetch('<?= url('/admin/ppdb/seleksi/' . (int) $seleksi['id'] . '/proses'); ?>', {
                 method: 'POST',
                 body: formData
             });

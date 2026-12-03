@@ -3,13 +3,12 @@
 /**
  * app/Views/gudang/tabel.php — List Data Terhapus Per Tabel
  */
-
 ?>
 
 <div class="container-fluid py-4">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1 class="h3 mb-0">🗑️ Gudang — <?= htmlspecialchars(ucfirst($tabel)) ?></h1>
+            <h1 class="h3 mb-0">🗑️ Gudang — <?= htmlspecialchars(ucfirst($tabel)); ?></h1>
         </div>
         <div class="col-md-4 text-end">
             <a href="/gudang" class="btn btn-secondary btn-sm">
@@ -21,29 +20,29 @@
     <!-- Filter Form -->
     <div class="card mb-4">
         <div class="card-header bg-light">
-            <h6 class="mb-0">🔍 Filter Data Terhapus — <?= htmlspecialchars(ucfirst($tabel)) ?></h6>
+            <h6 class="mb-0">🔍 Filter Data Terhapus — <?= htmlspecialchars(ucfirst($tabel)); ?></h6>
         </div>
         <div class="card-body">
-            <form method="GET" action="<?= url('/gudang/' . $tabel) ?>" class="row g-3">
+            <form method="GET" action="<?= url('/gudang/' . $tabel); ?>" class="row g-3">
                 <!-- Dari Tanggal -->
                 <div class="col-md-3">
                     <label class="form-label">Dari Tanggal</label>
                     <input type="date" name="date_from" class="form-control" 
-                           value="<?= htmlspecialchars($filters['dateFrom']) ?>">
+                           value="<?= htmlspecialchars($filters['dateFrom']); ?>">
                 </div>
 
                 <!-- Sampai Tanggal -->
                 <div class="col-md-3">
                     <label class="form-label">Sampai Tanggal</label>
                     <input type="date" name="date_to" class="form-control" 
-                           value="<?= htmlspecialchars($filters['dateTo']) ?>">
+                           value="<?= htmlspecialchars($filters['dateTo']); ?>">
                 </div>
 
                 <!-- Search -->
                 <div class="col-md-4">
                     <label class="form-label">Cari Nama/ID</label>
                     <input type="text" name="search" class="form-control" placeholder="Cari..."
-                           value="<?= htmlspecialchars($filters['search']) ?>">
+                           value="<?= htmlspecialchars($filters['search']); ?>">
                 </div>
 
                 <!-- Button -->
@@ -58,10 +57,10 @@
 
     <!-- Info -->
     <div class="alert alert-warning mb-3">
-        <strong>Total Data Terhapus:</strong> <?= number_format($total) ?> item
+        <strong>Total Data Terhapus:</strong> <?= number_format($total); ?> item
         <?php if ($total > 0) :
             ?>
-            | <strong>Halaman:</strong> <?= $page ?> dari <?= $total_pages ?>
+            | <strong>Halaman:</strong> <?= $page; ?> dari <?= $total_pages; ?>
             <?php
         endif; ?>
     </div>
@@ -87,26 +86,25 @@
                                 ✨ Tidak ada data terhapus di tabel ini.
                             </td>
                         </tr>
-                        <?php
-                    else :
-                        ?>
+                        <?php else :
+                            ?>
                         <?php foreach ($items as $item) :
                             ?>
                             <tr>
                                 <td class="text-muted text-center">
-                                    <?= $item['id'] ?>
+                                    <?= $item['id']; ?>
                                 </td>
                                 <td>
-                                    <strong><?= htmlspecialchars($this->getItemName($item, $tabel)) ?></strong>
+                                    <strong><?= htmlspecialchars($this->getItemName($item, $tabel)); ?></strong>
                                 </td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= date('d/m/Y H:i', strtotime($item['deleted_at'])) ?>
+                                        <?= date('d/m/Y H:i', strtotime($item['deleted_at'])); ?>
                                     </small>
                                 </td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= htmlspecialchars($item['deleted_by_name'] ?? 'Unknown') ?>
+                                        <?= htmlspecialchars($item['deleted_by_name'] ?? 'Unknown'); ?>
                                     </small>
                                 </td>
                                 <td class="text-center">
@@ -114,9 +112,9 @@
                                        class="btn btn-sm btn-outline-info" title="Detail">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <form method="POST" action="<?= url('/gudang/' . $tabel . '/' . $item['id'] . '/restore') ?>" 
+                                    <form method="POST" action="<?= url('/gudang/' . $tabel . '/' . $item['id'] . '/restore'); ?>" 
                                           style="display:inline;" onsubmit="return confirm('Restore data ini?');">
-                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']); ?>">
                                         <button type="submit" class="btn btn-sm btn-outline-success">
                                             ♻️
                                         </button>
@@ -126,7 +124,7 @@
                             <?php
                         endforeach; ?>
                         <?php
-                    endif; ?>
+                        endif; ?>
                 </tbody>
             </table>
         </div>
@@ -139,19 +137,19 @@
             <ul class="pagination justify-content-center">
                 <?php
                 $start = max(1, $page - 2);
-                $end = min($total_pages, $page + 2);
-                if ($page > 1) :
-                    echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a></li>';
-                endif;
+        $end = min($total_pages, $page + 2);
+        if ($page > 1) :
+            echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page - 1])) . '">← Previous</a></li>';
+        endif;
 
-                for ($i = $start; $i <= $end; $i++) :
-                    $activeClass = $i === $page ? 'active' : '';
-                    echo '<li class="page-item ' . $activeClass . '"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a></li>';
-                endfor;
-                if ($page < $total_pages) :
-                    echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a></li>';
-                endif;
-                ?>
+        for ($i = $start; $i <= $end; $i++) :
+            $activeClass = $i === $page ? 'active' : '';
+            echo '<li class="page-item ' . $activeClass . '"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $i])) . '">' . $i . '</a></li>';
+        endfor;
+        if ($page < $total_pages) :
+            echo '<li class="page-item"><a class="page-link" href="/gudang/' . $tabel . '?' . http_build_query(array_merge($filters, ['page' => $page + 1])) . '">Next →</a></li>';
+        endif;
+        ?>
             </ul>
         </nav>
         <?php

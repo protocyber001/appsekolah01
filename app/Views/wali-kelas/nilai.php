@@ -11,7 +11,6 @@
  * - $mapelList: array of all subjects in class
  * - $mapelTerpilih: string subject name (optional filter)
  */
-
 ?>
 
 <div class="container-fluid mt-4">
@@ -46,8 +45,8 @@
                                 <?php if (!empty($mapel['nama_mapel'] ?? $mapel['nama'])) :
                                     ?>
                                     <option 
-                                        value="<?php echo (int)($mapel['id'] ?? 0); ?>"
-                                        <?php echo ((int)($selectedMapelId ?? 0) === (int)($mapel['id'] ?? 0)) ? 'selected' : ''; ?>
+                                        value="<?php echo (int) ($mapel['id'] ?? 0); ?>"
+                                        <?php echo ((int) ($selectedMapelId ?? 0) === (int) ($mapel['id'] ?? 0)) ? 'selected' : ''; ?>
                                     >
                                         <?php echo htmlspecialchars($mapel['nama_mapel'] ?? $mapel['nama']); ?>
                                     </option>
@@ -89,26 +88,26 @@
                         <?php
                         // CONDITIONAL DISPLAY: Show either detailed components OR all mapels
                         $siswaList = [];
-                        $mapelList = [];
-                        $isDetailedView = false;
+$mapelList = [];
+$isDetailedView = false;
 // Check if specific mapel is selected
-                        if ($selectedMapelId > 0 && is_array($nilaiData) && !empty($nilaiData)) {
-// DETAILED VIEW: Show individual grade components
-                            $isDetailedView = true;
-                            $siswaList = $nilaiData;
-// Direct array of students with grade components
-                        } elseif (is_array($nilaiData) && isset($nilaiData['siswa']) && isset($nilaiData['mapel'])) {
-                        // SUMMARY VIEW: Show all mapels
-                            $siswaList = $nilaiData['siswa'] ?? [];
-                            $mapelList = $nilaiData['mapel'] ?? [];
-                        } elseif (is_array($nilaiData) && !empty($nilaiData)) {
-                        // Fallback: flat array structure
-                            $siswaList = $nilaiData;
-                        }
+if ($selectedMapelId > 0 && is_array($nilaiData) && !empty($nilaiData)) {
+    // DETAILED VIEW: Show individual grade components
+    $isDetailedView = true;
+    $siswaList = $nilaiData;
+    // Direct array of students with grade components
+} elseif (is_array($nilaiData) && isset($nilaiData['siswa']) && isset($nilaiData['mapel'])) {
+    // SUMMARY VIEW: Show all mapels
+    $siswaList = $nilaiData['siswa'] ?? [];
+    $mapelList = $nilaiData['mapel'] ?? [];
+} elseif (is_array($nilaiData) && !empty($nilaiData)) {
+    // Fallback: flat array structure
+    $siswaList = $nilaiData;
+}
 
-                        if ($isDetailedView) :
-// DETAILED VIEW COLUMNS
-                            ?>
+if ($isDetailedView) :
+    // DETAILED VIEW COLUMNS
+    ?>
                             <th class="text-center">UH</th>
                             <th class="text-center">UTS</th>
                             <th class="text-center">UAS</th>
@@ -117,32 +116,32 @@
                             <th width="100" class="text-center">
                                 Nilai Akhir
                                 <?php if (!empty($siswaList) && isset($siswaList[0]['kkm']) && $siswaList[0]['kkm'] > 0) :
-                                    $kkm = number_format((float)$siswaList[0]['kkm'], 0, ',', '.');
+                                    $kkm = number_format((float) $siswaList[0]['kkm'], 0, ',', '.');
                                     ?>
-                                    <br><span class="badge bg-secondary small">KKM: <?= $kkm ?></span>
+                                    <br><span class="badge bg-secondary small">KKM: <?= $kkm; ?></span>
                                     <?php
                                 endif; ?>
                             </th>
-                            <?php
-                        else :
-// SUMMARY VIEW COLUMNS
-                            foreach ($mapelList as $mapel) :
-                                ?>
+                            <?php else :
+                                // SUMMARY VIEW COLUMNS
+                                foreach ($mapelList as $mapel) :
+                                    ?>
                             <th class="text-center">
                                 <small><?php echo htmlspecialchars($mapel['nama_mapel'] ?? '-'); ?></small>
                             </th>
                                 <?php
-                            endforeach;
-                            ?>
+                                endforeach;
+                                ?>
                             <th width="100" class="text-center">Rata-rata</th>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (!empty($siswaList)) :
                         ?>
-                        <?php $no = 1; foreach ($siswaList as $data) :
+                        <?php $no = 1;
+                        foreach ($siswaList as $data) :
                             ?>
                             <tr>
                                 <td><?php echo $no++; ?></td>
@@ -161,7 +160,7 @@
                                     foreach ($komponenNilai as $komponen) :
                                         $nilaiKomponen = 0;
                                         if (isset($data['nilai'][$komponen]) && $data['nilai'][$komponen]['nilai']) {
-                                            $nilaiKomponen = (float)$data['nilai'][$komponen]['nilai'];
+                                            $nilaiKomponen = (float) $data['nilai'][$komponen]['nilai'];
                                         }
                                         ?>
                                         <td class="text-center">
@@ -171,70 +170,68 @@
                                             } else {
                                                 echo '<span class="text-muted">-</span>';
                                             }
-                                            ?>
+                                        ?>
                                         </td>
                                         <?php
                                     endforeach; ?>
                                     <td class="text-center fw-bold">
                                         <?php
                                         $nilaiAkhir = $data['nilai_akhir'] ?? 0;
-                                        $kkm = $data['kkm'] ?? 0;
-                                        if ($nilaiAkhir > 0) {
-                                            $isBelowKkm = ($kkm > 0 && $nilaiAkhir < $kkm);
-                                            $class = $isBelowKkm ? 'text-danger' : '';
-                                            echo '<span class="' . $class . '">' . number_format((float)$nilaiAkhir, 2, ',', '.') . '</span>';
-                                        } else {
-                                            echo '<span class="text-muted">-</span>';
-                                        }
-                                        ?>
+                            $kkm = $data['kkm'] ?? 0;
+                            if ($nilaiAkhir > 0) {
+                                $isBelowKkm = ($kkm > 0 && $nilaiAkhir < $kkm);
+                                $class = $isBelowKkm ? 'text-danger' : '';
+                                echo '<span class="' . $class . '">' . number_format((float) $nilaiAkhir, 2, ',', '.') . '</span>';
+                            } else {
+                                echo '<span class="text-muted">-</span>';
+                            }
+                            ?>
                                     </td>
-                                    <?php
-                                else :
-                                    ?>
+                                    <?php else :
+                                        ?>
                                     <!-- SUMMARY VIEW: Show all mapels -->
                                     <?php
-                                    foreach ($mapelList as $mapel) :
-                                        $nilaiMapel = 0;
-                                        if (isset($data['mapel']) && isset($data['mapel'][$mapel['kode']])) {
-                                            $nilaiMapel = $data['mapel'][$mapel['kode']];
-                                        }
-                                        ?>
+                                        foreach ($mapelList as $mapel) :
+                                            $nilaiMapel = 0;
+                                            if (isset($data['mapel']) && isset($data['mapel'][$mapel['kode']])) {
+                                                $nilaiMapel = $data['mapel'][$mapel['kode']];
+                                            }
+                                            ?>
                                         <td class="text-center">
                                             <?php
-                                            if ($nilaiMapel > 0) {
-                                                echo number_format((float)$nilaiMapel, 2, ',', '.');
-                                            } else {
-                                                echo '<span class="text-muted">-</span>';
-                                            }
+                                                if ($nilaiMapel > 0) {
+                                                    echo number_format((float) $nilaiMapel, 2, ',', '.');
+                                                } else {
+                                                    echo '<span class="text-muted">-</span>';
+                                                }
                                             ?>
                                         </td>
                                         <?php
-                                    endforeach; ?>
+                                        endforeach; ?>
                                     <td class="text-center fw-bold">
                                         <?php
-                                        $rataRata = $data['rata_rata'] ?? 0;
+                                            $rataRata = $data['rata_rata'] ?? 0;
                                         if ($rataRata > 0) {
-                                            echo number_format((float)$rataRata, 2, ',', '.');
+                                            echo number_format((float) $rataRata, 2, ',', '.');
                                         } else {
                                             echo '<span class="text-muted">-</span>';
                                         }
                                         ?>
                                     </td>
                                     <?php
-                                endif; ?>
+                                    endif; ?>
                             </tr>
                             <?php
                         endforeach; ?>
-                        <?php
-                    else :
-                        ?>
+                        <?php else :
+                            ?>
                         <tr>
                             <td colspan="<?php echo $isDetailedView ? 9 : (4 + count($mapelList)); ?>" class="text-center py-4 text-muted">
                                 <i class="fas fa-inbox"></i> Tidak ada data nilai
                             </td>
                         </tr>
                         <?php
-                    endif; ?>
+                        endif; ?>
                 </tbody>
             </table>
         </div>
@@ -250,13 +247,12 @@
                     ?>
                     Tabel menampilkan komponen nilai per siswa (UH, UTS, UAS, Tugas, Praktik). 
                     <strong>Nilai Akhir</strong> dihitung dari rata-rata semua komponen yang ada.
-                    <?php
-                else :
-                    ?>
+                    <?php else :
+                        ?>
                     Tabel menampilkan nilai rata-rata per siswa berdasarkan mata pelajaran. 
                     Pilih satu mata pelajaran di filter untuk melihat detail komponen nilai.
                     <?php
-                endif; ?>
+                    endif; ?>
             </p>
         </div>
     </div>

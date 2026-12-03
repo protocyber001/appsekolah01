@@ -4,14 +4,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
 
 <div id="perangkat-app"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
 
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h2>📱 Manajemen Perangkat Scan</h2>
         <div class="d-flex gap-2">
-            <a href="<?= url('/absensi/jadwal-piket') ?>" class="btn btn-outline-secondary">
+            <a href="<?= url('/absensi/jadwal-piket'); ?>" class="btn btn-outline-secondary">
                 <i class="fas fa-calendar-week"></i> Jadwal Piket
             </a>
             <button class="btn btn-primary" id="btn-tambah">
@@ -58,11 +58,11 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         </thead>
                         <tbody>
                             <?php foreach ($perangkat as $i => $p) : ?>
-                            <tr id="row-<?= (int)$p['id'] ?>">
-                                <td><?= $i + 1 ?></td>
+                            <tr id="row-<?= (int) $p['id']; ?>">
+                                <td><?= $i + 1; ?></td>
                                 <td>
-                                    <strong><?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES) ?></strong>
-                                    <?php if (!(bool)$p['is_active'] && !empty($p['pairing_token'])) : ?>
+                                    <strong><?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES); ?></strong>
+                                    <?php if (!(bool) $p['is_active'] && !empty($p['pairing_token'])) : ?>
                                         <?php if (strtotime($p['pairing_expires_at']) > time()) : ?>
                                             <br><small class="text-warning">⏳ Menunggu pairing</small>
                                         <?php else : ?>
@@ -71,30 +71,30 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <span class="badge <?= (bool)$p['is_active'] ? 'bg-success' : 'bg-secondary' ?>"
-                                          id="badge-<?= (int)$p['id'] ?>">
-                                        <?= (bool)$p['is_active'] ? '✅ Aktif' : '⏸ Nonaktif' ?>
+                                    <span class="badge <?= (bool) $p['is_active'] ? 'bg-success' : 'bg-secondary'; ?>"
+                                          id="badge-<?= (int) $p['id']; ?>">
+                                        <?= (bool) $p['is_active'] ? '✅ Aktif' : '⏸ Nonaktif'; ?>
                                     </span>
                                 </td>
                                 <td class="text-muted small">
-                                    <?= $p['last_used_at'] ? date('d/m/Y H:i', strtotime($p['last_used_at'])) : '—' ?>
+                                    <?= $p['last_used_at'] ? date('d/m/Y H:i', strtotime($p['last_used_at'])) : '—'; ?>
                                 </td>
-                                <td class="small"><?= htmlspecialchars($p['registered_by_name'] ?? '—', ENT_QUOTES) ?></td>
-                                <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES) ?></td>
+                                <td class="small"><?= htmlspecialchars($p['registered_by_name'] ?? '—', ENT_QUOTES); ?></td>
+                                <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES); ?></td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="<?= url('/absensi/perangkat-scan/' . (int)$p['id']) ?>"
+                                        <a href="<?= url('/absensi/perangkat-scan/' . (int) $p['id']); ?>"
                                            class="btn btn-outline-info" title="Detail & QR Pairing">
                                             <i class="fas fa-qrcode"></i>
                                         </a>
-                                        <button class="btn btn-outline-<?= (bool)$p['is_active'] ? 'warning' : 'success' ?> btn-toggle"
-                                                data-id="<?= (int)$p['id'] ?>"
-                                                title="<?= (bool)$p['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?>">
-                                            <i class="fas fa-<?= (bool)$p['is_active'] ? 'pause' : 'play' ?>"></i>
+                                        <button class="btn btn-outline-<?= (bool) $p['is_active'] ? 'warning' : 'success'; ?> btn-toggle"
+                                                data-id="<?= (int) $p['id']; ?>"
+                                                title="<?= (bool) $p['is_active'] ? 'Nonaktifkan' : 'Aktifkan'; ?>">
+                                            <i class="fas fa-<?= (bool) $p['is_active'] ? 'pause' : 'play'; ?>"></i>
                                         </button>
                                         <button class="btn btn-outline-danger btn-hapus"
-                                                data-id="<?= (int)$p['id'] ?>"
-                                                data-nama="<?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES) ?>"
+                                                data-id="<?= (int) $p['id']; ?>"
+                                                data-nama="<?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES); ?>"
                                                 title="Hapus">
                                             <i class="fas fa-trash"></i>
                                         </button>

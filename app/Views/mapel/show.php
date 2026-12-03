@@ -4,8 +4,7 @@
  * View: Detail Mata Pelajaran
  * Data dari Controller: $mapel, $pengampu, $usageCount
  */
-
-$statusBadge = ((int)($mapel['is_active'] ?? 0) === 1)
+$statusBadge = ((int) ($mapel['is_active'] ?? 0) === 1)
     ? '<span class="badge badge-success">Aktif</span>'
     : '<span class="badge badge-secondary">Nonaktif</span>';
 ?>
@@ -14,13 +13,13 @@ $statusBadge = ((int)($mapel['is_active'] ?? 0) === 1)
 <div class="page-header">
     <div class="page-header-left">
         <h1>Detail Mata Pelajaran</h1>
-        <p>Informasi lengkap mata pelajaran <?= htmlspecialchars($mapel['nama'] ?? '-', ENT_QUOTES, 'UTF-8') ?></p>
+        <p>Informasi lengkap mata pelajaran <?= htmlspecialchars($mapel['nama'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></p>
     </div>
     <div class="page-header-right">
-        <a href="<?= url('/mapel/' . (int)$mapel['id'] . '/edit') ?>" class="btn btn-primary">
+        <a href="<?= url('/mapel/' . (int) $mapel['id'] . '/edit'); ?>" class="btn btn-primary">
             Edit
         </a>
-        <a href="<?= url('/mapel') ?>" class="btn btn-outline">
+        <a href="<?= url('/mapel'); ?>" class="btn btn-outline">
             Kembali
         </a>
     </div>
@@ -33,23 +32,23 @@ $statusBadge = ((int)($mapel['is_active'] ?? 0) === 1)
             <table class="detail-table">
                 <tr>
                     <th>Kode</th>
-                    <td><?= htmlspecialchars($mapel['kode'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= htmlspecialchars($mapel['kode'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
                 </tr>
                 <tr>
                     <th>Nama</th>
-                    <td><?= htmlspecialchars($mapel['nama'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= htmlspecialchars($mapel['nama'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
                 </tr>
                 <tr>
                     <th>Status</th>
-                    <td><?= $statusBadge ?></td>
+                    <td><?= $statusBadge; ?></td>
                 </tr>
                 <tr>
                     <th>Dipakai di Jadwal</th>
-                    <td><?= (int)($usageCount ?? 0) ?> kali</td>
+                    <td><?= (int) ($usageCount ?? 0); ?> kali</td>
                 </tr>
                 <tr>
                     <th>Deskripsi</th>
-                    <td><?= nl2br(htmlspecialchars($mapel['deskripsi'] ?? '-', ENT_QUOTES, 'UTF-8')) ?></td>
+                    <td><?= nl2br(htmlspecialchars($mapel['deskripsi'] ?? '-', ENT_QUOTES, 'UTF-8')); ?></td>
                 </tr>
             </table>
         </div>
@@ -70,10 +69,10 @@ $statusBadge = ((int)($mapel['is_active'] ?? 0) === 1)
                     <tbody>
                         <?php foreach ($pengampu as $i => $guru) : ?>
                             <tr>
-                                <td><?= (int)$i + 1 ?></td>
-                                <td><?= htmlspecialchars(trim((string)($guru['nama_lengkap_gelar'] ?? $guru['nama_lengkap'] ?? '-')), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= (int) $i + 1; ?></td>
+                                <td><?= htmlspecialchars(trim((string) ($guru['nama_lengkap_gelar'] ?? $guru['nama_lengkap'] ?? '-')), ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
-                                    <a href="<?= url('/guru/' . (int)$guru['id']) ?>" class="btn btn-sm btn-outline" title="Detail Guru">
+                                    <a href="<?= url('/guru/' . (int) $guru['id']); ?>" class="btn btn-sm btn-outline" title="Detail Guru">
                                         Detail
                                     </a>
                                 </td>
@@ -94,13 +93,13 @@ $statusBadge = ((int)($mapel['is_active'] ?? 0) === 1)
                 <tr>
                     <th>Dibuat Pada</th>
                     <td>
-                        <?= !empty($mapel['created_at']) ? date('d F Y, H:i', strtotime((string)$mapel['created_at'])) : '-' ?>
+                        <?= !empty($mapel['created_at']) ? date('d F Y, H:i', strtotime((string) $mapel['created_at'])) : '-'; ?>
                     </td>
                 </tr>
                 <?php if (!empty($mapel['updated_at'])) : ?>
                     <tr>
                         <th>Terakhir Diperbarui</th>
-                        <td><?= date('d F Y, H:i', strtotime((string)$mapel['updated_at'])) ?></td>
+                        <td><?= date('d F Y, H:i', strtotime((string) $mapel['updated_at'])); ?></td>
                     </tr>
                 <?php endif; ?>
             </table>

@@ -4,13 +4,12 @@
  * View: Form Edit Siswa
  * Data dari Controller: $siswa (array), $kelas (array)
  */
-
 ?>
 
 <div class="page-header">
     <div class="page-header-left">
         <h1>Edit Data Siswa</h1>
-        <p>Mengubah data: <strong><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?></strong></p>
+        <p>Mengubah data: <strong><?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></strong></p>
     </div>
     <div class="page-header-right">
         <a href="/siswa" class="btn btn-outline">&larr; Kembali</a>
@@ -20,13 +19,13 @@
 <div class="form-card">
     <form id="form-siswa" 
           method="POST" 
-          action="<?= url('/siswa/' . (int)$siswa['id'] . '/edit') ?>"
-          data-action="<?= url('/siswa/' . (int)$siswa['id'] . '/edit') ?>"
-          data-id="<?= (int)$siswa['id'] ?>"
+          action="<?= url('/siswa/' . (int) $siswa['id'] . '/edit'); ?>"
+          data-action="<?= url('/siswa/' . (int) $siswa['id'] . '/edit'); ?>"
+          data-id="<?= (int) $siswa['id']; ?>"
           enctype="multipart/form-data"
           novalidate>
 
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
         <div class="form-tabs">
             <div class="tab-nav">
@@ -54,14 +53,14 @@
                         <label for="nama_lengkap">Nama Lengkap <span class="required">*</span></label>
                         <input type="text" id="nama_lengkap" name="nama_lengkap" 
                                class="form-control" maxlength="100" required
-                               value="<?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="form-error" id="error-nama_lengkap"></span>
                     </div>
                     <div class="form-group">
                         <label for="email">Email <span class="required">*</span></label>
                         <input type="email" id="email" name="email" 
                                class="form-control" maxlength="100" required
-                               value="<?= htmlspecialchars($siswa['email'], ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['email'], ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="form-error" id="error-email"></span>
                     </div>
                 </div>
@@ -99,14 +98,14 @@
                         <label for="nisn">NISN <span class="required">*</span></label>
                         <input type="text" id="nisn" name="nisn" 
                                class="form-control" maxlength="10" pattern="\d{10}" required
-                               value="<?= htmlspecialchars($siswa['nisn'], ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['nisn'], ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="form-error" id="error-nisn"></span>
                     </div>
                     <div class="form-group">
                         <label for="nis">NIS <span class="required">*</span></label>
                         <input type="text" id="nis" name="nis" 
                                class="form-control" maxlength="20" required
-                               value="<?= htmlspecialchars($siswa['nis'], ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['nis'], ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="form-error" id="error-nis"></span>
                     </div>
                 </div>
@@ -116,8 +115,8 @@
                         <label for="jenis_kelamin">Jenis Kelamin <span class="required">*</span></label>
                         <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" required>
                             <option value="">— Pilih —</option>
-                            <option value="L" <?= $siswa['jenis_kelamin'] === 'L' ? 'selected' : '' ?>>Laki-laki</option>
-                            <option value="P" <?= $siswa['jenis_kelamin'] === 'P' ? 'selected' : '' ?>>Perempuan</option>
+                            <option value="L" <?= $siswa['jenis_kelamin'] === 'L' ? 'selected' : ''; ?>>Laki-laki</option>
+                            <option value="P" <?= $siswa['jenis_kelamin'] === 'P' ? 'selected' : ''; ?>>Perempuan</option>
                         </select>
                         <span class="form-error" id="error-jenis_kelamin"></span>
                     </div>
@@ -127,9 +126,9 @@
                             <option value="">— Pilih Kelas —</option>
                             <?php foreach ($kelas as $k) :
                                 ?>
-                                <option value="<?= (int)$k['id'] ?>"
-                                    <?= (($siswa['kelas_id'] ?? 0) == $k['id']) ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8') ?>
+                                <option value="<?= (int) $k['id']; ?>"
+                                    <?= (($siswa['kelas_id'] ?? 0) == $k['id']) ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES, 'UTF-8'); ?>
                                 </option>
                                 <?php
                             endforeach; ?>
@@ -173,17 +172,17 @@
                         <label for="tanggal_lahir">Tanggal Lahir <span class="required">*</span></label>
                         <input type="date" id="tanggal_lahir" name="tanggal_lahir" 
                                class="form-control" required
-                               value="<?= htmlspecialchars($siswa['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['tanggal_lahir'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <span class="form-error" id="error-tanggal_lahir"></span>
                     </div>
                 </div>
 
                 <!-- Hidden fields untuk store location codes -->
-                <input type="hidden" id="provinsi_lahir_code" name="provinsi_lahir_code" value="<?= htmlspecialchars($siswa['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="kabupaten_lahir_code" name="kabupaten_lahir_code" value="<?= htmlspecialchars($siswa['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="kecamatan_lahir_code" name="kecamatan_lahir_code" value="<?= htmlspecialchars($siswa['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="desa_lahir_code" name="desa_lahir_code" value="<?= htmlspecialchars($siswa['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars($siswa['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="provinsi_lahir_code" name="provinsi_lahir_code" value="<?= htmlspecialchars($siswa['provinsi_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="kabupaten_lahir_code" name="kabupaten_lahir_code" value="<?= htmlspecialchars($siswa['kabupaten_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="kecamatan_lahir_code" name="kecamatan_lahir_code" value="<?= htmlspecialchars($siswa['kecamatan_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="desa_lahir_code" name="desa_lahir_code" value="<?= htmlspecialchars($siswa['desa_lahir_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="tempat_lahir" name="tempat_lahir" value="<?= htmlspecialchars($siswa['tempat_lahir'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
                 <div class="form-row">
                     <div class="form-group">
@@ -192,20 +191,20 @@
                             <option value="">— Pilih —</option>
                             <?php
                                 $agamaList = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
-                            foreach ($agamaList as $ag) :
-                                ?>
-                                <option value="<?= $ag ?>" <?= ($siswa['agama'] ?? '') === $ag ? 'selected' : '' ?>>
-                                <?= $ag ?>
+foreach ($agamaList as $ag) :
+    ?>
+                                <option value="<?= $ag; ?>" <?= ($siswa['agama'] ?? '') === $ag ? 'selected' : ''; ?>>
+                                <?= $ag; ?>
                                 </option>
                                 <?php
-                            endforeach; ?>
+endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="no_hp">No HP Siswa</label>
                         <input type="text" id="no_hp" name="no_hp" 
                                class="form-control" maxlength="20"
-                               value="<?= htmlspecialchars($siswa['no_hp'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['no_hp'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                 </div>
 
@@ -242,14 +241,14 @@
 
                 <div class="form-group">
                     <label for="alamat">Alamat Lengkap</label>
-                    <textarea id="alamat" name="alamat" class="form-control" rows="3"><?= htmlspecialchars($siswa['alamat'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <textarea id="alamat" name="alamat" class="form-control" rows="3"><?= htmlspecialchars($siswa['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
                 </div>
 
                 <!-- Hidden fields untuk store alamat location codes -->
-                <input type="hidden" id="provinsi_alamat_code" name="provinsi_alamat_code" value="<?= htmlspecialchars($siswa['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="kabupaten_alamat_code" name="kabupaten_alamat_code" value="<?= htmlspecialchars($siswa['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="kecamatan_alamat_code" name="kecamatan_alamat_code" value="<?= htmlspecialchars($siswa['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" id="desa_alamat_code" name="desa_alamat_code" value="<?= htmlspecialchars($siswa['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" id="provinsi_alamat_code" name="provinsi_alamat_code" value="<?= htmlspecialchars($siswa['provinsi_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="kabupaten_alamat_code" name="kabupaten_alamat_code" value="<?= htmlspecialchars($siswa['kabupaten_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="kecamatan_alamat_code" name="kecamatan_alamat_code" value="<?= htmlspecialchars($siswa['kecamatan_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" id="desa_alamat_code" name="desa_alamat_code" value="<?= htmlspecialchars($siswa['desa_alamat_code'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             </div>
 
             <!-- Tab 3: Data Orang Tua -->
@@ -259,13 +258,13 @@
                         <label for="nama_ayah">Nama Ayah</label>
                         <input type="text" id="nama_ayah" name="nama_ayah" 
                                class="form-control" maxlength="100"
-                               value="<?= htmlspecialchars($siswa['nama_ayah'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['nama_ayah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="form-group">
                         <label for="nama_ibu">Nama Ibu</label>
                         <input type="text" id="nama_ibu" name="nama_ibu" 
                                class="form-control" maxlength="100"
-                               value="<?= htmlspecialchars($siswa['nama_ibu'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['nama_ibu'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                 </div>
 
@@ -274,13 +273,13 @@
                         <label for="pekerjaan_ayah">Pekerjaan Ayah</label>
                         <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" 
                                class="form-control" maxlength="100"
-                               value="<?= htmlspecialchars($siswa['pekerjaan_ayah'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['pekerjaan_ayah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="form-group">
                         <label for="pekerjaan_ibu">Pekerjaan Ibu</label>
                         <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" 
                                class="form-control" maxlength="100"
-                               value="<?= htmlspecialchars($siswa['pekerjaan_ibu'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['pekerjaan_ibu'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                 </div>
 
@@ -289,7 +288,7 @@
                         <label for="no_hp_ortu">No HP Orang Tua</label>
                         <input type="text" id="no_hp_ortu" name="no_hp_ortu" 
                                class="form-control" maxlength="20"
-                               value="<?= htmlspecialchars($siswa['no_hp_ortu'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['no_hp_ortu'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                 </div>
             </div>
@@ -298,14 +297,14 @@
             <div class="tab-pane" data-tab="foto">
                 <div class="form-group">
                     <div class="foto-current">
-                        <img src="<?= !empty($siswa['foto']) ? htmlspecialchars(fotoUrl((string)$siswa['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') : '#' ?>" 
+                        <img src="<?= !empty($siswa['foto']) ? htmlspecialchars(fotoUrl((string) $siswa['foto'], 'siswa'), ENT_QUOTES, 'UTF-8') : '#'; ?>" 
                              alt="Foto siswa" class="foto-thumbnail" id="current-foto"
-                             style="<?= empty($siswa['foto']) ? 'display:none;' : '' ?>"
+                             style="<?= empty($siswa['foto']) ? 'display:none;' : ''; ?>"
                              onerror="if(this.nextElementSibling) this.nextElementSibling.style.display='block'; this.style.display='none';">
-                        <div class="foto-placeholder" style="width: 150px; height: 150px; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; <?= !empty($siswa['foto']) ? 'display:none;' : '' ?>">
+                        <div class="foto-placeholder" style="width: 150px; height: 150px; background-color: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; <?= !empty($siswa['foto']) ? 'display:none;' : ''; ?>">
                             <span style="font-size: 48px; color: #999;">📷</span>
                         </div>
-                        <small style="<?= empty($siswa['foto']) ? 'color: #999;' : '' ?>"><?= !empty($siswa['foto']) ? 'Foto saat ini' : 'Belum ada foto' ?></small>
+                        <small style="<?= empty($siswa['foto']) ? 'color: #999;' : ''; ?>"><?= !empty($siswa['foto']) ? 'Foto saat ini' : 'Belum ada foto'; ?></small>
                     </div>
                     <label for="foto">Upload Foto Baru</label>
                     <input type="file" id="foto" name="foto" 
@@ -323,20 +322,20 @@
                         <label for="tanggal_masuk">Tanggal Masuk</label>
                         <input type="date" id="tanggal_masuk" name="tanggal_masuk" 
                                class="form-control"
-                               value="<?= htmlspecialchars($siswa['tanggal_masuk'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                               value="<?= htmlspecialchars($siswa['tanggal_masuk'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="form-group">
                         <label for="status">Status</label>
                         <select id="status" name="status" class="form-control">
                             <?php
-                                $statusList = ['aktif', 'alumni', 'pindah', 'keluar'];
-                            foreach ($statusList as $st) :
-                                ?>
-                                <option value="<?= $st ?>" <?= ($siswa['status'] ?? '') === $st ? 'selected' : '' ?>>
-                                <?= ucfirst($st) ?>
+    $statusList = ['aktif', 'alumni', 'pindah', 'keluar'];
+foreach ($statusList as $st) :
+    ?>
+                                <option value="<?= $st; ?>" <?= ($siswa['status'] ?? '') === $st ? 'selected' : ''; ?>>
+                                <?= ucfirst($st); ?>
                                 </option>
                                 <?php
-                            endforeach; ?>
+endforeach; ?>
                         </select>
                     </div>
                 </div>

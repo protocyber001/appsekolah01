@@ -5,7 +5,6 @@
  * Path: app/Views/manajemen/wali-kelas/form.php
  * Route: GET /manajemen/wali-kelas/tambah, GET /manajemen/wali-kelas/{id}/edit
  */
-
 $title = $title ?? '📝 Wali Kelas Form';
 $mode = $mode ?? 'create';
 $wali = $wali ?? null;
@@ -14,26 +13,26 @@ $kelasList = $kelasList ?? [];
 $allKelasList = $allKelasList ?? $kelasList;
 $tahunAjaranList = $tahunAjaranList ?? [];
 $tahunAjaranAktif = $tahunAjaranAktif ?? null;
-$selectedTahunAjaranId = (int)($selectedTahunAjaranId ?? $tahunAjaranAktif['id'] ?? 0);
+$selectedTahunAjaranId = (int) ($selectedTahunAjaranId ?? $tahunAjaranAktif['id'] ?? 0);
 $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
 ?>
 
 <div class="card">
     <div class="card-header bg-light">
-        <h5 class="mb-0"><?= $title ?></h5>
+        <h5 class="mb-0"><?= $title; ?></h5>
     </div>
     <div class="card-body">
         <?php
             $actionUrl = $mode === 'create' ? url('/manajemen/wali-kelas') : url("/manajemen/wali-kelas/{$wali['id']}/update");
-        $actionMethod = 'POST';
-        ?>
+$actionMethod = 'POST';
+?>
 
-          <form method="<?= $actionMethod ?>" action="<?= $actionUrl ?>" id="formWaliKelas"
-              data-mode="<?= htmlspecialchars($mode, ENT_QUOTES) ?>"
-              data-selected-tahun-ajaran-id="<?= (int)$selectedTahunAjaranId ?>"
-              data-all-kelas='<?= htmlspecialchars(json_encode($allKelasList, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES) ?>'
-              data-assigned-classes='<?= htmlspecialchars(json_encode($assignedClassIdsByTahunAjaran, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES) ?>'>
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+          <form method="<?= $actionMethod; ?>" action="<?= $actionUrl; ?>" id="formWaliKelas"
+              data-mode="<?= htmlspecialchars($mode, ENT_QUOTES); ?>"
+              data-selected-tahun-ajaran-id="<?= (int) $selectedTahunAjaranId; ?>"
+              data-all-kelas='<?= htmlspecialchars(json_encode($allKelasList, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'
+              data-assigned-classes='<?= htmlspecialchars(json_encode($assignedClassIdsByTahunAjaran, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES); ?>'>
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
 
             <div class="row">
                 <!-- Tahun Ajaran (readonly on edit) -->
@@ -42,22 +41,22 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                         Tahun Ajaran <span class="text-danger">*</span>
                     </label>
                     <select name="tahun_ajaran_id" id="tahunAjaranSelect" class="form-select" 
-                            <?= $mode === 'edit' ? 'disabled' : 'required' ?>>
+                            <?= $mode === 'edit' ? 'disabled' : 'required'; ?>>
                         <option value="">-- Pilih Tahun Ajaran --</option>
                         <?php foreach ($tahunAjaranList as $ta) :
                             ?>
                             <?php $isTaActive = !empty($ta['is_active']); ?>
-                            <option value="<?= (int)$ta['id'] ?>" 
-                                <?= (($mode === 'create' && $isTaActive) || ($mode === 'edit' && $ta['id'] == $wali['tahun_ajaran_id'])) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?>
-                                <?= $isTaActive ? ' (⭐ Aktif)' : '' ?>
+                            <option value="<?= (int) $ta['id']; ?>" 
+                                <?= (($mode === 'create' && $isTaActive) || ($mode === 'edit' && $ta['id'] == $wali['tahun_ajaran_id'])) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?>
+                                <?= $isTaActive ? ' (⭐ Aktif)' : ''; ?>
                             </option>
                             <?php
                         endforeach; ?>
                     </select>
                     <?php if ($mode === 'edit') :
                         ?>
-                        <input type="hidden" name="tahun_ajaran_id" value="<?= (int)$wali['tahun_ajaran_id'] ?>">
+                        <input type="hidden" name="tahun_ajaran_id" value="<?= (int) $wali['tahun_ajaran_id']; ?>">
                         <?php
                     endif; ?>
                     <small class="text-muted d-block mt-1">Tahun ajaran tempat guru menjadi wali kelas</small>
@@ -69,14 +68,14 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                         Kelas <span class="text-danger">*</span>
                     </label>
                     <select name="kelas_id" id="kelasSelect" class="form-select" 
-                            <?= $mode === 'edit' ? 'disabled' : 'required' ?>>
+                            <?= $mode === 'edit' ? 'disabled' : 'required'; ?>>
                         <option value="">-- Pilih Kelas --</option>
                         <?php foreach ($kelasList as $k) :
                             ?>
-                            <option value="<?= (int)$k['id'] ?>" 
-                                <?= ($mode === 'edit' && $k['id'] == $wali['kelas_id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?>
-                                (<?= (int)$k['kapasitas'] ?> siswa)
+                            <option value="<?= (int) $k['id']; ?>" 
+                                <?= ($mode === 'edit' && $k['id'] == $wali['kelas_id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES); ?>
+                                (<?= (int) $k['kapasitas']; ?> siswa)
                             </option>
                             <?php
                         endforeach; ?>
@@ -88,7 +87,7 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                     endif; ?>
                     <?php if ($mode === 'edit') :
                         ?>
-                        <input type="hidden" name="kelas_id" value="<?= (int)$wali['kelas_id'] ?>">
+                        <input type="hidden" name="kelas_id" value="<?= (int) $wali['kelas_id']; ?>">
                         <?php
                     endif; ?>
                     <small class="text-muted d-block mt-1">Kelas yang akan dipimpin guru</small>
@@ -105,11 +104,11 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                         <option value="">-- Pilih Guru --</option>
                         <?php foreach ($guruList as $g) :
                             ?>
-                            <?php $guruNama = (string)($g['nama_lengkap'] ?? $g['nama'] ?? '-'); ?>
-                            <option value="<?= (int)$g['id'] ?>" 
-                                <?= ($mode === 'edit' && $g['id'] == $wali['guru_id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($guruNama, ENT_QUOTES) ?>
-                                (NIP: <?= htmlspecialchars($g['nip'] ?? '-', ENT_QUOTES) ?>)
+                            <?php $guruNama = (string) ($g['nama_lengkap'] ?? $g['nama'] ?? '-'); ?>
+                            <option value="<?= (int) $g['id']; ?>" 
+                                <?= ($mode === 'edit' && $g['id'] == $wali['guru_id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($guruNama, ENT_QUOTES); ?>
+                                (NIP: <?= htmlspecialchars($g['nip'] ?? '-', ENT_QUOTES); ?>)
                             </option>
                             <?php
                         endforeach; ?>
@@ -118,12 +117,11 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                         <?php if ($mode === 'edit') :
                             ?>
                             ⚠️ Mengganti guru akan membuat record lama menjadi serah
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             Guru yang akan menjadi wali (1 guru = 1 wali per tahun)
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </small>
                 </div>
 
@@ -133,7 +131,7 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                         Tanggal Mulai <span class="text-danger">*</span>
                     </label>
                     <input type="date" name="mulai_tgl" class="form-control" required 
-                           value="<?= $mode === 'edit' ? htmlspecialchars($wali['mulai_tgl'], ENT_QUOTES) : date('Y-m-d', strtotime('2025-07-01')) ?>">
+                           value="<?= $mode === 'edit' ? htmlspecialchars($wali['mulai_tgl'], ENT_QUOTES) : date('Y-m-d', strtotime('2025-07-01')); ?>">
                     <small class="text-muted d-block mt-1">Biasanya 1 Juli saat tahun ajaran dimulai</small>
                 </div>
             </div>
@@ -146,20 +144,19 @@ $assignedClassIdsByTahunAjaran = $assignedClassIdsByTahunAjaran ?? [];
                     • Satu guru hanya bisa menjadi wali untuk satu kelas per tahun ajaran<br>
                     • Jika guru sudah menjadi wali kelas lain, akan ditampilkan error<br>
                     • Guru dapat mengajar mapel lain sambil menjadi wali kelas
-                    <?php
-                else :
-                    ?>
+                    <?php else :
+                        ?>
                     • Anda mengubah guru wali untuk kelas ini<br>
                     • Guru lama akan ditandai selesai dengan akhir_tgl = hari ini<br>
                     • Record lama tetap tersimpan di database (soft delete concept)
                     <?php
-                endif; ?>
+                    endif; ?>
             </div>
 
             <!-- Buttons -->
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">
-                    <?= $mode === 'create' ? '✅ Tambah Wali Kelas' : '💾 Perbarui Wali Kelas' ?>
+                    <?= $mode === 'create' ? '✅ Tambah Wali Kelas' : '💾 Perbarui Wali Kelas'; ?>
                 </button>
                 <a href="/manajemen/wali-kelas" class="btn btn-outline-secondary">
                     ❌ Batal

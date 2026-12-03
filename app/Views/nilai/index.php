@@ -1,17 +1,17 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div id="nilai-app" 
      class="container-fluid" 
-     data-role="<?= $_SESSION['user']['role'] ?>"
-    data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaranAktif), ENT_QUOTES) ?>'
-    data-saved-kelas-id="<?= (int)($savedKelasId ?? 0) ?>"
-    data-saved-mapel-id="<?= (int)($savedMapelId ?? 0) ?>"
-    data-saved-tahun-ajaran-id="<?= (int)($savedTahunAjaranId ?? 0) ?>">
+     data-role="<?= $_SESSION['user']['role']; ?>"
+    data-tahun-ajaran='<?= htmlspecialchars(json_encode($tahunAjaranAktif), ENT_QUOTES); ?>'
+    data-saved-kelas-id="<?= (int) ($savedKelasId ?? 0); ?>"
+    data-saved-mapel-id="<?= (int) ($savedMapelId ?? 0); ?>"
+    data-saved-tahun-ajaran-id="<?= (int) ($savedTahunAjaranId ?? 0); ?>">
 
     <!-- Header -->
     <div class="page-header">
         <h1>📝 Kelola Nilai Siswa</h1>
-        <p class="text-muted">Tahun Ajaran: <?= htmlspecialchars($tahunAjaranAktif['tahun']) ?> - Semester <?= htmlspecialchars($tahunAjaranAktif['semester']) ?></p>
+        <p class="text-muted">Tahun Ajaran: <?= htmlspecialchars($tahunAjaranAktif['tahun']); ?> - Semester <?= htmlspecialchars($tahunAjaranAktif['semester']); ?></p>
     </div>
 
     <!-- Tab Navigation -->
@@ -50,8 +50,8 @@
                             <select class="form-select" id="filter-kelas">
                                 <option value="">-- Semua Kelas --</option>
                                 <?php foreach ($kelas as $k) : ?>
-                                    <option value="<?= $k['id'] ?>">
-                                        <?= htmlspecialchars($k['nama_kelas']) ?> - Kelas <?= htmlspecialchars($k['tingkat']) ?>
+                                    <option value="<?= $k['id']; ?>">
+                                        <?= htmlspecialchars($k['nama_kelas']); ?> - Kelas <?= htmlspecialchars($k['tingkat']); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -61,8 +61,8 @@
                             <select class="form-select" id="filter-mapel">
                                 <option value="">-- Semua Mapel --</option>
                                 <?php foreach ($mapel as $m) : ?>
-                                    <option value="<?= $m['id'] ?>">
-                                        [<?= htmlspecialchars($m['kode']) ?>] <?= htmlspecialchars($m['nama']) ?>
+                                    <option value="<?= $m['id']; ?>">
+                                        [<?= htmlspecialchars($m['kode']); ?>] <?= htmlspecialchars($m['nama']); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -123,8 +123,8 @@
                     <h5 class="card-title mb-3">Pengaturan Bobot Penilaian</h5>
                     <p class="text-muted">Total bobot HARUS = 100%</p>
 
-                    <form id="form-bobot" data-action="<?= url('/api/nilai/bobot') ?>" data-method="POST">
-                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <form id="form-bobot" data-action="<?= url('/api/nilai/bobot'); ?>" data-method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
                         
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -189,8 +189,8 @@
                 <div class="card-body">
                     <h5 class="card-title mb-3">Pengaturan KKM per Mata Pelajaran</h5>
 
-                    <form id="form-kkm" data-action="<?= url('/api/nilai/kkm') ?>" data-method="POST">
-                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <form id="form-kkm" data-action="<?= url('/api/nilai/kkm'); ?>" data-method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
                         
                         <div class="table-responsive">
                             <table class="table table-bordered" id="tabel-kkm">

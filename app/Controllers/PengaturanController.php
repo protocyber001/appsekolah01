@@ -18,7 +18,7 @@ class PengaturanController extends Controller
         $pengaturan = $pengaturanModel->getAllPengaturan();
 
         $this->view('pengaturan/index', [
-            'title'      => 'Pengaturan Website',
+            'title' => 'Pengaturan Website',
             'pengaturan' => $pengaturan,
         ], ['pengaturan']);
     }
@@ -36,15 +36,15 @@ class PengaturanController extends Controller
         $pengaturanModel = new PengaturanModel();
 
         $dataToUpdate = [
-            'nama_sekolah'    => trim($_POST['nama_sekolah'] ?? ''),
-            'alamat_sekolah'  => trim($_POST['alamat_sekolah'] ?? ''),
+            'nama_sekolah' => trim($_POST['nama_sekolah'] ?? ''),
+            'alamat_sekolah' => trim($_POST['alamat_sekolah'] ?? ''),
             'telepon_sekolah' => trim($_POST['telepon_sekolah'] ?? ''),
-            'email_sekolah'   => trim($_POST['email_sekolah'] ?? ''),
+            'email_sekolah' => trim($_POST['email_sekolah'] ?? ''),
             'website_sekolah' => trim($_POST['website_sekolah'] ?? ''),
-            'peta_lokasi'     => $_POST['peta_lokasi'] ?? '',
-            'latitude_sekolah'  => trim($_POST['latitude_sekolah'] ?? ''),
+            'peta_lokasi' => $_POST['peta_lokasi'] ?? '',
+            'latitude_sekolah' => trim($_POST['latitude_sekolah'] ?? ''),
             'longitude_sekolah' => trim($_POST['longitude_sekolah'] ?? ''),
-            'auto_purge_days' => (int)($_POST['auto_purge_days'] ?? 0),
+            'auto_purge_days' => (int) ($_POST['auto_purge_days'] ?? 0),
         ];
 
         // Validasi minimal
@@ -63,7 +63,7 @@ class PengaturanController extends Controller
         if (isset($_FILES['logo_sekolah']) && $_FILES['logo_sekolah']['error'] === UPLOAD_ERR_OK) {
             $allowedMime = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
             if (in_array($_FILES['logo_sekolah']['type'], $allowedMime)) {
-                $ext      = pathinfo($_FILES['logo_sekolah']['name'], PATHINFO_EXTENSION);
+                $ext = pathinfo($_FILES['logo_sekolah']['name'], PATHINFO_EXTENSION);
                 $logoName = 'logo_' . time() . '.' . strtolower($ext);
                 if (
                     move_uploaded_file($_FILES['logo_sekolah']['tmp_name'], $uploadDir . $logoName)
@@ -77,7 +77,7 @@ class PengaturanController extends Controller
         if (isset($_FILES['banner_web']) && $_FILES['banner_web']['error'] === UPLOAD_ERR_OK) {
             $allowedMime = ['image/jpeg', 'image/png', 'image/webp'];
             if (in_array($_FILES['banner_web']['type'], $allowedMime)) {
-                $ext        = pathinfo($_FILES['banner_web']['name'], PATHINFO_EXTENSION);
+                $ext = pathinfo($_FILES['banner_web']['name'], PATHINFO_EXTENSION);
                 $bannerName = 'banner_' . time() . '.' . strtolower($ext);
                 if (
                     move_uploaded_file($_FILES['banner_web']['tmp_name'], $uploadDir . $bannerName)
@@ -109,14 +109,14 @@ class PengaturanController extends Controller
         $this->validateCsrf();
 
         $prefix = strtoupper(trim($_POST['qr_token_prefix'] ?? 'SKL'));
-        $length = (int)($_POST['qr_token_length'] ?? 32);
-        $expiry = max(0, (int)($_POST['qr_card_expiry'] ?? 0));
-                $mode   = in_array(
-                    $_POST['qr_scan_mode'] ?? '',
-                    ['petugas',
-                    'mandiri',
-                    'keduanya'],
-                ) ? $_POST['qr_scan_mode'] : 'petugas';
+        $length = (int) ($_POST['qr_token_length'] ?? 32);
+        $expiry = max(0, (int) ($_POST['qr_card_expiry'] ?? 0));
+        $mode = in_array(
+            $_POST['qr_scan_mode'] ?? '',
+            ['petugas',
+            'mandiri',
+            'keduanya'],
+        ) ? $_POST['qr_scan_mode'] : 'petugas';
 
         if (!preg_match('/^[A-Z]{2,5}$/', $prefix)) {
             $_SESSION['flash_error'] = 'Prefix token harus 2–5 huruf kapital (A–Z).';
@@ -132,9 +132,9 @@ class PengaturanController extends Controller
         $pengaturanModel = new PengaturanModel();
         $pengaturanModel->updatePengaturan([
             'qr_token_prefix' => $prefix,
-            'qr_token_length' => (string)$length,
-            'qr_card_expiry'  => (string)$expiry,
-            'qr_scan_mode'    => $mode,
+            'qr_token_length' => (string) $length,
+            'qr_card_expiry' => (string) $expiry,
+            'qr_scan_mode' => $mode,
         ]);
 
         $_SESSION['flash_success'] = 'Pengaturan QR berhasil disimpan.';
@@ -153,11 +153,11 @@ class PengaturanController extends Controller
 
         require_once APP_PATH . '/Models/SiswaModel.php';
         $siswaModel = new SiswaModel();
-        $count      = $siswaModel->regenerateAllTokens();
+        $count = $siswaModel->regenerateAllTokens();
 
         Response::json([
             'success' => true,
-            'data'    => ['jumlah' => $count],
+            'data' => ['jumlah' => $count],
             'message' => "Token QR {$count} siswa aktif berhasil diperbarui.",
         ]);
     }
@@ -179,8 +179,8 @@ class PengaturanController extends Controller
         $this->validateCsrf();
 
         // Parse timeout values
-        $smartphoneTimeout = (int)($_POST['session_timeout_smartphone'] ?? 21600);
-        $desktopTimeout = (int)($_POST['session_timeout_desktop'] ?? 3600);
+        $smartphoneTimeout = (int) ($_POST['session_timeout_smartphone'] ?? 21600);
+        $desktopTimeout = (int) ($_POST['session_timeout_desktop'] ?? 3600);
 
         // Validasi timeout: minimal 30 menit (1800s), maksimal 24 jam (86400s)
         if ($smartphoneTimeout < 1800 || $smartphoneTimeout > 86400) {
@@ -200,8 +200,8 @@ class PengaturanController extends Controller
         // Update ke database
         $pengaturanModel = new PengaturanModel();
         $pengaturanModel->updatePengaturan([
-            'session_timeout_smartphone' => (string)$smartphoneTimeout,
-            'session_timeout_desktop'    => (string)$desktopTimeout,
+            'session_timeout_smartphone' => (string) $smartphoneTimeout,
+            'session_timeout_desktop' => (string) $desktopTimeout,
         ]);
 
         $_SESSION['flash_success'] = 'Pengaturan session timeout berhasil disimpan.';

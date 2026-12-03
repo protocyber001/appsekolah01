@@ -103,8 +103,8 @@ class BobotModel extends Model
 
                 $stmt->execute([
                     ':tahun_ajaran_id' => $tahunAjaranId,
-                    ':jenis_nilai'     => $jenisNilai,
-                    ':bobot'           => $bobot
+                    ':jenis_nilai' => $jenisNilai,
+                    ':bobot' => $bobot,
                 ]);
             }
 
@@ -124,11 +124,11 @@ class BobotModel extends Model
     public function getBobotDefault(): array
     {
         return [
-            'UH'      => 20,
-            'UTS'     => 30,
-            'UAS'     => 40,
-            'Tugas'   => 5,
-            'Praktik' => 5
+            'UH' => 20,
+            'UTS' => 30,
+            'UAS' => 40,
+            'Tugas' => 5,
+            'Praktik' => 5,
         ];
     }
 

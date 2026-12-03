@@ -30,31 +30,31 @@ extract($viewData ?? []);
                     <div class="col-md-6">
                         <h6 class="text-muted mb-1">Peminjam</h6>
                         <p class="mb-3">
-                            <strong><?= htmlspecialchars($peminjaman['peminjam_nama'] ?? '') ?></strong>
-                            <?php 
+                            <strong><?= htmlspecialchars($peminjaman['peminjam_nama'] ?? ''); ?></strong>
+                            <?php
                             $peminjamType = $peminjaman['peminjam_type'] ?? 'siswa';
-                            $badge = ($peminjamType === 'guru') 
-                                ? '<span class="badge bg-info">Guru</span>' 
-                                : '<span class="badge bg-primary">Siswa</span>';
-                            echo $badge;
-                            ?>
+$badge = ($peminjamType === 'guru')
+    ? '<span class="badge bg-info">Guru</span>'
+    : '<span class="badge bg-primary">Siswa</span>';
+echo $badge;
+?>
                             <br>
-                            <small class="text-muted"><?= htmlspecialchars($peminjaman['peminjam_keterangan'] ?? '') ?></small>
+                            <small class="text-muted"><?= htmlspecialchars($peminjaman['peminjam_keterangan'] ?? ''); ?></small>
                         </p>
                     </div>
                     <div class="col-md-6">
                         <h6 class="text-muted mb-1">Status</h6>
                         <p class="mb-3">
                             <?php
-                            $statusBadge = [
-                                'dipinjam' => ['bg-info', '📌 Sedang Dipinjam'],
-                                'dikembalikan' => ['bg-success', '✅ Sudah Dikembalikan'],
-                                'hilang' => ['bg-danger', '❌ Hilang'],
-                                'ditahan' => ['bg-warning', '⏸️ Ditahan'],
-                            ];
-                            $badge = $statusBadge[$peminjaman['status']] ?? ['bg-secondary', htmlspecialchars($peminjaman['status'])];
-                            ?>
-                            <span class="badge <?= $badge[0] ?>"><?= $badge[1] ?></span>
+$statusBadge = [
+    'dipinjam' => ['bg-info', '📌 Sedang Dipinjam'],
+    'dikembalikan' => ['bg-success', '✅ Sudah Dikembalikan'],
+    'hilang' => ['bg-danger', '❌ Hilang'],
+    'ditahan' => ['bg-warning', '⏸️ Ditahan'],
+];
+$badge = $statusBadge[$peminjaman['status']] ?? ['bg-secondary', htmlspecialchars($peminjaman['status'])];
+?>
+                            <span class="badge <?= $badge[0]; ?>"><?= $badge[1]; ?></span>
                         </p>
                     </div>
                 </div>
@@ -62,11 +62,11 @@ extract($viewData ?? []);
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <h6 class="text-muted mb-1">Keperluan</h6>
-                        <p class="mb-3"><?= htmlspecialchars($peminjaman['keperluan'] ?? '-') ?></p>
+                        <p class="mb-3"><?= htmlspecialchars($peminjaman['keperluan'] ?? '-'); ?></p>
                     </div>
                     <div class="col-md-6">
                         <h6 class="text-muted mb-1">Tanggal Pinjam</h6>
-                        <p class="mb-3"><?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_pinjam'])) ?></p>
+                        <p class="mb-3"><?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_pinjam'])); ?></p>
                     </div>
                 </div>
 
@@ -75,7 +75,7 @@ extract($viewData ?? []);
                         <h6 class="text-muted mb-1">Tanggal Kembali Direncanakan</h6>
                         <p class="mb-3">
                             <?php if ($peminjaman['tanggal_kembali_direncanakan']): ?>
-                                <?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_kembali_direncanakan'])) ?>
+                                <?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_kembali_direncanakan'])); ?>
                             <?php else: ?>
                                 <span class="text-muted">Tidak ditentukan</span>
                             <?php endif; ?>
@@ -85,7 +85,7 @@ extract($viewData ?? []);
                         <h6 class="text-muted mb-1">Tanggal Kembali Aktual</h6>
                         <p class="mb-3">
                             <?php if ($peminjaman['tanggal_kembali_aktual']): ?>
-                                <?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_kembali_aktual'])) ?>
+                                <?= date('d/m/Y H:i', strtotime($peminjaman['tanggal_kembali_aktual'])); ?>
                             <?php else: ?>
                                 <span class="text-muted">Belum dikembalikan</span>
                             <?php endif; ?>
@@ -96,7 +96,7 @@ extract($viewData ?? []);
                 <div class="row">
                     <div class="col-12">
                         <h6 class="text-muted mb-1">Catatan Pengembalian</h6>
-                        <p class="mb-0"><?= htmlspecialchars($peminjaman['catatan_pengembalian'] ?? '-') ?></p>
+                        <p class="mb-0"><?= htmlspecialchars($peminjaman['catatan_pengembalian'] ?? '-'); ?></p>
                     </div>
                 </div>
             </div>
@@ -120,14 +120,14 @@ extract($viewData ?? []);
                     <tbody>
                         <?php foreach ($items ?? [] as $item): ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($item['kode_barang']) ?></strong></td>
-                                <td><?= htmlspecialchars($item['nama_barang']) ?></td>
-                                <td><span class="badge bg-info"><?= htmlspecialchars($item['kondisi_saat_pinjam'] ?? 'baik') ?></span></td>
+                                <td><strong><?= htmlspecialchars($item['kode_barang']); ?></strong></td>
+                                <td><?= htmlspecialchars($item['nama_barang']); ?></td>
+                                <td><span class="badge bg-info"><?= htmlspecialchars($item['kondisi_saat_pinjam'] ?? 'baik'); ?></span></td>
                                 <td>
                                     <?php if ($item['kondisi_saat_kembali']): ?>
-                                        <span class="badge bg-success"><?= htmlspecialchars($item['kondisi_saat_kembali']) ?></span>
+                                        <span class="badge bg-success"><?= htmlspecialchars($item['kondisi_saat_kembali']); ?></span>
                                         <?php if ($item['catatan_kondisi']): ?>
-                                            <br><small class="text-muted"><?= htmlspecialchars($item['catatan_kondisi']) ?></small>
+                                            <br><small class="text-muted"><?= htmlspecialchars($item['catatan_kondisi']); ?></small>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <span class="text-muted">-</span>
@@ -148,20 +148,20 @@ extract($viewData ?? []);
                 <h5 class="mb-0">Aksi</h5>
             </div>
             <div class="card-body">
-                <?php 
+                <?php
                     // Only admin/operator can edit/delete
                     $isAdminOperator = in_array(($user_role ?? 'siswa'), ['admin', 'operator']);
-                    $canEdit = $isAdminOperator && $peminjaman['status'] === 'dipinjam';
-                    $editButtonClass = $canEdit ? 'btn btn-primary' : 'btn btn-primary disabled';
-                    $editButtonTitle = !$isAdminOperator 
-                        ? 'Hanya admin/operator yang bisa mengedit' 
-                        : ($canEdit ? 'Edit peminjaman' : 'Tidak bisa diedit - aset sudah ' . htmlspecialchars($peminjaman['status']));
-                ?>
+$canEdit = $isAdminOperator && $peminjaman['status'] === 'dipinjam';
+$editButtonClass = $canEdit ? 'btn btn-primary' : 'btn btn-primary disabled';
+$editButtonTitle = !$isAdminOperator
+    ? 'Hanya admin/operator yang bisa mengedit'
+    : ($canEdit ? 'Edit peminjaman' : 'Tidak bisa diedit - aset sudah ' . htmlspecialchars($peminjaman['status']));
+?>
                 <?php if ($isAdminOperator) : ?>
-                <a href="<?= url('/peminjaman/' . $peminjaman['id'] . '/edit') ?>" 
-                   class="<?= $editButtonClass ?> w-100 mb-2"
-                   title="<?= $editButtonTitle ?>"
-                   <?= !$canEdit ? 'onclick="event.preventDefault(); return false;" style="pointer-events: none; opacity: 0.6;"' : '' ?>>
+                <a href="<?= url('/peminjaman/' . $peminjaman['id'] . '/edit'); ?>" 
+                   class="<?= $editButtonClass; ?> w-100 mb-2"
+                   title="<?= $editButtonTitle; ?>"
+                   <?= !$canEdit ? 'onclick="event.preventDefault(); return false;" style="pointer-events: none; opacity: 0.6;"' : ''; ?>>
                     <i class="fas fa-edit"></i> Edit
                 </a>
                 <button class="btn btn-danger w-100" id="btn-hapus">
@@ -181,9 +181,9 @@ extract($viewData ?? []);
         <div class="card shadow-sm">
             <div class="card-body text-muted">
                 <small>
-                    <strong>ID Peminjaman:</strong> <?= (int)$peminjaman['id'] ?><br>
-                    <strong>Dibuat oleh:</strong> <?= htmlspecialchars($peminjaman['created_by_nama'] ?? 'System') ?><br>
-                    <strong>Dibuat pada:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['created_at'])) ?>
+                    <strong>ID Peminjaman:</strong> <?= (int) $peminjaman['id']; ?><br>
+                    <strong>Dibuat oleh:</strong> <?= htmlspecialchars($peminjaman['created_by_nama'] ?? 'System'); ?><br>
+                    <strong>Dibuat pada:</strong> <?= date('d/m/Y H:i', strtotime($peminjaman['created_at'])); ?>
                 </small>
             </div>
         </div>
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('form-kembali')?.addEventListener('submit', async function(e) {
         e.preventDefault();
-        const response = await Api.post('/peminjaman/<?= $peminjaman['id'] ?>/kembali', {
+        const response = await Api.post('/peminjaman/<?= $peminjaman['id']; ?>/kembali', {
             catatan_pengembalian: this.querySelector('[name="catatan_pengembalian"]').value,
             csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
         });
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function() {
     btnHapus?.addEventListener('click', () => {
         if (confirm('Hapus peminjaman ini?')) {
             (async () => {
-                const response = await Api.post('/peminjaman/<?= $peminjaman['id'] ?>/hapus', {
+                const response = await Api.post('/peminjaman/<?= $peminjaman['id']; ?>/hapus', {
                     csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
                 });
 

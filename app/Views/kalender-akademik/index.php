@@ -4,7 +4,6 @@
  * kalender-akademik/index.php — Kalender akademik dengan FullCalendar
  * Variables: $tahunAjaranAktif, $tahunAjaranId, $daftarTahunAjaran, $events, $daftarLibur
  */
-
 ?>
 
 <div class="container-fluid mt-4">
@@ -30,9 +29,9 @@
             <select id="tahunAjaranFilter" class="form-control" onchange="filterByTahunAjaran()">
                 <?php foreach ($daftarTahunAjaran as $ta) :
                     ?>
-                <option value="<?= $ta['id'] ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> 
-                    (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>)
+                <option value="<?= $ta['id']; ?>" <?= $ta['id'] == $tahunAjaranId ? 'selected' : ''; ?>>
+                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> 
+                    (Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?>)
                 </option>
                     <?php
                 endforeach; ?>
@@ -92,7 +91,7 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const calendarEl = document.getElementById('calendar');
-        const tahunAjaranId = <?= (int)$tahunAjaranId ?>;
+        const tahunAjaranId = <?= (int) $tahunAjaranId; ?>;
 
         const calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'dayGridMonth',

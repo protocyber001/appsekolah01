@@ -4,7 +4,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * View: Pengaturan Website
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once ROOT_PATH . '/app/Views/layouts/header.php';
 ?>
@@ -25,22 +25,22 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     <div class="card-body">
         <form action="/pengaturan/update" method="POST" enctype="multipart/form-data"
               id="app"
-              data-current-logo="<?= htmlspecialchars($pengaturan['logo_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-              data-current-banner="<?= htmlspecialchars($pengaturan['banner_web'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+              data-current-logo="<?= htmlspecialchars($pengaturan['logo_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+              data-current-banner="<?= htmlspecialchars($pengaturan['banner_web'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
             <!-- Nama & Alamat -->
             <div class="mb-3">
                 <label for="nama_sekolah" class="form-label fw-semibold">Nama Sekolah <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="nama_sekolah" name="nama_sekolah"
-                       value="<?= htmlspecialchars($pengaturan['nama_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                       value="<?= htmlspecialchars($pengaturan['nama_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" required>
                 <div class="form-text">Nama ini tampil di sidebar, judul halaman, dan footer.</div>
             </div>
 
             <div class="mb-3">
                 <label for="alamat_sekolah" class="form-label fw-semibold">Alamat Sekolah <span class="text-danger">*</span></label>
-                <textarea class="form-control" id="alamat_sekolah" name="alamat_sekolah" rows="3" required><?= htmlspecialchars($pengaturan['alamat_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                <textarea class="form-control" id="alamat_sekolah" name="alamat_sekolah" rows="3" required><?= htmlspecialchars($pengaturan['alamat_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
             </div>
 
             <div class="row">
@@ -48,7 +48,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <div class="mb-3">
                         <label for="telepon_sekolah" class="form-label fw-semibold">Telepon</label>
                         <input type="tel" class="form-control" id="telepon_sekolah" name="telepon_sekolah"
-                               value="<?= htmlspecialchars($pengaturan['telepon_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               value="<?= htmlspecialchars($pengaturan['telepon_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                placeholder="Contoh: 021-12345678">
                     </div>
                 </div>
@@ -56,7 +56,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <div class="mb-3">
                         <label for="email_sekolah" class="form-label fw-semibold">Email</label>
                         <input type="email" class="form-control" id="email_sekolah" name="email_sekolah"
-                               value="<?= htmlspecialchars($pengaturan['email_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               value="<?= htmlspecialchars($pengaturan['email_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                placeholder="info@sekolah.sch.id">
                     </div>
                 </div>
@@ -64,7 +64,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <div class="mb-3">
                         <label for="website_sekolah" class="form-label fw-semibold">Website</label>
                         <input type="url" class="form-control" id="website_sekolah" name="website_sekolah"
-                               value="<?= htmlspecialchars($pengaturan['website_sekolah'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               value="<?= htmlspecialchars($pengaturan['website_sekolah'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                placeholder="https://sekolah.sch.id">
                     </div>
                 </div>
@@ -82,10 +82,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
                                data-preview="logo-preview">
                         <div class="form-text">Format: PNG, JPG, GIF, WebP, SVG. Kosongkan jika tidak ingin mengubah.</div>
-                        <div id="logo-preview-wrap" class="mt-2 p-2 border rounded bg-light <?= empty($pengaturan['logo_sekolah']) ? 'd-none' : '' ?>">
+                        <div id="logo-preview-wrap" class="mt-2 p-2 border rounded bg-light <?= empty($pengaturan['logo_sekolah']) ? 'd-none' : ''; ?>">
                             <p class="text-muted small mb-1">Logo saat ini:</p>
                             <img id="logo-preview"
-                                 src="<?= !empty($pengaturan['logo_sekolah']) ? htmlspecialchars(url($pengaturan['logo_sekolah']), ENT_QUOTES) : '' ?>"
+                                 src="<?= !empty($pengaturan['logo_sekolah']) ? htmlspecialchars(url($pengaturan['logo_sekolah']), ENT_QUOTES) : ''; ?>"
                                  alt="Logo Sekolah" style="max-height:80px;max-width:200px;object-fit:contain;">
                         </div>
                     </div>
@@ -97,10 +97,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                accept="image/jpeg,image/png,image/webp"
                                data-preview="banner-preview">
                         <div class="form-text">Rekomendasi: 1200×400px. Kosongkan jika tidak ingin mengubah.</div>
-                        <div id="banner-preview-wrap" class="mt-2 p-2 border rounded bg-light <?= empty($pengaturan['banner_web']) ? 'd-none' : '' ?>">
+                        <div id="banner-preview-wrap" class="mt-2 p-2 border rounded bg-light <?= empty($pengaturan['banner_web']) ? 'd-none' : ''; ?>">
                             <p class="text-muted small mb-1">Banner saat ini:</p>
                             <img id="banner-preview"
-                                 src="<?= !empty($pengaturan['banner_web']) ? htmlspecialchars(url($pengaturan['banner_web']), ENT_QUOTES) : '' ?>"
+                                 src="<?= !empty($pengaturan['banner_web']) ? htmlspecialchars(url($pengaturan['banner_web']), ENT_QUOTES) : ''; ?>"
                                  alt="Banner Web" style="max-width:100%;max-height:100px;object-fit:cover;">
                         </div>
                     </div>
@@ -113,10 +113,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 
             <?php
             $lat = $pengaturan['latitude_sekolah'] ?? '';
-            $lng = $pengaturan['longitude_sekolah'] ?? '';
-            ?>
-            <input type="hidden" id="latitude_sekolah" name="latitude_sekolah" value="<?= htmlspecialchars($lat, ENT_QUOTES, 'UTF-8') ?>">
-            <input type="hidden" id="longitude_sekolah" name="longitude_sekolah" value="<?= htmlspecialchars($lng, ENT_QUOTES, 'UTF-8') ?>">
+$lng = $pengaturan['longitude_sekolah'] ?? '';
+?>
+            <input type="hidden" id="latitude_sekolah" name="latitude_sekolah" value="<?= htmlspecialchars($lat, ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" id="longitude_sekolah" name="longitude_sekolah" value="<?= htmlspecialchars($lng, ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="mb-2">
                 <label class="form-label fw-semibold">Geser marker ke lokasi sekolah</label>
@@ -142,10 +142,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
             <div class="mt-2 d-flex align-items-center gap-3">
                 <span class="text-muted small">
                     <i class="fas fa-map-pin"></i>
-                    Koordinat: <strong id="map-coords-display"><?= ($lat && $lng) ? $lat . ', ' . $lng : 'Belum diatur' ?></strong>
+                    Koordinat: <strong id="map-coords-display"><?= ($lat && $lng) ? $lat . ', ' . $lng : 'Belum diatur'; ?></strong>
                 </span>
                 <?php if ($lat && $lng): ?>
-                <a href="https://www.openstreetmap.org/?mlat=<?= $lat ?>&mlon=<?= $lng ?>#map=16/<?= $lat ?>/<?= $lng ?>"
+                <a href="https://www.openstreetmap.org/?mlat=<?= $lat; ?>&mlon=<?= $lng; ?>#map=16/<?= $lat; ?>/<?= $lng; ?>"
                    target="_blank" class="btn btn-sm btn-outline-secondary">
                     <i class="fas fa-external-link-alt"></i> Lihat di OpenStreetMap
                 </a>
@@ -165,20 +165,20 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <label for="auto_purge_days" class="form-label fw-semibold">Auto Purge Gudang</label>
                         <select class="form-select" id="auto_purge_days" name="auto_purge_days">
                             <?php
-                            $currentPurge = (int)($pengaturan['auto_purge_days'] ?? 0);
-                            $options = [
-                                0  => 'Tidak pernah (manual saja)',
-                                30 => 'Hapus otomatis setelah 30 hari',
-                                60 => 'Hapus otomatis setelah 60 hari',
-                                90 => 'Hapus otomatis setelah 90 hari',
-                            ];
-                            foreach ($options as $val => $label) :
-                                ?>
-                                <option value="<?= $val ?>" <?= $currentPurge === $val ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                $currentPurge = (int) ($pengaturan['auto_purge_days'] ?? 0);
+$options = [
+    0 => 'Tidak pernah (manual saja)',
+    30 => 'Hapus otomatis setelah 30 hari',
+    60 => 'Hapus otomatis setelah 60 hari',
+    90 => 'Hapus otomatis setelah 90 hari',
+];
+foreach ($options as $val => $label) :
+    ?>
+                                <option value="<?= $val; ?>" <?= $currentPurge === $val ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?>
                                 </option>
                                 <?php
-                            endforeach; ?>
+endforeach; ?>
                         </select>
                         <div class="form-text">
                             Data di Gudang (Recycle Bin) yang lebih lama dari batas ini akan dihapus permanen secara otomatis.
@@ -213,7 +213,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         </p>
 
         <form action="/pengaturan/update-session-timeout" method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
             <!-- Session Smartphone -->
             <div class="row g-3 mb-4">
@@ -236,7 +236,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                            class="form-control"
                                            id="session_timeout_smartphone"
                                            name="session_timeout_smartphone"
-                                           value="<?= (int)($pengaturan['session_timeout_smartphone'] ?? 21600) ?>"
+                                           value="<?= (int) ($pengaturan['session_timeout_smartphone'] ?? 21600); ?>"
                                            min="1800"
                                            max="86400"
                                            step="60"
@@ -289,7 +289,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                            class="form-control"
                                            id="session_timeout_desktop"
                                            name="session_timeout_desktop"
-                                           value="<?= (int)($pengaturan['session_timeout_desktop'] ?? 3600) ?>"
+                                           value="<?= (int) ($pengaturan['session_timeout_desktop'] ?? 3600); ?>"
                                            min="1800"
                                            max="86400"
                                            step="60"
@@ -338,7 +338,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 <!-- ── Pengaturan Absensi QR ─────────────────────────────────────────────── -->
 <div class="card mt-4"
      id="qr-settings-app"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
     <div class="card-header">
         <h5 class="card-title mb-0"><i class="fas fa-qrcode"></i> Pengaturan Absensi QR</h5>
     </div>
@@ -350,14 +350,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         </p>
 
         <form action="/pengaturan/update-qr" method="POST" id="form-qr">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="row g-3">
                 <div class="col-md-3">
                     <label for="qr_token_prefix" class="form-label fw-semibold">Prefix Token</label>
                     <input type="text" class="form-control text-uppercase font-monospace"
                            id="qr_token_prefix" name="qr_token_prefix"
-                           value="<?= htmlspecialchars($pengaturan['qr_token_prefix'] ?? 'SKL', ENT_QUOTES, 'UTF-8') ?>"
+                           value="<?= htmlspecialchars($pengaturan['qr_token_prefix'] ?? 'SKL', ENT_QUOTES, 'UTF-8'); ?>"
                            maxlength="5" pattern="[A-Za-z]{2,5}" required>
                     <div class="form-text">2–5 huruf kapital, contoh: <code>SKL</code></div>
                 </div>
@@ -365,7 +365,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <label for="qr_token_length" class="form-label fw-semibold">Panjang Token (random)</label>
                     <input type="number" class="form-control"
                            id="qr_token_length" name="qr_token_length"
-                           value="<?= (int)($pengaturan['qr_token_length'] ?? 32) ?>"
+                           value="<?= (int) ($pengaturan['qr_token_length'] ?? 32); ?>"
                            min="16" max="128" required>
                     <div class="form-text">16–128 karakter hex. Default: <code>32</code></div>
                 </div>
@@ -374,8 +374,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <select class="form-select" id="qr_scan_mode" name="qr_scan_mode">
                         <?php foreach (['petugas' => 'Petugas piket saja', 'mandiri' => 'Siswa mandiri', 'keduanya' => 'Keduanya'] as $v => $l) :
                             ?>
-                        <option value="<?= $v ?>" <?= ($pengaturan['qr_scan_mode'] ?? 'petugas') === $v ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($l, ENT_QUOTES, 'UTF-8') ?>
+                        <option value="<?= $v; ?>" <?= ($pengaturan['qr_scan_mode'] ?? 'petugas') === $v ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($l, ENT_QUOTES, 'UTF-8'); ?>
                         </option>
                             <?php
                         endforeach; ?>
@@ -386,7 +386,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                     <label for="qr_card_expiry" class="form-label fw-semibold">Masa Berlaku Kartu (hari)</label>
                     <input type="number" class="form-control"
                            id="qr_card_expiry" name="qr_card_expiry"
-                           value="<?= (int)($pengaturan['qr_card_expiry'] ?? 0) ?>"
+                           value="<?= (int) ($pengaturan['qr_card_expiry'] ?? 0); ?>"
                            min="0" max="3650">
                     <div class="form-text">0 = tidak pernah kadaluarsa.</div>
                 </div>
@@ -416,8 +416,8 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
 (function () {
     'use strict';
 
-    var initLat  = <?= (isset($lat) && $lat !== '') ? (float)$lat : 'null' ?>;
-    var initLng  = <?= (isset($lng) && $lng !== '') ? (float)$lng : 'null' ?>;
+    var initLat  = <?= (isset($lat) && $lat !== '') ? (float) $lat : 'null'; ?>;
+    var initLng  = <?= (isset($lng) && $lng !== '') ? (float) $lng : 'null'; ?>;
     var latInput = document.getElementById('latitude_sekolah');
     var lngInput = document.getElementById('longitude_sekolah');
     var coordsEl = document.getElementById('map-coords-display');

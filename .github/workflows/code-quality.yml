@@ -58,14 +58,8 @@ jobs:
       - name: Run PHPStan (Static Analysis)
         run: ./vendor/bin/phpstan analyse --level=5
 
-      # SEMENTARA non-blocking: config php-cs-fixer berisi aturan yang
-      # konflik dengan phpcs PSR-12 (constant_case upper, braces_position
-      # same_line) — 296/299 file akan "diperbaiki" dan justru merusak
-      # phpcs. Config akan diselaraskan di batch berikutnya, lalu flag
-      # ini dihapus.
       - name: Check PHP-CS-Fixer formatting
         run: ./vendor/bin/php-cs-fixer fix --dry-run --diff
-        continue-on-error: true
 
       - name: Summary
         if: success()

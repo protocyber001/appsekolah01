@@ -5,7 +5,6 @@
  * Views: /app/Views/e-learning/submission-edit.php
  * Allow student to edit/resubmit work
  */
-
 ?>
 
 
@@ -16,7 +15,7 @@
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
                         <i class="fas fa-edit"></i> 
-                        Edit Pengumpulan: <?= htmlspecialchars(substr($materi['judul'], 0, 40)) ?>
+                        Edit Pengumpulan: <?= htmlspecialchars(substr($materi['judul'], 0, 40)); ?>
                     </h4>
                 </div>
 
@@ -25,9 +24,9 @@
                     <div class="alert alert-info mb-4">
                         <strong>Status Saat Ini:</strong> 
                         <span class="badge bg-<?=
-                            $submission['status'] === 'revise_requested' ? 'warning' : 'secondary'
-                        ?>">
-                            <?= ucfirst($submission['status']) ?>
+                            $submission['status'] === 'revise_requested' ? 'warning' : 'secondary';
+?>">
+                            <?= ucfirst($submission['status']); ?>
                         </span>
                     </div>
 
@@ -36,21 +35,21 @@
                         <div class="alert alert-warning mb-4">
                             <h6><i class="fas fa-comment"></i> Catatan dari Guru</h6>
                             <p class="mb-0">
-                                <?= nl2br(htmlspecialchars($submission['feedback'])) ?>
+                                <?= nl2br(htmlspecialchars($submission['feedback'])); ?>
                             </p>
                         </div>
                         <?php
                     endif; ?>
 
                     <!-- Edit Form -->
-                      <form action="<?= url('/submission/' . (int)$submission['id'] . '/resubmit') ?>" 
+                      <form action="<?= url('/submission/' . (int) $submission['id'] . '/resubmit'); ?>" 
                           method="POST" enctype="multipart/form-data" id="edit-form">
-                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
 
                         <div class="mb-3">
                             <label class="form-label"><strong>Tipe Materi:</strong></label>
                             <p class="form-control-plaintext">
-                                <span class="badge bg-secondary"><?= ucfirst($materi['tipe']) ?></span>
+                                <span class="badge bg-secondary"><?= ucfirst($materi['tipe']); ?></span>
                             </p>
                         </div>
 
@@ -62,7 +61,7 @@
                                     ?>
                                     <div class="alert alert-info mb-3">
                                         <strong>File Saat Ini:</strong><br>
-                                        <small><?= htmlspecialchars(basename($submission['file_path'])) ?></small>
+                                        <small><?= htmlspecialchars(basename($submission['file_path'])); ?></small>
                                     </div>
                                     <?php
                                 endif; ?>
@@ -77,31 +76,28 @@
                                 </label>
                                 <input type="file" class="form-control" id="file" name="file" 
                                        accept=".pdf,.doc,.docx"
-                                       <?= !$submission['file_path'] ? 'required' : '' ?>>
+                                       <?= !$submission['file_path'] ? 'required' : ''; ?>>
                                 <small class="form-text text-muted d-block mt-1">
                                     <?php if ($submission['file_path']) :
                                         ?>
                                         Kosongkan jika tidak ingin mengganti file. Format: PDF atau Word | Maks: 50MB
-                                        <?php
-                                    else :
-                                        ?>
+                                        <?php else :
+                                            ?>
                                         Format: PDF atau Word | Maks: 50MB
                                         <?php
-                                    endif; ?>
+                                        endif; ?>
                                 </small>
                             </div>
-                            <?php
-                        elseif ($materi['tipe'] === 'kuis') :
-                            ?>
+                            <?php elseif ($materi['tipe'] === 'kuis') :
+                                ?>
                             <div class="mb-4">
                                 <label for="answers" class="form-label"><strong>Jawaban Kuis</strong></label>
                                 <div id="quiz-container" class="mb-3">
                                     <!-- Quiz questions loaded dynamically -->
                                 </div>
                             </div>
-                            <?php
-                        elseif ($materi['tipe'] === 'video') :
-                            ?>
+                            <?php elseif ($materi['tipe'] === 'video') :
+                                ?>
                             <div class="mb-4">
                                 <label for="catatan" class="form-label">
                                     <strong>Catatan Video</strong> 
@@ -109,10 +105,10 @@
                                 </label>
                                 <textarea class="form-control" id="catatan" name="catatan" rows="4"
                                           placeholder="Tuliskan catatan atau ringkasan dari video yang telah Anda tonton..."
-                                          required><?= htmlspecialchars($submission['jawaban_text'] ?? '') ?></textarea>
+                                          required><?= htmlspecialchars($submission['jawaban_text'] ?? ''); ?></textarea>
                             </div>
                             <?php
-                        endif; ?>
+                            endif; ?>
 
                         <!-- Deadline Warning -->
                         <?php if ($materi['deadline'] && strtotime($materi['deadline']) < time()) :
@@ -129,7 +125,7 @@
                             <button type="submit" class="btn btn-primary flex-grow-1" id="btn-submit">
                                 <i class="fas fa-check"></i> Simpan & Kumpulkan Ulang
                             </button>
-                            <a href="<?= url('/submission/' . (int)$submission['id']) ?>" 
+                            <a href="<?= url('/submission/' . (int) $submission['id']); ?>" 
                                class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
@@ -159,7 +155,7 @@ document.getElementById('edit-form').addEventListener('submit', function(e) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            window.location.href = data.redirect || '<?= url('/e-learning') ?>';
+            window.location.href = data.redirect || '<?= url('/e-learning'); ?>';
         } else {
             alert(data.message || 'Terjadi kesalahan');
             btn.disabled = false;
@@ -174,4 +170,4 @@ document.getElementById('edit-form').addEventListener('submit', function(e) {
 });
 </script>
 
-<?= view('layouts/footer') ?>
+<?= view('layouts/footer'); ?>

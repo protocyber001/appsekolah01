@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -7,7 +7,7 @@
  * Hanya admin yang boleh akses.
  * Fitur: search, toggle aktif, edit, hapus (soft delete).
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../layouts/header.php';
 ?>
@@ -26,8 +26,8 @@ require_once __DIR__ . '/../layouts/header.php';
 
 <!-- Data container for JS -->
 <div id="mapel-app" 
-     data-role="<?= htmlspecialchars($user['role'] ?? '') ?>"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+     data-role="<?= htmlspecialchars($user['role'] ?? ''); ?>"
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 </div>
 
 <!-- Filter & Search -->
@@ -49,8 +49,8 @@ require_once __DIR__ . '/../layouts/header.php';
 <div class="card">
     <div class="card-body">
         <div id="mapel-app" 
-             data-role="<?= $_SESSION['user']['role'] ?? '' ?>"
-             data-csrf="<?= $_SESSION['csrf_token'] ?? '' ?>">
+             data-role="<?= $_SESSION['user']['role'] ?? ''; ?>"
+             data-csrf="<?= $_SESSION['csrf_token'] ?? ''; ?>">
             
             <div class="table-responsive">
                 <table class="table table-hover align-middle">

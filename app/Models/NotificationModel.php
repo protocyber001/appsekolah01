@@ -6,8 +6,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Handle notifications for forum, comments, and replies
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class NotificationModel extends Model
 {
     protected string $table = 'notifications';
@@ -17,7 +16,7 @@ class NotificationModel extends Model
      */
     public function getUnreadByUser(int $userId, int $limit = 50): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT n.*,
                    u_creator.nama_lengkap as creator_name,
                    f.judul as forum_judul
@@ -27,7 +26,7 @@ class NotificationModel extends Model
             WHERE n.user_id = :user_id AND n.read_at IS NULL
             ORDER BY n.created_at DESC
             LIMIT :limit
-        ");
+        ');
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
@@ -39,7 +38,7 @@ class NotificationModel extends Model
      */
     public function getByUser(int $userId, int $limit = 100): array
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT n.*,
                    u_creator.nama_lengkap as creator_name,
                    f.judul as forum_judul
@@ -49,7 +48,7 @@ class NotificationModel extends Model
             WHERE n.user_id = :user_id
             ORDER BY n.created_at DESC, n.read_at DESC
             LIMIT :limit
-        ");
+        ');
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
@@ -68,7 +67,7 @@ class NotificationModel extends Model
             ':type' => $data['type'],
             ':title' => $data['title'],
             ':message' => $data['message'] ?? null,
-            ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0
+            ':created_by' => $data['created_by'] ?? $_SESSION['user']['id'] ?? 0,
         ];
 
         // Optional fields
@@ -83,12 +82,12 @@ class NotificationModel extends Model
             $values[':comment_id'] = $data['comment_id'];
         }
 
-        $sql = "INSERT INTO notifications (" . implode(', ', $columns) . ") 
-                VALUES (" . implode(', ', $placeholders) . ")";
+        $sql = 'INSERT INTO notifications (' . implode(', ', $columns) . ') 
+                VALUES (' . implode(', ', $placeholders) . ')';
 
         $stmt = $this->pdo->prepare($sql);
         $result = $stmt->execute($values);
-        return $result ? (int)$this->pdo->lastInsertId() : 0;
+        return $result ? (int) $this->pdo->lastInsertId() : 0;
     }
 
     /**
@@ -96,11 +95,11 @@ class NotificationModel extends Model
      */
     public function markAsRead(int $id): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE notifications 
             SET read_at = NOW() 
             WHERE id = :id AND read_at IS NULL
-        ");
+        ');
         return $stmt->execute([':id' => $id]);
     }
 
@@ -109,11 +108,11 @@ class NotificationModel extends Model
      */
     public function markAllAsRead(int $userId): bool
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             UPDATE notifications 
             SET read_at = NOW() 
             WHERE user_id = :user_id AND read_at IS NULL
-        ");
+        ');
         return $stmt->execute([':user_id' => $userId]);
     }
 
@@ -122,14 +121,14 @@ class NotificationModel extends Model
      */
     public function countUnread(int $userId): int
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT COUNT(*) as count 
             FROM notifications 
             WHERE user_id = :user_id AND read_at IS NULL
-        ");
+        ');
         $stmt->execute([':user_id' => $userId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return (int)($result['count'] ?? 0);
+        return (int) ($result['count'] ?? 0);
     }
 
     /**
@@ -137,8 +136,8 @@ class NotificationModel extends Model
      */
     public function deleteOld(int $days = 30): bool
     {
-        $sql = "DELETE FROM notifications 
-                WHERE created_at < DATE_SUB(NOW(), INTERVAL :days DAY)";
+        $sql = 'DELETE FROM notifications 
+                WHERE created_at < DATE_SUB(NOW(), INTERVAL :days DAY)';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':days' => $days]);
     }

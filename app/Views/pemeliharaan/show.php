@@ -10,7 +10,7 @@ extract($viewData ?? []);
                 <i class="fas fa-info-circle text-primary"></i>
                 Detail Pemeliharaan
             </h1>
-            <small class="text-muted">ID: <?= $pemeliharaan['id'] ?? '' ?></small>
+            <small class="text-muted">ID: <?= $pemeliharaan['id'] ?? ''; ?></small>
         </div>
         <div class="col-auto">
             <span class="badge bg-<?php
@@ -20,9 +20,9 @@ extract($viewData ?? []);
                     'selesai' => 'success',
                     'batal' => 'danger',
                 ];
-                echo $statusColors[$pemeliharaan['status'] ?? 'terjadwal'] ?? 'secondary';
-            ?>">
-                <?= htmlspecialchars($statusList[$pemeliharaan['status'] ?? ''] ?? $pemeliharaan['status'] ?? '') ?>
+echo $statusColors[$pemeliharaan['status'] ?? 'terjadwal'] ?? 'secondary';
+?>">
+                <?= htmlspecialchars($statusList[$pemeliharaan['status'] ?? ''] ?? $pemeliharaan['status'] ?? ''); ?>
             </span>
         </div>
     </div>
@@ -43,30 +43,30 @@ extract($viewData ?? []);
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Kode Barang</label>
-                            <div><?= htmlspecialchars($pemeliharaan['kode_barang'] ?? '-') ?></div>
+                            <div><?= htmlspecialchars($pemeliharaan['kode_barang'] ?? '-'); ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Nama Barang</label>
-                            <div><?= htmlspecialchars($pemeliharaan['nama_barang'] ?? '-') ?></div>
+                            <div><?= htmlspecialchars($pemeliharaan['nama_barang'] ?? '-'); ?></div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Kategori</label>
-                            <div><?= htmlspecialchars($pemeliharaan['kategori'] ?? '-') ?></div>
+                            <div><?= htmlspecialchars($pemeliharaan['kategori'] ?? '-'); ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Kondisi Aset</label>
                             <div>
                                 <span class="badge bg-<?php
-                                    $kondisiColors = [
-                                        'baik' => 'success',
-                                        'rusak_ringan' => 'warning',
-                                        'rusak_berat' => 'danger',
-                                    ];
-                                    echo $kondisiColors[$pemeliharaan['kondisi'] ?? 'baik'] ?? 'secondary';
-                                ?>">
-                                    <?= htmlspecialchars($pemeliharaan['kondisi'] ?? '-') ?>
+                        $kondisiColors = [
+                            'baik' => 'success',
+                            'rusak_ringan' => 'warning',
+                            'rusak_berat' => 'danger',
+                        ];
+echo $kondisiColors[$pemeliharaan['kondisi'] ?? 'baik'] ?? 'secondary';
+?>">
+                                    <?= htmlspecialchars($pemeliharaan['kondisi'] ?? '-'); ?>
                                 </span>
                             </div>
                         </div>
@@ -87,35 +87,35 @@ extract($viewData ?? []);
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Tipe Pemeliharaan</label>
-                            <div><?= htmlspecialchars($tikeList[$pemeliharaan['tipe_pemeliharaan'] ?? ''] ?? '-') ?></div>
+                            <div><?= htmlspecialchars($tikeList[$pemeliharaan['tipe_pemeliharaan'] ?? ''] ?? '-'); ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Tanggal Mulai</label>
-                            <div><?= date('d M Y H:i', strtotime($pemeliharaan['tanggal_mulai'] ?? '')) ?></div>
+                            <div><?= date('d M Y H:i', strtotime($pemeliharaan['tanggal_mulai'] ?? '')); ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Tanggal Selesai</label>
-                            <div><?= $pemeliharaan['tanggal_selesai'] ? date('d M Y H:i', strtotime($pemeliharaan['tanggal_selesai'])) : '-' ?></div>
+                            <div><?= $pemeliharaan['tanggal_selesai'] ? date('d M Y H:i', strtotime($pemeliharaan['tanggal_selesai'])) : '-'; ?></div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Teknisi</label>
-                            <div><?= htmlspecialchars($pemeliharaan['teknisi'] ?? '-') ?></div>
+                            <div><?= htmlspecialchars($pemeliharaan['teknisi'] ?? '-'); ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Biaya</label>
                             <div>
-                                <strong>Rp <?= number_format($pemeliharaan['biaya'] ?? 0, 0, ',', '.') ?></strong>
+                                <strong>Rp <?= number_format($pemeliharaan['biaya'] ?? 0, 0, ',', '.'); ?></strong>
                             </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status</label>
                             <div>
-                                <select class="form-select form-select-sm" id="quick-status-select" data-id="<?= $pemeliharaan['id'] ?>">
+                                <select class="form-select form-select-sm" id="quick-status-select" data-id="<?= $pemeliharaan['id']; ?>">
                                     <?php foreach ($statusList ?? [] as $key => $label): ?>
-                                        <option value="<?= htmlspecialchars($key) ?>" <?= ($pemeliharaan['status'] ?? '') === $key ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($label) ?>
+                                        <option value="<?= htmlspecialchars($key); ?>" <?= ($pemeliharaan['status'] ?? '') === $key ? 'selected' : ''; ?>>
+                                            <?= htmlspecialchars($label); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -127,7 +127,7 @@ extract($viewData ?? []);
                 <div class="mb-3">
                     <label class="form-label">Deskripsi Pekerjaan</label>
                     <div class="p-3 bg-light rounded">
-                        <?= nl2br(htmlspecialchars($pemeliharaan['deskripsi'] ?? '-')) ?>
+                        <?= nl2br(htmlspecialchars($pemeliharaan['deskripsi'] ?? '-')); ?>
                     </div>
                 </div>
 
@@ -135,7 +135,7 @@ extract($viewData ?? []);
                     <div class="mb-3">
                         <label class="form-label">Suku Cadang yang Digunakan</label>
                         <div class="p-3 bg-light rounded">
-                            <?= nl2br(htmlspecialchars($pemeliharaan['suku_cadang_digunakan'])) ?>
+                            <?= nl2br(htmlspecialchars($pemeliharaan['suku_cadang_digunakan'])); ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -144,7 +144,7 @@ extract($viewData ?? []);
                     <div class="mb-3">
                         <label class="form-label">Catatan</label>
                         <div class="p-3 bg-light rounded">
-                            <?= nl2br(htmlspecialchars($pemeliharaan['catatan'])) ?>
+                            <?= nl2br(htmlspecialchars($pemeliharaan['catatan'])); ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -177,18 +177,18 @@ extract($viewData ?? []);
                                     <div class="col-10">
                                         <div class="timeline-content">
                                             <div class="small text-muted">
-                                                <?= date('d M Y H:i', strtotime($item['created_at'] ?? '')) ?>
+                                                <?= date('d M Y H:i', strtotime($item['created_at'] ?? '')); ?>
                                             </div>
                                             <div>
-                                                <strong><?= htmlspecialchars($item['user_name'] ?? 'System') ?></strong>
+                                                <strong><?= htmlspecialchars($item['user_name'] ?? 'System'); ?></strong>
                                                 mengubah status ke
                                                 <span class="badge bg-primary">
-                                                    <?= htmlspecialchars($statusList[$item['status_baru'] ?? ''] ?? $item['status_baru'] ?? '-') ?>
+                                                    <?= htmlspecialchars($statusList[$item['status_baru'] ?? ''] ?? $item['status_baru'] ?? '-'); ?>
                                                 </span>
                                             </div>
                                             <?php if (!empty($item['keterangan'])): ?>
                                                 <div class="small text-muted mt-1">
-                                                    <em><?= htmlspecialchars($item['keterangan']) ?></em>
+                                                    <em><?= htmlspecialchars($item['keterangan']); ?></em>
                                                 </div>
                                             <?php endif; ?>
                                         </div>
@@ -214,12 +214,12 @@ extract($viewData ?? []);
             <div class="card-body">
                 <div class="mb-3">
                     <label class="form-label small">Dibuat oleh</label>
-                    <div><?= htmlspecialchars($pemeliharaan['created_by_name'] ?? '-') ?></div>
-                    <small class="text-muted"><?= date('d M Y H:i', strtotime($pemeliharaan['created_at'] ?? '')) ?></small>
+                    <div><?= htmlspecialchars($pemeliharaan['created_by_name'] ?? '-'); ?></div>
+                    <small class="text-muted"><?= date('d M Y H:i', strtotime($pemeliharaan['created_at'] ?? '')); ?></small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Terakhir Diperbarui</label>
-                    <div><?= date('d M Y H:i', strtotime($pemeliharaan['updated_at'] ?? '')) ?></div>
+                    <div><?= date('d M Y H:i', strtotime($pemeliharaan['updated_at'] ?? '')); ?></div>
                 </div>
             </div>
         </div>
@@ -230,7 +230,7 @@ extract($viewData ?? []);
                 <a href="/pemeliharaan/{$pemeliharaan['id']}/edit" class="btn btn-sm btn-outline-primary w-100 mb-2">
                     <i class="fas fa-edit"></i> Edit
                 </a>
-                <button type="button" class="btn btn-sm btn-outline-danger w-100" id="btn-hapus" data-id="<?= $pemeliharaan['id'] ?? '' ?>">
+                <button type="button" class="btn btn-sm btn-outline-danger w-100" id="btn-hapus" data-id="<?= $pemeliharaan['id'] ?? ''; ?>">
                     <i class="fas fa-trash"></i> Hapus
                 </button>
             </div>
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnConfirm.onclick = async function() {
                 btnConfirm.disabled = true;
                 try {
-                    const response = await Api.post('/pemeliharaan/' + <?= $pemeliharaan['id'] ?? '' ?> + '/hapus', {});
+                    const response = await Api.post('/pemeliharaan/' + <?= $pemeliharaan['id'] ?? ''; ?> + '/hapus', {});
 
                     if (response.success) {
                         UI.toast('Pemeliharaan berhasil dihapus', 'success');

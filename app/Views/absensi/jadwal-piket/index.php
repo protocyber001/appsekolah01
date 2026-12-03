@@ -1,8 +1,8 @@
 <?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div id="jadwal-piket-app"
-     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>"
-     data-tahun-ajaran-id="<?= (int)$tahunAjaranId ?>">
+     data-csrf="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>"
+     data-tahun-ajaran-id="<?= (int) $tahunAjaranId; ?>">
 
 <div class="container-fluid py-4">
 
@@ -21,21 +21,21 @@
     <!-- Filter tahun ajaran -->
     <div class="card shadow mb-4">
         <div class="card-body py-2">
-            <form method="GET" action="<?= url('/absensi/jadwal-piket') ?>"
+            <form method="GET" action="<?= url('/absensi/jadwal-piket'); ?>"
                   class="d-flex align-items-center gap-3 flex-wrap">
                 <label class="fw-semibold mb-0">Tahun Ajaran:</label>
                 <select name="tahun_ajaran_id" class="form-select form-select-sm" style="width:auto"
                         onchange="this.form.submit()">
                     <?php foreach ($tahunAjaranList as $ta) : ?>
-                        <option value="<?= (int)$ta['id'] ?>"
-                            <?= (int)$ta['id'] === $tahunAjaranId ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($ta['tahun'] . ' Sem ' . $ta['semester'], ENT_QUOTES) ?>
-                            <?= $ta['is_active'] ? '✅' : '' ?>
+                        <option value="<?= (int) $ta['id']; ?>"
+                            <?= (int) $ta['id'] === $tahunAjaranId ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($ta['tahun'] . ' Sem ' . $ta['semester'], ENT_QUOTES); ?>
+                            <?= $ta['is_active'] ? '✅' : ''; ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
                 <span class="text-muted small">
-                    Hari ini: <strong><?= JadwalPiketModel::getHariIndonesia() ?></strong>
+                    Hari ini: <strong><?= JadwalPiketModel::getHariIndonesia(); ?></strong>
                 </span>
             </form>
         </div>
@@ -45,7 +45,7 @@
     <div class="card shadow">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Jadwal Piket</h5>
-            <span class="badge bg-light text-dark" id="badge-jumlah"><?= count($jadwal) ?> jadwal</span>
+            <span class="badge bg-light text-dark" id="badge-jumlah"><?= count($jadwal); ?> jadwal</span>
         </div>
         <div class="card-body p-0">
             <?php if (empty($jadwal)) : ?>
@@ -71,48 +71,48 @@
                         </thead>
                         <tbody id="tbody-jadwal">
                             <?php
-                            $hariOrder = ['Senin' => 1,'Selasa' => 2,'Rabu' => 3,'Kamis' => 4,'Jumat' => 5,'Sabtu' => 6];
-                            $hariAktif = JadwalPiketModel::getHariIndonesia();
-                            foreach ($jadwal as $i => $j) :
-                                $isToday = ($j['hari'] === $hariAktif);
-                                ?>
-                            <tr id="row-<?= (int)$j['id'] ?>" class="<?= $isToday ? 'table-success' : '' ?>">
-                                <td><?= $i + 1 ?></td>
+                            $hariOrder = ['Senin' => 1, 'Selasa' => 2, 'Rabu' => 3, 'Kamis' => 4, 'Jumat' => 5, 'Sabtu' => 6];
+                $hariAktif = JadwalPiketModel::getHariIndonesia();
+                foreach ($jadwal as $i => $j) :
+                    $isToday = ($j['hari'] === $hariAktif);
+                    ?>
+                            <tr id="row-<?= (int) $j['id']; ?>" class="<?= $isToday ? 'table-success' : ''; ?>">
+                                <td><?= $i + 1; ?></td>
                                 <td>
-                                    <strong><?= htmlspecialchars($j['hari'], ENT_QUOTES) ?></strong>
-                                    <?= $isToday ? '<span class="badge bg-success ms-1">Hari ini</span>' : '' ?>
+                                    <strong><?= htmlspecialchars($j['hari'], ENT_QUOTES); ?></strong>
+                                    <?= $isToday ? '<span class="badge bg-success ms-1">Hari ini</span>' : ''; ?>
                                 </td>
-                                <td><?= htmlspecialchars($j['nama_guru'] ?? '—', ENT_QUOTES) ?></td>
-                                <td class="text-capitalize"><?= htmlspecialchars($j['sesi'] ?? '—', ENT_QUOTES) ?></td>
+                                <td><?= htmlspecialchars($j['nama_guru'] ?? '—', ENT_QUOTES); ?></td>
+                                <td class="text-capitalize"><?= htmlspecialchars($j['sesi'] ?? '—', ENT_QUOTES); ?></td>
                                 <td class="font-monospace small">
-                                    <?= htmlspecialchars(substr($j['jam_mulai'] ?? '', 0, 5), ENT_QUOTES) ?>
+                                    <?= htmlspecialchars(substr($j['jam_mulai'] ?? '', 0, 5), ENT_QUOTES); ?>
                                     –
-                                    <?= htmlspecialchars(substr($j['jam_selesai'] ?? '', 0, 5), ENT_QUOTES) ?>
+                                    <?= htmlspecialchars(substr($j['jam_selesai'] ?? '', 0, 5), ENT_QUOTES); ?>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge <?= (bool)$j['is_active'] ? 'bg-success' : 'bg-secondary' ?>"
-                                          id="stat-<?= (int)$j['id'] ?>">
-                                        <?= (bool)$j['is_active'] ? 'Aktif' : 'Nonaktif' ?>
+                                    <span class="badge <?= (bool) $j['is_active'] ? 'bg-success' : 'bg-secondary'; ?>"
+                                          id="stat-<?= (int) $j['id']; ?>">
+                                        <?= (bool) $j['is_active'] ? 'Aktif' : 'Nonaktif'; ?>
                                     </span>
                                 </td>
-                                <td class="small text-muted"><?= htmlspecialchars($j['catatan'] ?? '—', ENT_QUOTES) ?></td>
+                                <td class="small text-muted"><?= htmlspecialchars($j['catatan'] ?? '—', ENT_QUOTES); ?></td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
                                         <button class="btn btn-outline-primary btn-edit"
-                                                data-id="<?= (int)$j['id'] ?>"
-                                                data-guru-id="<?= (int)$j['guru_id'] ?>"
-                                                data-hari="<?= htmlspecialchars($j['hari'], ENT_QUOTES) ?>"
-                                                data-sesi="<?= htmlspecialchars($j['sesi'] ?? 'penuh', ENT_QUOTES) ?>"
-                                                data-jam-mulai="<?= htmlspecialchars(substr($j['jam_mulai'] ?? '06:30', 0, 5), ENT_QUOTES) ?>"
-                                                data-jam-selesai="<?= htmlspecialchars(substr($j['jam_selesai'] ?? '08:00', 0, 5), ENT_QUOTES) ?>"
-                                                data-is-active="<?= (int)$j['is_active'] ?>"
-                                                data-catatan="<?= htmlspecialchars($j['catatan'] ?? '', ENT_QUOTES) ?>"
+                                                data-id="<?= (int) $j['id']; ?>"
+                                                data-guru-id="<?= (int) $j['guru_id']; ?>"
+                                                data-hari="<?= htmlspecialchars($j['hari'], ENT_QUOTES); ?>"
+                                                data-sesi="<?= htmlspecialchars($j['sesi'] ?? 'penuh', ENT_QUOTES); ?>"
+                                                data-jam-mulai="<?= htmlspecialchars(substr($j['jam_mulai'] ?? '06:30', 0, 5), ENT_QUOTES); ?>"
+                                                data-jam-selesai="<?= htmlspecialchars(substr($j['jam_selesai'] ?? '08:00', 0, 5), ENT_QUOTES); ?>"
+                                                data-is-active="<?= (int) $j['is_active']; ?>"
+                                                data-catatan="<?= htmlspecialchars($j['catatan'] ?? '', ENT_QUOTES); ?>"
                                                 title="Edit">
                                             <i class="fas fa-pen"></i>
                                         </button>
                                         <button class="btn btn-outline-danger btn-hapus"
-                                                data-id="<?= (int)$j['id'] ?>"
-                                                data-nama="<?= htmlspecialchars($j['nama_guru'] . ' / ' . $j['hari'], ENT_QUOTES) ?>"
+                                                data-id="<?= (int) $j['id']; ?>"
+                                                data-nama="<?= htmlspecialchars($j['nama_guru'] . ' / ' . $j['hari'], ENT_QUOTES); ?>"
                                                 title="Hapus">
                                             <i class="fas fa-trash"></i>
                                         </button>
@@ -146,8 +146,8 @@
                     <select class="form-select" id="sel-guru">
                         <option value="">— Pilih Guru —</option>
                         <?php foreach ($guruList as $g) : ?>
-                            <option value="<?= (int)$g['id'] ?>">
-                                <?= htmlspecialchars($g['nama_lengkap_gelar'] ?? $g['nama_lengkap'], ENT_QUOTES) ?>
+                            <option value="<?= (int) $g['id']; ?>">
+                                <?= htmlspecialchars($g['nama_lengkap_gelar'] ?? $g['nama_lengkap'], ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -158,8 +158,8 @@
                         <label class="form-label fw-semibold">Hari <span class="text-danger">*</span></label>
                         <select class="form-select" id="sel-hari">
                             <option value="">— Hari —</option>
-                            <?php foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $h) : ?>
-                                <option value="<?= $h ?>"><?= $h ?></option>
+                            <?php foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as $h) : ?>
+                                <option value="<?= $h; ?>"><?= $h; ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

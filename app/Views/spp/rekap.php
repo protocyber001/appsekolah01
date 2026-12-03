@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -15,15 +15,15 @@
                 <div class="col-md-4">
                     <label for="filter-tahun-rekap" class="form-label">Tahun</label>
                     <input type="number" class="form-control" id="filter-tahun-rekap" 
-                           value="<?= $tahun ?>" min="2000">
+                           value="<?= $tahun; ?>" min="2000">
                 </div>
                 <div class="col-md-4">
                     <label for="filter-kelas-rekap" class="form-label">Kelas</label>
                     <select class="form-select" id="filter-kelas-rekap">
                         <option value="">-- Semua Kelas --</option>
                         <?php foreach ($kelas ?? [] as $k) : ?>
-                            <option value="<?= $k['id'] ?>" <?= $k['id'] == ($kelasId ?? 0) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($k['nama_kelas']) ?>
+                            <option value="<?= $k['id']; ?>" <?= $k['id'] == ($kelasId ?? 0) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($k['nama_kelas']); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -41,7 +41,7 @@
     <!-- Rekap Bulanan -->
     <div class="card mb-4">
         <div class="card-body">
-            <h5 class="card-title mb-3">Rekap Bulanan Tahun <?= $tahun ?></h5>
+            <h5 class="card-title mb-3">Rekap Bulanan Tahun <?= $tahun; ?></h5>
             <div class="table-responsive">
                 <table class="table table-hover table-sm">
                     <thead class="table-light">
@@ -64,21 +64,21 @@
                                 <tr>
                                     <td>
                                         <strong>
-                                            <?= date('F', mktime(0, 0, 0, $r['bulan'], 1)) ?>
+                                            <?= date('F', mktime(0, 0, 0, $r['bulan'], 1)); ?>
                                         </strong>
                                     </td>
-                                    <td class="text-center"><?= (int)$r['total_tagihan'] ?></td>
+                                    <td class="text-center"><?= (int) $r['total_tagihan']; ?></td>
                                     <td class="text-center">
-                                        <span class="badge bg-success"><?= (int)$r['lunas'] ?></span>
+                                        <span class="badge bg-success"><?= (int) $r['lunas']; ?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-warning"><?= (int)$r['belum'] ?></span>
+                                        <span class="badge bg-warning"><?= (int) $r['belum']; ?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-danger"><?= (int)$r['terlambat'] ?></span>
+                                        <span class="badge bg-danger"><?= (int) $r['terlambat']; ?></span>
                                     </td>
                                     <td class="text-end">
-                                        <strong>Rp <?= number_format($r['total_pemasukan'] ?? 0, 0, ',', '.') ?></strong>
+                                        <strong>Rp <?= number_format($r['total_pemasukan'] ?? 0, 0, ',', '.'); ?></strong>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -121,14 +121,14 @@
                         <?php else : ?>
                             <?php foreach ($tunggakan as $idx => $t) : ?>
                                 <tr>
-                                    <td><?= $idx + 1 ?></td>
-                                    <td><?= htmlspecialchars($t['nama_lengkap']) ?></td>
-                                    <td><?= htmlspecialchars($t['nama_kelas'] ?? '-') ?></td>
+                                    <td><?= $idx + 1; ?></td>
+                                    <td><?= htmlspecialchars($t['nama_lengkap']); ?></td>
+                                    <td><?= htmlspecialchars($t['nama_kelas'] ?? '-'); ?></td>
                                     <td class="text-center">
-                                        <span class="badge bg-danger"><?= (int)$t['jumlah_bulan_tunggak'] ?> bulan</span>
+                                        <span class="badge bg-danger"><?= (int) $t['jumlah_bulan_tunggak']; ?> bulan</span>
                                     </td>
                                     <td class="text-end">
-                                        <strong>Rp <?= number_format($t['total_tunggakan'], 0, ',', '.') ?></strong>
+                                        <strong>Rp <?= number_format($t['total_tunggakan'], 0, ',', '.'); ?></strong>
                                     </td>
                                     <td class="text-center">
                                         <a href="/spp?kelas_id=0" class="btn btn-sm btn-info">

@@ -8,7 +8,6 @@
  * Cache di memory untuk performa
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class LocationHelper
 {
     private static ?array $provinsi = null;
@@ -66,7 +65,7 @@ class LocationHelper
                 $data[] = [
                     'code' => trim($row[0]),
                     'parent_code' => trim($row[1]),
-                    'name' => trim($row[2])
+                    'name' => trim($row[2]),
                 ];
             }
         }
@@ -83,7 +82,7 @@ class LocationHelper
     public static function getProvinsi(): array
     {
         $data = self::loadData('provinsi');
-        return array_filter($data, fn($item) => $item['parent_code'] === '0');
+        return array_filter($data, fn ($item) => $item['parent_code'] === '0');
     }
 
     /**
@@ -92,7 +91,7 @@ class LocationHelper
     public static function getKabupaten(string $provinsiCode): array
     {
         $data = self::loadData('kabupaten');
-        return array_filter($data, fn($item) => $item['parent_code'] === $provinsiCode);
+        return array_filter($data, fn ($item) => $item['parent_code'] === $provinsiCode);
     }
 
     /**
@@ -101,7 +100,7 @@ class LocationHelper
     public static function getKecamatan(string $kabupatenCode): array
     {
         $data = self::loadData('kecamatan');
-        return array_filter($data, fn($item) => $item['parent_code'] === $kabupatenCode);
+        return array_filter($data, fn ($item) => $item['parent_code'] === $kabupatenCode);
     }
 
     /**
@@ -110,7 +109,7 @@ class LocationHelper
     public static function getDesa(string $kecamatanCode): array
     {
         $data = self::loadData('desa');
-        return array_filter($data, fn($item) => $item['parent_code'] === $kecamatanCode);
+        return array_filter($data, fn ($item) => $item['parent_code'] === $kecamatanCode);
     }
 
     /**
@@ -169,7 +168,7 @@ class LocationHelper
             ...self::loadData('provinsi'),
             ...self::loadData('kabupaten'),
             ...self::loadData('kecamatan'),
-            ...self::loadData('desa')
+            ...self::loadData('desa'),
         ];
 
         foreach ($allData as $item) {
@@ -197,7 +196,7 @@ class LocationHelper
                 ...self::loadData('provinsi'),
                 ...self::loadData('kabupaten'),
                 ...self::loadData('kecamatan'),
-                ...self::loadData('desa')
+                ...self::loadData('desa'),
             ];
 
             $found = false;

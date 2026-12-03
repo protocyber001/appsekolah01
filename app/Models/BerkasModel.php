@@ -10,7 +10,6 @@
  * - Get berkas per calon
  * - Delete berkas
  */
-
 class BerkasModel extends Model
 {
     protected string $table = 'berkas_calon';
@@ -281,7 +280,7 @@ class BerkasModel extends Model
     {
         // Cek apakah session user ada di tabel users (bisa saja calon_siswa)
         $sessionUserId = $_SESSION['user']['id'] ?? null;
-        $role          = $_SESSION['user']['role'] ?? '';
+        $role = $_SESSION['user']['role'] ?? '';
 
         // calon_siswa tidak ada di tabel users — gunakan NULL untuk deleted_by
         $deletedBy = in_array($role, ['admin', 'guru', 'siswa', 'ortu'], true)
@@ -345,9 +344,9 @@ class BerkasModel extends Model
                   AND status = 'verified'
                   AND deleted_at IS NULL
                 GROUP BY calon_id
-                HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . "
+                HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . '
               )
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
@@ -358,9 +357,9 @@ class BerkasModel extends Model
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
-            'total' => (int)($result['total'] ?? 0),
-            'laki' => (int)($result['laki'] ?? 0),
-            'perempuan' => (int)($result['perempuan'] ?? 0),
+            'total' => (int) ($result['total'] ?? 0),
+            'laki' => (int) ($result['laki'] ?? 0),
+            'perempuan' => (int) ($result['perempuan'] ?? 0),
         ];
     }
 
@@ -383,7 +382,7 @@ class BerkasModel extends Model
             $jenisWajib = ['ijazah', 'akta_kelahiran', 'rapor', 'kk', 'ktp_ortu'];
         }
 
-        $jenisStr   = implode("','", array_map(fn($x) => addslashes($x), $jenisWajib));
+        $jenisStr = implode("','", array_map(fn ($x) => addslashes($x), $jenisWajib));
         $jenisCount = count($jenisWajib);
 
         $sql = "
@@ -427,9 +426,9 @@ class BerkasModel extends Model
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
-            'total'     => (int)($result['total'] ?? 0),
-            'laki'      => (int)($result['laki'] ?? 0),
-            'perempuan' => (int)($result['perempuan'] ?? 0),
+            'total' => (int) ($result['total'] ?? 0),
+            'laki' => (int) ($result['laki'] ?? 0),
+            'perempuan' => (int) ($result['perempuan'] ?? 0),
         ];
     }
 
@@ -473,9 +472,9 @@ class BerkasModel extends Model
                   AND status = 'verified'
                   AND deleted_at IS NULL
                 GROUP BY calon_id
-                HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . "
+                HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . '
               )
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
@@ -486,9 +485,9 @@ class BerkasModel extends Model
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
-            'total' => (int)($result['total'] ?? 0),
-            'laki' => (int)($result['laki'] ?? 0),
-            'perempuan' => (int)($result['perempuan'] ?? 0),
+            'total' => (int) ($result['total'] ?? 0),
+            'laki' => (int) ($result['laki'] ?? 0),
+            'perempuan' => (int) ($result['perempuan'] ?? 0),
         ];
     }
 
@@ -524,7 +523,7 @@ class BerkasModel extends Model
                           AND status = 'verified'
                           AND deleted_at IS NULL
                         GROUP BY calon_id
-                        HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . "
+                        HAVING COUNT(DISTINCT jenis_berkas) = " . count($jenisWajib) . '
                     ) THEN cs.id
                 END) as complete_count,
                 COUNT(DISTINCT cs.id) as total_verified
@@ -536,7 +535,7 @@ class BerkasModel extends Model
               AND DATE(cs.created_at) <= COALESCE(:tanggal_selesai, DATE(cs.created_at))
             GROUP BY DATE(cs.created_at)
             ORDER BY DATE(cs.created_at) ASC
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
@@ -552,8 +551,8 @@ class BerkasModel extends Model
 
         foreach ($rows as $row) {
             $dates[] = $row['tgl'];
-            $complete[] = (int)$row['complete_count'];
-            $incomplete[] = (int)$row['total_verified'] - (int)$row['complete_count'];
+            $complete[] = (int) $row['complete_count'];
+            $incomplete[] = (int) $row['total_verified'] - (int) $row['complete_count'];
         }
 
         return [
@@ -578,12 +577,12 @@ class BerkasModel extends Model
         ?string $tanggalSelesai = null
     ): array {
         $labelMap = [
-            'ijazah'        => 'Ijazah',
+            'ijazah' => 'Ijazah',
             'akta_kelahiran' => 'Akta Kelahiran',
-            'rapor'         => 'Rapor',
-            'kk'            => 'Kartu Keluarga',
-            'ktp_ortu'      => 'KTP Orang Tua',
-            'pas_foto'      => 'Pas Foto',
+            'rapor' => 'Rapor',
+            'kk' => 'Kartu Keluarga',
+            'ktp_ortu' => 'KTP Orang Tua',
+            'pas_foto' => 'Pas Foto',
         ];
 
         $sql = "
@@ -619,9 +618,9 @@ class BerkasModel extends Model
         $dataMap = [];
         foreach ($rawRows as $row) {
             $dataMap[$row['jenis_berkas']] = [
-                'lusa'     => (int)$row['lusa'],
-                'kemarin'  => (int)$row['kemarin'],
-                'hari_ini' => (int)$row['hari_ini'],
+                'lusa' => (int) $row['lusa'],
+                'kemarin' => (int) $row['kemarin'],
+                'hari_ini' => (int) $row['hari_ini'],
             ];
         }
 
@@ -629,10 +628,10 @@ class BerkasModel extends Model
         $rows = [];
         foreach ($labelMap as $key => $label) {
             $rows[] = [
-                'jenis'    => $key,
-                'label'    => $label,
-                'lusa'     => $dataMap[$key]['lusa'] ?? 0,
-                'kemarin'  => $dataMap[$key]['kemarin'] ?? 0,
+                'jenis' => $key,
+                'label' => $label,
+                'lusa' => $dataMap[$key]['lusa'] ?? 0,
+                'kemarin' => $dataMap[$key]['kemarin'] ?? 0,
                 'hari_ini' => $dataMap[$key]['hari_ini'] ?? 0,
             ];
         }
@@ -640,18 +639,18 @@ class BerkasModel extends Model
         // Compute totals
         $totals = ['lusa' => 0, 'kemarin' => 0, 'hari_ini' => 0];
         foreach ($rows as $r) {
-            $totals['lusa']     += $r['lusa'];
-            $totals['kemarin']  += $r['kemarin'];
+            $totals['lusa'] += $r['lusa'];
+            $totals['kemarin'] += $r['kemarin'];
             $totals['hari_ini'] += $r['hari_ini'];
         }
 
         return [
             'dates' => [
-                'lusa'     => date('d M Y', strtotime('-2 days')),
-                'kemarin'  => date('d M Y', strtotime('-1 day')),
+                'lusa' => date('d M Y', strtotime('-2 days')),
+                'kemarin' => date('d M Y', strtotime('-1 day')),
                 'hari_ini' => date('d M Y'),
             ],
-            'rows'   => $rows,
+            'rows' => $rows,
             'totals' => $totals,
         ];
     }
@@ -724,8 +723,8 @@ class BerkasModel extends Model
 
         foreach ($rows as $row) {
             $dates[] = $row['tgl'];
-            $laki[] = (int)$row['laki_count'];
-            $perempuan[] = (int)$row['perempuan_count'];
+            $laki[] = (int) $row['laki_count'];
+            $perempuan[] = (int) $row['perempuan_count'];
         }
 
         return [
@@ -750,18 +749,18 @@ class BerkasModel extends Model
         ?string $tanggalSelesai = null
     ): array {
         $labelMap = [
-            'ijazah'         => 'Ijazah',
+            'ijazah' => 'Ijazah',
             'akta_kelahiran' => 'Akta Kelahiran',
-            'rapor'          => 'Rapor',
-            'kk'             => 'Kartu Keluarga',
-            'ktp_ortu'       => 'KTP Orang Tua',
-            'pas_foto'       => 'Pas Foto',
-            'prestasi_olimpiade'       => 'Bukti Mengikuti Olimpiade',
+            'rapor' => 'Rapor',
+            'kk' => 'Kartu Keluarga',
+            'ktp_ortu' => 'KTP Orang Tua',
+            'pas_foto' => 'Pas Foto',
+            'prestasi_olimpiade' => 'Bukti Mengikuti Olimpiade',
             'prestasi_lomba_kabupaten' => 'Bukti Lomba Kabupaten',
-            'prestasi_lomba_provinsi'  => 'Bukti Lomba Provinsi',
-            'prestasi_lomba_nasional'  => 'Bukti Lomba Nasional',
-            'prestasi_pelatihan'       => 'Bukti Pelatihan',
-            'prestasi_kursus_bahasa'   => 'Bukti Kursus Bahasa',
+            'prestasi_lomba_provinsi' => 'Bukti Lomba Provinsi',
+            'prestasi_lomba_nasional' => 'Bukti Lomba Nasional',
+            'prestasi_pelatihan' => 'Bukti Pelatihan',
+            'prestasi_kursus_bahasa' => 'Bukti Kursus Bahasa',
         ];
 
         $sql = "
@@ -793,8 +792,8 @@ class BerkasModel extends Model
         $dataMap = [];
         foreach ($rawRows as $row) {
             $dataMap[$row['jenis_berkas']] = [
-                'total_berkas' => (int)$row['total_berkas'],
-                'verified_count' => (int)$row['verified_count'],
+                'total_berkas' => (int) $row['total_berkas'],
+                'verified_count' => (int) $row['verified_count'],
             ];
         }
 
@@ -846,12 +845,12 @@ class BerkasModel extends Model
         ?string $tanggalSelesai = null
     ): array {
         $labelMap = [
-            'prestasi_olimpiade'       => 'Olimpiade',
+            'prestasi_olimpiade' => 'Olimpiade',
             'prestasi_lomba_kabupaten' => 'Lomba Kabupaten',
-            'prestasi_lomba_provinsi'  => 'Lomba Provinsi',
-            'prestasi_lomba_nasional'  => 'Lomba Nasional',
-            'prestasi_pelatihan'       => 'Pelatihan',
-            'prestasi_kursus_bahasa'   => 'Kursus Bahasa',
+            'prestasi_lomba_provinsi' => 'Lomba Provinsi',
+            'prestasi_lomba_nasional' => 'Lomba Nasional',
+            'prestasi_pelatihan' => 'Pelatihan',
+            'prestasi_kursus_bahasa' => 'Kursus Bahasa',
         ];
 
         $sql = "
@@ -888,7 +887,7 @@ class BerkasModel extends Model
         foreach ($rawRows as $row) {
             $jenis = $row['jenis_berkas'];
             $status = $row['status'] ?? 'pending';
-            $count = (int)$row['jumlah_calon'];
+            $count = (int) $row['jumlah_calon'];
 
             if (!isset($dataMap[$jenis])) {
                 $dataMap[$jenis] = ['pending' => 0, 'verified' => 0, 'rejected' => 0];

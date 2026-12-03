@@ -17,13 +17,13 @@
                     </p>
 
                     <div class="ppdb-home-cta-group">
-                        <a href="<?= url('/ppdb/daftar') ?>" class="btn btn-primary btn-lg">
+                        <a href="<?= url('/ppdb/daftar'); ?>" class="btn btn-primary btn-lg">
                             Daftar PPDB
                         </a>
-                        <a href="<?= url('/ppdb/login') ?>" class="btn btn-outline-primary btn-lg">
+                        <a href="<?= url('/ppdb/login'); ?>" class="btn btn-outline-primary btn-lg">
                             Login Calon Siswa
                         </a>
-                        <a href="<?= url('/ppdb/pengumuman') ?>" class="btn btn-outline-secondary btn-lg">
+                        <a href="<?= url('/ppdb/pengumuman'); ?>" class="btn btn-outline-secondary btn-lg">
                             Lihat Pengumuman
                         </a>
                     </div>
@@ -34,14 +34,14 @@
             <div class="alert alert-success ppdb-home-alert mb-4">
                 <strong>Pendaftaran sedang dibuka.</strong>
                 Periode aktif:
-                <strong><?= htmlspecialchars((string)($seleksiAktif['nama'] ?? 'Periode Seleksi'), ENT_QUOTES, 'UTF-8') ?></strong>
-                (<?= htmlspecialchars(date('d M Y', strtotime((string)($seleksiAktif['tanggal_mulai'] ?? 'now'))), ENT_QUOTES, 'UTF-8') ?>
-                - <?= htmlspecialchars(date('d M Y', strtotime((string)($seleksiAktif['tanggal_selesai'] ?? 'now'))), ENT_QUOTES, 'UTF-8') ?>).
+                <strong><?= htmlspecialchars((string) ($seleksiAktif['nama'] ?? 'Periode Seleksi'), ENT_QUOTES, 'UTF-8'); ?></strong>
+                (<?= htmlspecialchars(date('d M Y', strtotime((string) ($seleksiAktif['tanggal_mulai'] ?? 'now'))), ENT_QUOTES, 'UTF-8'); ?>
+                - <?= htmlspecialchars(date('d M Y', strtotime((string) ($seleksiAktif['tanggal_selesai'] ?? 'now'))), ENT_QUOTES, 'UTF-8'); ?>).
             </div>
             <?php else: ?>
             <div class="alert alert-warning ppdb-home-alert mb-4">
                 <strong>Pendaftaran belum dibuka.</strong>
-                <?= htmlspecialchars((string)($registrationInfoMessage ?? 'Periode berikutnya belum tersedia.'), ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars((string) ($registrationInfoMessage ?? 'Periode berikutnya belum tersedia.'), ENT_QUOTES, 'UTF-8'); ?>
             </div>
             <?php endif; ?>
 
@@ -108,8 +108,8 @@
                         <p class="mb-0 text-muted">Lengkapi data dan dokumen sejak awal agar proses seleksi lebih cepat.</p>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="<?= url('/ppdb/daftar') ?>" class="btn btn-primary">Mulai Pendaftaran</a>
-                        <a href="<?= url('/ppdb/login') ?>" class="btn btn-outline-primary">Masuk Akun PPDB</a>
+                        <a href="<?= url('/ppdb/daftar'); ?>" class="btn btn-primary">Mulai Pendaftaran</a>
+                        <a href="<?= url('/ppdb/login'); ?>" class="btn btn-outline-primary">Masuk Akun PPDB</a>
                     </div>
                 </div>
             </div>

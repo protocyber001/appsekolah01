@@ -39,7 +39,7 @@
     <div class="card">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="fas fa-list"></i> Daftar Panitia Aktif</h5>
-            <span class="badge bg-primary"><?= count($panitia ?? []) ?> panitia</span>
+            <span class="badge bg-primary"><?= count($panitia ?? []); ?> panitia</span>
         </div>
         <div class="table-responsive">
             <table class="table table-hover mb-0">
@@ -67,29 +67,29 @@
                         <?php $no = 1; ?>
                         <?php foreach ($panitia as $p): ?>
                             <tr>
-                                <td><?= $no++ ?></td>
+                                <td><?= $no++; ?></td>
                                 <td>
-                                    <strong><?= htmlspecialchars(trim($p['nama_lengkap_gelar'])) ?></strong>
+                                    <strong><?= htmlspecialchars(trim($p['nama_lengkap_gelar'])); ?></strong>
                                 </td>
                                 <td>
-                                    <a href="mailto:<?= htmlspecialchars($p['email']) ?>">
-                                        <?= htmlspecialchars($p['email']) ?>
+                                    <a href="mailto:<?= htmlspecialchars($p['email']); ?>">
+                                        <?= htmlspecialchars($p['email']); ?>
                                     </a>
                                 </td>
-                                <td><?= htmlspecialchars($p['nip'] ?? '-') ?></td>
-                                <td><?= htmlspecialchars($p['no_hp'] ?? '-') ?></td>
+                                <td><?= htmlspecialchars($p['nip'] ?? '-'); ?></td>
+                                <td><?= htmlspecialchars($p['no_hp'] ?? '-'); ?></td>
                                 <td>
-                                    <small class="text-muted"><?= htmlspecialchars($p['ditambahkan_oleh'] ?? 'Sistem') ?></small>
+                                    <small class="text-muted"><?= htmlspecialchars($p['ditambahkan_oleh'] ?? 'Sistem'); ?></small>
                                 </td>
                                 <td>
                                     <small class="text-muted">
-                                        <?= !empty($p['created_at']) ? date('d/m/Y', strtotime($p['created_at'])) : '-' ?>
+                                        <?= !empty($p['created_at']) ? date('d/m/Y', strtotime($p['created_at'])) : '-'; ?>
                                     </small>
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-outline-danger btn-hapus-panitia"
-                                        data-id="<?= (int)$p['id'] ?>"
-                                        data-nama="<?= htmlspecialchars(trim($p['nama_lengkap_gelar'])) ?>">
+                                        data-id="<?= (int) $p['id']; ?>"
+                                        data-nama="<?= htmlspecialchars(trim($p['nama_lengkap_gelar'])); ?>">
                                         <i class="fas fa-user-minus"></i> Hapus
                                     </button>
                                 </td>
@@ -122,7 +122,7 @@
             <form id="formTambahPanitia">
                 <div class="modal-body">
                     <input type="hidden" name="csrf_token" id="csrfToken"
-                        value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
 
                     <div class="mb-3">
                         <label for="user_id" class="form-label">
@@ -132,9 +132,9 @@
                         <select name="user_id" id="user_id" class="form-select" required>
                             <option value="">-- Pilih Guru --</option>
                             <?php foreach ($guruTersedia ?? [] as $g): ?>
-                                <option value="<?= (int)$g['user_id'] ?>">
-                                    <?= htmlspecialchars(trim($g['nama_lengkap_gelar'])) ?>
-                                    (<?= htmlspecialchars($g['email']) ?>)
+                                <option value="<?= (int) $g['user_id']; ?>">
+                                    <?= htmlspecialchars(trim($g['nama_lengkap_gelar'])); ?>
+                                    (<?= htmlspecialchars($g['email']); ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -184,7 +184,7 @@
 </div>
 
 <div id="app"
-    data-base-url="<?= url('/') ?>">
+    data-base-url="<?= url('/'); ?>">
 </div>
 
 <script>

@@ -7,7 +7,6 @@
  * Handle quiz CRUD, student submissions, and auto-grading
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class QuizController
 {
     private QuizQuestionModel $questionModel;
@@ -37,7 +36,7 @@ class QuizController
     {
         try {
             if (empty($quizData['questions'])) {
-                throw new Exception("Tidak ada pertanyaan quiz");
+                throw new Exception('Tidak ada pertanyaan quiz');
             }
 
             $questions = $quizData['questions'];
@@ -56,11 +55,11 @@ class QuizController
                                             $q['type'] ?? 'multiple_choice',
                                             ['multiple_choice',
                                             'true_false'],
-                                        ) ? 1 : 0
+                                        ) ? 1 : 0,
                 ]);
 
                 if (!$questionId) {
-                    throw new Exception("Gagal membuat pertanyaan");
+                    throw new Exception('Gagal membuat pertanyaan');
                 }
 
                 // Create options (for MCQ & True/False)
@@ -82,7 +81,7 @@ class QuizController
 
             return true;
         } catch (Exception $e) {
-            error_log("QuizController::store() Error: " . $e->getMessage());
+            error_log('QuizController::store() Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -127,7 +126,7 @@ class QuizController
                 // Save answer
                 $answerId = $this->answerModel->saveAnswer(
                     $submissionId,
-                    (int)$questionId,
+                    (int) $questionId,
                     $studentAnswer,
                 );
 
@@ -146,7 +145,7 @@ class QuizController
 
                 // Auto-grade MCQ & True/False
                 if (in_array($question['question_type'], ['multiple_choice', 'true_false'])) {
-                    $correctOption = $this->optionModel->getCorrectOption((int)$questionId);
+                    $correctOption = $this->optionModel->getCorrectOption((int) $questionId);
                     $isCorrect = ($correctOption
                         && $correctOption['option_letter'] === strtoupper($studentAnswer));
                     $pointsEarned = $isCorrect ? $question['points'] : 0;
@@ -162,12 +161,12 @@ class QuizController
             // Update submission status
             $this->submissionModel->update($submissionId, [
                 'status' => 'submitted',
-                'submitted_at' => date('Y-m-d H:i:s')
+                'submitted_at' => date('Y-m-d H:i:s'),
             ]);
 
             return true;
         } catch (Exception $e) {
-            error_log("QuizController::submitAnswers() Error: " . $e->getMessage());
+            error_log('QuizController::submitAnswers() Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -195,7 +194,7 @@ class QuizController
                 'total_points' => 0,
                 'earned_points' => 0,
                 'percentage' => 0,
-                'questions' => []
+                'questions' => [],
             ];
 
             // Map answers by question ID
@@ -225,7 +224,7 @@ class QuizController
                     'points' => $q['points'],
                     'student_answer' => $answer['student_answer'] ?? null,
                     'is_correct' => $answer['is_correct'] ?? null,
-                    'points_earned' => $answer['points_earned'] ?? 0
+                    'points_earned' => $answer['points_earned'] ?? 0,
                 ];
 
                 if ($answer && isset($answer['is_correct'])) {
@@ -253,7 +252,7 @@ class QuizController
 
             return $results;
         } catch (Exception $e) {
-            error_log("QuizController::getResults() Error: " . $e->getMessage());
+            error_log('QuizController::getResults() Error: ' . $e->getMessage());
             return ['error' => $e->getMessage()];
         }
     }
@@ -289,7 +288,7 @@ class QuizController
         try {
             // Use a temporary PDO connection (models don't expose theirs publicly)
             $pdo = new PDO(
-                "mysql:host=localhost;port=3306;dbname=sekolah_db;charset=utf8mb4",
+                'mysql:host=localhost;port=3306;dbname=sekolah_db;charset=utf8mb4',
                 'root',
                 'Dvqfgjv9aWnkxxt'
             );
@@ -309,7 +308,7 @@ class QuizController
             $stmt->execute([':materi_id' => $materiId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
-            error_log("QuizController::getPendingGrading() Error: " . $e->getMessage());
+            error_log('QuizController::getPendingGrading() Error: ' . $e->getMessage());
             return [];
         }
     }

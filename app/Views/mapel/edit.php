@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ───────────────────────────────────────────────────────────────────────────
@@ -7,7 +7,7 @@
  * Hanya admin yang boleh akses.
  * Tampilkan warning jika mapel digunakan di jadwal.
  * ───────────────────────────────────────────────────────────────────────────
-*/
+ */
 
 require_once __DIR__ . '/../layouts/header.php';
 $isUsed = ($usageCount ?? 0) > 0;
@@ -15,7 +15,7 @@ $isUsed = ($usageCount ?? 0) > 0;
 
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="page-title mb-2">✏️ <?= htmlspecialchars($title) ?></h1>
+        <h1 class="page-title mb-2">✏️ <?= htmlspecialchars($title); ?></h1>
         <a href="/mapel" class="btn btn-outline-secondary ms-auto">
             ← Kembali
         </a>
@@ -33,18 +33,18 @@ $isUsed = ($usageCount ?? 0) > 0;
                     <i class="bi bi-info-circle-fill me-2 mt-1"></i>
                     <div>
                         <strong>Informasi:</strong> Mata pelajaran ini digunakan di 
-                        <strong><?= $usageCount ?> jadwal</strong>. 
+                        <strong><?= $usageCount; ?> jadwal</strong>. 
                         Perubahan data akan mempengaruhi jadwal yang ada.
                     </div>
                 </div>
                     <?php
                 endif; ?>
                 
-                <form data-action="<?= url('/mapel/' . $mapel['id'] . '/edit') ?>" 
+                <form data-action="<?= url('/mapel/' . $mapel['id'] . '/edit'); ?>" 
                       id="form-mapel">
                     
                     <!-- CSRF Token -->
-                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
                     
                     <div class="row g-3">
                         <!-- Kode Mapel -->
@@ -56,7 +56,7 @@ $isUsed = ($usageCount ?? 0) > 0;
                                    class="form-control text-uppercase" 
                                    id="kode" 
                                    name="kode" 
-                                   value="<?= htmlspecialchars($mapel['kode']) ?>"
+                                   value="<?= htmlspecialchars($mapel['kode']); ?>"
                                    maxlength="10"
                                    required>
                             <small class="form-text text-muted">
@@ -73,7 +73,7 @@ $isUsed = ($usageCount ?? 0) > 0;
                                    class="form-control" 
                                    id="nama" 
                                    name="nama" 
-                                   value="<?= htmlspecialchars($mapel['nama']) ?>"
+                                   value="<?= htmlspecialchars($mapel['nama']); ?>"
                                    maxlength="100"
                                    required>
                         </div>
@@ -87,7 +87,7 @@ $isUsed = ($usageCount ?? 0) > 0;
                                       id="deskripsi" 
                                       name="deskripsi" 
                                       rows="3"
-                                      maxlength="500"><?= htmlspecialchars($mapel['deskripsi'] ?? '') ?></textarea>
+                                      maxlength="500"><?= htmlspecialchars($mapel['deskripsi'] ?? ''); ?></textarea>
                             <small class="form-text text-muted">Maksimal 500 karakter</small>
                         </div>
 
@@ -98,7 +98,7 @@ $isUsed = ($usageCount ?? 0) > 0;
                                        type="checkbox" 
                                        id="is_active" 
                                        name="is_active"
-                                       <?= $mapel['is_active'] ? 'checked' : '' ?>>
+                                       <?= $mapel['is_active'] ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="is_active">
                                     Aktif (mata pelajaran dapat digunakan di jadwal)
                                 </label>
@@ -124,45 +124,43 @@ $isUsed = ($usageCount ?? 0) > 0;
                                     <small class="text-muted">
                                         Belum ada guru terdaftar
                                     </small>
-                                    <?php
-                                else :
-                                    ?>
+                                    <?php else :
+                                        ?>
                                     <?php foreach ($allGuru as $g) :
                                         ?>
                                     <div class="form-check mb-2">
                                         <input class="form-check-input"
                                                type="checkbox"
                                                name="guru_ids[]"
-                                               value="<?= (int)$g['id'] ?>"
-                                               id="guru_<?= (int)$g['id'] ?>"
-                                               <?= in_array($g['id'], $pengampuIds ?? []) ? 'checked' : '' ?>>
+                                               value="<?= (int) $g['id']; ?>"
+                                               id="guru_<?= (int) $g['id']; ?>"
+                                               <?= in_array($g['id'], $pengampuIds ?? []) ? 'checked' : ''; ?>>
                                         <label class="form-check-label d-flex align-items-center gap-2"
-                                               for="guru_<?= (int)$g['id'] ?>">
-                                            <span><?= htmlspecialchars($g['nama_lengkap']) ?></span>
+                                               for="guru_<?= (int) $g['id']; ?>">
+                                            <span><?= htmlspecialchars($g['nama_lengkap']); ?></span>
                                             <?php if (!empty($g['mapel_lain'])) :
                                                 ?>
                                             <div class="d-flex gap-1 flex-wrap">
                                                 <?php foreach ($g['mapel_lain'] as $m) :
                                                     ?>
                                                 <span class="badge bg-light text-dark border"
-                                                      title="<?= htmlspecialchars($m['nama']) ?>">
-                                                    <?= htmlspecialchars($m['kode']) ?>
+                                                      title="<?= htmlspecialchars($m['nama']); ?>">
+                                                    <?= htmlspecialchars($m['kode']); ?>
                                                 </span>
                                                     <?php
                                                 endforeach; ?>
                                             </div>
-                                                <?php
-                                            else :
-                                                ?>
+                                                <?php else :
+                                                    ?>
                                             <small class="text-muted">belum mengampu mapel</small>
                                                 <?php
-                                            endif; ?>
+                                                endif; ?>
                                         </label>
                                     </div>
                                         <?php
                                     endforeach; ?>
                                     <?php
-                                endif; ?>
+                                    endif; ?>
                             </div>
                             <small class="text-muted">
                                 Opsional –” bisa diatur nanti via Data Guru
@@ -191,37 +189,36 @@ $isUsed = ($usageCount ?? 0) > 0;
                 <h6 class="card-title">ℹ️ Informasi</h6>
                 <ul class="small mb-0">
                     <li class="mb-2">
-                        <strong>Kode:</strong> <?= htmlspecialchars($mapel['kode']) ?>
+                        <strong>Kode:</strong> <?= htmlspecialchars($mapel['kode']); ?>
                     </li>
                     <li class="mb-2">
                         <strong>Status:</strong> 
                         <?php if ($mapel['is_active']) :
                             ?>
                             <span class="badge bg-success">Aktif</span>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <span class="badge bg-secondary">Nonaktif</span>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </li>
                     <?php if ($isUsed) :
                         ?>
                     <li class="mb-2">
                         <strong>Digunakan di:</strong> 
-                        <span class="badge bg-info"><?= $usageCount ?> jadwal</span>
+                        <span class="badge bg-info"><?= $usageCount; ?> jadwal</span>
                     </li>
                         <?php
                     endif; ?>
                     <li class="mb-2">
                         <strong>Dibuat:</strong> 
-                        <?= date('d/m/Y H:i', strtotime($mapel['created_at'])) ?>
+                        <?= date('d/m/Y H:i', strtotime($mapel['created_at'])); ?>
                     </li>
                     <?php if (!empty($mapel['updated_at'])) :
                         ?>
                     <li>
                         <strong>Update Terakhir:</strong> 
-                        <?= date('d/m/Y H:i', strtotime($mapel['updated_at'])) ?>
+                        <?= date('d/m/Y H:i', strtotime($mapel['updated_at'])); ?>
                     </li>
                         <?php
                     endif; ?>
@@ -235,7 +232,7 @@ $isUsed = ($usageCount ?? 0) > 0;
             <div class="card-body">
                 <h6 class="card-title text-warning">⚠️ Peringatan</h6>
                 <p class="small mb-0">
-                    Mata pelajaran ini sedang digunakan di <?= $usageCount ?> jadwal. 
+                    Mata pelajaran ini sedang digunakan di <?= $usageCount; ?> jadwal. 
                     Hapus tidak diizinkan. Anda hanya dapat menonaktifkannya.
                 </p>
             </div>

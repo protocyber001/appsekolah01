@@ -7,8 +7,7 @@
  * Admin: full access
  * Siswa/Ortu: hanya lihat SPP mereka sendiri
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class SppController extends Controller
 {
     private $model;
@@ -21,90 +20,90 @@ class SppController extends Controller
 
     /**
      * Halaman utama daftar SPP per bulan
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
         $userRole = $_SESSION['user']['role'] ?? null;
-// Siswa/Ortu redirect ke halaman SPP personal mereka
+        // Siswa/Ortu redirect ke halaman SPP personal mereka
         if (in_array($userRole, ['siswa', 'ortu'])) {
             $this->redirect('/spp/saya');
         }
 
         // Admin/Guru only
         $this->requireRole('admin', 'guru');
-// Init nominal SPP jika belum ada
+        // Init nominal SPP jika belum ada
         $this->model->initNominalSppIfNotExists();
         $bulan = (int) $this->getQuery('bulan', 1);
-// Default bulan 1 (first month with data)
+        // Default bulan 1 (first month with data)
         $tahun = (int) $this->getQuery('tahun', date('Y'));
         $kelasId = (int) $this->getQuery('kelas_id', 0);
         $tahunAjaranIdQuery = (int) $this->getQuery('tahun_ajaran_id', 0);
-// Ambil tahun ajaran aktif
+        // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranIdQuery > 0 ? $tahunAjaranIdQuery : $tahunAjaranAktif['id'];
-// Ambil daftar semua tahun ajaran
+        // Ambil daftar semua tahun ajaran
         $tahunAjaranModel = new TahunAjaranModel();
         $allTahunAjaran = $tahunAjaranModel->getAll();
-// Ambil daftar kelas
+        // Ambil daftar kelas
         $kelas = $this->kelasModel->getAll();
-// Ambil data SPP
+        // Ambil data SPP
         $spp = $this->model->getByBulanTahun($bulan, $tahun, $tahunAjaranId, $kelasId);
-// Ambil statistik dengan filter bulan, tahun, dan kelas
+        // Ambil statistik dengan filter bulan, tahun, dan kelas
         $statistik = $this->model->getStatistikDashboard($tahunAjaranId, $bulan, $tahun, $kelasId);
-// Ambil statistik pemasukan hari ini dan minggu ini
+        // Ambil statistik pemasukan hari ini dan minggu ini
         $statistikHariIni = $this->model->getStatistikHariIni();
         $statistikMingguIni = $this->model->getStatistikMingguIni();
         $statistik = array_merge($statistik, $statistikHariIni, $statistikMingguIni);
-// Ambil riwayat SPP dari tahun ajaran lain (tunggakan)
+        // Ambil riwayat SPP dari tahun ajaran lain (tunggakan)
         $riwayatSpp = $this->model->getRiwayatSppByTahunAjaran();
         $this->view('spp/index', [
-            'activePage'       => 'spp',
-            'pageTitle'        => 'Pembayaran SPP',
-            'bulan'            => $bulan,
-            'tahun'            => $tahun,
-            'kelasId'          => $kelasId,
-            'tahunAjaranId'    => $tahunAjaranId,
-            'kelas'            => $kelas,
-            'tahunAjaran'      => $allTahunAjaran,
+            'activePage' => 'spp',
+            'pageTitle' => 'Pembayaran SPP',
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'kelasId' => $kelasId,
+            'tahunAjaranId' => $tahunAjaranId,
+            'kelas' => $kelas,
+            'tahunAjaran' => $allTahunAjaran,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'spp'              => $spp,
-            'statistik'        => $statistik,
-            'riwayatSpp'       => $riwayatSpp,
-            'scripts'          => ['spp'],
-            'breadcrumbs'      => [
-                ['label' => 'Pembayaran SPP', 'url' => null]
-            ]
+            'spp' => $spp,
+            'statistik' => $statistik,
+            'riwayatSpp' => $riwayatSpp,
+            'scripts' => ['spp'],
+            'breadcrumbs' => [
+                ['label' => 'Pembayaran SPP', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Halaman generate tagihan bulanan
-*/
+     */
     public function tagihan(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-// Init nominal SPP jika belum ada
+        // Init nominal SPP jika belum ada
         $this->model->initNominalSppIfNotExists();
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $nominalDefault = $this->model->getNominalDefault();
         $this->view('spp/tagihan', [
-            'activePage'       => 'spp',
-            'pageTitle'        => 'Generate Tagihan SPP',
+            'activePage' => 'spp',
+            'pageTitle' => 'Generate Tagihan SPP',
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'nominalDefault'   => $nominalDefault,
-            'scripts'          => ['spp'],
-            'breadcrumbs'      => [
+            'nominalDefault' => $nominalDefault,
+            'scripts' => ['spp'],
+            'breadcrumbs' => [
                 ['label' => 'SPP', 'url' => url('/spp')],
-                ['label' => 'Generate Tagihan', 'url' => null]
-            ]
+                ['label' => 'Generate Tagihan', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Proses generate tagihan bulanan (AJAX/API)
-*/
+     */
     public function generateTagihan(): void
     {
         $this->requireAuth();
@@ -113,7 +112,7 @@ class SppController extends Controller
         $bulan = (int) $this->getPost('bulan', 0);
         $tahun = (int) $this->getPost('tahun', 0);
         $nominal = (float) $this->getPost('nominal', 0);
-// Validasi
+        // Validasi
         if ($bulan < 1 || $bulan > 12) {
             Response::error('Bulan tidak valid', 422);
             return;
@@ -132,7 +131,7 @@ class SppController extends Controller
         // Ambil tahun ajaran aktif
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'];
-// Cek apakah sudah di-generate
+        // Cek apakah sudah di-generate
         if ($this->model->sudahGenerateTagihan($bulan, $tahun, $tahunAjaranId)) {
             Response::error('Tagihan SPP bulan ini sudah di-generate', 422);
             return;
@@ -153,7 +152,7 @@ class SppController extends Controller
 
     /**
      * Halaman form pembayaran SPP untuk ID tertentu
-*/
+     */
     public function bayar($id = 0): void
     {
         $this->requireAuth();
@@ -175,21 +174,21 @@ class SppController extends Controller
         $siswa = new SiswaModel();
         $siswaData = $siswa->findByIdWithDetail($spp['siswa_id']);
         $this->view('spp/input', [
-            'activePage'  => 'spp',
-            'pageTitle'   => 'Input Pembayaran SPP',
-            'spp'         => $spp,
-            'siswa'       => $siswaData,
-            'scripts'     => ['spp'],
+            'activePage' => 'spp',
+            'pageTitle' => 'Input Pembayaran SPP',
+            'spp' => $spp,
+            'siswa' => $siswaData,
+            'scripts' => ['spp'],
             'breadcrumbs' => [
                 ['label' => 'SPP', 'url' => url('/spp')],
-                ['label' => 'Bayar SPP', 'url' => null]
-            ]
+                ['label' => 'Bayar SPP', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Proses pembayaran SPP
-*/
+     */
     public function prosesBayar($id = 0): void
     {
         $this->requireAuth();
@@ -234,7 +233,7 @@ class SppController extends Controller
             $file = $_FILES['bukti_bayar'];
             $allowedMime = ['image/jpeg', 'image/png', 'application/pdf'];
             $maxSize = 2 * 1024 * 1024;
-        // 2MB
+            // 2MB
 
             if (!in_array($file['type'], $allowedMime)) {
                 Response::error('Format file harus JPG, PNG, atau PDF', 422);
@@ -266,9 +265,9 @@ class SppController extends Controller
         try {
             $this->model->bayarSpp($id, [
                 'tanggal_bayar' => $tanggalBayar,
-                'metode_bayar'  => $metodeBayar,
-                'bukti_bayar'   => $buktiFile,
-                'keterangan'    => $keterangan
+                'metode_bayar' => $metodeBayar,
+                'bukti_bayar' => $buktiFile,
+                'keterangan' => $keterangan,
             ]);
             Response::success('Pembayaran berhasil dicatat');
         } catch (\Exception $e) {
@@ -278,7 +277,7 @@ class SppController extends Controller
 
     /**
      * Halaman rekap pembayaran SPP
-*/
+     */
     public function rekap(): void
     {
         $this->requireAuth();
@@ -287,32 +286,32 @@ class SppController extends Controller
         $kelasId = (int) $this->getQuery('kelas_id', 0);
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'];
-// Ambil rekap bulanan
+        // Ambil rekap bulanan
         $rekap = $this->model->getRekapBulanan($tahun, $tahunAjaranId);
-// Ambil tunggakan
+        // Ambil tunggakan
         $tunggakan = $this->model->getTunggakan($tahunAjaranId, $kelasId);
-// Ambil daftar kelas
+        // Ambil daftar kelas
         $kelas = $this->kelasModel->getAll();
         $this->view('spp/rekap', [
-            'activePage'       => 'spp',
-            'pageTitle'        => 'Rekap Pembayaran SPP',
-            'tahun'            => $tahun,
-            'kelasId'          => $kelasId,
-            'kelas'            => $kelas,
-            'rekap'            => $rekap,
-            'tunggakan'        => $tunggakan,
+            'activePage' => 'spp',
+            'pageTitle' => 'Rekap Pembayaran SPP',
+            'tahun' => $tahun,
+            'kelasId' => $kelasId,
+            'kelas' => $kelas,
+            'rekap' => $rekap,
+            'tunggakan' => $tunggakan,
             'tahunAjaranAktif' => $tahunAjaranAktif,
-            'scripts'          => ['spp'],
-            'breadcrumbs'      => [
+            'scripts' => ['spp'],
+            'breadcrumbs' => [
                 ['label' => 'SPP', 'url' => url('/spp')],
-                ['label' => 'Rekap Pembayaran', 'url' => null]
-            ]
+                ['label' => 'Rekap Pembayaran', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Halaman bukti pembayaran
-*/
+     */
     public function bukti($id = 0): void
     {
         $this->requireAuth();
@@ -346,21 +345,21 @@ class SppController extends Controller
         // Data siswa sudah include dalam $spp dari getBuktiById()
         $siswaData = $spp;
         $this->view('spp/bukti', [
-            'activePage'  => 'spp',
-            'pageTitle'   => 'Bukti Pembayaran SPP',
-            'spp'         => $spp,
-            'siswa'       => $siswaData,
-            'scripts'     => ['spp'],
+            'activePage' => 'spp',
+            'pageTitle' => 'Bukti Pembayaran SPP',
+            'spp' => $spp,
+            'siswa' => $siswaData,
+            'scripts' => ['spp'],
             'breadcrumbs' => [
                 ['label' => 'SPP', 'url' => url('/spp')],
-                ['label' => 'Bukti Pembayaran', 'url' => null]
-            ]
+                ['label' => 'Bukti Pembayaran', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * Halaman SPP siswa sendiri
-*/
+     */
     public function saya(): void
     {
         $this->requireAuth();
@@ -368,7 +367,7 @@ class SppController extends Controller
         $userId = $_SESSION['user']['id'];
         $userRole = $_SESSION['user']['role'];
         $userName = $_SESSION['user']['nama'] ?? 'Siswa';
-// Ambil siswa data dari user_id
+        // Ambil siswa data dari user_id
         $siswaModel = new SiswaModel();
         $siswaData = $siswaModel->getByUserId($userId);
         if (!$siswaData) {
@@ -379,9 +378,9 @@ class SppController extends Controller
         $siswaId = $siswaData['id'];
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $tahunAjaranId = $tahunAjaranAktif['id'];
-// Ambil SPP siswa
+        // Ambil SPP siswa
         $sppRaw = $this->model->getBySiswa($siswaId, $tahunAjaranId);
-// Transform data: map database columns to view expectations
+        // Transform data: map database columns to view expectations
         // Add tanggal_jatuh_tempo dan status_bayar
         $bulanNama = [
             '',
@@ -404,15 +403,15 @@ class SppController extends Controller
                 . '-'
                 . str_pad($row['bulan'], 2, '0', STR_PAD_LEFT)
                 . '-15';
-        // 15th of the month
+            // 15th of the month
 
             $spp[] = array_merge($row, [
-                'jumlah'              => $row['nominal'],  // Map nominal → jumlah
+                'jumlah' => $row['nominal'],  // Map nominal → jumlah
                 'tanggal_jatuh_tempo' => $tanggalJatuhTempo,
-                'status_bayar'        => ($row['status'] === 'lunas')
+                'status_bayar' => ($row['status'] === 'lunas')
                     ? 'sudah_bayar'
                     : 'belum_bayar',
-                'nama_bulan'          => $bulanNama[$row['bulan']] ?? $row['bulan'],
+                'nama_bulan' => $bulanNama[$row['bulan']] ?? $row['bulan'],
             ]);
         }
 
@@ -424,13 +423,13 @@ class SppController extends Controller
         $totalBayar = 0;
         $tagihanBerikutnya = null;
         foreach ($spp as $s) {
-            $totalTagihan += (float)$s['jumlah'];
+            $totalTagihan += (float) $s['jumlah'];
             if ($s['status_bayar'] === 'sudah_bayar') {
                 $sudahBayar++;
-                $totalBayar += (float)$s['jumlah'];
+                $totalBayar += (float) $s['jumlah'];
             } else {
                 $belumBayar++;
-    // Simpan tagihan pertama yang belum bayar (berikutnya)
+                // Simpan tagihan pertama yang belum bayar (berikutnya)
                 if (!$tagihanBerikutnya) {
                     $tagihanBerikutnya = $s;
                 }
@@ -442,30 +441,30 @@ class SppController extends Controller
         }
 
         $this->view('spp/siswa', [
-            'activePage'       => 'spp',
-            'pageTitle'        => 'Pembayaran SPP Saya',
-            'userName'         => $userName,
-            'spp'              => $spp,
+            'activePage' => 'spp',
+            'pageTitle' => 'Pembayaran SPP Saya',
+            'userName' => $userName,
+            'spp' => $spp,
             'tahunAjaranAktif' => $tahunAjaranAktif,
             'tagihanBerikutnya' => $tagihanBerikutnya,
-            'statistik'        => [
-                'sudahBayar'   => $sudahBayar,
-                'belumBayar'   => $belumBayar,
-                'terlambat'    => $terlambat,
+            'statistik' => [
+                'sudahBayar' => $sudahBayar,
+                'belumBayar' => $belumBayar,
+                'terlambat' => $terlambat,
                 'totalTagihan' => $totalTagihan,
-                'totalBayar'   => $totalBayar
+                'totalBayar' => $totalBayar,
             ],
-            'isSiswa'          => true,
-            'scripts'          => ['spp'],
-            'breadcrumbs'      => [
-                ['label' => 'SPP Saya', 'url' => null]
-            ]
+            'isSiswa' => true,
+            'scripts' => ['spp'],
+            'breadcrumbs' => [
+                ['label' => 'SPP Saya', 'url' => null],
+            ],
         ]);
     }
 
     /**
      * API: Ambil data SPP (untuk AJAX)
-*/
+     */
     public function apiIndex(): void
     {
         $this->requireAuth();
@@ -489,7 +488,7 @@ class SppController extends Controller
             );
             Response::success('Data SPP berhasil diambil', [
                 'spp' => $data,
-                'statistik' => $statistik
+                'statistik' => $statistik,
             ]);
         } catch (\Exception $e) {
             Response::error('Gagal mengambil data: ' . $e->getMessage(), 500);
@@ -498,7 +497,7 @@ class SppController extends Controller
 
     /**
      * API: Ambil statistik dashboard
-*/
+     */
     public function apiStatistik(): void
     {
         $this->requireAuth();
@@ -527,7 +526,7 @@ class SppController extends Controller
 
     /**
      * API: Ambil riwayat SPP per tahun ajaran (untuk menampilkan tunggakan)
-*/
+     */
     public function apiRiwayatSpp(): void
     {
         $this->requireAuth();
@@ -551,15 +550,15 @@ class SppController extends Controller
      * - Signature area
      *
      * Access control: Admin only, or student/parent own payment
-*/
+     */
     public function downloadKwitansi(int $paymentId): void
     {
         $this->requireAuth();
-// Get payment details
+        // Get payment details
         $payment = $this->model->getPaymentDetail($paymentId);
         if (!$payment) {
             http_response_code(404);
-            echo "Kwitansi tidak ditemukan.";
+            echo 'Kwitansi tidak ditemukan.';
             exit;
         }
 
@@ -572,14 +571,14 @@ class SppController extends Controller
             $siswaId = $siswaData ? $siswaData['id'] : null;
             if ($siswaId !== $payment['siswa_id']) {
                 http_response_code(403);
-                echo "Akses ditolak. Anda hanya bisa melihat kwitansi Anda sendiri.";
+                echo 'Akses ditolak. Anda hanya bisa melihat kwitansi Anda sendiri.';
                 exit;
             }
         }
 
         // Build kwitansi HTML
         $html = $this->buildKwitansiHtml($payment);
-// Download PDF
+        // Download PDF
         require_once APP_PATH . '/Helpers/PdfHelper.php';
         $filename = 'Kwitansi_SPP_' . $payment['nama_lengkap'] . '_' . $payment['bulan'] . '_'
             . $payment['tahun'];
@@ -588,7 +587,7 @@ class SppController extends Controller
 
     /**
      * Build HTML template untuk kwitansi PDF
-*/
+     */
     private function buildKwitansiHtml(array $payment): string
     {
         // Generate reference number
@@ -596,13 +595,13 @@ class SppController extends Controller
             . date('Ymd', strtotime($payment['tanggal_bayar']))
             . '-'
             . str_pad($payment['id'], 5, '0', STR_PAD_LEFT);
-// Generate QR code data (untuk payment tracking)
+        // Generate QR code data (untuk payment tracking)
         $qrData = "kwitansi_{$payment['id']}_" . $payment['nama_lengkap'];
         require_once __DIR__ . '/../Helpers/QrCodeGenerator.php';
         QrCodeGenerator::init();
         $qrResult = QrCodeGenerator::generate($qrData, "kwitansi_spp_{$payment['id']}", 150);
         $qrUrl = $qrResult['url'] ?? '';
-// Format bulan
+        // Format bulan
         $bulanList = [
             '',
             'Januari',
@@ -619,15 +618,15 @@ class SppController extends Controller
             'Desember',
         ];
         $bulanNama = $bulanList[$payment['bulan']] ?? 'Bulan ' . $payment['bulan'];
-// School info
+        // School info
         $sekolahNama = getenv('SEKOLAH_NAMA') ?? 'SMK/SMA Negeri';
         $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?? '';
-// Status label
+        // Status label
         $statusLabel = $payment['status'] === 'lunas' ? '✓ LUNAS' : 'BELUM LUNAS';
         $statusColor = $payment['status'] === 'lunas' ? '#28a745' : '#dc3545';
-// Tanggal cetak
+        // Tanggal cetak
         $tglCetak = date('d F Y', strtotime($payment['tanggal_bayar'] ?? 'now'));
-// Format nominal untuk display
+        // Format nominal untuk display
         $nominalFormatted = number_format($payment['nominal'], 0, ',', '.');
         $html = <<<HTML
 <!DOCTYPE html>
@@ -868,15 +867,15 @@ HTML;
 
     /**
      * Show payment page untuk pembayaran SPP online
-*/
+     */
     public function bayarOnline(int $paymentId): void
     {
         $this->requireAuth();
-// Get payment detail
+        // Get payment detail
         $payment = $this->model->getPaymentDetail($paymentId);
         if (!$payment) {
             http_response_code(404);
-            echo "Pembayaran tidak ditemukan.";
+            echo 'Pembayaran tidak ditemukan.';
             exit;
         }
 
@@ -889,12 +888,12 @@ HTML;
             $siswaId = $siswaData ? $siswaData['id'] : null;
             if ($siswaId !== $payment['siswa_id']) {
                 http_response_code(403);
-                echo "Akses ditolak.";
+                echo 'Akses ditolak.';
                 exit;
             }
         } elseif ($userRole !== 'admin') {
             http_response_code(403);
-            echo "Akses ditolak.";
+            echo 'Akses ditolak.';
             exit;
         }
 
@@ -933,15 +932,15 @@ HTML;
                     'id' => 'SPP-' . $payment['bulan'],
                     'price' => (int) $payment['nominal'],
                     'quantity' => 1,
-                    'name' => "SPP {$bulanNama} {$payment['tahun']}"
-                ]
-            ]
+                    'name' => "SPP {$bulanNama} {$payment['tahun']}",
+                ],
+            ],
         ];
         $result = PaymentGatewayHelper::createSnapTransaction($snapParams);
         if (!$result['success']) {
             $this->render('spp/payment-error', [
                 'message' => $result['message'] ?? 'Gagal membuat transaksi pembayaran',
-                'paymentId' => $paymentId
+                'paymentId' => $paymentId,
             ]);
             return;
         }
@@ -952,21 +951,21 @@ HTML;
             'order_id' => $orderId,
             'snap_token' => $result['snapToken'],
             'amount' => $payment['nominal'],
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
-// Render payment page with Snap
+        // Render payment page with Snap
         $this->render('spp/bayar-online', [
             'payment' => $payment,
             'snapToken' => $result['snapToken'],
             'orderId' => $orderId,
             'clientKey' => PaymentGatewayHelper::getClientKey(),
-            'bulanNama' => $bulanNama
+            'bulanNama' => $bulanNama,
         ]);
     }
 
     /**
      * Webhook endpoint untuk Midtrans notification
-*/
+     */
     public function webhook(): void
     {
         // Get raw POST data
@@ -988,7 +987,7 @@ HTML;
         $orderId = $result['orderId'];
         $status = $result['status'];
         $paymentType = $result['paymentType'];
-// Find payment by order ID
+        // Find payment by order ID
         $payment = $this->model->findByOrderId($orderId);
         if (!$payment) {
             http_response_code(404);
@@ -1001,9 +1000,9 @@ HTML;
             $this->model->updatePaymentStatus($payment['id'], 'lunas', [
                 'tanggal_bayar' => date('Y-m-d'),
                 'metode_bayar' => $paymentType ?: 'Midtrans',
-                'order_id' => $orderId
+                'order_id' => $orderId,
             ]);
-// Log activity
+            // Log activity
             if (function_exists('logActivity')) {
                 logActivity(
                     'spp_payment',
@@ -1013,7 +1012,7 @@ HTML;
             }
         } elseif ($status === 'gagal') {
             $this->model->updatePaymentStatus($payment['id'], 'gagal', [
-                'order_id' => $orderId
+                'order_id' => $orderId,
             ]);
         }
 
@@ -1023,13 +1022,13 @@ HTML;
             'success' => true,
             'message' => 'Notification processed',
             'orderId' => $orderId,
-            'status' => $status
+            'status' => $status,
         ]);
     }
 
     /**
      * Payment success redirect (from Snap finish callback)
-*/
+     */
     public function paymentSuccess(): void
     {
         $orderId = $this->getQuery('order_id', '');
@@ -1042,31 +1041,31 @@ HTML;
         $status = PaymentGatewayHelper::checkPaymentStatus($orderId);
         $this->render('spp/payment-success', [
             'orderId' => $orderId,
-            'status' => $status
+            'status' => $status,
         ]);
     }
 
     /**
      * Payment error redirect
-*/
+     */
     public function paymentError(): void
     {
         $orderId = $this->getQuery('order_id', '');
         $this->render('spp/payment-error', [
             'orderId' => $orderId,
-            'message' => 'Pembayaran dibatalkan atau gagal. Silakan coba lagi.'
+            'message' => 'Pembayaran dibatalkan atau gagal. Silakan coba lagi.',
         ]);
     }
 
     /**
      * Payment pending redirect
-*/
+     */
     public function paymentPending(): void
     {
         $orderId = $this->getQuery('order_id', '');
         $this->render('spp/payment-pending', [
             'orderId' => $orderId,
-            'message' => 'Pembayaran sedang diproses. Harap tunggu konfirmasi.'
+            'message' => 'Pembayaran sedang diproses. Harap tunggu konfirmasi.',
         ]);
     }
 }

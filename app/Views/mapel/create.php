@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -7,7 +7,7 @@
  * Hanya admin yang boleh akses.
  * Kode otomatis uppercase, status default aktif.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../layouts/header.php';
 ?>
@@ -15,7 +15,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="flex-grow-1">
-            <h1 class="page-title mb-2">📚 <?= htmlspecialchars($title) ?></h1>
+            <h1 class="page-title mb-2">📚 <?= htmlspecialchars($title); ?></h1>
         </div>
         <a href="/mapel" class="btn btn-outline-secondary ms-2">
             ← Kembali
@@ -27,11 +27,11 @@ require_once __DIR__ . '/../layouts/header.php';
     <div class="col-lg-8">
         <div class="card">
             <div class="card-body">
-                <form data-action="<?= url('/mapel/tambah') ?>" 
+                <form data-action="<?= url('/mapel/tambah'); ?>" 
                       id="form-mapel">
                     
                     <!-- CSRF Token -->
-                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
                     
                     <div class="row g-3">
                         <!-- Kode Mapel -->
@@ -104,44 +104,42 @@ require_once __DIR__ . '/../layouts/header.php';
                                     <small class="text-muted">
                                         Belum ada guru terdaftar
                                     </small>
-                                    <?php
-                                else :
-                                    ?>
+                                    <?php else :
+                                        ?>
                                     <?php foreach ($guru as $g) :
                                         ?>
                                     <div class="form-check mb-2">
                                         <input class="form-check-input"
                                                type="checkbox"
                                                name="guru_ids[]"
-                                               value="<?= (int)$g['id'] ?>"
-                                               id="guru_<?= (int)$g['id'] ?>">
+                                               value="<?= (int) $g['id']; ?>"
+                                               id="guru_<?= (int) $g['id']; ?>">
                                         <label class="form-check-label d-flex align-items-center gap-2"
-                                               for="guru_<?= (int)$g['id'] ?>">
-                                            <span><?= htmlspecialchars($g['nama_lengkap']) ?></span>
+                                               for="guru_<?= (int) $g['id']; ?>">
+                                            <span><?= htmlspecialchars($g['nama_lengkap']); ?></span>
                                             <?php if (!empty($g['mapel_lain'])) :
                                                 ?>
                                             <div class="d-flex gap-1 flex-wrap">
                                                 <?php foreach ($g['mapel_lain'] as $m) :
                                                     ?>
                                                 <span class="badge bg-light text-dark border"
-                                                      title="<?= htmlspecialchars($m['nama']) ?>">
-                                                    <?= htmlspecialchars($m['kode']) ?>
+                                                      title="<?= htmlspecialchars($m['nama']); ?>">
+                                                    <?= htmlspecialchars($m['kode']); ?>
                                                 </span>
                                                     <?php
                                                 endforeach; ?>
                                             </div>
-                                                <?php
-                                            else :
-                                                ?>
+                                                <?php else :
+                                                    ?>
                                             <small class="text-muted">belum mengampu mapel</small>
                                                 <?php
-                                            endif; ?>
+                                                endif; ?>
                                         </label>
                                     </div>
                                         <?php
                                     endforeach; ?>
                                     <?php
-                                endif; ?>
+                                    endif; ?>
                             </div>
                             <small class="text-muted">
                                 Opsional — bisa diatur nanti via Data Guru

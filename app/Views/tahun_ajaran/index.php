@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div class="container-fluid">
     <!-- Header -->
@@ -44,16 +44,16 @@
                         <?php else : ?>
                             <?php foreach ($tahunAjaran as $idx => $ta) : ?>
                                 <tr>
-                                    <td><?= $idx + 1 ?></td>
-                                    <td><strong><?= htmlspecialchars($ta['tahun']) ?></strong></td>
+                                    <td><?= $idx + 1; ?></td>
+                                    <td><strong><?= htmlspecialchars($ta['tahun']); ?></strong></td>
                                     <td>
                                         <?php
                                             $semesterText = $ta['semester'] == '1' ? 'Ganjil' : 'Genap';
-                                            echo htmlspecialchars($semesterText);
-                                        ?>
+                                echo htmlspecialchars($semesterText);
+                                ?>
                                     </td>
-                                    <td><?= !empty($ta['tanggal_mulai']) ? date('d-m-Y', strtotime($ta['tanggal_mulai'])) : '-' ?></td>
-                                    <td><?= !empty($ta['tanggal_selesai']) ? date('d-m-Y', strtotime($ta['tanggal_selesai'])) : '-' ?></td>
+                                    <td><?= !empty($ta['tanggal_mulai']) ? date('d-m-Y', strtotime($ta['tanggal_mulai'])) : '-'; ?></td>
+                                    <td><?= !empty($ta['tanggal_selesai']) ? date('d-m-Y', strtotime($ta['tanggal_selesai'])) : '-'; ?></td>
                                     <td>
                                         <?php if ($ta['is_active'] == 1) : ?>
                                             <span class="badge bg-success">🟢 Aktif</span>
@@ -63,31 +63,31 @@
                                     </td>
                                     <td>
                                         <?php
-                                            $parts = [];
-                                        if ($ta['usage']['spp'] > 0) {
-                                            $parts[] = "💳 SPP: {$ta['usage']['spp']}";
-                                        }
-                                        if ($ta['usage']['nilai'] > 0) {
-                                            $parts[] = "📊 Nilai: {$ta['usage']['nilai']}";
-                                        }
-                                        if ($ta['usage']['absensi'] > 0) {
-                                            $parts[] = "📅 Absensi: {$ta['usage']['absensi']}";
-                                        }
-                                        if ($ta['usage']['jadwal'] > 0) {
-                                            $parts[] = "🕐 Jadwal: {$ta['usage']['jadwal']}";
-                                        }
+                                    $parts = [];
+                                if ($ta['usage']['spp'] > 0) {
+                                    $parts[] = "💳 SPP: {$ta['usage']['spp']}";
+                                }
+                                if ($ta['usage']['nilai'] > 0) {
+                                    $parts[] = "📊 Nilai: {$ta['usage']['nilai']}";
+                                }
+                                if ($ta['usage']['absensi'] > 0) {
+                                    $parts[] = "📅 Absensi: {$ta['usage']['absensi']}";
+                                }
+                                if ($ta['usage']['jadwal'] > 0) {
+                                    $parts[] = "🕐 Jadwal: {$ta['usage']['jadwal']}";
+                                }
 
-                                        if (empty($parts)) {
-                                            echo '<span class="text-muted">Belum dipakai</span>';
-                                        } else {
-                                            echo implode(' | ', $parts);
-                                        }
-                                        ?>
+                                if (empty($parts)) {
+                                    echo '<span class="text-muted">Belum dipakai</span>';
+                                } else {
+                                    echo implode(' | ', $parts);
+                                }
+                                ?>
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
                                             <!-- Edit -->
-                                            <a href="/tahun-ajaran/<?= (int)$ta['id'] ?>/edit" class="btn btn-outline-primary" title="Edit">
+                                            <a href="/tahun-ajaran/<?= (int) $ta['id']; ?>/edit" class="btn btn-outline-primary" title="Edit">
                                                 ✏️
                                             </a>
 
@@ -95,9 +95,9 @@
                                             <?php if ($ta['is_active'] != 1 && $ta['usage']['total'] == 0) : ?>
                                                 <button type="button"
                                                         class="btn btn-outline-danger btn-hapus" 
-                                                        data-id="<?= (int)$ta['id'] ?>"
-                                                        data-tahun="<?= htmlspecialchars($ta['tahun']) ?>"
-                                                        data-semester="<?= $ta['semester'] == 1 ? 'Ganjil' : 'Genap' ?>"
+                                                        data-id="<?= (int) $ta['id']; ?>"
+                                                        data-tahun="<?= htmlspecialchars($ta['tahun']); ?>"
+                                                        data-semester="<?= $ta['semester'] == 1 ? 'Ganjil' : 'Genap'; ?>"
                                                         title="Hapus">
                                                     🗑️
                                                 </button>

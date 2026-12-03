@@ -6,8 +6,8 @@ class PengaturanModel extends Model
     protected bool $softDelete = false;
 
     /**
- * Static cache — satu kali query per PHP process/request
-*/
+     * Static cache — satu kali query per PHP process/request
+     */
     private static ?array $cache = null;
 
     public function __construct()
@@ -20,7 +20,7 @@ class PengaturanModel extends Model
     {
         $stmt = $this->pdo->query("SHOW TABLES LIKE 'pengaturan'");
         if ($stmt->rowCount() === 0) {
-            $this->pdo->exec("
+            $this->pdo->exec('
                 CREATE TABLE pengaturan (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     nama_pengaturan VARCHAR(255) NOT NULL UNIQUE,
@@ -28,7 +28,7 @@ class PengaturanModel extends Model
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB
-            ");
+            ');
             $this->pdo->exec("
                 INSERT INTO pengaturan (nama_pengaturan, nilai_pengaturan) VALUES
                 ('nama_sekolah',                    'Nama Sekolah Default'),
@@ -50,21 +50,21 @@ class PengaturanModel extends Model
         } else {
             // Pastikan kolom baru ada jika tabel sudah lama dibuat
             $existing = $this->pdo->query("SELECT nama_pengaturan FROM {$this->table}")
-                                  ->fetchAll(PDO::FETCH_COLUMN);
+                ->fetchAll(PDO::FETCH_COLUMN);
             $defaults = [
-                'website_sekolah'    => '',
-                'auto_purge_days'    => '0',
-                'latitude_sekolah'   => '',
-                'longitude_sekolah'  => '',
+                'website_sekolah' => '',
+                'auto_purge_days' => '0',
+                'latitude_sekolah' => '',
+                'longitude_sekolah' => '',
                 // ── Pengaturan Absensi QR ─────────────────────────────────
-                'qr_token_length'  => '32',    // panjang random token (16–128)
-                'qr_token_prefix'  => 'SKL',   // prefix 2–5 huruf kapital
-                'qr_card_expiry'   => '0',     // hari, 0 = tidak pernah expired
-                'qr_scan_mode'     => 'petugas', // petugas | mandiri | keduanya
+                'qr_token_length' => '32',    // panjang random token (16–128)
+                'qr_token_prefix' => 'SKL',   // prefix 2–5 huruf kapital
+                'qr_card_expiry' => '0',     // hari, 0 = tidak pernah expired
+                'qr_scan_mode' => 'petugas', // petugas | mandiri | keduanya
             ];
             $sessionDefaults = [
                 'session_timeout_smartphone' => '21600',  // 6 jam
-                'session_timeout_desktop'    => '3600',   // 1 jam
+                'session_timeout_desktop' => '3600',   // 1 jam
             ];
             $defaults = array_merge($defaults, $sessionDefaults);
 
@@ -104,8 +104,8 @@ class PengaturanModel extends Model
     }
 
     /**
- * Paksa refresh cache setelah update
-*/
+     * Paksa refresh cache setelah update
+     */
     public static function clearCache(): void
     {
         self::$cache = null;
@@ -164,8 +164,8 @@ class PengaturanModel extends Model
         $settings = self::getCached();
 
         return [
-            'smartphone' => (int)($settings['session_timeout_smartphone'] ?? 21600),
-            'desktop'    => (int)($settings['session_timeout_desktop'] ?? 3600),
+            'smartphone' => (int) ($settings['session_timeout_smartphone'] ?? 21600),
+            'desktop' => (int) ($settings['session_timeout_desktop'] ?? 3600),
         ];
     }
 
@@ -184,7 +184,7 @@ class PengaturanModel extends Model
             return $default;
         }
 
-        return (string)$value;
+        return (string) $value;
     }
 
     /**
@@ -224,12 +224,12 @@ class PengaturanModel extends Model
         array $sourceHasilIds,
     ): array {
         $sourceHasilIds = array_values(array_unique(array_map('intval', $sourceHasilIds)));
-                $sourceHasilIds = array_values(
-                    array_filter(
-                        $sourceHasilIds,
-                        static fn(int $id): bool => $id > 0
-                    ),
-                );
+        $sourceHasilIds = array_values(
+            array_filter(
+                $sourceHasilIds,
+                static fn (int $id): bool => $id > 0
+            ),
+        );
         if ($sourceSeleksiId <= 0 || empty($sourceHasilIds)) {
             return [];
         }
@@ -246,7 +246,7 @@ class PengaturanModel extends Model
         $mapping = [];
 
         foreach ($rows as $row) {
-            $raw = (string)($row['nilai_pengaturan'] ?? '');
+            $raw = (string) ($row['nilai_pengaturan'] ?? '');
             if ($raw === '') {
                 continue;
             }
@@ -256,9 +256,9 @@ class PengaturanModel extends Model
                 continue;
             }
 
-            $payloadSourceSeleksiId = (int)($payload['source_seleksi_id'] ?? 0);
-            $payloadSourceHasilId = (int)($payload['source_hasil_id'] ?? 0);
-            $payloadTargetSeleksiId = (int)($payload['target_seleksi_id'] ?? 0);
+            $payloadSourceSeleksiId = (int) ($payload['source_seleksi_id'] ?? 0);
+            $payloadSourceHasilId = (int) ($payload['source_hasil_id'] ?? 0);
+            $payloadTargetSeleksiId = (int) ($payload['target_seleksi_id'] ?? 0);
 
             if ($payloadSourceSeleksiId !== $sourceSeleksiId) {
                 continue;
@@ -304,7 +304,7 @@ class PengaturanModel extends Model
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($rows as $row) {
-            $raw = (string)($row['nilai_pengaturan'] ?? '');
+            $raw = (string) ($row['nilai_pengaturan'] ?? '');
             if ($raw === '') {
                 continue;
             }
@@ -312,7 +312,7 @@ class PengaturanModel extends Model
             if (!is_array($payload)) {
                 continue;
             }
-            if ((int)($payload['calon_id'] ?? 0) !== $calonId) {
+            if ((int) ($payload['calon_id'] ?? 0) !== $calonId) {
                 continue;
             }
             if (!empty($payload['used_at'])) {
@@ -320,7 +320,7 @@ class PengaturanModel extends Model
             }
 
             // Cek belum kadaluarsa
-            $expiresAt = (string)($payload['expires_at'] ?? '');
+            $expiresAt = (string) ($payload['expires_at'] ?? '');
             if (
                 $expiresAt !== ''
                 && strtotime($expiresAt) !== false

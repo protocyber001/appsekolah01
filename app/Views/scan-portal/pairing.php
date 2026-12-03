@@ -15,15 +15,14 @@
  *   $baseUrl       string
  * ─────────────────────────────────────────────────────────────────────────
  */
-
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="<?= $success ? '#1b5e20' : '#b71c1c' ?>">
-    <title><?= $success ? 'Perangkat Berhasil Diaktifkan' : 'Aktivasi Gagal' ?> — Portal Scan</title>
+    <meta name="theme-color" content="<?= $success ? '#1b5e20' : '#b71c1c'; ?>">
+    <title><?= $success ? 'Perangkat Berhasil Diaktifkan' : 'Aktivasi Gagal'; ?> — Portal Scan</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
@@ -105,7 +104,7 @@
         <span class="icon">✅</span>
         <h1>Perangkat Berhasil Diaktifkan!</h1>
         <p class="subtitle">Perangkat ini sekarang terdaftar sebagai:</p>
-        <div class="device-box"><?= htmlspecialchars($namaPerangkat ?? '', ENT_QUOTES) ?></div>
+        <div class="device-box"><?= htmlspecialchars($namaPerangkat ?? '', ENT_QUOTES); ?></div>
         <p class="subtitle">Akan otomatis membuka portal scan dalam beberapa detik…</p>
 
         <button class="btn btn-success" id="btn-portal">🎯 Buka Portal Scan (3)</button>
@@ -117,13 +116,12 @@
             Tidak perlu aktivasi lagi ke depannya.
         </p>
 
-        <?php
-    else :
-        ?>
+        <?php else :
+            ?>
 
         <span class="icon">❌</span>
         <h1>Aktivasi Gagal</h1>
-        <p class="subtitle"><?= htmlspecialchars($error ?? 'Terjadi kesalahan.', ENT_QUOTES) ?></p>
+        <p class="subtitle"><?= htmlspecialchars($error ?? 'Terjadi kesalahan.', ENT_QUOTES); ?></p>
         <button class="btn btn-danger" onclick="window.history.back()">← Kembali</button>
         <p class="note">
             Minta admin untuk membuat pairing token baru dari menu<br>
@@ -131,7 +129,7 @@
         </p>
 
         <?php
-    endif; ?>
+        endif; ?>
 
 </div>
 
@@ -142,8 +140,8 @@
     'use strict';
 
     // Simpan device_token ke localStorage HP
-    const token  = <?= json_encode($deviceToken ?? '') ?>;
-    const portal = <?= json_encode(url('/scan-portal')) ?>;
+    const token  = <?= json_encode($deviceToken ?? ''); ?>;
+    const portal = <?= json_encode(url('/scan-portal')); ?>;
 
     if (token) {
         localStorage.setItem('scan_device_token', token);

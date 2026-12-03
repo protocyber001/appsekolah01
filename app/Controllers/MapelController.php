@@ -7,8 +7,7 @@
  * CRUD lengkap dengan soft delete, toggle aktif, dan validasi penggunaan.
  * Hanya admin yang boleh akses.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class MapelController extends Controller
 {
     private MapelModel $model;
@@ -19,7 +18,7 @@ class MapelController extends Controller
 
     /**
      * Halaman daftar mata pelajaran
-*/
+     */
     public function index(): void
     {
         $this->requireAuth();
@@ -29,33 +28,33 @@ class MapelController extends Controller
             'title' => 'Mata Pelajaran',
             'mapel' => $mapel,
             'breadcrumbs' => [
-                ['label' => 'Mata Pelajaran', 'url' => null]
-            ]
+                ['label' => 'Mata Pelajaran', 'url' => null],
+            ],
         ], ['mapel']);
     }
 
     /**
      * Halaman form tambah mata pelajaran
-*/
+     */
     public function create(): void
     {
         $this->requireAuth();
         $this->requireRole('admin');
-// Ambil semua guru dengan mapel yang mereka ampu
+        // Ambil semua guru dengan mapel yang mereka ampu
         $guru = $this->model->getAllGuruWithMapel();
         $this->view('mapel/create', [
             'title' => 'Tambah Mata Pelajaran',
             'guru' => $guru,
             'breadcrumbs' => [
                 ['label' => 'Mata Pelajaran', 'url' => url('/mapel')],
-                ['label' => 'Tambah', 'url' => null]
-            ]
+                ['label' => 'Tambah', 'url' => null],
+            ],
         ], ['mapel']);
     }
 
     /**
      * Halaman detail mata pelajaran
-    */
+     */
     public function show(int $id): void
     {
         $this->requireAuth();
@@ -78,24 +77,24 @@ class MapelController extends Controller
             'usageCount' => $usageCount,
             'breadcrumbs' => [
                 ['label' => 'Mata Pelajaran', 'url' => url('/mapel')],
-                ['label' => htmlspecialchars($mapel['nama'] ?? 'Detail'), 'url' => null]
-            ]
+                ['label' => htmlspecialchars($mapel['nama'] ?? 'Detail'), 'url' => null],
+            ],
         ], ['mapel']);
     }
 
     /**
      * Proses simpan mata pelajaran baru
-*/
+     */
     public function store(): void
     {
         try {
             $this->requireAuth();
             $this->requireRole('admin');
             $this->validateCsrf();
-// Validasi input
+            // Validasi input
             $validator = Validator::make($_POST, [
-                'kode'      => 'required|max:10|unique:mapel,kode',
-                'nama'      => 'required|min:3|max:100',
+                'kode' => 'required|max:10|unique:mapel,kode',
+                'nama' => 'required|min:3|max:100',
                 'deskripsi' => 'max:500',
             ]);
             if ($validator->fails()) {
@@ -113,35 +112,35 @@ class MapelController extends Controller
             $nama = trim($this->getPost('nama', ''));
             $deskripsi = trim($this->getPost('deskripsi', ''));
             $isActive = $this->getPost('is_active') ? 1 : 1;
-// Default aktif
+            // Default aktif
 
             $data = [
                 'kode' => $kode,
                 'nama' => $nama,
                 'deskripsi' => $deskripsi,
-                'is_active' => $isActive
+                'is_active' => $isActive,
             ];
             $id = $this->model->create($data);
             if ($id) {
-            // Log mapel creation
+                // Log mapel creation
                 ActivityLogger::created('mapel', $id, $data);
-            // Simpan guru pengampu jika ada
+                // Simpan guru pengampu jika ada
                 $guruIds = $this->getPost('guru_ids', []);
                 if (!empty($guruIds)) {
-        // Filter hanya ID yang valid
+                    // Filter hanya ID yang valid
                     $guruIds = array_filter($guruIds, function ($gid) {
 
                         return is_numeric($gid) && $gid > 0;
                     });
                     if (!empty($guruIds)) {
-                                    $this->model->syncGuruPengampu($id, $guruIds);
+                        $this->model->syncGuruPengampu($id, $guruIds);
                     }
                 }
 
                 if ($this->isAjaxRequest()) {
                     Response::success('Mata pelajaran berhasil ditambahkan', [
                         'id' => $id,
-                        'redirect' => url('/mapel')
+                        'redirect' => url('/mapel'),
                     ]);
                 } else {
                     $this->setFlash('success', 'Mata pelajaran berhasil ditambahkan');
@@ -169,7 +168,7 @@ class MapelController extends Controller
 
     /**
      * Halaman form edit mata pelajaran
-*/
+     */
     public function edit(int $id): void
     {
         $this->requireAuth();
@@ -183,20 +182,20 @@ class MapelController extends Controller
 
         // Cek apakah mapel digunakan di jadwal
         $usageCount = $this->model->countUsageInJadwal($id);
-// Ambil daftar guru yang mengampu mapel ini
+        // Ambil daftar guru yang mengampu mapel ini
         $pengampu = $this->model->getGuruByMapel($id);
-// Ambil ID guru yang sudah terpilih (untuk checked checkbox)
+        // Ambil ID guru yang sudah terpilih (untuk checked checkbox)
         $pengampuIds = array_column($pengampu, 'id');
-// Ambil semua guru untuk pilihan
+        // Ambil semua guru untuk pilihan
         require_once APP_PATH . '/Models/GuruModel.php';
         $guruModel = new GuruModel();
         $allGuru = $guruModel->getAllGuru();
-// Enhance $allGuru dengan mapel_lain untuk setiap guru
+        // Enhance $allGuru dengan mapel_lain untuk setiap guru
         foreach ($allGuru as &$guru) {
             $guru['mapel_lain'] = $this->model->getMapelByGuru($guru['id'], $id);
         }
         unset($guru);
-// Break reference
+        // Break reference
 
         $this->view('mapel/edit', [
             'title' => 'Edit Mata Pelajaran',
@@ -207,14 +206,14 @@ class MapelController extends Controller
             'allGuru' => $allGuru,
             'breadcrumbs' => [
                 ['label' => 'Mata Pelajaran', 'url' => url('/mapel')],
-                ['label' => 'Edit: ' . htmlspecialchars($mapel['nama']), 'url' => null]
-            ]
+                ['label' => 'Edit: ' . htmlspecialchars($mapel['nama']), 'url' => null],
+            ],
         ], ['mapel']);
     }
 
     /**
      * Proses update mata pelajaran
-*/
+     */
     public function update(int $id): void
     {
         try {
@@ -233,8 +232,8 @@ class MapelController extends Controller
 
             // Validasi input (unique kode kecuali ID sendiri)
             $validator = Validator::make($_POST, [
-                'kode'      => 'required|max:10|unique:mapel,kode,' . $id,
-                'nama'      => 'required|min:3|max:100',
+                'kode' => 'required|max:10|unique:mapel,kode,' . $id,
+                'nama' => 'required|min:3|max:100',
                 'deskripsi' => 'max:500',
             ]);
             if ($validator->fails()) {
@@ -256,14 +255,14 @@ class MapelController extends Controller
                 'kode' => $kode,
                 'nama' => $nama,
                 'deskripsi' => $deskripsi,
-                'is_active' => $isActive
+                'is_active' => $isActive,
             ];
             $success = $this->model->update($id, $data);
             if ($success) {
-            // Log mapel update
+                // Log mapel update
                 $oldMapel = $this->model->findById($id);
                 ActivityLogger::updated('mapel', $id, $oldMapel ?? [], $data);
-            // Sync guru pengampu jika ada di form
+                // Sync guru pengampu jika ada di form
                 $guruIds = $this->getPost('guru_ids', []);
                 if (!is_array($guruIds)) {
                     $guruIds = [];
@@ -273,7 +272,7 @@ class MapelController extends Controller
                 $this->model->syncGuruPengampu($id, $guruIds);
                 if ($this->isAjaxRequest()) {
                     Response::success('Mata pelajaran berhasil diupdate', [
-                    'redirect' => url('/mapel/' . $id)
+                    'redirect' => url('/mapel/' . $id),
                     ]);
                 } else {
                     $this->setFlash('success', 'Mata pelajaran berhasil diupdate');
@@ -301,7 +300,7 @@ class MapelController extends Controller
 
     /**
      * Soft delete mata pelajaran (pindah ke gudang)
-*/
+     */
     public function destroy(int $id): void
     {
         $this->requireAuth();
@@ -327,7 +326,7 @@ class MapelController extends Controller
         try {
             $success = $this->model->delete($id);
             if ($success) {
-            // Log soft delete to gudang
+                // Log soft delete to gudang
                 $mapelNama = $mapel['nama'] ?? 'Mapel';
                 ActivityLogger::deleted('mapel', $id, $mapelNama);
                 Response::success('Mata pelajaran berhasil dipindahkan ke Gudang');
@@ -342,7 +341,7 @@ class MapelController extends Controller
 
     /**
      * Restore mata pelajaran dari gudang
-*/
+     */
     public function restore(int $id): void
     {
         $this->requireAuth();
@@ -363,7 +362,7 @@ class MapelController extends Controller
 
     /**
      * Toggle status aktif/nonaktif
-*/
+     */
     public function toggleAktif(int $id): void
     {
         $this->requireAuth();
@@ -391,12 +390,12 @@ class MapelController extends Controller
 
     /**
      * API: Get all mapel (with search support)
-*/
+     */
     public function apiIndex(): void
     {
         $this->requireAuth();
         $keyword = $this->getQuery('search', '');
-        $aktifSaja = (bool)$this->getQuery('aktif', 0);
+        $aktifSaja = (bool) $this->getQuery('aktif', 0);
         try {
             if (!empty($keyword)) {
                 $mapel = $this->model->search($keyword);
@@ -414,7 +413,7 @@ class MapelController extends Controller
     /**
      * API endpoint — Ambil daftar guru yang mengampu mapel tertentu
      * Route: GET /api/mapel/{id}/guru
-*/
+     */
     public function apiGuruByMapel(int $id): void
     {
         $this->requireAuth();
@@ -429,7 +428,7 @@ class MapelController extends Controller
 
     /**
      * Simpan guru pengampu untuk mata pelajaran
-*/
+     */
     public function saveGuruPengampu(int $id): void
     {
         $this->requireAuth();
@@ -442,9 +441,9 @@ class MapelController extends Controller
         }
 
         try {
-// Ambil array guru_ids dari POST
+            // Ambil array guru_ids dari POST
             $guruIds = $this->getPost('guru_ids', []);
-// Jika string (dari form non-AJAX), convert ke array
+            // Jika string (dari form non-AJAX), convert ke array
             if (is_string($guruIds)) {
                 $guruIds = !empty($guruIds) ? explode(',', $guruIds) : [];
             }
@@ -454,7 +453,7 @@ class MapelController extends Controller
 
                 return is_numeric($id) && $id > 0;
             });
-// Sync guru pengampu
+            // Sync guru pengampu
             $success = $this->model->syncGuruPengampu($id, $guruIds);
             if ($success) {
                 $jumlah = count($guruIds);

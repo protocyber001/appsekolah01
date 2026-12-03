@@ -1,4 +1,4 @@
-﻿<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
+<?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
 <div id="nilai-rekap-app" class="container-fluid">
     
@@ -12,15 +12,15 @@
     <div class="card mb-4">
         <div class="card-body">
             <h5 class="card-title">Filter Rekap</h5>
-            <form id="form-filter-rekap" method="GET" action="<?= url('/nilai/rekap') ?>">
+            <form id="form-filter-rekap" method="GET" action="<?= url('/nilai/rekap'); ?>">
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label for="filter-kelas" class="form-label">Kelas <span class="text-danger">*</span></label>
                         <select class="form-select" id="filter-kelas" name="kelas_id" required>
                             <option value="">-- Pilih Kelas --</option>
                             <?php foreach ($kelas as $k) : ?>
-                                <option value="<?= $k['id'] ?>" <?= $kelasId == $k['id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($k['nama_kelas']) ?> - Kelas <?= htmlspecialchars($k['tingkat']) ?>
+                                <option value="<?= $k['id']; ?>" <?= $kelasId == $k['id'] ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($k['nama_kelas']); ?> - Kelas <?= htmlspecialchars($k['tingkat']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -29,9 +29,9 @@
                         <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
                         <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id">
                             <?php foreach ($tahunAjaran as $ta) : ?>
-                                <option value="<?= $ta['id'] ?>" <?= $tahunAjaranId == $ta['id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= htmlspecialchars($ta['semester']) ?>
-                                    <?= $ta['is_active'] ? '(Aktif)' : '' ?>
+                                <option value="<?= $ta['id']; ?>" <?= $tahunAjaranId == $ta['id'] ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($ta['tahun']); ?> - Semester <?= htmlspecialchars($ta['semester']); ?>
+                                    <?= $ta['is_active'] ? '(Aktif)' : ''; ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -64,14 +64,14 @@
                                 <th rowspan="2">Nama Siswa</th>
                                 <th rowspan="2">NISN</th>
                                 <?php foreach ($rekapData['mapel'] as $m) : ?>
-                                    <th class="text-center"><?= htmlspecialchars($m['kode']) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars($m['kode']); ?></th>
                                 <?php endforeach; ?>
                                 <th rowspan="2" class="text-center">Rata-rata</th>
                             </tr>
                             <tr>
                                 <?php foreach ($rekapData['mapel'] as $m) : ?>
                                     <th class="text-center" style="font-size: 11px;">
-                                        <?= htmlspecialchars($m['nama_mapel']) ?>
+                                        <?= htmlspecialchars($m['nama_mapel']); ?>
                                     </th>
                                 <?php endforeach; ?>
                             </tr>
@@ -80,28 +80,28 @@
                             <?php foreach ($rekapData['siswa'] as $siswa) : ?>
                                 <tr>
                                     <td class="text-center">
-                                        <strong><?= $siswa['peringkat'] ?></strong>
+                                        <strong><?= $siswa['peringkat']; ?></strong>
                                     </td>
-                                    <td><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
-                                    <td><?= htmlspecialchars($siswa['nisn']) ?></td>
+                                    <td><?= htmlspecialchars($siswa['nama_lengkap']); ?></td>
+                                    <td><?= htmlspecialchars($siswa['nisn']); ?></td>
                                     
                                     <?php foreach ($rekapData['mapel'] as $m) : ?>
                                         <td class="text-center">
                                             <?php
                                             $nilai = $siswa['mapel'][$m['kode']] ?? 0;
-                                            if ($nilai > 0) {
-                                                $badgeClass = $nilai >= 70 ? 'bg-success' : 'bg-danger';
-                                                echo "<span class='badge $badgeClass'>" . number_format($nilai, 1) . "</span>";
-                                            } else {
-                                                echo '-';
-                                            }
-                                            ?>
+                                        if ($nilai > 0) {
+                                            $badgeClass = $nilai >= 70 ? 'bg-success' : 'bg-danger';
+                                            echo "<span class='badge $badgeClass'>" . number_format($nilai, 1) . '</span>';
+                                        } else {
+                                            echo '-';
+                                        }
+                                        ?>
                                         </td>
                                     <?php endforeach; ?>
                                     
                                     <td class="text-center">
                                         <?php if ($siswa['rata_rata'] > 0) : ?>
-                                            <strong class="text-primary"><?= number_format($siswa['rata_rata'], 2) ?></strong>
+                                            <strong class="text-primary"><?= number_format($siswa['rata_rata'], 2); ?></strong>
                                         <?php else : ?>
                                             -
                                         <?php endif; ?>
@@ -136,6 +136,6 @@
 <?php if ($rekapData) : ?>
 <script>
 // Data untuk Chart.js - pass dari PHP
-const rekapChartData = <?= json_encode($rekapData) ?>;
+const rekapChartData = <?= json_encode($rekapData); ?>;
 </script>
 <?php endif; ?>

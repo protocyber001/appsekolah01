@@ -94,7 +94,7 @@ class PemeliharaanController extends Controller
         }
 
         // Check inventaris exists
-        if (!$this->inventarisModel->getDetail((int)$data['inventaris_id'])) {
+        if (!$this->inventarisModel->getDetail((int) $data['inventaris_id'])) {
             return Response::json([
                 'success' => false,
                 'message' => 'Inventaris tidak ditemukan',
@@ -102,13 +102,13 @@ class PemeliharaanController extends Controller
         }
 
         $data['created_by'] = $_SESSION['user']['id'];
-                $data['biaya'] = $data['biaya'] ? (float)str_replace(
-                    ['.',
-                    ','],
-                    ['',
-                    '.'],
-                    $data['biaya'],
-                ) : 0;
+        $data['biaya'] = $data['biaya'] ? (float) str_replace(
+            ['.',
+            ','],
+            ['',
+            '.'],
+            $data['biaya'],
+        ) : 0;
 
         try {
             $id = $this->model->createPemeliharaan($data);
@@ -139,13 +139,13 @@ class PemeliharaanController extends Controller
      */
     public function show($id)
     {
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
             return $this->errorPage(404, 'Pemeliharaan tidak ditemukan');
         }
 
-        $riwayat = $this->model->getRiwayat((int)$id);
+        $riwayat = $this->model->getRiwayat((int) $id);
 
         return $this->view('pemeliharaan/show', [
             'pemeliharaan' => $detail,
@@ -161,7 +161,7 @@ class PemeliharaanController extends Controller
      */
     public function edit($id)
     {
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
             return $this->errorPage(404, 'Pemeliharaan tidak ditemukan');
@@ -188,7 +188,7 @@ class PemeliharaanController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -225,16 +225,16 @@ class PemeliharaanController extends Controller
         }
 
         $data['updated_by'] = $_SESSION['user']['id'];
-                $data['biaya'] = $data['biaya'] ? (float)str_replace(
-                    ['.',
-                    ','],
-                    ['',
-                    '.'],
-                    $data['biaya'],
-                ) : 0;
+        $data['biaya'] = $data['biaya'] ? (float) str_replace(
+            ['.',
+            ','],
+            ['',
+            '.'],
+            $data['biaya'],
+        ) : 0;
 
         try {
-            $this->model->updatePemeliharaan((int)$id, $data);
+            $this->model->updatePemeliharaan((int) $id, $data);
 
             return Response::json([
                 'success' => true,
@@ -259,7 +259,7 @@ class PemeliharaanController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -268,7 +268,7 @@ class PemeliharaanController extends Controller
         }
 
         try {
-            $this->model->softDelete((int)$id, $_SESSION['user']['id']);
+            $this->model->softDelete((int) $id, $_SESSION['user']['id']);
 
             return Response::json([
                 'success' => true,
@@ -295,9 +295,9 @@ class PemeliharaanController extends Controller
         $search = $_GET['search'] ?? '';
         $status = $_GET['status'] ?? '';
         $tipe = $_GET['tipe'] ?? '';
-        $inventarisId = (int)($_GET['inventaris_id'] ?? 0);
-        $page = (int)($_GET['page'] ?? 1);
-        $perPage = (int)($_GET['per_page'] ?? 15);
+        $inventarisId = (int) ($_GET['inventaris_id'] ?? 0);
+        $page = (int) ($_GET['page'] ?? 1);
+        $perPage = (int) ($_GET['per_page'] ?? 15);
 
         $result = $this->model->getFiltered(
             $search,
@@ -328,7 +328,7 @@ class PemeliharaanController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 
-        $detail = $this->model->getDetail((int)$id);
+        $detail = $this->model->getDetail((int) $id);
         if (!$detail) {
             return Response::json([
                 'success' => false,
@@ -355,7 +355,7 @@ class PemeliharaanController extends Controller
         }
 
         try {
-            $this->model->updateStatus((int)$id, $status, $_SESSION['user']['id'], $keterangan);
+            $this->model->updateStatus((int) $id, $status, $_SESSION['user']['id'], $keterangan);
 
             return Response::json([
                 'success' => true,
@@ -407,7 +407,7 @@ class PemeliharaanController extends Controller
                     $errors[$field] = ucfirst($field) . ' harus diisi';
                 } elseif ($ruleName === 'numeric' && $value && !is_numeric($value)) {
                     $errors[$field] = ucfirst($field) . ' harus berupa angka';
-                } elseif ($ruleName === 'min' && $value && strlen($value) < (int)$param) {
+                } elseif ($ruleName === 'min' && $value && strlen($value) < (int) $param) {
                     $errors[$field] = ucfirst($field) . ' harus minimal ' . $param . ' karakter';
                 } elseif ($ruleName === 'date' && $value && !strtotime($value)) {
                     $errors[$field] = ucfirst($field) . ' harus format tanggal yang valid';

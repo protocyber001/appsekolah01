@@ -4,7 +4,6 @@
  * View: Formulir Tambah Guru Baru
  * Data dari Controller: $mapel (array)
  */
-
 ?>
 
 <div class="page-header">
@@ -21,12 +20,12 @@
 
 <div class="form-container">
     <form id="form-guru" 
-          data-action="<?= url('/guru/tambah') ?>" 
+          data-action="<?= url('/guru/tambah'); ?>" 
           method="POST" 
           enctype="multipart/form-data">
         
         <!-- CSRF Token -->
-        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
 
         <!-- Tab Navigation -->
         <div class="form-tabs">
@@ -195,8 +194,8 @@
                                 <label class="checkbox-label">
                                     <input type="checkbox" 
                                            name="mapel_ids[]" 
-                                           value="<?= (int)$m['id'] ?>">
-                                    <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8') ?></span>
+                                           value="<?= (int) $m['id']; ?>">
+                                    <span><?= htmlspecialchars($m['nama'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 </label>
                                 <?php
                             endforeach; ?>

@@ -11,7 +11,6 @@
  * - $absensiStats: array { hadir, izin, sakit, alfa }
  * - $nilaiStats: array { rata_nilai, nilai_tertinggi, nilai_terendah }
  */
-
 ?>
 
 <div class="container-fluid mt-4">
@@ -80,8 +79,8 @@
                             $ttl = (isset($siswa['tempat_lahir']) ? htmlspecialchars($siswa['tempat_lahir']) : '-')
                                  . ', '
                                  . (isset($siswa['tanggal_lahir']) ? date('d M Y', strtotime($siswa['tanggal_lahir'])) : '-');
-                            echo $ttl;
-                            ?>
+echo $ttl;
+?>
                         </div>
                     </div>
                     <hr>
@@ -110,25 +109,25 @@
                     <div class="row mb-4">
                         <div class="col-6 col-md-3 text-center mb-3">
                             <div class="display-6 text-success">
-                                <?php echo (int)($absensiStats['hadir'] ?? 0); ?>
+                                <?php echo (int) ($absensiStats['hadir'] ?? 0); ?>
                             </div>
                             <small class="text-muted">Hadir</small>
                         </div>
                         <div class="col-6 col-md-3 text-center mb-3">
                             <div class="display-6 text-warning">
-                                <?php echo (int)($absensiStats['izin'] ?? 0); ?>
+                                <?php echo (int) ($absensiStats['izin'] ?? 0); ?>
                             </div>
                             <small class="text-muted">Izin</small>
                         </div>
                         <div class="col-6 col-md-3 text-center mb-3">
                             <div class="display-6 text-danger">
-                                <?php echo (int)($absensiStats['sakit'] ?? 0); ?>
+                                <?php echo (int) ($absensiStats['sakit'] ?? 0); ?>
                             </div>
                             <small class="text-muted">Sakit</small>
                         </div>
                         <div class="col-6 col-md-3 text-center mb-3">
                             <div class="display-6 text-secondary">
-                                <?php echo (int)($absensiStats['alfa'] ?? 0); ?>
+                                <?php echo (int) ($absensiStats['alfa'] ?? 0); ?>
                             </div>
                             <small class="text-muted">Alfa</small>
                         </div>
@@ -142,19 +141,19 @@
                         <div class="col-sm-6 mb-3">
                             <small class="text-muted">Rata-rata</small>
                             <div class="display-6 text-primary">
-                                <?php echo number_format((float)($nilaiStats['rata_nilai'] ?? 0), 2, ',', '.'); ?>
+                                <?php echo number_format((float) ($nilaiStats['rata_nilai'] ?? 0), 2, ',', '.'); ?>
                             </div>
                         </div>
                         <div class="col-sm-6 mb-3">
                             <small class="text-muted">Tertinggi</small>
                             <div class="display-6 text-success">
-                                <?php echo number_format((float)($nilaiStats['nilai_tertinggi'] ?? 0), 2, ',', '.'); ?>
+                                <?php echo number_format((float) ($nilaiStats['nilai_tertinggi'] ?? 0), 2, ',', '.'); ?>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <small class="text-muted">Terendah</small>
                             <div class="display-6 text-danger">
-                                <?php echo number_format((float)($nilaiStats['nilai_terendah'] ?? 0), 2, ',', '.'); ?>
+                                <?php echo number_format((float) ($nilaiStats['nilai_terendah'] ?? 0), 2, ',', '.'); ?>
                             </div>
                         </div>
                     </div>

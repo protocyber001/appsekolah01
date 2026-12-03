@@ -12,8 +12,7 @@
  * - Template standar dengan header sekolah
  * - Inline CSS untuk kompatibilitas Dompdf
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class PdfHelper
 {
     /**
@@ -273,13 +272,13 @@ HTML;
     {
         // Lowercase
         $filename = strtolower($filename);
-// Ganti karakter non-alphanumeric dengan dash
+        // Ganti karakter non-alphanumeric dengan dash
         $filename = preg_replace('/[^a-z0-9-_]/', '-', $filename);
-// Hilangkan dash berturut-turut
+        // Hilangkan dash berturut-turut
         $filename = preg_replace('/-+/', '-', $filename);
-// Trim dash di awal dan akhir
+        // Trim dash di awal dan akhir
         $filename = trim($filename, '-');
-// Tambah timestamp
+        // Tambah timestamp
         $timestamp = date('Ymd_His');
         $filename = $filename . '_' . $timestamp;
         return $filename;

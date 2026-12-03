@@ -13,7 +13,6 @@
  * - Support web request (redirect ke login)
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class AuthMiddleware
 {
     /**
@@ -95,9 +94,9 @@ class AuthMiddleware
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         $strippedUri = strtok($requestUri, '?');
         if (
-            str_starts_with($strippedUri, '/ppdb/') &&
-            !str_starts_with($strippedUri, '/ppdb/logout') &&
-            !str_starts_with($strippedUri, '/ppdb/login')
+            str_starts_with($strippedUri, '/ppdb/')
+            && !str_starts_with($strippedUri, '/ppdb/logout')
+            && !str_starts_with($strippedUri, '/ppdb/login')
         ) {
             header('Location: ' . urlCurrent('/ppdb/logout'));
         } else {

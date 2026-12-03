@@ -5,7 +5,6 @@
  * Ditampilkan di HP ketika user scan QR code dari PC
  * User dapat confirm atau cancel login
  */
-
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -15,15 +14,15 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     
     <!-- Meta untuk JavaScript -->
-    <meta name="base-url" content="<?= htmlspecialchars($base_url ?? APP_URL, ENT_QUOTES) ?>">
-    <meta name="current-host" content="<?= htmlspecialchars($current_host ?? '', ENT_QUOTES) ?>">
-    <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? '' ?>">
+    <meta name="base-url" content="<?= htmlspecialchars($base_url ?? APP_URL, ENT_QUOTES); ?>">
+    <meta name="current-host" content="<?= htmlspecialchars($current_host ?? '', ENT_QUOTES); ?>">
+    <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? ''; ?>">
     
-    <title><?= htmlspecialchars($title ?? 'Konfirmasi Login') ?> — <?= APP_NAME ?></title>
+    <title><?= htmlspecialchars($title ?? 'Konfirmasi Login'); ?> — <?= APP_NAME; ?></title>
     
     <!-- CSS -->
-    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
-    <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/app.css'); ?>">
+    <link rel="stylesheet" href="<?= asset('css/components.css'); ?>">
     
     <style>
         html, body {
@@ -290,25 +289,25 @@
         <div class="qr-device-info">
             <div class="qr-device-info-item">
                 <span class="qr-device-info-label">Browser</span>
-                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['browser'] ?? 'Unknown') ?></span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['browser'] ?? 'Unknown'); ?></span>
             </div>
             <div class="qr-device-info-item">
                 <span class="qr-device-info-label">Sistem Operasi</span>
-                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['os'] ?? 'Unknown') ?></span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($device_info['os'] ?? 'Unknown'); ?></span>
             </div>
             <div class="qr-device-info-item">
                 <span class="qr-device-info-label">IP Address</span>
-                <span class="qr-device-info-value"><?= htmlspecialchars($ip_address ?? 'Unknown') ?></span>
+                <span class="qr-device-info-value"><?= htmlspecialchars($ip_address ?? 'Unknown'); ?></span>
             </div>
             <div class="qr-device-info-item">
                 <span class="qr-device-info-label">User Agent</span>
-                <span class="qr-device-info-value" style="font-size: 0.8rem;"><?= htmlspecialchars(substr($user_agent ?? 'Unknown', 0, 60)) ?></span>
+                <span class="qr-device-info-value" style="font-size: 0.8rem;"><?= htmlspecialchars(substr($user_agent ?? 'Unknown', 0, 60)); ?></span>
             </div>
         </div>
         
         <form id="confirm-form" class="qr-confirm-actions">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-            <input type="hidden" name="token" value="<?= htmlspecialchars($token ?? '') ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+            <input type="hidden" name="token" value="<?= htmlspecialchars($token ?? ''); ?>">
             
             <button type="submit" class="qr-btn qr-btn-confirm" id="confirm-btn">
                 <span class="qr-loading-spinner"></span>
@@ -320,9 +319,9 @@
         </form>
     </div>
     
-    <script src="<?= asset('js/global/app.js') ?>"></script>
-    <script src="<?= asset('js/global/api.js') ?>"></script>
-    <script src="<?= asset('js/global/ui.js') ?>"></script>
+    <script src="<?= asset('js/global/app.js'); ?>"></script>
+    <script src="<?= asset('js/global/api.js'); ?>"></script>
+    <script src="<?= asset('js/global/ui.js'); ?>"></script>
     
     <script>
         const ConfirmForm = {

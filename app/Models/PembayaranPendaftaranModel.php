@@ -9,7 +9,6 @@
  * - Verify pembayaran
  * - Get riwayat pembayaran
  */
-
 class PembayaranPendaftaranModel extends Model
 {
     protected string $table = 'pembayaran_pendaftaran';
@@ -239,9 +238,9 @@ class PembayaranPendaftaranModel extends Model
      */
     public function getTotalNominal(int $seleksiId, string $status = 'verified'): float
     {
-        $whereClause = "pb.seleksi_id = :seleksi_id AND pb.deleted_at IS NULL";
+        $whereClause = 'pb.seleksi_id = :seleksi_id AND pb.deleted_at IS NULL';
         if (!empty($status)) {
-            $whereClause .= " AND pb.status = :status";
+            $whereClause .= ' AND pb.status = :status';
         }
 
         $sql = "

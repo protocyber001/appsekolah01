@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -8,7 +8,7 @@
  * Form dengan dropdown: kelas, mapel, guru, tahun ajaran
  * Plus input: hari, jam mulai, jam selesai, ruang
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../layouts/header.php';
 $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -17,14 +17,14 @@ $prefill = [
     'kelas_id' => $_GET['kelas_id'] ?? '',
     'hari' => $_GET['hari'] ?? '',
     'jam_mulai' => $_GET['jam_mulai'] ?? '',
-    'tahun_ajaran_id' => $_GET['tahun_ajaran_id'] ?? ''
+    'tahun_ajaran_id' => $_GET['tahun_ajaran_id'] ?? '',
 ];
 ?>
 
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="page-title">📅 <?= htmlspecialchars($title) ?></h1>
+            <h1 class="page-title">📅 <?= htmlspecialchars($title); ?></h1>
         </div>
         
         <div>
@@ -41,12 +41,12 @@ $prefill = [
             <div class="card-body">
                 <h5 class="card-title">📝 Form Jadwal Baru</h5>
                 
-                <form data-action="<?= url('/jadwal/tambah') ?>" 
+                <form data-action="<?= url('/jadwal/tambah'); ?>" 
                       data-method="POST" 
                       id="form-jadwal">
                     
                     <!-- CSRF Token -->
-                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                    <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
                     
                     <div class="row g-3">
                         <!-- Kelas -->
@@ -58,9 +58,9 @@ $prefill = [
                                 <option value="">-- Pilih Kelas --</option>
                                 <?php foreach ($kelas as $k) :
                                     ?>
-                                    <option value="<?= $k['id'] ?>" <?= $prefill['kelas_id'] == $k['id'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($k['nama_kelas']) ?> - Tingkat <?= htmlspecialchars($k['tingkat']) ?>
-                                        <?= !empty($k['jurusan']) ? ' (' . htmlspecialchars($k['jurusan']) . ')' : '' ?>
+                                    <option value="<?= $k['id']; ?>" <?= $prefill['kelas_id'] == $k['id'] ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($k['nama_kelas']); ?> - Tingkat <?= htmlspecialchars($k['tingkat']); ?>
+                                        <?= !empty($k['jurusan']) ? ' (' . htmlspecialchars($k['jurusan']) . ')' : ''; ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -77,8 +77,8 @@ $prefill = [
                                 <option value="">-- Pilih Mata Pelajaran --</option>
                                 <?php foreach ($mapel as $m) :
                                     ?>
-                                    <option value="<?= $m['id'] ?>">
-                                        <?= htmlspecialchars($m['kode']) ?> - <?= htmlspecialchars($m['nama']) ?>
+                                    <option value="<?= $m['id']; ?>">
+                                        <?= htmlspecialchars($m['kode']); ?> - <?= htmlspecialchars($m['nama']); ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -95,11 +95,11 @@ $prefill = [
                                 <option value="">-- Pilih Guru --</option>
                                 <?php foreach ($guru as $g) :
                                     ?>
-                                    <option value="<?= $g['id'] ?>" 
-                            data-nama="<?= htmlspecialchars($g['nama_lengkap']) ?>"
-                                            data-nip="<?= htmlspecialchars($g['nip']) ?>">
-                                        <?= htmlspecialchars($g['nama_lengkap_gelar']) ?>
-                                        <small>(NIP: <?= htmlspecialchars($g['nip']) ?>)</small>
+                                    <option value="<?= $g['id']; ?>" 
+                            data-nama="<?= htmlspecialchars($g['nama_lengkap']); ?>"
+                                            data-nip="<?= htmlspecialchars($g['nip']); ?>">
+                                        <?= htmlspecialchars($g['nama_lengkap_gelar']); ?>
+                                        <small>(NIP: <?= htmlspecialchars($g['nip']); ?>)</small>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -119,9 +119,9 @@ $prefill = [
                                     <?php
                                     $isSelected = $prefill['tahun_ajaran_id'] ? ($ta['id'] == $prefill['tahun_ajaran_id']) : ($tahunAjaranAktif && $ta['id'] == $tahunAjaranAktif['id']);
                                     ?>
-                                    <option value="<?= $ta['id'] ?>" <?= $isSelected ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= $ta['semester'] ?>
-                                        <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
+                                    <option value="<?= $ta['id']; ?>" <?= $isSelected ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($ta['tahun']); ?> - Semester <?= $ta['semester']; ?>
+                                        <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -138,7 +138,7 @@ $prefill = [
                                 <option value="">-- Pilih Hari --</option>
                                 <?php foreach ($hariList as $hari) :
                                     ?>
-                                    <option value="<?= $hari ?>" <?= $prefill['hari'] === $hari ? 'selected' : '' ?>><?= $hari ?></option>
+                                    <option value="<?= $hari; ?>" <?= $prefill['hari'] === $hari ? 'selected' : ''; ?>><?= $hari; ?></option>
                                     <?php
                                 endforeach; ?>
                             </select>
@@ -154,7 +154,7 @@ $prefill = [
                                    class="form-control" 
                                    id="jam_mulai" 
                                    name="jam_mulai"
-                                   value="<?= htmlspecialchars($prefill['jam_mulai']) ?>" 
+                                   value="<?= htmlspecialchars($prefill['jam_mulai']); ?>" 
                                    required>
                             <div class="invalid-feedback"></div>
                             <small class="form-text text-muted">Format: HH:MM (contoh: 08:00)</small>

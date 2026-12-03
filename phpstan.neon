@@ -45,3 +45,7 @@ parameters:
       message: '#^Constant ROOT_PATH not found\.$#'
 
   tmpDir: %currentWorkingDirectory%/storage/phpstan
+
+  # Baseline bersifat dinamis (dikurangi per batch) — jangan gagalkan CI
+  # hanya karena sebuah pola baseline sudah tidak match.
+  reportUnmatchedIgnoredErrors: false

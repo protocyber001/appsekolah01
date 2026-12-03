@@ -12,9 +12,9 @@
                 <i class="fas fa-bullhorn"></i>
             </div>
             <div class="card-body">
-                <h3><?= $summary['total_broadcast'] ?? 0 ?></h3>
+                <h3><?= $summary['total_broadcast'] ?? 0; ?></h3>
                 <p>Total Broadcast</p>
-                <small class="text-muted"><?= $days ?> hari terakhir</small>
+                <small class="text-muted"><?= $days; ?> hari terakhir</small>
             </div>
         </div>
 
@@ -23,7 +23,7 @@
                 <i class="fas fa-envelope"></i>
             </div>
             <div class="card-body">
-                <h3><?= $summary['pending_emails'] ?? 0 ?></h3>
+                <h3><?= $summary['pending_emails'] ?? 0; ?></h3>
                 <p>Email Pending</p>
                 <small class="text-muted">Menunggu pengiriman</small>
             </div>
@@ -34,7 +34,7 @@
                 <i class="fas fa-comments"></i>
             </div>
             <div class="card-body">
-                <h3><?= $summary['group_messages'] ?? 0 ?></h3>
+                <h3><?= $summary['group_messages'] ?? 0; ?></h3>
                 <p>Pesan Grup</p>
                 <small class="text-muted">Chat mata pelajaran</small>
             </div>
@@ -45,7 +45,7 @@
                 <i class="fas fa-exclamation-circle"></i>
             </div>
             <div class="card-body">
-                <h3><?= $summary['failed_delivery'] ?? 0 ?></h3>
+                <h3><?= $summary['failed_delivery'] ?? 0; ?></h3>
                 <p>Pengiriman Gagal</p>
                 <small class="text-muted">Perlu tindak lanjut</small>
             </div>
@@ -57,9 +57,9 @@
         <div class="control-group">
             <label for="daysFilter">Periode:</label>
             <select id="daysFilter" class="form-select" style="width: 150px;">
-                <option value="7" <?= $days == 7 ? 'selected' : '' ?>>7 Hari Terakhir</option>
-                <option value="30" <?= $days == 30 ? 'selected' : '' ?>>30 Hari (Default)</option>
-                <option value="90" <?= $days == 90 ? 'selected' : '' ?>>90 Hari</option>
+                <option value="7" <?= $days == 7 ? 'selected' : ''; ?>>7 Hari Terakhir</option>
+                <option value="30" <?= $days == 30 ? 'selected' : ''; ?>>30 Hari (Default)</option>
+                <option value="90" <?= $days == 90 ? 'selected' : ''; ?>>90 Hari</option>
             </select>
         </div>
         <button class="btn btn-primary" id="refreshBtn" style="margin-left: 1rem;">
@@ -105,37 +105,37 @@
                     <tr>
                         <td>
                             <small>
-                                <?= htmlspecialchars(date('d/m/Y H:i', strtotime($log['created_at']))) ?>
+                                <?= htmlspecialchars(date('d/m/Y H:i', strtotime($log['created_at']))); ?>
                             </small>
                         </td>
-                        <td><?= htmlspecialchars($log['user_name'] ?? 'System') ?></td>
+                        <td><?= htmlspecialchars($log['user_name'] ?? 'System'); ?></td>
                         <td>
-                            <span class="badge" style="background: <?= $log['broadcast_type'] === 'pengumuman' ? '#007bff' : '#28a745' ?>;">
-                                <?= $log['broadcast_type'] === 'pengumuman' ? 'Pengumuman' : 'Chat' ?>
+                            <span class="badge" style="background: <?= $log['broadcast_type'] === 'pengumuman' ? '#007bff' : '#28a745'; ?>;">
+                                <?= $log['broadcast_type'] === 'pengumuman' ? 'Pengumuman' : 'Chat'; ?>
                             </span>
                         </td>
                         <td>
                             <code style="padding: 0.25rem 0.5rem; background: #f5f5f5; border-radius: 3px;">
-                                <?= htmlspecialchars($log['action'] ?? '-') ?>
+                                <?= htmlspecialchars($log['action'] ?? '-'); ?>
                             </code>
                         </td>
                         <td>
-                            <small><?= htmlspecialchars($log['channel'] ?? '-') ?></small>
+                            <small><?= htmlspecialchars($log['channel'] ?? '-'); ?></small>
                         </td>
                         <td>
                             <?php if ($log['recipient_count'] > 0) : ?>
-                                <span class="badge bg-info"><?= $log['recipient_count'] ?> orang</span>
+                                <span class="badge bg-info"><?= $log['recipient_count']; ?> orang</span>
                             <?php else : ?>
                                 <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($log['delivery_status']) : ?>
-                                <span class="badge" style="background: <?= 
-                                    $log['delivery_status'] === 'sent' ? '#28a745' : 
-                                    ($log['delivery_status'] === 'failed' ? '#dc3545' : '#ffc107')
+                                <span class="badge" style="background: <?=
+                                    $log['delivery_status'] === 'sent' ? '#28a745'
+                                    : ($log['delivery_status'] === 'failed' ? '#dc3545' : '#ffc107');
                                 ?>;">
-                                    <?= htmlspecialchars($log['delivery_status']) ?>
+                                    <?= htmlspecialchars($log['delivery_status']); ?>
                                 </span>
                             <?php else : ?>
                                 <span class="text-muted">-</span>
@@ -148,7 +148,7 @@
         </div>
 
         <div style="margin-top: 1rem; text-align: center;">
-            <small class="text-muted">Menampilkan <?= count($logs) ?> dari <?= $total_logs ?? 0 ?> total aktivitas</small>
+            <small class="text-muted">Menampilkan <?= count($logs); ?> dari <?= $total_logs ?? 0; ?> total aktivitas</small>
         </div>
 
         <?php else : ?>
@@ -175,10 +175,10 @@
                     <?php if (!empty($stats) && count($stats) > 0) : ?>
                         <?php foreach ($stats as $stat) : ?>
                         <tr>
-                            <td><?= htmlspecialchars($stat['broadcast_type'] ?? '-') ?></td>
-                            <td><?= htmlspecialchars($stat['action'] ?? '-') ?></td>
-                            <td><strong><?= $stat['count'] ?? 0 ?></strong></td>
-                            <td><?= $stat['unique_users'] ?? 0 ?></td>
+                            <td><?= htmlspecialchars($stat['broadcast_type'] ?? '-'); ?></td>
+                            <td><?= htmlspecialchars($stat['action'] ?? '-'); ?></td>
+                            <td><strong><?= $stat['count'] ?? 0; ?></strong></td>
+                            <td><?= $stat['unique_users'] ?? 0; ?></td>
                         </tr>
                         <?php endforeach; ?>
                     <?php else : ?>

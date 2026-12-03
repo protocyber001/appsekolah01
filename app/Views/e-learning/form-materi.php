@@ -5,7 +5,6 @@
  * Views: /app/Views/e-learning/form-materi.php
  * For adding and editing materials (Guru only)
  */
-
 ?>
 
 
@@ -14,19 +13,19 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> <?= htmlspecialchars($page_title) ?></h4>
+                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> <?= htmlspecialchars($page_title); ?></h4>
                 </div>
 
                 <div class="card-body">
-                    <form action="<?= $is_edit ? url("/e-learning/{$materi['id']}/update") : url('/e-learning/create') ?>" 
+                    <form action="<?= $is_edit ? url("/e-learning/{$materi['id']}/update") : url('/e-learning/create'); ?>" 
                           method="POST" enctype="multipart/form-data" id="form-materi">
-                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>">
 
                         <!-- Judul -->
                         <div class="mb-3">
                             <label for="judul" class="form-label">Judul Materi <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="judul" name="judul" 
-                                   value="<?= htmlspecialchars($materi['judul'] ?? '') ?>" 
+                                   value="<?= htmlspecialchars($materi['judul'] ?? ''); ?>" 
                                    placeholder="Contoh: Photosynthesis Process"
                                    required>
                         </div>
@@ -36,7 +35,7 @@
                             <label for="deskripsi" class="form-label">Deskripsi <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="deskripsi" name="deskripsi" rows="3"
                                       placeholder="Jelaskan ringkas materi ini..."
-                                      required><?= htmlspecialchars($materi['deskripsi'] ?? '') ?></textarea>
+                                      required><?= htmlspecialchars($materi['deskripsi'] ?? ''); ?></textarea>
                         </div>
 
                         <!-- Mata Pelajaran - GURU HANYA LIHAT YANG DIAMPU -->
@@ -50,35 +49,33 @@
                                 </div>
                                 <input type="hidden" name="mapel_id" value="">
                             
-                                <?php
-                            elseif (count($mapel_list) === 1) :
-                                ?>
+                                <?php elseif (count($mapel_list) === 1) :
+                                    ?>
                                 <!-- Jika hanya 1 mapel, langsung tampilkan (tidak ada dropdown) -->
                                 <div class="alert alert-info">
-                                    <strong><?= htmlspecialchars($mapel_list[0]['nama']) ?></strong>
+                                    <strong><?= htmlspecialchars($mapel_list[0]['nama']); ?></strong>
                                 </div>
-                                <input type="hidden" name="mapel_id" value="<?= $mapel_list[0]['id'] ?>">
+                                <input type="hidden" name="mapel_id" value="<?= $mapel_list[0]['id']; ?>">
                             
-                                <?php
-                            else :
-                                ?>
+                                <?php else :
+                                    ?>
                                 <!-- Jika > 1 mapel, tampilkan sebagai radio buttons (bukan dropdown) -->
                                 <div class="border rounded p-3 bg-light">
                                     <?php foreach ($mapel_list as $m) :
                                         ?>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="mapel_id" id="mapel_<?= $m['id'] ?>" 
-                                                   value="<?= $m['id'] ?>"
-                                                   <?= (isset($materi['mapel_id']) && $materi['mapel_id'] == $m['id']) ? 'checked' : '' ?>>
-                                            <label class="form-check-label" for="mapel_<?= $m['id'] ?>">
-                                                <?= htmlspecialchars($m['nama']) ?>
+                                            <input class="form-check-input" type="radio" name="mapel_id" id="mapel_<?= $m['id']; ?>" 
+                                                   value="<?= $m['id']; ?>"
+                                                   <?= (isset($materi['mapel_id']) && $materi['mapel_id'] == $m['id']) ? 'checked' : ''; ?>>
+                                            <label class="form-check-label" for="mapel_<?= $m['id']; ?>">
+                                                <?= htmlspecialchars($m['nama']); ?>
                                             </label>
                                         </div>
                                         <?php
                                     endforeach; ?>
                                 </div>
                                 <?php
-                            endif; ?>
+                                endif; ?>
                         </div>
 
                         <!-- Kelas -->
@@ -88,9 +85,9 @@
                                 <option value="">-- Pilih Kelas --</option>
                                 <?php foreach ($kelas_list ?? [] as $k) :
                                     ?>
-                                    <option value="<?= $k['id'] ?>" 
-                                            <?= (isset($materi['kelas_id']) && $materi['kelas_id'] == $k['id']) ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($k['nama_kelas']) ?>
+                                    <option value="<?= $k['id']; ?>" 
+                                            <?= (isset($materi['kelas_id']) && $materi['kelas_id'] == $k['id']) ? 'selected' : ''; ?>>
+                                        <?= htmlspecialchars($k['nama_kelas']); ?>
                                     </option>
                                     <?php
                                 endforeach; ?>
@@ -102,16 +99,16 @@
                             <label for="tipe" class="form-label">Tipe Materi <span class="text-danger">*</span></label>
                             <select class="form-control" id="tipe" name="tipe" required onchange="updateMaterialFields()">
                                 <option value="">-- Pilih Tipe --</option>
-                                <option value="dokumen" <?= (isset($materi['tipe']) && $materi['tipe'] === 'dokumen') ? 'selected' : '' ?>>
+                                <option value="dokumen" <?= (isset($materi['tipe']) && $materi['tipe'] === 'dokumen') ? 'selected' : ''; ?>>
                                     📄 Dokumen (PDF/Word/PPT)
                                 </option>
-                                <option value="video" <?= (isset($materi['tipe']) && $materi['tipe'] === 'video') ? 'selected' : '' ?>>
+                                <option value="video" <?= (isset($materi['tipe']) && $materi['tipe'] === 'video') ? 'selected' : ''; ?>>
                                     🎬 Video
                                 </option>
-                                <option value="kuis" <?= (isset($materi['tipe']) && $materi['tipe'] === 'kuis') ? 'selected' : '' ?>>
+                                <option value="kuis" <?= (isset($materi['tipe']) && $materi['tipe'] === 'kuis') ? 'selected' : ''; ?>>
                                     ✅ Kuis
                                 </option>
-                                <option value="tugas" <?= (isset($materi['tipe']) && $materi['tipe'] === 'tugas') ? 'selected' : '' ?>>
+                                <option value="tugas" <?= (isset($materi['tipe']) && $materi['tipe'] === 'tugas') ? 'selected' : ''; ?>>
                                     📝 Tugas
                                 </option>
                             </select>
@@ -127,7 +124,7 @@
                         <div class="mb-3" id="konten-field">
                             <label for="konten" class="form-label">Konten / Penjelasan Tambahan</label>
                             <textarea class="form-control" id="konten" name="konten" rows="4"
-                                      placeholder="Konten tambahan atau instruksi untuk materi ini..."><?= htmlspecialchars($materi['konten'] ?? '') ?></textarea>
+                                      placeholder="Konten tambahan atau instruksi untuk materi ini..."><?= htmlspecialchars($materi['konten'] ?? ''); ?></textarea>
                             <small class="text-muted d-block mt-1">
                                 Opsional: Gunakan untuk instruksi kuis atau detail tambahan tugas
                             </small>
@@ -178,7 +175,7 @@
                         <div class="mb-3">
                             <label for="scheduled_publish_date" class="form-label">Jadwalkan Publikasi <span class="text-info" title="Materi akan terlihat pada tanggal dan waktu ini">ℹ️</span></label>
                             <input type="datetime-local" class="form-control" id="scheduled_publish_date" name="scheduled_publish_date"
-                                   value="<?= !empty($materi['scheduled_publish_date']) ? date('Y-m-d\TH:i', strtotime($materi['scheduled_publish_date'])) : '' ?>">
+                                   value="<?= !empty($materi['scheduled_publish_date']) ? date('Y-m-d\TH:i', strtotime($materi['scheduled_publish_date'])) : ''; ?>">
                             <small class="text-muted d-block mt-1">
                                 Kosongkan untuk publikasi langsung. Atau set tanggal untuk publikasi terjadwal.
                             </small>
@@ -188,7 +185,7 @@
                         <div class="mb-3">
                             <label for="deadline" class="form-label">Deadline Pengumpulan</label>
                             <input type="datetime-local" class="form-control" id="deadline" name="deadline"
-                                   value="<?= isset($materi['deadline']) ? date('Y-m-d\TH:i', strtotime($materi['deadline'])) : '' ?>">
+                                   value="<?= isset($materi['deadline']) ? date('Y-m-d\TH:i', strtotime($materi['deadline'])) : ''; ?>">
                             <small class="text-muted d-block mt-1">
                                 Kosongkan jika tidak ada deadline (hanya untuk tugas & kuis)
                             </small>
@@ -199,7 +196,7 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="is_published" 
                                        name="is_published" value="1"
-                                       <?= (isset($materi['is_published']) && $materi['is_published']) ? 'checked' : '' ?>>
+                                       <?= (isset($materi['is_published']) && $materi['is_published']) ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="is_published">
                                     <strong>Publikasikan untuk Siswa</strong>
                                     <small class="d-block text-muted">Materi akan terlihat oleh siswa setelah dipublikasikan</small>
@@ -211,9 +208,9 @@
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary flex-grow-1" id="btn-submit">
                                 <i class="fas fa-save"></i> 
-                                <?= $is_edit ? 'Perbarui' : 'Simpan' ?>
+                                <?= $is_edit ? 'Perbarui' : 'Simpan'; ?>
                             </button>
-                            <a href="<?= url('/e-learning') ?>" class="btn btn-secondary">
+                            <a href="<?= url('/e-learning'); ?>" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Batal
                             </a>
                         </div>
@@ -229,7 +226,7 @@ const materiForm = document.getElementById('form-materi');
 const tipeField = document.getElementById('tipe');
 const materialFieldsDiv = document.getElementById('material-fields');
 // Store original konten value untuk digunakan saat kuis
-const materiKonten = <?= json_encode($materi['konten'] ?? '') ?>;
+const materiKonten = <?= json_encode($materi['konten'] ?? ''); ?>;
 
 function updateMaterialFields() {
     const tipe = tipeField.value;
@@ -249,8 +246,8 @@ function updateMaterialFields() {
                 <small class="text-muted d-block mt-1">Format: PDF, Word, PowerPoint | Maks: 50MB</small>`;
         
         // Jika edit dan sudah ada file
-        const isEdit = <?= $is_edit ? 'true' : 'false' ?>;
-        const currentFile = <?= $is_edit && !empty($materi['file_path']) ? "'" . htmlspecialchars($materi['file_path']) . "'" : "''" ?>;
+        const isEdit = <?= $is_edit ? 'true' : 'false'; ?>;
+        const currentFile = <?= $is_edit && !empty($materi['file_path']) ? "'" . htmlspecialchars($materi['file_path']) . "'" : "''"; ?>;
         
         if (isEdit && currentFile) {
             const fileName = currentFile.split('/').pop();
@@ -426,7 +423,7 @@ function updateMaterialFields() {
             }
         }, 100);
     } else if (tipe === 'tugas') {
-        const currentTipePengumpulan = <?= json_encode($materi['tipe_pengumpulan'] ?? 'file') ?>;
+        const currentTipePengumpulan = <?= json_encode($materi['tipe_pengumpulan'] ?? 'file'); ?>;
         materialFieldsDiv.innerHTML = `
             <div class="alert alert-success">
                 <i class="fas fa-tasks"></i> <strong>Pengaturan Tugas</strong><br>

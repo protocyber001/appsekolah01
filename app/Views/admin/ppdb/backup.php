@@ -36,19 +36,19 @@
                             <span class="text-danger">Tidak ada tabel PPDB ditemukan.</span>
                         <?php else: ?>
                             <?php foreach ($tables as $t): ?>
-                                <span class="badge bg-light text-dark border me-1 mb-1"><?= htmlspecialchars($t) ?></span>
+                                <span class="badge bg-light text-dark border me-1 mb-1"><?= htmlspecialchars($t); ?></span>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </p>
-                    <form method="post" action="<?= url('/admin/ppdb/backup/database') ?>">
+                    <form method="post" action="<?= url('/admin/ppdb/backup/database'); ?>">
                         <input type="hidden" name="csrf_token"
-                               value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                               value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                         <button type="submit" name="output" value="save" class="btn btn-primary"
-                                <?= empty($tables) ? 'disabled' : '' ?>>
+                                <?= empty($tables) ? 'disabled' : ''; ?>>
                             <i class="fas fa-save me-1"></i> Simpan ke Server
                         </button>
                         <button type="submit" name="output" value="download" class="btn btn-outline-primary"
-                                <?= empty($tables) ? 'disabled' : '' ?>>
+                                <?= empty($tables) ? 'disabled' : ''; ?>>
                             <i class="fas fa-download me-1"></i> Download Langsung
                         </button>
                     </form>
@@ -66,16 +66,16 @@
                         tahun ajaran yang dipilih (sumber: <code>storage/uploads/berkas/</code>).
                         Dokumen dikelompokkan per calon; file fisik yang hilang dilewati.
                     </p>
-                    <form method="post" action="<?= url('/admin/ppdb/backup/dokumen') ?>">
+                    <form method="post" action="<?= url('/admin/ppdb/backup/dokumen'); ?>">
                         <input type="hidden" name="csrf_token"
-                               value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                               value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                         <div class="mb-3" style="max-width: 340px;">
                             <select name="tahun_ajaran_id" class="form-select" required>
                                 <option value="">— Pilih Tahun Ajaran —</option>
                                 <?php foreach ($tahunList as $ta): ?>
-                                    <option value="<?= (int)$ta['id'] ?>">
-                                        T.A. <?= htmlspecialchars(($ta['tahun'] ?? '') . ' - ' . ($ta['semester'] ?? '')) ?>
-                                        <?= (int)$ta['id'] === (int)$activeTahunId ? ' (aktif)' : '' ?>
+                                    <option value="<?= (int) $ta['id']; ?>">
+                                        T.A. <?= htmlspecialchars(($ta['tahun'] ?? '') . ' - ' . ($ta['semester'] ?? '')); ?>
+                                        <?= (int) $ta['id'] === (int) $activeTahunId ? ' (aktif)' : ''; ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -96,7 +96,7 @@
             <div class="card">
                 <div class="card-header bg-white">
                     <strong><i class="fas fa-folder-open me-1"></i> File Backup Tersimpan</strong>
-                    <span class="badge bg-secondary ms-1"><?= count($files) ?></span>
+                    <span class="badge bg-secondary ms-1"><?= count($files); ?></span>
                 </div>
                 <div class="card-body p-0">
                     <?php if (empty($files)): ?>
@@ -121,22 +121,22 @@
                                         <td>
                                             <i class="fas <?= str_ends_with($file['name'], '.zip')
                                                 ? 'fa-file-zipper text-danger'
-                                                : 'fa-file-code text-primary' ?> me-1"></i>
-                                            <?= htmlspecialchars($file['name']) ?>
+                                                : 'fa-file-code text-primary'; ?> me-1"></i>
+                                            <?= htmlspecialchars($file['name']); ?>
                                         </td>
-                                        <td><?= htmlspecialchars($file['size']) ?></td>
-                                        <td><?= htmlspecialchars($file['date']) ?></td>
+                                        <td><?= htmlspecialchars($file['size']); ?></td>
+                                        <td><?= htmlspecialchars($file['date']); ?></td>
                                         <td class="text-end">
-                                            <a href="<?= url('/admin/ppdb/backup/download/' . rawurlencode($file['name'])) ?>"
+                                            <a href="<?= url('/admin/ppdb/backup/download/' . rawurlencode($file['name'])); ?>"
                                                class="btn btn-sm btn-outline-primary" title="Unduh">
                                                 <i class="fas fa-download"></i>
                                             </a>
                                             <form method="post"
-                                                  action="<?= url('/admin/ppdb/backup/' . rawurlencode($file['name']) . '/hapus') ?>"
+                                                  action="<?= url('/admin/ppdb/backup/' . rawurlencode($file['name']) . '/hapus'); ?>"
                                                   class="d-inline"
                                                   onsubmit="return confirm('Hapus file backup ini?')">
                                                 <input type="hidden" name="csrf_token"
-                                                       value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                                       value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
                                                     <i class="fas fa-trash"></i>
                                                 </button>

@@ -60,8 +60,8 @@ class KkmModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':mapel_id'        => $mapelId,
-            ':tahun_ajaran_id' => $tahunAjaranId
+            ':mapel_id' => $mapelId,
+            ':tahun_ajaran_id' => $tahunAjaranId,
         ]);
 
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -112,7 +112,7 @@ class KkmModel extends Model
     ): bool {
         // Validasi nilai KKM
         if ($nilaiKkm < 0 || $nilaiKkm > 100) {
-            throw new \Exception("Nilai KKM harus antara 0-100");
+            throw new \Exception('Nilai KKM harus antara 0-100');
         }
 
         $sql = "
@@ -128,10 +128,10 @@ class KkmModel extends Model
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':mapel_id'        => $mapelId,
+            ':mapel_id' => $mapelId,
             ':tahun_ajaran_id' => $tahunAjaranId,
-            ':nilai_kkm'       => $nilaiKkm,
-            ':keterangan'      => $keterangan
+            ':nilai_kkm' => $nilaiKkm,
+            ':keterangan' => $keterangan,
         ]);
     }
 
@@ -159,7 +159,7 @@ class KkmModel extends Model
 
         return $stmt->execute([
             ':tahun_ajaran_id' => $tahunAjaranId,
-            ':nilai_kkm'       => $defaultKkm
+            ':nilai_kkm' => $defaultKkm,
         ]);
     }
 
@@ -177,7 +177,7 @@ class KkmModel extends Model
             $this->pdo->beginTransaction();
 
             foreach ($kkmData as $mapelId => $nilaiKkm) {
-                $this->updateKkm((int)$mapelId, $tahunAjaranId, (float)$nilaiKkm);
+                $this->updateKkm((int) $mapelId, $tahunAjaranId, (float) $nilaiKkm);
             }
 
             $this->pdo->commit();
@@ -209,7 +209,7 @@ class KkmModel extends Model
         $stmt->execute([':tahun_ajaran_id' => $tahunAjaranId]);
 
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-        return $result ? (int)$result['tahun_ajaran_id'] : null;
+        return $result ? (int) $result['tahun_ajaran_id'] : null;
     }
 
     /**
@@ -237,7 +237,7 @@ class KkmModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':source_tahun_ajaran_id' => $sourceTahunAjaranId,
-            ':target_tahun_ajaran_id' => $targetTahunAjaranId
+            ':target_tahun_ajaran_id' => $targetTahunAjaranId,
         ]);
 
         return $stmt->rowCount();

@@ -47,24 +47,24 @@ class PeminjamanModel extends Model
         int $page = 1,
         int $perPage = 15
     ): array {
-        $where  = ['p.deleted_at IS NULL'];
+        $where = ['p.deleted_at IS NULL'];
         $params = [];
 
         if (!empty($search)) {
-            $where[]           = '(p.peminjam_nama LIKE :search OR p.keperluan LIKE :search)';
+            $where[] = '(p.peminjam_nama LIKE :search OR p.keperluan LIKE :search)';
             $params[':search'] = "%{$search}%";
         }
 
         if (!empty($status)) {
-            $where[]          = 'p.status = :status';
+            $where[] = 'p.status = :status';
             $params[':status'] = $status;
         }
 
         $whereClause = implode(' AND ', $where);
-        $offset      = ($page - 1) * $perPage;
+        $offset = ($page - 1) * $perPage;
 
         // Total count
-        $countSql  = "SELECT COUNT(*) FROM {$this->table} p WHERE {$whereClause}";
+        $countSql = "SELECT COUNT(*) FROM {$this->table} p WHERE {$whereClause}";
         $countStmt = $this->pdo->prepare($countSql);
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
@@ -77,13 +77,13 @@ class PeminjamanModel extends Model
             LEFT JOIN users u ON p.created_by = u.id
             WHERE {$whereClause}
             ORDER BY p.tanggal_pinjam DESC
-            LIMIT " . (int)$perPage . " OFFSET " . (int)$offset . "
-        ";
+            LIMIT " . (int) $perPage . ' OFFSET ' . (int) $offset . '
+        ';
         $stmt = $this->pdo->prepare($dataSql);
         $stmt->execute($params);
 
         return [
-            'data'  => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'data' => $stmt->fetchAll(PDO::FETCH_ASSOC),
             'total' => $total,
         ];
     }
@@ -110,7 +110,7 @@ class PeminjamanModel extends Model
      */
     public function getDetailItems(int $peminjamanId): array
     {
-        $sql = "
+        $sql = '
             SELECT pd.*,
                    i.kode_barang,
                    i.nama_barang,
@@ -120,7 +120,7 @@ class PeminjamanModel extends Model
             JOIN inventaris i ON pd.inventaris_id = i.id
             WHERE pd.peminjaman_id = :peminjaman_id
             ORDER BY pd.id
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':peminjaman_id' => $peminjamanId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -157,14 +157,14 @@ class PeminjamanModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':peminjam_id'                  => $data['peminjam_id'],
-            ':peminjam_nama'                => $data['peminjam_nama'] ?? '',
-            ':peminjam_keterangan'          => $data['peminjam_keterangan'] ?? null,
-            ':tanggal_pinjam'               => $data['tanggal_pinjam'],
+            ':peminjam_id' => $data['peminjam_id'],
+            ':peminjam_nama' => $data['peminjam_nama'] ?? '',
+            ':peminjam_keterangan' => $data['peminjam_keterangan'] ?? null,
+            ':tanggal_pinjam' => $data['tanggal_pinjam'],
             ':tanggal_kembali_direncanakan' => $data['tanggal_kembali_direncanakan'] ?? null,
-            ':status'                       => $data['status'] ?? 'dipinjam',
-            ':keperluan'                    => $data['keperluan'] ?? null,
-            ':created_by'                   => $data['created_by'] ?? null,
+            ':status' => $data['status'] ?? 'dipinjam',
+            ':keperluan' => $data['keperluan'] ?? null,
+            ':created_by' => $data['created_by'] ?? null,
         ]);
 
         return (int) $this->pdo->lastInsertId();
@@ -175,7 +175,7 @@ class PeminjamanModel extends Model
      */
     public function addDetailItem(int $peminjamanId, array $item): bool
     {
-        $sql = "
+        $sql = '
             INSERT INTO peminjaman_detail (
                 peminjaman_id,
                 inventaris_id,
@@ -187,12 +187,12 @@ class PeminjamanModel extends Model
                 :kondisi_saat_pinjam,
                 NOW()
             )
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':peminjaman_id'      => $peminjamanId,
-            ':inventaris_id'      => $item['inventaris_id'],
+            ':peminjaman_id' => $peminjamanId,
+            ':inventaris_id' => $item['inventaris_id'],
             ':kondisi_saat_pinjam' => $item['kondisi_saat_pinjam'] ?? 'baik',
         ]);
     }
@@ -213,18 +213,18 @@ class PeminjamanModel extends Model
             'updated_at = NOW()',
         ];
 
-        $sql = "UPDATE {$this->table} SET " . implode(', ', $updates) . " WHERE id = :id";
+        $sql = "UPDATE {$this->table} SET " . implode(', ', $updates) . ' WHERE id = :id';
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':id'                           => $id,
-            ':peminjam_id'                  => $data['peminjam_id'],
-            ':peminjam_type'                => $data['peminjam_type'] ?? 'siswa',
-            ':peminjam_nama'                => $data['peminjam_nama'] ?? '',
-            ':peminjam_keterangan'          => $data['peminjam_keterangan'] ?? null,
+            ':id' => $id,
+            ':peminjam_id' => $data['peminjam_id'],
+            ':peminjam_type' => $data['peminjam_type'] ?? 'siswa',
+            ':peminjam_nama' => $data['peminjam_nama'] ?? '',
+            ':peminjam_keterangan' => $data['peminjam_keterangan'] ?? null,
             ':tanggal_kembali_direncanakan' => $data['tanggal_kembali_direncanakan'] ?? null,
-            ':keperluan'                    => $data['keperluan'] ?? null,
-            ':updated_by'                   => $data['updated_by'] ?? null,
+            ':keperluan' => $data['keperluan'] ?? null,
+            ':updated_by' => $data['updated_by'] ?? null,
         ]);
     }
 
@@ -245,8 +245,8 @@ class PeminjamanModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':id'       => $id,
-            ':catatan'  => $data['catatan_pengembalian'] ?? null,
+            ':id' => $id,
+            ':catatan' => $data['catatan_pengembalian'] ?? null,
             ':updated_by' => $data['updated_by'] ?? null,
         ]);
     }
@@ -256,21 +256,21 @@ class PeminjamanModel extends Model
      */
     public function updateDetailCondition(int $detailId, array $data): bool
     {
-        $sql = "
+        $sql = '
             UPDATE peminjaman_detail
             SET kondisi_saat_kembali = :kondisi,
                 catatan_kondisi = :catatan,
                 biaya_ganti = :biaya,
                 updated_at = NOW()
             WHERE id = :id
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':id'      => $detailId,
+            ':id' => $detailId,
             ':kondisi' => $data['kondisi_saat_kembali'] ?? 'baik',
             ':catatan' => $data['catatan_kondisi'] ?? null,
-            ':biaya'   => $data['biaya_ganti'] ?? 0,
+            ':biaya' => $data['biaya_ganti'] ?? 0,
         ]);
     }
 
@@ -301,22 +301,22 @@ class PeminjamanModel extends Model
         $result = $this->pdo->query(
             "SELECT COUNT(*) as cnt FROM {$this->table} WHERE deleted_at IS NULL"
         );
-        $stats['total'] = (int)$result->fetchColumn();
+        $stats['total'] = (int) $result->fetchColumn();
 
         // Masih dipinjam
         $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
             . '= \'dipinjam\' AND deleted_at IS NULL');
-        $stats['dipinjam'] = (int)$result->fetchColumn();
+        $stats['dipinjam'] = (int) $result->fetchColumn();
 
         // Dikembalikan
         $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
             . '= \'dikembalikan\' AND deleted_at IS NULL');
-        $stats['dikembalikan'] = (int)$result->fetchColumn();
+        $stats['dikembalikan'] = (int) $result->fetchColumn();
 
         // Hilang
         $result = $this->pdo->query('SELECT COUNT(*) as cnt FROM ' . $this->table . 'WHERE status '
             . '= \'hilang\' AND deleted_at IS NULL');
-        $stats['hilang'] = (int)$result->fetchColumn();
+        $stats['hilang'] = (int) $result->fetchColumn();
 
         return $stats;
     }

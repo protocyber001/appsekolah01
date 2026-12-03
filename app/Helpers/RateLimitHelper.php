@@ -9,8 +9,7 @@
  * Menggunakan $_SESSION untuk tracking (per-user per-session).
  * Untuk production, gunakan Redis atau database untuk distributed rate limiting.
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class RateLimitHelper
 {
     /**
@@ -34,15 +33,15 @@ class RateLimitHelper
 
         $now = time();
         $limitKey = "rl_{$key}";
-// Get current limit data
+        // Get current limit data
         $limitData = $_SESSION['rate_limit'][$limitKey] ?? null;
-// Check apakah window masih berlaku
+        // Check apakah window masih berlaku
         if ($limitData && $limitData['reset_at'] > $now) {
-// Window masih valid
+            // Window masih valid
             $attempts = $limitData['attempts'];
             $resetAt = $limitData['reset_at'];
         } else {
-        // Window sudah expired, reset
+            // Window sudah expired, reset
             $attempts = 0;
             $resetAt = $now + $windowSeconds;
         }
@@ -50,7 +49,7 @@ class RateLimitHelper
         // Check if allowed
         $allowed = $attempts < $maxAttempts;
         $remaining = max(0, $maxAttempts - $attempts);
-// Increment counter
+        // Increment counter
         if ($allowed) {
             $attempts++;
         }
@@ -58,13 +57,13 @@ class RateLimitHelper
         // Update session
         $_SESSION['rate_limit'][$limitKey] = [
             'attempts' => $attempts,
-            'reset_at' => $resetAt
+            'reset_at' => $resetAt,
         ];
         return [
             'allowed' => $allowed,
             'remaining' => $remaining,
             'reset_at' => $resetAt,
-            'reset_in_seconds' => max(0, $resetAt - $now)
+            'reset_in_seconds' => max(0, $resetAt - $now),
         ];
     }
 
@@ -113,14 +112,14 @@ class RateLimitHelper
             'remaining' => max(0, $maxAttempts - $attempts),
             'reset_at' => $resetAt,
             'reset_in_seconds' => max(0, $resetAt - $now),
-            'percentage' => round(($attempts / $maxAttempts) * 100)
+            'percentage' => round(($attempts / $maxAttempts) * 100),
         ];
     }
 
     /**
      * Cleanup old rate limit entries dari session
      * Jalankan secara periodic (misal di logout atau session cleanup)
-*/
+     */
     public static function cleanup(): void
     {
         if (!isset($_SESSION['rate_limit'])) {
@@ -130,7 +129,7 @@ class RateLimitHelper
         $now = time();
         $toDelete = [];
         foreach ($_SESSION['rate_limit'] as $key => $data) {
-        // Hapus entry yang sudah expired lebih dari 2 jam
+            // Hapus entry yang sudah expired lebih dari 2 jam
             if ($data['reset_at'] < ($now - 7200)) {
                 $toDelete[] = $key;
             }

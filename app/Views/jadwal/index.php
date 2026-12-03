@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /**
  * View: jadwal/index.php — Halaman Daftar Jadwal Pelajaran
@@ -11,7 +11,7 @@
  * - Admin: lihat semua jadwal + CRUD
  * - Guru:  lihat jadwal sendiri (read-only)
  * ═══════════════════════════════════════════════════════════════════════════
-*/
+ */
 
 require_once __DIR__ . '/../layouts/header.php';
 $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
@@ -30,13 +30,13 @@ $appData = [
 
 <!-- Data container untuk JavaScript (via dataset) -->
 <div id="jadwal-app" 
-     data-role="<?= htmlspecialchars($appData['role']) ?>"
-     data-kelas='<?= htmlspecialchars(json_encode($appData['kelas']), ENT_QUOTES) ?>'
-     data-mapel='<?= htmlspecialchars(json_encode($appData['mapel']), ENT_QUOTES) ?>'
-     data-tahun-ajaran='<?= htmlspecialchars(json_encode($appData['tahunAjaran']), ENT_QUOTES) ?>'
-     data-current-filter='<?= htmlspecialchars(json_encode($appData['currentFilter']), ENT_QUOTES) ?>'
-     data-locked-filter='<?= htmlspecialchars(json_encode($appData['lockedFilter']), ENT_QUOTES) ?>'
-     data-jadwal='<?= htmlspecialchars(json_encode($appData['jadwal']), ENT_QUOTES) ?>'>
+     data-role="<?= htmlspecialchars($appData['role']); ?>"
+     data-kelas='<?= htmlspecialchars(json_encode($appData['kelas']), ENT_QUOTES); ?>'
+     data-mapel='<?= htmlspecialchars(json_encode($appData['mapel']), ENT_QUOTES); ?>'
+     data-tahun-ajaran='<?= htmlspecialchars(json_encode($appData['tahunAjaran']), ENT_QUOTES); ?>'
+     data-current-filter='<?= htmlspecialchars(json_encode($appData['currentFilter']), ENT_QUOTES); ?>'
+     data-locked-filter='<?= htmlspecialchars(json_encode($appData['lockedFilter']), ENT_QUOTES); ?>'
+     data-jadwal='<?= htmlspecialchars(json_encode($appData['jadwal']), ENT_QUOTES); ?>'>
 </div>
 
 <div class="page-header">
@@ -45,12 +45,11 @@ $appData = [
         <?php if (!$isAdmin) :
             ?>
             <p>Jadwal mengajar Anda</p>
-            <?php
-        else :
-            ?>
+            <?php else :
+                ?>
             <p>Kelola jadwal pelajaran (Tabel & Grid)</p>
             <?php
-        endif; ?>
+            endif; ?>
     </div>
     <div class="page-header-right">
         <!-- Toggle View Mode -->
@@ -87,18 +86,17 @@ $appData = [
                         <option value="">-- Semua Kelas --</option>
                         <?php foreach ($kelas as $k) :
                             ?>
-                            <option value="<?= $k['id'] ?>" <?= ($filter['kelas_id'] ?? 0) == $k['id'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($k['nama_kelas']) ?>
+                            <option value="<?= $k['id']; ?>" <?= ($filter['kelas_id'] ?? 0) == $k['id'] ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($k['nama_kelas']); ?>
                             </option>
                             <?php
                         endforeach; ?>
                     </select>
-                    <?php
-                else :
-                    ?>
+                    <?php else :
+                        ?>
                     <input type="text" class="form-control" value="Jadwal Saya" readonly style="min-width: 200px;">
                     <?php
-                endif; ?>
+                    endif; ?>
             </div>
 
             <!-- Filter Hari -->
@@ -108,8 +106,8 @@ $appData = [
                     <option value="">-- Semua Hari --</option>
                     <?php foreach ($hariList as $hari) :
                         ?>
-                        <option value="<?= $hari ?>" <?= ($filter['hari'] ?? '') === $hari ? 'selected' : '' ?>>
-                            <?= $hari ?>
+                        <option value="<?= $hari; ?>" <?= ($filter['hari'] ?? '') === $hari ? 'selected' : ''; ?>>
+                            <?= $hari; ?>
                         </option>
                         <?php
                     endforeach; ?>
@@ -122,9 +120,9 @@ $appData = [
                 <select class="form-select" id="filter-tahun-ajaran" name="tahun_ajaran_id" style="min-width: 240px;">
                     <?php foreach ($tahunAjaran as $ta) :
                         ?>
-                        <option value="<?= $ta['id'] ?>" <?= ($filter['tahun_ajaran_id'] ?? $tahunAjaranAktif['id'] ?? 0) == $ta['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($ta['tahun']) ?> - Semester <?= $ta['semester'] ?>
-                            <?= $ta['is_active'] ? ' (Aktif)' : '' ?>
+                        <option value="<?= $ta['id']; ?>" <?= ($filter['tahun_ajaran_id'] ?? $tahunAjaranAktif['id'] ?? 0) == $ta['id'] ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars($ta['tahun']); ?> - Semester <?= $ta['semester']; ?>
+                            <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
                         </option>
                         <?php
                     endforeach; ?>
@@ -190,8 +188,8 @@ $appData = [
                 <h5 class="modal-title" id="modal-jadwal-title">➕ Tambah Jadwal</h5>
                 <button type="button" class="btn-close" data-action="close"></button>
             </div>
-            <form id="form-jadwal" method="POST" action="<?= url('/jadwal') ?>">
-                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+            <form id="form-jadwal" method="POST" action="<?= url('/jadwal'); ?>">
+                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? ''; ?>">
                 <input type="hidden" id="jadwal_id" name="jadwal_id" value="">
                 
                 <div class="modal-body">

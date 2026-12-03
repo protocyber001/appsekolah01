@@ -14,7 +14,7 @@
             <small class="text-danger ms-2">* Semua filter wajib dipilih</small>
         </div>
         <div class="card-body">
-            <form method="GET" action="<?= url('/laporan/nilai') ?>" id="formFilterNilai" class="row g-2 align-items-end">
+            <form method="GET" action="<?= url('/laporan/nilai'); ?>" id="formFilterNilai" class="row g-2 align-items-end">
 
                 <!-- Tahun Ajaran * -->
                 <div class="col-md-3">
@@ -22,16 +22,16 @@
                         Tahun Ajaran <span class="text-danger">*</span>
                     </label>
                     <select name="tahun_ajaran_id" id="selTahunAjaran"
-                            class="form-select form-select-sm <?= empty($filter['tahun_ajaran_id']) ? 'border-danger' : '' ?>">
+                            class="form-select form-select-sm <?= empty($filter['tahun_ajaran_id']) ? 'border-danger' : ''; ?>">
                         <option value="">— Pilih Tahun Ajaran —</option>
                         <?php foreach ($tahunAjaranList as $ta) : ?>
                             <?php
                                 $isActive = isset($ta['is_active']) && $ta['is_active'];
-                                $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
+                            $activeLabel = $isActive ? ' ✓ (Aktif)' : '';
                             ?>
-                            <option value="<?= htmlspecialchars($ta['id'], ENT_QUOTES) ?>"
-                                <?= ($filter['tahun_ajaran_id'] == $ta['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> — Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?><?= htmlspecialchars($activeLabel) ?>
+                            <option value="<?= htmlspecialchars($ta['id'], ENT_QUOTES); ?>"
+                                <?= ($filter['tahun_ajaran_id'] == $ta['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> — Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?><?= htmlspecialchars($activeLabel); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -43,12 +43,12 @@
                         Kelas <span class="text-danger">*</span>
                     </label>
                     <select name="kelas_id" id="selKelas"
-                            class="form-select form-select-sm <?= empty($filter['kelas_id']) ? 'border-danger' : '' ?>">
+                            class="form-select form-select-sm <?= empty($filter['kelas_id']) ? 'border-danger' : ''; ?>">
                         <option value="">— Pilih Kelas —</option>
                         <?php foreach ($kelasList as $kelas) : ?>
-                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES) ?>"
-                                <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES) ?>
+                            <option value="<?= htmlspecialchars($kelas['id'], ENT_QUOTES); ?>"
+                                <?= ($filter['kelas_id'] == $kelas['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($kelas['nama_kelas'], ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -60,13 +60,13 @@
                         Mata Pelajaran <span class="text-danger">*</span>
                     </label>
                     <select name="mapel_id" id="selMapel"
-                            class="form-select form-select-sm <?= empty($filter['mapel_id']) ? 'border-danger' : '' ?>"
-                            <?= empty($filter['kelas_id']) ? 'disabled' : '' ?>>
+                            class="form-select form-select-sm <?= empty($filter['mapel_id']) ? 'border-danger' : ''; ?>"
+                            <?= empty($filter['kelas_id']) ? 'disabled' : ''; ?>>
                         <option value="">— Pilih Mata Pelajaran —</option>
                         <?php foreach ($mapelList as $mapel) : ?>
-                            <option value="<?= htmlspecialchars($mapel['id'], ENT_QUOTES) ?>"
-                                <?= ($filter['mapel_id'] == $mapel['id']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($mapel['nama_mapel'] ?? $mapel['nama'], ENT_QUOTES) ?>
+                            <option value="<?= htmlspecialchars($mapel['id'], ENT_QUOTES); ?>"
+                                <?= ($filter['mapel_id'] == $mapel['id']) ? 'selected' : ''; ?>>
+                                <?= htmlspecialchars($mapel['nama_mapel'] ?? $mapel['nama'], ENT_QUOTES); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -78,7 +78,7 @@
                 <!-- Tombol -->
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-sm btn-primary"
-                            <?= (!$hasRequiredFilters && !empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) ? '' : '' ?>>
+                            <?= (!$hasRequiredFilters && !empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) ? '' : ''; ?>>
                         🔍 Tampilkan Data
                     </button>
                     <a href="/laporan/nilai" class="btn btn-sm btn-outline-secondary">
@@ -115,7 +115,7 @@
                 <div class="card bg-primary text-white text-center shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title mb-0">📊 Rata-rata</h6>
-                        <h2 class="mb-0"><?= number_format((float)($stats['rata_kelas'] ?? 0), 1) ?></h2>
+                        <h2 class="mb-0"><?= number_format((float) ($stats['rata_kelas'] ?? 0), 1); ?></h2>
                     </div>
                 </div>
             </div>
@@ -123,7 +123,7 @@
                 <div class="card bg-success text-white text-center shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title mb-0">⬆️ Tertinggi</h6>
-                        <h2 class="mb-0"><?= number_format((float)($stats['nilai_tertinggi'] ?? 0), 1) ?></h2>
+                        <h2 class="mb-0"><?= number_format((float) ($stats['nilai_tertinggi'] ?? 0), 1); ?></h2>
                     </div>
                 </div>
             </div>
@@ -131,7 +131,7 @@
                 <div class="card bg-danger text-white text-center shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title mb-0">⬇️ Terendah</h6>
-                        <h2 class="mb-0"><?= number_format((float)($stats['nilai_terendah'] ?? 0), 1) ?></h2>
+                        <h2 class="mb-0"><?= number_format((float) ($stats['nilai_terendah'] ?? 0), 1); ?></h2>
                     </div>
                 </div>
             </div>
@@ -139,7 +139,7 @@
                 <div class="card bg-info text-white text-center shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title mb-0">✅ Lulus (≥KKM)</h6>
-                        <h2 class="mb-0"><?= (int)($stats['jumlah_lulus'] ?? 0) ?></h2>
+                        <h2 class="mb-0"><?= (int) ($stats['jumlah_lulus'] ?? 0); ?></h2>
                     </div>
                 </div>
             </div>
@@ -149,7 +149,7 @@
         <?php if (!empty($chartData)) : ?>
         <div id="laporan-chart-data" style="display:none"
              data-type="nilai"
-             data-chart='<?= $chartData ?>'></div>
+             data-chart='<?= $chartData; ?>'></div>
         <div id="laporan-charts-section" class="mb-3" style="display:none">
             <div class="card shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center py-2">
@@ -175,14 +175,14 @@
         <!-- Export Buttons -->
         <div class="mb-3">
             <span class="text-muted me-2">📥 Export:</span>
-            <a href="/laporan/nilai/print?<?= http_build_query($filter) ?>"
+            <a href="/laporan/nilai/print?<?= http_build_query($filter); ?>"
                target="_blank"
                class="btn btn-sm btn-outline-primary">🖨️ Print</a>
-            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'pdf'])); ?>"
                class="btn btn-sm btn-outline-danger">📄 PDF</a>
-            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'excel'])) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'excel'])); ?>"
                class="btn btn-sm btn-outline-success">📊 Excel</a>
-            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'csv'])) ?>"
+            <a href="/laporan/nilai?<?= http_build_query(array_merge($filter, ['format' => 'csv'])); ?>"
                class="btn btn-sm btn-outline-secondary">📋 CSV</a>
         </div>
 
@@ -231,62 +231,61 @@
                             <?php foreach ($laporan as $idx => $item) : ?>
                                 <tr <?php
                                     $clickUrl = '';
-                                    $isWaliKelas = ($authUser['role'] === 'guru') ? true : false;
+                                $isWaliKelas = ($authUser['role'] === 'guru') ? true : false;
                                 if ($isWaliKelas) {
                                     // Check if guru is wali kelas (would require query, so use a simple heuristic for now)
-                                    $clickUrl = url('/laporan/nilai/detail-siswa/' . (int)($item['siswa_id'] ?? 0) . '?kelas_id=' . (int)($filter['kelas_id'] ?? 0));
+                                    $clickUrl = url('/laporan/nilai/detail-siswa/' . (int) ($item['siswa_id'] ?? 0) . '?kelas_id=' . (int) ($filter['kelas_id'] ?? 0));
                                 }
                                 ?>
-                                    style="<?= $clickUrl ? 'cursor: pointer;' : '' ?>"
+                                    style="<?= $clickUrl ? 'cursor: pointer;' : ''; ?>"
                                     <?php if ($clickUrl) :
-                                        ?>onclick="window.location.href='<?= htmlspecialchars($clickUrl, ENT_QUOTES) ?>';"<?php
+                                        ?>onclick="window.location.href='<?= htmlspecialchars($clickUrl, ENT_QUOTES); ?>';"<?php
                                     endif; ?>>
-                                    <td><?= $idx + 1 ?></td>
-                                    <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
+                                    <td><?= $idx + 1; ?></td>
+                                    <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES); ?></code></td>
                                     <td><?php if ($clickUrl) :
-                                        ?><a href="<?= htmlspecialchars($clickUrl, ENT_QUOTES) ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></a><?php
-                                        else :
-                                            ?><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?><?php
+                                        ?><a href="<?= htmlspecialchars($clickUrl, ENT_QUOTES); ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES); ?></a><?php else :
+                                            ?><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES); ?><?php
                                         endif; ?></td>
-                                    <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES) ?></td>
-                                    <td><?= htmlspecialchars($item['nama_mapel'] ?? '', ENT_QUOTES) ?></td>
+                                    <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES); ?></td>
+                                    <td><?= htmlspecialchars($item['nama_mapel'] ?? '', ENT_QUOTES); ?></td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uh = (float)($item['nilai_uh'] ?? 0); ?>
-                                        <span><?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-' ?></span>
+                                        <?php $uh = (float) ($item['nilai_uh'] ?? 0); ?>
+                                        <span><?= $uh > 0 ? number_format($uh, 2, ',', '.') : '-'; ?></span>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uts = (float)($item['nilai_uts'] ?? 0); ?>
-                                        <span><?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-' ?></span>
+                                        <?php $uts = (float) ($item['nilai_uts'] ?? 0); ?>
+                                        <span><?= $uts > 0 ? number_format($uts, 2, ',', '.') : '-'; ?></span>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $uas = (float)($item['nilai_uas'] ?? 0); ?>
-                                        <span><?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-' ?></span>
+                                        <?php $uas = (float) ($item['nilai_uas'] ?? 0); ?>
+                                        <span><?= $uas > 0 ? number_format($uas, 2, ',', '.') : '-'; ?></span>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $tugas = (float)($item['nilai_tugas'] ?? 0); ?>
-                                        <span><?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-' ?></span>
+                                        <?php $tugas = (float) ($item['nilai_tugas'] ?? 0); ?>
+                                        <span><?= $tugas > 0 ? number_format($tugas, 2, ',', '.') : '-'; ?></span>
                                     </td>
                                     <td class="text-center nilai-cell">
-                                        <?php $praktik = (float)($item['nilai_praktik'] ?? 0); ?>
-                                        <span><?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-' ?></span>
+                                        <?php $praktik = (float) ($item['nilai_praktik'] ?? 0); ?>
+                                        <span><?= $praktik > 0 ? number_format($praktik, 2, ',', '.') : '-'; ?></span>
                                     </td>
                                     <td class="text-center nilai-cell fw-bold">
                                         <?php
-                                            $rata = (float)($item['nilai_rata'] ?? 0);
-                                            $class = '';
-                                        if ($rata >= 85) {
-                                            $class = 'text-success';
-                                        } elseif ($rata >= 70) {
-                                            $class = 'text-warning';
-                                        } elseif ($rata > 0) {
-                                            $class = 'text-danger';
-                                        }
-                                        ?>
-                                        <span class="<?= $class ?>"><?= number_format($rata, 1, ',', '.') ?></span>
+                                            $rata = (float) ($item['nilai_rata'] ?? 0);
+                                $class = '';
+                                if ($rata >= 85) {
+                                    $class = 'text-success';
+                                } elseif ($rata >= 70) {
+                                    $class = 'text-warning';
+                                } elseif ($rata > 0) {
+                                    $class = 'text-danger';
+                                }
+                                ?>
+                                        <span class="<?= $class; ?>"><?= number_format($rata, 1, ',', '.'); ?></span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge <?= ($item['lulus'] ?? false) ? 'bg-success' : 'bg-danger' ?>">
-                                            <?= ($item['lulus'] ?? false) ? 'Lulus' : 'Tidak Lulus' ?>
+                                        <span class="badge <?= ($item['lulus'] ?? false) ? 'bg-success' : 'bg-danger'; ?>">
+                                            <?= ($item['lulus'] ?? false) ? 'Lulus' : 'Tidak Lulus'; ?>
                                         </span>
                                     </td>
                                 </tr>
@@ -323,21 +322,21 @@
                         <?php else : ?>
                             <?php foreach ($rekap as $idx => $item) : ?>
                                 <tr <?php
-                                    $rata = (float)($item['rata_nilai'] ?? 0);
+                                    $rata = (float) ($item['rata_nilai'] ?? 0);
                                 if ($rata < 70) {
                                     echo 'class="table-danger"';
                                 }
                                 ?>
                                     style="cursor: pointer;"
-                                    onclick="window.location.href='/laporan/nilai/detail-siswa/<?= (int)($item['siswa_id'] ?? 0) ?>?kelas_id=<?= (int)($filter['kelas_id'] ?? 0) ?>'">
-                                    <td><?= $idx + 1 ?></td>
-                                    <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES) ?></code></td>
-                                    <td><a href="/laporan/nilai/detail-siswa/{(int)($item['siswa_id'] ?? 0)}?kelas_id=<?= (int)($filter['kelas_id'] ?? 0) ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES) ?></a></td>
-                                    <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES) ?></td>
-                                    <td class="text-center nilai-cell fw-bold"><?= number_format($rata, 1, ',', '.') ?></td>
-                                    <td class="text-center"><?= number_format((float)($item['nilai_tertinggi'] ?? 0), 1, ',', '.') ?></td>
-                                    <td class="text-center"><?= number_format((float)($item['nilai_terendah'] ?? 0), 1, ',', '.') ?></td>
-                                    <td class="text-center"><?= (int)($item['jml_nilai'] ?? 0) ?></td>
+                                    onclick="window.location.href='/laporan/nilai/detail-siswa/<?= (int) ($item['siswa_id'] ?? 0); ?>?kelas_id=<?= (int) ($filter['kelas_id'] ?? 0); ?>'">
+                                    <td><?= $idx + 1; ?></td>
+                                    <td><code><?= htmlspecialchars($item['nis'] ?? '', ENT_QUOTES); ?></code></td>
+                                    <td><a href="/laporan/nilai/detail-siswa/{(int)($item['siswa_id'] ?? 0)}?kelas_id=<?= (int) ($filter['kelas_id'] ?? 0); ?>" class="text-decoration-none"><?= htmlspecialchars($item['nama_lengkap'] ?? '', ENT_QUOTES); ?></a></td>
+                                    <td><?= htmlspecialchars($item['nama_kelas'] ?? '', ENT_QUOTES); ?></td>
+                                    <td class="text-center nilai-cell fw-bold"><?= number_format($rata, 1, ',', '.'); ?></td>
+                                    <td class="text-center"><?= number_format((float) ($item['nilai_tertinggi'] ?? 0), 1, ',', '.'); ?></td>
+                                    <td class="text-center"><?= number_format((float) ($item['nilai_terendah'] ?? 0), 1, ',', '.'); ?></td>
+                                    <td class="text-center"><?= (int) ($item['jml_nilai'] ?? 0); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

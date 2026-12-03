@@ -1,8 +1,8 @@
-﻿<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/header.php'; ?>
 
 <div id="absensi-app" 
-     data-role="<?= htmlspecialchars($_SESSION['user']['role'], ENT_QUOTES) ?>"
-     data-today="<?= htmlspecialchars($today, ENT_QUOTES) ?>">
+     data-role="<?= htmlspecialchars($_SESSION['user']['role'], ENT_QUOTES); ?>"
+     data-today="<?= htmlspecialchars($today, ENT_QUOTES); ?>">
 
     <div class="container-fluid py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -16,7 +16,7 @@
 
         <?php if (isset($_SESSION['flash_success'])) : ?>
             <div class="alert alert-success alert-dismissible fade show">
-                <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES) ?>
+                <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES); ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             <?php unset($_SESSION['flash_success']); ?>
@@ -24,7 +24,7 @@
 
         <?php if (isset($_SESSION['flash_error'])) : ?>
             <div class="alert alert-danger alert-dismissible fade show">
-                <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES) ?>
+                <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES); ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             <?php unset($_SESSION['flash_error']); ?>
@@ -34,7 +34,7 @@
             <div class="col-12">
                 <div class="card shadow">
                     <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Daftar Kelas - <?= htmlspecialchars($hari, ENT_QUOTES) ?>, <?= date('d M Y', strtotime($today)) ?></h5>
+                        <h5 class="mb-0">Daftar Kelas - <?= htmlspecialchars($hari, ENT_QUOTES); ?>, <?= date('d M Y', strtotime($today)); ?></h5>
                     </div>
                     <div class="card-body">
                         <?php if (empty($kelas)) : ?>
@@ -64,13 +64,13 @@
                                         <?php foreach ($kelas as $k) : ?>
                                             <tr>
                                                 <td>
-                                                    <strong><?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?></strong>
+                                                    <strong><?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES); ?></strong>
                                                 </td>
-                                                <td><?= htmlspecialchars($k['tingkat'], ENT_QUOTES) ?></td>
+                                                <td><?= htmlspecialchars($k['tingkat'], ENT_QUOTES); ?></td>
                                                 <?php if ($_SESSION['user']['role'] === 'admin') : ?>
-                                                    <td><?= htmlspecialchars($k['jurusan'] ?? '-', ENT_QUOTES) ?></td>
+                                                    <td><?= htmlspecialchars($k['jurusan'] ?? '-', ENT_QUOTES); ?></td>
                                                 <?php endif; ?>
-                                                <td><?= (int)$k['kapasitas'] ?> siswa</td>
+                                                <td><?= (int) $k['kapasitas']; ?> siswa</td>
                                                 <td class="text-center">
                                                     <?php if ($k['sudah_absen'] && isset($statistik[$k['id']])) : ?>
                                                         <?php $stat = $statistik[$k['id']]; ?>
@@ -78,15 +78,15 @@
                                                             <span class="badge bg-success mb-1">✅ Sudah Absen</span>
                                                         </div>
                                                         <div class="absensi-stat d-flex gap-2 justify-content-center flex-wrap" style="font-size: 0.85rem;">
-                                                            <span class="stat-hadir text-success fw-bold">✅ <?= (int)$stat['hadir'] ?></span>
+                                                            <span class="stat-hadir text-success fw-bold">✅ <?= (int) $stat['hadir']; ?></span>
                                                             <?php if ($stat['sakit'] > 0) : ?>
-                                                                <span class="stat-sakit text-warning fw-bold">🤒 <?= (int)$stat['sakit'] ?></span>
+                                                                <span class="stat-sakit text-warning fw-bold">🤒 <?= (int) $stat['sakit']; ?></span>
                                                             <?php endif; ?>
                                                             <?php if ($stat['izin'] > 0) : ?>
-                                                                <span class="stat-izin text-info fw-bold">📋 <?= (int)$stat['izin'] ?></span>
+                                                                <span class="stat-izin text-info fw-bold">📋 <?= (int) $stat['izin']; ?></span>
                                                             <?php endif; ?>
                                                             <?php if ($stat['alpa'] > 0) : ?>
-                                                                <span class="stat-alpa text-danger fw-bold">❌ <?= (int)$stat['alpa'] ?></span>
+                                                                <span class="stat-alpa text-danger fw-bold">❌ <?= (int) $stat['alpa']; ?></span>
                                                             <?php endif; ?>
                                                         </div>
                                                     <?php else : ?>
@@ -95,8 +95,8 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <a href="/absensi/kelas/{$k['id']}" 
-                                                       class="btn btn-sm <?= $k['sudah_absen'] ? 'btn-warning' : 'btn-primary' ?>">
-                                                        <?= $k['sudah_absen'] ? '✏️ Edit Absensi' : '📝 Input Absensi' ?>
+                                                       class="btn btn-sm <?= $k['sudah_absen'] ? 'btn-warning' : 'btn-primary'; ?>">
+                                                        <?= $k['sudah_absen'] ? '✏️ Edit Absensi' : '📝 Input Absensi'; ?>
                                                     </a>
                                                 </td>
                                             </tr>

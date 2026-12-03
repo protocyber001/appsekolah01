@@ -13,11 +13,10 @@
  * - $perPage: items per page
  * - $searchQuery: search string (optional)
  */
-
 ?>
 
 <?php
-$perPage = max(1, (int)($perPage ?? 20));
+$perPage = max(1, (int) ($perPage ?? 20));
 $searchQuery = $cari ?? '';
 ?>
 
@@ -106,16 +105,15 @@ $searchQuery = $cari ?? '';
                             </tr>
                             <?php
                         endforeach; ?>
-                        <?php
-                    else :
-                        ?>
+                        <?php else :
+                            ?>
                         <tr>
                             <td colspan="5" class="text-center py-4 text-muted">
                                 <i class="fas fa-inbox"></i> Tidak ada siswa
                             </td>
                         </tr>
                         <?php
-                    endif; ?>
+                        endif; ?>
                 </tbody>
             </table>
         </div>
@@ -125,15 +123,15 @@ $searchQuery = $cari ?? '';
             ?>
             <div class="card-footer d-flex justify-content-between align-items-center">
                 <span class="text-muted small">
-                    Total: <?php echo (int)$totalSiswa; ?> siswa
+                    Total: <?php echo (int) $totalSiswa; ?> siswa
                 </span>
                 
                 <nav aria-label="Page navigation">
                     <ul class="pagination mb-0">
                         <?php
-                        $maxPage = (int)ceil($totalSiswa / $perPage);
-                        $searchQueryString = $searchQuery !== '' ? '&cari=' . urlencode($searchQuery) : '';
-                        ?>
+                        $maxPage = (int) ceil($totalSiswa / $perPage);
+            $searchQueryString = $searchQuery !== '' ? '&cari=' . urlencode($searchQuery) : '';
+            ?>
                         
                         <!-- Previous -->
                         <?php if ($page > 1) :
@@ -143,22 +141,21 @@ $searchQuery = $cari ?? '';
                                     &laquo; Sebelumnya
                                 </a>
                             </li>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <li class="page-item disabled">
                                 <span class="page-link">&laquo; Sebelumnya</span>
                             </li>
                             <?php
-                        endif; ?>
+                            endif; ?>
 
                         <!-- Page Numbers -->
                         <?php
-                        $startPage = max(1, $page - 2);
-                        $endPage = min($maxPage, $page + 2);
+                            $startPage = max(1, $page - 2);
+$endPage = min($maxPage, $page + 2);
 
-                        if ($startPage > 1) :
-                            ?>
+if ($startPage > 1) :
+    ?>
                             <li class="page-item">
                                 <a class="page-link" href="/wali-kelas/siswa?page=1<?php echo $searchQueryString; ?>">1</a>
                             </li>
@@ -169,28 +166,27 @@ $searchQuery = $cari ?? '';
                                 </li>
                                 <?php
                             endif;
-                        endif;
+endif;
 
-                        for ($i = $startPage; $i <= $endPage; $i++) :
-                            if ($i === $page) :
-                                ?>
+for ($i = $startPage; $i <= $endPage; $i++) :
+    if ($i === $page) :
+        ?>
                                 <li class="page-item active">
                                     <span class="page-link"><?php echo $i; ?></span>
                                 </li>
-                                <?php
-                            else :
-                                ?>
+                                <?php else :
+                                    ?>
                                 <li class="page-item">
                                     <a class="page-link" href="/wali-kelas/siswa?page=<?php echo $i . $searchQueryString; ?>">
                                         <?php echo $i; ?>
                                     </a>
                                 </li>
                                 <?php
-                            endif;
-                        endfor;
+                                endif;
+endfor;
 
-                        if ($endPage < $maxPage) :
-                            ?>
+if ($endPage < $maxPage) :
+    ?>
                             <?php if ($endPage < $maxPage - 1) :
                                 ?>
                                 <li class="page-item disabled">
@@ -204,7 +200,7 @@ $searchQuery = $cari ?? '';
                                 </a>
                             </li>
                             <?php
-                        endif; ?>
+endif; ?>
 
                         <!-- Next -->
                         <?php if ($page < $maxPage) :
@@ -214,14 +210,13 @@ $searchQuery = $cari ?? '';
                                     Berikutnya &raquo;
                                 </a>
                             </li>
-                            <?php
-                        else :
-                            ?>
+                            <?php else :
+                                ?>
                             <li class="page-item disabled">
                                 <span class="page-link">Berikutnya &raquo;</span>
                             </li>
                             <?php
-                        endif; ?>
+                            endif; ?>
                     </ul>
                 </nav>
             </div>

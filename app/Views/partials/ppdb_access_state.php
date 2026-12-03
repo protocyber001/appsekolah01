@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Partial: PPDB Access State
  * Path: app/Views/partials/ppdb_access_state.php
@@ -16,9 +17,8 @@
  * - $_ppdbAccessLockTitle: string
  * - $_ppdbAccessInfoText: string
  */
-
-$_ppdbAccessRole = (string)($_SESSION['user']['role'] ?? '');
-$_ppdbAccessPpdbRole = (string)($_SESSION['user']['ppdb_role'] ?? '');
+$_ppdbAccessRole = (string) ($_SESSION['user']['role'] ?? '');
+$_ppdbAccessPpdbRole = (string) ($_SESSION['user']['ppdb_role'] ?? '');
 
 if (!isset($_ppdbAccessIsPanitia)) {
     $_ppdbAccessIsPanitia = (
@@ -28,7 +28,7 @@ if (!isset($_ppdbAccessIsPanitia)) {
     );
 }
 
-$_ppdbAccessIsPanitia = (bool)$_ppdbAccessIsPanitia;
+$_ppdbAccessIsPanitia = (bool) $_ppdbAccessIsPanitia;
 $_ppdbAccessIsGuruNonPanitia = $_ppdbAccessRole === 'guru' && !$_ppdbAccessIsPanitia;
 $_ppdbAccessLockTitle = 'Akses menu ini khusus Admin/Panitia PPDB.';
 $_ppdbAccessInfoText = 'Akses PPDB penuh hanya untuk guru panitia.';

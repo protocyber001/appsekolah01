@@ -19,13 +19,13 @@
                     <!-- Form Ubah Email -->
                     <form id="formUbahEmail">
                         <!-- CSRF Token -->
-                        <input type="hidden" name="csrf_token" id="csrfToken" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
                         
                         <!-- Email Saat Ini -->
                         <div class="mb-4">
                             <label class="form-label fw-bold">Email Saat Ini</label>
                             <input type="email" class="form-control" 
-                                value="<?= htmlspecialchars($currentEmail) ?>" disabled>
+                                value="<?= htmlspecialchars($currentEmail); ?>" disabled>
                             <small class="text-muted">Tidak dapat diubah dari sini</small>
                         </div>
 

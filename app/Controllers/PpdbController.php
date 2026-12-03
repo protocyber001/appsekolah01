@@ -17,7 +17,6 @@
  * - GET  /ppdb/pengumuman       → lihat status pengumuman
  * - POST /ppdb/pembayaran       → proses pembayaran
  */
-
 class PpdbController extends Controller
 {
     private const JENIS_BERKAS_WAJIB_NILAI_AUTO_SEED = [
@@ -65,15 +64,15 @@ class PpdbController extends Controller
         $this->requireAuth();
 
         $user = $this->authUser();
-        $role = (string)($user['role'] ?? '');
-        $ppdbRole = (string)($user['ppdb_role'] ?? '');
+        $role = (string) ($user['role'] ?? '');
+        $ppdbRole = (string) ($user['ppdb_role'] ?? '');
 
         if ($role === 'admin' || $ppdbRole === 'panitia_ppdb') {
             return;
         }
 
         if ($role === 'guru') {
-            $userId = (int)($user['id'] ?? 0);
+            $userId = (int) ($user['id'] ?? 0);
             if ($userId > 0 && $this->panitiaModel->isPanitia($userId)) {
                 $_SESSION['user']['ppdb_role'] = 'panitia_ppdb';
                 return;
@@ -101,7 +100,7 @@ class PpdbController extends Controller
     private function isAdminPpdbAccess(): bool
     {
         $user = $this->authUser();
-        return (string)($user['role'] ?? '') === 'admin';
+        return (string) ($user['role'] ?? '') === 'admin';
     }
 
     private function getActiveSeleksiForPanitia(): array|false
@@ -117,7 +116,7 @@ class PpdbController extends Controller
 
         $nextSeleksi = $this->seleksiModel->getNextOpenPeriodGlobal();
         if ($nextSeleksi && !empty($nextSeleksi['tanggal_mulai'])) {
-            $nextStartAt = strtotime((string)$nextSeleksi['tanggal_mulai'] . ' 00:00:00');
+            $nextStartAt = strtotime((string) $nextSeleksi['tanggal_mulai'] . ' 00:00:00');
             if ($nextStartAt !== false && time() < $nextStartAt) {
                 return $this->seleksiModel->getCurrentOrLatest();
             }
@@ -130,8 +129,8 @@ class PpdbController extends Controller
 
     private function isSeleksiInRegistrationWindow(array $seleksi): bool
     {
-        $tanggalMulai = trim((string)($seleksi['tanggal_mulai'] ?? ''));
-        $tanggalSelesai = trim((string)($seleksi['tanggal_selesai'] ?? ''));
+        $tanggalMulai = trim((string) ($seleksi['tanggal_mulai'] ?? ''));
+        $tanggalSelesai = trim((string) ($seleksi['tanggal_selesai'] ?? ''));
         if ($tanggalMulai === '' || $tanggalSelesai === '') {
             return false;
         }
@@ -157,7 +156,7 @@ class PpdbController extends Controller
             return false;
         }
 
-        $tanggalPengumuman = trim((string)($seleksi['tanggal_pengumuman'] ?? ''));
+        $tanggalPengumuman = trim((string) ($seleksi['tanggal_pengumuman'] ?? ''));
         if ($tanggalPengumuman === '') {
             return false;
         }
@@ -201,12 +200,12 @@ class PpdbController extends Controller
 
     private function isSeleksiClosedForNilai(array $seleksi): bool
     {
-        $status = strtolower(trim((string)($seleksi['status'] ?? '')));
+        $status = strtolower(trim((string) ($seleksi['status'] ?? '')));
         if ($status === 'selesai') {
             return true;
         }
 
-        $tanggalSelesaiRaw = trim((string)($seleksi['tanggal_selesai'] ?? ''));
+        $tanggalSelesaiRaw = trim((string) ($seleksi['tanggal_selesai'] ?? ''));
         if ($tanggalSelesaiRaw === '') {
             return false;
         }
@@ -250,7 +249,7 @@ class PpdbController extends Controller
         }
 
         $this->setFlash('error', $message);
-        $this->redirect($redirectUrl . '?seleksi_id=' . (int)$seleksiId);
+        $this->redirect($redirectUrl . '?seleksi_id=' . (int) $seleksiId);
         return false;
     }
 
@@ -263,7 +262,9 @@ class PpdbController extends Controller
     private function fetchTempEmailInboxForRecipient(string $recipientEmail): array
     {
         $recipientEmail = strtolower(trim($recipientEmail));
-        $tempEmailApiUrl = (string)($_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api');
+        $tempEmailApiUrl = (string) (
+            $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
+        );
         $apiBase = rtrim($tempEmailApiUrl, '/');
         $result = [
             'success' => false,
@@ -304,7 +305,7 @@ class PpdbController extends Controller
                 break;
             }
 
-            $decoded = json_decode((string)$raw, true);
+            $decoded = json_decode((string) $raw, true);
             if (
                 !is_array($decoded)
                 || empty($decoded['success'])
@@ -316,7 +317,7 @@ class PpdbController extends Controller
             }
 
             $data = $decoded['data'];
-            $totalPages = max(1, (int)($data['total_pages'] ?? 1));
+            $totalPages = max(1, (int) ($data['total_pages'] ?? 1));
             $messages = $data['messages'] ?? [];
             if (!is_array($messages)) {
                 $messages = [];
@@ -327,7 +328,7 @@ class PpdbController extends Controller
                     continue;
                 }
 
-                $toEmail = strtolower(trim((string)($message['to_email'] ?? '')));
+                $toEmail = strtolower(trim((string) ($message['to_email'] ?? '')));
                 if ($toEmail !== $recipientEmail) {
                     continue;
                 }
@@ -345,8 +346,8 @@ class PpdbController extends Controller
 
         if (!empty($result['messages'])) {
             usort($result['messages'], static function (array $a, array $b): int {
-                $aTs = strtotime((string)($a['created_at'] ?? '')) ?: 0;
-                $bTs = strtotime((string)($b['created_at'] ?? '')) ?: 0;
+                $aTs = strtotime((string) ($a['created_at'] ?? '')) ?: 0;
+                $bTs = strtotime((string) ($b['created_at'] ?? '')) ?: 0;
                 return $bTs <=> $aTs;
             });
             $result['success'] = true;
@@ -390,7 +391,7 @@ class PpdbController extends Controller
             return false;
         }
 
-        $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+        $activeSeleksiId = (int) ($activeSeleksi['id'] ?? 0);
         if ($requestedSeleksiId > 0 && $requestedSeleksiId !== $activeSeleksiId) {
             if ($jsonResponse) {
                 http_response_code(403);
@@ -440,8 +441,8 @@ class PpdbController extends Controller
         }
 
         $calonSeleksi = $this->calonModel->getSeleksiByCalonId($calonId);
-        $calonSeleksiId = (int)($calonSeleksi['id'] ?? 0);
-        $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+        $calonSeleksiId = (int) ($calonSeleksi['id'] ?? 0);
+        $activeSeleksiId = (int) ($activeSeleksi['id'] ?? 0);
 
         if ($calonSeleksiId <= 0 || $calonSeleksiId !== $activeSeleksiId) {
             if ($jsonResponse) {
@@ -522,14 +523,14 @@ class PpdbController extends Controller
         if (!$registrationOpen) {
             if ($seleksiAktifByStatus) {
                 $tanggalMulaiLabel = !empty($seleksiAktifByStatus['tanggal_mulai'])
-                    ? date('d M Y', strtotime((string)$seleksiAktifByStatus['tanggal_mulai']))
+                    ? date('d M Y', strtotime((string) $seleksiAktifByStatus['tanggal_mulai']))
                     : '-';
                 $tanggalSelesaiLabel = !empty($seleksiAktifByStatus['tanggal_selesai'])
-                    ? date('d M Y', strtotime((string)$seleksiAktifByStatus['tanggal_selesai']))
+                    ? date('d M Y', strtotime((string) $seleksiAktifByStatus['tanggal_selesai']))
                     : '-';
 
                 $today = date('Y-m-d');
-                $tanggalMulai = (string)($seleksiAktifByStatus['tanggal_mulai'] ?? '');
+                $tanggalMulai = (string) ($seleksiAktifByStatus['tanggal_mulai'] ?? '');
                 if ($tanggalMulai !== '' && $today < $tanggalMulai) {
                     $registrationInfoMessage = 'Periode seleksi aktif belum dibuka. '
                         . 'Pendaftaran dibuka pada ' . $tanggalMulaiLabel . '.';
@@ -545,7 +546,7 @@ class PpdbController extends Controller
         }
 
         $tahunAjaran = [];
-        $tahunAjaranId = (int)($infoSeleksi['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($infoSeleksi['tahun_ajaran_id'] ?? 0);
         if ($tahunAjaranId > 0) {
             $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
         }
@@ -553,8 +554,8 @@ class PpdbController extends Controller
         // Koordinat sekolah untuk marker peta domisili
         $pengaturanModel = new PengaturanModel();
         $allSettings = $pengaturanModel->getAllPengaturan();
-        $sekolahLat  = (float)($allSettings['latitude_sekolah'] ?? 0);
-        $sekolahLon  = (float)($allSettings['longitude_sekolah'] ?? 0);
+        $sekolahLat = (float) ($allSettings['latitude_sekolah'] ?? 0);
+        $sekolahLon = (float) ($allSettings['longitude_sekolah'] ?? 0);
         $sekolahNama = $allSettings['nama_sekolah'] ?? 'Sekolah';
 
         $this->view('ppdb/register', [
@@ -593,7 +594,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $tahunAjaranId = (int)($seleksiAktif['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($seleksiAktif['tahun_ajaran_id'] ?? 0);
         if ($tahunAjaranId <= 0) {
             $this->jsonError(
                 'Konfigurasi periode PPDB belum lengkap (tahun ajaran tidak valid)',
@@ -645,7 +646,7 @@ class PpdbController extends Controller
             if (!is_numeric($latDomisiliRaw)) {
                 $errors['lat_domisili'] = 'Format latitude domisili tidak valid';
             } else {
-                $latDomisili = (float)$latDomisiliRaw;
+                $latDomisili = (float) $latDomisiliRaw;
                 if ($latDomisili < -90 || $latDomisili > 90) {
                     $errors['lat_domisili'] = 'Latitude domisili harus di antara -90 sampai 90';
                 }
@@ -656,7 +657,7 @@ class PpdbController extends Controller
             if (!is_numeric($lonDomisiliRaw)) {
                 $errors['lon_domisili'] = 'Format longitude domisili tidak valid';
             } else {
-                $lonDomisili = (float)$lonDomisiliRaw;
+                $lonDomisili = (float) $lonDomisiliRaw;
                 if ($lonDomisili < -180 || $lonDomisili > 180) {
                     $errors['lon_domisili'] = 'Longitude domisili harus di antara -180 sampai 180';
                 }
@@ -788,9 +789,9 @@ class PpdbController extends Controller
 
         return sprintf(
             'Periode pendaftaran berikut adalah %s, dibuka mulai %s hingga %s.',
-            (string)$nextSeleksi['nama'],
-            date('d M Y', strtotime((string)$nextSeleksi['tanggal_mulai'])),
-            date('d M Y', strtotime((string)$nextSeleksi['tanggal_selesai']))
+            (string) $nextSeleksi['nama'],
+            date('d M Y', strtotime((string) $nextSeleksi['tanggal_mulai'])),
+            date('d M Y', strtotime((string) $nextSeleksi['tanggal_selesai']))
         );
     }
 
@@ -808,27 +809,27 @@ class PpdbController extends Controller
     private function resolveSeleksiIdForCalon(int $calonId): int
     {
         $calon = $this->calonModel->findById($calonId);
-        $tahunAjaranId = (int)($calon['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($calon['tahun_ajaran_id'] ?? 0);
 
         $activeGlobal = $this->seleksiModel->getActiveGlobal();
         if ($activeGlobal && !empty($activeGlobal['id'])) {
-            return (int)$activeGlobal['id'];
+            return (int) $activeGlobal['id'];
         }
 
         $currentOrLatest = $this->seleksiModel->getCurrentOrLatest();
         if ($currentOrLatest && !empty($currentOrLatest['id'])) {
-            return (int)$currentOrLatest['id'];
+            return (int) $currentOrLatest['id'];
         }
 
         if ($tahunAjaranId > 0) {
             $activeByTahun = $this->seleksiModel->getActive($tahunAjaranId);
             if ($activeByTahun && !empty($activeByTahun['id'])) {
-                return (int)$activeByTahun['id'];
+                return (int) $activeByTahun['id'];
             }
 
             $listByTahun = $this->seleksiModel->getByTahunAjaran($tahunAjaranId);
             if (!empty($listByTahun[0]['id'])) {
-                return (int)$listByTahun[0]['id'];
+                return (int) $listByTahun[0]['id'];
             }
         }
 
@@ -890,7 +891,7 @@ class PpdbController extends Controller
         if (!$calon || !password_verify($password, $calon['password'])) {
             if ($this->isAjaxRequest()) {
                 $this->jsonError('Email atau password salah', 401, [
-                    'email' => 'Email atau password tidak sesuai'
+                    'email' => 'Email atau password tidak sesuai',
                 ]);
             } else {
                 $this->setFlash('error', 'Email atau password salah');
@@ -903,7 +904,7 @@ class PpdbController extends Controller
         if (empty($calon['email_verified_at'])) {
             if ($this->isAjaxRequest()) {
                 $this->jsonError('Email belum diverifikasi', 403, [
-                    'email' => 'Silakan verifikasi email Anda terlebih dahulu'
+                    'email' => 'Silakan verifikasi email Anda terlebih dahulu',
                 ]);
             } else {
                 $this->setFlash('error', 'Email Anda belum diverifikasi. Silakan cek inbox email.');
@@ -933,7 +934,7 @@ class PpdbController extends Controller
         // Cek apakah ada intended redirect (mis. dari /ppdb/offer/{token})
         $redirectUrl = '/ppdb/dashboard';
         if (!empty($_SESSION['ppdb_post_login_redirect'])) {
-            $pending = (string)$_SESSION['ppdb_post_login_redirect'];
+            $pending = (string) $_SESSION['ppdb_post_login_redirect'];
             // Hanya izinkan redirect ke URL internal /ppdb/* untuk mencegah open redirect
             if (str_starts_with($pending, '/ppdb/offer/')) {
                 $redirectUrl = $pending;
@@ -950,7 +951,7 @@ class PpdbController extends Controller
                     'id' => $_SESSION['user']['id'],
                     'email' => $_SESSION['user']['email'],
                     'nama_lengkap' => $_SESSION['user']['nama_lengkap'],
-                ]
+                ],
             ]);
         } else {
             $this->redirect($redirectUrl);
@@ -991,7 +992,7 @@ class PpdbController extends Controller
             if (!empty($calon['email_verified_at'])) {
                 // Sinkronisasi data lama: email sudah verified tetapi status masih draft.
                 if (($calon['status'] ?? '') === 'draft') {
-                    $this->calonModel->updateStatus((int)$calon['id'], 'lengkap');
+                    $this->calonModel->updateStatus((int) $calon['id'], 'lengkap');
                 }
 
                 $this->view('ppdb/verify-success', [
@@ -1060,7 +1061,7 @@ class PpdbController extends Controller
 
         $pengaturanModel = new PengaturanModel();
         $settingKey = 'ppdb_offer_token_' . $token;
-        $raw = (string)$pengaturanModel->getValue($settingKey, '');
+        $raw = (string) $pengaturanModel->getValue($settingKey, '');
         if ($raw === '') {
             $this->view('ppdb/verify-failed', [
                 'title' => 'Penawaran Tidak Ditemukan',
@@ -1079,8 +1080,8 @@ class PpdbController extends Controller
         }
 
         // Pastikan calon yang login adalah penerima penawaran ini
-        $payloadCalonId = (int)($payload['calon_id'] ?? 0);
-        $sessionCalonId = (int)($_SESSION['user']['id'] ?? 0);
+        $payloadCalonId = (int) ($payload['calon_id'] ?? 0);
+        $sessionCalonId = (int) ($_SESSION['user']['id'] ?? 0);
         if ($payloadCalonId > 0 && $sessionCalonId !== $payloadCalonId) {
             $this->view('ppdb/verify-failed', [
                 'title' => 'Akses Ditolak',
@@ -1090,7 +1091,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $expiresAt = (string)($payload['expires_at'] ?? '');
+        $expiresAt = (string) ($payload['expires_at'] ?? '');
         if (
             $expiresAt !== ''
             && strtotime($expiresAt) !== false
@@ -1107,13 +1108,13 @@ class PpdbController extends Controller
             $this->view('ppdb/verify-success', [
                 'title' => 'Penawaran Sudah Diproses',
                 'message' => 'Link penawaran ini sudah pernah digunakan.',
-                'email' => (string)($payload['email'] ?? ''),
+                'email' => (string) ($payload['email'] ?? ''),
             ]);
             return;
         }
 
-        $targetSeleksiId = (int)($payload['target_seleksi_id'] ?? 0);
-        $sourceHasilId = (int)($payload['source_hasil_id'] ?? 0);
+        $targetSeleksiId = (int) ($payload['target_seleksi_id'] ?? 0);
+        $sourceHasilId = (int) ($payload['source_hasil_id'] ?? 0);
         if ($targetSeleksiId <= 0 || $sourceHasilId <= 0) {
             $this->view('ppdb/verify-failed', [
                 'title' => 'Penawaran Tidak Valid',
@@ -1146,18 +1147,18 @@ class PpdbController extends Controller
         $payload['result_status'] = !empty($duplicateResult['already_exists'])
             ? 'already_exists'
             : 'created';
-        $pengaturanModel->setValue($settingKey, (string)json_encode($payload));
+        $pengaturanModel->setValue($settingKey, (string) json_encode($payload));
 
         $message = !empty($duplicateResult['already_exists'])
             ? 'Data Anda sudah terdaftar pada seleksi '
-                . (string)($targetSeleksi['nama'] ?? '-') . '.'
+                . (string) ($targetSeleksi['nama'] ?? '-') . '.'
             : 'Nama Anda berhasil didaftarkan ke seleksi '
-                . (string)($targetSeleksi['nama'] ?? '-') . '.';
+                . (string) ($targetSeleksi['nama'] ?? '-') . '.';
 
         $this->view('ppdb/verify-success', [
             'title' => 'Penawaran Berhasil Diproses',
             'message' => $message,
-            'email' => (string)($payload['email'] ?? ''),
+            'email' => (string) ($payload['email'] ?? ''),
         ]);
     }
 
@@ -1188,12 +1189,12 @@ class PpdbController extends Controller
 
         // Daftar jenis berkas yang sudah diverifikasi (untuk disable di select)
         $verifiedJenis = array_column(
-            array_filter($berkas, fn($b) => ($b['status'] ?? '') === 'verified'),
+            array_filter($berkas, fn ($b) => ($b['status'] ?? '') === 'verified'),
             'jenis_berkas'
         );
         $berkasPrestasi = array_values(array_filter($berkas, function (array $row): bool {
             return in_array(
-                (string)($row['jenis_berkas'] ?? ''),
+                (string) ($row['jenis_berkas'] ?? ''),
                 self::JENIS_BERKAS_PRESTASI,
                 true
             );
@@ -1228,7 +1229,7 @@ class PpdbController extends Controller
             'desa_domisili',
         ];
         foreach ($requiredProfileFields as $field) {
-            $value = trim((string)($calon[$field] ?? ''));
+            $value = trim((string) ($calon[$field] ?? ''));
             if ($value === '') {
                 $missingProfileFields[] = $field;
             }
@@ -1267,36 +1268,36 @@ class PpdbController extends Controller
             return;
         }
 
-        $calonId = (int)($_SESSION['user']['id'] ?? 0);
-        $calon   = $this->calonModel->getWithTahunAjaran($calonId);
+        $calonId = (int) ($_SESSION['user']['id'] ?? 0);
+        $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
             $this->redirect('/ppdb/login');
             return;
         }
 
-        $berkas       = $this->berkasModel->getByCalonId($calonId);
+        $berkas = $this->berkasModel->getByCalonId($calonId);
         $berkasLengkap = $this->berkasModel->isLengkap($calonId);
         $verifiedJenis = array_column(
-            array_filter($berkas, fn($b) => ($b['status'] ?? '') === 'verified'),
+            array_filter($berkas, fn ($b) => ($b['status'] ?? '') === 'verified'),
             'jenis_berkas'
         );
         $berkasPrestasi = array_values(array_filter($berkas, function (array $row): bool {
             return in_array(
-                (string)($row['jenis_berkas'] ?? ''),
+                (string) ($row['jenis_berkas'] ?? ''),
                 self::JENIS_BERKAS_PRESTASI,
                 true
             );
         }));
 
         $this->view('ppdb/dokumen', [
-            'title'              => 'Dokumen Persyaratan',
-            'calon'              => $calon,
-            'berkas'             => $berkas,
-            'berkasLengkap'      => $berkasLengkap,
-            'verifiedJenis'      => $verifiedJenis,
-            'berkasPrestasi'     => $berkasPrestasi,
+            'title' => 'Dokumen Persyaratan',
+            'calon' => $calon,
+            'berkas' => $berkas,
+            'berkasLengkap' => $berkasLengkap,
+            'verifiedJenis' => $verifiedJenis,
+            'berkasPrestasi' => $berkasPrestasi,
             'jenisBerkasPrestasi' => self::JENIS_BERKAS_PRESTASI,
-            'breadcrumbs'        => [
+            'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/ppdb/dashboard')],
                 ['label' => 'Dokumen Persyaratan', 'url' => null],
             ],
@@ -1314,7 +1315,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        $calonId = (int) ($_SESSION['user']['id'] ?? 0);
         if ($calonId <= 0) {
             $this->redirect('/ppdb/login');
             return;
@@ -1327,7 +1328,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $recipientEmail = trim((string)($calon['email'] ?? ''));
+        $recipientEmail = trim((string) ($calon['email'] ?? ''));
         $inboxResult = $this->fetchTempEmailInboxForRecipient($recipientEmail);
 
         $this->view('ppdb/tempemail-inbox', [
@@ -1335,10 +1336,10 @@ class PpdbController extends Controller
             'calon' => $calon,
             'recipientEmail' => $recipientEmail,
             'messages' => $inboxResult['messages'] ?? [],
-            'inboxError' => (string)($inboxResult['error'] ?? ''),
-            'inboxApiBaseUrl' => (string)($inboxResult['base_url'] ?? ''),
-            'pagesFetched' => (int)($inboxResult['pages_fetched'] ?? 0),
-            'totalPages' => (int)($inboxResult['total_pages'] ?? 0),
+            'inboxError' => (string) ($inboxResult['error'] ?? ''),
+            'inboxApiBaseUrl' => (string) ($inboxResult['base_url'] ?? ''),
+            'pagesFetched' => (int) ($inboxResult['pages_fetched'] ?? 0),
+            'totalPages' => (int) ($inboxResult['total_pages'] ?? 0),
             'breadcrumbs' => [
                 ['label' => 'Dashboard PPDB', 'url' => '/ppdb/dashboard'],
                 ['label' => 'Inbox Email', 'url' => null],
@@ -1360,7 +1361,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        $calonId = (int) ($_SESSION['user']['id'] ?? 0);
         $calon = $this->calonModel->findById($calonId);
         if (!$calon) {
             http_response_code(403);
@@ -1368,8 +1369,8 @@ class PpdbController extends Controller
             return;
         }
 
-        $recipientEmail = strtolower(trim((string)($calon['email'] ?? '')));
-        $msgId = trim((string)($_GET['id'] ?? ''));
+        $recipientEmail = strtolower(trim((string) ($calon['email'] ?? '')));
+        $msgId = trim((string) ($_GET['id'] ?? ''));
 
         if ($msgId === '' || !preg_match('/^[a-zA-Z0-9_\-]+$/', $msgId)) {
             http_response_code(400);
@@ -1377,7 +1378,9 @@ class PpdbController extends Controller
             return;
         }
 
-        $tempEmailApiUrl = (string)($_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api');
+        $tempEmailApiUrl = (string) (
+            $_ENV['TEMPEMAIL_API_URL'] ?? 'https://192.168.0.100:8901/api'
+        );
         $apiBase = rtrim($tempEmailApiUrl, '/');
         $url = $apiBase . '/messages/' . $msgId;
 
@@ -1404,7 +1407,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $decoded = json_decode((string)$raw, true);
+        $decoded = json_decode((string) $raw, true);
         if (!is_array($decoded)) {
             http_response_code(502);
             echo json_encode([
@@ -1426,7 +1429,7 @@ class PpdbController extends Controller
         }
 
         // Validasi kepemilikan — pastikan pesan ini milik calon yang sedang login
-        $msgToEmail = strtolower(trim((string)($message['to_email'] ?? '')));
+        $msgToEmail = strtolower(trim((string) ($message['to_email'] ?? '')));
         if ($msgToEmail !== $recipientEmail) {
             http_response_code(403);
             echo json_encode([
@@ -1440,17 +1443,17 @@ class PpdbController extends Controller
         echo json_encode([
             'success' => true,
             'data' => [
-                'id'         => (string)($message['id'] ?? ''),
-                'subject'    => (string)($message['subject'] ?? '(Tidak ada subjek)'),
-                'from_email' => (string)($message['from_email'] ?? '-'),
-                'to_email'   => (string)($message['to_email'] ?? '-'),
-                'created_at' => (string)($message['created_at'] ?? '-'),
-                'is_read'    => (int)($message['is_read'] ?? 0),
-                'body_html'  => (string)($message['body_html']
+                'id' => (string) ($message['id'] ?? ''),
+                'subject' => (string) ($message['subject'] ?? '(Tidak ada subjek)'),
+                'from_email' => (string) ($message['from_email'] ?? '-'),
+                'to_email' => (string) ($message['to_email'] ?? '-'),
+                'created_at' => (string) ($message['created_at'] ?? '-'),
+                'is_read' => (int) ($message['is_read'] ?? 0),
+                'body_html' => (string) ($message['body_html']
                     ?? $message['html']
                     ?? $message['body']
                     ?? ''),
-                'body_text'  => (string)($message['body_text']
+                'body_text' => (string) ($message['body_text']
                     ?? $message['text']
                     ?? $message['plain']
                     ?? ''),
@@ -1471,7 +1474,7 @@ class PpdbController extends Controller
 
         $this->validateCsrf();
 
-        $calonId = (int)($_SESSION['user']['id'] ?? 0);
+        $calonId = (int) ($_SESSION['user']['id'] ?? 0);
         if ($calonId <= 0) {
             $this->setFlash('error', 'Sesi calon tidak valid. Silakan login ulang.');
             $this->redirect('/ppdb/login');
@@ -1489,7 +1492,7 @@ class PpdbController extends Controller
             $calonForCheck = $this->calonModel->findById($calonId);
             $stillMissing = false;
             foreach ($requiredProfileFields as $f) {
-                if (trim((string)($calonForCheck[$f] ?? '')) === '') {
+                if (trim((string) ($calonForCheck[$f] ?? '')) === '') {
                     $stillMissing = true;
                     break;
                 }
@@ -1516,7 +1519,7 @@ class PpdbController extends Controller
                     $hasAcceptedOffer = $this->hasilModel
                         ->getOtherSeleksiResultForCalon(
                             $calonId,
-                            (int)$currentSeleksi['id']
+                            (int) $currentSeleksi['id']
                         ) !== false;
                 }
             }
@@ -1557,13 +1560,13 @@ class PpdbController extends Controller
         $errors = [];
 
         foreach ($allowedFields as $field) {
-            $incomingValue = trim((string)$this->getPost($field, ''));
+            $incomingValue = trim((string) $this->getPost($field, ''));
             if ($incomingValue === '') {
                 continue;
             }
 
             // Untuk field yang sudah terisi, hanya update jika nilai berbeda
-            $currentValue = trim((string)($calon[$field] ?? ''));
+            $currentValue = trim((string) ($calon[$field] ?? ''));
             if ($currentValue === $incomingValue) {
                 continue;
             }
@@ -1585,11 +1588,11 @@ class PpdbController extends Controller
 
         // tempat_lahir mengikuti desa_lahir (baru dikirim atau sudah ada di DB)
         $desaLahirForTempat = trim(
-            (string)($updates['desa_lahir'] ?? ($calon['desa_lahir'] ?? ''))
+            (string) ($updates['desa_lahir'] ?? ($calon['desa_lahir'] ?? ''))
         );
         if ($desaLahirForTempat !== '') {
             $desaChanged = isset($updates['desa_lahir']);
-            $tempatEmpty = trim((string)($calon['tempat_lahir'] ?? '')) === '';
+            $tempatEmpty = trim((string) ($calon['tempat_lahir'] ?? '')) === '';
             if ($desaChanged || $tempatEmpty) {
                 $updates['tempat_lahir'] = $desaLahirForTempat;
             }
@@ -1668,7 +1671,7 @@ class PpdbController extends Controller
 
         // Deteksi MIME dari isi file (bukan dari header yang dikirim client)
         $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $detectedMime = (string)$finfo->file($file['tmp_name']);
+        $detectedMime = (string) $finfo->file($file['tmp_name']);
 
         // Validasi file — pas_foto hanya PNG, max 10MB; yang lain PDF/JPG/PNG, max 5MB
         if ($jenisBerkas === 'pas_foto') {
@@ -1815,7 +1818,7 @@ class PpdbController extends Controller
         }
 
         $tahunAjaran = [];
-        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id'] ?? 0);
         if ($tahunAjaranId > 0) {
             $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
         }
@@ -1834,17 +1837,17 @@ class PpdbController extends Controller
                     $otherResult = $this->hasilModel
                         ->getOtherSeleksiResultForCalon($calonId, $seleksi['id']);
                     if ($otherResult) {
-                        $offerTargetSeleksiName = (string)($otherResult['seleksi_nama'] ?? '');
+                        $offerTargetSeleksiName = (string) ($otherResult['seleksi_nama'] ?? '');
                     } else {
                         // Belum accept offer — cek apakah ada pending offer token
                         $pengaturanModel = new PengaturanModel();
                         $pendingOffer = $pengaturanModel->getPendingOfferByCalon($calonId);
                         if ($pendingOffer) {
-                            $targetSeleksiId = (int)($pendingOffer['target_seleksi_id'] ?? 0);
+                            $targetSeleksiId = (int) ($pendingOffer['target_seleksi_id'] ?? 0);
                             if ($targetSeleksiId > 0) {
                                 $targetSeleksi = $this->seleksiModel->findById($targetSeleksiId);
                                 if ($targetSeleksi) {
-                                    $offerTargetSeleksiName = (string)(
+                                    $offerTargetSeleksiName = (string) (
                                         $targetSeleksi['nama'] ?? ''
                                     );
                                     $offerIsPending = true;
@@ -1904,7 +1907,7 @@ class PpdbController extends Controller
         $this->requireRole('admin');
         $this->validateCsrf();
 
-        $calonId = (int)$id;
+        $calonId = (int) $id;
         if ($calonId <= 0) {
             $this->setFlash('error', 'ID calon tidak valid');
             $this->redirect('/admin/ppdb/calon-siswa');
@@ -1926,16 +1929,16 @@ class PpdbController extends Controller
         $_SESSION['user_id'] = $calonId;
         $_SESSION['last_activity'] = time();
         $_SESSION['user'] = [
-            'id'             => $calonId,
-            'email'          => $calon['email'],
-            'nama_lengkap'   => $calon['nama_lengkap'],
-            'role'           => 'calon_siswa',
-            'is_calon'       => true,
+            'id' => $calonId,
+            'email' => $calon['email'],
+            'nama_lengkap' => $calon['nama_lengkap'],
+            'role' => 'calon_siswa',
+            'is_calon' => true,
             'tahun_ajaran_id' => $calon['tahun_ajaran_id'],
         ];
         // Simpan info impersonasi agar bisa kembali ke admin
         $_SESSION['impersonating_as_calon'] = true;
-        $_SESSION['impersonator_admin']      = $adminSession;
+        $_SESSION['impersonator_admin'] = $adminSession;
 
         activity_log('Admin Login As Calon', 'calon_siswa', $calonId, 'impersonate');
 
@@ -1958,8 +1961,8 @@ class PpdbController extends Controller
         $adminData = $_SESSION['impersonator_admin'];
 
         session_regenerate_id(true);
-        $_SESSION['user']          = $adminData;
-        $_SESSION['user_id']       = $adminData['id'];
+        $_SESSION['user'] = $adminData;
+        $_SESSION['user_id'] = $adminData['id'];
         $_SESSION['last_activity'] = time();
         unset($_SESSION['impersonating_as_calon'], $_SESSION['impersonator_admin']);
 
@@ -1988,7 +1991,7 @@ class PpdbController extends Controller
             'success' => true,
             'token' => $_SESSION['csrf_token'],
             'session_id' => session_id(),
-            'timestamp' => date('Y-m-d H:i:s.u')
+            'timestamp' => date('Y-m-d H:i:s.u'),
         ]));
     }
 
@@ -2018,9 +2021,9 @@ class PpdbController extends Controller
 
         $seleksiList = [$seleksi];
 
-        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
-        $tanggalMulai = (string)($seleksi['tanggal_mulai'] ?? '');
-        $tanggalSelesai = (string)($seleksi['tanggal_selesai'] ?? '');
+        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id'] ?? 0);
+        $tanggalMulai = (string) ($seleksi['tanggal_mulai'] ?? '');
+        $tanggalSelesai = (string) ($seleksi['tanggal_selesai'] ?? '');
         $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
 
         // Get analytics data
@@ -2146,8 +2149,8 @@ class PpdbController extends Controller
         // Koordinat sekolah dari pengaturan
         $pengaturanModel = new PengaturanModel();
         $allSettings = $pengaturanModel->getAllPengaturan();
-        $sekolahLat  = (float)($allSettings['latitude_sekolah'] ?? 0);
-        $sekolahLon  = (float)($allSettings['longitude_sekolah'] ?? 0);
+        $sekolahLat = (float) ($allSettings['latitude_sekolah'] ?? 0);
+        $sekolahLon = (float) ($allSettings['longitude_sekolah'] ?? 0);
         $sekolahNama = $allSettings['nama_sekolah'] ?? 'Sekolah';
 
         $this->view('admin/ppdb/dashboard', [
@@ -2162,8 +2165,8 @@ class PpdbController extends Controller
             'distribusiProvinsiDomisili' => $distribusiProvinsiDomisili,
             'distribusiKecamatanDomisili' => $distribusiKecamatanDomisili,
             'domisiliPoints' => $domisiliPoints,
-            'sekolahLat'  => $sekolahLat,
-            'sekolahLon'  => $sekolahLon,
+            'sekolahLat' => $sekolahLat,
+            'sekolahLon' => $sekolahLon,
             'sekolahNama' => $sekolahNama,
             'breadcrumbs' => [
                 ['label' => 'PPDB', 'url' => '/admin/ppdb/calon-siswa'],
@@ -2199,7 +2202,7 @@ class PpdbController extends Controller
                 return;
             }
 
-            $activeSeleksiId = (int)($activeSeleksi['id'] ?? 0);
+            $activeSeleksiId = (int) ($activeSeleksi['id'] ?? 0);
         }
 
         $allowedStatus = ['', 'draft', 'lengkap', 'seleksi', 'diterima', 'ditolak', 'aktif'];
@@ -2217,29 +2220,31 @@ class PpdbController extends Controller
             'login_filter' => '',
         ];
 
-        $resetFilters = ((string)$this->getQuery('reset', '0') === '1');
+        $resetFilters = ((string) $this->getQuery('reset', '0') === '1');
         if ($resetFilters) {
             unset($_SESSION['filters']['ppdb']['calon-siswa']);
         }
 
-        $hasIncomingFilter =
-            isset($_GET['status']) ||
-            isset($_GET['seleksi_id']) ||
-            isset($_GET['search']) ||
-            isset($_GET['jenis_berkas_pending']) ||
-            isset($_GET['berkas_filter']) ||
-            isset($_GET['email_filter']) ||
-            isset($_GET['login_filter']);
+        $hasIncomingFilter
+            = isset($_GET['status'])
+            || isset($_GET['seleksi_id'])
+            || isset($_GET['search'])
+            || isset($_GET['jenis_berkas_pending'])
+            || isset($_GET['berkas_filter'])
+            || isset($_GET['email_filter'])
+            || isset($_GET['login_filter']);
 
         if ($hasIncomingFilter) {
             $incoming = [
-                'status' => trim((string)$this->getQuery('status', '')),
-                'seleksi_id' => max(0, (int)$this->getQuery('seleksi_id', 0)),
-                'search' => trim((string)$this->getQuery('search', '')),
-                'jenis_berkas_pending' => trim((string)$this->getQuery('jenis_berkas_pending', '')),
-                'berkas_filter' => trim((string)$this->getQuery('berkas_filter', '')),
-                'email_filter' => trim((string)$this->getQuery('email_filter', '')),
-                'login_filter' => trim((string)$this->getQuery('login_filter', '')),
+                'status' => trim((string) $this->getQuery('status', '')),
+                'seleksi_id' => max(0, (int) $this->getQuery('seleksi_id', 0)),
+                'search' => trim((string) $this->getQuery('search', '')),
+                'jenis_berkas_pending' => trim(
+                    (string) $this->getQuery('jenis_berkas_pending', '')
+                ),
+                'berkas_filter' => trim((string) $this->getQuery('berkas_filter', '')),
+                'email_filter' => trim((string) $this->getQuery('email_filter', '')),
+                'login_filter' => trim((string) $this->getQuery('login_filter', '')),
             ];
 
             if (!in_array($incoming['status'], $allowedStatus, true)) {
@@ -2264,13 +2269,13 @@ class PpdbController extends Controller
         } else {
             $stored = $_SESSION['filters']['ppdb']['calon-siswa'] ?? $defaultFilters;
             $filters = [
-                'status' => trim((string)($stored['status'] ?? '')),
-                'seleksi_id' => max(0, (int)($stored['seleksi_id'] ?? 0)),
-                'search' => trim((string)($stored['search'] ?? '')),
-                'jenis_berkas_pending' => trim((string)($stored['jenis_berkas_pending'] ?? '')),
-                'berkas_filter' => trim((string)($stored['berkas_filter'] ?? '')),
-                'email_filter' => trim((string)($stored['email_filter'] ?? '')),
-                'login_filter' => trim((string)($stored['login_filter'] ?? '')),
+                'status' => trim((string) ($stored['status'] ?? '')),
+                'seleksi_id' => max(0, (int) ($stored['seleksi_id'] ?? 0)),
+                'search' => trim((string) ($stored['search'] ?? '')),
+                'jenis_berkas_pending' => trim((string) ($stored['jenis_berkas_pending'] ?? '')),
+                'berkas_filter' => trim((string) ($stored['berkas_filter'] ?? '')),
+                'email_filter' => trim((string) ($stored['email_filter'] ?? '')),
+                'login_filter' => trim((string) ($stored['login_filter'] ?? '')),
             ];
 
             if (!in_array($filters['status'], $allowedStatus, true)) {
@@ -2292,15 +2297,15 @@ class PpdbController extends Controller
         }
 
         // Get filter params (from incoming or session)
-        $status               = $filters['status'];
-        $seleksiId            = $filters['seleksi_id'];
-        $search               = $filters['search'];
+        $status = $filters['status'];
+        $seleksiId = $filters['seleksi_id'];
+        $search = $filters['search'];
         $jenisBerkasNotVerify = $filters['jenis_berkas_pending'];
-        $berkasFilter         = $filters['berkas_filter'];
-        $emailFilter          = $filters['email_filter'];
-        $loginFilter          = $filters['login_filter'];
-        $page                 = max(1, (int) $this->getQuery('page', 1));
-        $limit                = 25;
+        $berkasFilter = $filters['berkas_filter'];
+        $emailFilter = $filters['email_filter'];
+        $loginFilter = $filters['login_filter'];
+        $page = max(1, (int) $this->getQuery('page', 1));
+        $limit = 25;
 
         // Data
         $result = $this->calonModel->paginateWithSeleksi(
@@ -2315,8 +2320,8 @@ class PpdbController extends Controller
             $emailFilter,
             $loginFilter
         );
-        $calon      = $result['data'] ?? [];
-        $total      = $result['total'] ?? 0;
+        $calon = $result['data'] ?? [];
+        $total = $result['total'] ?? 0;
         $totalPages = $result['last_page'] ?? 1;
 
         // Daftar periode seleksi lintas tahun ajaran
@@ -2337,23 +2342,23 @@ class PpdbController extends Controller
         ];
 
         $this->view('ppdb/admin-list-calon', [
-            'title'                => 'Data Pendaftar PPDB',
-            'calon'                => $calon,
-            'total'                => $total,
-            'page'                 => $page,
-            'limit'                => $limit,
-            'totalPages'           => $totalPages,
-            'status'               => $status,
-            'seleksiId'            => $seleksiId,
-            'search'               => $search,
+            'title' => 'Data Pendaftar PPDB',
+            'calon' => $calon,
+            'total' => $total,
+            'page' => $page,
+            'limit' => $limit,
+            'totalPages' => $totalPages,
+            'status' => $status,
+            'seleksiId' => $seleksiId,
+            'search' => $search,
             'jenisBerkasNotVerify' => $jenisBerkasNotVerify,
-            'berkasFilter'         => $berkasFilter,
-            'emailFilter'          => $emailFilter,
-            'loginFilter'          => $loginFilter,
-            'seleksiList'          => $seleksiList,
-            'isAdminPpdb'          => $isAdminPpdb,
-            'statusOptions'        => $statusOptions,
-            'breadcrumbs'          => [
+            'berkasFilter' => $berkasFilter,
+            'emailFilter' => $emailFilter,
+            'loginFilter' => $loginFilter,
+            'seleksiList' => $seleksiList,
+            'isAdminPpdb' => $isAdminPpdb,
+            'statusOptions' => $statusOptions,
+            'breadcrumbs' => [
                 ['label' => 'PPDB', 'url' => '/admin/ppdb'],
                 ['label' => 'Data Pendaftar', 'url' => null],
             ],
@@ -2378,25 +2383,25 @@ class PpdbController extends Controller
             'has_belum_input' => 0,
         ];
 
-        $resetFilters = ((string)$this->getQuery('reset', '0') === '1');
+        $resetFilters = ((string) $this->getQuery('reset', '0') === '1');
         if ($resetFilters) {
             unset($_SESSION['filters']['ppdb']['nilai']);
         }
 
-        $hasIncomingFilter =
-            isset($_GET['seleksi_id']) ||
-            isset($_GET['search']) ||
-            isset($_GET['status']) ||
-            isset($_GET['has_prestasi']) ||
-            isset($_GET['has_belum_input']);
+        $hasIncomingFilter
+            = isset($_GET['seleksi_id'])
+            || isset($_GET['search'])
+            || isset($_GET['status'])
+            || isset($_GET['has_prestasi'])
+            || isset($_GET['has_belum_input']);
 
         if ($hasIncomingFilter) {
             $incoming = [
-                'seleksi_id' => max(0, (int)$this->getQuery('seleksi_id', 0)),
-                'search' => trim((string)$this->getQuery('search', '')),
-                'status' => trim((string)$this->getQuery('status', '')),
-                'has_prestasi' => (int)$this->getQuery('has_prestasi', 0) === 1 ? 1 : 0,
-                'has_belum_input' => (int)$this->getQuery('has_belum_input', 0) === 1 ? 1 : 0,
+                'seleksi_id' => max(0, (int) $this->getQuery('seleksi_id', 0)),
+                'search' => trim((string) $this->getQuery('search', '')),
+                'status' => trim((string) $this->getQuery('status', '')),
+                'has_prestasi' => (int) $this->getQuery('has_prestasi', 0) === 1 ? 1 : 0,
+                'has_belum_input' => (int) $this->getQuery('has_belum_input', 0) === 1 ? 1 : 0,
             ];
 
             if (!in_array($incoming['status'], $allowedStatus, true)) {
@@ -2408,11 +2413,11 @@ class PpdbController extends Controller
         } else {
             $stored = $_SESSION['filters']['ppdb']['nilai'] ?? $defaultFilters;
             $filters = [
-                'seleksi_id' => max(0, (int)($stored['seleksi_id'] ?? 0)),
-                'search' => trim((string)($stored['search'] ?? '')),
-                'status' => trim((string)($stored['status'] ?? '')),
-                'has_prestasi' => ((int)($stored['has_prestasi'] ?? 0) === 1) ? 1 : 0,
-                'has_belum_input' => ((int)($stored['has_belum_input'] ?? 0) === 1) ? 1 : 0,
+                'seleksi_id' => max(0, (int) ($stored['seleksi_id'] ?? 0)),
+                'search' => trim((string) ($stored['search'] ?? '')),
+                'status' => trim((string) ($stored['status'] ?? '')),
+                'has_prestasi' => ((int) ($stored['has_prestasi'] ?? 0) === 1) ? 1 : 0,
+                'has_belum_input' => ((int) ($stored['has_belum_input'] ?? 0) === 1) ? 1 : 0,
             ];
 
             if (!in_array($filters['status'], $allowedStatus, true)) {
@@ -2422,10 +2427,10 @@ class PpdbController extends Controller
 
         $search = $filters['search'];
         $status = $filters['status'];
-        $hasPrestasi = ((int)$filters['has_prestasi'] === 1);
-        $hasBelumInput = ((int)$filters['has_belum_input'] === 1);
-        $selectedSeleksiId = max(0, (int)($filters['seleksi_id'] ?? 0));
-        $page = max(1, (int)$this->getQuery('page', 1));
+        $hasPrestasi = ((int) $filters['has_prestasi'] === 1);
+        $hasBelumInput = ((int) $filters['has_belum_input'] === 1);
+        $selectedSeleksiId = max(0, (int) ($filters['seleksi_id'] ?? 0));
+        $page = max(1, (int) $this->getQuery('page', 1));
         $limit = 25;
 
         $activeSeleksi = $this->seleksiModel->getCurrentRegistrationPeriodGlobal();
@@ -2442,9 +2447,9 @@ class PpdbController extends Controller
 
         if ($selectedSeleksiId <= 0) {
             if (!empty($activeSeleksi['id'])) {
-                $selectedSeleksiId = (int)$activeSeleksi['id'];
+                $selectedSeleksiId = (int) $activeSeleksi['id'];
             } elseif (!empty($seleksiList[0]['id'])) {
-                $selectedSeleksiId = (int)$seleksiList[0]['id'];
+                $selectedSeleksiId = (int) $seleksiList[0]['id'];
             }
         }
 
@@ -2460,19 +2465,19 @@ class PpdbController extends Controller
             return;
         }
 
-        $selectedSeleksiId = (int)($seleksi['id'] ?? 0);
+        $selectedSeleksiId = (int) ($seleksi['id'] ?? 0);
         $_SESSION['filters']['ppdb']['nilai']['seleksi_id'] = $selectedSeleksiId;
         $isSeleksiClosed = $this->isSeleksiClosedForNilai($seleksi);
 
         $tahunAjaran = [];
-        $tahunAjaranId = (int)($seleksi['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id'] ?? 0);
         if ($tahunAjaranId > 0) {
             $tahunAjaran = $this->tahunAjaranModel->findById($tahunAjaranId) ?: [];
         }
 
-        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int)$seleksi['id']);
+        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int) $seleksi['id']);
         $result = $this->nilaiCalonModel->getListWithCalon(
-            (int)$seleksi['id'],
+            (int) $seleksi['id'],
             $page,
             $limit,
             $search,
@@ -2481,7 +2486,7 @@ class PpdbController extends Controller
             $hasBelumInput
         );
         $belumInputResult = $this->nilaiCalonModel->getListWithCalon(
-            (int)$seleksi['id'],
+            (int) $seleksi['id'],
             1,
             1,
             $search,
@@ -2489,7 +2494,7 @@ class PpdbController extends Controller
             $hasPrestasi,
             true
         );
-        $totalBelumInput = (int)($belumInputResult['total'] ?? 0);
+        $totalBelumInput = (int) ($belumInputResult['total'] ?? 0);
         $statusOptions = [
             '' => 'Semua Status',
             'draft' => 'Draft',
@@ -2536,7 +2541,7 @@ class PpdbController extends Controller
 
         $search = trim($this->getQuery('search', ''));
 
-        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
+        $seleksiId = (int) $this->getQuery('seleksi_id', 0);
         $seleksi = $this->enforcePanitiaActiveSeleksiAccess($seleksiId);
         if (!$seleksi) {
             $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
@@ -2544,7 +2549,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $rows = $this->prestasiCalonModel->getBuktiPanelRows((int)$seleksi['id'], $search);
+        $rows = $this->prestasiCalonModel->getBuktiPanelRows((int) $seleksi['id'], $search);
         $master = $this->prestasiCalonModel->getMasterJenisPrestasi();
 
         $this->view('ppdb/admin-prestasi-panel', [
@@ -2574,14 +2579,14 @@ class PpdbController extends Controller
             return;
         }
 
-        $berkasId = (int)$this->getPost('berkas_id', 0);
-        $seleksiId = (int)$this->getPost('seleksi_id', 0);
-        $jenisPrestasi = trim((string)$this->getPost('jenis_prestasi', ''));
-        $tingkat = trim((string)$this->getPost('tingkat', ''));
-        $peringkat = trim((string)$this->getPost('peringkat', ''));
-        $poinPrestasi = (int)$this->getPost('poin_prestasi', -1);
-        $catatan = trim((string)$this->getPost('catatan_verifikasi', ''));
-        $tanggal = trim((string)$this->getPost('tanggal_pencapaian', ''));
+        $berkasId = (int) $this->getPost('berkas_id', 0);
+        $seleksiId = (int) $this->getPost('seleksi_id', 0);
+        $jenisPrestasi = trim((string) $this->getPost('jenis_prestasi', ''));
+        $tingkat = trim((string) $this->getPost('tingkat', ''));
+        $peringkat = trim((string) $this->getPost('peringkat', ''));
+        $poinPrestasi = (int) $this->getPost('poin_prestasi', -1);
+        $catatan = trim((string) $this->getPost('catatan_verifikasi', ''));
+        $tanggal = trim((string) $this->getPost('tanggal_pencapaian', ''));
 
         $tingkatValid = ['kabupaten', 'provinsi', 'nasional', 'internasional'];
         $peringkatValid = ['1st', '2nd', '3rd', 'peserta'];
@@ -2627,7 +2632,7 @@ class PpdbController extends Controller
             $peringkat,
             $poinPrestasi,
             $catatan,
-            (int)($auth['id'] ?? 0),
+            (int) ($auth['id'] ?? 0),
             $tanggal !== '' ? $tanggal : null
         );
 
@@ -2639,7 +2644,7 @@ class PpdbController extends Controller
 
         $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi($seleksiId);
 
-        $search = trim((string)$this->getPost('search', ''));
+        $search = trim((string) $this->getPost('search', ''));
         $redirectUrl = '/admin/ppdb/prestasi?seleksi_id=' . $seleksiId;
         if ($search !== '') {
             $redirectUrl .= '&search=' . urlencode($search);
@@ -2667,17 +2672,17 @@ class PpdbController extends Controller
             return;
         }
 
-        $calonId = (int)$id;
+        $calonId = (int) $id;
         if ($calonId <= 0) {
             http_response_code(400);
             exit(json_encode(['success' => false, 'message' => 'ID calon tidak valid']));
         }
 
         $input = $this->getAllPost();
-        $seleksiId = (int)($input['seleksi_id'] ?? 0);
-        $nilaiInternal = (float)($input['nilai_ujian_internal'] ?? -1);
-        $nilaiTka = (float)($input['nilai_tka'] ?? -1);
-        $nilaiRapor = (float)($input['nilai_rapor_8_9'] ?? -1);
+        $seleksiId = (int) ($input['seleksi_id'] ?? 0);
+        $nilaiInternal = (float) ($input['nilai_ujian_internal'] ?? -1);
+        $nilaiTka = (float) ($input['nilai_tka'] ?? -1);
+        $nilaiRapor = (float) ($input['nilai_rapor_8_9'] ?? -1);
 
         $errors = [];
         if ($seleksiId <= 0) {
@@ -2718,7 +2723,7 @@ class PpdbController extends Controller
                 'nilai_tka' => $nilaiTka,
                 'nilai_rapor_8_9' => $nilaiRapor,
             ],
-            (int)($authUser['id'] ?? 0)
+            (int) ($authUser['id'] ?? 0)
         );
 
         if (!$ok) {
@@ -2735,10 +2740,10 @@ class PpdbController extends Controller
                 'calon_id' => $calonId,
                 'seleksi_id' => $seleksiId,
                 'nilai_akhir_komposit' => isset($rankingData['nilai_akhir_komposit'])
-                    ? (float)$rankingData['nilai_akhir_komposit']
+                    ? (float) $rankingData['nilai_akhir_komposit']
                     : null,
                 'ranking_global' => isset($rankingData['ranking_global'])
-                    ? (int)$rankingData['ranking_global']
+                    ? (int) $rankingData['ranking_global']
                     : null,
             ],
         ]));
@@ -2754,10 +2759,10 @@ class PpdbController extends Controller
 
         $search = trim($this->getQuery('search', ''));
         $status = trim($this->getQuery('status', ''));
-        $hasPrestasi = (bool)(int)$this->getQuery('has_prestasi', 0);
-        $hasBelumInput = (bool)(int)$this->getQuery('has_belum_input', 0);
+        $hasPrestasi = (bool) (int) $this->getQuery('has_prestasi', 0);
+        $hasBelumInput = (bool) (int) $this->getQuery('has_belum_input', 0);
 
-        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
+        $seleksiId = (int) $this->getQuery('seleksi_id', 0);
         $seleksi = $this->enforcePanitiaActiveSeleksiAccess($seleksiId);
         if (!$seleksi) {
             $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
@@ -2765,9 +2770,9 @@ class PpdbController extends Controller
             return;
         }
 
-        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int)$seleksi['id']);
+        $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int) $seleksi['id']);
         $rows = $this->nilaiCalonModel->getExportRows(
-            (int)$seleksi['id'],
+            (int) $seleksi['id'],
             $search,
             $status,
             $hasPrestasi,
@@ -2784,7 +2789,7 @@ class PpdbController extends Controller
         fputcsv($out, [
             'calon_id', 'nama_lengkap', 'email', 'no_hp', 'status',
             'nilai_ujian_internal', 'nilai_tka', 'nilai_rapor_8_9',
-            'poin_prestasi_raw', 'nilai_prestasi', 'nilai_akhir_komposit', 'updated_at'
+            'poin_prestasi_raw', 'nilai_prestasi', 'nilai_akhir_komposit', 'updated_at',
         ]);
 
         foreach ($rows as $row) {
@@ -2817,9 +2822,9 @@ class PpdbController extends Controller
         $this->requirePpdbPanitiaAccess(true);
         header('Content-Type: application/json');
 
-        $calonId = (int)$id;
-        $seleksiId = (int)$this->getQuery('seleksi_id', 0);
-        $limit = (int)$this->getQuery('limit', 30);
+        $calonId = (int) $id;
+        $seleksiId = (int) $this->getQuery('seleksi_id', 0);
+        $limit = (int) $this->getQuery('limit', 30);
 
         if ($calonId <= 0 || $seleksiId <= 0) {
             http_response_code(422);
@@ -2867,7 +2872,7 @@ class PpdbController extends Controller
 
         $input = $this->getAllPost();
         $force = !empty($input['force']);
-        $seleksiId = (int)($input['seleksi_id'] ?? 0);
+        $seleksiId = (int) ($input['seleksi_id'] ?? 0);
 
         if ($seleksiId > 0) {
             if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId, true)) {
@@ -2920,7 +2925,7 @@ class PpdbController extends Controller
     {
         $this->requirePpdbPanitiaAccess();
 
-        $calonId = (int)$id;
+        $calonId = (int) $id;
         if ($calonId <= 0) {
             $this->redirect('/admin/ppdb/calon-siswa');
             return;
@@ -2940,31 +2945,31 @@ class PpdbController extends Controller
         $masterPrestasi = $this->prestasiCalonModel->getMasterJenisPrestasi();
 
         $statusOptions = [
-            'draft'   => 'Draft',
+            'draft' => 'Draft',
             'lengkap' => 'Lengkap',
             'seleksi' => 'Dalam Seleksi',
             'diterima' => 'Diterima',
             'ditolak' => 'Ditolak',
-            'aktif'   => 'Aktif (Sudah Siswa)',
+            'aktif' => 'Aktif (Sudah Siswa)',
         ];
 
         // Koordinat sekolah untuk peta domisili (read-only)
         $pengaturanModel = new PengaturanModel();
         $allSettings = $pengaturanModel->getAllPengaturan();
-        $sekolahLat  = (float)($allSettings['latitude_sekolah'] ?? 0);
-        $sekolahLon  = (float)($allSettings['longitude_sekolah'] ?? 0);
+        $sekolahLat = (float) ($allSettings['latitude_sekolah'] ?? 0);
+        $sekolahLon = (float) ($allSettings['longitude_sekolah'] ?? 0);
         $sekolahNama = $allSettings['nama_sekolah'] ?? 'Sekolah';
 
         $this->view('ppdb/admin-detail-calon', [
-            'title'         => 'Detail Calon Siswa',
-            'calon'         => $calon,
-            'berkas'        => $berkas,
+            'title' => 'Detail Calon Siswa',
+            'calon' => $calon,
+            'berkas' => $berkas,
             'masterPrestasi' => $masterPrestasi,
             'statusOptions' => $statusOptions,
-            'sekolahLat'    => $sekolahLat,
-            'sekolahLon'    => $sekolahLon,
-            'sekolahNama'   => $sekolahNama,
-            'breadcrumbs'   => [
+            'sekolahLat' => $sekolahLat,
+            'sekolahLon' => $sekolahLon,
+            'sekolahNama' => $sekolahNama,
+            'breadcrumbs' => [
                 ['label' => 'PPDB',           'url' => '/admin/ppdb'],
                 ['label' => 'Data Pendaftar', 'url' => '/admin/ppdb/calon-siswa'],
                 ['label' => htmlspecialchars($calon['nama_lengkap'] ?? 'Detail'), 'url' => null],
@@ -2981,7 +2986,7 @@ class PpdbController extends Controller
     {
         $this->requirePpdbPanitiaAccess();
 
-        $calonId = (int)$id;
+        $calonId = (int) $id;
         if ($calonId <= 0) {
             $this->redirect('/admin/ppdb/calon-siswa');
             return;
@@ -3010,16 +3015,16 @@ class PpdbController extends Controller
         // Koordinat sekolah untuk marker peta
         $pengaturanModel = new PengaturanModel();
         $allSettings = $pengaturanModel->getAllPengaturan();
-        $sekolahLat  = (float)($allSettings['latitude_sekolah'] ?? 0);
-        $sekolahLon  = (float)($allSettings['longitude_sekolah'] ?? 0);
+        $sekolahLat = (float) ($allSettings['latitude_sekolah'] ?? 0);
+        $sekolahLon = (float) ($allSettings['longitude_sekolah'] ?? 0);
         $sekolahNama = $allSettings['nama_sekolah'] ?? 'Sekolah';
 
         $this->view('ppdb/admin-edit-calon', [
             'title' => 'Edit Data Calon Siswa',
             'calon' => $calon,
             'statusOptions' => $statusOptions,
-            'sekolahLat'  => $sekolahLat,
-            'sekolahLon'  => $sekolahLon,
+            'sekolahLat' => $sekolahLat,
+            'sekolahLon' => $sekolahLon,
             'sekolahNama' => $sekolahNama,
             'scripts' => ['ppdb-admin-edit-calon'],
             'breadcrumbs' => [
@@ -3044,7 +3049,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $calonId = (int)$id;
+        $calonId = (int) $id;
         if ($calonId <= 0) {
             http_response_code(422);
             exit(json_encode(['success' => false, 'message' => 'ID calon tidak valid']));
@@ -3071,14 +3076,14 @@ class PpdbController extends Controller
         $status = trim($input['status'] ?? '');
         $statusPembayaran = trim($input['status_pembayaran'] ?? '');
         $noHp = trim($input['no_hp'] ?? '');
-        $provinsiDomisili  = trim($input['provinsi_domisili'] ?? '');
-        $kotaDomisili      = trim($input['kota_domisili'] ?? '');
+        $provinsiDomisili = trim($input['provinsi_domisili'] ?? '');
+        $kotaDomisili = trim($input['kota_domisili'] ?? '');
         $kecamatanDomisili = trim($input['kecamatan_domisili'] ?? '');
-        $desaDomisili      = trim($input['desa_domisili'] ?? '');
-        $latDomisili       = isset($input['lat_domisili']) && $input['lat_domisili'] !== ''
-                             ? (float)$input['lat_domisili'] : null;
-        $lonDomisili       = isset($input['lon_domisili']) && $input['lon_domisili'] !== ''
-                             ? (float)$input['lon_domisili'] : null;
+        $desaDomisili = trim($input['desa_domisili'] ?? '');
+        $latDomisili = isset($input['lat_domisili']) && $input['lat_domisili'] !== ''
+                             ? (float) $input['lat_domisili'] : null;
+        $lonDomisili = isset($input['lon_domisili']) && $input['lon_domisili'] !== ''
+                             ? (float) $input['lon_domisili'] : null;
         // Sanity-check: koordinat harus dalam bounding box Indonesia
         if ($latDomisili !== null && ($latDomisili < -11.0 || $latDomisili > 6.0)) {
             $latDomisili = null;
@@ -3089,10 +3094,10 @@ class PpdbController extends Controller
             $lonDomisili = null;
         }
 
-        $provinsiLahir  = trim($input['provinsi_lahir'] ?? '');
-        $kotaLahir      = trim($input['kota_lahir'] ?? '');
+        $provinsiLahir = trim($input['provinsi_lahir'] ?? '');
+        $kotaLahir = trim($input['kota_lahir'] ?? '');
         $kecamatanLahir = trim($input['kecamatan_lahir'] ?? '');
-        $desaLahir      = trim($input['desa_lahir'] ?? '');
+        $desaLahir = trim($input['desa_lahir'] ?? '');
 
         // Validation
         $errors = [];
@@ -3132,10 +3137,10 @@ class PpdbController extends Controller
         }
 
         if ($provinsiDomisili !== '') {
-            $updateData['provinsi_domisili']  = $provinsiDomisili;
-            $updateData['kota_domisili']      = $kotaDomisili;
+            $updateData['provinsi_domisili'] = $provinsiDomisili;
+            $updateData['kota_domisili'] = $kotaDomisili;
             $updateData['kecamatan_domisili'] = $kecamatanDomisili;
-            $updateData['desa_domisili']      = $desaDomisili;
+            $updateData['desa_domisili'] = $desaDomisili;
             if ($latDomisili !== null && $lonDomisili !== null) {
                 $updateData['lat_domisili'] = $latDomisili;
                 $updateData['lon_domisili'] = $lonDomisili;
@@ -3143,10 +3148,10 @@ class PpdbController extends Controller
         }
 
         if ($provinsiLahir !== '') {
-            $updateData['provinsi_lahir']  = $provinsiLahir;
-            $updateData['kota_lahir']      = $kotaLahir;
+            $updateData['provinsi_lahir'] = $provinsiLahir;
+            $updateData['kota_lahir'] = $kotaLahir;
             $updateData['kecamatan_lahir'] = $kecamatanLahir;
-            $updateData['desa_lahir']      = $desaLahir;
+            $updateData['desa_lahir'] = $desaLahir;
         }
 
         $tempatLahirInput = trim($input['tempat_lahir'] ?? '');
@@ -3167,10 +3172,9 @@ class PpdbController extends Controller
                 'id' => $calonId,
                 'nama_lengkap' => $nama,
                 'status' => $status,
-            ]
+            ],
         ]));
     }
-
 
     public function showPembayaran(): void
     {
@@ -3320,7 +3324,7 @@ class PpdbController extends Controller
         }
 
         $calonId = $_SESSION['user']['id'] ?? null;
-        $kelasId = (int)($_POST['kelas_id'] ?? 0);
+        $kelasId = (int) ($_POST['kelas_id'] ?? 0);
         $nisn = $_POST['nisn'] ?? '';
         $nis = $_POST['nis'] ?? '';
 
@@ -3429,7 +3433,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $berkasId = (int)$id;
+        $berkasId = (int) $id;
         if ($berkasId <= 0) {
             http_response_code(400);
             exit(json_encode(['success' => false, 'message' => 'ID berkas tidak valid']));
@@ -3442,19 +3446,19 @@ class PpdbController extends Controller
         }
 
         $authUser = $this->authUser();
-        $catatan  = trim($this->getPost('catatan', ''));
+        $catatan = trim($this->getPost('catatan', ''));
 
         $isBerkasPrestasi = in_array(
-            (string)($berkas['jenis_berkas'] ?? ''),
+            (string) ($berkas['jenis_berkas'] ?? ''),
             self::JENIS_BERKAS_PRESTASI,
             true
         );
         if ($isBerkasPrestasi) {
-            $jenisPrestasi = trim((string)$this->getPost('jenis_prestasi', ''));
-            $tingkat = trim((string)$this->getPost('tingkat', ''));
-            $peringkat = trim((string)$this->getPost('peringkat', ''));
-            $poinPrestasi = (int)$this->getPost('poin_prestasi', -1);
-            $tanggalPencapaian = trim((string)$this->getPost('tanggal_pencapaian', ''));
+            $jenisPrestasi = trim((string) $this->getPost('jenis_prestasi', ''));
+            $tingkat = trim((string) $this->getPost('tingkat', ''));
+            $peringkat = trim((string) $this->getPost('peringkat', ''));
+            $poinPrestasi = (int) $this->getPost('poin_prestasi', -1);
+            $tanggalPencapaian = trim((string) $this->getPost('tanggal_pencapaian', ''));
 
             $tingkatValid = ['kabupaten', 'provinsi', 'nasional', 'internasional'];
             $peringkatValid = ['1st', '2nd', '3rd', 'peserta'];
@@ -3490,7 +3494,7 @@ class PpdbController extends Controller
                 $peringkat,
                 $poinPrestasi,
                 $catatan,
-                (int)$authUser['id'],
+                (int) $authUser['id'],
                 $tanggalPencapaian !== '' ? $tanggalPencapaian : null
             );
             if (!$okPrestasi) {
@@ -3502,7 +3506,7 @@ class PpdbController extends Controller
             }
         }
 
-        $ok = $this->berkasModel->verify($berkasId, (int)$authUser['id'], $catatan ?: null);
+        $ok = $this->berkasModel->verify($berkasId, (int) $authUser['id'], $catatan ?: null);
 
         if (!$ok) {
             http_response_code(500);
@@ -3510,8 +3514,8 @@ class PpdbController extends Controller
         }
 
         if ($isBerkasPrestasi) {
-            $calon = $this->calonModel->findById((int)$berkas['calon_id']);
-            $tahunAjaranId = (int)($calon['tahun_ajaran_id'] ?? 0);
+            $calon = $this->calonModel->findById((int) $berkas['calon_id']);
+            $tahunAjaranId = (int) ($calon['tahun_ajaran_id'] ?? 0);
             if ($tahunAjaranId > 0) {
                 $seleksiAktif = $this->seleksiModel->getActive($tahunAjaranId);
                 if (!$seleksiAktif) {
@@ -3520,7 +3524,7 @@ class PpdbController extends Controller
                 }
                 if ($seleksiAktif) {
                     $this->nilaiCalonModel
-                        ->syncPrestasiComponentsBySeleksi((int)$seleksiAktif['id']);
+                        ->syncPrestasiComponentsBySeleksi((int) $seleksiAktif['id']);
                 }
             }
         }
@@ -3544,7 +3548,7 @@ class PpdbController extends Controller
             return;
         }
 
-        $berkasId = (int)$id;
+        $berkasId = (int) $id;
         if ($berkasId <= 0) {
             http_response_code(400);
             exit(json_encode(['success' => false, 'message' => 'ID berkas tidak valid']));
@@ -3563,7 +3567,7 @@ class PpdbController extends Controller
         }
 
         $authUser = $this->authUser();
-        $ok = $this->berkasModel->reject($berkasId, (int)$authUser['id'], $alasan);
+        $ok = $this->berkasModel->reject($berkasId, (int) $authUser['id'], $alasan);
 
         if (!$ok) {
             http_response_code(500);
@@ -3587,7 +3591,7 @@ class PpdbController extends Controller
             exit('Unauthorized');
         }
 
-        $berkasId = (int)$id;
+        $berkasId = (int) $id;
         if ($berkasId <= 0) {
             http_response_code(400);
             exit('ID berkas tidak valid');
@@ -3599,13 +3603,13 @@ class PpdbController extends Controller
             exit('Berkas tidak ditemukan');
         }
 
-        $role      = $_SESSION['user']['role'] ?? '';
-        $ppdbRole  = $_SESSION['user']['ppdb_role'] ?? '';
-        $sessionId = (int)($_SESSION['user']['id'] ?? 0);
+        $role = $_SESSION['user']['role'] ?? '';
+        $ppdbRole = $_SESSION['user']['ppdb_role'] ?? '';
+        $sessionId = (int) ($_SESSION['user']['id'] ?? 0);
 
         // Otorisasi: calon_siswa hanya boleh lihat miliknya sendiri
         if ($role === 'calon_siswa') {
-            if ((int)$berkas['calon_id'] !== $sessionId) {
+            if ((int) $berkas['calon_id'] !== $sessionId) {
                 http_response_code(403);
                 exit('Akses ditolak');
             }

@@ -23,45 +23,44 @@
  *   - Validasi di server dengan lookup ke tabel siswa.qr_token
  *   - Token tidak mengandung tanggal — expiry dikontrol server
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class QrTokenHelper
 {
     /**
- * Panjang minimum dan maksimum yang diizinkan admin
-*/
+     * Panjang minimum dan maksimum yang diizinkan admin
+     */
     private const MIN_LENGTH = 16;
     private const MAX_LENGTH = 128;
 
     /**
- * Panjang bagian siswa_id (selalu 6 digit, di-pad kiri dengan 0)
-*/
+     * Panjang bagian siswa_id (selalu 6 digit, di-pad kiri dengan 0)
+     */
     private const ID_PAD_LENGTH = 6;
-/**
- * Generate token QR baru untuk satu siswa.
- *
- * @param int    $siswaId  ID dari tabel siswa
- * @param string $prefix   Prefix dari setting (default 'SKL')
- * @param int    $length   Total panjang token dari setting (default 32)
- *
- * @return string Token siap disimpan ke siswa.qr_token
- */
+    /**
+     * Generate token QR baru untuk satu siswa.
+     *
+     * @param int    $siswaId  ID dari tabel siswa
+     * @param string $prefix   Prefix dari setting (default 'SKL')
+     * @param int    $length   Total panjang token dari setting (default 32)
+     *
+     * @return string Token siap disimpan ke siswa.qr_token
+     */
     public static function generate(int $siswaId, string $prefix = 'SKL', int $length = 32): string
     {
         // Sanitasi & clamp nilai setting
         $prefix = strtoupper(preg_replace('/[^A-Z]/', '', $prefix));
         $prefix = substr($prefix ?: 'SKL', 0, 5);
         $length = max(self::MIN_LENGTH, min(self::MAX_LENGTH, $length));
-// Bagian ID — selalu 6 karakter
-        $idPart = str_pad((string)$siswaId, self::ID_PAD_LENGTH, '0', STR_PAD_LEFT);
-// Hitung panjang bagian random
+        // Bagian ID — selalu 6 karakter
+        $idPart = str_pad((string) $siswaId, self::ID_PAD_LENGTH, '0', STR_PAD_LEFT);
+        // Hitung panjang bagian random
         $fixedLength = strlen($prefix) + self::ID_PAD_LENGTH;
         $randomLength = max(4, $length - $fixedLength);
-// minimal 4 karakter random
+        // minimal 4 karakter random
 
         // Generate random hex (2 hex char = 1 byte)
-        $randomBytes = (int)ceil($randomLength / 2);
-        $randomPart  = strtoupper(substr(bin2hex(random_bytes($randomBytes)), 0, $randomLength));
+        $randomBytes = (int) ceil($randomLength / 2);
+        $randomPart = strtoupper(substr(bin2hex(random_bytes($randomBytes)), 0, $randomLength));
         return $prefix . $idPart . $randomPart;
     }
 
@@ -98,7 +97,7 @@ class QrTokenHelper
         }
 
         // Token hanya boleh berisi huruf kapital dan angka
-        return (bool)preg_match('/^[A-Z0-9]+$/', $token);
+        return (bool) preg_match('/^[A-Z0-9]+$/', $token);
     }
 
     /**
@@ -122,7 +121,7 @@ class QrTokenHelper
             return null;
         }
 
-        return (int)$idPart ?: null;
+        return (int) $idPart ?: null;
     }
 
     /**
@@ -158,19 +157,19 @@ class QrTokenHelper
         $all = PengaturanModel::getCached();
         $prefix = strtoupper(trim($all['qr_token_prefix'] ?? 'SKL'));
         $prefix = substr(preg_replace('/[^A-Z]/', '', $prefix) ?: 'SKL', 0, 5);
-        $length = (int)($all['qr_token_length'] ?? 32);
+        $length = (int) ($all['qr_token_length'] ?? 32);
         $length = max(self::MIN_LENGTH, min(self::MAX_LENGTH, $length));
-        $expiry = (int)($all['qr_card_expiry'] ?? 0);
-// 0 = tidak pernah expired
+        $expiry = (int) ($all['qr_card_expiry'] ?? 0);
+        // 0 = tidak pernah expired
 
         $mode = $all['qr_scan_mode'] ?? 'petugas';
-// petugas | mandiri | keduanya
+        // petugas | mandiri | keduanya
 
         return [
             'qr_token_prefix' => $prefix,
             'qr_token_length' => $length,
-            'qr_card_expiry'  => $expiry,
-            'qr_scan_mode'    => $mode,
+            'qr_card_expiry' => $expiry,
+            'qr_scan_mode' => $mode,
         ];
     }
 

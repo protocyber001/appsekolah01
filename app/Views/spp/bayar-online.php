@@ -4,7 +4,6 @@
  * spp/bayar-online.php — Payment Page dengan Midtrans Snap
  * Variables: $payment, $snapToken, $orderId, $clientKey, $bulanNama
  */
-
 ?>
 
 <div class="container mt-5">
@@ -19,11 +18,11 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <p class="text-muted mb-1">Nama Siswa</p>
-                            <h6><?= htmlspecialchars($payment['nama_lengkap'], ENT_QUOTES) ?></h6>
+                            <h6><?= htmlspecialchars($payment['nama_lengkap'], ENT_QUOTES); ?></h6>
                         </div>
                         <div class="col-md-6">
                             <p class="text-muted mb-1">Kelas</p>
-                            <h6><?= htmlspecialchars($payment['nama_kelas'], ENT_QUOTES) ?></h6>
+                            <h6><?= htmlspecialchars($payment['nama_kelas'], ENT_QUOTES); ?></h6>
                         </div>
                     </div>
 
@@ -32,11 +31,11 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <p class="text-muted mb-1">Bulan & Tahun</p>
-                            <h6><?= htmlspecialchars($bulanNama, ENT_QUOTES) ?> <?= htmlspecialchars($payment['tahun'], ENT_QUOTES) ?></h6>
+                            <h6><?= htmlspecialchars($bulanNama, ENT_QUOTES); ?> <?= htmlspecialchars($payment['tahun'], ENT_QUOTES); ?></h6>
                         </div>
                         <div class="col-md-6">
                             <p class="text-muted mb-1">Nomor Pesanan</p>
-                            <h6 style="font-family: monospace; color: #007bff;"><?= htmlspecialchars($orderId, ENT_QUOTES) ?></h6>
+                            <h6 style="font-family: monospace; color: #007bff;"><?= htmlspecialchars($orderId, ENT_QUOTES); ?></h6>
                         </div>
                     </div>
 
@@ -46,7 +45,7 @@
                     <div class="alert alert-info d-flex justify-content-between align-items-center p-4">
                         <span class="h6 mb-0">Total Pembayaran</span>
                         <span class="h4 mb-0" style="color: #28a745; font-weight: bold;">
-                            Rp <?= number_format($payment['nominal'], 0, ',', '.') ?>
+                            Rp <?= number_format($payment['nominal'], 0, ',', '.'); ?>
                         </span>
                     </div>
 
@@ -103,7 +102,7 @@
 <script src="https://app.sandbox.midtrans.com/snap/snap.js"></script>
 <script type="text/javascript">
     // Set client key
-    Snap.setClientKey('<?= htmlspecialchars($clientKey, ENT_QUOTES) ?>');
+    Snap.setClientKey('<?= htmlspecialchars($clientKey, ENT_QUOTES); ?>');
 
     function paymentFormHandler(e) {
         e.preventDefault();
@@ -115,16 +114,16 @@
         btn.disabled = true;
 
         // Call Snap
-        Snap.pay('<?= htmlspecialchars($snapToken, ENT_QUOTES) ?>', {
+        Snap.pay('<?= htmlspecialchars($snapToken, ENT_QUOTES); ?>', {
             onSuccess: function(result) {
                 console.log('Payment Success:', result);
                 // Redirect to success page
-                window.location.href = '/spp/payment-success?order_id=<?= htmlspecialchars($orderId, ENT_QUOTES) ?>';
+                window.location.href = '/spp/payment-success?order_id=<?= htmlspecialchars($orderId, ENT_QUOTES); ?>';
             },
             onPending: function(result) {
                 console.log('Payment Pending:', result);
                 // Redirect to pending page
-                window.location.href = '/spp/payment-pending?order_id=<?= htmlspecialchars($orderId, ENT_QUOTES) ?>';
+                window.location.href = '/spp/payment-pending?order_id=<?= htmlspecialchars($orderId, ENT_QUOTES); ?>';
             },
             onError: function(result) {
                 console.log('Payment Error:', result);

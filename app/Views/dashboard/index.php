@@ -1,14 +1,14 @@
-﻿<!-- Dashboard Content Area -->
+<!-- Dashboard Content Area -->
 <div class="dashboard-header">
-    <h1>Dashboard <?= ucfirst($user['role']) ?></h1>
-    <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna') ?></strong></p>
+    <h1>Dashboard <?= ucfirst($user['role']); ?></h1>
+    <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna'); ?></strong></p>
 </div>
 
 <?php if (($unread_messages ?? 0) > 0) : ?>
 <!-- Unread Messages Notification -->
 <div class="alert alert-info alert-dismissible fade show" role="alert" style="margin-bottom: 2rem;">
     <i class="fas fa-envelope"></i>
-    <strong>Anda memiliki <?= $unread_messages ?> pesan belum dibaca.</strong>
+    <strong>Anda memiliki <?= $unread_messages; ?> pesan belum dibaca.</strong>
     <a href="/pesan" class="alert-link">Buka Pesan</a>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
@@ -22,7 +22,7 @@
                 <span>👨‍🎓</span>
             </div>
             <div class="card-content">
-                <h3 data-stat="total_siswa"><?= $total_siswa ?? 0 ?></h3>
+                <h3 data-stat="total_siswa"><?= $total_siswa ?? 0; ?></h3>
                 <p>Total Siswa</p>
             </div>
         </div>
@@ -32,7 +32,7 @@
                 <span>👨‍🏫</span>
             </div>
             <div class="card-content">
-                <h3 data-stat="total_guru"><?= $total_guru ?? 0 ?></h3>
+                <h3 data-stat="total_guru"><?= $total_guru ?? 0; ?></h3>
                 <p>Total Guru</p>
             </div>
         </div>
@@ -42,7 +42,7 @@
                 <span>🏫</span>
             </div>
             <div class="card-content">
-                <h3 data-stat="total_kelas"><?= $total_kelas ?? 0 ?></h3>
+                <h3 data-stat="total_kelas"><?= $total_kelas ?? 0; ?></h3>
                 <p>Total Kelas</p>
             </div>
         </div>
@@ -57,7 +57,7 @@
                     <span>✓</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #155724;" data-stat="hadir_hari_ini"><?= $siswa_hadir_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #155724;" data-stat="hadir_hari_ini"><?= $siswa_hadir_hari_ini ?? 0; ?></h3>
                     <p>Siswa Hadir</p>
                 </div>
             </div>
@@ -67,7 +67,7 @@
                     <span>🤒</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #856404;" data-stat="sakit_hari_ini"><?= $siswa_sakit_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #856404;" data-stat="sakit_hari_ini"><?= $siswa_sakit_hari_ini ?? 0; ?></h3>
                     <p>Siswa Sakit</p>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                     <span>📄</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #0c5460;" data-stat="izin_hari_ini"><?= $siswa_izin_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #0c5460;" data-stat="izin_hari_ini"><?= $siswa_izin_hari_ini ?? 0; ?></h3>
                     <p>Siswa Izin</p>
                 </div>
             </div>
@@ -87,7 +87,7 @@
                     <span>✗</span>
                 </div>
                 <div class="card-content">
-                    <h3 style="color: #721c24;" data-stat="alpa_hari_ini"><?= $siswa_alpa_hari_ini ?? 0 ?></h3>
+                    <h3 style="color: #721c24;" data-stat="alpa_hari_ini"><?= $siswa_alpa_hari_ini ?? 0; ?></h3>
                     <p>Siswa Alpa</p>
                 </div>
             </div>
@@ -99,38 +99,38 @@
         <!-- Rata-rata Nilai Per Kelas -->
         <div class="chart-card">
             <h4>📈 Rata-Rata Nilai Per Kelas</h4>
-            <canvas id="chartNilaiPerKelas" data-chart='<?= htmlspecialchars($nilaiPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
+            <canvas id="chartNilaiPerKelas" data-chart='<?= htmlspecialchars($nilaiPerKelas ?? '[]', ENT_QUOTES); ?>' height="80"></canvas>
         </div>
 
         <!-- Kehadiran Per Kelas -->
         <div class="chart-card">
             <h4>📊 Persentase Kehadiran Per Kelas</h4>
-            <canvas id="chartKehadiran" data-chart='<?= htmlspecialchars($kehadiranPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
+            <canvas id="chartKehadiran" data-chart='<?= htmlspecialchars($kehadiranPerKelas ?? '[]', ENT_QUOTES); ?>' height="80"></canvas>
         </div>
 
         <!-- Distribusi Grade -->
         <div class="chart-card">
             <h4>📌 Distribusi Grade Per Kelas</h4>
-            <canvas id="chartDistribusiGrade" data-chart='<?= htmlspecialchars($distribusiGrade ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
+            <canvas id="chartDistribusiGrade" data-chart='<?= htmlspecialchars($distribusiGrade ?? '[]', ENT_QUOTES); ?>' height="80"></canvas>
         </div>
 
         <!-- SPP Status -->
         <div class="chart-card">
             <h4>💰 Status Pembayaran SPP Per Kelas</h4>
-            <canvas id="chartSpp" data-chart='<?= htmlspecialchars($sppPerKelas ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
+            <canvas id="chartSpp" data-chart='<?= htmlspecialchars($sppPerKelas ?? '[]', ENT_QUOTES); ?>' height="80"></canvas>
         </div>
 
         <!-- Tren Absensi -->
         <div class="chart-card">
             <h4>📉 Tren Absensi Per Bulan</h4>
-            <canvas id="chartTrenAbsensi" data-chart='<?= htmlspecialchars($trenAbsensi ?? '[]', ENT_QUOTES) ?>' height="80"></canvas>
+            <canvas id="chartTrenAbsensi" data-chart='<?= htmlspecialchars($trenAbsensi ?? '[]', ENT_QUOTES); ?>' height="80"></canvas>
         </div>
 
         <!-- Alert Box: Tunggakan SPP -->
         <div class="alert-card alert-spp">
             <h4>💳 Alert: Tunggakan SPP</h4>
-            <p><strong><?= $siswaArrears ?? 0 ?></strong> siswa memiliki tunggakan</p>
-            <p>Total Tunggakan: <span style="color: #dc3545; font-weight: bold;">Rp <?= number_format($totalArrears, 0, ',', '.') ?></span></p>
+            <p><strong><?= $siswaArrears ?? 0; ?></strong> siswa memiliki tunggakan</p>
+            <p>Total Tunggakan: <span style="color: #dc3545; font-weight: bold;">Rp <?= number_format($totalArrears, 0, ',', '.'); ?></span></p>
         </div>
     </div>
 
@@ -152,10 +152,10 @@
                         <?php if (!empty($topPerformers)) : ?>
                             <?php foreach ($topPerformers as $performer) : ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($performer['nama_lengkap']) ?></td>
-                                    <td><?= htmlspecialchars($performer['nisn']) ?></td>
-                                    <td><?= htmlspecialchars($performer['nama_kelas']) ?></td>
-                                    <td><strong><?= number_format($performer['rata_rata'], 2) ?></strong></td>
+                                    <td><?= htmlspecialchars($performer['nama_lengkap']); ?></td>
+                                    <td><?= htmlspecialchars($performer['nisn']); ?></td>
+                                    <td><?= htmlspecialchars($performer['nama_kelas']); ?></td>
+                                    <td><strong><?= number_format($performer['rata_rata'], 2); ?></strong></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else : ?>
@@ -182,10 +182,10 @@
                         <?php if (!empty($bottomPerformers)) : ?>
                             <?php foreach ($bottomPerformers as $performer) : ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($performer['nama_lengkap']) ?></td>
-                                    <td><?= htmlspecialchars($performer['nisn']) ?></td>
-                                    <td><?= htmlspecialchars($performer['nama_kelas']) ?></td>
-                                    <td><strong style="color: #dc3545;"><?= number_format($performer['rata_rata'], 2) ?></strong></td>
+                                    <td><?= htmlspecialchars($performer['nama_lengkap']); ?></td>
+                                    <td><?= htmlspecialchars($performer['nisn']); ?></td>
+                                    <td><?= htmlspecialchars($performer['nama_kelas']); ?></td>
+                                    <td><strong style="color: #dc3545;"><?= number_format($performer['rata_rata'], 2); ?></strong></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else : ?>
@@ -216,12 +216,12 @@
                 <tbody>
                     <?php foreach ($siswaWithHighestAbsensi as $siswa) : ?>
                         <tr>
-                            <td><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
-                            <td><?= htmlspecialchars($siswa['nisn']) ?></td>
-                            <td><?= htmlspecialchars($siswa['nama_kelas']) ?></td>
-                            <td><strong style="color: #dc3545;"><?= $siswa['total_alpa'] ?></strong></td>
-                            <td><?= $siswa['total_izin'] ?></td>
-                            <td><?= $siswa['total_sakit'] ?></td>
+                            <td><?= htmlspecialchars($siswa['nama_lengkap']); ?></td>
+                            <td><?= htmlspecialchars($siswa['nisn']); ?></td>
+                            <td><?= htmlspecialchars($siswa['nama_kelas']); ?></td>
+                            <td><strong style="color: #dc3545;"><?= $siswa['total_alpa']; ?></strong></td>
+                            <td><?= $siswa['total_izin']; ?></td>
+                            <td><?= $siswa['total_sakit']; ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -246,35 +246,35 @@
             <div class="card" style="border-left: 4px solid #0066cc;">
                 <div class="card-icon" style="background: #e7f3ff;"><span>📦</span></div>
                 <div class="card-content">
-                    <h3><?= $assetAnalytics['total_inventaris'] ?? 0 ?></h3>
+                    <h3><?= $assetAnalytics['total_inventaris'] ?? 0; ?></h3>
                     <p>Total Inventaris</p>
                 </div>
             </div>
             <div class="card" style="border-left: 4px solid #28a745;">
                 <div class="card-icon" style="background: #d4edda;"><span>✓</span></div>
                 <div class="card-content">
-                    <h3><?= $assetAnalytics['inventaris_tersedia'] ?? 0 ?></h3>
+                    <h3><?= $assetAnalytics['inventaris_tersedia'] ?? 0; ?></h3>
                     <p>Tersedia</p>
                 </div>
             </div>
             <div class="card" style="border-left: 4px solid #ffc107;">
                 <div class="card-icon" style="background: #fff3cd;"><span>📤</span></div>
                 <div class="card-content">
-                    <h3><?= $assetAnalytics['inventaris_dipinjam'] ?? 0 ?></h3>
+                    <h3><?= $assetAnalytics['inventaris_dipinjam'] ?? 0; ?></h3>
                     <p>Sedang Dipinjam</p>
                 </div>
             </div>
             <div class="card" style="border-left: 4px solid #e67e22;">
                 <div class="card-icon" style="background: #fff4e6;"><span>🔧</span></div>
                 <div class="card-content">
-                    <h3><?= $assetAnalytics['inventaris_perbaikan'] ?? 0 ?></h3>
+                    <h3><?= $assetAnalytics['inventaris_perbaikan'] ?? 0; ?></h3>
                     <p>Perbaikan</p>
                 </div>
             </div>
             <div class="card" style="border-left: 4px solid #dc3545;">
                 <div class="card-icon" style="background: #f8d7da;"><span>⚠️</span></div>
                 <div class="card-content">
-                    <h3><?= $assetAnalytics['inventaris_rusak'] ?? 0 ?></h3>
+                    <h3><?= $assetAnalytics['inventaris_rusak'] ?? 0; ?></h3>
                     <p>Rusak</p>
                 </div>
             </div>
@@ -288,9 +288,9 @@
                     <tbody>
                         <?php foreach ($assetAnalytics['top_borrowed_items'] as $item) : ?>
                         <tr>
-                            <td><?= htmlspecialchars($item['kode_barang']) ?></td>
-                            <td><?= htmlspecialchars($item['nama_barang']) ?></td>
-                            <td><strong><?= $item['jumlah_peminjaman'] ?></strong></td>
+                            <td><?= htmlspecialchars($item['kode_barang']); ?></td>
+                            <td><?= htmlspecialchars($item['nama_barang']); ?></td>
+                            <td><strong><?= $item['jumlah_peminjaman']; ?></strong></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -308,23 +308,23 @@
         <div class="dashboard-cards">
             <div class="card" style="border-left: 4px solid #8b5cf6;">
                 <div class="card-icon" style="background: #f3e8ff;"><span>📄</span></div>
-                <div class="card-content"><h3><?= $elearningAnalytics['total_materi'] ?? 0 ?></h3><p>Total Materi</p></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['total_materi'] ?? 0; ?></h3><p>Total Materi</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #10b981;">
                 <div class="card-icon" style="background: #d1fae5;"><span>✓</span></div>
-                <div class="card-content"><h3><?= $elearningAnalytics['materi_published'] ?? 0 ?></h3><p>Dipublikasikan</p></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['materi_published'] ?? 0; ?></h3><p>Dipublikasikan</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #f59e0b;">
                 <div class="card-icon" style="background: #fef3c7;"><span>📝</span></div>
-                <div class="card-content"><h3><?= $elearningAnalytics['materi_draft'] ?? 0 ?></h3><p>Draft</p></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['materi_draft'] ?? 0; ?></h3><p>Draft</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #3b82f6;">
                 <div class="card-icon" style="background: #dbeafe;"><span>📤</span></div>
-                <div class="card-content"><h3><?= $elearningAnalytics['total_submissions'] ?? 0 ?></h3><p>Pengumpulan</p></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['total_submissions'] ?? 0; ?></h3><p>Pengumpulan</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #ef4444;">
                 <div class="card-icon" style="background: #fee2e2;"><span>⏳</span></div>
-                <div class="card-content"><h3><?= $elearningAnalytics['submissions_pending'] ?? 0 ?></h3><p>Menunggu Penilaian</p></div>
+                <div class="card-content"><h3><?= $elearningAnalytics['submissions_pending'] ?? 0; ?></h3><p>Menunggu Penilaian</p></div>
             </div>
         </div>
     </div>
@@ -337,23 +337,23 @@
         <div class="dashboard-cards">
             <div class="card" style="border-left: 4px solid #06b6d4;">
                 <div class="card-icon" style="background: #cffafe;"><span>💬</span></div>
-                <div class="card-content"><h3><?= $forumAnalytics['total_diskusi'] ?? 0 ?></h3><p>Total Diskusi</p></div>
+                <div class="card-content"><h3><?= $forumAnalytics['total_diskusi'] ?? 0; ?></h3><p>Total Diskusi</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #00c853;">
                 <div class="card-icon" style="background: #c8e6c9;"><span>🔓</span></div>
-                <div class="card-content"><h3><?= $forumAnalytics['diskusi_open'] ?? 0 ?></h3><p>Terbuka</p></div>
+                <div class="card-content"><h3><?= $forumAnalytics['diskusi_open'] ?? 0; ?></h3><p>Terbuka</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #fdd835;">
                 <div class="card-icon" style="background: #fff9c4;"><span>💭</span></div>
-                <div class="card-content"><h3><?= $forumAnalytics['total_komentar'] ?? 0 ?></h3><p>Total Komentar</p></div>
+                <div class="card-content"><h3><?= $forumAnalytics['total_komentar'] ?? 0; ?></h3><p>Total Komentar</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #ff7043;">
                 <div class="card-icon" style="background: #ffccbc;"><span>⏳</span></div>
-                <div class="card-content"><h3><?= $forumAnalytics['komentar_pending_approval'] ?? 0 ?></h3><p>Menunggu Persetujuan</p></div>
+                <div class="card-content"><h3><?= $forumAnalytics['komentar_pending_approval'] ?? 0; ?></h3><p>Menunggu Persetujuan</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #ab47bc;">
                 <div class="card-icon" style="background: #f3e5f5;"><span>📌</span></div>
-                <div class="card-content"><h3><?= count($forumAnalytics['diskusi_pinned'] ?? []) ?></h3><p>Diskusi Pinned</p></div>
+                <div class="card-content"><h3><?= count($forumAnalytics['diskusi_pinned'] ?? []); ?></h3><p>Diskusi Pinned</p></div>
             </div>
         </div>
         <?php if (!empty($forumAnalytics['top_contributor_user'] ?? [])) : ?>
@@ -364,7 +364,7 @@
                     <thead><tr><th>Nama User</th><th>Email</th><th>Komentar</th></tr></thead>
                     <tbody>
                         <?php foreach (array_slice($forumAnalytics['top_contributor_user'], 0, 5) as $c) : ?>
-                        <tr><td><?= htmlspecialchars($c['nama']) ?></td><td><?= htmlspecialchars($c['email']) ?></td><td><strong><?= $c['komentar_count'] ?></strong></td></tr>
+                        <tr><td><?= htmlspecialchars($c['nama']); ?></td><td><?= htmlspecialchars($c['email']); ?></td><td><strong><?= $c['komentar_count']; ?></strong></td></tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -381,23 +381,23 @@
         <div class="dashboard-cards">
             <div class="card" style="border-left: 4px solid #4285f4;">
                 <div class="card-icon" style="background: #e8f0fe;"><span>🔗</span></div>
-                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_mapping'] ?? 0 ?></h3><p>Kelas Terhubung</p></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_mapping'] ?? 0; ?></h3><p>Kelas Terhubung</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #34a853;">
                 <div class="card-icon" style="background: #e6f4ea;"><span>✓</span></div>
-                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_synced'] ?? 0 ?></h3><p>Tersinkronisasi</p></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_synced'] ?? 0; ?></h3><p>Tersinkronisasi</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #fbbc04;">
                 <div class="card-icon" style="background: #fef7e0;"><span>⏳</span></div>
-                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_pending'] ?? 0 ?></h3><p>Pending</p></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_pending'] ?? 0; ?></h3><p>Pending</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #ea4335;">
                 <div class="card-icon" style="background: #fce8e6;"><span>⚠️</span></div>
-                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_error'] ?? 0 ?></h3><p>Error</p></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['mapping_error'] ?? 0; ?></h3><p>Error</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #8f3eab;">
                 <div class="card-icon" style="background: #fce8f3;"><span>📤</span></div>
-                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_submissions'] ?? 0 ?></h3><p>Pengumpulan</p></div>
+                <div class="card-content"><h3><?= $googleClassroomAnalytics['total_submissions'] ?? 0; ?></h3><p>Pengumpulan</p></div>
             </div>
         </div>
     </div>
@@ -410,23 +410,23 @@
         <div class="dashboard-cards">
             <div class="card" style="border-left: 4px solid #6c757d;">
                 <div class="card-icon" style="background: #e9ecef;"><span>📊</span></div>
-                <div class="card-content"><h3><?= $accountActivityAnalytics['total_activities'] ?? 0 ?></h3><p>Total Aktivitas</p></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['total_activities'] ?? 0; ?></h3><p>Total Aktivitas</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #17a2b8;">
                 <div class="card-icon" style="background: #d1ecf1;"><span>🔓</span></div>
-                <div class="card-content"><h3><?= $accountActivityAnalytics['user_login_count'] ?? 0 ?></h3><p>Login</p></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['user_login_count'] ?? 0; ?></h3><p>Login</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #6610f2;">
                 <div class="card-icon" style="background: #e7dafc;"><span>🔐</span></div>
-                <div class="card-content"><h3><?= $accountActivityAnalytics['user_logout_count'] ?? 0 ?></h3><p>Logout</p></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['user_logout_count'] ?? 0; ?></h3><p>Logout</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #fd7e14;">
                 <div class="card-icon" style="background: #ffe5cc;"><span>⚙️</span></div>
-                <div class="card-content"><h3><?= $accountActivityAnalytics['create_actions_count'] ?? 0 ?></h3><p>Create</p></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['create_actions_count'] ?? 0; ?></h3><p>Create</p></div>
             </div>
             <div class="card" style="border-left: 4px solid #dc3545;">
                 <div class="card-icon" style="background: #f8d7da;"><span>❌</span></div>
-                <div class="card-content"><h3><?= $accountActivityAnalytics['login_attempts_failed'] ?? 0 ?></h3><p>Login Gagal (24h)</p></div>
+                <div class="card-content"><h3><?= $accountActivityAnalytics['login_attempts_failed'] ?? 0; ?></h3><p>Login Gagal (24h)</p></div>
             </div>
         </div>
         <?php if (!empty($accountActivityAnalytics['top_active_user'] ?? [])) : ?>
@@ -437,7 +437,7 @@
                     <thead><tr><th>Nama User</th><th>Email</th><th>Role</th><th>Aktivitas</th></tr></thead>
                     <tbody>
                         <?php foreach (array_slice($accountActivityAnalytics['top_active_user'], 0, 5) as $u) : ?>
-                        <tr><td><?= htmlspecialchars($u['user_name']) ?></td><td><?= htmlspecialchars($u['user_email']) ?></td><td><span style="background: #e7f3ff; color: #0066cc; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem;"><?= ucfirst($u['user_role']) ?></span></td><td><strong><?= $u['activity_count'] ?></strong></td></tr>
+                        <tr><td><?= htmlspecialchars($u['user_name']); ?></td><td><?= htmlspecialchars($u['user_email']); ?></td><td><span style="background: #e7f3ff; color: #0066cc; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem;"><?= ucfirst($u['user_role']); ?></span></td><td><strong><?= $u['activity_count']; ?></strong></td></tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -481,10 +481,10 @@
                     <span>📚</span>
                 </div>
                 <div class="card-content">
-                    <h3><?= htmlspecialchars($waliKelas['nama_kelas'] ?? 'N/A') ?></h3>
+                    <h3><?= htmlspecialchars($waliKelas['nama_kelas'] ?? 'N/A'); ?></h3>
                     <p>
-                        Tingkat: <?= htmlspecialchars($waliKelas['tingkat'] ?? '-') ?> 
-                        | Siswa: <?= (int)($waliKelas['jumlah_siswa'] ?? 0) ?>
+                        Tingkat: <?= htmlspecialchars($waliKelas['tingkat'] ?? '-'); ?> 
+                        | Siswa: <?= (int) ($waliKelas['jumlah_siswa'] ?? 0); ?>
                     </p>
                     <small style="color: #0066cc;">
                         <i class="fas fa-arrow-right"></i> Klik untuk membuka dashboard Wali Kelas
@@ -500,7 +500,7 @@
         <div class="card" style="display: block; padding: 1.5rem;">
             <h4 style="margin: 0 0 1rem 0; font-weight: bold;">
                 📅 Jadwal Mengajar Hari Ini
-                <small style="font-weight: normal; color: #666;">(<?= date('l, d M Y') ?>)</small>
+                <small style="font-weight: normal; color: #666;">(<?= date('l, d M Y'); ?>)</small>
             </h4>
             <?php if (empty($jadwal_hari_ini ?? [])) : ?>
                 <p style="color: #888; font-style: italic; margin: 0;">Tidak ada jadwal mengajar hari ini.</p>
@@ -509,13 +509,13 @@
                     <?php foreach ($jadwal_hari_ini as $j) : ?>
                     <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #007bff;">
                         <span style="font-size: 0.8rem; color: #555; min-width: 90px; font-weight: 600;">
-                            <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)) ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)) ?>
+                            <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)); ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)); ?>
                         </span>
                         <div>
-                            <div style="font-weight: 600; font-size: 0.9rem;"><?= htmlspecialchars($j['nama_mapel']) ?></div>
+                            <div style="font-weight: 600; font-size: 0.9rem;"><?= htmlspecialchars($j['nama_mapel']); ?></div>
                             <div style="font-size: 0.8rem; color: #666;">
-                                Kelas <?= htmlspecialchars($j['nama_kelas']) ?>
-                                <?= !empty($j['ruang']) ? '· ' . htmlspecialchars($j['ruang']) : '' ?>
+                                Kelas <?= htmlspecialchars($j['nama_kelas']); ?>
+                                <?= !empty($j['ruang']) ? '· ' . htmlspecialchars($j['ruang']) : ''; ?>
                             </div>
                         </div>
                     </div>
@@ -553,9 +553,9 @@
         <div class="card" style="display: block; padding: 0; overflow: hidden; border-left: 4px solid #e67e22;">
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: #fff8f0; border-bottom: 1px solid #fde8cc;">
                 <h4 style="margin: 0; font-weight: bold; color: #a04000;">
-                    ⚠️ Nilai Belum Lengkap — Kelas <?= htmlspecialchars($waliKelas['nama_kelas'] ?? '') ?>
+                    ⚠️ Nilai Belum Lengkap — Kelas <?= htmlspecialchars($waliKelas['nama_kelas'] ?? ''); ?>
                     <span style="font-size: 0.8rem; font-weight: normal; color: #c0392b; margin-left: 0.5rem; background: #fde8cc; padding: 2px 8px; border-radius: 10px;">
-                        <?= count($nilaiKosongWaliKelas) ?> siswa
+                        <?= count($nilaiKosongWaliKelas); ?> siswa
                     </span>
                 </h4>
                 <a href="/nilai" style="font-size: 0.8rem; color: #e67e22; text-decoration: none; font-weight: 500; white-space: nowrap;">
@@ -576,19 +576,19 @@
                     </thead>
                     <tbody>
                         <?php foreach ($nilaiKosongWaliKelas as $i => $row) : ?>
-                        <tr style="border-bottom: 1px solid #fef3e8; <?= ($i % 2 === 1) ? 'background: #fffaf5;' : '' ?>">
-                            <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1 ?></td>
-                            <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']) ?></td>
-                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= htmlspecialchars($row['nis'] ?? '-') ?></td>
-                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= (int)$row['total_mapel'] ?></td>
+                        <tr style="border-bottom: 1px solid #fef3e8; <?= ($i % 2 === 1) ? 'background: #fffaf5;' : ''; ?>">
+                            <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1; ?></td>
+                            <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']); ?></td>
+                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= htmlspecialchars($row['nis'] ?? '-'); ?></td>
+                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= (int) $row['total_mapel']; ?></td>
                             <td style="padding: 0.55rem 0.75rem; text-align: center;">
-                                <span style="color: #1a7a3a;"><?= (int)$row['total_terisi'] ?></span>
+                                <span style="color: #1a7a3a;"><?= (int) $row['total_terisi']; ?></span>
                                 <span style="color: #aaa;"> / </span>
-                                <span style="color: #555;"><?= (int)$row['total_expected'] ?></span>
+                                <span style="color: #555;"><?= (int) $row['total_expected']; ?></span>
                             </td>
                             <td style="padding: 0.55rem 0.75rem; text-align: center;">
                                 <span style="background: #c0392b; color: #fff; font-weight: 700; font-size: 0.8rem; padding: 2px 8px; border-radius: 10px;">
-                                    <?= (int)$row['jumlah_kosong'] ?>
+                                    <?= (int) $row['jumlah_kosong']; ?>
                                 </span>
                             </td>
                         </tr>
@@ -606,7 +606,7 @@
         <div class="card" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; border-left: 4px solid #28a745; background: #f0fff4;">
             <span style="font-size: 1.2rem;">✅</span>
             <span style="font-size: 0.9rem; color: #155724; font-weight: 500;">
-                Semua nilai siswa Kelas <?= htmlspecialchars($waliKelas['nama_kelas'] ?? '') ?> sudah lengkap.
+                Semua nilai siswa Kelas <?= htmlspecialchars($waliKelas['nama_kelas'] ?? ''); ?> sudah lengkap.
             </span>
         </div>
     </div>
@@ -623,7 +623,7 @@
                 <h4 style="margin: 0; font-weight: bold; color: #7b0000;">
                     🔴 Nilai Mapel Saya Belum Lengkap
                     <span style="font-size: 0.8rem; font-weight: normal; color: #c0392b; margin-left: 0.5rem; background: #fad0d0; padding: 2px 8px; border-radius: 10px;">
-                        <?= count($nilaiKosongMapelGuru) ?> baris
+                        <?= count($nilaiKosongMapelGuru); ?> baris
                     </span>
                 </h4>
                 <a href="/nilai" style="font-size: 0.8rem; color: #c0392b; text-decoration: none; font-weight: 500; white-space: nowrap;">
@@ -645,23 +645,23 @@
                     </thead>
                     <tbody>
                         <?php foreach ($nilaiKosongMapelGuru as $i => $row) : ?>
-                        <tr style="border-bottom: 1px solid #fef5f5; <?= ($i % 2 === 1) ? 'background: #fffafa;' : '' ?>">
-                            <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1 ?></td>
-                            <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']) ?></td>
-                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= htmlspecialchars($row['nis'] ?? '-') ?></td>
+                        <tr style="border-bottom: 1px solid #fef5f5; <?= ($i % 2 === 1) ? 'background: #fffafa;' : ''; ?>">
+                            <td style="padding: 0.55rem 1rem; color: #888;"><?= $i + 1; ?></td>
+                            <td style="padding: 0.55rem 1rem; font-weight: 500;"><?= htmlspecialchars($row['nama_lengkap']); ?></td>
+                            <td style="padding: 0.55rem 0.75rem; text-align: center; color: #555;"><?= htmlspecialchars($row['nis'] ?? '-'); ?></td>
                             <td style="padding: 0.55rem 0.75rem; text-align: center;">
                                 <span style="background: #e8f0ff; color: #1a3c8f; font-size: 0.78rem; padding: 2px 7px; border-radius: 10px; font-weight: 600;">
-                                    <?= htmlspecialchars($row['nama_kelas']) ?>
+                                    <?= htmlspecialchars($row['nama_kelas']); ?>
                                 </span>
                             </td>
-                            <td style="padding: 0.55rem 0.75rem; color: #333;"><?= htmlspecialchars($row['nama_mapel']) ?></td>
+                            <td style="padding: 0.55rem 0.75rem; color: #333;"><?= htmlspecialchars($row['nama_mapel']); ?></td>
                             <td style="padding: 0.55rem 0.75rem; text-align: center;">
-                                <span style="color: #1a7a3a;"><?= (int)$row['total_terisi'] ?></span>
+                                <span style="color: #1a7a3a;"><?= (int) $row['total_terisi']; ?></span>
                                 <span style="color: #aaa;"> / 5</span>
                             </td>
                             <td style="padding: 0.55rem 0.75rem; text-align: center;">
                                 <span style="background: #c0392b; color: #fff; font-weight: 700; font-size: 0.8rem; padding: 2px 8px; border-radius: 10px;">
-                                    <?= (int)$row['jumlah_kosong'] ?>
+                                    <?= (int) $row['jumlah_kosong']; ?>
                                 </span>
                             </td>
                         </tr>
@@ -691,7 +691,7 @@
         <h4 style="margin: 0 0 1rem 0; font-weight: bold; color: #c53030;">
             📦 Aset yang Sedang Dipinjam
             <span style="font-size: 0.8rem; font-weight: normal; color: #dc3545; background: #ffecec; padding: 2px 8px; border-radius: 10px;">
-                <?= count($peminjaman_aktif) ?> peminjaman
+                <?= count($peminjaman_aktif); ?> peminjaman
             </span>
         </h4>
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
@@ -699,19 +699,19 @@
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #fff; border-radius: 6px; border: 1px solid #ffcccc;">
                 <div style="flex: 1;">
                     <div style="font-weight: 600; font-size: 0.9rem;">
-                        <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="color: #0066cc; text-decoration: none;">
-                            Peminjaman #<?= (int)$p['id'] ?> - <?= htmlspecialchars($p['peminjam_nama']) ?>
+                        <a href="/peminjaman/<?= (int) $p['id']; ?>/show" style="color: #0066cc; text-decoration: none;">
+                            Peminjaman #<?= (int) $p['id']; ?> - <?= htmlspecialchars($p['peminjam_nama']); ?>
                         </a>
                     </div>
                     <div style="font-size: 0.8rem; color: #666; margin-top: 2px;">
-                        <?= (int)$p['jumlah_aset'] ?> aset 
-                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])) ?>
+                        <?= (int) $p['jumlah_aset']; ?> aset 
+                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])); ?>
                         <?php if ($p['tanggal_kembali_direncanakan']) : ?>
-                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])) ?>
+                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])); ?>
                         <?php endif; ?>
                     </div>
                 </div>
-                <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
+                <a href="/peminjaman/<?= (int) $p['id']; ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
                     Lihat Detail
                 </a>
             </div>
@@ -726,7 +726,7 @@
         <div class="card" style="border-left: 4px solid #28a745;">
             <div class="card-content">
                 <h3>📅 Jadwal Hari Ini</h3>
-                <p style="color: #666;"><?= date('l, d M Y') ?></p>
+                <p style="color: #666;"><?= date('l, d M Y'); ?></p>
             </div>
         </div>
         <div class="card" style="border-left: 4px solid #e67e22;">
@@ -761,13 +761,13 @@
                 <?php foreach ($jadwal_hari_ini as $j) : ?>
                 <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #007bff;">
                     <span style="font-size: 0.8rem; color: #555; min-width: 90px; font-weight: 600;">
-                        <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)) ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)) ?>
+                        <?= htmlspecialchars(substr($j['jam_mulai'], 0, 5)); ?>–<?= htmlspecialchars(substr($j['jam_selesai'], 0, 5)); ?>
                     </span>
                     <div style="flex: 1;">
-                        <div style="font-weight: 600; font-size: 0.9rem;"><?= htmlspecialchars($j['nama_mapel']) ?></div>
+                        <div style="font-weight: 600; font-size: 0.9rem;"><?= htmlspecialchars($j['nama_mapel']); ?></div>
                         <div style="font-size: 0.8rem; color: #666;">
-                            <?= htmlspecialchars($j['nama_guru']) ?>
-                            <?= !empty($j['ruang']) ? '· ' . htmlspecialchars($j['ruang']) : '' ?>
+                            <?= htmlspecialchars($j['nama_guru']); ?>
+                            <?= !empty($j['ruang']) ? '· ' . htmlspecialchars($j['ruang']) : ''; ?>
                         </div>
                     </div>
                 </div>
@@ -782,7 +782,7 @@
         <h4 style="margin: 0 0 1rem 0; font-weight: bold; color: #c53030;">
             📦 Aset yang Sedang Dipinjam
             <span style="font-size: 0.8rem; font-weight: normal; color: #dc3545; background: #ffecec; padding: 2px 8px; border-radius: 10px;">
-                <?= count($peminjaman_aktif) ?> peminjaman
+                <?= count($peminjaman_aktif); ?> peminjaman
             </span>
         </h4>
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
@@ -790,19 +790,19 @@
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #fff; border-radius: 6px; border: 1px solid #ffcccc;">
                 <div style="flex: 1;">
                     <div style="font-weight: 600; font-size: 0.9rem;">
-                        <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="color: #0066cc; text-decoration: none;">
-                            Peminjaman #<?= (int)$p['id'] ?>
+                        <a href="/peminjaman/<?= (int) $p['id']; ?>/show" style="color: #0066cc; text-decoration: none;">
+                            Peminjaman #<?= (int) $p['id']; ?>
                         </a>
                     </div>
                     <div style="font-size: 0.8rem; color: #666; margin-top: 2px;">
-                        <?= (int)$p['jumlah_aset'] ?> aset 
-                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])) ?>
+                        <?= (int) $p['jumlah_aset']; ?> aset 
+                        · Dipinjam: <?= date('d M Y', strtotime($p['tanggal_pinjam'])); ?>
                         <?php if ($p['tanggal_kembali_direncanakan']) : ?>
-                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])) ?>
+                            · Harus kembali: <?= date('d M Y', strtotime($p['tanggal_kembali_direncanakan'])); ?>
                         <?php endif; ?>
                     </div>
                 </div>
-                <a href="/peminjaman/<?= (int)$p['id'] ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
+                <a href="/peminjaman/<?= (int) $p['id']; ?>/show" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; border-radius: 4px; text-decoration: none; font-size: 0.8rem; white-space: nowrap; font-weight: 500;">
                     Lihat Detail
                 </a>
             </div>
@@ -825,7 +825,7 @@
     <div class="dashboard-info">
         <div class="info-box">
             <h2>Dashboard Orang Tua</h2>
-            <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna') ?></strong></p>
+            <p>Selamat datang, <strong><?= htmlspecialchars($user['nama'] ?? $user['nama_lengkap'] ?? 'Pengguna'); ?></strong></p>
             
             <h3>Data Anak:</h3>
             <?php if (empty($data_anak ?? [])) : ?>

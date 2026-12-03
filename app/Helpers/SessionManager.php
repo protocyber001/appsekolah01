@@ -13,7 +13,6 @@
  * - SessionManager::getSessionExpiry() → Datetime ketika session akan expire
  * ═══════════════════════════════════════════════════════════════════════════
  */
-
 class SessionManager
 {
     /**
@@ -132,7 +131,7 @@ class SessionManager
             return null;
         }
 
-        $lastActivity = (int)$_SESSION['last_activity'];
+        $lastActivity = (int) $_SESSION['last_activity'];
         $timeout = self::getSessionTimeout();
         $expiryTime = $lastActivity + $timeout;
 
@@ -150,7 +149,7 @@ class SessionManager
             return 0;
         }
 
-        $lastActivity = (int)$_SESSION['last_activity'];
+        $lastActivity = (int) $_SESSION['last_activity'];
         $timeout = self::getSessionTimeout();
         $expiryTime = $lastActivity + $timeout;
         $remaining = $expiryTime - time();

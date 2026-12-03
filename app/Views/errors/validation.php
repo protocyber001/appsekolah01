@@ -4,7 +4,7 @@
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <h4 class="alert-heading">⚠️ Error Validasi</h4>
                 <p class="mb-0">
-                    <?= htmlspecialchars($message ?? 'Terjadi kesalahan validasi.', ENT_QUOTES) ?>
+                    <?= htmlspecialchars($message ?? 'Terjadi kesalahan validasi.', ENT_QUOTES); ?>
                 </p>
             </div>
 
@@ -13,7 +13,7 @@
                     <p class="text-muted mb-3">
                         Silakan kembali dan lengkapi filter yang diperlukan.
                     </p>
-                    <a href="<?= htmlspecialchars($backUrl ?? '/laporan', ENT_QUOTES) ?>" 
+                    <a href="<?= htmlspecialchars($backUrl ?? '/laporan', ENT_QUOTES); ?>" 
                        class="btn btn-primary">
                         ← Kembali ke Laporan
                     </a>

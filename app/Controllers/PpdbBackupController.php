@@ -12,7 +12,6 @@
  * - GET  /admin/ppdb/backup/download/{file} → download()       – unduh file backup
  * - POST /admin/ppdb/backup/{file}/hapus    → delete()         – hapus file backup
  */
-
 class PpdbBackupController extends Controller
 {
     private const TABLES = [
@@ -54,12 +53,12 @@ class PpdbBackupController extends Controller
         $aktif = $this->tahunAjaranModel->getAktif();
 
         $this->view('admin/ppdb/backup', [
-            'title'         => 'Backup Data PPDB',
-            'tables'        => $this->existingPpdbTables(),
-            'files'         => $this->listBackupFiles(),
-            'tahunList'     => $this->tahunAjaranModel->getAllTahunAjaran(),
-            'activeTahunId' => (int)($aktif['id'] ?? 0),
-            'breadcrumbs'   => [
+            'title' => 'Backup Data PPDB',
+            'tables' => $this->existingPpdbTables(),
+            'files' => $this->listBackupFiles(),
+            'tahunList' => $this->tahunAjaranModel->getAllTahunAjaran(),
+            'activeTahunId' => (int) ($aktif['id'] ?? 0),
+            'breadcrumbs' => [
                 ['label' => 'Admin', 'url' => url('/admin')],
                 ['label' => 'PPDB - Backup', 'url' => null],
             ],
@@ -119,11 +118,11 @@ class PpdbBackupController extends Controller
             $this->backWithFlash('error', 'Ekstensi PHP ZipArchive tidak tersedia di server ini');
         }
 
-        $tahunId = (int)($_POST['tahun_ajaran_id'] ?? 0);
+        $tahunId = (int) ($_POST['tahun_ajaran_id'] ?? 0);
         $tahun = null;
 
         foreach ($this->tahunAjaranModel->getAllTahunAjaran() as $ta) {
-            if ((int)$ta['id'] === $tahunId) {
+            if ((int) $ta['id'] === $tahunId) {
                 $tahun = $ta;
             }
         }
@@ -225,7 +224,7 @@ class PpdbBackupController extends Controller
         $existing = [];
 
         foreach ($this->pdo->query('SHOW TABLES') as $row) {
-            $name = (string)reset($row);
+            $name = (string) reset($row);
             if (in_array($name, self::TABLES, true)) {
                 $existing[] = $name;
             }
@@ -271,7 +270,7 @@ class PpdbBackupController extends Controller
         fwrite($handle, "SET FOREIGN_KEY_CHECKS=1;\n");
         fclose($handle);
 
-        return (int)filesize($path);
+        return (int) filesize($path);
     }
 
     /**
@@ -317,7 +316,7 @@ class PpdbBackupController extends Controller
         $parts = [];
 
         foreach ($row as $value) {
-            $parts[] = $value === null ? 'NULL' : $this->pdo->quote((string)$value);
+            $parts[] = $value === null ? 'NULL' : $this->pdo->quote((string) $value);
         }
 
         return '(' . implode(', ', $parts) . ')';
@@ -349,7 +348,7 @@ class PpdbBackupController extends Controller
      */
     private function getBerkasRows(int $tahunId): array
     {
-        $sql = "
+        $sql = '
             SELECT b.id, b.jenis_berkas, b.file_path, b.nama_file_original,
                    c.id AS calon_id, c.nama_lengkap
             FROM berkas_calon b
@@ -357,7 +356,7 @@ class PpdbBackupController extends Controller
             WHERE b.deleted_at IS NULL
               AND c.tahun_ajaran_id = :tahun_id
             ORDER BY c.id, b.id
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':tahun_id' => $tahunId]);
@@ -393,7 +392,7 @@ class PpdbBackupController extends Controller
                 continue;
             }
 
-            $folder = $row['calon_id'] . '-' . $this->slugify((string)$row['nama_lengkap']);
+            $folder = $row['calon_id'] . '-' . $this->slugify((string) $row['nama_lengkap']);
             $original = $row['nama_file_original'] ?: basename($row['file_path']);
             $base = basename($original);
             $entry = $folder . '/' . $row['id'] . '-' . $row['jenis_berkas'] . '-' . $base;
@@ -428,8 +427,8 @@ class PpdbBackupController extends Controller
 
         return array_map(fn ($path) => [
             'name' => basename($path),
-            'size' => $this->formatSize((int)filesize($path)),
-            'date' => date('d/m/Y H:i', (int)filemtime($path)),
+            'size' => $this->formatSize((int) filesize($path)),
+            'date' => date('d/m/Y H:i', (int) filemtime($path)),
         ], $files);
     }
 

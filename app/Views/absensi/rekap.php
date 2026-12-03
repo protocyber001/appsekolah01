@@ -1,4 +1,4 @@
-﻿<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/header.php'; ?>
 
 <div id="rekap-app" class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -13,16 +13,16 @@
             <h5 class="mb-0">Filter Rekap</h5>
         </div>
         <div class="card-body" id="filter-rekap-card">
-            <form method="GET" action="<?= url('/absensi/rekap') ?>" id="filter-form">
+            <form method="GET" action="<?= url('/absensi/rekap'); ?>" id="filter-form">
                 <div class="row g-3">
                     <div class="col-md-3">
                         <label class="form-label">Tahun Ajaran <span class="text-danger">*</span></label>
                         <select name="tahun_ajaran_id" class="form-select" required>
                             <?php foreach ($tahunAjaranList as $ta) : ?>
-                                <option value="<?= (int)$ta['id'] ?>" 
-                                        <?= $filter['tahun_ajaran_id'] == $ta['id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES) ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES) ?>
-                                    <?= $ta['is_active'] ? '✓ (Aktif)' : '' ?>
+                                <option value="<?= (int) $ta['id']; ?>" 
+                                        <?= $filter['tahun_ajaran_id'] == $ta['id'] ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($ta['tahun'], ENT_QUOTES); ?> - Semester <?= htmlspecialchars($ta['semester'], ENT_QUOTES); ?>
+                                    <?= $ta['is_active'] ? '✓ (Aktif)' : ''; ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -33,9 +33,9 @@
                         <select name="kelas_id" class="form-select" id="filter-kelas" required>
                             <option value="">– Pilih Kelas –</option>
                             <?php foreach ($kelas as $k) : ?>
-                                <option value="<?= (int)$k['id'] ?>" 
-                                        <?= $filter['kelas_id'] == $k['id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES) ?> (Tingkat <?= htmlspecialchars($k['tingkat'], ENT_QUOTES) ?>)
+                                <option value="<?= (int) $k['id']; ?>" 
+                                        <?= $filter['kelas_id'] == $k['id'] ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($k['nama_kelas'], ENT_QUOTES); ?> (Tingkat <?= htmlspecialchars($k['tingkat'], ENT_QUOTES); ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -44,8 +44,8 @@
                     <div class="col-md-2">
                         <label class="form-label">Tipe Rekap</label>
                         <select name="tipe" class="form-select" id="tipe-rekap">
-                            <option value="bulanan" <?= $filter['tipe'] === 'bulanan' ? 'selected' : '' ?>>Bulanan</option>
-                            <option value="semester" <?= $filter['tipe'] === 'semester' ? 'selected' : '' ?>>Semester</option>
+                            <option value="bulanan" <?= $filter['tipe'] === 'bulanan' ? 'selected' : ''; ?>>Bulanan</option>
+                            <option value="semester" <?= $filter['tipe'] === 'semester' ? 'selected' : ''; ?>>Semester</option>
                         </select>
                     </div>
 
@@ -55,10 +55,10 @@
                             <?php
                             $bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                            foreach ($bulanList as $idx => $namaBulan) :
-                                ?>
-                                <option value="<?= $idx + 1 ?>" <?= $filter['bulan'] == ($idx + 1) ? 'selected' : '' ?>>
-                                    <?= $namaBulan ?>
+foreach ($bulanList as $idx => $namaBulan) :
+    ?>
+                                <option value="<?= $idx + 1; ?>" <?= $filter['bulan'] == ($idx + 1) ? 'selected' : ''; ?>>
+                                    <?= $namaBulan; ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -68,8 +68,8 @@
                         <label class="form-label">Tahun</label>
                         <select name="tahun" class="form-select">
                             <?php for ($y = date('Y'); $y >= date('Y') - 3; $y--) : ?>
-                                <option value="<?= $y ?>" <?= $filter['tahun'] == $y ? 'selected' : '' ?>>
-                                    <?= $y ?>
+                                <option value="<?= $y; ?>" <?= $filter['tahun'] == $y ? 'selected' : ''; ?>>
+                                    <?= $y; ?>
                                 </option>
                             <?php endfor; ?>
                         </select>
@@ -92,8 +92,8 @@
                     <div class="stat-box p-3 rounded" style="background: #d4edda; border: 1px solid #c3e6cb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #155724;">
                             <?=
-                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'hadir')) : array_sum(array_column($rekap, 'hadir'))
-                            ?>
+                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'hadir')) : array_sum(array_column($rekap, 'hadir'));
+            ?>
                         </div>
                         <div class="stat-label" style="color: #155724; font-size: 0.9rem;">✅ Hadir</div>
                     </div>
@@ -102,8 +102,8 @@
                     <div class="stat-box p-3 rounded" style="background: #fff3cd; border: 1px solid #ffeeba;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #856404;">
                             <?=
-                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'sakit')) : array_sum(array_column($rekap, 'sakit'))
-                            ?>
+            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'sakit')) : array_sum(array_column($rekap, 'sakit'));
+            ?>
                         </div>
                         <div class="stat-label" style="color: #856404; font-size: 0.9rem;">🤒 Sakit</div>
                     </div>
@@ -112,8 +112,8 @@
                     <div class="stat-box p-3 rounded" style="background: #d1ecf1; border: 1px solid #bee5eb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #0c5460;">
                             <?=
-                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'izin')) : array_sum(array_column($rekap, 'izin'))
-                            ?>
+            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'izin')) : array_sum(array_column($rekap, 'izin'));
+            ?>
                         </div>
                         <div class="stat-label" style="color: #0c5460; font-size: 0.9rem;">📋 Izin</div>
                     </div>
@@ -122,8 +122,8 @@
                     <div class="stat-box p-3 rounded" style="background: #f8d7da; border: 1px solid #f5c6cb;">
                         <div class="stat-number" style="font-size: 1.8rem; font-weight: bold; color: #721c24;">
                             <?=
-                            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'alpa')) : array_sum(array_column($rekap, 'alpa'))
-                            ?>
+            $filter['kelas_id'] === 0 ? array_sum(array_column($rekap, 'alpa')) : array_sum(array_column($rekap, 'alpa'));
+            ?>
                         </div>
                         <div class="stat-label" style="color: #721c24; font-size: 0.9rem;">❌ Alpa</div>
                     </div>
@@ -137,16 +137,16 @@
         <div class="card shadow">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
-                    Rekap <?= ucfirst($filter['tipe']) ?>
+                    Rekap <?= ucfirst($filter['tipe']); ?>
                     <?php if ($filter['tipe'] === 'bulanan') : ?>
-                        - <?= $bulanList[$filter['bulan'] - 1] ?> <?= $filter['tahun'] ?>
+                        - <?= $bulanList[$filter['bulan'] - 1]; ?> <?= $filter['tahun']; ?>
                     <?php else : ?>
-                        - <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES) : 'Semester' ?> (Semester <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES) : '' ?>)
+                        - <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES) : 'Semester'; ?> (Semester <?= $tahunAjaranSelected ? htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES) : ''; ?>)
                     <?php endif; ?>
                     <?php if ($tahunAjaranSelected && $filter['kelas_id'] > 0) : ?>
                         <br><small class="text-muted">
-                            📅 <?= htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES) ?> (Semester <?= htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES) ?>) 
-                            | 📚 Kelas <?= $kelasSelected ? htmlspecialchars($kelasSelected['nama_kelas'], ENT_QUOTES) : 'N/A' ?>
+                            📅 <?= htmlspecialchars($tahunAjaranSelected['tahun'], ENT_QUOTES); ?> (Semester <?= htmlspecialchars($tahunAjaranSelected['semester'], ENT_QUOTES); ?>) 
+                            | 📚 Kelas <?= $kelasSelected ? htmlspecialchars($kelasSelected['nama_kelas'], ENT_QUOTES) : 'N/A'; ?>
                         </small>
                     <?php endif; ?>
                     <?php if ($filter['kelas_id'] === 0) : ?>
@@ -186,30 +186,30 @@
                             <tbody>
                                 <?php foreach ($rekap as $idx => $r) : ?>
                                     <tr>
-                                        <td><?= $idx + 1 ?></td>
+                                        <td><?= $idx + 1; ?></td>
                                         <td>
-                                            <strong><?= htmlspecialchars($r['nama_kelas'], ENT_QUOTES) ?></strong>
+                                            <strong><?= htmlspecialchars($r['nama_kelas'], ENT_QUOTES); ?></strong>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-secondary"><?= htmlspecialchars($r['tingkat'], ENT_QUOTES) ?></span>
+                                            <span class="badge bg-secondary"><?= htmlspecialchars($r['tingkat'], ENT_QUOTES); ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <?= (int)$r['total_siswa'] ?>
+                                            <?= (int) $r['total_siswa']; ?>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-success"><?= (int)$r['hadir'] ?></span>
+                                            <span class="badge bg-success"><?= (int) $r['hadir']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-warning"><?= (int)$r['sakit'] ?></span>
+                                            <span class="badge bg-warning"><?= (int) $r['sakit']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-info"><?= (int)$r['izin'] ?></span>
+                                            <span class="badge bg-info"><?= (int) $r['izin']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-danger"><?= (int)$r['alpa'] ?></span>
+                                            <span class="badge bg-danger"><?= (int) $r['alpa']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <strong><?= (int)$r['total_hari'] ?></strong>
+                                            <strong><?= (int) $r['total_hari']; ?></strong>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -217,11 +217,11 @@
                             <tfoot class="table-secondary">
                                 <tr>
                                     <th colspan="4" class="text-end">TOTAL:</th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'hadir')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'sakit')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'izin')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'alpa')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'total_hari')) ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'hadir')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'sakit')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'izin')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'alpa')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'total_hari')); ?></th>
                                 </tr>
                             </tfoot>
                         </table>
@@ -251,32 +251,32 @@
                             <tbody>
                                 <?php foreach ($rekap as $idx => $r) : ?>
                                     <?php
-                                    $totalHari = (int)$r['total_hari'];
+                    $totalHari = (int) $r['total_hari'];
                                     $persenHadir = $totalHari > 0 ? round(($r['hadir'] / $totalHari) * 100, 1) : 0;
                                     $badgeClass = $persenHadir >= 75 ? 'bg-success' : ($persenHadir >= 50 ? 'bg-warning' : 'bg-danger');
                                     ?>
                                     <tr>
-                                        <td><?= $idx + 1 ?></td>
+                                        <td><?= $idx + 1; ?></td>
                                         <td>
-                                            <strong><?= htmlspecialchars($r['nama_lengkap'], ENT_QUOTES) ?></strong>
+                                            <strong><?= htmlspecialchars($r['nama_lengkap'], ENT_QUOTES); ?></strong>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-success"><?= (int)$r['hadir'] ?></span>
+                                            <span class="badge bg-success"><?= (int) $r['hadir']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-warning"><?= (int)$r['sakit'] ?></span>
+                                            <span class="badge bg-warning"><?= (int) $r['sakit']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-info"><?= (int)$r['izin'] ?></span>
+                                            <span class="badge bg-info"><?= (int) $r['izin']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-danger"><?= (int)$r['alpa'] ?></span>
+                                            <span class="badge bg-danger"><?= (int) $r['alpa']; ?></span>
                                         </td>
                                         <td class="text-center">
-                                            <strong><?= $totalHari ?></strong>
+                                            <strong><?= $totalHari; ?></strong>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge <?= $badgeClass ?>"><?= $persenHadir ?>%</span>
+                                            <span class="badge <?= $badgeClass; ?>"><?= $persenHadir; ?>%</span>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -284,11 +284,11 @@
                             <tfoot class="table-secondary">
                                 <tr>
                                     <th colspan="2" class="text-end">TOTAL:</th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'hadir')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'sakit')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'izin')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'alpa')) ?></th>
-                                    <th class="text-center"><?= array_sum(array_column($rekap, 'total_hari')) ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'hadir')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'sakit')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'izin')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'alpa')); ?></th>
+                                    <th class="text-center"><?= array_sum(array_column($rekap, 'total_hari')); ?></th>
                                     <th></th>
                                 </tr>
                             </tfoot>

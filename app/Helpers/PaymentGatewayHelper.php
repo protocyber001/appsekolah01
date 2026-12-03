@@ -10,8 +10,7 @@
  * - Callback/webhook processing
  * - Payment status verification
  * ═══════════════════════════════════════════════════════════════════════════
-*/
-
+ */
 class PaymentGatewayHelper
 {
     // Midtrans configuration
@@ -21,9 +20,9 @@ class PaymentGatewayHelper
     private static $coreApiUrl = 'https://api.midtrans.com/v2/charge';
     private static $statusUrl = 'https://api.midtrans.com/v2/{order_id}/status';
     private static $isSandbox = true;
-/**
+    /**
      * Initialize dengan credentials dari .env
-*/
+     */
     public static function init(): void
     {
         self::$serverKey = getenv('MIDTRANS_SERVER_KEY') ?? '';
@@ -57,24 +56,24 @@ class PaymentGatewayHelper
             $payload = [
                 'transaction_details' => [
                     'order_id' => $params['order_id'],
-                    'gross_amount' => (int) $params['gross_amount']
+                    'gross_amount' => (int) $params['gross_amount'],
                 ],
                 'customer_details' => [
                     'first_name' => $params['customer_name'],
                     'email' => $params['customer_email'],
-                    'phone' => $params['customer_phone'] ?? ''
+                    'phone' => $params['customer_phone'] ?? '',
                 ],
                 'item_details' => $params['item_details'] ?? [],
                 'callbacks' => [
                     'finish' => url('/spp/payment-success'),
                     'error' => url('/spp/payment-error'),
-                    'pending' => url('/spp/payment-pending')
+                    'pending' => url('/spp/payment-pending'),
                 ],
                 'enabled_payments' => [
                     'credit_card', 'bank_transfer', 'bank_transfer_mandate',
                     'cimb_clicks', 'bca_clicks', 'bca_klikpay', 'bri_epay',
-                    'gopay', 'ovo', 'dana', 'qris'
-                ]
+                    'gopay', 'ovo', 'dana', 'qris',
+                ],
             ];
             $response = self::curlRequest('POST', self::$snapUrl, $payload);
             if ($response['status_code'] == 201) {
@@ -82,18 +81,18 @@ class PaymentGatewayHelper
                     'success' => true,
                     'snapToken' => $response['token'] ?? null,
                     'redirectUrl' => $response['redirect_url'] ?? null,
-                    'orderId' => $params['order_id']
+                    'orderId' => $params['order_id'],
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => $response['status_message'] ?? 'Transaction creation failed'
+                'message' => $response['status_message'] ?? 'Transaction creation failed',
             ];
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ];
         }
     }
@@ -121,7 +120,7 @@ class PaymentGatewayHelper
                     'grossAmount' => $response['gross_amount'] ?? 0,
                     'fraudStatus' => $response['fraud_status'] ?? 'accept',
                     'paymentType' => $response['payment_type'] ?? '',
-                    'settlementTime' => $response['settlement_time'] ?? null
+                    'settlementTime' => $response['settlement_time'] ?? null,
                 ];
             }
 
@@ -146,7 +145,7 @@ class PaymentGatewayHelper
         string $signature,
     ): bool {
         self::init();
-// Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
+        // Signature = SHA512(order_id + status_code + gross_amount + ServerKey)
         $signString = $orderId . $statusCode . $grossAmount . self::$serverKey;
         $calculatedSignature = hash('sha512', $signString);
         return hash_equals($calculatedSignature, $signature);
@@ -177,7 +176,7 @@ class PaymentGatewayHelper
             ) {
                 return [
                     'success' => false,
-                    'message' => 'Invalid signature'
+                    'message' => 'Invalid signature',
                 ];
             }
 
@@ -187,8 +186,8 @@ class PaymentGatewayHelper
             $paymentStatus = 'belum';
 
             if (
-                $transactionStatus == 'settlement' ||
-                ($transactionStatus == 'capture' && $fraudStatus == 'accept')
+                $transactionStatus == 'settlement'
+                || ($transactionStatus == 'capture' && $fraudStatus == 'accept')
             ) {
                 $paymentStatus = 'lunas';
             } elseif ($transactionStatus == 'pending') {
@@ -203,19 +202,19 @@ class PaymentGatewayHelper
                 'status' => $paymentStatus,
                 'transactionStatus' => $transactionStatus,
                 'paymentType' => $notification['payment_type'] ?? '',
-                'grossAmount' => $notification['gross_amount'] ?? 0
+                'grossAmount' => $notification['gross_amount'] ?? 0,
             ];
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ];
         }
     }
 
     /**
      * Map Midtrans transaction status ke payment status lokal
-*/
+     */
     private static function mapTransactionStatus(string $status): string
     {
         $map = [
@@ -225,14 +224,14 @@ class PaymentGatewayHelper
             'deny' => 'gagal',
             'cancel' => 'gagal',
             'expire' => 'gagal',
-            'failure' => 'gagal'
+            'failure' => 'gagal',
         ];
         return $map[$status] ?? 'unknown';
     }
 
     /**
      * Get client key untuk Snap JS
-*/
+     */
     public static function getClientKey(): string
     {
         self::init();
@@ -241,7 +240,7 @@ class PaymentGatewayHelper
 
     /**
      * Curl request helper untuk Midtrans API
-*/
+     */
     private static function curlRequest(string $method, string $url, ?array $data = null): array
     {
         $ch = curl_init();
@@ -255,8 +254,8 @@ class PaymentGatewayHelper
             CURLOPT_USERPWD => self::$serverKey . ':',
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json',
-                'Accept: application/json'
-            ]
+                'Accept: application/json',
+            ],
         ];
         if ($data !== null) {
             $options[CURLOPT_POSTFIELDS] = json_encode($data);

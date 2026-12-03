@@ -89,7 +89,7 @@ class NilaiCalonPpdbModel extends Model
             return;
         }
 
-        $sql = "
+        $sql = '
             CREATE TABLE IF NOT EXISTS nilai_calon_ppdb_history (
                 id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
                 nilai_calon_ppdb_id INT UNSIGNED NOT NULL,
@@ -114,7 +114,7 @@ class NilaiCalonPpdbModel extends Model
                 INDEX idx_nilai_calon_hist_seleksi (seleksi_id),
                 INDEX idx_nilai_calon_hist_changed_at (changed_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        ";
+        ';
 
         $this->pdo->exec($sql);
         $checked = true;
@@ -132,29 +132,29 @@ class NilaiCalonPpdbModel extends Model
         $offset = max(0, ($page - 1) * $limit);
         $params = [':seleksi_id' => $seleksiId];
 
-        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL "
-            . "AND csn.seleksi_id = :seleksi_id";
+        $where = 'cs.deleted_at IS NULL AND csn.deleted_at IS NULL '
+            . 'AND csn.seleksi_id = :seleksi_id';
         if ($search !== '') {
-            $where .= " AND (cs.nama_lengkap LIKE :search_nama "
-                . "OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
+            $where .= ' AND (cs.nama_lengkap LIKE :search_nama '
+                . 'OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)';
             $searchLike = '%' . $search . '%';
             $params[':search_nama'] = $searchLike;
             $params[':search_email'] = $searchLike;
             $params[':search_hp'] = $searchLike;
         }
         if ($status !== '') {
-            $where .= " AND cs.status = :status";
+            $where .= ' AND cs.status = :status';
             $params[':status'] = $status;
         }
         if ($hasPrestasi) {
-            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b "
+            $where .= ' AND EXISTS (SELECT 1 FROM berkas_calon b '
                 . "WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' "
-                . "AND b.deleted_at IS NULL)";
+                . 'AND b.deleted_at IS NULL)';
         }
         if ($hasBelumInput) {
-            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 "
-                . "AND COALESCE(csn.nilai_tka, 0) = 0 "
-                . "AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
+            $where .= ' AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 '
+                . 'AND COALESCE(csn.nilai_tka, 0) = 0 '
+                . 'AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)';
         }
 
         $countSql = "
@@ -165,7 +165,7 @@ class NilaiCalonPpdbModel extends Model
         ";
         $stmt = $this->pdo->prepare($countSql);
         $stmt->execute($params);
-        $total = (int)$stmt->fetchColumn();
+        $total = (int) $stmt->fetchColumn();
 
         $sql = "
             SELECT
@@ -215,7 +215,7 @@ class NilaiCalonPpdbModel extends Model
         return [
             'data' => $stmt->fetchAll(PDO::FETCH_ASSOC),
             'total' => $total,
-            'last_page' => max(1, (int)ceil($total / $limit)),
+            'last_page' => max(1, (int) ceil($total / $limit)),
             'page' => $page,
             'limit' => $limit,
         ];
@@ -229,30 +229,30 @@ class NilaiCalonPpdbModel extends Model
         bool $hasBelumInput = false
     ): array {
         $params = [':seleksi_id' => $seleksiId];
-        $where = "cs.deleted_at IS NULL AND csn.deleted_at IS NULL "
-            . "AND csn.seleksi_id = :seleksi_id";
+        $where = 'cs.deleted_at IS NULL AND csn.deleted_at IS NULL '
+            . 'AND csn.seleksi_id = :seleksi_id';
 
         if ($search !== '') {
-            $where .= " AND (cs.nama_lengkap LIKE :search_nama "
-                . "OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)";
+            $where .= ' AND (cs.nama_lengkap LIKE :search_nama '
+                . 'OR cs.email LIKE :search_email OR cs.no_hp LIKE :search_hp)';
             $searchLike = '%' . $search . '%';
             $params[':search_nama'] = $searchLike;
             $params[':search_email'] = $searchLike;
             $params[':search_hp'] = $searchLike;
         }
         if ($status !== '') {
-            $where .= " AND cs.status = :status";
+            $where .= ' AND cs.status = :status';
             $params[':status'] = $status;
         }
         if ($hasPrestasi) {
-            $where .= " AND EXISTS (SELECT 1 FROM berkas_calon b "
+            $where .= ' AND EXISTS (SELECT 1 FROM berkas_calon b '
                 . "WHERE b.calon_id = cs.id AND b.jenis_berkas LIKE 'prestasi_%' "
-                . "AND b.deleted_at IS NULL)";
+                . 'AND b.deleted_at IS NULL)';
         }
         if ($hasBelumInput) {
-            $where .= " AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 "
-                . "AND COALESCE(csn.nilai_tka, 0) = 0 "
-                . "AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)";
+            $where .= ' AND (COALESCE(csn.nilai_ujian_internal, 0) = 0 '
+                . 'AND COALESCE(csn.nilai_tka, 0) = 0 '
+                . 'AND COALESCE(csn.nilai_rapor_8_9, 0) = 0)';
         }
 
         $sql = "
@@ -368,9 +368,9 @@ class NilaiCalonPpdbModel extends Model
         $bobotRapor = 0.30;
         $bobotPrestasi = 0.10;
 
-        $nilaiInternal = (float)$nilaiData['nilai_ujian_internal'];
-        $nilaiTka = (float)$nilaiData['nilai_tka'];
-        $nilaiRapor = (float)$nilaiData['nilai_rapor_8_9'];
+        $nilaiInternal = (float) $nilaiData['nilai_ujian_internal'];
+        $nilaiTka = (float) $nilaiData['nilai_tka'];
+        $nilaiRapor = (float) $nilaiData['nilai_rapor_8_9'];
         $existing = $this->findOneWhere([
             'calon_id' => $calonId,
             'seleksi_id' => $seleksiId,
@@ -380,18 +380,18 @@ class NilaiCalonPpdbModel extends Model
         }
 
         $prestasi = $this->getPrestasiComponentByCalon($calonId);
-        $poinPrestasiRaw = (int)$prestasi['poin_prestasi_raw'];
-        $nilaiPrestasi = (float)$prestasi['nilai_prestasi'];
+        $poinPrestasiRaw = (int) $prestasi['poin_prestasi_raw'];
+        $nilaiPrestasi = (float) $prestasi['nilai_prestasi'];
 
         $nilaiAkhir = round(
-            ($nilaiInternal * $bobotInternal) +
-            ($nilaiTka * $bobotTka) +
-            ($nilaiRapor * $bobotRapor) +
-            ($nilaiPrestasi * $bobotPrestasi),
+            ($nilaiInternal * $bobotInternal)
+            + ($nilaiTka * $bobotTka)
+            + ($nilaiRapor * $bobotRapor)
+            + ($nilaiPrestasi * $bobotPrestasi),
             2
         );
 
-        $sql = "
+        $sql = '
             UPDATE nilai_calon_ppdb
             SET nilai_ujian_internal = :nilai_internal,
                 nilai_tka = :nilai_tka,
@@ -406,7 +406,7 @@ class NilaiCalonPpdbModel extends Model
               AND seleksi_id = :seleksi_id
               AND deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $ok = $stmt->execute([
@@ -426,7 +426,7 @@ class NilaiCalonPpdbModel extends Model
         }
 
         $this->insertHistory(
-            (int)$existing['id'],
+            (int) $existing['id'],
             $calonId,
             $seleksiId,
             $existing,
@@ -478,8 +478,8 @@ class NilaiCalonPpdbModel extends Model
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':calon_id' => $calonId]);
-        $raw = (int)$stmt->fetchColumn();
-        $nilaiPrestasi = (float)min(100, max(0, $raw));
+        $raw = (int) $stmt->fetchColumn();
+        $nilaiPrestasi = (float) min(100, max(0, $raw));
 
         return [
             'poin_prestasi_raw' => $raw,
@@ -492,7 +492,7 @@ class NilaiCalonPpdbModel extends Model
         $this->ensureHistoryTableExists();
 
         $limit = max(1, min(200, $limit));
-        $sql = "
+        $sql = '
             SELECT
                 h.*,
                 u.nama_lengkap AS changed_by_name
@@ -502,7 +502,7 @@ class NilaiCalonPpdbModel extends Model
               AND h.seleksi_id = :seleksi_id
             ORDER BY h.changed_at DESC, h.id DESC
             LIMIT :limit
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':calon_id', $calonId, PDO::PARAM_INT);
@@ -515,7 +515,7 @@ class NilaiCalonPpdbModel extends Model
 
     public function getNilaiDanRankingByCalon(int $calonId, int $seleksiId): array|false
     {
-        $sql = "
+        $sql = '
             SELECT
                 t.nilai_akhir_komposit,
                 (
@@ -540,7 +540,7 @@ class NilaiCalonPpdbModel extends Model
               AND t.deleted_at IS NULL
               AND cs.deleted_at IS NULL
             LIMIT 1
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
@@ -561,7 +561,7 @@ class NilaiCalonPpdbModel extends Model
     ): void {
         $this->ensureHistoryTableExists();
 
-        $sql = "
+        $sql = '
             INSERT INTO nilai_calon_ppdb_history (
                 nilai_calon_ppdb_id, calon_id, seleksi_id, changed_by, changed_at,
                 old_nilai_ujian_internal, old_nilai_tka, old_nilai_rapor_8_9,
@@ -577,7 +577,7 @@ class NilaiCalonPpdbModel extends Model
                 :new_poin_prestasi_raw, :new_nilai_prestasi, :new_nilai_akhir,
                 :note
             )
-        ";
+        ';
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
@@ -585,18 +585,18 @@ class NilaiCalonPpdbModel extends Model
             ':calon_id' => $calonId,
             ':seleksi_id' => $seleksiId,
             ':changed_by' => $changedBy,
-            ':old_nilai_internal' => (float)($oldData['nilai_ujian_internal'] ?? 0),
-            ':old_nilai_tka' => (float)($oldData['nilai_tka'] ?? 0),
-            ':old_nilai_rapor' => (float)($oldData['nilai_rapor_8_9'] ?? 0),
-            ':old_poin_prestasi_raw' => (int)($oldData['poin_prestasi_raw'] ?? 0),
-            ':old_nilai_prestasi' => (float)($oldData['nilai_prestasi'] ?? 0),
-            ':old_nilai_akhir' => (float)($oldData['nilai_akhir_komposit'] ?? 0),
-            ':new_nilai_internal' => (float)($newData['nilai_ujian_internal'] ?? 0),
-            ':new_nilai_tka' => (float)($newData['nilai_tka'] ?? 0),
-            ':new_nilai_rapor' => (float)($newData['nilai_rapor_8_9'] ?? 0),
-            ':new_poin_prestasi_raw' => (int)($newData['poin_prestasi_raw'] ?? 0),
-            ':new_nilai_prestasi' => (float)($newData['nilai_prestasi'] ?? 0),
-            ':new_nilai_akhir' => (float)($newData['nilai_akhir_komposit'] ?? 0),
+            ':old_nilai_internal' => (float) ($oldData['nilai_ujian_internal'] ?? 0),
+            ':old_nilai_tka' => (float) ($oldData['nilai_tka'] ?? 0),
+            ':old_nilai_rapor' => (float) ($oldData['nilai_rapor_8_9'] ?? 0),
+            ':old_poin_prestasi_raw' => (int) ($oldData['poin_prestasi_raw'] ?? 0),
+            ':old_nilai_prestasi' => (float) ($oldData['nilai_prestasi'] ?? 0),
+            ':old_nilai_akhir' => (float) ($oldData['nilai_akhir_komposit'] ?? 0),
+            ':new_nilai_internal' => (float) ($newData['nilai_ujian_internal'] ?? 0),
+            ':new_nilai_tka' => (float) ($newData['nilai_tka'] ?? 0),
+            ':new_nilai_rapor' => (float) ($newData['nilai_rapor_8_9'] ?? 0),
+            ':new_poin_prestasi_raw' => (int) ($newData['poin_prestasi_raw'] ?? 0),
+            ':new_nilai_prestasi' => (float) ($newData['nilai_prestasi'] ?? 0),
+            ':new_nilai_akhir' => (float) ($newData['nilai_akhir_komposit'] ?? 0),
             ':note' => 'Perubahan via form Input Nilai PPDB',
         ]);
     }
@@ -626,28 +626,28 @@ class NilaiCalonPpdbModel extends Model
 
     private function rerankSeleksi(int $seleksiId): void
     {
-        $stmt = $this->pdo->prepare("
+        $stmt = $this->pdo->prepare('
             SELECT id
             FROM hasil_seleksi
             WHERE seleksi_id = :seleksi_id
               AND deleted_at IS NULL
             ORDER BY nilai_akhir DESC, id ASC
-        ");
+        ');
         $stmt->execute([':seleksi_id' => $seleksiId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $updateStmt = $this->pdo->prepare("
+        $updateStmt = $this->pdo->prepare('
             UPDATE hasil_seleksi
             SET urutan_rangking = :rank,
                 updated_at = NOW()
             WHERE id = :id
-        ");
+        ');
 
         $rank = 1;
         foreach ($rows as $row) {
             $updateStmt->execute([
                 ':rank' => $rank,
-                ':id' => (int)$row['id'],
+                ':id' => (int) $row['id'],
             ]);
             $rank++;
         }

@@ -4,12 +4,11 @@
  * View: Edit User
  * Data dari Controller: $user (array)
  */
-
 ?>
 <div class="page-header">
     <div class="page-header-left">
         <h1>✏️ Edit User</h1>
-        <p>Ubah data akun: <strong><?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?></strong></p>
+        <p>Ubah data akun: <strong><?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES); ?></strong></p>
     </div>
     <div class="page-header-right">
         <a href="/manajemen-user/{$user['id']}" class="btn btn-outline">← Detail</a>
@@ -19,8 +18,8 @@
 
 <div class="card" style="max-width:600px;">
     <div class="card-body">
-        <form method="POST" action="<?= url('/manajemen-user/' . (int)$user['id'] . '/edit') ?>" id="form-edit-user">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES) ?>">
+        <form method="POST" action="<?= url('/manajemen-user/' . (int) $user['id'] . '/edit'); ?>" id="form-edit-user">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
 
             <div class="form-group">
                 <label for="nama_lengkap">Nama Lengkap <span style="color:red;">*</span></label>
@@ -28,7 +27,7 @@
                        id="nama_lengkap"
                        name="nama_lengkap"
                        class="form-control"
-                       value="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES) ?>"
+                       value="<?= htmlspecialchars($user['nama_lengkap'], ENT_QUOTES); ?>"
                        required>
             </div>
 
@@ -38,7 +37,7 @@
                        id="email"
                        name="email"
                        class="form-control"
-                       value="<?= htmlspecialchars($user['email'], ENT_QUOTES) ?>"
+                       value="<?= htmlspecialchars($user['email'], ENT_QUOTES); ?>"
                        required>
             </div>
 
@@ -46,21 +45,21 @@
                 <div class="form-group">
                     <label for="role">Role <span style="color:red;">*</span></label>
                     <select id="role" name="role" class="form-control" required>
-                        <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : '' ?>>🛡️ Admin</option>
-                        <option value="guru"  <?= $user['role'] === 'guru' ? 'selected' : '' ?>>👨‍🏫 Guru</option>
-                        <option value="siswa" <?= $user['role'] === 'siswa' ? 'selected' : '' ?>>🎒 Siswa</option>
-                        <option value="ortu"  <?= $user['role'] === 'ortu' ? 'selected' : '' ?>>👪 Orang Tua</option>
+                        <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : ''; ?>>🛡️ Admin</option>
+                        <option value="guru"  <?= $user['role'] === 'guru' ? 'selected' : ''; ?>>👨‍🏫 Guru</option>
+                        <option value="siswa" <?= $user['role'] === 'siswa' ? 'selected' : ''; ?>>🎒 Siswa</option>
+                        <option value="ortu"  <?= $user['role'] === 'ortu' ? 'selected' : ''; ?>>👪 Orang Tua</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="is_active">Status</label>
                     <?php
-                    $selfId   = (int)($_SESSION['user']['id'] ?? 0);
-                    $isSelf   = (int)$user['id'] === $selfId;
-                    ?>
-                    <select id="is_active" name="is_active" class="form-control" <?= $isSelf ? 'disabled' : '' ?>>
-                        <option value="1" <?= ($user['is_active'] ?? 0) ? 'selected' : '' ?>>✅ Aktif</option>
-                        <option value="0" <?= !($user['is_active'] ?? 0) ? 'selected' : '' ?>>🚫 Nonaktif</option>
+                    $selfId = (int) ($_SESSION['user']['id'] ?? 0);
+$isSelf = (int) $user['id'] === $selfId;
+?>
+                    <select id="is_active" name="is_active" class="form-control" <?= $isSelf ? 'disabled' : ''; ?>>
+                        <option value="1" <?= ($user['is_active'] ?? 0) ? 'selected' : ''; ?>>✅ Aktif</option>
+                        <option value="0" <?= !($user['is_active'] ?? 0) ? 'selected' : ''; ?>>🚫 Nonaktif</option>
                     </select>
                     <?php if ($isSelf) :
                         ?>
@@ -78,7 +77,7 @@
                        name="nomor_telp"
                        class="form-control"
                        placeholder="08xx-xxxx-xxxx (opsional)"
-                       value="<?= htmlspecialchars($user['nomor_telp'] ?? '', ENT_QUOTES) ?>">
+                       value="<?= htmlspecialchars($user['nomor_telp'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <div class="form-actions" style="display:flex;gap:.75rem;margin-top:1.5rem;">
@@ -112,7 +111,7 @@
 
 <script>
 (function () {
-    const userId   = <?= (int)$user['id'] ?>;
+    const userId   = <?= (int) $user['id']; ?>;
     const csrf     = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
     document.getElementById('btn-do-reset')?.addEventListener('click', async function () {
