@@ -258,32 +258,6 @@ class SimpleQrCode
     }
 
     /**
-     * Encode data with simple binary representation (deprecated)
-     */
-    private static function encodeData(string $text): string
-    {
-        $binary = '';
-        // Add mode indicator (4 = byte mode)
-        $binary .= '0100';
-        // Add character count
-        $count = strlen($text);
-        $binary .= sprintf('%08b', $count);
-        // Add data
-        foreach (str_split($text) as $char) {
-            $binary .= sprintf('%08b', ord($char));
-        }
-
-        // Add terminator
-        $binary .= '0000';
-        // Pad to byte boundary
-        while (strlen($binary) % 8 != 0) {
-            $binary .= '0';
-        }
-
-        return $binary;
-    }
-
-    /**
      * Add encoded data to QR matrix
      */
     private static function addDataToQR(array &$qr, string $data): void

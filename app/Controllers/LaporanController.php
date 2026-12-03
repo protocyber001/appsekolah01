@@ -865,7 +865,7 @@ class LaporanController extends Controller
             }));
             $stats[$tahunKey] = [
                         'total_mapel' => count($nilaiList),
-                        'rata_rata' => count($nilaiList) > 0 ? $totalNilai / count($nilaiList) : 0,
+                        'rata_rata' => $totalNilai / count($nilaiList),
                         'lulus_count' => $lulusCount,
                         'tidak_lulus_count' => count($nilaiList) - $lulusCount,
             ];

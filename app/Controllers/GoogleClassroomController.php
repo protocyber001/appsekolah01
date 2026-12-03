@@ -369,7 +369,7 @@ class GoogleClassroomController extends Controller
         try {
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $result = $syncService->syncRosterForMapping($mapping);
@@ -423,7 +423,7 @@ class GoogleClassroomController extends Controller
 
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $studentsSynced = 0;
@@ -489,7 +489,7 @@ class GoogleClassroomController extends Controller
         try {
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $api = new GoogleClassroomAPI($accessToken);
 
             // Validate required roster write scope before processing many records.
@@ -555,7 +555,7 @@ class GoogleClassroomController extends Controller
 
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $api = new GoogleClassroomAPI($accessToken);
 
             $scopeCheck = $api->hasRequiredScopes([
@@ -642,7 +642,7 @@ class GoogleClassroomController extends Controller
         try {
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $result = $syncService->syncGradesForMapping($mapping);
@@ -684,7 +684,7 @@ class GoogleClassroomController extends Controller
         try {
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $api = new GoogleClassroomAPI($accessToken);
 
             $scopeCheck = $api->hasRequiredScopes([
@@ -762,7 +762,7 @@ class GoogleClassroomController extends Controller
         try {
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $result = $syncService->syncMaterials($mapping);
@@ -811,7 +811,7 @@ class GoogleClassroomController extends Controller
 
             $pdo = $this->settingsModel->getPdo();
             $userId = $_SESSION['user']['id'] ?? 0;
-            $syncService = new GoogleClassroomSyncService($pdo, $userId);
+            $syncService = new GoogleClassroomSyncService($pdo);
             $syncService->setApi(new GoogleClassroomAPI($accessToken));
 
             $totalPushed = 0;

@@ -270,11 +270,25 @@ abstract class Controller
     /**
      * Cek apakah request adalah AJAX/Fetch request
      *
+     * Hasil TIDAK diingat phpstan antar-panggilan (request bisa berubah),
+     * sehingga panggilan berikutnya dievaluasi ulang, bukan memakai hasil
+     * penyempitan dari panggilan sebelumnya.
+     *
+     * @phpstan-impure
+     *
      * @return bool
      */
     protected function isAjaxRequest(): bool
     {
-        return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+        if (function_exists('getallheaders')) {
+            $headers = array_change_key_case((array) getallheaders(), CASE_LOWER);
+            $requestedWith = (string) ($headers['x-requested-with'] ?? '');
+        } else {
+            // CLI / SAPI tanpa getallheaders — tidak pernah AJAX
+            $requestedWith = '';
+        }
+
+        return strtolower(trim($requestedWith)) === 'xmlhttprequest';
     }
 
     /**

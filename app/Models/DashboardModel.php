@@ -712,7 +712,7 @@ class DashboardModel extends Model
     /**
      * Get dashboard data untuk Guru
      *
-     * @param int $guruId ID guru
+     * @param int $userId ID guru
      * @param string|null $date Tanggal untuk filter (default hari ini)
      *
      * @return array Dashboard data guru

@@ -643,8 +643,8 @@ class SeleksiController extends Controller
         unset($calon);
 
         // Get tahun ajaran data
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'])
-            ?? ['nama' => 'N/A'];
+        $ta = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id']);
+        $tahunAjaran = is_array($ta) ? $ta : ['nama' => 'N/A'];
 
         // Build pagination links
         $baseUrl = url('/admin/ppdb/seleksi/' . $seleksiId . '/calon');
@@ -983,8 +983,8 @@ class SeleksiController extends Controller
         }
 
         // Get tahun ajaran untuk display
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'])
-            ?? ['nama' => 'N/A'];
+        $ta = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id']);
+        $tahunAjaran = is_array($ta) ? $ta : ['nama' => 'N/A'];
 
         $this->view('admin/ppdb/seleksi-hasil', [
             'title' => 'Hasil Seleksi & Ranking',
