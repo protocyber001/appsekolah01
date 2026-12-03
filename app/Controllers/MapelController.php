@@ -260,7 +260,7 @@ class MapelController extends Controller
             if ($success) {
                 // Log mapel update
                 $oldMapel = $this->model->findById($id);
-                ActivityLogger::updated('mapel', $id, $oldMapel ?? [], $data);
+                ActivityLogger::updated('mapel', $id, $oldMapel, $data);
                 // Sync guru pengampu jika ada di form
                 $guruIds = $this->getPost('guru_ids', []);
                 if (!is_array($guruIds)) {

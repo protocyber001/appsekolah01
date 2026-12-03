@@ -45,7 +45,7 @@ class AbsensiController extends Controller
         // Guru: tampilkan kelas yang diajar
         $kelasList = [];
         $today = date('Y-m-d');
-        $hari = $this->getNamaHari(date('N'));
+        $hari = $this->getNamaHari((int) date('N'));
         $tahunAjaran = $this->jadwalModel->getTahunAjaranAktif();
         if ($role === 'admin') {
             $kelasList = $this->kelasModel->getAll();
@@ -130,7 +130,7 @@ class AbsensiController extends Controller
         $this->requireRole('admin', 'guru');
         $role = $_SESSION['user']['role'];
         $tanggal = $this->getQuery('tanggal') ?? date('Y-m-d');
-        $hari = $this->getNamaHari(date('N', strtotime($tanggal)));
+        $hari = $this->getNamaHari((int) date('N', strtotime($tanggal)));
         // Ambil data kelas
         $kelas = $this->kelasModel->findById($kelasId);
         if (!$kelas) {

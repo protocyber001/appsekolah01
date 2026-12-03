@@ -1,14 +1,14 @@
-name: TMP Batch4 Raw Dump
+name: TMP Batch4 Verify
 
-# WORKFLOW SEMENTARA — batch 4 (dump raw phpstan). Hapus setelah dipakai.
+# WORKFLOW SEMENTARA — batch 4 (verifikasi+autofix). Hapus setelah dipakai.
 
 on:
   push:
     branches: ['vibe/phpstan-batch4-dc1fc1']
 
 jobs:
-  dump:
-    name: Raw PHPStan Dump (TMP)
+  verify:
+    name: Verify + Regen Baseline (TMP)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -25,6 +25,20 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-suggest
 
+      - name: Syntax gate (php -l)
+        run: |
+          find app public -name '*.php' -type f -print0 | xargs -0 -n1 php -l > /dev/null && echo "php -l: SEMUA OK"
+
+      - name: phpcs (full)
+        run: |
+          ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
+          grep -c "ERROR" phpcs-after.txt || echo "phpcs: 0 error"
+
+      - name: php-cs-fixer idempoten
+        run: |
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -3 > csfixer-after.txt || true
+          cat csfixer-after.txt
+
       - name: PHPStan raw dump (tanpa baseline)
         run: |
           grep -v 'phpstan-baseline.neon' phpstan.neon > phpstan-nb.neon
@@ -32,9 +46,25 @@ jobs:
           rm phpstan-nb.neon
           wc -l raw-errors.txt
 
+      - name: Regenerate baseline
+        run: |
+          ./vendor/bin/phpstan analyse --level=5 --generate-baseline --no-progress --memory-limit=1G > baseline-out.txt 2>&1 || true
+          tail -4 baseline-out.txt
+
+      - name: Export patch
+        run: |
+          git diff > fix.patch
+          wc -l fix.patch
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: batch4-dump
-          path: raw-errors.txt
-          if-no-files-found: error
+          name: batch4-verify
+          path: |
+            fix.patch
+            raw-errors.txt
+            phpcs-after.txt
+            csfixer-after.txt
+            baseline-out.txt
+            phpstan-baseline.neon
+          if-no-files-found: warn

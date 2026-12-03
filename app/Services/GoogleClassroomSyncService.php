@@ -13,15 +13,13 @@ class GoogleClassroomSyncService
     private PDO $pdo;
     private GoogleClassroomSettingsModel $settingsModel;
     private GoogleClassroomMappingModel $mappingModel;
-    private GoogleClassroomAPI $api;
-    private int $userId;
+    private ?GoogleClassroomAPI $api = null;
     private array $kelasStudentCandidatesCache = [];
     private ?array $guruCandidatesCache = null;
 
     public function __construct(PDO $pdo, int $userId = 0)
     {
         $this->pdo = $pdo;
-        $this->userId = $userId ?? ($_SESSION['user']['id'] ?? 0);
         $this->settingsModel = new GoogleClassroomSettingsModel();
         $this->mappingModel = new GoogleClassroomMappingModel();
     }
@@ -32,6 +30,15 @@ class GoogleClassroomSyncService
     public function setApi(GoogleClassroomAPI $api): void
     {
         $this->api = $api;
+    }
+
+    private function api(): GoogleClassroomAPI
+    {
+        if ($this->api === null) {
+            throw new Exception('GoogleClassroomAPI belum diset. Panggil setApi() terlebih dahulu.');
+        }
+
+        return $this->api;
     }
 
     /**
@@ -500,7 +507,7 @@ class GoogleClassroomSyncService
                 $errMsg = $this->api->getLastErrorMessage();
 
                 if (
-                    ($lastError['http_code'] ?? 0) === 403
+                    $lastError['http_code'] === 403
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
@@ -510,7 +517,7 @@ class GoogleClassroomSyncService
                 }
 
                 if (
-                    ($lastError['http_code'] ?? 0) === 403
+                    $lastError['http_code'] === 403
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
@@ -521,7 +528,7 @@ class GoogleClassroomSyncService
                 }
 
                 // 409 means member already exists in class; treat as success.
-                if ($res || ($lastError['http_code'] ?? 0) === 409) {
+                if ($res || $lastError['http_code'] === 409) {
                     $stmt = $this->pdo->prepare("
                         INSERT INTO google_classroom_students
                             (siswa_id, google_classroom_mapping_id,
@@ -545,7 +552,7 @@ class GoogleClassroomSyncService
                         . ': '
                         . $errMsg
                         . ' (HTTP '
-                        . ($lastError['http_code'] ?? 0)
+                        . $lastError['http_code']
                         . ')';
                 }
             } catch (Exception $e) {
@@ -587,7 +594,7 @@ class GoogleClassroomSyncService
                 $errMsg = $this->api->getLastErrorMessage();
 
                 if (
-                    ($lastError['http_code'] ?? 0) === 403
+                    $lastError['http_code'] === 403
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'insufficient authentication scopes') !== false
                 ) {
@@ -597,7 +604,7 @@ class GoogleClassroomSyncService
                 }
 
                 if (
-                    ($lastError['http_code'] ?? 0) === 403
+                    $lastError['http_code'] === 403
                     && $errStatus === 'PERMISSION_DENIED'
                     && stripos($errMsg, 'caller does not have permission') !== false
                 ) {
@@ -607,7 +614,7 @@ class GoogleClassroomSyncService
                     break;
                 }
 
-                if ($res || ($lastError['http_code'] ?? 0) === 409) {
+                if ($res || $lastError['http_code'] === 409) {
                     $stmt = $this->pdo->prepare('
                         INSERT INTO google_classroom_teachers
                             (guru_id, google_classroom_mapping_id, google_email, synced_at)
@@ -629,7 +636,7 @@ class GoogleClassroomSyncService
                         . ': '
                         . $errMsg
                         . ' (HTTP '
-                        . ($lastError['http_code'] ?? 0)
+                        . $lastError['http_code']
                         . ')';
                 }
             } catch (Exception $e) {
@@ -819,7 +826,7 @@ class GoogleClassroomSyncService
                         $lastError = $this->api->getLastError();
                         $errors[] = 'Gagal push nilai coursework ' . $work['google_coursework_id']
                             . '(HTTP '
-                                  . ($lastError['http_code'] ?? 0) . ')';
+                                  . $lastError['http_code'] . ')';
                     }
                 }
             } catch (Exception $e) {
@@ -972,13 +979,13 @@ class GoogleClassroomSyncService
     {
         try {
             $errors = $data['errors'] ?? [];
-            $processed = ($data['students_synced'] ?? 0)
-                       + ($data['teachers_synced'] ?? 0)
-                       + ($data['grades_synced'] ?? 0)
-                       + ($data['grades_skipped'] ?? 0)
-                       + ($data['pushed'] ?? 0)
-                       + ($data['students_pushed'] ?? 0)
-                       + ($data['teachers_pushed'] ?? 0);
+            $processed = (int) ($data['students_synced'] ?? 0)
+                       + (int) ($data['teachers_synced'] ?? 0)
+                       + (int) ($data['grades_synced'] ?? 0)
+                       + (int) ($data['grades_skipped'] ?? 0)
+                       + (int) ($data['pushed'] ?? 0)
+                       + (int) ($data['students_pushed'] ?? 0)
+                       + (int) ($data['teachers_pushed'] ?? 0);
             $failed = is_array($errors) ? count($errors) : (int) $errors;
             $status = $failed === 0 ? 'success' : ($processed > 0 ? 'partial' : 'failed');
 
@@ -1141,7 +1148,7 @@ class GoogleClassroomSyncService
                     $lastErr = $this->api->getLastError();
                     $errMsg = $this->api->getLastErrorMessage();
                     $errors[] = "Materi '{$materi['judul']}': {$errMsg} (HTTP "
-                        . ($lastErr['http_code'] ?? 0)
+                        . $lastErr['http_code']
                         . ')';
                 }
             } catch (Exception $e) {

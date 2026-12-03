@@ -23,17 +23,22 @@ class PembayaranPendaftaranModel extends Model
      *
      * @return array|false
      */
-    public function getByCalon(int $calonId, int $seleksiId): array|false
+    public function getByCalon(int $calonId, int $seleksiId = 0): array|false
     {
         $sql = "
             SELECT *
             FROM {$this->table}
-            WHERE calon_id = :calon_id AND seleksi_id = :seleksi_id AND deleted_at IS NULL
-            LIMIT 1
+            WHERE calon_id = :calon_id AND deleted_at IS NULL
         ";
+        $params = [':calon_id' => $calonId];
+        if ($seleksiId > 0) {
+            $sql .= ' AND seleksi_id = :seleksi_id';
+            $params[':seleksi_id'] = $seleksiId;
+        }
+        $sql .= ' LIMIT 1';
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':calon_id' => $calonId, ':seleksi_id' => $seleksiId]);
+        $stmt->execute($params);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
     }
 

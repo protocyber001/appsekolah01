@@ -17,11 +17,9 @@
 class QrLoginController extends Controller
 {
     private QrLoginModel $qrModel;
-    private QrCodeHelper $qrHelper;
     public function __construct()
     {
         $this->qrModel = new QrLoginModel();
-        $this->qrHelper = new QrCodeHelper();
     }
 
     /**

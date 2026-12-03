@@ -69,11 +69,9 @@ class QrCodeFactory
     private static function generateWithEndroid(string $text, string $filepath, int $size): array
     {
         try {
-            $qrCode = new \Endroid\QrCode\QrCode($text);
-            $qrCode->setSize($size);
-            $qrCode->setMargin(2);
-            // Save to file
-            $qrCode->writeFile($filepath);
+            $qrCode = new \Endroid\QrCode\QrCode(data: $text, size: $size, margin: 2);
+            $writer = new \Endroid\QrCode\Writer\PngWriter();
+            $writer->write($qrCode)->saveToFile($filepath);
             // Convert to base64
             $base64 = base64_encode(file_get_contents($filepath));
             return [
@@ -98,7 +96,7 @@ class QrCodeFactory
         try {
             $renderer = new \BaconQrCode\Renderer\ImageRenderer(
                 new \BaconQrCode\Renderer\RendererStyle\RendererStyle($size),
-                new \BaconQrCode\Renderer\Image\GdImageBackend(),
+                new \BaconQrCode\Renderer\Image\ImagickImageBackEnd(),
             );
             $writer = new \BaconQrCode\Writer($renderer);
             $writer->writeFile($text, $filepath);

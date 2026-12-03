@@ -12,8 +12,6 @@ class SimpleQrCode
     private static $qrDir = null;
     private static $urlBase = '/qr-codes';
     // QR Code Version 1 parameters (for small data)
-    private const QUIET_ZONE = 4;
-    private const MODULE_SIZE_DEFAULT = 10;
     public static function init(): void
     {
         if (!defined('STORAGE_PATH')) {
@@ -94,34 +92,7 @@ class SimpleQrCode
      */
     private static function encodeQR(string $text): ?array
     {
-        // Check if bacon library is installed (better QR encoding)
-        if (class_exists('BaconQrCode\Writer')) {
-            return self::encodeQRWithBacon($text);
-        }
-
-        // Fallback to simplified QR encoding
         return self::encodeQRSimplified($text);
-    }
-
-    /**
-     * Encode using bacon library if available
-     */
-    private static function encodeQRWithBacon(string $text): ?array
-    {
-        try {
-            // Use bacon library for proper QR encoding
-            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
-                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(10),
-                new \BaconQrCode\Renderer\Image\GdImageBackend(),
-            );
-            $writer = new \BaconQrCode\Writer($renderer);
-            $image = $writer->writeString($text);
-            // Return as image resource for rendering
-            return $image;
-        } catch (Exception $e) {
-            // Fall back to simplified encoding
-            return self::encodeQRSimplified($text);
-        }
     }
 
     /**
@@ -331,7 +302,7 @@ class SimpleQrCode
             }
 
             for ($c = $col; $c >= max(0, $col - 1); $c--) {
-                if ($row >= 0 && $row < $size && $c >= 0 && $c < $size) {
+                if ($row >= 0 && $row < $size && $c < $size) {
                     // Check if module is not already used (finder pattern, timing, etc.)
                     if (self::isDataModule($qr, $c, $row)) {
                         $bit = ($bitIndex < strlen($data)) ? intval($data[$bitIndex]) : 0;

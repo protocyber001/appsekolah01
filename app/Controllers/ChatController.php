@@ -47,7 +47,7 @@ class ChatController extends Controller
      */
     public function showChatPage()
     {
-        return $this->view('chat/index', [
+        $this->view('chat/index', [
             'title' => 'Pesan',
             'scripts' => ['chat'],
         ]);
@@ -514,6 +514,7 @@ class ChatController extends Controller
     public function createConversation()
     {
         $userId = $_SESSION['user']['id'];
+        $userRole = $_SESSION['user']['role'] ?? '';
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
         $type = trim((string) ($input['type'] ?? 'individual'));
 

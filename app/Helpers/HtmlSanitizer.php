@@ -30,7 +30,7 @@ class HtmlSanitizer
      */
     private static function sanitizeWithPurifier(string $html): string
     {
-        require_once VENDOR_PATH . '/autoload.php';
+        require_once ROOT_PATH . '/vendor/autoload.php';
 
         $config = \HTMLPurifier_Config::createDefault();
 

@@ -314,10 +314,8 @@ class SppController extends Controller
         // Validasi akses siswa/ortu
         if (in_array($_SESSION['user']['role'], ['siswa', 'ortu'])) {
             $userData = new SiswaModel();
-            $siswaId = $userData->getSiswaIdFromUser(
-                $_SESSION['user']['id'],
-                $_SESSION['user']['role'],
-            );
+            $siswa = $userData->getByUserId((int) $_SESSION['user']['id']);
+            $siswaId = $siswa['id'] ?? 0;
             if ($spp['siswa_id'] != $siswaId) {
                 $this->view('errors/403', ['message' => 'Anda tidak memiliki akses ke data ini.']);
                 return;
@@ -603,8 +601,8 @@ class SppController extends Controller
         ];
         $bulanNama = $bulanList[$payment['bulan']] ?? 'Bulan ' . $payment['bulan'];
         // School info
-        $sekolahNama = getenv('SEKOLAH_NAMA') ?? 'SMK/SMA Negeri';
-        $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?? '';
+        $sekolahNama = getenv('SEKOLAH_NAMA') ?: 'SMK/SMA Negeri';
+        $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?: '';
         // Status label
         $statusLabel = $payment['status'] === 'lunas' ? '✓ LUNAS' : 'BELUM LUNAS';
         $statusColor = $payment['status'] === 'lunas' ? '#28a745' : '#dc3545';
@@ -904,7 +902,7 @@ HTML;
             'Desember',
         ];
         $bulanNama = $bulanList[$payment['bulan']] ?? 'Bulan ' . $payment['bulan'];
-        $orderId = 'SPP-' . date('Ymd') . '-' . str_pad($paymentId, 6, '0', STR_PAD_LEFT);
+        $orderId = 'SPP-' . date('Ymd') . '-' . str_pad((string) $paymentId, 6, '0', STR_PAD_LEFT);
         $snapParams = [
             'order_id' => $orderId,
             'gross_amount' => (int) $payment['nominal'],

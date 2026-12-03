@@ -9,13 +9,8 @@
 class ProperQrCode
 {
     // QR Version 1: 21x21 modules
-    private const VERSION = 1;
     private const MODULES = 21;
-    // Error correction level L (7% recovery)
-    private const ERROR_CORRECTION = 'L';
     // Galois field
-    private static $gf = [];
-    private static $gfLog = [];
     private static $gfExp = [];
     private static $qrDir = null;
     private static $urlBase = '/qr-codes';
@@ -101,15 +96,13 @@ class ProperQrCode
                 $val ^= $poly;
             }
             self::$gfExp[$i] = $val;
-            self::$gfLog[$val] = $i;
         }
-        self::$gfLog[0] = 0;
     }
 
     /**
      * Encode text to proper QR binary data
      */
-    private static function encodeQRProperly(string $text): ?array
+    private static function encodeQRProperly(string $text): array
     {
         // Limit to 41 bytes for version 1
         $text = substr($text, 0, 41);
@@ -286,9 +279,7 @@ class ProperQrCode
             }
             $bit = ($format >> $i) & 1;
             $matrix[8][$i] = $bit;
-            if ($i < 9) {
-                $matrix[$size - 1 - $i][8] = $bit;
-            }
+            $matrix[$size - 1 - $i][8] = $bit;
         }
 
         // Dark module

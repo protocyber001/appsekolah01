@@ -19,7 +19,6 @@ class AbsensiQrController extends Controller
     protected $model;
     public function __construct()
     {
-        parent::__construct();
         $this->model = new AbsensiModel();
         QrCodeGenerator::init();
     }
@@ -120,7 +119,7 @@ class AbsensiQrController extends Controller
 
         // Ambil tahun ajaran aktif
         $tahunAjaranModel = new TahunAjaranModel();
-        $tahunAjaran = $tahunAjaranModel->getTahunAjaranAktif();
+        $tahunAjaran = $tahunAjaranModel->getAktif();
         if (!$tahunAjaran) {
             $this->json(['success' => false, 'message' => 'Tahun ajaran tidak ditemukan'], 500);
         }

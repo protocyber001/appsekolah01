@@ -20,14 +20,12 @@ class JadwalController extends Controller
     private JadwalModel $model;
     private KelasModel $kelasModel;
     private GuruModel $guruModel;
-    private MapelModel $mapelModel;
     private SiswaModel $siswaModel;
     public function __construct()
     {
         $this->model = new JadwalModel();
         $this->kelasModel = new KelasModel();
         $this->guruModel = new GuruModel();
-        $this->mapelModel = new MapelModel();
         $this->siswaModel = new SiswaModel();
     }
 
@@ -445,7 +443,7 @@ class JadwalController extends Controller
             $this->model->update($id, $updateData);
             // Log jadwal update
             $oldJadwal = $this->model->findByIdWithDetail($id);
-            ActivityLogger::updated('jadwal', $id, $oldJadwal ?? [], $updateData);
+            ActivityLogger::updated('jadwal', $id, $oldJadwal, $updateData);
             if ($this->isAjaxRequest()) {
                 Response::success('Jadwal berhasil diperbarui');
             }
@@ -1021,7 +1019,7 @@ class JadwalController extends Controller
             $kelasId = (int) $this->getPost('kelas_id', 0);
             $excludeId = (int) $this->getPost('exclude_id', 0);
             // Ambil tahun ajaran aktif jika tidak di-pass
-            $stmt = $this->pdo->query('SELECT id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1');
+            $stmt = getDbConnection()->query('SELECT id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1');
             $tahunAjaranAktif = $stmt->fetch(\PDO::FETCH_ASSOC);
             $tahunAjaranId = $tahunAjaranAktif['id'] ?? 1;
             $benturan = [];

@@ -164,8 +164,8 @@ class ManajemenWaliKelasController extends Controller
             $conflict = $this->model->checkGuruTahunConflict($guruId, $tahunAjaranId);
             if ($conflict) {
                 $guru = $this->guruModel->findById($guruId);
-                $errors['guru_id'] = 'Guru {' . $this . '->getGuruDisplayName(' . $guru . ', '
-                    . $guruId . ')} sudah menjadi wali kelas ' . $conflict['nama_kelas'] . 'untuk '
+                $errors['guru_id'] = 'Guru ' . $this->getGuruDisplayName($guru, $guruId)
+                    . ' sudah menjadi wali kelas ' . $conflict['nama_kelas'] . ' untuk '
                     . 'tahun ini';
             }
         }
@@ -286,9 +286,9 @@ class ManajemenWaliKelasController extends Controller
                 $guru = $this->guruModel->findById($guruIdBaru);
                 http_response_code(422);
                 $this->view('errors/validation', [
-                    'message' => '❌ Guru {' . $this . '->getGuruDisplayName(' . $guru . ', '
-                        . $guruIdBaru . ')} sudah menjadi wali kelas ' . $conflict['nama_kelas']
-                        . 'untuk tahun ini',
+                    'message' => '❌ Guru ' . $this->getGuruDisplayName($guru, $guruIdBaru)
+                        . ' sudah menjadi wali kelas ' . $conflict['nama_kelas']
+                        . ' untuk tahun ini',
                     'backUrl' => url("/manajemen/wali-kelas/{$id}/edit"),
                 ]);
                 return;
@@ -299,8 +299,8 @@ class ManajemenWaliKelasController extends Controller
         $success = $this->model->update($id, ['guru_id' => $guruIdBaru]);
         if ($success) {
             $guru = $this->guruModel->findById($guruIdBaru);
-            $this->setFlash('success', '✅ Wali Kelas berhasil diganti menjadi {' . $this
-                . '->getGuruDisplayName(' . $guru . ', ' . $guruIdBaru . ')}');
+            $this->setFlash('success', '✅ Wali Kelas berhasil diganti menjadi '
+                . $this->getGuruDisplayName($guru, $guruIdBaru));
             $this->redirect('/manajemen/wali-kelas');
         } else {
             http_response_code(500);

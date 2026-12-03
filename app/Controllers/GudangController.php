@@ -466,7 +466,7 @@ class GudangController extends Controller
                 $stmt->bindValue($key, $value);
             }
             $stmt->execute();
-            $result = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+            $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
             error_log('GudangController::getDeletedItems result count: ' . count($result));
             return $result;
         } catch (Exception $e) {

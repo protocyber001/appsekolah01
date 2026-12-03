@@ -420,9 +420,8 @@ class KelasController extends Controller
     /**
      * Validasi input kelas (reusable untuk store & update)
      *
-     * @param string $nama
+     * @param string $namaKelas
      * @param string $tingkat
-     * @param string $tahunAjaran
      * @param int $kapasitas
      *
      * @return array Error array (kosong jika valid)

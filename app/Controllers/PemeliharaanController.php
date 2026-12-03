@@ -28,7 +28,7 @@ class PemeliharaanController extends Controller
     {
         $statistik = $this->model->getStatistik();
 
-        return $this->view('pemeliharaan/index', [
+        $this->view('pemeliharaan/index', [
             'statistik' => $statistik,
             'tikeList' => PemeliharaanModel::TIPE_PEMELIHARAAN,
             'statusList' => PemeliharaanModel::STATUS,
@@ -45,7 +45,7 @@ class PemeliharaanController extends Controller
         // Ambil list inventaris untuk dropdown
         $inventaris = $this->inventarisModel->getFiltered(page: 1, perPage: 999);
 
-        return $this->view('pemeliharaan/create', [
+        $this->view('pemeliharaan/create', [
             'inventaris' => $inventaris['data'],
             'tipeList' => PemeliharaanModel::TIPE_PEMELIHARAAN,
             'statusList' => PemeliharaanModel::STATUS,
@@ -142,12 +142,13 @@ class PemeliharaanController extends Controller
         $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
-            return $this->errorPage(404, 'Pemeliharaan tidak ditemukan');
+            $this->view('404', ['message' => 'Pemeliharaan tidak ditemukan']);
+            return;
         }
 
         $riwayat = $this->model->getRiwayat((int) $id);
 
-        return $this->view('pemeliharaan/show', [
+        $this->view('pemeliharaan/show', [
             'pemeliharaan' => $detail,
             'riwayat' => $riwayat,
             'tikeList' => PemeliharaanModel::TIPE_PEMELIHARAAN,
@@ -164,12 +165,13 @@ class PemeliharaanController extends Controller
         $detail = $this->model->getDetail((int) $id);
 
         if (!$detail) {
-            return $this->errorPage(404, 'Pemeliharaan tidak ditemukan');
+            $this->view('404', ['message' => 'Pemeliharaan tidak ditemukan']);
+            return;
         }
 
         $inventaris = $this->inventarisModel->getFiltered(page: 1, perPage: 999);
 
-        return $this->view('pemeliharaan/edit', [
+        $this->view('pemeliharaan/edit', [
             'pemeliharaan' => $detail,
             'inventaris' => $inventaris['data'],
             'tikeList' => PemeliharaanModel::TIPE_PEMELIHARAAN,

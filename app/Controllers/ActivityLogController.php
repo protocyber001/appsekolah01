@@ -34,7 +34,6 @@ class ActivityLogController extends Controller
     private $perPage = 50;
     public function __construct()
     {
-        parent::__construct();
         $this->pdo = getDbConnection();
     }
 

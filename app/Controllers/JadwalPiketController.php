@@ -81,10 +81,6 @@ class JadwalPiketController extends Controller
             ], 409);
         }
 
-        if (!$id) {
-            $this->json(['success' => false, 'message' => 'Gagal menyimpan jadwal.'], 500);
-        }
-
         $jadwal = $this->model->findByIdWithGuru($id);
         $this->json([
             'success' => true,
