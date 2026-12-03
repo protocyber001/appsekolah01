@@ -78,7 +78,8 @@ database/scripts/backups/
 # ========== 7. TEXT FILES & DOCUMENTATION TEMP ==========
 *.txt
 !README.txt
-docs/
+docs/*
+!docs/*.md
 
 # ========== 8. TESTING & VERIFICATION SCRIPTS ==========
 # Pattern: Semua file test*, check*, verify* yang tidak terintegrasi ke sistem
