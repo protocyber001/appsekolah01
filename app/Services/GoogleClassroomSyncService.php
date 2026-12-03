@@ -35,7 +35,9 @@ class GoogleClassroomSyncService
     private function api(): GoogleClassroomAPI
     {
         if ($this->api === null) {
-            throw new Exception('GoogleClassroomAPI belum diset. Panggil setApi() terlebih dahulu.');
+            throw new Exception(
+                'GoogleClassroomAPI belum diset. Panggil setApi() terlebih dahulu.'
+            );
         }
 
         return $this->api;

@@ -6,129 +6,9 @@ parameters:
 			path: app/Controllers/AbsensiController.php
 
 		-
-			message: "#^Parameter \\#1 \\$dayNumber of method AbsensiController\\:\\:getNamaHari\\(\\) expects int, string given\\.$#"
-			count: 2
-			path: app/Controllers/AbsensiController.php
-
-		-
-			message: "#^Call to an undefined method TahunAjaranModel\\:\\:getTahunAjaranAktif\\(\\)\\.$#"
-			count: 1
-			path: app/Controllers/AbsensiQrController.php
-
-		-
-			message: "#^Call to an undefined static method Controller\\:\\:__construct\\(\\)\\.$#"
-			count: 1
-			path: app/Controllers/AbsensiQrController.php
-
-		-
-			message: "#^Call to an undefined static method Controller\\:\\:__construct\\(\\)\\.$#"
-			count: 1
-			path: app/Controllers/ActivityLogController.php
-
-		-
-			message: "#^Method PembayaranPendaftaranModel\\:\\:getByCalon\\(\\) invoked with 1 parameter, 2 required\\.$#"
-			count: 1
-			path: app/Controllers/ApiPpdbController.php
-
-		-
-			message: "#^Method RegistrasiUlangModel\\:\\:generateNIS\\(\\) invoked with 1 parameter, 2 required\\.$#"
-			count: 1
-			path: app/Controllers/ApiPpdbController.php
-
-		-
-			message: "#^Parameter \\#4 \\$oldValue of function activity_log expects string\\|null, array\\<string, string\\> given\\.$#"
-			count: 1
-			path: app/Controllers/ApiPpdbController.php
-
-		-
-			message: "#^Result of method Controller\\:\\:view\\(\\) \\(void\\) is used\\.$#"
-			count: 1
-			path: app/Controllers/ChatController.php
-
-		-
-			message: "#^Undefined variable\\: \\$userRole$#"
-			count: 1
-			path: app/Controllers/ChatController.php
-
-		-
-			message: "#^Offset 'twilio_phone' on array\\{sms_enabled\\: mixed, sms_gateway\\: mixed, email_enabled\\: mixed, email_provider\\: mixed, twilio_account_sid\\: mixed, twilio_auth_token\\: mixed, twilio_phone\\: mixed, whatsapp_api_key\\: mixed, \\.\\.\\.\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/CommunicationSettingsController.php
-
-		-
-			message: "#^Call to an undefined method EmailController\\:\\:getJsonInput\\(\\)\\.$#"
-			count: 2
-			path: app/Controllers/EmailController.php
-
-		-
-			message: "#^Call to an undefined method EmailController\\:\\:notFound\\(\\)\\.$#"
-			count: 1
-			path: app/Controllers/EmailController.php
-
-		-
-			message: "#^Method Controller\\:\\:requireAuth\\(\\) invoked with 1 parameter, 0 required\\.$#"
-			count: 4
-			path: app/Controllers/ForumDiskusiController.php
-
-		-
-			message: "#^Method Controller\\:\\:requireAuth\\(\\) invoked with 1 parameter, 0 required\\.$#"
-			count: 19
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
-			message: "#^Offset 'body' on array\\{http_code\\: int, body\\: string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
-			message: "#^Offset 'students_pushed' on array\\{students_pushed\\: int, teachers_pushed\\: int, errors\\: array\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
-			message: "#^Offset 'teachers_pushed' on array\\{students_pushed\\: int, teachers_pushed\\: int, errors\\: array\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
-			message: "#^Right side of && is always true\\.$#"
-			count: 1
-			path: app/Controllers/GoogleClassroomController.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/GudangController.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between int\\<1, max\\> and 0 will always evaluate to false\\.$#"
-			count: 1
-			path: app/Controllers/GuruController.php
-
-		-
-			message: "#^Access to an undefined property JadwalController\\:\\:\\$pdo\\.$#"
-			count: 1
-			path: app/Controllers/JadwalController.php
-
-		-
 			message: "#^If condition is always false\\.$#"
 			count: 4
 			path: app/Controllers/JadwalController.php
-
-		-
-			message: "#^Property JadwalController\\:\\:\\$mapelModel is never read, only written\\.$#"
-			count: 1
-			path: app/Controllers/JadwalController.php
-
-		-
-			message: "#^Variable \\$oldJadwal on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/JadwalController.php
-
-		-
-			message: "#^Negated boolean expression is always false\\.$#"
-			count: 1
-			path: app/Controllers/JadwalPiketController.php
 
 		-
 			message: "#^If condition is always false\\.$#"
@@ -136,99 +16,19 @@ parameters:
 			path: app/Controllers/KelasController.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$nama$#"
-			count: 1
-			path: app/Controllers/KelasController.php
-
-		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$tahunAjaran$#"
-			count: 1
-			path: app/Controllers/KelasController.php
-
-		-
-			message: "#^Method LaporanController\\:\\:requireAdminOrGuru\\(\\) is unused\\.$#"
+			message: "#^Comparison operation \"\\>\" between int\\<1, max\\> and 0 is always true\\.$#"
 			count: 1
 			path: app/Controllers/LaporanController.php
 
 		-
-			message: "#^Offset 'tahun_ajaran_id' on array\\{tahun_ajaran_id\\: int\\<min, \\-1\\>\\|int\\<1, max\\>, kelas_id\\: int\\|int\\<1, max\\>, siswa_id\\: int, bulan\\: int, tahun\\: int, status\\: mixed\\} in empty\\(\\) always exists and is not falsy\\.$#"
+			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
 			count: 1
 			path: app/Controllers/LaporanController.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$roles$#"
-			count: 1
-			path: app/Controllers/LaporanController.php
-
-		-
-			message: "#^Static method PdfHelper\\:\\:buildTemplate\\(\\) invoked with 4 parameters, 2\\-3 required\\.$#"
-			count: 1
-			path: app/Controllers/LaporanController.php
-
-		-
-			message: "#^Variable \\$nilaiList in empty\\(\\) always exists and is not falsy\\.$#"
-			count: 1
-			path: app/Controllers/LaporanController.php
-
-		-
-			message: "#^Variable \\$raport in empty\\(\\) always exists and is not falsy\\.$#"
-			count: 1
-			path: app/Controllers/LaporanController.php
-
-		-
-			message: "#^Binary operation \"\\.\" between 'Guru \\{' and \\$this\\(ManajemenWaliKelasController\\) results in an error\\.$#"
-			count: 1
-			path: app/Controllers/ManajemenWaliKelasController.php
-
-		-
-			message: "#^Binary operation \"\\.\" between '✅ Wali Kelas…' and \\$this\\(ManajemenWaliKelasController\\) results in an error\\.$#"
-			count: 1
-			path: app/Controllers/ManajemenWaliKelasController.php
-
-		-
-			message: "#^Binary operation \"\\.\" between '❌ Guru \\{' and \\$this\\(ManajemenWaliKelasController\\) results in an error\\.$#"
-			count: 1
-			path: app/Controllers/ManajemenWaliKelasController.php
-
-		-
-			message: "#^Variable \\$oldMapel on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/MapelController.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 2
-			path: app/Controllers/NilaiController.php
-
-		-
-			message: "#^Variable \\$errors in empty\\(\\) always exists and is always falsy\\.$#"
+			message: "#^Else branch is unreachable because previous condition is always true\\.$#"
 			count: 1
 			path: app/Controllers/NotificationPreferencesController.php
-
-		-
-			message: "#^Call to an undefined method PemeliharaanController\\:\\:errorPage\\(\\)\\.$#"
-			count: 2
-			path: app/Controllers/PemeliharaanController.php
-
-		-
-			message: "#^Result of method Controller\\:\\:view\\(\\) \\(void\\) is used\\.$#"
-			count: 4
-			path: app/Controllers/PemeliharaanController.php
-
-		-
-			message: "#^Access to an undefined property PeminjamanController\\:\\:\\$pdo\\.$#"
-			count: 1
-			path: app/Controllers/PeminjamanController.php
-
-		-
-			message: "#^Class AuthMiddleware does not have a constructor and must be instantiated without any parameters\\.$#"
-			count: 1
-			path: app/Controllers/PengaturanController.php
-
-		-
-			message: "#^Access to an undefined property PpdbController\\:\\:\\$pdo\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
 
 		-
 			message: "#^Call to method create\\(\\) on an unknown class App\\\\Models\\\\SiswaModel\\.$#"
@@ -237,11 +37,6 @@ parameters:
 
 		-
 			message: "#^Call to method create\\(\\) on an unknown class App\\\\Models\\\\UserModel\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Call to method generateNISN\\(\\) on an unknown class App\\\\Models\\\\RegistrasiUlangModel\\.$#"
 			count: 1
 			path: app/Controllers/PpdbController.php
 
@@ -256,11 +51,6 @@ parameters:
 			path: app/Controllers/PpdbController.php
 
 		-
-			message: "#^Instantiated class App\\\\Models\\\\RegistrasiUlangModel not found\\.$#"
-			count: 2
-			path: app/Controllers/PpdbController.php
-
-		-
 			message: "#^Instantiated class App\\\\Models\\\\SiswaModel not found\\.$#"
 			count: 1
 			path: app/Controllers/PpdbController.php
@@ -271,309 +61,9 @@ parameters:
 			path: app/Controllers/PpdbController.php
 
 		-
-			message: "#^Left side of && is always true\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Method PpdbController\\:\\:enforceSeleksiNilaiWritable\\(\\) never returns false so it can be removed from the return type\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Negated boolean expression is always false\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'base_url' on array\\{success\\: bool, messages\\: array, error\\: string, base_url\\: string, pages_fetched\\: int, total_pages\\: int\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'error' on array\\{success\\: bool, messages\\: array, error\\: string, base_url\\: string, pages_fetched\\: int, total_pages\\: int\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'messages' on array\\{success\\: bool, messages\\: array, error\\: string, base_url\\: string, pages_fetched\\: int, total_pages\\: int\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'pages_fetched' on array\\{success\\: bool, messages\\: array, error\\: string, base_url\\: string, pages_fetched\\: int, total_pages\\: int\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'seleksi_id' on array\\{seleksi_id\\: int\\<0, max\\>, search\\: string, status\\: ''\\|'aktif'\\|'diterima'\\|'ditolak'\\|'draft'\\|'lengkap'\\|'seleksi', has_prestasi\\: 0\\|1, has_belum_input\\: 0\\|1\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Offset 'total_pages' on array\\{success\\: bool, messages\\: array, error\\: string, base_url\\: string, pages_fetched\\: int, total_pages\\: int\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Parameter \\#4 \\$oldValue of function activity_log expects string\\|null, array\\<string, true\\> given\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Right side of && is always true\\.$#"
-			count: 1
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Ternary operator condition is always true\\.$#"
-			count: 2
-			path: app/Controllers/PpdbController.php
-
-		-
-			message: "#^Property QrLoginController\\:\\:\\$qrHelper is never read, only written\\.$#"
-			count: 1
-			path: app/Controllers/QrLoginController.php
-
-		-
 			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
 			count: 2
 			path: app/Controllers/SeleksiController.php
-
-		-
-			message: "#^Call to an undefined method SiswaModel\\:\\:getSiswaIdFromUser\\(\\)\\.$#"
-			count: 1
-			path: app/Controllers/SppController.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 2
-			path: app/Controllers/SppController.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function str_pad expects string, int given\\.$#"
-			count: 1
-			path: app/Controllers/SppController.php
-
-		-
-			message: "#^Access to an undefined property SubmissionController\\:\\:\\$pdo\\.$#"
-			count: 1
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Call to static method log\\(\\) on an unknown class ActivityLog\\.$#"
-			count: 4
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Function redirect not found\\.$#"
-			count: 1
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Result of method Controller\\:\\:view\\(\\) \\(void\\) is used\\.$#"
-			count: 18
-			path: app/Controllers/SubmissionController.php
-
-		-
-			message: "#^Parameter \\#4 \\$dataLama of static method ActivityLogger\\:\\:log\\(\\) expects array\\|null, string\\|false given\\.$#"
-			count: 3
-			path: app/Controllers/UserController.php
-
-		-
-			message: "#^Parameter \\#5 \\$dataBaru of static method ActivityLogger\\:\\:log\\(\\) expects array\\|null, string\\|false given\\.$#"
-			count: 3
-			path: app/Controllers/UserController.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: app/Core/Controller.php
-
-		-
-			message: "#^Variable \\$_POST on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Core/Controller.php
-
-		-
-			message: "#^Variable \\$scripts in isset\\(\\) always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Core/Controller.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 2
-			path: app/Helpers/ExcelHelper.php
-
-		-
-			message: "#^Variable \\$response on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Helpers/GoogleClassroomAPI.php
-
-		-
-			message: "#^Constant VENDOR_PATH not found\\.$#"
-			count: 1
-			path: app/Helpers/HtmlSanitizer.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 3
-			path: app/Helpers/PaymentGatewayHelper.php
-
-		-
-			message: "#^Static property PaymentGatewayHelper\\:\\:\\$coreApiUrl is never read, only written\\.$#"
-			count: 1
-			path: app/Helpers/PaymentGatewayHelper.php
-
-		-
-			message: "#^Comparison operation \"\\<\" between int\\<0, 5\\>\\|int\\<7, 8\\> and 9 is always true\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Constant ProperQrCode\\:\\:ERROR_CORRECTION is unused\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Constant ProperQrCode\\:\\:VERSION is unused\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Method ProperQrCode\\:\\:encodeQRProperly\\(\\) never returns null so it can be removed from the return type\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Static property ProperQrCode\\:\\:\\$gf is never read, only written\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Static property ProperQrCode\\:\\:\\$gfLog is never read, only written\\.$#"
-			count: 1
-			path: app/Helpers/ProperQrCode.php
-
-		-
-			message: "#^Call to an undefined method Endroid\\\\QrCode\\\\QrCode\\:\\:setMargin\\(\\)\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeFactory.php
-
-		-
-			message: "#^Call to an undefined method Endroid\\\\QrCode\\\\QrCode\\:\\:setSize\\(\\)\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeFactory.php
-
-		-
-			message: "#^Call to an undefined method Endroid\\\\QrCode\\\\QrCode\\:\\:writeFile\\(\\)\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeFactory.php
-
-		-
-			message: "#^Instantiated class BaconQrCode\\\\Renderer\\\\Image\\\\GdImageBackend not found\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeFactory.php
-
-		-
-			message: "#^Parameter \\#2 \\$imageBackEnd of class BaconQrCode\\\\Renderer\\\\ImageRenderer constructor expects BaconQrCode\\\\Renderer\\\\Image\\\\ImageBackEndInterface, BaconQrCode\\\\Renderer\\\\Image\\\\GdImageBackend given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeFactory.php
-
-		-
-			message: "#^Instantiated class BaconQrCode\\\\Renderer\\\\Image\\\\ImagickImageBackend not found\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#2 \\$imageBackEnd of class BaconQrCode\\\\Renderer\\\\ImageRenderer constructor expects BaconQrCode\\\\Renderer\\\\Image\\\\ImageBackEndInterface, BaconQrCode\\\\Renderer\\\\Image\\\\ImagickImageBackend given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#2 \\$x1 of function imagefilledrectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#2 \\$x1 of function imagerectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#3 \\$y1 of function imagefilledrectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#3 \\$y1 of function imagerectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#4 \\$x2 of function imagefilledrectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#4 \\$x2 of function imagerectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#5 \\$y2 of function imagefilledrectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Parameter \\#5 \\$y2 of function imagerectangle expects int, float given\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Static method QrCodeGenerator\\:\\:generateWithBacon\\(\\) is unused\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Static method QrCodeGenerator\\:\\:generateWithGD\\(\\) is unused\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Static method QrCodeGenerator\\:\\:generateWithImagick\\(\\) is unused\\.$#"
-			count: 1
-			path: app/Helpers/QrCodeGenerator.php
-
-		-
-			message: "#^Comparison operation \"\\>\\=\" between int\\<0, max\\> and 0 is always true\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Constant SimpleQrCode\\:\\:MODULE_SIZE_DEFAULT is unused\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Constant SimpleQrCode\\:\\:QUIET_ZONE is unused\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Instantiated class BaconQrCode\\\\Renderer\\\\Image\\\\GdImageBackend not found\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Method SimpleQrCode\\:\\:encodeQRWithBacon\\(\\) should return array\\|null but returns string\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
-
-		-
-			message: "#^Parameter \\#2 \\$imageBackEnd of class BaconQrCode\\\\Renderer\\\\ImageRenderer constructor expects BaconQrCode\\\\Renderer\\\\Image\\\\ImageBackEndInterface, BaconQrCode\\\\Renderer\\\\Image\\\\GdImageBackend given\\.$#"
-			count: 1
-			path: app/Helpers/SimpleQrCode.php
 
 		-
 			message: "#^Static method SimpleQrCode\\:\\:encodeData\\(\\) is unused\\.$#"
@@ -581,24 +71,9 @@ parameters:
 			path: app/Helpers/SimpleQrCode.php
 
 		-
-			message: "#^Method ConversationModel\\:\\:createGroup\\(\\) should return int\\|null but returns string\\|false\\.$#"
-			count: 1
-			path: app/Models/ConversationModel.php
-
-		-
 			message: "#^PHPDoc tag @param references unknown parameter\\: \\$guruId$#"
 			count: 1
 			path: app/Models/DashboardModel.php
-
-		-
-			message: "#^Parameter \\#2 \\$tahun of method AbsensiModel\\:\\:getTrenAbsensiPerBulan\\(\\) expects int, string given\\.$#"
-			count: 1
-			path: app/Models/DashboardModel.php
-
-		-
-			message: "#^Expression on left side of \\?\\? is not nullable\\.$#"
-			count: 2
-			path: app/Models/EmailModel.php
 
 		-
 			message: "#^Constant JadwalPiketModel\\:\\:HARI_ORDER is unused\\.$#"
@@ -606,42 +81,12 @@ parameters:
 			path: app/Models/JadwalPiketModel.php
 
 		-
-			message: "#^Method MessageModel\\:\\:createMessage\\(\\) should return int\\|null but returns string\\|false\\.$#"
-			count: 1
-			path: app/Models/MessageModel.php
-
-		-
-			message: "#^Method Model\\:\\:create\\(\\) invoked with 4 parameters, 1 required\\.$#"
-			count: 1
-			path: app/Models/QuizOptionModel.php
-
-		-
-			message: "#^Parameter \\#1 \\$data of method Model\\:\\:create\\(\\) expects array, int given\\.$#"
-			count: 1
-			path: app/Models/QuizOptionModel.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function str_pad expects string, int given\\.$#"
-			count: 4
-			path: app/Models/RegistrasiUlangModel.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function str_pad expects string, int\\<1000000, 9999999\\> given\\.$#"
-			count: 1
-			path: app/Models/RegistrasiUlangModel.php
-
-		-
-			message: "#^Offset 'file_path' on array on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Models/SubmissionModel.php
-
-		-
-			message: "#^Class GoogleClassroomSyncService has an uninitialized property \\$api\\. Give it default value or assign it in the constructor\\.$#"
+			message: "#^Constructor of class GoogleClassroomSyncService has an unused parameter \\$userId\\.$#"
 			count: 1
 			path: app/Services/GoogleClassroomSyncService.php
 
 		-
-			message: "#^Comparison operation \"\\>\" between \\(array\\|float\\|int\\) and 0 results in an error\\.$#"
+			message: "#^Method GoogleClassroomSyncService\\:\\:api\\(\\) is unused\\.$#"
 			count: 1
 			path: app/Services/GoogleClassroomSyncService.php
 
@@ -651,26 +96,6 @@ parameters:
 			path: app/Services/GoogleClassroomSyncService.php
 
 		-
-			message: "#^Offset 'http_code' on array\\{http_code\\: int, body\\: string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 10
-			path: app/Services/GoogleClassroomSyncService.php
-
-		-
 			message: "#^PHPDoc tag @param references unknown parameter\\: \\$kelasId$#"
 			count: 1
 			path: app/Services/GoogleClassroomSyncService.php
-
-		-
-			message: "#^Property GoogleClassroomSyncService\\:\\:\\$userId is never read, only written\\.$#"
-			count: 1
-			path: app/Services/GoogleClassroomSyncService.php
-
-		-
-			message: "#^Variable \\$userId on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Services/GoogleClassroomSyncService.php
-
-		-
-			message: "#^Method NotificationService\\:\\:notify\\(\\) should return int\\|false but returns null\\.$#"
-			count: 1
-			path: app/Services/NotificationService.php

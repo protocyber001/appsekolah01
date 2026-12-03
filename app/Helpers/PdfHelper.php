@@ -83,7 +83,12 @@ class PdfHelper
      *
      * @return string HTML lengkap siap di-convert PDF
      */
-    public static function buildTemplate(string $title, string $content, array $meta = [], string $orientation = 'portrait'): string
+    public static function buildTemplate(
+        string $title,
+        string $content,
+        array $meta = [],
+        string $orientation = 'portrait'
+    ): string
     {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
         $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';

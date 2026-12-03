@@ -34,12 +34,14 @@ jobs:
           ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
           grep -c "ERROR" phpcs-after.txt || echo "phpcs: 0 error"
 
-      - name: php-cs-fixer idempoten
+      - name: Autofix (cs-fixer + phpcbf) lalu verifikasi
         run: |
+          ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php 2>&1 | tail -3 || true
+          ./vendor/bin/phpcbf --standard=phpcs.xml > /dev/null 2>&1 || true
           ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run 2>&1 | tail -3 > csfixer-after.txt || true
           cat csfixer-after.txt
-
-      - name: PHPStan raw dump (tanpa baseline)
+          ./vendor/bin/phpcs --standard=phpcs.xml > phpcs-after.txt 2>&1 || true
+          grep -E "FOUND [0-9]+ ERROR" phpcs-after.txt || echo "phpcs: 0 error"
         run: |
           grep -v 'phpstan-baseline.neon' phpstan.neon > phpstan-nb.neon
           ./vendor/bin/phpstan analyse -c phpstan-nb.neon --error-format=raw --no-progress --memory-limit=1G > raw-errors.txt 2>&1 || true

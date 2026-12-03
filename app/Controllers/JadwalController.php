@@ -1019,7 +1019,9 @@ class JadwalController extends Controller
             $kelasId = (int) $this->getPost('kelas_id', 0);
             $excludeId = (int) $this->getPost('exclude_id', 0);
             // Ambil tahun ajaran aktif jika tidak di-pass
-            $stmt = getDbConnection()->query('SELECT id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1');
+            $stmt = getDbConnection()->query(
+                'SELECT id FROM tahun_ajaran WHERE is_active = 1 LIMIT 1'
+            );
             $tahunAjaranAktif = $stmt->fetch(\PDO::FETCH_ASSOC);
             $tahunAjaranId = $tahunAjaranAktif['id'] ?? 1;
             $benturan = [];
