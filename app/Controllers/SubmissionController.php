@@ -10,7 +10,7 @@ class SubmissionController extends Controller
     public function __construct()
     {
         if (!isset($_SESSION['user'])) {
-            redirect('/login');
+            $this->redirect('/login');
         }
 
         $this->submissionModel = new SubmissionModel();
@@ -69,7 +69,7 @@ class SubmissionController extends Controller
             ],
         ];
 
-        return $this->view('e-learning/submissions-list', $data);
+        $this->view('e-learning/submissions-list', $data);
     }
 
     /**
@@ -269,12 +269,13 @@ class SubmissionController extends Controller
      * View submission detail
      * GET /submission/{submissionId}
      */
-    public function viewSubmission($submissionId)
+    public function viewSubmission($submissionId): void
     {
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
             http_response_code(404);
-            return $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            return;
         }
 
         // Check access: guru owns material OR siswa owns submission
@@ -282,17 +283,20 @@ class SubmissionController extends Controller
             // Check if guru owns the material
             if ($submission['guru_user_id'] != $_SESSION['user']['id']) {
                 http_response_code(403);
-                return $this->view('403', ['message' => 'Akses ditolak']);
+                $this->view('403', ['message' => 'Akses ditolak']);
+                return;
             }
         } elseif ($_SESSION['user']['role'] === 'siswa') {
             // Check if siswa owns the submission
             if ($submission['siswa_user_id'] != $_SESSION['user']['id']) {
                 http_response_code(403);
-                return $this->view('403', ['message' => 'Akses ditolak']);
+                $this->view('403', ['message' => 'Akses ditolak']);
+                return;
             }
         } else {
             http_response_code(403);
-            return $this->view('403', ['message' => 'Akses ditolak']);
+            $this->view('403', ['message' => 'Akses ditolak']);
+            return;
         }
 
         $data = [
@@ -317,44 +321,48 @@ class SubmissionController extends Controller
             ],
         ];
 
-        return $this->view('e-learning/submission-detail', $data);
+        $this->view('e-learning/submission-detail', $data);
     }
 
     /**
      * Edit submission form (Siswa only)
      * GET /submission/{submissionId}/edit
      */
-    public function editSubmission($submissionId)
+    public function editSubmission($submissionId): void
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);
-            return $this->view(
+            $this->view(
                 'errors/403',
                 ['message' => 'Hanya siswa yang dapat mengedit pengumpulan'],
             );
+            return;
         }
 
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
             http_response_code(404);
-            return $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            return;
         }
 
         // Check ownership
         if ($submission['siswa_id'] != $_SESSION['user']['id']) {
             http_response_code(403);
-            return $this->view(
+            $this->view(
                 'errors/403',
                 ['message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
             );
+            return;
         }
 
         // Check status is draft or revise_requested
         if (!in_array($submission['status'], ['draft', 'revise_requested'])) {
-            return $this->view('error', [
+            $this->view('error', [
                 'page_title' => 'Error',
                 'message' => 'Pengumpulan tidak dapat diedit. Status: ' . $submission['status'],
             ]);
+            return;
         }
 
         $data = [
@@ -380,7 +388,7 @@ class SubmissionController extends Controller
             ],
         ];
 
-        return $this->view('e-learning/submission-edit', $data);
+        $this->view('e-learning/submission-edit', $data);
     }
 
     /**
@@ -486,11 +494,13 @@ class SubmissionController extends Controller
             ]);
 
             // Log activity
-            ActivityLog::log(
+            ActivityLogger::log(
+                'update',
                 'e-learning',
-                'resubmit',
+                $submissionId,
+                null,
+                null,
                 "Mengumpulkan ulang: {$materi['judul']}",
-                ['submission_id' => $submissionId]
             );
 
             return Response::json([
@@ -507,26 +517,29 @@ class SubmissionController extends Controller
      * Grade form (Guru only)
      * GET /submission/{submissionId}/grade
      */
-    public function gradeForm($submissionId)
+    public function gradeForm($submissionId): void
     {
         if ($_SESSION['user']['role'] !== 'guru') {
             http_response_code(403);
-            return $this->view('errors/403', ['message' => 'Hanya guru yang dapat menilai']);
+            $this->view('errors/403', ['message' => 'Hanya guru yang dapat menilai']);
+            return;
         }
 
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
             http_response_code(404);
-            return $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            $this->view('404', ['message' => 'Pengumpulan tidak ditemukan']);
+            return;
         }
 
         // Check ownership of material
         if ($submission['guru_id'] != $_SESSION['user']['id']) {
             http_response_code(403);
-            return $this->view(
+            $this->view(
                 'errors/403',
                 ['message' => 'Anda tidak memiliki akses ke tugas ini'],
             );
+            return;
         }
 
         $data = [
@@ -552,7 +565,7 @@ class SubmissionController extends Controller
             ],
         ];
 
-        return $this->view('e-learning/grade-submission', $data);
+        $this->view('e-learning/grade-submission', $data);
     }
 
     /**
@@ -601,11 +614,13 @@ class SubmissionController extends Controller
             $this->submissionModel->grade($submissionId, $skor, $feedback, $_SESSION['user']['id']);
 
             // Log activity
-            ActivityLog::log(
+            ActivityLogger::log(
+                'update',
                 'e-learning',
-                'grade',
+                $submissionId,
+                null,
+                null,
                 "Memberi nilai pengumpulan (Skor: {$skor})",
-                ['submission_id' => $submissionId, 'skor' => $skor]
             );
 
             return Response::json([
@@ -659,11 +674,13 @@ class SubmissionController extends Controller
             );
 
             // Log activity
-            ActivityLog::log(
+            ActivityLogger::log(
+                'update',
                 'e-learning',
-                'revise_request',
+                $submissionId,
+                null,
+                null,
                 'Meminta revisi pengumpulan',
-                ['submission_id' => $submissionId]
             );
 
             return Response::json([
@@ -680,27 +697,29 @@ class SubmissionController extends Controller
      * View student grades (Siswa only)
      * GET /e-learning/grades
      */
-    public function viewStudentGrades()
+    public function viewStudentGrades(): void
     {
         if ($_SESSION['user']['role'] !== 'siswa') {
             http_response_code(403);
-            return $this->view(
+            $this->view(
                 'errors/403',
                 ['message' => 'Hanya siswa yang dapat melihat nilai mereka'],
             );
+            return;
         }
 
         // Get the siswa record for current user
         $siswa = $this->siswaModel->getByUserId($_SESSION['user']['id']);
         if (!$siswa) {
             http_response_code(400);
-            return $this->view('errors/400', ['message' => 'Data siswa tidak ditemukan']);
+            $this->view('errors/400', ['message' => 'Data siswa tidak ditemukan']);
+            return;
         }
         $siswaId = $siswa['id'];  // Use actual siswa_id from siswa table, not user_id
 
         // Get student's gradebook entries
         try {
-            $pdo = $this->pdo;
+            $pdo = getDbConnection();
             $stmt = $pdo->prepare('
                 SELECT 
                     g.*,
@@ -729,7 +748,7 @@ class SubmissionController extends Controller
             ],
         ];
 
-        return $this->view('e-learning/student-grades', $data);
+        $this->view('e-learning/student-grades', $data);
     }
 
     /**
@@ -811,11 +830,13 @@ class SubmissionController extends Controller
             Response::json(['success' => false, 'message' => 'Gagal mereset pengumpulan']);
         }
 
-        ActivityLog::log(
+        ActivityLogger::log(
+            'update',
             'e-learning',
-            'reset_submission',
+            $submissionId,
+            null,
+            null,
             'Mereset pengumpulan ke draft',
-            ['submission_id' => $submissionId]
         );
 
         Response::json([

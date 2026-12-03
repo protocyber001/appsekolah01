@@ -97,7 +97,10 @@ class DashboardModel extends Model
             $data['kehadiranPerKelas'] = $absensiModel->getRataRataKehadiranPerKelas(
                 $tahunAjaranId
             );
-            $data['trenAbsensi'] = $absensiModel->getTrenAbsensiPerBulan($tahunAjaranId, date('Y'));
+            $data['trenAbsensi'] = $absensiModel->getTrenAbsensiPerBulan(
+                $tahunAjaranId,
+                (int) date('Y')
+            );
             $data['topPerformers'] = $nilaiModel->getTopPerformers($tahunAjaranId, 5);
             $data['bottomPerformers'] = $nilaiModel->getBottomPerformers($tahunAjaranId, 5);
             $data['siswaWithHighestAbsensi'] = $absensiModel->getSiswaWithHighestAbsensi(

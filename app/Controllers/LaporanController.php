@@ -253,7 +253,7 @@ class LaporanController extends Controller
         $rekap = [];
         $stats = [];
         $dataAvailable = false;
-        if (!empty($filter['tahun_ajaran_id']) && !empty($filter['kelas_id'])) {
+        if (!empty($filter['kelas_id'])) {
             // Get akumulasi/rekap data tanpa detail per hari (hemat memori)
             $rekap = $model->getAbsensiRekap($filter, 999999, 0);
             $stats = $model->getAbsensiStats($filter);
@@ -695,7 +695,7 @@ class LaporanController extends Controller
             'tidak_lulus_count' => 0,
         ];
 
-        if (!empty($raport)) {
+        if ($raport !== []) {
             $totalNilai = array_sum(array_map(function ($item) {
                 return $item['nilai_rata'] ?? 0;
             }, $raport));
@@ -865,7 +865,7 @@ class LaporanController extends Controller
             }));
             $stats[$tahunKey] = [
                         'total_mapel' => count($nilaiList),
-                        'rata_rata' => !empty($nilaiList) ? $totalNilai / count($nilaiList) : 0,
+                        'rata_rata' => count($nilaiList) > 0 ? $totalNilai / count($nilaiList) : 0,
                         'lulus_count' => $lulusCount,
                         'tidak_lulus_count' => count($nilaiList) - $lulusCount,
             ];
@@ -1396,17 +1396,5 @@ class LaporanController extends Controller
         $model = new GuruModel();
         $guru = $model->getByUserId($this->authUser()['id']);
         return $guru['id'] ?? null;
-    }
-
-    /**
-     * Shortcut untuk role check
-     *
-     * @param string ...$roles
-     *
-     * @return void
-     */
-    private function requireAdminOrGuru(): void
-    {
-        $this->requireRole('admin', 'guru');
     }
 }

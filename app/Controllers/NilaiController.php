@@ -639,8 +639,8 @@ class NilaiController extends Controller
         array $nilai,
         float $rataRataNilai
     ): string {
-        $sekolahNama = getenv('SEKOLAH_NAMA') ?? 'SMK/SMA Negeri';
-        $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?? '';
+        $sekolahNama = getenv('SEKOLAH_NAMA') ?: 'SMK/SMA Negeri';
+        $sekolahAlamat = getenv('SEKOLAH_ALAMAT') ?: '';
         $tglCetak = date('d F Y');
 
         // Ambil logo sekolah — cari file terbaru

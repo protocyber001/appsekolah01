@@ -157,7 +157,7 @@ class EmailController extends Controller
         $email = $this->emailModel->getEmailDetail($id, $userId);
 
         if (!$email) {
-            $this->notFound();
+            $this->view('404', ['message' => 'Email tidak ditemukan']);
             return;
         }
 
@@ -183,7 +183,7 @@ class EmailController extends Controller
 
         $this->validateCsrf();
 
-        $input = $this->getJsonInput();
+        $input = $this->getJsonBody();
         $userId = $_SESSION['user']['id'];
 
         // Validasi input
@@ -410,7 +410,7 @@ class EmailController extends Controller
             Response::error('Method tidak diizinkan', 405);
         }
 
-        $input = $this->getJsonInput();
+        $input = $this->getJsonBody();
         $token = $input['token'] ?? '';
 
         if (empty($token)) {

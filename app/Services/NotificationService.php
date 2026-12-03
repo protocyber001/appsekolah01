@@ -45,7 +45,7 @@ class NotificationService
     ) {
         // Check user preference
         if (!$this->isNotificationEnabled($userId, $sourceType)) {
-            return null;
+            return false;
         }
 
         $stmt = $this->pdo->prepare('

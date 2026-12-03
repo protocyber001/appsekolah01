@@ -122,7 +122,7 @@ class NotificationPreferencesController extends Controller
             $preferences['email_frequency'] = 'immediate';
         }
 
-        if (empty($errors)) {
+        if ($errors === []) {
             try {
                 $this->notificationService->updatePreferences($userId, $preferences);
                 Response::json([

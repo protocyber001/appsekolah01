@@ -466,7 +466,7 @@ class PeminjamanController extends Controller
                 foreach ($currentItems as $item) {
                     if (!in_array($item['inventaris_id'], $newIds)) {
                         // Soft delete detail item
-                        $this->pdo->prepare('
+                        getDbConnection()->prepare('
                             UPDATE peminjaman_detail
                             SET deleted_at = NOW()
                             WHERE id = :id

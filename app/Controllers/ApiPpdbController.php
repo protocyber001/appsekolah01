@@ -383,7 +383,7 @@ class ApiPpdbController extends Controller
                     ':transaction_id' => $transactionId,
                 ]);
 
-                activity_log('verify', 'pembayaran_pendaftaran', (int) $pembayaranId, [
+                activity_log('verify', 'pembayaran_pendaftaran', (int) $pembayaranId, null, null, [
                     'status' => 'verified',
                 ]);
 

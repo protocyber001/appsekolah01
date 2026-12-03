@@ -243,7 +243,7 @@ class RegistrasiUlangModel extends Model
     {
         do {
             // Format: random numeric, bisa mulai dari prefix tahun atau sequence
-            $nisn = str_pad(random_int(1000000, 9999999), 10, '0', STR_PAD_LEFT);
+            $nisn = str_pad((string) random_int(1000000, 9999999), 10, '0', STR_PAD_LEFT);
         } while ($this->nisnExists($nisn));
 
         return $nisn;
@@ -257,26 +257,26 @@ class RegistrasiUlangModel extends Model
      *
      * @return string
      */
-    public function generateNIS(int $kelasId, int $urutanDiKelas): string
+    public function generateNIS(int $kelasId, int $urutanDiKelas = 1): string
     {
         // Format: [KelasID][TahunMasuk][Urutan]
         // Contoh: 01.2026.001 (Kelas 01, tahun 2026, urutan 001)
         $tahun = date('Y');
-        $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT)
+        $nis = str_pad((string) $kelasId, 2, '0', STR_PAD_LEFT)
             . '.'
             . $tahun
             . '.'
-            . str_pad($urutanDiKelas, 3, '0', STR_PAD_LEFT);
+            . str_pad((string) $urutanDiKelas, 3, '0', STR_PAD_LEFT);
 
         // Jika sudah ada, increment urutan
         $counter = $urutanDiKelas;
         while ($this->nisExists($nis)) {
             $counter++;
-            $nis = str_pad($kelasId, 2, '0', STR_PAD_LEFT)
+            $nis = str_pad((string) $kelasId, 2, '0', STR_PAD_LEFT)
                 . '.'
                 . $tahun
                 . '.'
-                . str_pad($counter, 3, '0', STR_PAD_LEFT);
+                . str_pad((string) $counter, 3, '0', STR_PAD_LEFT);
         }
 
         return $nis;

@@ -121,7 +121,7 @@ class ForumDiskusiController extends Controller
      */
     public function create(): void
     {
-        $this->requireAuth('guru');
+        $this->requireAuth();
         $user = $this->authUser();
         $guru = $this->guruModel->getByUserId($user['id']);
 
@@ -153,7 +153,7 @@ class ForumDiskusiController extends Controller
      */
     public function store(): void
     {
-        $this->requireAuth('guru');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $user = $this->authUser();
@@ -236,7 +236,7 @@ class ForumDiskusiController extends Controller
      */
     public function editForm(int $id): void
     {
-        $this->requireAuth('guru');
+        $this->requireAuth();
 
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
@@ -278,7 +278,7 @@ class ForumDiskusiController extends Controller
      */
     public function update(int $id): void
     {
-        $this->requireAuth('guru');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $forum = $this->forumModel->getById($id);

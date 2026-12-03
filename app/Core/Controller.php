@@ -126,10 +126,6 @@ abstract class Controller
 
         // Set $scripts untuk diakses di footer.php
         // Jangan overwrite jika sudah ada di $data
-        if (!isset($scripts)) {
-            $scripts = [];
-        }
-
         // Load layout + view
         require_once APP_PATH . '/Views/layouts/header.php';
 
@@ -278,8 +274,7 @@ abstract class Controller
      */
     protected function isAjaxRequest(): bool
     {
-        return !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
-               && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
     }
 
     /**
@@ -328,7 +323,7 @@ abstract class Controller
                 20
             ) . '..." (length: ' . strlen($sessionToken) . ')',
         );
-        error_log('- $_POST keys: ' . implode(', ', array_keys($_POST ?? [])));
+        error_log('- $_POST keys: ' . implode(', ', array_keys($_POST)));
         error_log('- Session ID: ' . session_id());
         error_log('- Tokens match: ' . (hash_equals($sessionToken, $token) ? 'YES' : 'NO'));
 
@@ -337,8 +332,7 @@ abstract class Controller
             error_log('   Request: ['
                 . $_SERVER['REQUEST_METHOD']
                 . '] '
-                . $_SERVER['REQUEST_URI']
-                ?? '');
+                . ($_SERVER['REQUEST_URI'] ?? ''));
             error_log('   Token empty: ' . (empty($token) ? 'YES' : 'NO'));
             error_log('   Session token empty: ' . (empty($sessionToken) ? 'YES' : 'NO'));
             if ($this->isAjaxRequest()) {

@@ -83,8 +83,12 @@ class PdfHelper
      *
      * @return string HTML lengkap siap di-convert PDF
      */
-    public static function buildTemplate(string $title, string $content, array $meta = []): string
-    {
+    public static function buildTemplate(
+        string $title,
+        string $content,
+        array $meta = [],
+        string $orientation = 'portrait'
+    ): string {
         $sekolah = $meta['sekolah'] ?? APP_NAME ?? 'Sekolah';
         $dicetakOleh = $meta['dicetak_oleh'] ?? 'Admin';
         $tanggalCetak = $meta['tanggal_cetak'] ?? date('d F Y H:i');
@@ -110,6 +114,7 @@ class PdfHelper
         
         @page {
             margin: 15mm;
+            size: A4 {\$orientation};
         }
         
         .header-sekolah {

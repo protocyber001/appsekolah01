@@ -114,7 +114,7 @@ class ConversationModel extends Model
             ':creator_id' => $creatorId,
             ])
         ) {
-            return $this->pdo->lastInsertId();
+            return (int) $this->pdo->lastInsertId();
         }
 
         return null;

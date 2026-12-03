@@ -245,7 +245,7 @@ class ExcelHelper
                 $item['nama_lengkap'] ?? '',
                 $item['nama_kelas'] ?? '',
                 $item['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan',
-                date_create($item['tanggal_lahir'] ?? '')->format('d/m/Y') ?? '',
+                date_create($item['tanggal_lahir'] ?? '')->format('d/m/Y'),
                 $item['alamat'] ?? '',
                 $item['no_hp_ortu'] ?? '',
             ];
@@ -329,7 +329,7 @@ class ExcelHelper
     {
         $rows = [];
         foreach ($data as $idx => $item) {
-            $bulanTahun = date_create($item['bulan'] ?? '')->format('m/Y') ?? '';
+            $bulanTahun = date_create($item['bulan'] ?? '')->format('m/Y');
             $nominal = 'Rp ' . number_format((int) ($item['jumlah'] ?? 0), 0, ',', '.');
             $tglBayar = $item['tgl_bayar']
                 ? date_create($item['tgl_bayar'])->format('d/m/Y')

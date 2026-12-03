@@ -268,7 +268,7 @@ class CommunicationSettingsController extends Controller
 
         // Log what we're saving
         error_log('[saveSettings] Saving twilio_phone: '
-            . ($settingsToSave['twilio_phone'] ?? 'EMPTY'));
+            . $settingsToSave['twilio_phone']);
 
         // Save to pengaturan table using PengaturanModel
         require_once APP_PATH . '/Models/PengaturanModel.php';

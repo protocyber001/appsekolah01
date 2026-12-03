@@ -643,7 +643,7 @@ class SeleksiController extends Controller
         unset($calon);
 
         // Get tahun ajaran data
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0)
+        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'])
             ?? ['nama' => 'N/A'];
 
         // Build pagination links
@@ -704,7 +704,7 @@ class SeleksiController extends Controller
             exit('Periode seleksi tidak ditemukan');
         }
 
-        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id']);
         $tanggalMulai = (string) ($seleksi['tanggal_mulai'] ?? '');
         $tanggalSelesai = (string) ($seleksi['tanggal_selesai'] ?? date('Y-m-d'));
         $totalCalonCount = $this->calonModel->countBySeleksi(
@@ -766,7 +766,7 @@ class SeleksiController extends Controller
             $tipeSort = 1;
         }
 
-        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id'] ?? 0);
+        $tahunAjaranId = (int) ($seleksi['tahun_ajaran_id']);
         $tanggalMulai = (string) ($seleksi['tanggal_mulai'] ?? '');
         $tanggalSelesai = (string) ($seleksi['tanggal_selesai'] ?? date('Y-m-d'));
         $totalCalon = $this->calonModel->countBySeleksi(
@@ -983,7 +983,7 @@ class SeleksiController extends Controller
         }
 
         // Get tahun ajaran untuk display
-        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'] ?? 0)
+        $tahunAjaran = $this->tahunAjaranModel->findById($seleksi['tahun_ajaran_id'])
             ?? ['nama' => 'N/A'];
 
         $this->view('admin/ppdb/seleksi-hasil', [

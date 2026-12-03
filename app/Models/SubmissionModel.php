@@ -173,7 +173,7 @@ class SubmissionModel extends Model
         }
         if (isset($data['file_path'])) {
             $updates[] = 'file_path = :file_path';
-            $params[':file_path'] = $data['file_path'] ?? '';
+            $params[':file_path'] = $data['file_path'];
         }
         if (isset($data['jawaban_text'])) {
             $updates[] = 'jawaban_text = :jawaban_text';

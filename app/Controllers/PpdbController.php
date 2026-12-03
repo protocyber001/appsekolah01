@@ -217,7 +217,7 @@ class PpdbController extends Controller
         int $seleksiId,
         bool $jsonResponse = false,
         string $redirectUrl = '/admin/ppdb/nilai'
-    ): array|false {
+    ): array {
         $seleksi = $this->seleksiModel->findById($seleksiId);
         if (!$seleksi) {
             $message = 'Periode seleksi tidak ditemukan.';
@@ -359,7 +359,7 @@ class PpdbController extends Controller
     private function enforcePanitiaActiveSeleksiAccess(
         int $requestedSeleksiId,
         bool $jsonResponse = false
-    ): array|false {
+    ): array {
         if ($this->isAdminPpdbAccess()) {
             if ($requestedSeleksiId > 0) {
                 return $this->seleksiModel->findById($requestedSeleksiId);
@@ -1318,11 +1318,11 @@ class PpdbController extends Controller
             'title' => 'Inbox Email PPDB',
             'calon' => $calon,
             'recipientEmail' => $recipientEmail,
-            'messages' => $inboxResult['messages'] ?? [],
-            'inboxError' => (string) ($inboxResult['error'] ?? ''),
-            'inboxApiBaseUrl' => (string) ($inboxResult['base_url'] ?? ''),
-            'pagesFetched' => (int) ($inboxResult['pages_fetched'] ?? 0),
-            'totalPages' => (int) ($inboxResult['total_pages'] ?? 0),
+            'messages' => $inboxResult['messages'],
+            'inboxError' => (string) $inboxResult['error'],
+            'inboxApiBaseUrl' => (string) $inboxResult['base_url'],
+            'pagesFetched' => (int) $inboxResult['pages_fetched'],
+            'totalPages' => (int) $inboxResult['total_pages'],
             'breadcrumbs' => [
                 ['label' => 'Dashboard PPDB', 'url' => '/ppdb/dashboard'],
                 ['label' => 'Inbox Email', 'url' => null],
@@ -1801,7 +1801,7 @@ class PpdbController extends Controller
         $hasilSeleksi = null;
         $offerTargetSeleksiName = null;
         $offerIsPending = false;
-        if ($calonId && $seleksi) {
+        if ($calonId) {
             // Check apakah sudah sampai tanggal pengumuman
             if ($this->seleksiModel->isAnnounced($seleksi['id'])) {
                 $hasilSeleksi = $this->hasilModel->getWithCalonData($calonId, $seleksi['id']);
@@ -1834,8 +1834,8 @@ class PpdbController extends Controller
         }
 
         // Tentukan state tampilan pengumuman
-        $announced = $seleksi && $this->seleksiModel->isAnnounced($seleksi['id']);
-        if (!$seleksi || !$announced) {
+        $announced = $this->seleksiModel->isAnnounced($seleksi['id']);
+        if (!$announced) {
             $statePengumuman = 'belum';
         } elseif (!$calonId) {
             $statePengumuman = 'login_required';
@@ -2298,7 +2298,7 @@ class PpdbController extends Controller
         if ($isAdminPpdb) {
             $seleksiList = $this->seleksiModel->getAll([], 'tanggal_mulai DESC');
         } else {
-            $seleksiList = $activeSeleksi ? [$activeSeleksi] : [];
+            $seleksiList = [$activeSeleksi];
         }
 
         // Get status options
@@ -2399,7 +2399,7 @@ class PpdbController extends Controller
         $status = $filters['status'];
         $hasPrestasi = ((int) $filters['has_prestasi'] === 1);
         $hasBelumInput = ((int) $filters['has_belum_input'] === 1);
-        $selectedSeleksiId = max(0, (int) ($filters['seleksi_id'] ?? 0));
+        $selectedSeleksiId = max(0, (int) $filters['seleksi_id']);
         $page = max(1, (int) $this->getQuery('page', 1));
         $limit = 25;
 
@@ -2567,9 +2567,7 @@ class PpdbController extends Controller
         if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId)) {
             return;
         }
-        if (!$this->enforceSeleksiNilaiWritable($seleksiId, false, '/admin/ppdb/prestasi')) {
-            return;
-        }
+        $this->enforceSeleksiNilaiWritable($seleksiId, false, '/admin/ppdb/prestasi');
         if ($jenisPrestasi === '' || $tingkat === '' || $peringkat === '') {
             $this->setFlash('error', 'Jenis prestasi, tingkat, dan peringkat wajib diisi.');
             $this->redirect('/admin/ppdb/prestasi');
@@ -2672,9 +2670,7 @@ class PpdbController extends Controller
         if (!$seleksiAkses) {
             return;
         }
-        if (!$this->enforceSeleksiNilaiWritable($seleksiId, true)) {
-            return;
-        }
+        $this->enforceSeleksiNilaiWritable($seleksiId, true);
 
         $authUser = $this->authUser();
         $ok = $this->nilaiCalonModel->updateKomponenNilai(
@@ -2839,9 +2835,7 @@ class PpdbController extends Controller
             if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId, true)) {
                 return;
             }
-            if (!$this->enforceSeleksiNilaiWritable($seleksiId, true)) {
-                return;
-            }
+            $this->enforceSeleksiNilaiWritable($seleksiId, true);
         }
 
         $scriptPath = ROOT_PATH . '/generator_ppdb_nilai.php';
@@ -2853,7 +2847,7 @@ class PpdbController extends Controller
             ]));
         }
 
-        $phpBin = PHP_BINARY ?: 'php';
+        $phpBin = PHP_BINARY;
         $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($scriptPath)
             . ($force ? ' --force' : '');
 
@@ -3241,12 +3235,12 @@ class PpdbController extends Controller
         }
 
         // Generate default NISN & NIS
-        $registrasiModel = new \App\Models\RegistrasiUlangModel();
+        $registrasiModel = new RegistrasiUlangModel();
         $autoNisn = $registrasiModel->generateNISN();
         $autoNis = ''; // Will be generated when kelas is selected
 
         // Get kelas list
-        $kelasModel = new \App\Models\KelasModel();
+        $kelasModel = new KelasModel();
         $kelasList = $kelasModel->getAll();
 
         $this->render('ppdb/registrasi-ulang', [
@@ -3310,12 +3304,12 @@ class PpdbController extends Controller
         }
 
         // Create siswa record from calon
-        $registrasiModel = new \App\Models\RegistrasiUlangModel();
-        $siswaModel = new \App\Models\SiswaModel();
+        $registrasiModel = new RegistrasiUlangModel();
+        $siswaModel = new SiswaModel();
 
         try {
             // Create registrasi_ulang record
-            $stmt = $this->pdo->prepare("
+            $stmt = getDbConnection()->prepare("
                 INSERT INTO registrasi_ulang (calon_id, kelas_id, nisn, nis, status, created_at)
                 VALUES (:calon_id, :kelas_id, :nisn, :nis, 'completed', NOW())
             ");
@@ -3340,7 +3334,7 @@ class PpdbController extends Controller
             ]);
 
             // Create user account for siswa
-            $userModel = new \App\Models\UserModel();
+            $userModel = new UserModel();
             $userModel->create([
                 'nama' => $calon['nama_lengkap'],
                 'email' => $calon['email'],
@@ -3353,7 +3347,7 @@ class PpdbController extends Controller
             // Update calon status
             $this->calonModel->updateStatus($calonId, 'aktif');
 
-            activity_log('create', 'siswa', $siswaId, ['dari_ppdb' => true]);
+            activity_log('create', 'siswa', $siswaId, null, null, ['dari_ppdb' => true]);
 
             echo json_encode([
                 'success' => true,

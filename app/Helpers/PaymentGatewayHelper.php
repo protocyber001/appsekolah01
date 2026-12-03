@@ -17,7 +17,6 @@ class PaymentGatewayHelper
     private static $serverKey;
     private static $clientKey;
     private static $snapUrl = 'https://app.midtrans.com/snap/v1/transactions';
-    private static $coreApiUrl = 'https://api.midtrans.com/v2/charge';
     private static $statusUrl = 'https://api.midtrans.com/v2/{order_id}/status';
     private static $isSandbox = true;
     /**
@@ -25,12 +24,11 @@ class PaymentGatewayHelper
      */
     public static function init(): void
     {
-        self::$serverKey = getenv('MIDTRANS_SERVER_KEY') ?? '';
-        self::$clientKey = getenv('MIDTRANS_CLIENT_KEY') ?? '';
-        self::$isSandbox = (getenv('MIDTRANS_SANDBOX') ?? 'true') === 'true';
+        self::$serverKey = getenv('MIDTRANS_SERVER_KEY') ?: '';
+        self::$clientKey = getenv('MIDTRANS_CLIENT_KEY') ?: '';
+        self::$isSandbox = (getenv('MIDTRANS_SANDBOX') ?: 'true') === 'true';
         if (self::$isSandbox) {
             self::$snapUrl = 'https://app.sandbox.midtrans.com/snap/v1/transactions';
-            self::$coreApiUrl = 'https://api.sandbox.midtrans.com/v2/charge';
             self::$statusUrl = 'https://api.sandbox.midtrans.com/v2/{order_id}/status';
         }
 

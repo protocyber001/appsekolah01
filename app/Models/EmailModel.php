@@ -85,7 +85,7 @@ class EmailModel extends Model
         }
 
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**
@@ -145,7 +145,7 @@ class EmailModel extends Model
         }
 
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**

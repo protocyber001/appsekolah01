@@ -25,7 +25,7 @@ class GoogleClassroomController extends Controller
      */
     public function settings(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $settings = $this->settingsModel->getCurrent();
         $mappings = $this->mappingModel->getAllSynced();
@@ -54,7 +54,7 @@ class GoogleClassroomController extends Controller
      */
     public function setup(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         // Read raw input FIRST - before validateCsrf() which might consume php://input
         $rawInput = file_get_contents('php://input');
@@ -177,7 +177,7 @@ class GoogleClassroomController extends Controller
      */
     public function disable(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $this->settingsModel->disableIntegration();
@@ -195,7 +195,7 @@ class GoogleClassroomController extends Controller
      */
     public function getAuthUrl(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $settings = $this->settingsModel->getCurrent();
         if (!$settings) {
@@ -215,7 +215,7 @@ class GoogleClassroomController extends Controller
      */
     public function listCourses(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $settings = $this->settingsModel->getCurrent();
         if (!$settings || !$this->settingsModel->isEnabled()) {
@@ -255,7 +255,7 @@ class GoogleClassroomController extends Controller
      */
     public function map(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         // Read raw input FIRST - before validateCsrf() which might consume php://input
         // as a fallback for reading the CSRF token from JSON body
@@ -349,7 +349,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncRoster(int $mappingId): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
@@ -395,7 +395,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncAllRosters(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $accessToken = $this->settingsModel->getValidAccessToken();
@@ -469,7 +469,7 @@ class GoogleClassroomController extends Controller
      */
     public function pushRoster(int $mappingId): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
@@ -527,7 +527,7 @@ class GoogleClassroomController extends Controller
      */
     public function pushAllRosters(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $accessToken = $this->settingsModel->getValidAccessToken();
@@ -579,9 +579,9 @@ class GoogleClassroomController extends Controller
             foreach ($mappings as $mapping) {
                 try {
                     $result = $syncService->pushRosterToGoogle($mapping);
-                    $studentsPushed += (int) ($result['students_pushed'] ?? 0);
-                    $teachersPushed += (int) ($result['teachers_pushed'] ?? 0);
-                    if (!empty($result['errors']) && is_array($result['errors'])) {
+                    $studentsPushed += (int) $result['students_pushed'];
+                    $teachersPushed += (int) $result['teachers_pushed'];
+                    if (!empty($result['errors'])) {
                         $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
                             . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
@@ -622,7 +622,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncGrades(int $mappingId): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
@@ -670,7 +670,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncAllGrades(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $accessToken = $this->settingsModel->getValidAccessToken();
@@ -742,7 +742,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncMaterials(int $mappingId): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
@@ -784,7 +784,7 @@ class GoogleClassroomController extends Controller
      */
     public function syncAllMaterials(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
         $this->validateCsrf();
 
         $accessToken = $this->settingsModel->getValidAccessToken();
@@ -821,7 +821,7 @@ class GoogleClassroomController extends Controller
                 try {
                     $result = $syncService->syncMaterials($mapping);
                     $totalPushed += (int) ($result['pushed'] ?? 0);
-                    if (!empty($result['errors']) && is_array($result['errors'])) {
+                    if (!empty($result['errors'])) {
                         $kelasName = $mapping['kelas_name'] ?? ('Kelas #'
                             . ($mapping['kelas_id'] ?? '?'));
                         foreach ($result['errors'] as $errorMessage) {
@@ -862,7 +862,7 @@ class GoogleClassroomController extends Controller
      */
     public function createCourse(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $rawInput = file_get_contents('php://input');
         $this->validateCsrf();
@@ -898,7 +898,7 @@ class GoogleClassroomController extends Controller
 
         if (!$course || empty($course['id'])) {
             $err = $api->getLastError();
-            $errBody = json_decode($err['body'] ?? '{}', true);
+            $errBody = json_decode($err['body'], true);
             $errMsg = $errBody['error']['message'] ?? '';
 
             if (
@@ -999,7 +999,7 @@ class GoogleClassroomController extends Controller
      */
     public function deleteMapping(int $mappingId): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
@@ -1024,7 +1024,7 @@ class GoogleClassroomController extends Controller
      */
     public function getEnrollmentCodes(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $settings = $this->settingsModel->getCurrent();
         if (!$settings || !$this->settingsModel->isEnabled()) {
@@ -1075,7 +1075,7 @@ class GoogleClassroomController extends Controller
      */
     public function getSyncLogs(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $limit = (int) ($_GET['limit'] ?? 50);
         $logs = $this->settingsModel->getSyncLogs($limit);
@@ -1094,7 +1094,7 @@ class GoogleClassroomController extends Controller
      */
     public function apiListKelas(): void
     {
-        $this->requireAuth('admin');
+        $this->requireAuth();
 
         $kelasModel = new KelasModel();
         $kelas = $kelasModel->getAllWithJumlahSiswa();

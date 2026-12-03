@@ -212,7 +212,7 @@ class MessageModel extends Model
             ':size' => $fileSize,
             ])
         ) {
-            return $this->pdo->lastInsertId();
+            return (int) $this->pdo->lastInsertId();
         }
 
         return null;

@@ -94,7 +94,7 @@ class QuizOptionModel extends Model
         $ids = [];
 
         foreach ($options as $option) {
-            $id = $this->create(
+            $id = $this->createOption(
                 $questionId,
                 $option['letter'] ?? 'A',
                 $option['text'] ?? '',
