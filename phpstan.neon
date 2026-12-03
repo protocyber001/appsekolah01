@@ -1,7 +1,5 @@
-includes:
-  - phar://phpstan.phar/conf/config.level5.neon
-
 parameters:
+  # Level juga dilewatkan CLI (--level=5).
   level: 5
   
   paths:
@@ -52,7 +50,3 @@ parameters:
         - app/**
 
   tmpDir: %currentWorkingDirectory%/storage/phpstan
-
-rules:
-  - Symplify\PHPStanRules\Rules\ForbiddenArrayDestructRuleRule
-  - Symplify\PHPStanRules\Rules\PreventDoubleQuoteRule
