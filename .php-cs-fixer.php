@@ -20,8 +20,8 @@ return (new PhpCsFixer\Config())
             'statements' => ['declare', 'do', 'foreach', 'for', 'if', 'switch', 'try', 'while'],
         ],
         'braces_position' => [
-            'functions_opening_brace' => 'same',
-            'classes_opening_brace' => 'same',
+            'functions_opening_brace' => 'same_line',
+            'classes_opening_brace' => 'same_line',
         ],
         'cast_spaces' => true,
         'class_attributes_separation' => [
