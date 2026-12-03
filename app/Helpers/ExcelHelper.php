@@ -361,7 +361,7 @@ class ExcelHelper
     /**
      * Format tanggal aman untuk export.
      *
-     * date_create() mengembalikan false untuk input kosong/invalid — akses
+     * Fungsi date_create() mengembalikan false untuk input kosong/invalid — akses
      * ->format() langsung pada false adalah fatal error. Helper ini aman:
      * '-' untuk kosong, tanggal terformat jika valid, nilai asli jika
      * tidak dapat diparse (data tidak hilang).
