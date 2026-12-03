@@ -52,7 +52,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'QR Code Login tidak tersedia',
             ], 403);
-            return;
         }
 
         // Rate limiting check
@@ -71,7 +70,6 @@ class QrLoginController extends Controller
                 'retry_after' => $rateLimitResult['reset_in_seconds'] * 1000,
             ], 429);
             // Too Many Requests
-            return;
         }
 
         // Generate token dari model
@@ -107,7 +105,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Token tidak valid',
             ], 400);
-            return;
         }
 
         // Cek token di database
@@ -119,7 +116,6 @@ class QrLoginController extends Controller
                 'message' => 'QR Code sudah kadaluarsa',
                 'retry_after' => 1000,
             ], 410);
-            return;
         }
 
         // Return status
@@ -187,7 +183,6 @@ class QrLoginController extends Controller
             error_log('[QR-Login] Using urlCurrent() method');
             $this->redirect('/login');
 
-            return;
         }
 
         // Get device info dari HP
@@ -222,7 +217,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Token tidak ditemukan',
             ], 400);
-            return;
         }
 
         // Check HP user authenticated
@@ -231,7 +225,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Anda harus login terlebih dahulu',
             ], 401);
-            return;
         }
 
         // Validasi token
@@ -241,7 +234,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'QR Code sudah kadaluarsa atau tidak valid',
             ], 410);
-            return;
         }
 
         // Check status masih pending
@@ -250,7 +242,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'QR Code sudah digunakan atau dibatalkan',
             ], 409);
-            return;
         }
 
         // Confirm login di database
@@ -263,7 +254,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Gagal mengkonfirmasi login',
             ], 500);
-            return;
         }
 
         // Success
@@ -309,7 +299,6 @@ class QrLoginController extends Controller
                 'success' => false,
                 'message' => 'Token tidak ditemukan',
             ], 400);
-            return;
         }
 
         $cancelled = $this->qrModel->cancelLogin($token);

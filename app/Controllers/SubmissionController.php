@@ -399,11 +399,8 @@ class SubmissionController extends Controller
             return Response::error('Method tidak diizinkan', 405);
         }
 
-        // Validate CSRF
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            http_response_code(403);
-            return Response::error('CSRF validation gagal', 403);
-        }
+        // Validate CSRF (validateCsrf() sendiri menolak request bila token tidak valid)
+        $this->validateCsrf();
 
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
@@ -574,11 +571,8 @@ class SubmissionController extends Controller
             return Response::error('Method tidak diizinkan', 405);
         }
 
-        // Validate CSRF
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            http_response_code(403);
-            return Response::error('CSRF validation gagal', 403);
-        }
+        // Validate CSRF (validateCsrf() sendiri menolak request bila token tidak valid)
+        $this->validateCsrf();
 
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
@@ -640,11 +634,8 @@ class SubmissionController extends Controller
             return Response::error('Method tidak diizinkan', 405);
         }
 
-        // Validate CSRF
-        if (!$this->validateCsrf($_POST['csrf_token'] ?? '')) {
-            http_response_code(403);
-            return Response::error('CSRF validation gagal', 403);
-        }
+        // Validate CSRF (validateCsrf() sendiri menolak request bila token tidak valid)
+        $this->validateCsrf();
 
         $submission = $this->submissionModel->getById($submissionId);
         if (!$submission) {
@@ -778,13 +769,11 @@ class SubmissionController extends Controller
         if (!in_array($role, ['admin', 'guru'])) {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'Akses ditolak']);
-            return;
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             Response::json(['success' => false, 'message' => 'Method tidak diizinkan']);
-            return;
         }
 
         $this->validateCsrf();
@@ -793,7 +782,6 @@ class SubmissionController extends Controller
         if (!$submission) {
             http_response_code(404);
             Response::json(['success' => false, 'message' => 'Pengumpulan tidak ditemukan']);
-            return;
         }
 
         // Guru may only reset submissions belonging to their own materi
@@ -806,7 +794,6 @@ class SubmissionController extends Controller
                     ['success' => false,
                     'message' => 'Anda tidak memiliki akses ke pengumpulan ini'],
                 );
-                return;
             }
         }
 
@@ -822,7 +809,6 @@ class SubmissionController extends Controller
         if (!$ok) {
             http_response_code(500);
             Response::json(['success' => false, 'message' => 'Gagal mereset pengumpulan']);
-            return;
         }
 
         ActivityLog::log(

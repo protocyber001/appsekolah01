@@ -30,7 +30,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             $this->redirect('/login');
-            return;
         }
 
         // Ambil data role-specific yang paling update
@@ -103,7 +102,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             $this->redirect('/login');
-            return;
         }
 
         // Ambil data role-specific yang paling update
@@ -162,7 +160,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Validasi CSRF token
@@ -180,7 +177,6 @@ class ProfilController extends Controller
         if (!$csrf || !hash_equals($_SESSION['csrf_token'], $csrf)) {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'CSRF token invalid']);
-            return;
         }
 
         // Validasi file upload
@@ -189,7 +185,6 @@ class ProfilController extends Controller
                 ['success' => false,
                 'message' => 'File tidak ditemukan atau error saat upload'],
             );
-            return;
         }
 
         $file = $_FILES['foto'];
@@ -203,13 +198,11 @@ class ProfilController extends Controller
                 ['success' => false,
                 'message' => 'Hanya file JPG, PNG, atau WebP yang diizinkan'],
             );
-            return;
         }
 
         // Validasi ukuran file (max 5MB)
         if ($file['size'] > 5 * 1024 * 1024) {
             Response::json(['success' => false, 'message' => 'Ukuran file maksimal 5MB']);
-            return;
         }
 
         // Generate nama file unik berdasarkan role
@@ -230,7 +223,6 @@ class ProfilController extends Controller
         // Pindahkan file
         if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
             Response::json(['success' => false, 'message' => 'Gagal menyimpan file']);
-            return;
         }
 
         // Hapus foto lama jika ada
@@ -307,7 +299,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Validasi input
@@ -317,7 +308,6 @@ class ProfilController extends Controller
         if (!$csrf || !hash_equals($_SESSION['csrf_token'], $csrf)) {
             http_response_code(403);
             Response::json(['success' => false, 'message' => 'CSRF token invalid']);
-            return;
         }
 
         $errors = [];
@@ -348,7 +338,6 @@ class ProfilController extends Controller
                 'errors' => $errors],
                 422,
             );
-            return;
         }
 
         // Prepare fields for update
@@ -412,7 +401,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             $this->redirect('/login');
-            return;
         }
 
         $this->view('profil/ubah-email', [
@@ -436,14 +424,12 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Fetch fresh user data with password from database
         $currentUser = $this->userModel->findById($user['id']);
         if (!$currentUser) {
             Response::json(['success' => false, 'message' => 'User not found']);
-            return;
         }
 
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
@@ -456,7 +442,6 @@ class ProfilController extends Controller
                 'message' => 'Session expired. Please refresh the page and try again.'],
                 403,
             );
-            return;
         }
 
         $errors = [];
@@ -500,7 +485,6 @@ class ProfilController extends Controller
                 'errors' => $errors],
                 422,
             );
-            return;
         }
 
         // Update email di database
@@ -534,7 +518,6 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             $this->redirect('/login');
-            return;
         }
 
         $this->view('profil/ubah-password', [
@@ -557,14 +540,12 @@ class ProfilController extends Controller
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
-            return;
         }
 
         // Fetch fresh user data with password from database
         $currentUser = $this->userModel->findById($user['id']);
         if (!$currentUser) {
             Response::json(['success' => false, 'message' => 'User not found']);
-            return;
         }
 
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
@@ -577,7 +558,6 @@ class ProfilController extends Controller
                 'message' => 'Session expired. Please refresh the page and try again.'],
                 403,
             );
-            return;
         }
 
         $errors = [];
@@ -614,7 +594,6 @@ class ProfilController extends Controller
                 'errors' => $errors],
                 422,
             );
-            return;
         }
 
         // Hash password baru

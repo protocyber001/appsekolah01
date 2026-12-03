@@ -195,7 +195,6 @@ class PpdbController extends Controller
 
         $this->setFlash('error', $message);
         $this->redirect($redirectUrl);
-        return false;
     }
 
     private function isSeleksiClosedForNilai(array $seleksi): bool
@@ -232,7 +231,6 @@ class PpdbController extends Controller
 
             $this->setFlash('error', $message);
             $this->redirect($redirectUrl);
-            return false;
         }
 
         if (!$this->isSeleksiClosedForNilai($seleksi)) {
@@ -250,7 +248,6 @@ class PpdbController extends Controller
 
         $this->setFlash('error', $message);
         $this->redirect($redirectUrl . '?seleksi_id=' . (int) $seleksiId);
-        return false;
     }
 
     /**
@@ -388,7 +385,6 @@ class PpdbController extends Controller
                 . 'Panitia hanya dapat mengakses periode aktif.'
             );
             $this->redirect('/admin/ppdb/seleksi');
-            return false;
         }
 
         $activeSeleksiId = (int) ($activeSeleksi['id'] ?? 0);
@@ -408,7 +404,6 @@ class PpdbController extends Controller
                 . 'mengakses data pada periode seleksi aktif.'
             );
             $this->redirect('/admin/ppdb/calon-siswa?seleksi_id=' . $activeSeleksiId);
-            return false;
         }
 
         return $activeSeleksi;
@@ -437,7 +432,6 @@ class PpdbController extends Controller
                 . 'Panitia hanya dapat mengakses periode aktif.'
             );
             $this->redirect('/admin/ppdb/seleksi');
-            return false;
         }
 
         $calonSeleksi = $this->calonModel->getSeleksiByCalonId($calonId);
@@ -460,7 +454,6 @@ class PpdbController extends Controller
                 . 'mengakses calon pada periode seleksi aktif.'
             );
             $this->redirect('/admin/ppdb/calon-siswa?seleksi_id=' . $activeSeleksiId);
-            return false;
         }
 
         return true;
@@ -502,13 +495,11 @@ class PpdbController extends Controller
         // Jika sudah login sebagai calon_siswa, redirect ke dashboard mereka
         if ($this->isAuthenticated() && $_SESSION['user']['role'] === 'calon_siswa') {
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         // Jika sudah login dengan role lain, redirect ke dashboard mereka
         if ($this->isAuthenticated()) {
             $this->redirect('/' . ltrim($_SESSION['user']['role'] ?? 'siswa', '/'));
-            return;
         }
 
         // Informasi periode pada halaman daftar mengikuti periode pendaftaran yang sedang berjalan.
@@ -844,7 +835,6 @@ class PpdbController extends Controller
     {
         if ($this->isAuthenticated()) {
             $this->redirect('/');
-            return;
         }
 
         $this->view('ppdb/login', [
@@ -1056,7 +1046,6 @@ class PpdbController extends Controller
                 'Silakan login dengan akun Anda untuk melanjutkan penawaran seleksi.'
             );
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $pengaturanModel = new PengaturanModel();
@@ -1171,7 +1160,6 @@ class PpdbController extends Controller
         // Check login sebagai calon
         if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $calonId = $_SESSION['user']['id'];
@@ -1265,14 +1253,12 @@ class PpdbController extends Controller
     {
         if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $calonId = (int) ($_SESSION['user']['id'] ?? 0);
         $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $berkas = $this->berkasModel->getByCalonId($calonId);
@@ -1312,20 +1298,17 @@ class PpdbController extends Controller
     {
         if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $calonId = (int) ($_SESSION['user']['id'] ?? 0);
         if ($calonId <= 0) {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $calon = $this->calonModel->findById($calonId);
         if (!$calon) {
             $this->setFlash('error', 'Data calon tidak ditemukan.');
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         $recipientEmail = trim((string) ($calon['email'] ?? ''));
@@ -1469,7 +1452,6 @@ class PpdbController extends Controller
     {
         if (!$this->isAuthenticated() || ($_SESSION['user']['role'] ?? null) !== 'calon_siswa') {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         $this->validateCsrf();
@@ -1478,7 +1460,6 @@ class PpdbController extends Controller
         if ($calonId <= 0) {
             $this->setFlash('error', 'Sesi calon tidak valid. Silakan login ulang.');
             $this->redirect('/ppdb/login');
-            return;
         }
 
         // Cek read-only — bypass HANYA jika data belum lengkap DAN calon punya offer
@@ -1506,7 +1487,6 @@ class PpdbController extends Controller
                     . 'Semua proses perubahan data dikunci.'
                 );
                 $this->redirect('/ppdb/dashboard');
-                return;
             }
 
             // Data belum lengkap — izinkan jika punya offer
@@ -1530,7 +1510,6 @@ class PpdbController extends Controller
                     . 'Semua proses perubahan data dikunci.'
                 );
                 $this->redirect('/ppdb/dashboard');
-                return;
             }
         }
 
@@ -1538,7 +1517,6 @@ class PpdbController extends Controller
         if (!$calon) {
             $this->setFlash('error', 'Data calon tidak ditemukan.');
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         $allowedFields = [
@@ -1601,13 +1579,11 @@ class PpdbController extends Controller
         if (!empty($errors)) {
             $this->setFlash('error', implode(' ', array_values($errors)));
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         if (empty($updates)) {
             $this->setFlash('warning', 'Tidak ada data baru untuk disimpan.');
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         try {
@@ -1619,12 +1595,10 @@ class PpdbController extends Controller
 
             $this->setFlash('success', 'Data pribadi berhasil dilengkapi.');
             $this->redirect('/ppdb/dashboard');
-            return;
         } catch (Exception $e) {
             log_error('PPDB Complete Personal Data Error: ' . $e->getMessage());
             $this->setFlash('error', 'Gagal menyimpan data pribadi. Silakan coba lagi.');
             $this->redirect('/ppdb/dashboard');
-            return;
         }
     }
 
@@ -1911,14 +1885,12 @@ class PpdbController extends Controller
         if ($calonId <= 0) {
             $this->setFlash('error', 'ID calon tidak valid');
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         $calon = $this->calonModel->findById($calonId);
         if (!$calon) {
             $this->setFlash('error', 'Calon siswa tidak ditemukan');
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         // Simpan sesi admin yang sedang login, untuk bisa kembali
@@ -1953,7 +1925,6 @@ class PpdbController extends Controller
     {
         if (empty($_SESSION['impersonating_as_calon']) || empty($_SESSION['impersonator_admin'])) {
             $this->redirect('/dashboard');
-            return;
         }
 
         $this->validateCsrf();
@@ -2199,7 +2170,6 @@ class PpdbController extends Controller
                     . 'Panitia hanya dapat mengakses periode aktif.'
                 );
                 $this->redirect('/admin/ppdb/seleksi');
-                return;
             }
 
             $activeSeleksiId = (int) ($activeSeleksi['id'] ?? 0);
@@ -2462,7 +2432,6 @@ class PpdbController extends Controller
                 . 'Halaman nilai hanya menampilkan data periode aktif.'
             );
             $this->redirect('/admin/ppdb/seleksi');
-            return;
         }
 
         $selectedSeleksiId = (int) ($seleksi['id'] ?? 0);
@@ -2546,7 +2515,6 @@ class PpdbController extends Controller
         if (!$seleksi) {
             $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
             $this->redirect('/admin/ppdb/seleksi');
-            return;
         }
 
         $rows = $this->prestasiCalonModel->getBuktiPanelRows((int) $seleksi['id'], $search);
@@ -2594,7 +2562,6 @@ class PpdbController extends Controller
         if ($berkasId <= 0 || $seleksiId <= 0) {
             $this->setFlash('error', 'Data berkas/seleksi tidak valid.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
 
         if (!$this->enforcePanitiaActiveSeleksiAccess($seleksiId)) {
@@ -2606,22 +2573,18 @@ class PpdbController extends Controller
         if ($jenisPrestasi === '' || $tingkat === '' || $peringkat === '') {
             $this->setFlash('error', 'Jenis prestasi, tingkat, dan peringkat wajib diisi.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
         if (!in_array($tingkat, $tingkatValid, true)) {
             $this->setFlash('error', 'Tingkat prestasi tidak valid.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
         if (!in_array($peringkat, $peringkatValid, true)) {
             $this->setFlash('error', 'Peringkat prestasi tidak valid.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
         if ($poinPrestasi < 0 || $poinPrestasi > 100) {
             $this->setFlash('error', 'Poin prestasi harus dalam rentang 0-100.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
 
         $auth = $this->authUser();
@@ -2639,7 +2602,6 @@ class PpdbController extends Controller
         if (!$ok) {
             $this->setFlash('error', 'Gagal menyimpan nilai khusus bukti prestasi.');
             $this->redirect('/admin/ppdb/prestasi');
-            return;
         }
 
         $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi($seleksiId);
@@ -2767,7 +2729,6 @@ class PpdbController extends Controller
         if (!$seleksi) {
             $this->setFlash('error', 'Periode seleksi tidak ditemukan.');
             $this->redirect('/admin/ppdb/nilai');
-            return;
         }
 
         $this->nilaiCalonModel->syncPrestasiComponentsBySeleksi((int) $seleksi['id']);
@@ -2928,7 +2889,6 @@ class PpdbController extends Controller
         $calonId = (int) $id;
         if ($calonId <= 0) {
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         if (!$this->enforcePanitiaActiveCalonAccess($calonId)) {
@@ -2938,7 +2898,6 @@ class PpdbController extends Controller
         $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         $berkas = $this->berkasModel->getByCalonId($calonId);
@@ -2989,7 +2948,6 @@ class PpdbController extends Controller
         $calonId = (int) $id;
         if ($calonId <= 0) {
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         if (!$this->enforcePanitiaActiveCalonAccess($calonId)) {
@@ -2999,7 +2957,6 @@ class PpdbController extends Controller
         $calon = $this->calonModel->getWithTahunAjaran($calonId);
         if (!$calon) {
             $this->redirect('/admin/ppdb/calon-siswa');
-            return;
         }
 
         // Get status options
@@ -3185,13 +3142,11 @@ class PpdbController extends Controller
 
         if (!$calon) {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         // Hanya calon yang berstatus diterima yang boleh akses
         if (($calon['status'] ?? '') !== 'diterima') {
             $this->redirect('/ppdb/dashboard');
-            return;
         }
 
         // Pembayaran berbasis periode seleksi PPDB global.
@@ -3278,13 +3233,11 @@ class PpdbController extends Controller
 
         if (!$calon) {
             $this->redirect('/ppdb/login');
-            return;
         }
 
         // Check: harus diterima dan pembayaran verified
         if ($calon['status'] !== 'diterima' || $calon['status_pembayaran'] !== 'verified') {
             $this->redirect('/ppdb/pengumuman');
-            return;
         }
 
         // Generate default NISN & NIS

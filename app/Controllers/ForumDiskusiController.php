@@ -161,7 +161,6 @@ class ForumDiskusiController extends Controller
 
         if (!$guru) {
             Response::error('Guru tidak ditemukan', 403);
-            return;
         }
 
         // Validation
@@ -183,7 +182,6 @@ class ForumDiskusiController extends Controller
         // Check validation errors first
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         // Verify guru teaches this class
@@ -192,7 +190,6 @@ class ForumDiskusiController extends Controller
 
         if (!$isTeachingClass) {
             Response::error('Anda tidak mengajar kelas ini', 403);
-            return;
         }
 
         // Keep raw text for MarkdownHelper.parse() to handle XSS protection
@@ -287,14 +284,12 @@ class ForumDiskusiController extends Controller
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
             Response::error('Forum tidak ditemukan', 404);
-            return;
         }
 
         $user = $this->authUser();
         // Check if user is creator or admin
         if ($forum['created_by'] !== $user['id'] && $user['role'] !== 'admin') {
             Response::error('Anda tidak bersangkutan dengan forum ini', 403);
-            return;
         }
 
         // Validation
@@ -315,7 +310,6 @@ class ForumDiskusiController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         // Keep raw HTML tags for MarkdownHelper.parse() to handle
@@ -366,14 +360,12 @@ class ForumDiskusiController extends Controller
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
             Response::error('Forum tidak ditemukan', 404);
-            return;
         }
 
         $user = $this->authUser();
         // Check if user is creator or admin
         if ($forum['created_by'] !== $user['id'] && $user['role'] !== 'admin') {
             Response::error('Anda tidak bersangkutan dengan forum ini', 403);
-            return;
         }
 
         // Soft delete
@@ -403,7 +395,6 @@ class ForumDiskusiController extends Controller
         $forum = $this->forumModel->getById($id);
         if (!$forum) {
             Response::error('Forum tidak ditemukan', 404);
-            return;
         }
 
         // Check access
@@ -415,11 +406,9 @@ class ForumDiskusiController extends Controller
 
         if (!$konten) {
             Response::error('Komentar tidak boleh kosong', 422);
-            return;
         }
         if (strlen($konten) > 5000) {
             Response::error('Komentar terlalu panjang (max 5000 karakter)', 422);
-            return;
         }
 
         // Validate parent comment exists if replying
@@ -427,14 +416,12 @@ class ForumDiskusiController extends Controller
             $parentKomentar = $this->komentarModel->getById($parentId);
             if (!$parentKomentar || $parentKomentar['forum_id'] != $id) {
                 Response::error('Komentar induk tidak ditemukan', 404);
-                return;
             }
         }
 
         // Check forum status
         if ($forum['status'] === 'closed') {
             Response::error('Forum sudah ditutup, tidak bisa menambah komentar', 403);
-            return;
         }
 
         // Keep raw text for MarkdownHelper.parse() to handle XSS protection
@@ -543,25 +530,21 @@ class ForumDiskusiController extends Controller
         $komentar = $this->komentarModel->getById($id);
         if (!$komentar) {
             Response::error('Komentar tidak ditemukan', 404);
-            return;
         }
 
         $user = $this->authUser();
         // Check if user is creator or admin
         if ($komentar['user_id'] !== $user['id'] && $user['role'] !== 'admin') {
             Response::error('Anda tidak bersangkutan dengan komentar ini', 403);
-            return;
         }
 
         // Validation
         $konten = trim($_POST['konten'] ?? '');
         if (!$konten) {
             Response::error('Komentar tidak boleh kosong', 422);
-            return;
         }
         if (strlen($konten) > 5000) {
             Response::error('Komentar terlalu panjang (max 5000 karakter)', 422);
-            return;
         }
 
         // Keep raw text for MarkdownHelper.parse() to handle XSS protection
@@ -614,7 +597,6 @@ class ForumDiskusiController extends Controller
         $komentar = $this->komentarModel->getById($id);
         if (!$komentar) {
             Response::error('Komentar tidak ditemukan', 404);
-            return;
         }
 
         $user = $this->authUser();
@@ -627,7 +609,6 @@ class ForumDiskusiController extends Controller
 
         if (!$isCommentCreator && !$isForumCreator && !$isAdmin) {
             Response::error('Anda tidak bersangkutan dengan komentar ini', 403);
-            return;
         }
 
         // ❌ PERMISSION RULE: Komentator tidak boleh delete jika ada reply
@@ -641,7 +622,6 @@ class ForumDiskusiController extends Controller
                         . 'mengedit atau menambah versi baru.',
                     403
                 );
-                return;
             }
         }
 
@@ -762,7 +742,6 @@ class ForumDiskusiController extends Controller
             if (!$siswa || $siswa['kelas_id'] !== $kelasId) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
-                exit;
             }
         } elseif ($user['role'] === 'guru') {
             $guru = $this->guruModel->getByUserId($user['id']);
@@ -770,7 +749,6 @@ class ForumDiskusiController extends Controller
             if (!$guru || !$kelas) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
-                exit;
             }
 
             // Check if guru teaches this class (via wali_kelas table)
@@ -783,7 +761,6 @@ class ForumDiskusiController extends Controller
             ) {
                 http_response_code(403);
                 Response::error('Akses ditolak', 403);
-                exit;
             }
         }
     }

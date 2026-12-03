@@ -1283,7 +1283,6 @@ class LaporanController extends Controller
         $model = new LaporanModel();
         if ($kelasId === 0) {
             $this->json(['success' => true, 'data' => []]);
-            return;
         }
 
         $siswa = $model->getSiswaByKelas($kelasId);

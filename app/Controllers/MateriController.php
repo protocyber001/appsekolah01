@@ -164,7 +164,6 @@ class MateriController extends Controller
             $guru = (new GuruModel())->getByUserId($user['id']);
             if (!$guru) {
                 Response::json(['success' => false, 'message' => 'Guru record not found'], 400);
-                return;
             }
 
             $data = $this->getAllPost();
@@ -190,7 +189,6 @@ class MateriController extends Controller
                     'errors' => $errors],
                     422,
                 );
-                return;
             }
 
             $materiData = [
@@ -229,7 +227,6 @@ class MateriController extends Controller
                             'message' => 'Format soal kuis tidak valid'],
                             422,
                         );
-                        return;
                     }
                     // Store quiz data as JSON in konten field
                     $materiData['konten'] = $data['quiz_json'];
@@ -239,7 +236,6 @@ class MateriController extends Controller
                         'message' => 'Format JSON soal kuis tidak valid'],
                         422,
                     );
-                    return;
                 }
             } else {
                 // Default konten untuk non-kuis
@@ -266,7 +262,6 @@ class MateriController extends Controller
                             . 'dan PowerPoint yang diizinkan'],
                         400,
                     );
-                    return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
@@ -276,7 +271,6 @@ class MateriController extends Controller
                         'message' => 'Ukuran file maksimal 50MB'],
                         400,
                     );
-                    return;
                 }
 
                 $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
@@ -381,14 +375,12 @@ class MateriController extends Controller
             $materi = $this->materiModel->getById($id);
             if (!$materi) {
                 Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
-                return;
             }
 
             $user = $this->authUser();
             $guru = (new GuruModel())->getByUserId($user['id']);
             if ($materi['guru_id'] !== $guru['id']) {
                 Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
-                return;
             }
 
             $data = $this->getAllPost();
@@ -426,7 +418,6 @@ class MateriController extends Controller
                             'message' => 'Format soal kuis tidak valid'],
                             422,
                         );
-                        return;
                     }
                     $updateData['konten'] = $data['quiz_json'];
                 } catch (\Exception $e) {
@@ -435,7 +426,6 @@ class MateriController extends Controller
                         'message' => 'Format JSON soal kuis tidak valid'],
                         422,
                     );
-                    return;
                 }
             } elseif (!empty($data['konten'])) {
                 // Default konten untuk non-kuis
@@ -480,7 +470,6 @@ class MateriController extends Controller
                             . 'dan PowerPoint yang diizinkan'],
                         400,
                     );
-                    return;
                 }
 
                 if ($file['size'] > 50 * 1024 * 1024) {
@@ -490,7 +479,6 @@ class MateriController extends Controller
                         'message' => 'Ukuran file maksimal 50MB'],
                         400,
                     );
-                    return;
                 }
 
                 // Delete old file if exists
@@ -555,14 +543,12 @@ class MateriController extends Controller
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
-            return;
         }
 
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
         if ($materi['guru_id'] !== $guru['id']) {
             Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
-            return;
         }
 
         if ($this->materiModel->softDelete($id, $user['id'])) {
@@ -587,20 +573,17 @@ class MateriController extends Controller
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
-            return;
         }
 
         $user = $this->authUser();
         $guru = (new GuruModel())->getByUserId($user['id']);
         if ($materi['guru_id'] !== $guru['id']) {
             Response::json(['success' => false, 'message' => 'Tidak diizinkan'], 403);
-            return;
         }
 
         // Get list of classes with same tingkat
         if (empty($materi['tingkat'])) {
             Response::json(['success' => false, 'message' => 'Tingkat kelas tidak ditemukan'], 400);
-            return;
         }
 
         $kelasSederajat = (new KelasModel())->getKelasSederajat(
@@ -644,7 +627,6 @@ class MateriController extends Controller
         $materi = $this->materiModel->getById($id);
         if (!$materi) {
             Response::json(['success' => false, 'message' => 'Materi tidak ditemukan'], 404);
-            return;
         }
 
         if ($materi['guru_id'] !== $guru['id']) {
@@ -653,7 +635,6 @@ class MateriController extends Controller
                 'message' => 'Tidak diizinkan mengedit materi ini'],
                 403,
             );
-            return;
         }
 
         // Get request data
@@ -662,7 +643,6 @@ class MateriController extends Controller
         $includeDeadline = (int) ($data['include_deadline'] ?? 0);
         if (!$targetKelasId) {
             Response::json(['success' => false, 'message' => 'Kelas tujuan harus dipilih'], 400);
-            return;
         }
 
         // Check if material with same title already exists in target class
@@ -674,14 +654,12 @@ class MateriController extends Controller
                 'message' => 'Materi dengan judul yang sama sudah ada di kelas tujuan. Hapus '
                     . 'materi lama terlebih dahulu jika ingin menduplikasi.',
             ], 409);
-            return;
         }
 
         // Verify target class belongs to this guru
         $guruKelas = (new GuruModel())->getByUserId($user['id']);
         if (!$guruKelas) {
             Response::json(['success' => false, 'message' => 'Data guru tidak ditemukan'], 400);
-            return;
         }
 
         try {

@@ -101,14 +101,12 @@ class InventarisController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal.', 422, $errors);
-            return;
         }
 
         // Handle upload foto
         $fotoFilename = $this->handleFotoUpload();
         if (is_array($fotoFilename)) {
             Response::error('Validasi gagal.', 422, ['foto' => $fotoFilename['error']]);
-            return;
         }
 
         $data['foto'] = $fotoFilename;
@@ -168,7 +166,6 @@ class InventarisController extends Controller
         $item = $this->model->getDetail($id);
         if (!$item) {
             $this->redirect('/inventaris');
-            return;
         }
 
         $this->view('inventaris/edit', [
@@ -202,7 +199,6 @@ class InventarisController extends Controller
         $item = $this->model->getDetail($id);
         if (!$item) {
             Response::error('Data tidak ditemukan.', 404);
-            return;
         }
 
         $data = $this->collectFormData();
@@ -218,14 +214,12 @@ class InventarisController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal.', 422, $errors);
-            return;
         }
 
         // Handle upload foto baru
         $fotoFilename = $this->handleFotoUpload();
         if (is_array($fotoFilename)) {
             Response::error('Validasi gagal.', 422, ['foto' => $fotoFilename['error']]);
-            return;
         }
         // Jika tidak ada foto baru, tetap pakai yang lama
         $data['foto'] = $fotoFilename ?: $item['foto'];
@@ -250,7 +244,6 @@ class InventarisController extends Controller
         $item = $this->model->getDetail($id);
         if (!$item) {
             Response::error('Data tidak ditemukan.', 404);
-            return;
         }
 
         $userId = $_SESSION['user']['id'] ?? 0;
@@ -273,7 +266,6 @@ class InventarisController extends Controller
         $original = $this->model->getDetail($id);
         if (!$original) {
             Response::error('Data tidak ditemukan.', 404);
-            return;
         }
 
         // Generate new kode_barang
@@ -282,7 +274,6 @@ class InventarisController extends Controller
         // Verify kode is unique (should be, but check anyway)
         if ($this->model->isKodeBarangExists($newKode)) {
             Response::error('Gagal membuat kode barang unik. Coba lagi.', 500);
-            return;
         }
 
         // Prepare data for new record
@@ -311,7 +302,6 @@ class InventarisController extends Controller
         $newId = $this->model->createInventaris($newData);
         if (!$newId) {
             Response::error('Gagal membuat duplikat item.', 500);
-            return;
         }
 
         ActivityLogger::created('inventaris', $newId, $newData);
@@ -376,7 +366,6 @@ class InventarisController extends Controller
         $item = $this->model->getDetail($id);
         if (!$item) {
             Response::error('Data tidak ditemukan.', 404);
-            return;
         }
 
         $kondisi = $this->getPost('kondisi', '');
@@ -389,11 +378,9 @@ class InventarisController extends Controller
 
         if (!in_array($kondisi, $validKondisi, true)) {
             Response::error('Kondisi tidak valid.', 422);
-            return;
         }
         if (!in_array($status, $validStatus, true)) {
             Response::error('Status tidak valid.', 422);
-            return;
         }
 
         $this->model->updateInventaris($id, array_merge((array) $item, [

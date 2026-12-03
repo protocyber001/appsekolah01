@@ -39,7 +39,6 @@ class AbsensiController extends Controller
         // Siswa/ortu redirect ke halaman sendiri
         if (in_array($role, ['siswa', 'ortu'])) {
             $this->redirect('/absensi/saya');
-            return;
         }
 
         // Admin: tampilkan semua kelas
@@ -137,7 +136,6 @@ class AbsensiController extends Controller
         if (!$kelas) {
             $_SESSION['flash_error'] = 'Kelas tidak ditemukan';
             $this->redirect('/absensi');
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -146,7 +144,6 @@ class AbsensiController extends Controller
         if (!$tahunAjaran) {
             $_SESSION['flash_error'] = 'Tidak ada tahun ajaran aktif';
             $this->redirect('/absensi');
-            return;
         }
 
         // Validasi guru: harus guru jadwal pertama
@@ -156,7 +153,6 @@ class AbsensiController extends Controller
             if (!$guru) {
                 $_SESSION['flash_error'] = 'Data guru tidak ditemukan';
                 $this->redirect('/absensi');
-                return;
             }
 
             $guruJadwalPertama = $this->model->getGuruJadwalPertama(
@@ -168,7 +164,6 @@ class AbsensiController extends Controller
                 $_SESSION['flash_error'] = 'Anda bukan guru jadwal pertama kelas ini pada hari '
                     . $hari;
                 $this->redirect('/absensi');
-                return;
             }
         }
 
@@ -212,11 +207,9 @@ class AbsensiController extends Controller
             if (strtotime($tanggal) > strtotime(date('Y-m-d'))) {
                 if ($this->isAjaxRequest()) {
                     Response::error('Tanggal absensi tidak boleh di masa depan', 422);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Tanggal absensi tidak boleh di masa depan';
                 $this->redirect("/absensi/kelas/{$kelasId}");
-                return;
             }
 
             // Parse data absensi dari POST
@@ -226,11 +219,9 @@ class AbsensiController extends Controller
             if (empty($siswaIds) || !is_array($siswaIds)) {
                 if ($this->isAjaxRequest()) {
                     Response::error('Data absensi tidak valid', 422);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Data absensi tidak valid';
                 $this->redirect("/absensi/kelas/{$kelasId}");
-                return;
             }
 
             // Build array absensi
@@ -257,14 +248,12 @@ class AbsensiController extends Controller
             if ($success) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Absensi berhasil disimpan');
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Absensi berhasil disimpan';
                 $this->redirect('/absensi');
             } else {
                 if ($this->isAjaxRequest()) {
                     Response::error('Gagal menyimpan absensi. Silakan coba lagi.');
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Gagal menyimpan absensi';
                 $this->redirect("/absensi/kelas/{$kelasId}");
@@ -273,7 +262,6 @@ class AbsensiController extends Controller
             error_log('Error store absensi: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan absensi. Silakan coba lagi.');
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal menyimpan absensi';
             $this->redirect("/absensi/kelas/{$kelasId}");
@@ -291,7 +279,6 @@ class AbsensiController extends Controller
         // Siswa/ortu tidak boleh akses rekap umum
         if (in_array($role, ['siswa', 'ortu'])) {
             $this->redirect('/absensi/saya');
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -392,7 +379,6 @@ class AbsensiController extends Controller
         if (!$siswaId) {
             $_SESSION['flash_error'] = 'Data siswa tidak ditemukan';
             $this->redirect('/dashboard');
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -401,7 +387,6 @@ class AbsensiController extends Controller
         if (!$tahunAjaran) {
             $_SESSION['flash_error'] = 'Tidak ada tahun ajaran aktif';
             $this->redirect('/dashboard');
-            return;
         }
 
         // Ambil statistik
@@ -434,7 +419,6 @@ class AbsensiController extends Controller
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
             if (!$kelasId || !$tahunAjaranId) {
                 Response::error('Parameter tidak lengkap', 400);
-                return;
             }
 
             $data = $this->model->getByKelasAndTanggal($kelasId, $tanggal, $tahunAjaranId);
@@ -458,7 +442,6 @@ class AbsensiController extends Controller
             $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
             if (!$kelasId || !$tahunAjaranId) {
                 Response::error('Parameter tidak lengkap', 400);
-                return;
             }
 
             $data = [];

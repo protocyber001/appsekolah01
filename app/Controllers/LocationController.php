@@ -46,7 +46,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Provinsi code diperlukan',
             ], 400);
-            return;
         }
 
         $data = LocationHelper::getKabupaten($provinsiCode);
@@ -74,7 +73,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Kabupaten code diperlukan',
             ], 400);
-            return;
         }
 
         $data = LocationHelper::getKecamatan($kabupatenCode);
@@ -102,7 +100,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Kecamatan code diperlukan',
             ], 400);
-            return;
         }
 
         $data = LocationHelper::getDesa($kecamatanCode);
@@ -132,7 +129,6 @@ class LocationController extends Controller
                 'message' => 'Query minimal 2 karakter',
                 'data' => [],
             ], 400);
-            return;
         }
 
         $results = LocationHelper::search($query, $type);
@@ -161,7 +157,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Query minimal 3 karakter',
             ], 400);
-            return;
         }
 
         $url = 'https://nominatim.openstreetmap.org/search?'
@@ -217,7 +212,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => $message,
             ]);
-            return;
         }
 
         $decoded = json_decode((string) $responseBody, true);
@@ -226,7 +220,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Lokasi tidak ditemukan',
             ]);
-            return;
         }
 
         $first = $decoded[0] ?? null;
@@ -235,7 +228,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Respons geocode tidak valid',
             ]);
-            return;
         }
 
         Response::json([
@@ -262,7 +254,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Code diperlukan',
             ], 400);
-            return;
         }
 
         $hierarchy = LocationHelper::getHierarchy($code);
@@ -286,7 +277,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Code diperlukan',
             ], 400);
-            return;
         }
 
         $name = LocationHelper::getNameByCode($code);
@@ -296,7 +286,6 @@ class LocationController extends Controller
                 'success' => false,
                 'message' => 'Code tidak ditemukan',
             ], 404);
-            return;
         }
 
         Response::json([

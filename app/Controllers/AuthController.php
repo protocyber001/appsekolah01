@@ -96,7 +96,6 @@ class AuthController extends Controller
             );
             error_log('[LOGIN FAILED] Account locked: ' . $email);
             $this->redirect('/login');
-            return;
         }
 
         // Cari user di database via UserModel
@@ -124,7 +123,6 @@ class AuthController extends Controller
             }
             error_log('[LOGIN FAILED] Email not found: ' . $email);
             $this->redirect('/login');
-            return;
         }
 
         // Cek password (bcrypt verify)
@@ -149,7 +147,6 @@ class AuthController extends Controller
             }
             error_log('[LOGIN FAILED] Password mismatch for: ' . $email);
             $this->redirect('/login');
-            return;
         }
 
         // Cek status aktif
@@ -338,7 +335,6 @@ class AuthController extends Controller
                 'success' => false,
                 'message' => 'Token tidak ditemukan',
             ], 400);
-            return;
         }
 
         // Get QR login model
@@ -350,7 +346,6 @@ class AuthController extends Controller
                 'success' => false,
                 'message' => 'QR Code sudah kadaluarsa',
             ], 410);
-            return;
         }
 
         // Check status = confirmed
@@ -359,7 +354,6 @@ class AuthController extends Controller
                 'success' => false,
                 'message' => 'QR Code belum dikonfirmasi atau sudah digunakan',
             ], 409);
-            return;
         }
 
         // Get user dari database
@@ -371,7 +365,6 @@ class AuthController extends Controller
                 'success' => false,
                 'message' => 'User tidak ditemukan',
             ], 404);
-            return;
         }
 
         // Check user aktif
@@ -380,7 +373,6 @@ class AuthController extends Controller
                 'success' => false,
                 'message' => 'Akun Anda tidak aktif',
             ], 403);
-            return;
         }
 
         // Regenerate session ID untuk keamanan

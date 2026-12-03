@@ -68,7 +68,6 @@ class GoogleClassroomController extends Controller
 
         if (!$clientId || !$clientSecret) {
             Response::error('Client ID dan Client Secret harus diisi', 422);
-            return;
         }
 
         // Get existing settings
@@ -201,7 +200,6 @@ class GoogleClassroomController extends Controller
         $settings = $this->settingsModel->getCurrent();
         if (!$settings) {
             Response::error('Google Classroom belum dikonfigurasi', 404);
-            return;
         }
 
         Response::json([
@@ -222,13 +220,11 @@ class GoogleClassroomController extends Controller
         $settings = $this->settingsModel->getCurrent();
         if (!$settings || !$this->settingsModel->isEnabled()) {
             Response::error('Google Classroom not enabled', 403);
-            return;
         }
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
             Response::error('Google Classroom access token invalid', 403);
-            return;
         }
 
         $api = new GoogleClassroomAPI($accessToken);
@@ -274,28 +270,24 @@ class GoogleClassroomController extends Controller
 
         if (!$kelasId || !$googleClassroomId) {
             Response::error('Kelas dan Google Classroom harus dipilih', 422);
-            return;
         }
 
         // Check if kelas exists
         $kelas = (new KelasModel())->findById($kelasId);
         if (!$kelas) {
             Response::error('Kelas tidak ditemukan', 404);
-            return;
         }
 
         // Check if local kelas is already mapped to something
         $existing = $this->mappingModel->getByKelasId($kelasId);
         if ($existing) {
             Response::error('Kelas lokal sudah dipetakan ke Google Classroom lain', 422);
-            return;
         }
 
         // Check if this Google Classroom course is already mapped to another kelas
         $gcExisting = $this->mappingModel->getByGoogleClassroomId($googleClassroomId);
         if ($gcExisting) {
             Response::error('Google Classroom ini sudah dipetakan ke kelas lokal lain', 422);
-            return;
         }
 
         // Detect soft-deleted rows holding the UNIQUE slots and restore them instead of INSERT.
@@ -336,7 +328,6 @@ class GoogleClassroomController extends Controller
                 } else {
                     Response::error('Gagal menyimpan pemetaan ke database', 500);
                 }
-                return;
             }
         }
 
@@ -363,7 +354,6 @@ class GoogleClassroomController extends Controller
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
             Response::error('Mapping tidak ditemukan', 404);
-            return;
         }
 
         $this->validateCsrf();
@@ -374,7 +364,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -415,7 +404,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -431,7 +419,6 @@ class GoogleClassroomController extends Controller
                         'errors' => [],
                     ],
                 ]);
-                return;
             }
 
             $pdo = $this->settingsModel->getPdo();
@@ -487,7 +474,6 @@ class GoogleClassroomController extends Controller
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
             Response::error('Mapping tidak ditemukan', 404);
-            return;
         }
 
         $this->validateCsrf();
@@ -498,7 +484,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -518,7 +503,6 @@ class GoogleClassroomController extends Controller
                         . implode(', ', $scopeCheck['missing']),
                     403
                 );
-                return;
             }
 
             $syncService->setApi($api);
@@ -552,7 +536,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -568,7 +551,6 @@ class GoogleClassroomController extends Controller
                         'errors' => [],
                     ],
                 ]);
-                return;
             }
 
             $pdo = $this->settingsModel->getPdo();
@@ -586,7 +568,6 @@ class GoogleClassroomController extends Controller
                         . implode(', ', $scopeCheck['missing']),
                     403
                 );
-                return;
             }
 
             $syncService->setApi($api);
@@ -646,7 +627,6 @@ class GoogleClassroomController extends Controller
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
             Response::error('Mapping tidak ditemukan', 404);
-            return;
         }
 
         $this->validateCsrf();
@@ -657,7 +637,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -700,7 +679,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -719,7 +697,6 @@ class GoogleClassroomController extends Controller
                         . implode(', ', $scopeCheck['missing']),
                     403
                 );
-                return;
             }
 
             $syncService->setApi($api);
@@ -727,7 +704,6 @@ class GoogleClassroomController extends Controller
 
             if (empty($result['success'])) {
                 Response::error($result['message'] ?? 'Sinkronisasi semua nilai gagal', 422);
-                return;
             }
 
             $gradesSynced = (int) ($result['grades_synced'] ?? 0);
@@ -771,7 +747,6 @@ class GoogleClassroomController extends Controller
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
             Response::error('Mapping tidak ditemukan', 404);
-            return;
         }
 
         $this->validateCsrf();
@@ -782,7 +757,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -819,7 +793,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token invalid, silakan autentikasi ulang',
                 403,
             );
-            return;
         }
 
         try {
@@ -834,7 +807,6 @@ class GoogleClassroomController extends Controller
                         'errors' => [],
                     ],
                 ]);
-                return;
             }
 
             $pdo = $this->settingsModel->getPdo();
@@ -904,19 +876,16 @@ class GoogleClassroomController extends Controller
 
         if (!$courseName) {
             Response::error('Nama kelas Google Classroom harus diisi', 422);
-            return;
         }
 
         $settings = $this->settingsModel->getCurrent();
         if (!$settings || !$this->settingsModel->isEnabled()) {
             Response::error('Google Classroom belum aktif', 403);
-            return;
         }
 
         $accessToken = $this->settingsModel->getValidAccessToken();
         if (!$accessToken) {
             Response::error('Token Google Classroom tidak valid, silakan autentikasi ulang', 403);
-            return;
         }
 
         $api = new GoogleClassroomAPI($accessToken);
@@ -959,7 +928,6 @@ class GoogleClassroomController extends Controller
                     500
                 );
             }
-            return;
         }
 
         $responseData = [
@@ -973,13 +941,11 @@ class GoogleClassroomController extends Controller
             $kelas = (new KelasModel())->findById($kelasId);
             if (!$kelas) {
                 Response::error('Kelas lokal tidak ditemukan', 404);
-                return;
             }
 
             $existing = $this->mappingModel->getByKelasId($kelasId);
             if ($existing) {
                 Response::error('Kelas lokal sudah dipetakan ke Google Classroom lain', 422);
-                return;
             }
 
             // Restore soft-deleted slot if needed, otherwise INSERT.
@@ -1012,7 +978,6 @@ class GoogleClassroomController extends Controller
                     } else {
                         Response::error('Gagal menyimpan pemetaan ke database', 500);
                     }
-                    return;
                 }
             }
 
@@ -1039,7 +1004,6 @@ class GoogleClassroomController extends Controller
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {
             Response::error('Pemetaan tidak ditemukan', 404);
-            return;
         }
 
         // Soft delete mapping
@@ -1065,7 +1029,6 @@ class GoogleClassroomController extends Controller
         $settings = $this->settingsModel->getCurrent();
         if (!$settings || !$this->settingsModel->isEnabled()) {
             Response::error('Google Classroom belum dikonfigurasi', 403);
-            return;
         }
 
         $accessToken = $this->settingsModel->getValidAccessToken();
@@ -1074,7 +1037,6 @@ class GoogleClassroomController extends Controller
                 'Google Classroom access token tidak valid. Silakan otorisasi ulang.',
                 403,
             );
-            return;
         }
 
         $api = new GoogleClassroomAPI($accessToken);

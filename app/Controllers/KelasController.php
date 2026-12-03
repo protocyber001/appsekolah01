@@ -89,11 +89,9 @@ class KelasController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/kelas/tambah');
-            return;
         }
 
         try {
@@ -112,7 +110,6 @@ class KelasController extends Controller
             ]);
             if ($this->isAjaxRequest()) {
                 Response::success('Kelas berhasil ditambahkan.', ['id' => $kelasId], 201);
-                return;
             }
             $_SESSION['flash_success'] = 'Kelas berhasil ditambahkan.';
             $this->redirect('/kelas');
@@ -120,7 +117,6 @@ class KelasController extends Controller
             error_log('KelasController::store error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal menyimpan data kelas.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal menyimpan data kelas.';
             $this->redirect('/kelas/tambah');
@@ -139,7 +135,6 @@ class KelasController extends Controller
         if (!$kelas) {
             $_SESSION['flash_error'] = 'Kelas tidak ditemukan.';
             $this->redirect('/kelas');
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -196,7 +191,6 @@ class KelasController extends Controller
         if (!$kelas) {
             $_SESSION['flash_error'] = 'Kelas tidak ditemukan.';
             $this->redirect('/kelas');
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -229,11 +223,9 @@ class KelasController extends Controller
         if (!$kelas) {
             if ($this->isAjaxRequest()) {
                 Response::notFound('Kelas tidak ditemukan.');
-                return;
             }
             $_SESSION['flash_error'] = 'Kelas tidak ditemukan.';
             $this->redirect('/kelas');
-            return;
         }
 
         // Ambil data dari form
@@ -253,11 +245,9 @@ class KelasController extends Controller
         if (!empty($errors)) {
             if ($this->isAjaxRequest()) {
                 Response::error('Validasi gagal.', 422, $errors);
-                return;
             }
             $_SESSION['flash_error'] = 'Validasi gagal: ' . implode(', ', $errors);
             $this->redirect('/kelas/' . $id . '/edit');
-            return;
         }
 
         try {
@@ -282,7 +272,6 @@ class KelasController extends Controller
                     Response::success('Data kelas berhasil diperbarui.', [
                         'redirect' => url('/kelas/' . $id),
                     ]);
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Data kelas berhasil diperbarui.';
                 $this->redirect('/kelas/' . $id);
@@ -291,7 +280,6 @@ class KelasController extends Controller
             error_log('KelasController::update error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memperbarui data kelas.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memperbarui data kelas.';
             $this->redirect('/kelas/' . $id . '/edit');
@@ -312,11 +300,9 @@ class KelasController extends Controller
             if (!$kelas) {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Kelas tidak ditemukan.');
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Kelas tidak ditemukan.';
                 $this->redirect('/kelas');
-                return;
             }
 
             // Cek apakah masih ada siswa aktif di kelas ini
@@ -326,11 +312,9 @@ class KelasController extends Controller
                     . 'aktif. Pindahkan siswa terlebih dahulu.';
                 if ($this->isAjaxRequest()) {
                     Response::error($msg, 422);
-                    return;
                 }
                 $_SESSION['flash_error'] = $msg;
                 $this->redirect('/kelas');
-                return;
             }
 
             $namaKelas = $kelas['nama_kelas'];
@@ -341,14 +325,12 @@ class KelasController extends Controller
                 if ($this->isAjaxRequest()) {
                     Response::success('Kelas ' . $namaKelas . 'dipindahkan ke Gudang. Data dapat '
                         . 'dikembalikan kapan saja.');
-                    return;
                 }
                 $_SESSION['flash_success'] = "Kelas {$namaKelas} dipindahkan ke Gudang.";
                 $this->redirect('/kelas');
             } else {
                 if ($this->isAjaxRequest()) {
                     Response::error('Gagal memindahkan kelas ke Gudang.', 500);
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Gagal memindahkan kelas ke Gudang.';
                 $this->redirect('/kelas');
@@ -357,7 +339,6 @@ class KelasController extends Controller
             error_log('KelasController::destroy error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal memindahkan kelas ke Gudang.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal memindahkan kelas ke Gudang.';
             $this->redirect('/kelas');
@@ -378,14 +359,12 @@ class KelasController extends Controller
             if ($result) {
                 if ($this->isAjaxRequest()) {
                     Response::success('Kelas berhasil dikembalikan dari Gudang.');
-                    return;
                 }
                 $_SESSION['flash_success'] = 'Kelas berhasil dikembalikan dari Gudang.';
                 $this->redirect('/kelas');
             } else {
                 if ($this->isAjaxRequest()) {
                     Response::notFound('Kelas tidak ditemukan di Gudang.');
-                    return;
                 }
                 $_SESSION['flash_error'] = 'Kelas tidak ditemukan di Gudang.';
                 $this->redirect('/kelas');
@@ -394,7 +373,6 @@ class KelasController extends Controller
             error_log('KelasController::restore error: ' . $e->getMessage());
             if ($this->isAjaxRequest()) {
                 Response::error('Gagal mengembalikan kelas.', 500);
-                return;
             }
             $_SESSION['flash_error'] = 'Gagal mengembalikan kelas.';
             $this->redirect('/kelas');

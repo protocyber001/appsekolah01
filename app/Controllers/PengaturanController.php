@@ -27,7 +27,6 @@ class PengaturanController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Metode tidak diizinkan', 405);
-            return;
         }
 
         // Validasi CSRF
@@ -103,7 +102,6 @@ class PengaturanController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Metode tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -146,7 +144,6 @@ class PengaturanController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Metode tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();
@@ -173,7 +170,6 @@ class PengaturanController extends Controller
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Response::error('Metode tidak diizinkan', 405);
-            return;
         }
 
         $this->validateCsrf();

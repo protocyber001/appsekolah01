@@ -343,7 +343,6 @@ abstract class Controller
             error_log('   Session token empty: ' . (empty($sessionToken) ? 'YES' : 'NO'));
             if ($this->isAjaxRequest()) {
                 Response::error('CSRF token validation failed. Please refresh and try again.', 403);
-                return;
             }
             http_response_code(403);
             die('CSRF token validation failed. Request ditolak.');

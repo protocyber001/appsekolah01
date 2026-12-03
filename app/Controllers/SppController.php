@@ -115,17 +115,14 @@ class SppController extends Controller
         // Validasi
         if ($bulan < 1 || $bulan > 12) {
             Response::error('Bulan tidak valid', 422);
-            return;
         }
 
         if ($tahun < 2000) {
             Response::error('Tahun tidak valid', 422);
-            return;
         }
 
         if ($nominal <= 0) {
             Response::error('Nominal harus lebih dari 0', 422);
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -134,7 +131,6 @@ class SppController extends Controller
         // Cek apakah sudah di-generate
         if ($this->model->sudahGenerateTagihan($bulan, $tahun, $tahunAjaranId)) {
             Response::error('Tagihan SPP bulan ini sudah di-generate', 422);
-            return;
         }
 
         try {
@@ -160,14 +156,12 @@ class SppController extends Controller
         $id = (int) $id;
         if (!$id) {
             $this->redirect('/spp');
-            return;
         }
 
         // Ambil data SPP
         $spp = $this->model->findById($id);
         if (!$spp) {
             $this->redirect('/spp');
-            return;
         }
 
         // Ambil data siswa dan kelas (dengan detail user + kelas)
@@ -197,14 +191,12 @@ class SppController extends Controller
         $id = (int) $id;
         if (!$id) {
             Response::error('ID tidak valid', 422);
-            return;
         }
 
         // Ambil data SPP
         $spp = $this->model->findById($id);
         if (!$spp) {
             Response::error('Data SPP tidak ditemukan', 404);
-            return;
         }
 
         // Validasi input
@@ -213,12 +205,10 @@ class SppController extends Controller
         $keterangan = $this->getPost('keterangan', '');
         if (empty($tanggalBayar)) {
             Response::error('Tanggal bayar harus diisi', 422);
-            return;
         }
 
         if (!in_array($metodeBayar, ['tunai', 'transfer'])) {
             Response::error('Metode bayar tidak valid', 422);
-            return;
         }
 
         // Jika transfer, bukti bayar wajib
@@ -226,7 +216,6 @@ class SppController extends Controller
         if ($metodeBayar === 'transfer') {
             if (empty($_FILES['bukti_bayar']['name'])) {
                 Response::error('Bukti transfer wajib diunggah', 422);
-                return;
             }
 
             // Validasi file
@@ -237,12 +226,10 @@ class SppController extends Controller
 
             if (!in_array($file['type'], $allowedMime)) {
                 Response::error('Format file harus JPG, PNG, atau PDF', 422);
-                return;
             }
 
             if ($file['size'] > $maxSize) {
                 Response::error('Ukuran file maksimal 2MB', 422);
-                return;
             }
 
             // Upload file
@@ -256,7 +243,6 @@ class SppController extends Controller
                 $buktiFile = 'bukti_' . $id . '_' . time() . '.' . $ext;
                 if (!move_uploaded_file($file['tmp_name'], $uploadDir . $buktiFile)) {
                     Response::error('Gagal mengupload file', 500);
-                    return;
                 }
             }
         }
@@ -318,13 +304,11 @@ class SppController extends Controller
         $id = (int) $id;
         if (!$id) {
             $this->redirect('/spp');
-            return;
         }
 
         $spp = $this->model->getBuktiById($id);
         if (!$spp) {
             $this->redirect('/spp');
-            return;
         }
 
         // Validasi akses siswa/ortu

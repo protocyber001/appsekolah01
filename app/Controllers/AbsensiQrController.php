@@ -73,20 +73,17 @@ class AbsensiQrController extends Controller
         $this->requireAuth();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'POST required'], 400);
-            return;
         }
 
         $input = json_decode(file_get_contents('php://input'), true);
         $qrData = $input['qr_data'] ?? null;
         if (!$qrData) {
             $this->json(['success' => false, 'message' => 'QR data required'], 400);
-            return;
         }
 
         // Parse QR data format: siswa_{siswa_id}_{tanggal}
         if (!preg_match('/^siswa_(\d+)_(\d{4}-\d{2}-\d{2})$/', $qrData, $matches)) {
             $this->json(['success' => false, 'message' => 'Format QR tidak valid'], 400);
-            return;
         }
 
         $siswaId = (int) $matches[1];
@@ -102,7 +99,6 @@ class AbsensiQrController extends Controller
                     'message' => 'Anda hanya bisa check-in diri sendiri'],
                     403,
                 );
-                return;
             }
         }
 
@@ -114,14 +110,12 @@ class AbsensiQrController extends Controller
                 'message' => 'Anda sudah melakukan check-in hari ini',
                 'data' => $existingAbsensi,
             ], 400);
-            return;
         }
 
         // Ambil info siswa dan kelas
         $siswaDetail = $this->model->getSiswaDetailForAbsensi($siswaId);
         if (!$siswaDetail) {
             $this->json(['success' => false, 'message' => 'Data siswa tidak ditemukan'], 404);
-            return;
         }
 
         // Ambil tahun ajaran aktif
@@ -129,7 +123,6 @@ class AbsensiQrController extends Controller
         $tahunAjaran = $tahunAjaranModel->getTahunAjaranAktif();
         if (!$tahunAjaran) {
             $this->json(['success' => false, 'message' => 'Tahun ajaran tidak ditemukan'], 500);
-            return;
         }
 
         // Insert absensi record
@@ -192,7 +185,6 @@ class AbsensiQrController extends Controller
                 'message' => 'Format tanggal tidak valid (Y-m-d)'],
                 400,
             );
-            return;
         }
 
         // Cek siswa ada
@@ -200,7 +192,6 @@ class AbsensiQrController extends Controller
         $siswa = $siswaModel->findById($siswaId);
         if (!$siswa) {
             $this->json(['success' => false, 'message' => 'Siswa tidak ditemukan'], 404);
-            return;
         }
 
         // Generate QR code data
@@ -210,7 +201,6 @@ class AbsensiQrController extends Controller
             $result = QrCodeGenerator::generate($qrData, $filename, 300);
             if (isset($result['error'])) {
                 $this->json(['success' => false, 'message' => $result['error']], 500);
-                return;
             }
 
             $this->json([
@@ -249,14 +239,12 @@ class AbsensiQrController extends Controller
                 'message' => 'kelas_id dan tahun_ajaran_id required'],
                 400,
             );
-            return;
         }
 
         // Ambil semua siswa di kelas
         $siswaList = $this->model->getSiswaByKelas($kelasId, $tahunAjaranId);
         if (empty($siswaList)) {
             $this->json(['success' => false, 'message' => 'Tidak ada siswa di kelas ini'], 404);
-            return;
         }
 
         $qrCodes = [];
@@ -299,7 +287,6 @@ class AbsensiQrController extends Controller
         $tanggal = $_GET['tanggal'] ?? date('Y-m-d');
         if (!$tahunAjaranId) {
             $this->redirect('/absensi');
-            return;
         }
 
         // Ambil semua siswa di kelas

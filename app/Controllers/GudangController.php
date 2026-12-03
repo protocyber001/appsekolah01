@@ -139,7 +139,6 @@ class GudangController extends Controller
         if (!in_array($tabel, $tabelList)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
             $this->redirect('/gudang');
-            return;
         }
 
         $search = trim($this->getQuery('search', ''));
@@ -213,7 +212,6 @@ class GudangController extends Controller
         if (!in_array($tabel, $validTables)) {
             $_SESSION['flash_error'] = 'Tabel tidak valid.';
             $this->redirect('/gudang');
-            return;
         }
 
         // Ambil data
@@ -225,7 +223,6 @@ class GudangController extends Controller
         if (!$item) {
             $_SESSION['flash_error'] = 'Data tidak ditemukan di Gudang.';
             $this->redirect('/gudang');
-            return;
         }
 
         // Ambil info user yang delete
@@ -277,7 +274,6 @@ class GudangController extends Controller
                 $_SESSION['flash_error'] = 'Tabel tidak valid.';
                 $this->redirect('/gudang');
             }
-            return;
         }
 
         try {
@@ -294,7 +290,6 @@ class GudangController extends Controller
                     $_SESSION['flash_error'] = 'Data tidak ditemukan di Gudang.';
                     $this->redirect('/gudang');
                 }
-                return;
             }
 
             // Restore: SET deleted_at = NULL, deleted_by = NULL
@@ -359,7 +354,6 @@ class GudangController extends Controller
                 $_SESSION['flash_error'] = 'Tabel tidak valid.';
                 $this->redirect('/gudang');
             }
-            return;
         }
 
         try {
@@ -376,7 +370,6 @@ class GudangController extends Controller
                     $_SESSION['flash_error'] = 'Data tidak ditemukan di Gudang.';
                     $this->redirect('/gudang');
                 }
-                return;
             }
 
             // Get nama sebelum delete

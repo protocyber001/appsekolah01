@@ -111,7 +111,6 @@ class CommunicationSettingsController extends Controller
 
         if (!empty($errors)) {
             Response::error('Validasi gagal', 422, $errors);
-            return;
         }
 
         try {
@@ -140,7 +139,6 @@ class CommunicationSettingsController extends Controller
 
         if (empty($phone)) {
             Response::error('Nomor telepon wajib diisi', 422);
-            return;
         }
 
         try {
@@ -178,7 +176,6 @@ class CommunicationSettingsController extends Controller
 
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             Response::error('Email tidak valid', 422);
-            return;
         }
 
         try {
