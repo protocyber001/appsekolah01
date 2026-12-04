@@ -76,7 +76,9 @@ class SistemInfoController extends Controller
     {
         $extensions = [];
 
-        $extensionsToCheck = ['pdo_mysql', 'mbstring', 'openssl', 'json', 'gd', 'zip', 'fileinfo', 'curl', 'intl'];
+        $extensionsToCheck = [
+            'pdo_mysql', 'mbstring', 'openssl', 'json', 'gd', 'zip', 'fileinfo', 'curl', 'intl',
+        ];
 
         foreach ($extensionsToCheck as $ext) {
             $extensions[$ext] = extension_loaded($ext);
