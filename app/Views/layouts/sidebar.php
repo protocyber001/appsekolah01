@@ -60,7 +60,7 @@ function isActive($path)
         <ul id="sidebar-search-results" class="sidebar-search-results" role="listbox" style="display:none;"></ul>
     </div>
 
-    <!-- Recent Menus (floating, dibuka via klik) -->
+    <!-- Terakhir Dibuka: tombol chip + panel floating (dibuka via klik, ditutup via klik-luar/Escape) -->
     <div id="sidebar-recent-wrapper" class="sidebar-recent-wrapper" style="display:none;">
         <button type="button" id="sidebar-recent-toggle" class="sidebar-recent-toggle"
                 aria-expanded="false" aria-controls="sidebar-recent-panel">
