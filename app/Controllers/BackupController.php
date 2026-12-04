@@ -17,7 +17,9 @@
  */
 class BackupController extends Controller
 {
-    /** Label kelompok data yang dapat dibackup. */
+    /**
+     * Label kelompok data yang dapat dibackup.
+     */
     private const GROUP_LABELS = [
         'master' => 'Master Data',
         'absensi' => 'Absensi & QR',
