@@ -18,6 +18,29 @@
         </div>
     </div>
 
+    <!-- Rilis Server -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-white">
+                    <strong><i class="fas fa-code-branch me-1"></i> Rilis Server</strong>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0 small">
+                        <tbody>
+                            <?php foreach ($releases as $label => $value): ?>
+                                <tr>
+                                    <th width="22%" class="text-muted fw-normal"><?= htmlspecialchars($label); ?></th>
+                                    <td class="text-break"><code><?= htmlspecialchars($value); ?></code></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <!-- Konfigurasi Aplikasi -->
         <div class="col-lg-6">
@@ -138,6 +161,21 @@
                             <span class="badge bg-light text-dark border me-1 mb-1"><?= htmlspecialchars($controller); ?></span>
                         <?php endforeach; ?>
                     </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pohon Direktori -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-3">
+                <div class="card-header bg-white">
+                    <strong><i class="fas fa-folder-tree me-1"></i> Pohon Direktori Aplikasi</strong>
+                    <span class="text-muted small ms-2">(maks. 3 level; .git/vendor/node_modules dan isi storage/logs/backup dilewati)</span>
+                </div>
+                <div class="card-body">
+                    <pre style="font-size:12px;line-height:1.5;margin-bottom:0;"><?= htmlspecialchars($tree); ?></pre>
                 </div>
             </div>
         </div>

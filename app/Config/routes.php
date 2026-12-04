@@ -1593,6 +1593,13 @@ Router::add(
     ['auth', 'role:admin'],
 );
 Router::add(
+    'POST',
+    '/backup/files',
+    'BackupController',
+    'exportFiles',
+    ['auth', 'role:admin'],
+);
+Router::add(
     'GET',
     '/backup/download/{file}',
     'BackupController',

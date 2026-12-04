@@ -39,6 +39,8 @@ class SistemInfoController extends Controller
             'storage' => $this->storageInfo(),
             'structure' => $this->structureInfo(),
             'routes' => $this->routeSummary(),
+            'releases' => $this->releaseInfo(),
+            'tree' => $this->webTree(),
             'breadcrumbs' => [
                 ['label' => 'Sistem', 'url' => null],
                 ['label' => 'Informasi Sistem', 'url' => null],
@@ -214,6 +216,110 @@ class SistemInfoController extends Controller
         }
 
         return ['exists' => true, 'files' => $files, 'size' => $size];
+    }
+
+    /**
+     * Rilis server: Apache, MySQL/MariaDB, PHP, OS.
+     *
+     * @return array<string, string>
+     */
+    private function releaseInfo(): array
+    {
+        $meta = $this->pdo
+            ->query('SELECT VERSION() AS server_version, @@version_comment AS version_comment')
+            ->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'Web server' => (string) ($_SERVER['SERVER_SOFTWARE']
+                ?? ($this->apacheVersion() ?: '-')),
+            'PHP' => 'PHP/' . PHP_VERSION,
+            'Database' => (string) ($meta['server_version'] ?? '-')
+                . ' (' . (string) ($meta['version_comment'] ?? '-') . ')',
+            'Sistem operasi' => php_uname(),
+        ];
+    }
+
+    /**
+     * Versi Apache bila tersedia (modul apache mod_php).
+     */
+    private function apacheVersion(): string
+    {
+        if (function_exists('apache_get_version')) {
+            $version = apache_get_version();
+
+            return is_string($version) ? $version : '';
+        }
+
+        return '';
+    }
+
+    /**
+     * Pohon direktori aplikasi sebagai teks (dibatasi kedalaman 3 level).
+     */
+    private function webTree(): string
+    {
+        $lines = ['ROOT_PATH/'];
+
+        return implode("\n", array_merge($lines, $this->treeLines(ROOT_PATH, '', 0)));
+    }
+
+    /**
+     * Bangun baris pohon direktori (folder dulu, lalu file; skip .git/vendor).
+     *
+     * @return array<int, string>
+     */
+    private function treeLines(string $dir, string $prefix, int $depth): array
+    {
+        if ($depth > 3) {
+            return [];
+        }
+
+        $skip = ['.git', 'vendor', 'node_modules', 'backup', 'logs', 'phpstan', 'cache', 'tmp'];
+        $entries = @scandir($dir) ?: [];
+        $dirs = [];
+        $files = [];
+
+        foreach ($entries as $entry) {
+            $isSkipped = in_array($entry, $skip, true);
+
+            if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.') || $isSkipped) {
+                continue;
+            }
+
+            if (is_dir($dir . '/' . $entry)) {
+                $dirs[] = $entry;
+            } else {
+                $files[] = $entry;
+            }
+        }
+
+        sort($dirs, SORT_NATURAL | SORT_FLAG_CASE);
+        sort($files, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $lines = [];
+        $all = array_merge($dirs, $files);
+        $count = count($all);
+
+        foreach ($all as $i => $name) {
+            $last = $i === $count - 1;
+            $branch = $last ? '└── ' : '├── ';
+            $path = $dir . '/' . $name;
+            $lines[] = $prefix . $branch . $name . (is_dir($path) ? '/' : '');
+
+            if (is_dir($path)) {
+                $childPrefix = $prefix . ($last ? '    ' : '│   ');
+
+                if ($name === 'storage') {
+                    $lines[] = $childPrefix . '└── (isi dinamis: qr-codes, submissions,'
+                        . ' pengumuman/media, uploads, dsb — tidak ditampilkan)';
+                    continue;
+                }
+
+                $lines = array_merge($lines, $this->treeLines($path, $childPrefix, $depth + 1));
+            }
+        }
+
+        return $lines;
     }
 
     /**
