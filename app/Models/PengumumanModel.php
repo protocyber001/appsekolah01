@@ -49,6 +49,8 @@ class PengumumanModel extends Model
                 p.tanggal_publish,
                 p.tanggal_kadaluarsa,
                 p.file_lampiran,
+                p.file_audio,
+                p.file_video,
                 p.dibuat_oleh,
                 p.created_at,
                 p.updated_at,
@@ -197,6 +199,8 @@ class PengumumanModel extends Model
                 p.tanggal_publish,
                 p.tanggal_kadaluarsa,
                 p.file_lampiran,
+                p.file_audio,
+                p.file_video,
                 p.dibuat_oleh,
                 p.created_at,
                 p.updated_at,
@@ -248,6 +252,8 @@ class PengumumanModel extends Model
                 p.tanggal_publish,
                 p.tanggal_kadaluarsa,
                 p.file_lampiran,
+                p.file_audio,
+                p.file_video,
                 p.dibuat_oleh,
                 p.created_at,
                 u.nama_lengkap AS nama_pembuat,
@@ -287,7 +293,7 @@ class PengumumanModel extends Model
      * Field yang diharapkan di $data:
      * - judul, isi, ringkasan, target_role, target_kelas_id,
      * status, prioritas, tanggal_publish, tanggal_kadaluarsa,
-     * file_lampiran, dibuat_oleh
+     * file_lampiran, file_audio, file_video, dibuat_oleh
      *
      * @param array $data Data pengumuman
      *
@@ -405,6 +411,8 @@ class PengumumanModel extends Model
                 p.tanggal_publish,
                 p.tanggal_kadaluarsa,
                 p.file_lampiran,
+                p.file_audio,
+                p.file_video,
                 p.dibuat_oleh,
                 p.created_at,
                 p.updated_at,
@@ -495,6 +503,8 @@ class PengumumanModel extends Model
                 p.tanggal_publish,
                 p.tanggal_kadaluarsa,
                 p.file_lampiran,
+                p.file_audio,
+                p.file_video,
                 p.dibuat_oleh,
                 p.created_at,
                 u.nama_lengkap AS nama_pembuat,

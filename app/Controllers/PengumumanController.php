@@ -16,6 +16,18 @@
  */
 class PengumumanController extends Controller
 {
+    /** Ekstensi audio yang diizinkan untuk upload */
+    private const AUDIO_ALLOWED_EXT = ['mp3', 'wav', 'ogg', 'm4a', 'aac'];
+
+    /** Ekstensi video yang diizinkan untuk upload */
+    private const VIDEO_ALLOWED_EXT = ['mp4', 'webm', 'ogv'];
+
+    /** Ukuran maksimal file audio (20MB) */
+    private const AUDIO_MAX_BYTES = 20971520;
+
+    /** Ukuran maksimal file video (100MB) */
+    private const VIDEO_MAX_BYTES = 104857600;
+
     private PengumumanModel $model;
     private KelasModel $kelasModel;
     private $notificationService;
@@ -182,6 +194,10 @@ class PengumumanController extends Controller
             Response::error('Validasi gagal', 422, $errors);
         }
 
+        // Handle upload media (audio/video) — disimpan di storage, bukan public/
+        $fileAudio = $this->handleMediaUpload('file_audio', 'audio');
+        $fileVideo = $this->handleMediaUpload('file_video', 'video');
+
         // Handle file upload jika ada
         $fileLampiran = null;
         if (!empty($_FILES['file_lampiran']['name'])) {
@@ -243,6 +259,8 @@ class PengumumanController extends Controller
             'tanggal_publish' => !empty($tanggalPublish) ? $tanggalPublish : null,
             'tanggal_kadaluarsa' => !empty($tanggalKadaluarsa) ? $tanggalKadaluarsa : null,
             'file_lampiran' => $fileLampiran,
+            'file_audio' => $fileAudio,
+            'file_video' => $fileVideo,
             'dibuat_oleh' => $_SESSION['user']['id'],
         ];
         if ($targetKelasId !== null) {
@@ -425,6 +443,28 @@ class PengumumanController extends Controller
             Response::error('Validasi gagal', 422, $errors);
         }
 
+        // Handle upload media (audio/video) — ganti atau hapus file lama
+        $fileAudio = $pengumuman['file_audio'] ?? null;
+        $fileVideo = $pengumuman['file_video'] ?? null;
+
+        $newAudio = $this->handleMediaUpload('file_audio', 'audio');
+        if ($newAudio !== null) {
+            $this->deleteMediaFile($fileAudio);
+            $fileAudio = $newAudio;
+        } elseif ($this->getPost('hapus_audio', 0) == '1') {
+            $this->deleteMediaFile($fileAudio);
+            $fileAudio = null;
+        }
+
+        $newVideo = $this->handleMediaUpload('file_video', 'video');
+        if ($newVideo !== null) {
+            $this->deleteMediaFile($fileVideo);
+            $fileVideo = $newVideo;
+        } elseif ($this->getPost('hapus_video', 0) == '1') {
+            $this->deleteMediaFile($fileVideo);
+            $fileVideo = null;
+        }
+
         // Handle file upload
         $fileLampiran = $pengumuman['file_lampiran'];
         // Keep existing
@@ -500,6 +540,8 @@ class PengumumanController extends Controller
             'tanggal_publish' => !empty($tanggalPublish) ? $tanggalPublish : null,
             'tanggal_kadaluarsa' => !empty($tanggalKadaluarsa) ? $tanggalKadaluarsa : null,
             'file_lampiran' => $fileLampiran,
+            'file_audio' => $fileAudio,
+            'file_video' => $fileVideo,
             'target_kelas_id' => $targetKelasId,
         ];
         // Update database
@@ -603,6 +645,240 @@ class PengumumanController extends Controller
         }
 
         Response::paginated($pengumuman, $totalData, $page, $limit);
+    }
+
+    /**
+     * Validasi & pindahkan file media (audio/video) hasil upload ke storage.
+     *
+     * File disimpan di STORAGE_PATH/pengumuman/media/ (di luar public/) dengan
+     * nama acak — tidak bisa diakses langsung dari web, hanya bisa diputar via
+     * endpoint streaming terautentikasi streamMedia().
+     *
+     * @param string $field Nama input file di $_FILES
+     * @param string $kind  'audio' atau 'video'
+     *
+     * @return string|null Nama file tersimpan, atau null jika tidak ada upload
+     */
+    private function handleMediaUpload(string $field, string $kind): ?string
+    {
+        if (empty($_FILES[$field]['name'])) {
+            return null;
+        }
+
+        $tmpPath = (string) ($_FILES[$field]['tmp_name'] ?? '');
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            Response::error('Upload media tidak valid', 400);
+        }
+
+        $allowedExt = $kind === 'audio'
+            ? self::AUDIO_ALLOWED_EXT
+            : self::VIDEO_ALLOWED_EXT;
+        $maxBytes = $kind === 'audio'
+            ? self::AUDIO_MAX_BYTES
+            : self::VIDEO_MAX_BYTES;
+        $label = $kind === 'audio' ? 'Audio' : 'Video';
+
+        $ext = strtolower(pathinfo((string) $_FILES[$field]['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedExt, true)) {
+            Response::error(
+                $label . ': tipe file tidak diizinkan. Ekstensi yang diizinkan: '
+                . implode(', ', $allowedExt),
+                422,
+            );
+        }
+
+        if ((int) $_FILES[$field]['size'] > $maxBytes) {
+            Response::error(
+                $label . ': ukuran file melebihi batas maksimal '
+                . (int) ($maxBytes / 1048576) . 'MB',
+                422,
+            );
+        }
+
+        // Validasi MIME asli via finfo — ekstensi palsu akan ditolak
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) ($finfo->file($tmpPath) ?: '');
+        $expectedPrefix = $kind === 'audio' ? 'audio/' : 'video/';
+        if (strpos($mime, $expectedPrefix) !== 0) {
+            Response::error($label . ': isi file bukan media yang valid', 422);
+        }
+
+        $uploadDir = STORAGE_PATH . '/pengumuman/media';
+        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+            Response::error('Gagal menyiapkan direktori media', 500);
+        }
+
+        // Nama file acak: nama asli tidak disimpan (memperkuat proteksi unduh)
+        $safeName = uniqid('', true) . '_' . $kind . '_' . time() . '.' . $ext;
+        if (!move_uploaded_file($tmpPath, $uploadDir . '/' . $safeName)) {
+            Response::error('Gagal menyimpan file ' . strtolower($label), 500);
+        }
+
+        return $safeName;
+    }
+
+    /**
+     * Hapus file media dari storage (aman terhadap path traversal)
+     *
+     * @param string|null $filename Nama file di kolom file_audio/file_video
+     */
+    private function deleteMediaFile(?string $filename): void
+    {
+        if ($filename === null || $filename === '') {
+            return;
+        }
+
+        $path = STORAGE_PATH . '/pengumuman/media/' . basename($filename);
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+
+    /**
+     * Streaming file media pengumuman (audio/video) dengan dukungan HTTP Range.
+     * Route: GET /pengumuman/media/{id}/{any}
+     *
+     * Proteksi anti-unduh:
+     * - File fisik tidak berada di public/ (tidak punya URL langsung)
+     * - Hanya user yang login & berhak melihat pengumuman yang bisa memutar
+     * - Content-Disposition: inline + Cache-Control: no-store (tidak masuk cache)
+     * - Nama file asli tidak pernah dikirim ke browser
+     * - HTML player memakai controlsList=nodownload + disable context menu
+     *
+     * Catatan: sekali media diputar di browser, pihak yang bertanggung jawab
+     * atas device tetap bisa merekam/meng-capture — ini batas teknis semua
+     * streaming web. Yang bisa dijamin: tidak ada tautan unduh & tidak ada
+     * akses bagi user tanpa hak akses.
+     */
+    public function streamMedia(int $id, string $type): void
+    {
+        $this->requireAuth();
+
+        if (!in_array($type, ['audio', 'video'], true)) {
+            http_response_code(404);
+            $this->view('errors/404', ['message' => 'Media tidak ditemukan']);
+            return;
+        }
+
+        $pengumuman = $this->model->findById($id);
+        if (!$pengumuman) {
+            http_response_code(404);
+            $this->view('errors/404', ['message' => 'Pengumuman tidak ditemukan']);
+            return;
+        }
+
+        // Akses konsisten dengan show(): siswa/ortu hanya pengumuman publish
+        $userRole = $_SESSION['user']['role'] ?? null;
+        $isStaff = in_array($userRole, ['admin', 'guru'], true);
+        if (!$isStaff && ($pengumuman['status'] ?? '') !== 'publish') {
+            http_response_code(403);
+            $this->view(
+                'errors/403',
+                ['message' => 'Anda tidak memiliki akses ke pengumuman ini'],
+            );
+            return;
+        }
+
+        $filename = $type === 'audio'
+            ? ($pengumuman['file_audio'] ?? null)
+            : ($pengumuman['file_video'] ?? null);
+        if ($filename === null || $filename === '') {
+            http_response_code(404);
+            $this->view('errors/404', ['message' => 'Media tidak ditemukan']);
+            return;
+        }
+
+        $filePath = STORAGE_PATH . '/pengumuman/media/' . basename($filename);
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            http_response_code(404);
+            $this->view('errors/404', ['message' => 'File media tidak ditemukan']);
+            return;
+        }
+
+        $mimeMap = $type === 'audio'
+            ? [
+                'mp3' => 'audio/mpeg',
+                'wav' => 'audio/wav',
+                'ogg' => 'audio/ogg',
+                'm4a' => 'audio/mp4',
+                'aac' => 'audio/aac',
+            ]
+            : [
+                'mp4' => 'video/mp4',
+                'webm' => 'video/webm',
+                'ogv' => 'video/ogg',
+            ];
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+        $fileSize = (int) filesize($filePath);
+
+        // Parse header Range (dipakai browser untuk seek audio/video).
+        // Via getallheaders(), bukan $_SERVER (lihat catatan analisis statis).
+        $rangeHeader = '';
+        if (function_exists('getallheaders')) {
+            foreach (getallheaders() as $headerName => $headerValue) {
+                if (strcasecmp((string) $headerName, 'Range') === 0) {
+                    $rangeHeader = trim((string) $headerValue);
+                    break;
+                }
+            }
+        }
+
+        $start = 0;
+        $end = $fileSize - 1;
+        $isPartial = false;
+
+        if ($rangeHeader !== '' && preg_match('/^bytes=(\d*)-(\d*)$/', $rangeHeader, $m) === 1) {
+            if ($m[1] !== '') {
+                $start = (int) $m[1];
+                if ($m[2] !== '') {
+                    $end = min((int) $m[2], $fileSize - 1);
+                }
+            } elseif ($m[2] !== '') {
+                $start = max(0, $fileSize - (int) $m[2]);
+            }
+
+            if ($start > $end || $start >= $fileSize) {
+                http_response_code(416);
+                header('Content-Range: bytes */' . $fileSize);
+                exit;
+            }
+            $isPartial = true;
+        }
+
+        $length = $end - $start + 1;
+
+        http_response_code($isPartial ? 206 : 200);
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . $length);
+        header('Accept-Ranges: bytes');
+        if ($isPartial) {
+            header('Content-Range: bytes ' . $start . '-' . $end . '/' . $fileSize);
+        }
+        // inline = diputar di browser (bukan unduhan); no-store = tidak masuk cache
+        header('Content-Disposition: inline; filename="media.' . $ext . '"');
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+
+        $handle = fopen($filePath, 'rb');
+        if ($handle === false) {
+            http_response_code(500);
+            exit;
+        }
+
+        fseek($handle, $start);
+        $bytesRemaining = $length;
+        while ($bytesRemaining > 0 && !feof($handle)) {
+            $chunk = fread($handle, (int) min(8192, $bytesRemaining));
+            if ($chunk === false) {
+                break;
+            }
+            echo $chunk;
+            $bytesRemaining -= strlen($chunk);
+            flush();
+        }
+        fclose($handle);
+        exit;
     }
 
     /**

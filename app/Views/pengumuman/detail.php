@@ -32,6 +32,8 @@ $tanggalPublish = $pengumuman['tanggal_publish'] ?? null;
 $tanggalKadaluarsa = $pengumuman['tanggal_kadaluarsa'] ?? null;
 $createdAt = $pengumuman['created_at'] ?? null;
 $fileLampiran = $pengumuman['file_lampiran'] ?? null;
+$fileAudio = $pengumuman['file_audio'] ?? null;
+$fileVideo = $pengumuman['file_video'] ?? null;
 $namaPembuat = $pengumuman['nama_pembuat'] ?? 'Unknown';
 // Format dates
 $tglPublishDisplay = $tanggalPublish ? date('d F Y', strtotime($tanggalPublish)) : 'Belum dipublikasikan';
@@ -192,6 +194,42 @@ $targetDisplay = match ($targetRole) {
                            download>
                             <?= htmlspecialchars(basename($fileLampiran), ENT_QUOTES, 'UTF-8'); ?>
                         </a>
+                    </div>
+                    <?php
+                endif; ?>
+                
+                <!-- Media Audio/Video: streaming terproteksi, tanpa tautan unduh -->
+                <?php if (!empty($fileAudio) || !empty($fileVideo)) :
+                    ?>
+                    <hr class="divider">
+                    <div class="media-pengumuman">
+                        <?php if (!empty($fileAudio)) :
+                            ?>
+                            <div class="media-block mb-3">
+                                <div class="lampiran-label">&#128266; Audio:</div>
+                                <audio controls preload="metadata" style="width: 100%;"
+                                       controlslist="nodownload noplaybackrate noremoteplayback"
+                                       disablepictureinpicture
+                                       oncontextmenu="return false"
+                                       src="/pengumuman/media/<?= (int) $id; ?>/audio"></audio>
+                            </div>
+                            <?php
+                        endif; ?>
+                        <?php if (!empty($fileVideo)) :
+                            ?>
+                            <div class="media-block">
+                                <div class="lampiran-label">&#127916; Video:</div>
+                                <video controls preload="metadata" style="width: 100%; max-width: 720px;"
+                                       controlslist="nodownload noplaybackrate noremoteplayback"
+                                       disablepictureinpicture
+                                       oncontextmenu="return false"
+                                       src="/pengumuman/media/<?= (int) $id; ?>/video"></video>
+                            </div>
+                            <?php
+                        endif; ?>
+                        <small class="text-muted d-block mt-2">
+                            Media hanya bisa diputar oleh penerima pengumuman &mdash; tidak tersedia tautan unduh.
+                        </small>
                     </div>
                     <?php
                 endif; ?>

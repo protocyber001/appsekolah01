@@ -685,6 +685,14 @@ Router::add(
     'edit',
     ['auth', 'role:admin,guru'],
 );
+// Streaming media pengumuman (audio/video) — terautentikasi, tanpa unduhan
+Router::add(
+    'GET',
+    '/pengumuman/media/{id}/{any}',
+    'PengumumanController',
+    'streamMedia',
+    ['auth', 'role:admin,guru,siswa,ortu'],
+);
 // ── PENGATURAN WEBSITE (Admin Only) ──────────────────────────────────────────
 Router::add('GET', '/pengaturan', 'PengaturanController', 'index', ['auth', 'role:admin']);
 Router::add('POST', '/pengaturan/update', 'PengaturanController', 'update', ['auth', 'role:admin']);
