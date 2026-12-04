@@ -16,16 +16,24 @@
  */
 class PengumumanController extends Controller
 {
-    /** Ekstensi audio yang diizinkan untuk upload */
+    /**
+     * Ekstensi audio yang diizinkan untuk upload
+     */
     private const AUDIO_ALLOWED_EXT = ['mp3', 'wav', 'ogg', 'm4a', 'aac'];
 
-    /** Ekstensi video yang diizinkan untuk upload */
+    /**
+     * Ekstensi video yang diizinkan untuk upload
+     */
     private const VIDEO_ALLOWED_EXT = ['mp4', 'webm', 'ogv'];
 
-    /** Ukuran maksimal file audio (20MB) */
+    /**
+     * Ukuran maksimal file audio (20MB)
+     */
     private const AUDIO_MAX_BYTES = 20971520;
 
-    /** Ukuran maksimal file video (100MB) */
+    /**
+     * Ukuran maksimal file video (100MB)
+     */
     private const VIDEO_MAX_BYTES = 104857600;
 
     private PengumumanModel $model;
