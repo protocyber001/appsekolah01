@@ -225,7 +225,7 @@ class SistemInfoController extends Controller
     {
         $source = (string) @file_get_contents(APP_PATH . '/Config/routes.php');
 
-        preg_match_all("/Router::add\(\s*'([A-Z]+)'/", $source, $methodMatches);
+        preg_match_all("/Router::add\\(\\s*'([A-Z]+)'/", $source, $methodMatches);
         preg_match_all("/'([A-Za-z]+Controller)'/", $source, $controllerMatches);
 
         $methodList = array_map('strval', (array) $methodMatches[1]);
