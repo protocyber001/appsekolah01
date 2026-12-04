@@ -1585,7 +1585,13 @@ Router::add(
 
 // ─── SISTEM: Backup Data Aplikasi (Master, Absensi/QR, E-Learning, SPP, User) ───
 Router::add('GET', '/backup', 'BackupController', 'index', ['auth', 'role:admin']);
-Router::add('POST', '/backup/database', 'BackupController', 'exportDatabase', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/backup/database',
+    'BackupController',
+    'exportDatabase',
+    ['auth', 'role:admin'],
+);
 Router::add(
     'GET',
     '/backup/download/{file}',
