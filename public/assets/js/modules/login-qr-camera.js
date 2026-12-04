@@ -42,7 +42,30 @@ const LoginQrCamera = {
             return;
         }
 
-        Html5Qrcode.getCameras()
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            this.showStatus(
+                'Browser tidak menyediakan akses kamera (navigator.mediaDevices). '
+                + 'Gunakan Chrome/Safari versi terbaru.'
+            );
+            return;
+        }
+
+        // Probe getUserMedia langsung: error DOMException asli browser tertangkap
+        // utuh (nama + pesan), tidak dibungkus ulang oleh html5-qrcode.
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => {
+                // Lepaskan probe; scanner yang menahan kamera berikutnya.
+                stream.getTracks().forEach((track) => track.stop());
+                return this.startScanner();
+            })
+            .catch((err) => {
+                console.error('[LoginQrCamera] getUserMedia error:', err);
+                this.showStatus(this.cameraErrorHint(err));
+            });
+    },
+
+    startScanner() {
+        return Html5Qrcode.getCameras()
             .then((devices) => {
                 if (!devices || devices.length === 0) {
                     this.showStatus('Kamera tidak ditemukan di perangkat ini.');
@@ -75,8 +98,24 @@ const LoginQrCamera = {
      * @returns {string}
      */
     cameraErrorHint(err) {
-        const name = err && err.name ? String(err.name) : 'UnknownError';
-        const detail = err && err.message ? ' [' + String(err.message) + ']' : '';
+        let name = err && err.name ? String(err.name) : '';
+        let detail = err && err.message ? ' [' + String(err.message) + ']' : '';
+
+        // Error non-DOMException (mis. dari html5-qrcode): tampilkan isinya mentah.
+        if (!name && !detail) {
+            try {
+                const asText = typeof err === 'string' ? err : JSON.stringify(err);
+                if (asText && asText !== '{}' && asText !== 'null') {
+                    detail = ' [' + asText + ']';
+                }
+            } catch (e) {
+                // abaikan
+            }
+        }
+
+        if (!name) {
+            name = 'UnknownError';
+        }
 
         const hints = {
             NotAllowedError: 'Izin kamera DITOLAK. Klik ikon lock/kamera di address '
