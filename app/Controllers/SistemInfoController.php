@@ -245,10 +245,9 @@ class SistemInfoController extends Controller
     private function apacheVersion(): string
     {
         if (function_exists('apache_get_version')) {
-            /** @var string|false $version */
             $version = apache_get_version();
 
-            return $version !== false ? $version : '';
+            return is_string($version) ? $version : '';
         }
 
         return '';
@@ -281,8 +280,9 @@ class SistemInfoController extends Controller
         $files = [];
 
         foreach ($entries as $entry) {
-            if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')
-                || in_array($entry, $skip, true)) {
+            $isSkipped = in_array($entry, $skip, true);
+
+            if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.') || $isSkipped) {
                 continue;
             }
 

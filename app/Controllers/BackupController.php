@@ -553,9 +553,9 @@ class BackupController extends Controller
 
             $safe = basename($name);
             $path = STORAGE_PATH . '/' . $safe;
+            $isSkipped = in_array($safe, self::SKIP_UPLOAD_DIRS, true);
 
-            if ($safe !== '' && $safe !== '.' && is_dir($path)
-                && !in_array($safe, self::SKIP_UPLOAD_DIRS, true)) {
+            if ($safe !== '' && $safe !== '.' && !$isSkipped && is_dir($path)) {
                 $valid[] = $safe;
             }
         }
