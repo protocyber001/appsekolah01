@@ -1583,6 +1583,33 @@ Router::add(
     ['auth', 'role:admin'],
 );
 
+// ─── SISTEM: Backup Data Aplikasi (Master, Absensi/QR, E-Learning, SPP, User) ───
+Router::add('GET', '/backup', 'BackupController', 'index', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/backup/database',
+    'BackupController',
+    'exportDatabase',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'GET',
+    '/backup/download/{file}',
+    'BackupController',
+    'download',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/backup/{file}/hapus',
+    'BackupController',
+    'delete',
+    ['auth', 'role:admin'],
+);
+
+// ─── SISTEM: Informasi Konfigurasi Server & Struktur Web (Admin only) ──────────
+Router::add('GET', '/sistem/info', 'SistemInfoController', 'index', ['auth', 'role:admin']);
+
 // ── PPDB ADMIN: Daftar Calon Siswa (Admin + Panitia PPDB) ────────────────────────
 Router::add(
     'GET',
