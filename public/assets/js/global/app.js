@@ -347,6 +347,14 @@ window.App = App;
         const list = document.getElementById('sidebar-recent-list');
         if (!wrapper || !list) return;
 
+        // Panel floating selalu tertutup saat halaman dimuat
+        const panel = document.getElementById('sidebar-recent-panel');
+        const toggleBtn = document.getElementById('sidebar-recent-toggle');
+        if (panel && toggleBtn) {
+            panel.hidden = true;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+
         const recent = getRecent();
         if (recent.length === 0) {
             wrapper.style.display = 'none';
@@ -369,6 +377,33 @@ window.App = App;
     function setup() {
         // Render recent dari localStorage saat page load
         renderRecent();
+
+        // Toggle panel floating "Terakhir Dibuka"
+        const wrapper = document.getElementById('sidebar-recent-wrapper');
+        const toggleBtn = document.getElementById('sidebar-recent-toggle');
+        const panel = document.getElementById('sidebar-recent-panel');
+        if (wrapper && toggleBtn && panel) {
+            toggleBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const willOpen = panel.hidden;
+                panel.hidden = !willOpen;
+                toggleBtn.setAttribute('aria-expanded', String(willOpen));
+            });
+
+            // Tutup saat klik di luar wrapper
+            document.addEventListener('click', function (e) {
+                if (panel.hidden || wrapper.contains(e.target)) return;
+                panel.hidden = true;
+                toggleBtn.setAttribute('aria-expanded', 'false');
+            });
+
+            // Tutup dengan tombol Escape
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape' || panel.hidden) return;
+                panel.hidden = true;
+                toggleBtn.setAttribute('aria-expanded', 'false');
+            });
+        }
 
         // Catat halaman saat ini ke recent menus
         const currentPath = window.location.pathname;
