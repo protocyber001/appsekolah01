@@ -245,7 +245,7 @@ class ExcelHelper
                 $item['nama_lengkap'] ?? '',
                 $item['nama_kelas'] ?? '',
                 $item['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan',
-                date_create($item['tanggal_lahir'] ?? '')->format('d/m/Y'),
+                self::formatDate($item['tanggal_lahir'] ?? null, 'd/m/Y'),
                 $item['alamat'] ?? '',
                 $item['no_hp_ortu'] ?? '',
             ];
@@ -329,11 +329,9 @@ class ExcelHelper
     {
         $rows = [];
         foreach ($data as $idx => $item) {
-            $bulanTahun = date_create($item['bulan'] ?? '')->format('m/Y');
+            $bulanTahun = self::formatDate($item['bulan'] ?? null, 'm/Y');
             $nominal = 'Rp ' . number_format((int) ($item['jumlah'] ?? 0), 0, ',', '.');
-            $tglBayar = $item['tgl_bayar']
-                ? date_create($item['tgl_bayar'])->format('d/m/Y')
-                : '-';
+            $tglBayar = self::formatDate($item['tgl_bayar'] ?? null, 'd/m/Y');
             $rows[] = [
                 $idx + 1,
                 $item['nis'] ?? '',
@@ -360,6 +358,30 @@ class ExcelHelper
      *
      * @return string
      */
+    /**
+     * Format tanggal aman untuk export.
+     *
+     * Fungsi date_create() mengembalikan false untuk input kosong/invalid — akses
+     * ->format() langsung pada false adalah fatal error. Helper ini aman:
+     * '-' untuk kosong, tanggal terformat jika valid, nilai asli jika
+     * tidak dapat diparse (data tidak hilang).
+     *
+     * @param string|null $value Tanggal mentah dari DB (boleh null/kosong)
+     * @param string      $format Format keluaran (mis. 'd/m/Y')
+     *
+     * @return string
+     */
+    private static function formatDate(?string $value, string $format): string
+    {
+        if ($value === null || trim($value) === '') {
+            return '-';
+        }
+
+        $date = date_create($value);
+
+        return $date instanceof DateTimeInterface ? $date->format($format) : $value;
+    }
+
     private static function sanitizeFilename(string $filename): string
     {
         // Lowercase
