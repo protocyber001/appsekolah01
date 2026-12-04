@@ -228,8 +228,8 @@ class SistemInfoController extends Controller
         preg_match_all("/Router::add\(\s*'([A-Z]+)'/", $source, $methodMatches);
         preg_match_all("/'([A-Za-z]+Controller)'/", $source, $controllerMatches);
 
-        $methodList = array_map('strval', (array) ($methodMatches[1] ?? []));
-        $controllerList = array_map('strval', (array) ($controllerMatches[1] ?? []));
+        $methodList = array_map('strval', (array) $methodMatches[1]);
+        $controllerList = array_map('strval', (array) $controllerMatches[1]);
         $controllers = array_values(array_unique($controllerList));
         sort($controllers);
 
