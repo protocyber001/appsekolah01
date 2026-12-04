@@ -91,8 +91,53 @@
             </form>
         </div>
 
-        <!-- Daftar File Backup -->
+        <!-- Backup File Upload -->
         <div class="col-lg-5">
+            <div class="card mb-3">
+                <div class="card-header bg-white">
+                    <strong><i class="fas fa-file-zipper me-1"></i> Backup File Upload</strong>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        Arsip <code>.zip</code> berisi file fisik yang diupload pengguna
+                        (QR code, submission e-learning, media pengumuman, berkas, dsb).
+                        Folder <code>backup</code>, <code>logs</code>, <code>phpstan</code> tidak disertakan.
+                    </p>
+                    <?php if (empty($uploadDirs)): ?>
+                        <p class="small text-danger mb-2">Tidak ada folder upload ditemukan di storage/.</p>
+                    <?php endif; ?>
+                    <form method="post" action="<?= url('/backup/files'); ?>">
+                        <input type="hidden" name="csrf_token"
+                               value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                        <div class="mb-3" style="max-height:220px;overflow-y:auto;">
+                            <?php foreach ($uploadDirs as $dir): ?>
+                                <div class="form-check small">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="dirs[]" id="dir-<?= htmlspecialchars($dir['name']); ?>"
+                                           value="<?= htmlspecialchars($dir['name']); ?>" checked>
+                                    <label class="form-check-label" for="dir-<?= htmlspecialchars($dir['name']); ?>">
+                                        <code>storage/<?= htmlspecialchars($dir['name']); ?>/</code>
+                                        <span class="text-muted">
+                                            &mdash; <?= number_format((float) ($dir['files'] ?? 0), 0, ',', '.'); ?> file
+                                            (<?= htmlspecialchars($dir['size']); ?>)
+                                        </span>
+                                    </label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <button type="submit" name="output" value="save" class="btn btn-primary"
+                                <?= empty($uploadDirs) ? 'disabled' : ''; ?>>
+                            <i class="fas fa-save me-1"></i> Zip ke Server
+                        </button>
+                        <button type="submit" name="output" value="download" class="btn btn-outline-primary"
+                                <?= empty($uploadDirs) ? 'disabled' : ''; ?>>
+                            <i class="fas fa-download me-1"></i> Download Langsung
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-3">
             <div class="card mb-3">
                 <div class="card-header bg-white">
                     <strong><i class="fas fa-folder-open me-1"></i> File Backup Aplikasi Tersimpan</strong>

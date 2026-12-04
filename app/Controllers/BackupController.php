@@ -86,7 +86,18 @@ class BackupController extends Controller
         ],
     ];
 
-    private const FILE_PATTERN = '/^app-[A-Za-z0-9._-]+\.sql$/';
+    private const FILE_PATTERN = '/^app-[A-Za-z0-9._-]+\.(sql|zip)$/';
+
+    /**
+     * Subdirektori storage yang TIDAK dimasukkan ke backup file upload.
+     */
+    private const SKIP_UPLOAD_DIRS = [
+        'backup',
+        'logs',
+        'phpstan',
+        'cache',
+        'tmp',
+    ];
 
     private PDO $pdo;
 
@@ -108,6 +119,7 @@ class BackupController extends Controller
         $this->view('backup/index', [
             'title' => 'Backup Data Aplikasi',
             'groups' => $this->groupSummaries(),
+            'uploadDirs' => $this->uploadDirs(),
             'files' => $this->listBackupFiles(),
             'breadcrumbs' => [
                 ['label' => 'Sistem', 'url' => null],
@@ -166,6 +178,56 @@ class BackupController extends Controller
     }
 
     /**
+     * Arsip .zip file-file yang diupload (isi storage/, kecuali backup/logs/phpstan).
+     * POST /backup/files (form: dirs[], output=save|download)
+     *
+     * @return void
+     */
+    public function exportFiles(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $this->validateCsrf();
+
+        if (!class_exists(ZipArchive::class)) {
+            $this->backWithFlash('error', 'Ekstensi PHP ZipArchive tidak tersedia di server ini');
+        }
+
+        $dirs = $this->selectedUploadDirs();
+        if ($dirs === []) {
+            $this->backWithFlash('error', 'Pilih minimal satu folder file untuk diarsipkan');
+        }
+
+        set_time_limit(0);
+
+        $fileName = 'app-files-' . date('Ymd-His') . '.zip';
+        $path = $this->backupPath($fileName);
+        $result = $this->zipUploadDirs($dirs, $path);
+
+        if ($result['added'] === 0) {
+            @unlink($path);
+            $this->backWithFlash('error', 'Tidak ada file fisik yang ditemukan di folder terpilih');
+        }
+
+        activity_log('export', 'backup_files', null, null, null, [
+            'file' => $fileName,
+            'folder' => implode(', ', $dirs),
+            'jumlah_file' => $result['added'],
+            'dilewati' => $result['skipped'],
+        ]);
+
+        if (($_POST['output'] ?? 'save') === 'download') {
+            $this->sendFile($path, $fileName, 'application/zip');
+        }
+
+        $this->backWithFlash(
+            'success',
+            'Arsip file tersimpan: ' . $fileName . ' ('
+            . $result['added'] . ' file, ' . $result['skipped'] . ' dilewati)'
+        );
+    }
+
+    /**
      * Unduh file backup dari storage/backup.
      * GET /backup/download/{file}
      *
@@ -185,7 +247,8 @@ class BackupController extends Controller
             $this->backWithFlash('error', 'File backup tidak ditemukan');
         }
 
-        $this->sendFile($path, $fileName, 'application/sql');
+        $mime = str_ends_with($fileName, '.zip') ? 'application/zip' : 'application/sql';
+        $this->sendFile($path, $fileName, $mime);
     }
 
     /**
@@ -440,13 +503,155 @@ class BackupController extends Controller
     }
 
     /**
+     * Daftar subdirektori storage yang berisi file upload (statistik per folder).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function uploadDirs(): array
+    {
+        $rows = [];
+
+        foreach (glob(STORAGE_PATH . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            $name = basename($dir);
+
+            if (in_array($name, self::SKIP_UPLOAD_DIRS, true)) {
+                continue;
+            }
+
+            $stats = $this->dirFileStats($dir);
+            $rows[] = [
+                'name' => $name,
+                'files' => $stats['files'],
+                'size' => $this->formatSize($stats['size']),
+            ];
+        }
+
+        usort($rows, fn ($a, $b) => strcmp((string) $a['name'], (string) $b['name']));
+
+        return $rows;
+    }
+
+    /**
+     * Validasi folder upload yang dipilih dari POST dirs[].
+     *
+     * @return array<int, string>
+     */
+    private function selectedUploadDirs(): array
+    {
+        $selected = $_POST['dirs'] ?? [];
+
+        if (!is_array($selected)) {
+            return [];
+        }
+
+        $valid = [];
+
+        foreach ($selected as $name) {
+            if (!is_string($name)) {
+                continue;
+            }
+
+            $safe = basename($name);
+            $path = STORAGE_PATH . '/' . $safe;
+
+            if ($safe !== '' && $safe !== '.' && is_dir($path)
+                && !in_array($safe, self::SKIP_UPLOAD_DIRS, true)) {
+                $valid[] = $safe;
+            }
+        }
+
+        return array_values(array_unique($valid));
+    }
+
+    /**
+     * Arsipkan file pada folder terpilih ke zip (nama entri relatif ke storage/).
+     *
+     * @param array<int, string> $dirs
+     * @param string $path
+     *
+     * @return array{added: int, skipped: int}
+     */
+    private function zipUploadDirs(array $dirs, string $path): array
+    {
+        $zip = new ZipArchive();
+
+        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            return ['added' => 0, 'skipped' => 0];
+        }
+
+        $added = 0;
+        $skipped = 0;
+
+        foreach ($dirs as $dir) {
+            $base = STORAGE_PATH . '/' . $dir;
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)
+            );
+
+            foreach ($iterator as $fileInfo) {
+                if (!$fileInfo->isFile()) {
+                    continue;
+                }
+
+                $local = $dir . '/' . substr(
+                    (string) $fileInfo->getPathname(),
+                    strlen($base) + 1
+                );
+
+                if ($zip->addFile((string) $fileInfo->getPathname(), $local)) {
+                    $added++;
+                } else {
+                    $skipped++;
+                }
+            }
+        }
+
+        $zip->close();
+
+        return ['added' => $added, 'skipped' => $skipped];
+    }
+
+    /**
+     * Jumlah file dan total ukuran satu direktori (rekursif).
+     *
+     * @param string $path
+     *
+     * @return array{files: int, size: int}
+     */
+    private function dirFileStats(string $path): array
+    {
+        if (!is_dir($path)) {
+            return ['files' => 0, 'size' => 0];
+        }
+
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)
+        );
+
+        $files = 0;
+        $size = 0;
+
+        foreach ($iterator as $fileInfo) {
+            if ($fileInfo->isFile()) {
+                $files++;
+                $size += (int) $fileInfo->getSize();
+            }
+        }
+
+        return ['files' => $files, 'size' => $size];
+    }
+
+    /**
      * Daftar file backup aplikasi di storage/backup (terbaru dulu).
      *
      * @return array<int, array<string, string>>
      */
     private function listBackupFiles(): array
     {
-        $paths = glob($this->backupDir() . '/app-*.sql') ?: [];
+        $paths = array_merge(
+            glob($this->backupDir() . '/app-*.sql') ?: [],
+            glob($this->backupDir() . '/app-files-*.zip') ?: []
+        );
 
         usort($paths, fn ($a, $b) => (int) filemtime($b) <=> (int) filemtime($a));
 
