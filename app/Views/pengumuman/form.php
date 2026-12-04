@@ -31,6 +31,8 @@ $prioritas = $pengumuman['prioritas'] ?? 'normal';
 $tanggalPublish = $pengumuman['tanggal_publish'] ?? '';
 $tanggalKadaluarsa = $pengumuman['tanggal_kadaluarsa'] ?? '';
 $fileLampiran = $pengumuman['file_lampiran'] ?? null;
+$fileAudio = $pengumuman['file_audio'] ?? null;
+$fileVideo = $pengumuman['file_video'] ?? null;
 // CSRF token
 $csrfToken = $_SESSION['csrf_token'] ?? '';
 ?>
@@ -222,6 +224,79 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             <br>Upload file baru untuk mengganti file saat ini
                             <?php
                         endif; ?>
+                    </small>
+                </div>
+                
+                <!-- Audio Pengumuman -->
+                <div class="form-group mb-3">
+                    <label for="input-file-audio" class="form-label">
+                        🔊 Audio Pengumuman <span class="text-muted">(opsional)</span>
+                    </label>
+                    
+                    <?php if ($isEditMode && !empty($fileAudio)) :
+                        ?>
+                        <div class="alert alert-info mb-3">
+                            🎵 <strong>Audio saat ini:</strong> tersimpan aman &mdash; hanya bisa diputar,
+                            tidak tersedia tautan unduh.
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="hapus-audio" name="hapus_audio"
+                                   value="1" class="form-check-input">
+                            <label class="form-check-label" for="hapus-audio">
+                                Hapus audio saat ini
+                            </label>
+                        </div>
+                        <?php
+                    endif; ?>
+                    
+                    <input type="file" id="input-file-audio" name="file_audio"
+                           class="form-control"
+                           accept=".mp3,.wav,.ogg,.m4a,.aac">
+                    <small class="form-text text-muted">
+                        Format: MP3, WAV, OGG, M4A, AAC | Maksimal: 20MB
+                        <?php if ($isEditMode && !empty($fileAudio)) :
+                            ?>
+                            <br>Upload audio baru untuk mengganti audio saat ini
+                            <?php
+                        endif; ?>
+                    </small>
+                </div>
+                
+                <!-- Video Pengumuman -->
+                <div class="form-group mb-3">
+                    <label for="input-file-video" class="form-label">
+                        🎬 Video Pengumuman <span class="text-muted">(opsional)</span>
+                    </label>
+                    
+                    <?php if ($isEditMode && !empty($fileVideo)) :
+                        ?>
+                        <div class="alert alert-info mb-3">
+                            📺 <strong>Video saat ini:</strong> tersimpan aman &mdash; hanya bisa diputar,
+                            tidak tersedia tautan unduh.
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="hapus-video" name="hapus_video"
+                                   value="1" class="form-check-input">
+                            <label class="form-check-label" for="hapus-video">
+                                Hapus video saat ini
+                            </label>
+                        </div>
+                        <?php
+                    endif; ?>
+                    
+                    <input type="file" id="input-file-video" name="file_video"
+                           class="form-control"
+                           accept=".mp4,.webm,.ogv">
+                    <small class="form-text text-muted">
+                        Format: MP4, WEBM, OGV | Maksimal: 100MB
+                        <?php if ($isEditMode && !empty($fileVideo)) :
+                            ?>
+                            <br>Upload video baru untuk mengganti video saat ini
+                            <?php
+                        endif; ?>
+                        <br>Video hanya bisa diputar oleh penerima pengumuman &mdash; tidak bisa diunduh.
                     </small>
                 </div>
                 
