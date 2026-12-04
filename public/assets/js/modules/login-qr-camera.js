@@ -29,6 +29,14 @@ const LoginQrCamera = {
 
         modal.style.display = 'flex';
 
+        if (!window.isSecureContext) {
+            this.showStatus(
+                'Halaman tidak dianggap aman (secure context). Buka via https:// '
+                + 'dan pilih "Advanced > Proceed" pada peringatan sertifikat.'
+            );
+            return;
+        }
+
         if (typeof Html5Qrcode === 'undefined') {
             this.showStatus('Library scanner belum termuat. Periksa koneksi internet (CDN).');
             return;
@@ -56,11 +64,39 @@ const LoginQrCamera = {
             })
             .catch((err) => {
                 console.error('[LoginQrCamera] Kamera error:', err);
-                this.showStatus(
-                    'Tidak bisa membuka kamera. Pastikan izin kamera diberikan dan '
-                    + 'halaman dibuka via HTTPS (https://192.168.0.100:8903).'
-                );
+                this.showStatus(this.cameraErrorHint(err));
             });
+    },
+
+    /**
+     * Terjemahkan error getUserMedia menjadi pesan yang bisa ditindaklanjuti.
+     *
+     * @param {object|null} err
+     * @returns {string}
+     */
+    cameraErrorHint(err) {
+        const name = err && err.name ? String(err.name) : 'UnknownError';
+        const detail = err && err.message ? ' [' + String(err.message) + ']' : '';
+
+        const hints = {
+            NotAllowedError: 'Izin kamera DITOLAK. Klik ikon lock/kamera di address '
+                + 'bar > izinkan Camera > muat ulang halaman (Ctrl+R).',
+            PermissionDeniedError: 'Izin kamera DITOLAK. Reset izin di ikon lock address '
+                + 'bar > muat ulang halaman.',
+            NotFoundError: 'Kamera tidak ditemukan di perangkat ini.',
+            OverconstrainedError: 'Kamera tidak mendukung resolusi yang diminta.',
+            NotReadableError: 'Kamera sedang dipakai aplikasi lain (Zoom/Teams/dll). '
+                + 'Tutup aplikasi itu lalu coba lagi.',
+            SecurityError: 'Kamera diblokir kebijakan browser/perangkat.'
+        };
+
+        const hint = hints[name] || (
+            window.isSecureContext
+                ? 'Kamera gagal dibuka oleh browser.'
+                : 'Halaman tidak dianggap aman (secure context). Buka via https://.'
+        );
+
+        return 'Kamera gagal dibuka (' + name + '). ' + hint + detail;
     },
 
     close() {
