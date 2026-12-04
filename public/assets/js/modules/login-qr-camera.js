@@ -72,7 +72,7 @@ const LoginQrCamera = {
                     return;
                 }
 
-                this.scanner = new Html5Qrcode('qr-reader');
+                this.scanner = new Html5Qrcode('qr-reader-login');
                 // Kamera belakang bila ada (HP); di laptop otomatis pakai webcam
                 const cameraId = devices[devices.length - 1].id;
 
