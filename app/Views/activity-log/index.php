@@ -135,7 +135,7 @@
                                     </small>
                                 </td>
                                 <td>
-                                    <?= $this->getAksiBadge($log['aksi']); ?>
+                                    <?= getAksiBadge($log['aksi']); ?>
                                 </td>
                                 <td>
                                     <span class="badge bg-secondary"><?= htmlspecialchars($log['modul']); ?></span>
