@@ -278,7 +278,7 @@ class ScanDeviceModel extends Model
     public function getScanHistory(int $id, int $limit = 50): array
     {
         $limit = max(1, min($limit, 500));
-        $stmt = $this->pdo->prepare('
+        $sql = '
             SELECT a.id, a.tanggal, a.waktu_check_in, a.status, a.keterangan,
                    u.nama_lengkap, s.nis, s.nisn, k.nama_kelas
             FROM absensi_siswa a
@@ -287,8 +287,8 @@ class ScanDeviceModel extends Model
             LEFT JOIN kelas k ON k.id = a.kelas_id
             WHERE a.scan_device_id = :id AND a.deleted_at IS NULL
             ORDER BY a.tanggal DESC, a.waktu_check_in DESC, a.id DESC
-            LIMIT ' . $limit
-        );
+            LIMIT ' . $limit;
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         return $stmt->fetchAll();
     }
