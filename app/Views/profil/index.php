@@ -284,11 +284,136 @@
                             </div>
                         </div>
                     <?php endif; ?>
+
+                    <?php if (!empty($qrKartu)) : ?>
+                        <hr class="my-4">
+                        <h5 class="mb-3">🪪 Kartu QR Login (Staff)</h5>
+                        <p class="text-muted small">
+                            Kartu ini dipakai untuk login via kamera (scan QR di halaman
+                            login). Wajib diaktifkan dengan <strong>PIN 4-8 digit</strong>
+                            sebagai faktor kedua. Setelah mengubah PIN, scan ulang kartu
+                            dari awal.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div id="qr-kartu-img-wrap">
+                                    <?php if (!empty($qrKartu['qr'])) : ?>
+                                        <img src="<?= htmlspecialchars($qrKartu['qr']['data_uri'] ?? $qrKartu['qr']['url']); ?>"
+                                             alt="Kartu QR Staff" class="img-fluid border rounded mb-2"
+                                             style="max-width:220px;">
+                                    <?php else : ?>
+                                        <div class="border rounded p-4 text-muted mb-2">
+                                            Belum ada kartu QR.
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <button type="button" id="btn-qr-generate"
+                                        class="btn btn-sm btn-primary">
+                                    <?= empty($qrKartu['token']) ? '📷 Generate Kartu QR' : '🔁 Regenerate Kartu QR'; ?>
+                                </button>
+                                <div class="small text-muted mt-2">
+                                    Token: <code id="qr-token-text"><?= htmlspecialchars($qrKartu['token'] ?? '-'); ?></code>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">PIN Kartu QR (4-8 digit)</label>
+                                    <div class="input-group" style="max-width:280px;">
+                                        <input type="password" id="inp-qr-pin" class="form-control"
+                                               placeholder="PIN 4-8 digit" maxlength="8" autocomplete="new-password">
+                                        <button type="button" id="btn-qr-pin-simpan"
+                                                class="btn btn-success">Simpan PIN</button>
+                                    </div>
+                                    <div class="form-text">
+                                        PIN ini diminta setiap kali kartu QR discan saat login.
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-qr-pin-hapus"
+                                        class="btn btn-sm btn-outline-danger">
+                                    🗑 Hapus PIN (nonaktifkan kartu)
+                                </button>
+                                <div id="qr-msg" class="mt-3" style="display:none;"></div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<?php if (!empty($qrKartu)) : ?>
+<script>
+(function () {
+    'use strict';
+
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    var msg = document.getElementById('qr-msg');
+
+    function showMsg(ok, text) {
+        msg.style.display = 'block';
+        msg.className = 'mt-3 alert ' + (ok ? 'alert-success' : 'alert-danger');
+        msg.textContent = text;
+    }
+
+    function post(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(body || {})
+        }).then(function (r) { return r.json(); });
+    }
+
+    document.getElementById('btn-qr-generate').addEventListener('click', function () {
+        post('<?= url('/profil/qr-kartu'); ?>').then(function (res) {
+            if (res && res.success) {
+                showMsg(true, res.message || 'Kartu QR berhasil dibuat.');
+                var img = document.createElement('img');
+                img.src = res.data.qr_image;
+                img.alt = 'Kartu QR Staff';
+                img.className = 'img-fluid border rounded mb-2';
+                img.style.maxWidth = '220px';
+                var wrap = document.getElementById('qr-kartu-img-wrap');
+                wrap.innerHTML = '';
+                wrap.appendChild(img);
+                document.getElementById('qr-token-text').textContent = res.data.token;
+            } else {
+                showMsg(false, (res && res.message) || 'Gagal membuat kartu QR.');
+            }
+        }).catch(function () { showMsg(false, 'Kesalahan jaringan.'); });
+    });
+
+    document.getElementById('btn-qr-pin-simpan').addEventListener('click', function () {
+        var pin = document.getElementById('inp-qr-pin').value.trim();
+        post('<?= url('/profil/qr-pin'); ?>', { pin: pin }).then(function (res) {
+            if (res && res.success) {
+                showMsg(true, res.message || 'PIN berhasil disimpan.');
+                document.getElementById('inp-qr-pin').value = '';
+            } else {
+                showMsg(false, (res && res.message) || 'Gagal menyimpan PIN.');
+            }
+        }).catch(function () { showMsg(false, 'Kesalahan jaringan.'); });
+    });
+
+    document.getElementById('btn-qr-pin-hapus').addEventListener('click', function () {
+        if (!confirm('Hapus PIN kartu QR? Kartu akan nonaktif untuk login.')) {
+            return;
+        }
+        post('<?= url('/profil/qr-pin'); ?>', { hapus: 1 }).then(function (res) {
+            if (res && res.success) {
+                showMsg(true, res.message || 'PIN dihapus.');
+            } else {
+                showMsg(false, (res && res.message) || 'Gagal menghapus PIN.');
+            }
+        }).catch(function () { showMsg(false, 'Kesalahan jaringan.'); });
+    });
+})();
+</script>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 

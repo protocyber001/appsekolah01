@@ -480,6 +480,9 @@ class AuthController extends Controller
         }
 
         if (!$siswa) {
+            // Bukan kartu siswa — coba kartu QR staff (users.qr_token).
+            // Staff SELALU diminta PIN faktor kedua sebelum sesi dibuat.
+            $this->tryStaffQrLogin($qrData);
             Response::error('QR tidak dikenali. Pastikan kartu QR siswa valid.', 404);
         }
 
@@ -545,5 +548,177 @@ class AuthController extends Controller
         }
 
         Response::success('Login berhasil via scan QR', ['redirect' => $redirectUrl]);
+    }
+
+    /**
+     * Coba login kartu QR staff (guru/admin): buat challenge PIN di
+     * session lalu minta klien memverifikasi PIN. Sesi login TIDAK
+     * dibuat di sini — hanya setelah verifyQrPin() sukses.
+     *
+     * @param string $qrData Isi QR hasil scan
+     */
+    private function tryStaffQrLogin(string $qrData): void
+    {
+        $userModel = new UserModel();
+        $user = $userModel->findByQrToken($qrData);
+
+        if (!$user || !in_array($user['role'], ['admin', 'guru'], true)) {
+            return; // bukan kartu staff — biarkan pemanggil menolak
+        }
+
+        if (!(bool) $user['is_active']) {
+            Response::error('Akun staff ini tidak aktif. Hubungi admin.', 403);
+        }
+
+        if (empty($user['qr_pin_hash'])) {
+            Response::error(
+                'Kartu QR staff belum diaktifkan (PIN belum diatur di Profil).',
+                403,
+            );
+        }
+
+        // Buat challenge PIN: berlaku 2 menit, maksimal 5 percobaan
+        $challenge = bin2hex(random_bytes(16));
+        $_SESSION['qr_pin_challenge'] = [
+            'token' => $challenge,
+            'user_id' => (int) $user['user_id'],
+            'email' => $user['email'],
+            'nama' => $user['nama_lengkap'],
+            'role' => $user['role'],
+            'expires' => time() + 120,
+            'attempts' => 0,
+        ];
+
+        Response::json([
+            'success' => false,
+            'code' => 'PIN_REQUIRED',
+            'message' => 'Kartu staff terdeteksi. Masukkan PIN untuk login.',
+            'data' => [
+                'challenge_token' => $challenge,
+                'nama' => $user['nama_lengkap'],
+                'role' => $user['role'],
+            ],
+        ], 401);
+    }
+
+    /**
+     * Verifikasi PIN faktor kedua login QR staff.
+     * Route: POST /api/auth/qr-scan-verify-pin
+     * Body: { challenge_token, pin }
+     */
+    public function verifyQrPin(): void
+    {
+        $this->validateCsrf();
+
+        $input = json_decode((string) file_get_contents('php://input'), true);
+        $challengeToken = trim((string) ($input['challenge_token'] ?? ''));
+        $pin = trim((string) ($input['pin'] ?? ''));
+
+        $ch = $_SESSION['qr_pin_challenge'] ?? null;
+        if (
+            $ch === null || $challengeToken === ''
+            || !hash_equals((string) ($ch['token'] ?? ''), $challengeToken)
+        ) {
+            Response::error('Sesi verifikasi tidak valid. Scan ulang kartu QR.', 400);
+        }
+
+        if (time() > (int) ($ch['expires'] ?? 0)) {
+            unset($_SESSION['qr_pin_challenge']);
+            Response::error('Waktu verifikasi PIN habis. Scan ulang kartu QR.', 401);
+        }
+
+        if ($ch['attempts'] >= 5) {
+            unset($_SESSION['qr_pin_challenge']);
+            Response::error('Terlalu banyak percobaan PIN salah. Scan ulang kartu QR.', 429);
+        }
+
+        // Ambil hash PIN terkini dari DB (bisa berubah saat challenge aktif)
+        $hash = (new UserModel())->getQrPinHash((int) $ch['user_id']);
+
+        $_SESSION['qr_pin_challenge']['attempts']++;
+
+        if (
+            !$hash || $pin === ''
+            || !password_verify($pin, (string) $hash)
+        ) {
+            Response::error('PIN salah.', 401);
+        }
+
+        // PIN benar — hapus challenge lalu mulai sesi login staff
+        $ch = $_SESSION['qr_pin_challenge'];
+        unset($_SESSION['qr_pin_challenge']);
+
+        $account = [
+            'user_id' => (int) $ch['user_id'],
+            'email' => (string) $ch['email'],
+            'nama_lengkap' => (string) $ch['nama'],
+            'role' => (string) $ch['role'],
+        ];
+
+        $redirectUrl = $this->startQrSession($account, 'qr_scan_pin');
+        Response::success(
+            'Login berhasil via kartu QR staff',
+            ['redirect' => $redirectUrl],
+        );
+    }
+
+    /**
+     * Mulai sesi login dari hasil scan QR (siswa maupun staff).
+     *
+     * @param array<string, mixed> $account Kunci: user_id, email,
+     *                                      nama_lengkap, role
+     * @param string               $metode  Label untuk activity log
+     *
+     * @return string URL redirect pasca-login
+     */
+    private function startQrSession(array $account, string $metode): string
+    {
+        // Regenerate session ID untuk keamanan
+        session_regenerate_id(true);
+
+        // Deteksi device (konsisten dengan login manual & QR login)
+        DeviceDetector::setUserAgent();
+        $isMobile = DeviceDetector::isMobile();
+        $_SESSION['device_mobile'] = $isMobile;
+        $_SESSION['device_smartphone'] = DeviceDetector::isSmartphone();
+        $_SESSION['device_info'] = [
+            'user_agent' => DeviceDetector::getUserAgent(),
+            'is_mobile' => $isMobile,
+            'is_smartphone' => DeviceDetector::isSmartphone(),
+            'is_tablet' => DeviceDetector::isTablet(),
+            'is_desktop' => DeviceDetector::isDesktop(),
+            'os' => DeviceDetector::getOS(),
+            'browser' => DeviceDetector::getBrowser(),
+        ];
+
+        // Set session user (sama seperti login manual)
+        $_SESSION['user_id'] = (int) $account['user_id'];
+        $_SESSION['user'] = [
+            'id' => (int) $account['user_id'],
+            'email' => $account['email'],
+            'nama' => $account['nama_lengkap'],
+            'nama_lengkap' => $account['nama_lengkap'],
+            'role' => $account['role'],
+        ];
+
+        $_SESSION['last_activity'] = time();
+
+        // Update last_login + reset percobaan login gagal
+        $userModel = new UserModel();
+        $userModel->update((int) $account['user_id'], ['last_login' => date('Y-m-d H:i:s')]);
+        $tracker = new LoginAttemptTracker();
+        $tracker->resetAttempts((string) $account['email'], $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+
+        // Log activity
+        ActivityLogger::login((int) $account['user_id'], $metode, (string) $account['email']);
+
+        // Redirect: hormati redirect_after_login jika ada
+        $redirectUrl = '/dashboard';
+        if (!empty($_SESSION['redirect_after_login'])) {
+            $redirectUrl = $_SESSION['redirect_after_login'];
+            unset($_SESSION['redirect_after_login']);
+        }
+
+        return $redirectUrl;
     }
 }
