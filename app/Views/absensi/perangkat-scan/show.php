@@ -206,6 +206,57 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <?php endif; ?>
             </div>
 
+            <!-- Riwayat siswa discan oleh perangkat ini -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-info text-dark">
+                    <h6 class="mb-0">📋 Siswa Discan oleh Perangkat Ini
+                        <span class="badge bg-dark float-end"><?= count($riwayatScan); ?> terakhir</span>
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <?php if (empty($riwayatScan)) : ?>
+                        <p class="text-muted text-center my-4">
+                            Belum ada siswa yang discan oleh perangkat ini.
+                        </p>
+                    <?php else : ?>
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-sm table-striped mb-0 small">
+                                <thead class="table-light" style="position: sticky; top: 0;">
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Jam</th>
+                                        <th>Nama Siswa</th>
+                                        <th>NIS/NISN</th>
+                                        <th>Kelas</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($riwayatScan as $r) : ?>
+                                        <tr>
+                                            <td><?= date('d/m/y', strtotime($r['tanggal'])); ?></td>
+                                            <td><?= $r['waktu_check_in']
+                                                ? date('H:i', strtotime($r['waktu_check_in']))
+                                                : '—'; ?></td>
+                                            <td>
+                                                <?= htmlspecialchars($r['nama_lengkap'] ?? '—'); ?>
+                                            </td>
+                                            <td class="text-muted">
+                                                <?= htmlspecialchars($r['nis'] ?: ($r['nisn'] ?? '—')); ?>
+                                            </td>
+                                            <td><?= htmlspecialchars($r['nama_kelas'] ?? '—'); ?></td>
+                                            <td>
+                                                <span class="badge bg-success"><?= htmlspecialchars($r['status']); ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
         </div><!-- /col kanan -->
 
     </div><!-- .row -->

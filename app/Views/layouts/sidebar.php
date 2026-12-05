@@ -327,6 +327,13 @@ function isActive($path)
                         <span>Informasi Sistem</span>
                     </a>
                 </li>
+
+                <li class="<?= isActive('/activity-log'); ?>">
+                    <a href="/activity-log">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Log Aktivitas</span>
+                    </a>
+                </li>
                 
             <?php elseif ($userRole === 'guru') : ?>
                 <!-- Menu Guru -->

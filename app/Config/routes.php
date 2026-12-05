@@ -843,6 +843,13 @@ Router::add('GET', '/api/jadwal/{id}', 'JadwalController', 'apiShow', ['auth']);
 Router::add('POST', '/api/jadwal/check-benturan', 'JadwalController', 'apiBenturan', ['auth']);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
+Router::add(
+    'GET',
+    '/activity-log/stats',
+    'ActivityLogController',
+    'stats',
+    ['auth', 'role:admin'],
+);
 Router::add('GET', '/activity-log/{id}', 'ActivityLogController', 'show', ['auth', 'role:admin']);
 Router::add(
     'GET',
