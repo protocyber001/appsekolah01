@@ -331,43 +331,6 @@ class ScanDeviceModel extends Model
     }
 
     /**
-     * Cek throttle scan: true jika percobaan scan terakhir kurang dari
-     * $intervalSec detik lalu (maks 1 scan per detik per perangkat).
-     *
-     * @param int $id          ID perangkat
-     * @param int $intervalSec Jarak minimal antar scan dalam detik
-     */
-    public function isThrottled(int $id, int $intervalSec = 1): bool
-    {
-        $stmt = $this->pdo->prepare('
-            SELECT last_scan_attempt_at FROM scan_devices
-            WHERE id = :id AND deleted_at IS NULL
-            LIMIT 1
-        ');
-        $stmt->execute([':id' => $id]);
-        $last = $stmt->fetchColumn();
-        if (!$last) {
-            return false;
-        }
-
-        return (time() - strtotime((string) $last)) < $intervalSec;
-    }
-
-    /**
-     * Catat waktu percobaan scan (dipanggil di awal setiap request scan,
-     * sebelum diproses — termasuk percobaan yang nantinya gagal).
-     */
-    public function touchScanAttempt(int $id): bool
-    {
-        $stmt = $this->pdo->prepare('
-            UPDATE scan_devices
-            SET last_scan_attempt_at = NOW()
-            WHERE id = :id AND deleted_at IS NULL
-        ');
-        return $stmt->execute([':id' => $id]);
-    }
-
-    /**
      * Catat penggunaan (last_used_at & last_used_ip) saat HP berhasil scan.
      */
     public function recordUsage(int $id, string $ip = ''): void
