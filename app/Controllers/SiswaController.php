@@ -235,14 +235,62 @@ class SiswaController extends Controller
             $this->redirect('/siswa');
         }
 
+        $ortuModel = new SiswaOrtuModel();
         $this->view('siswa/show', [
             'title' => 'Detail Siswa â€” ' . htmlspecialchars($siswa['nama_lengkap']),
             'siswa' => $siswa,
+            'daftarOrtu' => $ortuModel->getOrtuBySiswa($id),
+            'kandidatOrtu' => (new UserModel())->findByRole('ortu'),
             'breadcrumbs' => [
                 ['label' => 'Data Siswa', 'url' => url('/siswa')],
                 ['label' => htmlspecialchars($siswa['nama_lengkap']), 'url' => null],
             ],
         ]);
+    }
+
+    /**
+     * Hubungkan akun ortu ke siswa
+     * Route: POST /siswa/{id}/ortu
+     */
+    public function tambahOrtu(int $id): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $this->validateCsrf();
+
+        $userId = (int) $this->getPost('user_id', 0);
+        $hubungan = trim((string) $this->getPost('hubungan', 'ortu'));
+        if ($userId <= 0) {
+            Response::error('Akun ortu wajib dipilih.', 422);
+        }
+
+        $ok = (new SiswaOrtuModel())->link($id, $userId, $hubungan);
+        $this->json([
+            'success' => $ok,
+            'message' => $ok ? 'Ortu berhasil dihubungkan.' : 'Gagal menghubungkan ortu.',
+        ], $ok ? 200 : 500);
+    }
+
+    /**
+     * Putuskan hubungan akun ortu dari siswa
+     * Route: POST /siswa/{id}/ortu/hapus
+     */
+    public function hapusOrtu(int $id): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $this->validateCsrf();
+
+        $userId = (int) $this->getPost('user_id', 0);
+        if ($userId <= 0) {
+            Response::error('Akun ortu wajib dipilih.', 422);
+        }
+
+        $ok = (new SiswaOrtuModel())->unlink($id, $userId);
+        $this->json([
+            'success' => $ok,
+            'message' => $ok ? 'Hubungan ortu diputus.' : 'Gagal memutus hubungan.',
+        ], $ok ? 200 : 500);
     }
 
     /**

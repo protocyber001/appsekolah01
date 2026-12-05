@@ -47,6 +47,15 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         <button class="btn btn-primary" id="btn-toleransi">Simpan</button>
                     </div>
                 </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch ms-1">
+                        <input class="form-check-input" type="checkbox" id="inp-notif-aktif"
+                               <?= ($notifAktif ?? '1') === '1' ? 'checked' : ''; ?>>
+                        <label class="form-check-label small" for="inp-notif-aktif">
+                            Notifikasi ortu &amp; wali kelas saat siswa absen
+                        </label>
+                    </div>
+                </div>
                 <div class="col-sm-6 col-md-8">
                     <div class="form-text small mb-0">
                         Jendela scan mengikuti jadwal pelajaran hari ini: <strong>🏫 Piket</strong> dibuka sejak jam

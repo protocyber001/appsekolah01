@@ -246,6 +246,17 @@ class AbsensiController extends Controller
                 $_SESSION['user']['id'],
             );
             if ($success) {
+                // Notifikasi ortu & wali kelas untuk tiap siswa yang diabsen
+                foreach ($absensiList as $row) {
+                    NotifikasiAbsensi::kirim(
+                        (int) $row['siswa_id'],
+                        (string) $row['status'],
+                        $tanggal,
+                        'Absensi Kelas',
+                        '',
+                        (int) $_SESSION['user']['id'],
+                    );
+                }
                 if ($this->isAjaxRequest()) {
                     Response::success('Absensi berhasil disimpan');
                 }

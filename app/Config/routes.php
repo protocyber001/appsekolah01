@@ -257,6 +257,14 @@ Router::add('GET', '/siswa/{id}', 'SiswaController', 'show', ['auth', 'role:admi
 Router::add('GET', '/siswa/{id}/edit', 'SiswaController', 'edit', ['auth', 'role:admin']);
 Router::add('POST', '/siswa/{id}/edit', 'SiswaController', 'update', ['auth', 'role:admin']);
 Router::add('POST', '/siswa/{id}/hapus', 'SiswaController', 'destroy', ['auth', 'role:admin']);
+Router::add('POST', '/siswa/{id}/ortu', 'SiswaController', 'tambahOrtu', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/siswa/{id}/ortu/hapus',
+    'SiswaController',
+    'hapusOrtu',
+    ['auth', 'role:admin'],
+);
 Router::add('POST', '/siswa/{id}/restore', 'SiswaController', 'restore', ['auth', 'role:admin']);
 // ── GURU (CRUD) — Admin & TU Only ────────────────────────────────────────────
 Router::add('GET', '/guru', 'GuruController', 'index', ['auth', 'role:admin']);

@@ -91,15 +91,18 @@ const PerangkatScanModule = {
             alert('Nilai harus angka bulat 0-480 menit.');
             return;
         }
+        const notifAktif = document.getElementById('inp-notif-aktif')?.checked ? '1' : '0';
         try {
             const json = await Api.post('/absensi/perangkat-scan/pengaturan', {
                 toleransi_menit: val,
+                notif_aktif: notifAktif,
             });
             if (!json.success) {
                 alert('Gagal: ' + (json.message || 'Terjadi kesalahan.'));
                 return;
             }
             alert(json.message || 'Pengaturan disimpan.');
+            location.reload();
         } catch (_e) {
             alert('Koneksi gagal. Coba lagi.');
         }
