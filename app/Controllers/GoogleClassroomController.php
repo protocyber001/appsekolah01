@@ -1000,6 +1000,7 @@ class GoogleClassroomController extends Controller
     public function deleteMapping(int $mappingId): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
 
         $mapping = $this->mappingModel->getById($mappingId);
         if (!$mapping) {

@@ -664,6 +664,8 @@ class JadwalController extends Controller
      */
     public function moveToSlot(int $id): void
     {
+        $this->validateCsrf();
+
         // Clean all output buffers aggressively
         while (ob_get_level()) {
             ob_end_clean();
@@ -1012,6 +1014,7 @@ class JadwalController extends Controller
     public function apiBenturan(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         try {
             $hari = trim($this->getPost('hari', ''));
             $jamMulai = trim($this->getPost('jam_mulai', ''));

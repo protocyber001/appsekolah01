@@ -329,7 +329,8 @@ if (empty($liburSekolah)) :
             method: 'POST',
             body: formData,
             headers: {
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
             }
         })
         .then(r => {
@@ -363,7 +364,8 @@ if (empty($liburSekolah)) :
             method: 'POST',
             body: formData,
             headers: {
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
             }
         })
         .then(r => {
@@ -403,7 +405,8 @@ if (empty($liburSekolah)) :
             fetch(`/kalender-akademik/libur/${id}/hapus`, {
                 method: 'POST',
                 headers: {
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
                 }
             })
                 .then(r => {

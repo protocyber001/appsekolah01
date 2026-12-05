@@ -157,6 +157,7 @@ class ProfilController extends Controller
     public function uploadFoto(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
@@ -296,6 +297,7 @@ class ProfilController extends Controller
     public function update(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
@@ -421,6 +423,7 @@ class ProfilController extends Controller
     public function ubahEmail(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);
@@ -537,6 +540,7 @@ class ProfilController extends Controller
     public function ubahPassword(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         $user = $this->authUser();
         if (!$user) {
             Response::json(['success' => false, 'message' => 'Unauthorized']);

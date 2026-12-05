@@ -208,6 +208,8 @@ class ApiPpdbController extends Controller
      */
     public function generateNisn()
     {
+        $this->validateCsrf();
+
         try {
             $readOnlyResponse = $this->enforcePpdbWritable();
             if ($readOnlyResponse !== null) {
@@ -242,6 +244,8 @@ class ApiPpdbController extends Controller
      */
     public function generateNis()
     {
+        $this->validateCsrf();
+
         try {
             $readOnlyResponse = $this->enforcePpdbWritable();
             if ($readOnlyResponse !== null) {

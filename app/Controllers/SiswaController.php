@@ -663,6 +663,7 @@ class SiswaController extends Controller
     {
         $this->requireAuth();
         $this->requireRole('admin');
+        $this->validateCsrf();
         try {
             $data = $this->getAllPost();
             if (!isset($data['siswa_id']) || !isset($data['tahun_ajaran_id'])) {

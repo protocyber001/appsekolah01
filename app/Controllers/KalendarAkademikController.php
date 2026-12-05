@@ -71,6 +71,8 @@ class KalendarAkademikController extends Controller
      */
     public function simpan(): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();
@@ -180,6 +182,8 @@ class KalendarAkademikController extends Controller
      */
     public function update(int $id): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();
@@ -262,6 +266,8 @@ class KalendarAkademikController extends Controller
      */
     public function hapus(int $id): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();
@@ -390,6 +396,8 @@ class KalendarAkademikController extends Controller
      */
     public function tambahLibur(): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();
@@ -457,6 +465,8 @@ class KalendarAkademikController extends Controller
      */
     public function updateLibur(int $id): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();
@@ -518,6 +528,8 @@ class KalendarAkademikController extends Controller
      */
     public function hapusLibur(int $id): void
     {
+        $this->validateCsrf();
+
         // Clear output buffer to ensure clean JSON
         if (ob_get_level() > 0) {
             ob_clean();

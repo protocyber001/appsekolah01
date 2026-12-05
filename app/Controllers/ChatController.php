@@ -513,6 +513,7 @@ class ChatController extends Controller
      */
     public function createConversation()
     {
+        $this->validateCsrf();
         $userId = $_SESSION['user']['id'];
         $userRole = $_SESSION['user']['role'] ?? '';
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
@@ -645,6 +646,7 @@ class ChatController extends Controller
      */
     public function addGroupMembers($conversationId)
     {
+        $this->validateCsrf();
         $userId = $_SESSION['user']['id'];
         $conversationId = (int) $conversationId;
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
@@ -1307,6 +1309,7 @@ class ChatController extends Controller
      */
     public function markAsRead($messageId)
     {
+        $this->validateCsrf();
         $userId = $_SESSION['user']['id'];
         $messageId = (int) $messageId;
         try {

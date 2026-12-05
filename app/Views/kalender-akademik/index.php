@@ -188,7 +188,13 @@
 
     function deleteEvent(id) {
         if (confirm('Hapus event ini?')) {
-            fetch(`/kalender-akademik/${id}/hapus`, {method: 'POST'})
+            fetch(`/kalender-akademik/${id}/hapus`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {
