@@ -370,12 +370,37 @@
                 </div>
             </div>
             
-            <!-- Toggle Button -->
+            <!-- Toggle Buttons -->
             <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #eee;">
+                <button type="button" id="qr-camera-login-toggle" class="btn-toggle"
+                        style="width: 100%; margin-bottom: 0.75rem; background: #4299e1; color: #fff;">
+                    📷 Login dengan Kamera (Scan Kartu QR)
+                </button>
                 <button type="button" id="qr-login-toggle" class="btn-toggle">
-                    Scan QR Code →
+                    Login via QR Code HP →
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Kamera: Login via scan kartu QR siswa -->
+    <div id="qr-camera-modal" style="display: none; position: fixed; inset: 0; z-index: 9999;
+         background: rgba(0,0,0,0.75); align-items: center; justify-content: center;">
+        <div style="background: #fff; border-radius: 12px; padding: 1.25rem; width: 100%;
+             max-width: 420px; margin: 1rem;">
+            <h3 style="margin: 0 0 0.5rem; font-size: 1.05rem; color: #2d3748;">
+                📷 Scan Kartu QR Siswa
+            </h3>
+            <p style="margin: 0 0 0.75rem; font-size: 0.85rem; color: #718096;">
+                Arahkan kartu QR siswa ke kamera. Login otomatis setelah QR terbaca.
+            </p>
+            <div id="qr-reader-login" style="width: 100%;"></div>
+            <div id="qr-camera-status" style="margin: 0.75rem 0 0; font-size: 0.85rem;
+                 color: #e53e3e; display: none;"></div>
+            <button type="button" id="qr-camera-close" class="btn-toggle"
+                    style="width: 100%; margin-top: 1rem; background: #e2e8f0; color: #2d3748;">
+                ✕ Tutup Kamera
+            </button>
         </div>
     </div>
 
@@ -383,3 +408,6 @@
         <p>&copy; 2026 Sistem Manajemen Sekolah. All rights reserved.</p>
         <p>Version 1.0.0 | PHP <?= PHP_VERSION; ?></p>
     </div>
+<!-- html5-qrcode library (kamera login via scan kartu QR) -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="/assets/js/modules/login-qr-camera.js"></script>

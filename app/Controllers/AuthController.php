@@ -449,4 +449,101 @@ class AuthController extends Controller
             'redirect' => $redirectUrl,
         ]);
     }
+    /**
+     * Login langsung via scan QR kartu siswa dengan kamera (halaman login).
+     * Route: POST /api/auth/qr-scan-login
+     * Middleware: guest
+     *
+     * Menerima hasil scan QR dari kamera browser:
+     * - Format kartu permanen : qr_token mentah (kolom siswa.qr_token)
+     * - Format QR absensi     : siswa_{siswa_id}_{tanggal}
+     *
+     * Hanya untuk akun siswa aktif (status = 'aktif') — kartu QR adalah
+     * kartu identitas siswa; siswa pindah/alumni/keluar ditolak.
+     */
+    public function loginScanQr(): void
+    {
+        $this->validateCsrf();
+
+        $input = json_decode((string) file_get_contents('php://input'), true);
+        $qrData = trim((string) ($input['qr_data'] ?? ($_POST['qr_data'] ?? '')));
+        if ($qrData === '') {
+            Response::error('Data QR tidak ditemukan', 400);
+        }
+
+        // Resolve siswa dari isi QR
+        $siswaModel = new SiswaModel();
+        if (preg_match('/^siswa_(\d+)_\d{4}-\d{2}-\d{2}$/', $qrData, $m) === 1) {
+            $siswa = $siswaModel->findLoginDataBySiswaId((int) $m[1]);
+        } else {
+            $siswa = $siswaModel->findLoginDataByToken($qrData);
+        }
+
+        if (!$siswa) {
+            Response::error('QR tidak dikenali. Pastikan kartu QR siswa valid.', 404);
+        }
+
+        if (!(bool) $siswa['is_active']) {
+            Response::error('Akun siswa ini tidak aktif. Hubungi admin.', 403);
+        }
+
+        // Hanya siswa berstatus aktif yang boleh login via kartu QR
+        // (alumni/pindah/keluar ditolak)
+        if (($siswa['status_siswa'] ?? 'aktif') !== 'aktif') {
+            Response::error(
+                'Siswa berstatus '
+                . strtoupper((string) ($siswa['status_siswa'] ?? '-'))
+                . ' tidak dapat login via QR. Hubungi admin.',
+                403,
+            );
+        }
+
+        // Regenerate session ID untuk keamanan
+        session_regenerate_id(true);
+
+        // Deteksi device (konsisten dengan login manual & QR login)
+        DeviceDetector::setUserAgent();
+        $isMobile = DeviceDetector::isMobile();
+        $_SESSION['device_mobile'] = $isMobile;
+        $_SESSION['device_smartphone'] = DeviceDetector::isSmartphone();
+        $_SESSION['device_info'] = [
+            'user_agent' => DeviceDetector::getUserAgent(),
+            'is_mobile' => $isMobile,
+            'is_smartphone' => DeviceDetector::isSmartphone(),
+            'is_tablet' => DeviceDetector::isTablet(),
+            'is_desktop' => DeviceDetector::isDesktop(),
+            'os' => DeviceDetector::getOS(),
+            'browser' => DeviceDetector::getBrowser(),
+        ];
+
+        // Set session user (sama seperti login manual)
+        $_SESSION['user_id'] = (int) $siswa['user_id'];
+        $_SESSION['user'] = [
+            'id' => (int) $siswa['user_id'],
+            'email' => $siswa['email'],
+            'nama' => $siswa['nama_lengkap'],
+            'nama_lengkap' => $siswa['nama_lengkap'],
+            'role' => $siswa['role'],
+        ];
+
+        $_SESSION['last_activity'] = time();
+
+        // Update last_login + reset percobaan login gagal
+        $userModel = new UserModel();
+        $userModel->update((int) $siswa['user_id'], ['last_login' => date('Y-m-d H:i:s')]);
+        $tracker = new LoginAttemptTracker();
+        $tracker->resetAttempts($siswa['email'], $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+
+        // Log activity
+        ActivityLogger::login((int) $siswa['user_id'], 'qr_scan', $siswa['email']);
+
+        // Redirect: hormati redirect_after_login jika ada
+        $redirectUrl = '/dashboard';
+        if (!empty($_SESSION['redirect_after_login'])) {
+            $redirectUrl = $_SESSION['redirect_after_login'];
+            unset($_SESSION['redirect_after_login']);
+        }
+
+        Response::success('Login berhasil via scan QR', ['redirect' => $redirectUrl]);
+    }
 }

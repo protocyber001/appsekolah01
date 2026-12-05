@@ -1216,4 +1216,65 @@ class SiswaModel extends Model
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute($params);
     }
+    /**
+     * Data login siswa berdasarkan qr_token kartu QR (untuk login via scan QR).
+     * Berbeda dengan findByQrToken(): memuat email, role, dan is_active
+     * yang dibutuhkan untuk membuat session login.
+     *
+     * @param string $qrToken Token permanen yang tercetak di kartu QR siswa
+     *
+     * @return array|false Data siswa + user terkait, atau false jika tidak ada
+     */
+    public function findLoginDataByToken(string $qrToken): array|false
+    {
+        return $this->findLoginDataBy('s.qr_token', $qrToken);
+    }
+
+    /**
+     * Data login siswa berdasarkan ID siswa (format QR harian siswa_{id}_{tanggal})
+     *
+     * @param int $siswaId ID siswa
+     *
+     * @return array|false Data siswa + user terkait, atau false jika tidak ada
+     */
+    public function findLoginDataBySiswaId(int $siswaId): array|false
+    {
+        return $this->findLoginDataBy('s.id', $siswaId);
+    }
+
+    /**
+     * Helper bersama untuk lookup data login siswa aktif + user terkait
+     *
+     * @param string     $column Kolom pencarian (s.qr_token | s.id)
+     * @param string|int $value  Nilai yang dicari
+     *
+     * @return array|false
+     */
+    private function findLoginDataBy(string $column, string|int $value): array|false
+    {
+        $sql = '
+            SELECT
+                s.id AS siswa_id,
+                s.nisn,
+                s.nis,
+                s.qr_token,
+                u.id AS user_id,
+                u.email,
+                u.nama_lengkap,
+                u.role,
+                u.is_active,
+                s.status AS status_siswa
+            FROM siswa s
+            INNER JOIN users u ON s.user_id = u.id
+            WHERE ' . $column . ' = :value
+            AND s.deleted_at IS NULL
+            AND u.deleted_at IS NULL
+            LIMIT 1
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':value' => $value]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $result !== false ? $result : false;
+    }
 }
