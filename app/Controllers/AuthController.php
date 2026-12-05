@@ -580,12 +580,12 @@ class AuthController extends Controller
         // Buat challenge PIN: berlaku 2 menit, maksimal 5 percobaan
         $challenge = bin2hex(random_bytes(16));
         $_SESSION['qr_pin_challenge'] = [
-            'token'    => $challenge,
-            'user_id'  => (int) $user['user_id'],
-            'email'    => $user['email'],
-            'nama'     => $user['nama_lengkap'],
-            'role'     => $user['role'],
-            'expires'  => time() + 120,
+            'token' => $challenge,
+            'user_id' => (int) $user['user_id'],
+            'email' => $user['email'],
+            'nama' => $user['nama_lengkap'],
+            'role' => $user['role'],
+            'expires' => time() + 120,
             'attempts' => 0,
         ];
 
@@ -649,10 +649,10 @@ class AuthController extends Controller
         unset($_SESSION['qr_pin_challenge']);
 
         $account = [
-            'user_id'      => (int) $ch['user_id'],
-            'email'        => (string) $ch['email'],
+            'user_id' => (int) $ch['user_id'],
+            'email' => (string) $ch['email'],
             'nama_lengkap' => (string) $ch['nama'],
-            'role'         => (string) $ch['role'],
+            'role' => (string) $ch['role'],
         ];
 
         $redirectUrl = $this->startQrSession($account, 'qr_scan_pin');
