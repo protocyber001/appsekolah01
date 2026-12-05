@@ -94,6 +94,7 @@ class ScanDeviceModel extends Model
         string $namaPerangkat,
         int $registeredBy,
         string $catatan = '',
+        string $pemegang = '',
     ): array {
         $pairingToken = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
@@ -104,10 +105,10 @@ class ScanDeviceModel extends Model
         $stmt = $this->pdo->prepare('
             INSERT INTO scan_devices
                 (nama_perangkat, device_token, pairing_token, pairing_expires_at,
-                 registered_by, is_active, catatan, created_at, updated_at)
+                 registered_by, is_active, catatan, pemegang, created_at, updated_at)
             VALUES
                 (:nama, :device_token, :pairing_token, :pairing_expires,
-                 :registered_by, 0, :catatan, NOW(), NOW())
+                 :registered_by, 0, :catatan, :pemegang, NOW(), NOW())
         ');
         $stmt->execute([
             ':nama' => $namaPerangkat,
@@ -116,6 +117,7 @@ class ScanDeviceModel extends Model
             ':pairing_expires' => $pairingExpires,
             ':registered_by' => $registeredBy,
             ':catatan' => $catatan,
+            ':pemegang' => $pemegang,
         ]);
         $id = (int) $this->pdo->lastInsertId();
         return [
@@ -214,6 +216,137 @@ class ScanDeviceModel extends Model
     }
 
     /**
+     * Set / ubah / hapus nama pemegang perangkat.
+     * Pemegang kosong berarti perangkat tidak diikat ke petugas tertentu.
+     */
+    public function updatePemegang(int $id, string $pemegang): bool
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE scan_devices
+            SET pemegang   = :pemegang,
+                updated_at = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ');
+        return $stmt->execute([':pemegang' => $pemegang, ':id' => $id]);
+    }
+
+    /**
+     * Set kategori perangkat ('piket' atau 'bk').
+     * Menentukan window waktu scan perangkat tersebut.
+     */
+    public function updateKategori(int $id, string $kategori): bool
+    {
+        if (!in_array($kategori, ['piket', 'bk'], true)) {
+            return false;
+        }
+        $stmt = $this->pdo->prepare(
+            'UPDATE scan_devices SET kategori = :kategori, updated_at = NOW()'
+            . ' WHERE id = :id AND deleted_at IS NULL'
+        );
+        return $stmt->execute([':kategori' => $kategori, ':id' => $id]);
+    }
+
+    /**
+     * Set / hapus hash PIN perangkat (null = hapus PIN).
+     */
+    public function setPinHash(int $id, ?string $pinHash): bool
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE scan_devices
+            SET pin_hash   = :pin,
+                updated_at = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ');
+        return $stmt->execute([':pin' => $pinHash, ':id' => $id]);
+    }
+
+    /**
+     * Verifikasi PIN perangkat. Perangkat tanpa PIN selalu lolos (return true).
+     *
+     * @param int    $id  ID perangkat
+     * @param string $pin PIN yang dimasukkan petugas
+     */
+    public function verifyPin(int $id, string $pin): bool
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT pin_hash FROM scan_devices
+            WHERE id = :id AND deleted_at IS NULL
+            LIMIT 1
+        ');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        $hash = $row['pin_hash'] ?? null;
+        if (!$hash) {
+            return true;
+        }
+
+        return password_verify($pin, (string) $hash);
+    }
+
+    /**
+     * Ambil riwayat siswa yang discan oleh perangkat ini (terbaru dulu).
+     *
+     * @param int $id    ID perangkat
+     * @param int $limit Batas jumlah baris (maks 500)
+     *
+     * @return array
+     */
+    public function getScanHistory(int $id, int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 500));
+        $sql = '
+            SELECT a.id, a.tanggal, a.waktu_check_in, a.status, a.keterangan,
+                   u.nama_lengkap, s.nis, s.nisn, k.nama_kelas
+            FROM absensi_siswa a
+            INNER JOIN siswa s ON s.id = a.siswa_id AND s.deleted_at IS NULL
+            LEFT JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL
+            LEFT JOIN kelas k ON k.id = a.kelas_id
+            WHERE a.scan_device_id = :id AND a.deleted_at IS NULL
+            ORDER BY a.tanggal DESC, a.waktu_check_in DESC, a.id DESC
+            LIMIT ' . $limit;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Cek throttle scan: true jika percobaan scan terakhir kurang dari
+     * $intervalSec detik lalu (maks 1 scan per detik per perangkat).
+     *
+     * @param int $id          ID perangkat
+     * @param int $intervalSec Jarak minimal antar scan dalam detik
+     */
+    public function isThrottled(int $id, int $intervalSec = 1): bool
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT last_scan_attempt_at FROM scan_devices
+            WHERE id = :id AND deleted_at IS NULL
+            LIMIT 1
+        ');
+        $stmt->execute([':id' => $id]);
+        $last = $stmt->fetchColumn();
+        if (!$last) {
+            return false;
+        }
+
+        return (time() - strtotime((string) $last)) < $intervalSec;
+    }
+
+    /**
+     * Catat waktu percobaan scan (dipanggil di awal setiap request scan,
+     * sebelum diproses — termasuk percobaan yang nantinya gagal).
+     */
+    public function touchScanAttempt(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE scan_devices
+            SET last_scan_attempt_at = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ');
+        return $stmt->execute([':id' => $id]);
+    }
+
+    /**
      * Catat penggunaan (last_used_at & last_used_ip) saat HP berhasil scan.
      */
     public function recordUsage(int $id, string $ip = ''): void
@@ -247,6 +380,28 @@ class ScanDeviceModel extends Model
     }
 
     // ── STATS ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Rekap jumlah perangkat scan untuk kartu dashboard admin.
+     *
+     * @return array { total: int, aktif: int } — total perangkat terdaftar
+     *                (belum soft-delete) dan berapa yang aktif
+     */
+    public function getStatusCounts(): array
+    {
+        $stmt = $this->pdo->query('
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS aktif
+            FROM scan_devices
+            WHERE deleted_at IS NULL
+        ');
+        $row = $stmt->fetch() ?: [];
+        return [
+            'total' => (int) ($row['total'] ?? 0),
+            'aktif' => (int) ($row['aktif'] ?? 0),
+        ];
+    }
 
     /**
      * Hitung total scan per perangkat hari ini.

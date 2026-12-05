@@ -204,7 +204,7 @@ class AbsensiModel extends Model
                     TIME(NOW()),
                     :scan_device_id,
                     :piket_guru_id,
-                    'Scan QR Piket',
+                    :keterangan,
                     NOW(),
                     NOW()
                 )
@@ -216,6 +216,7 @@ class AbsensiModel extends Model
                 ':tanggal' => $data['tanggal'],
                 ':scan_device_id' => $data['scan_device_id'],
                 ':piket_guru_id' => $data['piket_guru_id'] ?? null,
+                ':keterangan' => $data['keterangan'] ?? 'Scan QR Piket',
             ]);
             return (int) $this->pdo->lastInsertId();
         } catch (\Exception $e) {

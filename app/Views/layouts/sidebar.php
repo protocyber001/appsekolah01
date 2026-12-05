@@ -131,7 +131,14 @@ function isActive($path)
                         <span>Jadwal</span>
                     </a>
                 </li>
-                
+
+                <li class="<?= isActive('/backup'); ?>">
+                    <a href="/backup">
+                        <i class="fas fa-database"></i>
+                        <span>Backup Data</span>
+                    </a>
+                </li>
+
                 <li class="nav-divider">Akademik</li>
                 
                 <li class="<?= isActive('/absensi') && !isActive('/absensi/perangkat-scan') && !isActive('/absensi/jadwal-piket') && !isActive('/absensi/kartu-qr') ? 'active' : ''; ?>">
@@ -311,6 +318,20 @@ function isActive($path)
                     <a href="/admin/pengaturan-komunikasi">
                         <span class="nav-icon">📡</span>
                         <span>Pengaturan Komunikasi</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/sistem/info'); ?>">
+                    <a href="/sistem/info">
+                        <i class="fas fa-server"></i>
+                        <span>Informasi Sistem</span>
+                    </a>
+                </li>
+
+                <li class="<?= isActive('/activity-log'); ?>">
+                    <a href="/activity-log">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Log Aktivitas</span>
                     </a>
                 </li>
                 

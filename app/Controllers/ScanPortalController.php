@@ -38,6 +38,27 @@ class ScanPortalController extends Controller
     private AbsensiModel $absensiModel;
     private SiswaModel $siswaModel;
     private TahunAjaranModel $taModel;
+    private PengaturanModel $pengaturanModel;
+    private JadwalModel $jadwalModel;
+
+    /**
+     * Batas absen manual (nomor induk) per perangkat per hari.
+     * Pengaman penyalahgunaan input manual saat kartu QR siswa hilang.
+     */
+    private const MANUAL_DAILY_LIMIT = 30;
+
+    /**
+     * Jarak minimal antar percobaan scan per perangkat (detik).
+     * Berlaku untuk scan QR maupun absen manual.
+     */
+    private const SCAN_MIN_INTERVAL_SEC = 1;
+
+    /**
+     * Key pengaturan toleransi keterlambatan scan (menit).
+     * Scan ditolak jika melewati jam_selesai piket + toleransi.
+     */
+    private const KEY_TOLERANSI_MENIT = 'scan_toleransi_menit';
+
     public function __construct()
     {
         $this->deviceModel = new ScanDeviceModel();
@@ -45,6 +66,8 @@ class ScanPortalController extends Controller
         $this->absensiModel = new AbsensiModel();
         $this->siswaModel = new SiswaModel();
         $this->taModel = new TahunAjaranModel();
+        $this->pengaturanModel = new PengaturanModel();
+        $this->jadwalModel = new JadwalModel();
     }
 
     // ── VIEWS ─────────────────────────────────────────────────────────────────
@@ -152,6 +175,9 @@ class ScanPortalController extends Controller
                 'device' => [
                     'id' => (int) $device['id'],
                     'nama_perangkat' => $device['nama_perangkat'],
+                    'last_used_at' => $device['last_used_at'] ?? null,
+                    'pemegang' => $device['pemegang'] ?? null,
+                    'pin_required' => !empty($device['pin_hash']),
                 ],
                 'tahun_ajaran' => [
                     'id' => $tahunAjaranId,
@@ -214,24 +240,25 @@ class ScanPortalController extends Controller
     }
 
     /**
-     * API: Check-in siswa via scan QR.
-     * POST /api/scan-portal/check-in
-     * Body JSON: { device_token, qr_token }
+     * API: Verifikasi PIN perangkat sebelum portal scan aktif.
+     * POST /api/scan-portal/verify-pin
+     * Body JSON: { device_token, pin }
+     *
+     * Perangkat tanpa PIN selalu lolos. PIN salah = delay 1 detik
+     * (menghambat brute force) + tercatat di audit log.
      */
-    public function apiCheckIn(): void
+    public function apiVerifyPin(): void
     {
-        // ── Ambil input ────────────────────────────────────────────────────────
         $deviceToken = trim($this->getPost('device_token', ''));
-        $qrToken = trim($this->getPost('qr_token', ''));
-        if (!$deviceToken || !$qrToken) {
+        $pin = trim((string) $this->getPost('pin', ''));
+        if (!$deviceToken || !$pin) {
             $this->json(
                 ['success' => false,
-                'message' => 'device_token dan qr_token wajib diisi'],
+                'message' => 'device_token dan pin wajib diisi'],
                 422,
             );
         }
 
-        // ── Validasi perangkat ─────────────────────────────────────────────────
         $device = $this->deviceModel->findByDeviceToken($deviceToken);
         if (!$device) {
             $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali.'], 403);
@@ -245,7 +272,60 @@ class ScanPortalController extends Controller
             );
         }
 
-        // ── Lookup siswa by QR token ───────────────────────────────────────────
+        $isValid = $this->deviceModel->verifyPin((int) $device['id'], $pin);
+        if (!$isValid) {
+            // Delay kecil untuk menghambat percobaan brute force PIN
+            sleep(1);
+            ActivityLogger::log(
+                'pin_failed',
+                'absensi',
+                (int) $device['id'],
+                null,
+                [
+                    'scan_device_id' => (int) $device['id'],
+                    'scan_device_nama' => $device['nama_perangkat'] ?? '',
+                ],
+                'PIN salah saat membuka portal scan',
+            );
+            $this->json(['success' => false, 'message' => 'PIN salah. Coba lagi.'], 401);
+        }
+
+        $this->json([
+            'success' => true,
+            'message' => 'PIN benar. Portal siap digunakan.',
+            'data' => [
+                'device' => [
+                    'id' => (int) $device['id'],
+                    'nama_perangkat' => $device['nama_perangkat'] ?? '',
+                    'pemegang' => $device['pemegang'] ?? null,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * API: Check-in siswa via scan QR.
+     * POST /api/scan-portal/check-in
+     * Body JSON: { device_token, qr_token }
+     */
+    public function apiCheckIn(): void
+    {
+        // ── Ambil input ─────────────────────────────────────────────────────────
+        $deviceToken = trim($this->getPost('device_token', ''));
+        $qrToken = trim($this->getPost('qr_token', ''));
+        if (!$deviceToken || !$qrToken) {
+            $this->json(
+                ['success' => false,
+                'message' => 'device_token dan qr_token wajib diisi'],
+                422,
+            );
+        }
+
+        // ── Validasi perangkat ──────────────────────────────────────────────
+        $device = $this->getValidDevice($deviceToken);
+        $this->enforceThrottleAndWindow($device);
+
+        // ── Lookup siswa by QR token ──────────────────────────────────────
         $siswa = $this->siswaModel->findByQrToken($qrToken);
         if (!$siswa) {
             $this->json([
@@ -266,29 +346,7 @@ class ScanPortalController extends Controller
             ], 422);
         }
 
-        // ── Tahun ajaran aktif ─────────────────────────────────────────────────
-        $tahunAjaran = $this->taModel->getAktif();
-        if (!$tahunAjaran) {
-            $this->json(['success' => false, 'message' => 'Tidak ada tahun ajaran aktif.'], 503);
-        }
-
-        $tahunAjaranId = (int) $tahunAjaran['id'];
-        $siswaId = (int) $siswa['id'];
-        $tanggal = date('Y-m-d');
-        // ── Ambil kelas siswa untuk tahun ajaran ini ───────────────────────────
-        $kelas = $this->siswaModel->getKelasAktif($siswaId, $tahunAjaranId);
-        if (!$kelas) {
-            $this->json([
-                'success' => false,
-                'code' => 'NO_KELAS',
-                'message' => ($siswa['nama_lengkap']
-                    ?? 'Siswa')
-                    . ' belum memiliki kelas untuk tahun ajaran ini.',
-            ], 422);
-        }
-
-        $kelasId = (int) $kelas['kelas_id'];
-        // ── Cek expiry kartu QR (jika aktif) ──────────────────────────────────
+        // ── Cek expiry kartu QR (hanya jalur QR — absen manual tidak butuh kartu) ──
         $settings = PengaturanModel::getCached();
         $expiryDays = (int) ($settings['qr_card_expiry'] ?? 0);
         if ($expiryDays > 0) {
@@ -309,7 +367,296 @@ class ScanPortalController extends Controller
             }
         }
 
-        // ── Cek duplikat check-in hari ini ─────────────────────────────────────
+        $this->processCheckIn($device, $siswa, false);
+    }
+
+    /**
+     * API: Check-in manual via nomor induk (NISN/NIS) — untuk siswa yang
+     * KEHILANGAN kartu QR.
+     * POST /api/scan-portal/check-in-manual
+     * Body JSON: { device_token, nomor_induk, confirm }
+     *
+     * Dua tahap:
+     *   1. confirm kosong → verifikasi identitas saja (preview, tidak mencatat)
+     *   2. confirm truthy → catat absensi (limit harian per perangkat berlaku)
+     *
+     * Keamanan:
+     *   - Hanya perangkat terdaftar & aktif (device_token) yang bisa memanggil.
+     *   - Setiap absen manual dicatat di audit log (ActivityLogger).
+     *   - Limit MANUAL_DAILY_LIMIT absen per perangkat per hari.
+     */
+    public function apiCheckInManual(): void
+    {
+        // ── Ambil input ─────────────────────────────────────────────────────────
+        $deviceToken = trim($this->getPost('device_token', ''));
+        $nomorInduk = trim($this->getPost('nomor_induk', ''));
+        $confirmVal = (string) $this->getPost('confirm', '');
+        $isConfirm = in_array($confirmVal, ['1', 'true', 'yes', 'on'], true);
+        if (!$deviceToken || !$nomorInduk) {
+            $this->json(
+                ['success' => false,
+                'message' => 'device_token dan nomor_induk wajib diisi'],
+                422,
+            );
+        }
+
+        if (!ctype_digit($nomorInduk)) {
+            $this->json(
+                ['success' => false,
+                'message' => 'Nomor induk hanya boleh berisi angka (NISN atau NIS).'],
+                422,
+            );
+        }
+
+        // ── Validasi perangkat ───────────────────────────────────────────────
+        $device = $this->getValidDevice($deviceToken);
+        $this->enforceThrottleAndWindow($device);
+
+        // ── Limit harian per perangkat (hanya saat penegasan absen) ───────────
+        if ($isConfirm) {
+            $totalHariIni = $this->deviceModel->getCountScanHariIni((int) $device['id']);
+            $isOverLimit = $totalHariIni >= self::MANUAL_DAILY_LIMIT;
+            if ($isOverLimit) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'MANUAL_LIMIT',
+                    'message' => 'Batas ' . self::MANUAL_DAILY_LIMIT
+                        . ' absen per perangkat per hari sudah tercapai. Hubungi admin.',
+                ], 429);
+            }
+        }
+
+        // ── Lookup siswa by nomor induk (NISN dulu, lalu NIS) ──────────────────
+        $siswa = $this->siswaModel->findByNomorInduk($nomorInduk);
+        if (!$siswa) {
+            $this->json([
+                'success' => false,
+                'code' => 'NOMOR_INVALID',
+                'message' => 'Siswa dengan nomor induk ' . $nomorInduk . ' tidak ditemukan.',
+            ], 404);
+        }
+
+        if (($siswa['status_siswa'] ?? '') !== 'aktif') {
+            $this->json([
+                'success' => false,
+                'code' => 'SISWA_INACTIVE',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' sudah tidak aktif sebagai siswa.',
+            ], 422);
+        }
+
+        // ── Tahap verifikasi: tampilkan identitas, belum mencatat apa pun ───────
+        if (!$isConfirm) {
+            $namaKelas = $this->getNamaKelasSiswa((int) $siswa['id']);
+            $this->json([
+                'success' => true,
+                'message' => 'Siswa ditemukan. Verifikasi identitas sebelum mencatat absen.',
+                'data' => [
+                    'preview' => true,
+                    'siswa' => [
+                        'id' => (int) $siswa['id'],
+                        'nama_lengkap' => $siswa['nama_lengkap'] ?? '',
+                        'nisn' => $siswa['nisn'] ?? '',
+                        'nis' => $siswa['nis'] ?? '',
+                        'foto' => $siswa['foto'] ?? null,
+                        'kelas' => $namaKelas,
+                    ],
+                ],
+            ]);
+        }
+
+        $this->processCheckIn($device, $siswa, true);
+    }
+
+    // ── HELPERS PRIVATE ────────────────────────────────────────────────────
+
+    /**
+     * Validasi device_token: harus dikenali dan aktif.
+     * Menghentikan eksekusi dengan response JSON 403 jika tidak valid.
+     *
+     * @return array Baris data scan_devices
+     */
+    private function getValidDevice(string $deviceToken): array
+    {
+        $device = $this->deviceModel->findByDeviceToken($deviceToken);
+        if (!$device) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali.'], 403);
+        }
+
+        if (!(bool) $device['is_active']) {
+            $this->json(
+                ['success' => false,
+                'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                403,
+            );
+        }
+
+        return $device;
+    }
+
+    /**
+     * Ambil nama kelas aktif siswa pada tahun ajaran berjalan (untuk preview).
+     */
+    private function getNamaKelasSiswa(int $siswaId): string
+    {
+        $tahunAjaran = $this->taModel->getAktif();
+        if (!$tahunAjaran) {
+            return '';
+        }
+
+        $kelas = $this->siswaModel->getKelasAktif($siswaId, (int) $tahunAjaran['id']);
+        return (string) ($kelas['nama_kelas'] ?? '');
+    }
+
+    /**
+     * Eksekusi alur check-in bersama untuk jalur QR dan jalur manual:
+     * tahun ajaran aktif → kelas siswa → cek duplikat → guru piket → simpan.
+     * Setiap cabang gagal menghentikan eksekusi dengan response JSON.
+     *
+     * @param array $device Baris scan_devices hasil validasi
+     * @param array $siswa  Data siswa (id, nama_lengkap, nisn, nis, foto)
+     * @param bool  $manual True jika via input manual nomor induk
+     */
+    /**
+     * Pengaman sebelum scan diproses: throttle + batas keterlambatan.
+     *
+     * 1. Throttle — maksimal 1 percobaan scan per detik per perangkat
+     *    (berlaku untuk scan QR maupun absen manual). Waktu percobaan
+     *    dicatat sebelum diproses, termasuk percobaan yang gagal.
+     *
+     * 2. Window scan per kategori perangkat:
+     *    - piket : dari jam mulai piket sampai jam pelajaran pertama
+     *      + N menit. Setelah itu ditolak dengan arahan ke ruang BK.
+     *    - bk    : dari jam pelajaran pertama + N menit sampai jam
+     *      selesai pelajaran terakhir + N menit (mencatat siswa
+     *      terlambat).
+     *    N = pengaturan scan_toleransi_menit (default 15). Hari tanpa
+     *    jadwal pelajaran (mis. Minggu) scan ditolak.
+     */
+    private function enforceThrottleAndWindow(array $device): void
+    {
+        $deviceId = (int) $device['id'];
+
+        // ── Throttle 1x per detik per perangkat ──
+        if ($this->deviceModel->isThrottled($deviceId, self::SCAN_MIN_INTERVAL_SEC)) {
+            $this->json([
+                'success' => false,
+                'code' => 'TOO_FAST',
+                'message' => 'Terlalu cepat. Tunggu 1 detik antar scan.',
+            ], 429);
+        }
+        $this->deviceModel->touchScanAttempt($deviceId);
+
+        // ── Window scan per kategori perangkat ──
+        $tahunAjaran = $this->taModel->getAktif();
+        if (!$tahunAjaran) {
+            return; // proses lanjut — penolakan tahun ajaran ditangani lain
+        }
+        $hari = JadwalPiketModel::getHariIndonesia();
+        $rentang = $this->jadwalModel->getRentangJamHari(
+            (int) $tahunAjaran['id'],
+            $hari,
+        );
+        if (empty($rentang['mulai']) || empty($rentang['selesai'])) {
+            $this->json([
+                'success' => false,
+                'code' => 'SCAN_CLOSED',
+                'message' => 'Tidak ada jadwal pelajaran hari ini ('
+                    . $hari . ') — scan ditolak.',
+            ], 403);
+        }
+
+        $menit = (int) (
+            $this->pengaturanModel->getValue(self::KEY_TOLERANSI_MENIT, '15')
+            ?? '15'
+        );
+        $pelajaranMulai = strtotime(date('Y-m-d') . ' ' . $rentang['mulai']);
+        $pelajaranSelesai = strtotime(date('Y-m-d') . ' ' . $rentang['selesai']);
+        $batasPiket = $pelajaranMulai + ($menit * 60);
+        $batasBk = $pelajaranSelesai + ($menit * 60);
+
+        // Jam mulai piket hari ini (bila ada jadwal piket terdaftar)
+        $piketMulai = null;
+        $piketHariIni = $this->piketModel->getPiketHariIni(
+            (int) $tahunAjaran['id'],
+        );
+        foreach ($piketHariIni as $piket) {
+            $jam = strtotime(date('Y-m-d') . ' ' . ($piket['jam_mulai'] ?? ''));
+            if ($jam !== false && ($piketMulai === null || $jam < $piketMulai)) {
+                $piketMulai = $jam;
+            }
+        }
+
+        $kategori = ($device['kategori'] ?? 'piket') === 'bk' ? 'bk' : 'piket';
+        $now = time();
+
+        if ($kategori === 'piket') {
+            // Window piket: [jam mulai piket, jam pelajaran pertama + N]
+            if ($piketMulai !== null && $now < $piketMulai) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_NOT_OPEN',
+                    'message' => 'Scan piket dibuka pukul '
+                        . date('H:i', $piketMulai) . '.',
+                ], 403);
+            }
+            if ($now > $batasPiket) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_LATE',
+                    'message' => 'Anda terlambat (lewat '
+                        . date('H:i', $batasPiket) . ') — silakan lapor'
+                        . ' ke ruang BK.',
+                ], 403);
+            }
+        } else {
+            // Window BK: [jam pelajaran pertama + N, jam pelajaran
+            // terakhir + N] — khusus mencatat siswa terlambat.
+            if ($now < $batasPiket) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_NOT_OPEN',
+                    'message' => 'Scan BK dibuka pukul '
+                        . date('H:i', $batasPiket) . '.',
+                ], 403);
+            }
+            if ($now > $batasBk) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_CLOSED',
+                    'message' => 'Waktu scan BK telah berakhir (batas '
+                        . date('H:i', $batasBk) . ').',
+                ], 403);
+            }
+        }
+    }
+
+    private function processCheckIn(array $device, array $siswa, bool $manual): void
+    {
+        // ── Tahun ajaran aktif ─────────────────────────────────────────────
+        $tahunAjaran = $this->taModel->getAktif();
+        if (!$tahunAjaran) {
+            $this->json(['success' => false, 'message' => 'Tidak ada tahun ajaran aktif.'], 503);
+        }
+
+        $tahunAjaranId = (int) $tahunAjaran['id'];
+        $siswaId = (int) $siswa['id'];
+        $tanggal = date('Y-m-d');
+        // ── Kelas siswa untuk tahun ajaran ini ──────────────────────────────
+        $kelas = $this->siswaModel->getKelasAktif($siswaId, $tahunAjaranId);
+        if (!$kelas) {
+            $this->json([
+                'success' => false,
+                'code' => 'NO_KELAS',
+                'message' => ($siswa['nama_lengkap']
+                    ?? 'Siswa')
+                    . ' belum memiliki kelas untuk tahun ajaran ini.',
+            ], 422);
+        }
+
+        $kelasId = (int) $kelas['kelas_id'];
+        // ── Cek duplikat check-in hari ini ───────────────────────────────────
         $existing = $this->absensiModel->getCheckInHariIni(
             $siswaId,
             $tanggal,
@@ -340,10 +687,13 @@ class ScanPortalController extends Controller
             ], 409);
         }
 
-        // ── Ambil guru piket hari ini ──────────────────────────────────────────
+        // ── Guru piket hari ini ─────────────────────────────────────────────
         $piketHariIni = $this->piketModel->getPiketHariIni($tahunAjaranId);
         $piketGuruId = !empty($piketHariIni) ? (int) $piketHariIni[0]['guru_id'] : null;
         // ── Simpan check-in ────────────────────────────────────────────────────
+        $keterangan = ($device['kategori'] ?? 'piket') === 'bk'
+            ? 'Scan QR BK (terlambat)'
+            : 'Scan QR Piket';
         $checkInId = $this->absensiModel->checkInByQr([
             'siswa_id' => $siswaId,
             'kelas_id' => $kelasId,
@@ -351,6 +701,7 @@ class ScanPortalController extends Controller
             'tanggal' => $tanggal,
             'scan_device_id' => (int) $device['id'],
             'piket_guru_id' => $piketGuruId,
+            'keterangan' => $keterangan,
         ]);
         if (!$checkInId) {
             $this->json(
@@ -360,14 +711,34 @@ class ScanPortalController extends Controller
             );
         }
 
-        // ── Catat penggunaan device ────────────────────────────────────────────
+        // ── Catat penggunaan device ────────────────────────────────────────
         $this->deviceModel->recordUsage((int) $device['id'], $_SERVER['REMOTE_ADDR'] ?? '');
-        // ── Response sukses ────────────────────────────────────────────────────
+        // ── Audit trail khusus absen manual (kartu QR hilang) ────────────────
+        if ($manual) {
+            ActivityLogger::log(
+                'create',
+                'absensi',
+                $checkInId,
+                null,
+                [
+                    'siswa_id' => $siswaId,
+                    'nisn' => $siswa['nisn'] ?? '',
+                    'nis' => $siswa['nis'] ?? '',
+                    'metode' => 'manual_nomor_induk',
+                    'scan_device_id' => (int) $device['id'],
+                    'scan_device_nama' => $device['nama_perangkat'] ?? '',
+                ],
+                'Absen manual via portal scan (kartu QR hilang)',
+            );
+        }
+
+        // ── Response sukses ─────────────────────────────────────────────────────
         $this->json([
             'success' => true,
             'message' => 'Check-in berhasil',
             'data' => [
                 'absensi_id' => $checkInId,
+                'manual' => $manual,
                 'siswa' => [
                     'id' => $siswaId,
                     'nama_lengkap' => $siswa['nama_lengkap'] ?? '',

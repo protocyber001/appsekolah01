@@ -30,6 +30,35 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         </ol>
     </div>
 
+    <!-- Pengaturan Portal Scan -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h6 class="mb-0">⚙️ Pengaturan Portal Scan</h6>
+        </div>
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-sm-6 col-md-4">
+                    <label for="inp-toleransi" class="form-label small fw-semibold mb-1">
+                        Toleransi keterlambatan (menit)
+                    </label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="480" id="inp-toleransi"
+                               class="form-control" value="<?= (int) $toleransiMenit; ?>">
+                        <button class="btn btn-primary" id="btn-toleransi">Simpan</button>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-8">
+                    <div class="form-text small mb-0">
+                        Jendela scan mengikuti jadwal pelajaran hari ini: <strong>🏫 Piket</strong> dibuka sejak jam
+                        mulai piket sampai pelajaran pertama + N menit; <strong>🏥 BK</strong> dibuka pelajaran pertama + N
+                        menit sampai pelajaran terakhir + N menit. Hari tanpa jadwal pelajaran scan ditolak.
+                        Maksimal <strong>1 scan per detik</strong> per perangkat.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Tabel perangkat -->
     <div class="card shadow">
         <div class="card-header bg-primary text-white">
@@ -52,6 +81,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <th>Status</th>
                                 <th>Penggunaan Terakhir</th>
                                 <th>Didaftarkan Oleh</th>
+                                <th>Pemegang</th>
                                 <th>Catatan</th>
                                 <th class="text-center">Aksi</th>
                             </tr>
@@ -62,6 +92,12 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <td><?= $i + 1; ?></td>
                                 <td>
                                     <strong><?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES); ?></strong>
+                                    <?php $kat = ($p['kategori'] ?? 'piket') === 'bk' ? 'bk' : 'piket'; ?>
+                                    <?php if ($kat === 'bk') : ?>
+                                        <br><span class="badge bg-info text-dark">🏥 BK</span>
+                                    <?php else : ?>
+                                        <br><span class="badge bg-primary">🏫 Piket</span>
+                                    <?php endif; ?>
                                     <?php if (!(bool) $p['is_active'] && !empty($p['pairing_token'])) : ?>
                                         <?php if (strtotime($p['pairing_expires_at']) > time()) : ?>
                                             <br><small class="text-warning">⏳ Menunggu pairing</small>
@@ -80,6 +116,15 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                     <?= $p['last_used_at'] ? date('d/m/Y H:i', strtotime($p['last_used_at'])) : '—'; ?>
                                 </td>
                                 <td class="small"><?= htmlspecialchars($p['registered_by_name'] ?? '—', ENT_QUOTES); ?></td>
+                                <td class="small">
+                                    <?php if (!empty($p['pemegang'])) : ?>
+                                        <span class="badge bg-light text-dark border">
+                                            👤 <?= htmlspecialchars($p['pemegang'], ENT_QUOTES); ?>
+                                        </span>
+                                    <?php else : ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES); ?></td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
@@ -127,6 +172,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                            placeholder="cth: HP Piket Depan, Tablet Lobby"
                            maxlength="100">
                     <div class="form-text">Nama ini akan muncul di log absensi.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Pemegang (opsional)</label>
+                    <input type="text" class="form-control" id="inp-pemegang"
+                           placeholder="cth: Budi Santoso — Piket Gedung Depan"
+                           maxlength="100">
+                    <div class="form-text">Nama petugas yang ditetapkan memegang HP ini.
+                           Tampil di banner portal scan.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Catatan (opsional)</label>

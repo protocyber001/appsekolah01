@@ -138,6 +138,39 @@ class SiswaModel extends Model
     }
 
     /**
+     * Cari siswa berdasarkan nomor induk (NISN atau NIS) untuk absen manual
+     * di portal scan (kasus kartu QR hilang).
+     *
+     * Konsisten dengan findByQrToken: join users untuk nama_lengkap,
+     * filter soft-delete siswa & user, dan hanya siswa yang datanya valid.
+     *
+     * @param string $nomorInduk NISN atau NIS (hanya digit)
+     *
+     * @return array|false
+     */
+    public function findByNomorInduk(string $nomorInduk): array|false
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT
+                s.id,
+                s.nisn,
+                s.nis,
+                s.foto,
+                s.status           AS status_siswa,
+                u.nama_lengkap,
+                u.id               AS user_id
+            FROM siswa s
+            INNER JOIN users u ON s.user_id = u.id
+            WHERE (s.nisn = :nomor OR s.nis = :nomor)
+              AND s.deleted_at IS NULL
+              AND u.deleted_at IS NULL
+            LIMIT 1
+        ');
+        $stmt->execute([':nomor' => $nomorInduk]);
+        return $stmt->fetch() ?: false;
+    }
+
+    /**
      * Cek apakah email sudah terdaftar di tabel users
      *
      * @param string $email Email yang akan dicek

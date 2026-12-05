@@ -49,6 +49,20 @@ Router::add('GET', '/api/scan-portal/status', 'ScanPortalController', 'apiStatus
 Router::add('POST', '/api/scan-portal/check-in', 'ScanPortalController', 'apiCheckIn', []);
 Router::add(
     'POST',
+    '/api/scan-portal/check-in-manual',
+    'ScanPortalController',
+    'apiCheckInManual',
+    [],
+);
+Router::add(
+    'POST',
+    '/api/scan-portal/verify-pin',
+    'ScanPortalController',
+    'apiVerifyPin',
+    [],
+);
+Router::add(
+    'POST',
     '/api/scan-portal/pairing-manual',
     'ScanPortalController',
     'apiPairingManual',
@@ -95,6 +109,34 @@ Router::add(
     '/absensi/perangkat-scan/{id}/refresh',
     'ScanDeviceController',
     'regeneratePairing',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/{id}/pemegang',
+    'ScanDeviceController',
+    'setPemegang',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/{id}/pin',
+    'ScanDeviceController',
+    'setPin',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/{id}/kategori',
+    'ScanDeviceController',
+    'setKategori',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/pengaturan',
+    'ScanDeviceController',
+    'simpanPengaturan',
     ['auth', 'role:admin'],
 );
 Router::add(
@@ -817,6 +859,13 @@ Router::add('GET', '/api/jadwal/{id}', 'JadwalController', 'apiShow', ['auth']);
 Router::add('POST', '/api/jadwal/check-benturan', 'JadwalController', 'apiBenturan', ['auth']);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
+Router::add(
+    'GET',
+    '/activity-log/stats',
+    'ActivityLogController',
+    'stats',
+    ['auth', 'role:admin'],
+);
 Router::add('GET', '/activity-log/{id}', 'ActivityLogController', 'show', ['auth', 'role:admin']);
 Router::add(
     'GET',
@@ -1584,6 +1633,40 @@ Router::add(
     'delete',
     ['auth', 'role:admin'],
 );
+
+// ─── SISTEM: Backup Data Aplikasi (Master, Absensi/QR, E-Learning, SPP, User) ───
+Router::add('GET', '/backup', 'BackupController', 'index', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/backup/database',
+    'BackupController',
+    'exportDatabase',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/backup/files',
+    'BackupController',
+    'exportFiles',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'GET',
+    '/backup/download/{file}',
+    'BackupController',
+    'download',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/backup/{file}/hapus',
+    'BackupController',
+    'delete',
+    ['auth', 'role:admin'],
+);
+
+// ─── SISTEM: Informasi Konfigurasi Server & Struktur Web (Admin only) ──────────
+Router::add('GET', '/sistem/info', 'SistemInfoController', 'index', ['auth', 'role:admin']);
 
 // ── PPDB ADMIN: Daftar Calon Siswa (Admin + Panitia PPDB) ────────────────────────
 Router::add(
