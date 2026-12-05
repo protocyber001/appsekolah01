@@ -53,6 +53,7 @@ const PerangkatScanModule = {
             ?.addEventListener('click', () => {
                 document.getElementById('inp-nama').value    = '';
                 document.getElementById('inp-catatan').value = '';
+                document.getElementById('inp-pemegang').value = '';
                 new bootstrap.Modal(document.getElementById('modal-tambah')).show();
             });
 
@@ -80,8 +81,9 @@ const PerangkatScanModule = {
     },
 
     async _storeTambah() {
-        const nama    = document.getElementById('inp-nama')?.value.trim();
-        const catatan = document.getElementById('inp-catatan')?.value.trim();
+        const nama     = document.getElementById('inp-nama')?.value.trim();
+        const catatan  = document.getElementById('inp-catatan')?.value.trim();
+        const pemegang = document.getElementById('inp-pemegang')?.value.trim() || '';
 
         if (!nama) {
             alert('Nama perangkat wajib diisi.');
@@ -97,6 +99,7 @@ const PerangkatScanModule = {
             const json = await Api.post('/absensi/perangkat-scan/tambah', {
                 nama_perangkat: nama,
                 catatan,
+                pemegang,
             });
 
             if (!json.success) {
@@ -204,6 +207,69 @@ const PerangkatScanModule = {
 
         document.getElementById('btn-konfirmasi-hapus')
             ?.addEventListener('click', () => this._hapusShow(id));
+
+        // Pemegang & PIN
+        document.getElementById('btn-simpan-pemegang')
+            ?.addEventListener('click', () => this._simpanPemegang(id));
+        document.getElementById('btn-set-pin')
+            ?.addEventListener('click', () => this._simpanPin(id, 'set'));
+        document.getElementById('btn-hapus-pin')
+            ?.addEventListener('click', () => this._simpanPin(id, 'hapus'));
+    },
+
+    async _simpanPemegang(id) {
+        const input = document.getElementById('inp-pemegang-show');
+        const btn   = document.getElementById('btn-simpan-pemegang');
+        const pemegang = (input?.value || '').trim();
+
+        if (btn) btn.disabled = true;
+        try {
+            const json = await Api.post(`/absensi/perangkat-scan/${id}/pemegang`, {
+                pemegang,
+            });
+            if (!json.success) {
+                alert('Gagal: ' + (json.message || 'Terjadi kesalahan.'));
+                return;
+            }
+            alert(json.message || 'Pemegang diperbarui.');
+            location.reload();
+        } catch (_e) {
+            alert('Koneksi gagal. Coba lagi.');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    },
+
+    async _simpanPin(id, mode) {
+        const input = document.getElementById('inp-pin-show');
+        const btnId = (mode === 'hapus') ? 'btn-hapus-pin' : 'btn-set-pin';
+        const btn   = document.getElementById(btnId);
+        const pin   = (input?.value || '').trim();
+
+        if (mode === 'set' && pin !== '' && !/^[0-9]{4,8}$/.test(pin)) {
+            alert('PIN harus 4-8 digit angka.');
+            return;
+        }
+        if (mode === 'hapus' && !confirm('Hapus PIN? Portal bisa dibuka tanpa PIN.')) {
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+        try {
+            const json = await Api.post(`/absensi/perangkat-scan/${id}/pin`, {
+                pin: (mode === 'hapus') ? '' : pin,
+            });
+            if (!json.success) {
+                alert('Gagal: ' + (json.message || 'Terjadi kesalahan.'));
+                return;
+            }
+            alert(json.message || 'PIN diperbarui.');
+            location.reload();
+        } catch (_e) {
+            alert('Koneksi gagal. Coba lagi.');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     },
 
     async _toggleActiveShow(id) {

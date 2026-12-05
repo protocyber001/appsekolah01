@@ -160,6 +160,8 @@ class ScanPortalController extends Controller
                     'id' => (int) $device['id'],
                     'nama_perangkat' => $device['nama_perangkat'],
                     'last_used_at' => $device['last_used_at'] ?? null,
+                    'pemegang' => $device['pemegang'] ?? null,
+                    'pin_required' => !empty($device['pin_hash']),
                 ],
                 'tahun_ajaran' => [
                     'id' => $tahunAjaranId,
@@ -222,10 +224,69 @@ class ScanPortalController extends Controller
     }
 
     /**
-     * API: Check-in siswa via scan QR.
-     * POST /api/scan-portal/check-in
-     * Body JSON: { device_token, qr_token }
+     * API: Verifikasi PIN perangkat sebelum portal scan aktif.
+     * POST /api/scan-portal/verify-pin
+     * Body JSON: { device_token, pin }
+     *
+     * Perangkat tanpa PIN selalu lolos. PIN salah = delay 1 detik
+     * (menghambat brute force) + tercatat di audit log.
      */
+    public function apiVerifyPin(): void
+    {
+        $deviceToken = trim($this->getPost('device_token', ''));
+        $pin = trim((string) $this->getPost('pin', ''));
+        if (!$deviceToken || !$pin) {
+            $this->json(
+                ['success' => false,
+                'message' => 'device_token dan pin wajib diisi'],
+                422,
+            );
+        }
+
+        $device = $this->deviceModel->findByDeviceToken($deviceToken);
+        if (!$device) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak dikenali.'], 403);
+        }
+
+        if (!(bool) $device['is_active']) {
+            $this->json(
+                ['success' => false,
+                'message' => 'Perangkat ini dinonaktifkan oleh admin.'],
+                403,
+            );
+        }
+
+        $isValid = $this->deviceModel->verifyPin((int) $device['id'], $pin);
+        if (!$isValid) {
+            // Delay kecil untuk menghambat percobaan brute force PIN
+            sleep(1);
+            ActivityLogger::log(
+                'pin_failed',
+                'absensi',
+                (int) $device['id'],
+                null,
+                [
+                    'scan_device_id' => (int) $device['id'],
+                    'scan_device_nama' => $device['nama_perangkat'] ?? '',
+                ],
+                'PIN salah saat membuka portal scan',
+            );
+            $this->json(['success' => false, 'message' => 'PIN salah. Coba lagi.'], 401);
+        }
+
+        $this->json([
+            'success' => true,
+            'message' => 'PIN benar. Portal siap digunakan.',
+            'data' => [
+                'device' => [
+                    'id' => (int) $device['id'],
+                    'nama_perangkat' => $device['nama_perangkat'] ?? '',
+                    'pemegang' => $device['pemegang'] ?? null,
+                ],
+            ],
+        ]);
+    }
+
     /**
      * API: Check-in siswa via scan QR.
      * POST /api/scan-portal/check-in

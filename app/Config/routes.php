@@ -54,6 +54,13 @@ Router::add(
 );
 Router::add(
     'POST',
+    '/api/scan-portal/verify-pin',
+    'ScanPortalController',
+    'apiVerifyPin',
+    [],
+);
+Router::add(
+    'POST',
     '/api/scan-portal/pairing-manual',
     'ScanPortalController',
     'apiPairingManual',
@@ -100,6 +107,20 @@ Router::add(
     '/absensi/perangkat-scan/{id}/refresh',
     'ScanDeviceController',
     'regeneratePairing',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/{id}/pemegang',
+    'ScanDeviceController',
+    'setPemegang',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/absensi/perangkat-scan/{id}/pin',
+    'ScanDeviceController',
+    'setPin',
     ['auth', 'role:admin'],
 );
 Router::add(

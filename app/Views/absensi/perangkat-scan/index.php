@@ -52,6 +52,7 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <th>Status</th>
                                 <th>Penggunaan Terakhir</th>
                                 <th>Didaftarkan Oleh</th>
+                                <th>Pemegang</th>
                                 <th>Catatan</th>
                                 <th class="text-center">Aksi</th>
                             </tr>
@@ -80,6 +81,15 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                     <?= $p['last_used_at'] ? date('d/m/Y H:i', strtotime($p['last_used_at'])) : '—'; ?>
                                 </td>
                                 <td class="small"><?= htmlspecialchars($p['registered_by_name'] ?? '—', ENT_QUOTES); ?></td>
+                                <td class="small">
+                                    <?php if (!empty($p['pemegang'])) : ?>
+                                        <span class="badge bg-light text-dark border">
+                                            👤 <?= htmlspecialchars($p['pemegang'], ENT_QUOTES); ?>
+                                        </span>
+                                    <?php else : ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="small text-muted"><?= htmlspecialchars($p['catatan'] ?? '—', ENT_QUOTES); ?></td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
@@ -127,6 +137,14 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                            placeholder="cth: HP Piket Depan, Tablet Lobby"
                            maxlength="100">
                     <div class="form-text">Nama ini akan muncul di log absensi.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Pemegang (opsional)</label>
+                    <input type="text" class="form-control" id="inp-pemegang"
+                           placeholder="cth: Budi Santoso — Piket Gedung Depan"
+                           maxlength="100">
+                    <div class="form-text">Nama petugas yang ditetapkan memegang HP ini.
+                           Tampil di banner portal scan.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Catatan (opsional)</label>

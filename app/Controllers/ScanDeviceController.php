@@ -56,12 +56,13 @@ class ScanDeviceController extends Controller
         $this->validateCsrf();
         $nama = trim($this->getPost('nama_perangkat', ''));
         $catatan = trim($this->getPost('catatan', ''));
+        $pemegang = trim($this->getPost('pemegang', ''));
         if (!$nama) {
             $this->json(['success' => false, 'message' => 'Nama perangkat wajib diisi'], 422);
         }
 
         $userId = (int) ($_SESSION['user']['id'] ?? 0);
-        $result = $this->model->createDevice($nama, $userId, $catatan);
+        $result = $this->model->createDevice($nama, $userId, $catatan, $pemegang);
         // Susun URL pairing yang akan di-encode ke QR
         $pairingUrl = url('/scan-portal/pairing/' . $result['pairing_token']);
         $this->json([
@@ -188,6 +189,83 @@ class ScanDeviceController extends Controller
                 'pairing_url' => $pairingUrl,
             ],
         ]);
+    }
+
+    // ── PEMEGANG & PIN ────────────────────────────────────────────────
+
+    /**
+     * Set / hapus nama pemegang perangkat.
+     * POST /absensi/perangkat-scan/{id}/pemegang
+     * Body: { pemegang } — kosong berarti hapus pemegang.
+     */
+    public function setPemegang(int $id): void
+    {
+        $this->validateCsrf();
+        $perangkat = $this->model->findById($id);
+        if (!$perangkat) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak ditemukan.'], 404);
+        }
+
+        $pemegang = trim($this->getPost('pemegang', ''));
+        if (mb_strlen($pemegang) > 100) {
+            $this->json(
+                ['success' => false, 'message' => 'Nama pemegang maksimal 100 karakter.'],
+                422,
+            );
+        }
+
+        $ok = $this->model->updatePemegang($id, $pemegang);
+        $this->json([
+            'success' => $ok,
+            'message' => $ok
+                ? ($pemegang !== '' ? 'Pemegang diperbarui.' : 'Pemegang dihapus.')
+                : 'Gagal memperbarui pemegang.',
+        ], $ok ? 200 : 500);
+    }
+
+    /**
+     * Set / hapus PIN perangkat.
+     * POST /absensi/perangkat-scan/{id}/pin
+     * Body: { pin } — 4-8 digit; kosong berarti hapus PIN.
+     *
+     * PIN disimpan sebagai hash (password_hash), tidak pernah plain-text.
+     * PIN diminta petugas saat membuka portal scan di HP terdaftar.
+     */
+    public function setPin(int $id): void
+    {
+        $this->validateCsrf();
+        $perangkat = $this->model->findById($id);
+        if (!$perangkat) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak ditemukan.'], 404);
+        }
+
+        $pin = trim((string) $this->getPost('pin', ''));
+        if ($pin === '') {
+            // Hapus PIN
+            $ok = $this->model->setPinHash($id, null);
+            $this->json([
+                'success' => $ok,
+                'message' => $ok
+                    ? 'PIN dihapus — portal bisa dibuka tanpa PIN.'
+                    : 'Gagal menghapus PIN.',
+            ], $ok ? 200 : 500);
+        }
+
+        $isValidPin = preg_match('/^[0-9]{4,8}$/', $pin) === 1;
+        if (!$isValidPin) {
+            $this->json(
+                ['success' => false, 'message' => 'PIN harus 4-8 digit angka.'],
+                422,
+            );
+        }
+
+        $ok = $this->model->setPinHash($id, password_hash($pin, PASSWORD_DEFAULT));
+        $this->json([
+            'success' => $ok,
+            'message' => $ok
+                ? 'PIN tersimpan — petugas wajib PIN saat buka portal.'
+                : 'Gagal menyimpan PIN.',
+        ], $ok ? 200 : 500);
     }
 
     // ── API INDEX ─────────────────────────────────────────────────────────────

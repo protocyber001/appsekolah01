@@ -559,6 +559,27 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
 
 </div><!-- #screen-scanner -->
 
+<!-- ═════════ PIN VERIFY (jika perangkat terproteksi PIN) ═════════ -->
+<div id="screen-pin" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:24px; gap:16px; text-align:center;">
+    <div style="font-size:64px;">🔒</div>
+    <h2 style="font-size:1.25rem; font-weight:700; color:#fff;">Masukkan PIN Perangkat</h2>
+    <p style="color:var(--muted); font-size:0.85rem; max-width:300px;">
+        Perangkat ini dilindungi PIN. Masukkan PIN yang diberikan admin
+        untuk mengaktifkan portal scan.
+    </p>
+    <div id="pin-device-label" style="color:var(--accent); font-weight:600; font-size:0.85rem;"></div>
+    <form id="form-pin" style="display:flex; flex-direction:column; gap:12px; width:100%; max-width:280px;">
+        <input type="password" id="input-pin" inputmode="numeric" maxlength="8"
+               placeholder="PIN 4-8 digit" autocomplete="off"
+               style="padding:14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:#fff; font-size:1.4rem; text-align:center; letter-spacing:8px;">
+        <button type="submit" id="btn-pin-submit"
+                style="padding:12px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:0.95rem; font-weight:700; cursor:pointer;">
+            🔓 Buka Portal
+        </button>
+    </form>
+    <div id="pin-error" style="display:none; color:#ff8a80; font-size:0.82rem; font-weight:600;"></div>
+</div>
+
 <!-- Toast box -->
 <div id="toast-box"></div>
 
