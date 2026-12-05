@@ -153,9 +153,20 @@ foreach ($bulanList as $idx => $namaBulan) :
                         <small class="text-muted">(Semua Kelas)</small>
                     <?php endif; ?>
                 </h5>
-                <button type="button" class="btn btn-sm btn-success" id="btn-export">
-                    📥 Export (Coming Soon)
-                </button>
+                <?php
+                $exportQuery = http_build_query([
+                    'tahun_ajaran_id' => $filter['tahun_ajaran_id'],
+                    'kelas_id' => $filter['kelas_id'],
+                    'tipe' => $filter['tipe'],
+                    'bulan' => $filter['tipe'] === 'bulanan' ? $filter['bulan'] : null,
+                    'tahun' => $filter['tahun'],
+                ]);
+                $exportUrl = url('/absensi/rekap') . '?' . $exportQuery;
+                ?>
+                <div class="btn-group btn-group-sm">
+                    <a href="<?= $exportUrl; ?>&format=pdf" class="btn btn-success">📄 PDF</a>
+                    <a href="<?= $exportUrl; ?>&format=excel" class="btn btn-outline-success">📊 Excel</a>
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">

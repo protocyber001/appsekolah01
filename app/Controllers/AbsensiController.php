@@ -308,6 +308,8 @@ class AbsensiController extends Controller
         // Otomatis ke tahun saat ini (2026)
         $tipe = $this->getQuery('tipe', 'bulanan');
         // harian, bulanan, semester
+        $format = $this->getQuery('format', '');
+        // '' (view), 'pdf', 'excel'
 
         // Ambil daftar kelas
         $kelasList = [];
@@ -344,6 +346,19 @@ class AbsensiController extends Controller
             }
         }
 
+        // Export PDF/Excel rekap absensi (download lalu exit di dalam helper)
+        if ($format !== '' && !empty($rekapData)) {
+            $this->exportRekap(
+                $format,
+                $rekapData,
+                $tipe,
+                $bulan,
+                $tahun,
+                $tahunAjaranSelected,
+                $kelasSelected,
+            );
+        }
+
         $this->view('absensi/rekap', [
             'title' => 'Rekap Absensi',
             'kelas' => $kelasList,
@@ -364,6 +379,132 @@ class AbsensiController extends Controller
                 ['label' => 'Rekap Absensi', 'url' => null],
             ],
         ], ['absensi']);
+    }
+
+    /**
+     * Export rekap absensi ke PDF atau Excel.
+     * Route: GET /absensi/rekap?...&format=pdf|excel
+     *
+     * @param array<int, array<string, mixed>> $rekapData
+     * @param array<string, mixed>|null $tahunAjaran
+     * @param array<string, mixed>|null $kelas
+     */
+    private function exportRekap(
+        string $format,
+        array $rekapData,
+        string $tipe,
+        int $bulan,
+        int $tahun,
+        ?array $tahunAjaran,
+        ?array $kelas
+    ): void {
+        $bulanList = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+
+        if ($tipe === 'semester') {
+            $periode = 'Semester '
+                . ($tahunAjaran['semester'] ?? '') . ' — '
+                . ($tahunAjaran['tahun'] ?? '');
+        } else {
+            $namaBulan = $bulanList[$bulan - 1] ?? (string) $bulan;
+            $periode = $namaBulan . ' ' . $tahun;
+        }
+
+        $namaKelas = $kelas['nama_kelas'] ?? '-';
+        $judul = 'Rekap Absensi '
+            . ucfirst($tipe)
+            . ' — Kelas ' . $namaKelas
+            . ' (' . $periode . ')';
+
+        // Susun baris data + baris TOTAL
+        $headers = [
+            'No', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total Hari', '% Kehadiran',
+        ];
+        $rows = [];
+        $sum = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alpa' => 0, 'hari' => 0];
+        $no = 1;
+        foreach ($rekapData as $r) {
+            $totalHari = (int) $r['total_hari'];
+            $persen = $totalHari > 0 ? round(((int) $r['hadir'] / $totalHari) * 100, 1) : 0;
+            $rows[] = [
+                $no++,
+                (string) ($r['nama_lengkap'] ?? ''),
+                (int) $r['hadir'],
+                (int) $r['sakit'],
+                (int) $r['izin'],
+                (int) $r['alpa'],
+                $totalHari,
+                $persen . '%',
+            ];
+            $sum['hadir'] += (int) $r['hadir'];
+            $sum['sakit'] += (int) $r['sakit'];
+            $sum['izin'] += (int) $r['izin'];
+            $sum['alpa'] += (int) $r['alpa'];
+            $sum['hari'] += $totalHari;
+        }
+        $rows[] = [
+            '', 'TOTAL', $sum['hadir'], $sum['sakit'], $sum['izin'], $sum['alpa'], $sum['hari'], '',
+        ];
+
+        // Meta laporan: nama & alamat sekolah dari Pengaturan (fallback APP_NAME)
+        $pengaturanModel = new PengaturanModel();
+        $appName = APP_NAME ?? 'Sekolah';
+        $meta = [
+            'sekolah' => $pengaturanModel->getValue('nama_sekolah') ?: $appName,
+            'alamat' => $pengaturanModel->getValue('alamat_sekolah')
+                ?: 'Jl. Pendidikan No. 123',
+            'judul' => $judul,
+            'dicetak_oleh' => $this->authUser()['nama_lengkap'] ?? 'Admin',
+            'tanggal_cetak' => date('d F Y H:i'),
+            'tahun' => $periode,
+        ];
+
+        $fileBase = 'rekap-absensi-' . $tipe . '-' . date('Ymd');
+
+        if ($format === 'pdf') {
+            $theadHtml = '<tr>';
+            foreach ($headers as $h) {
+                $theadHtml .= '<th style="border: 1px solid #444; padding: 4px;'
+                    . ' background-color: #eeeeee; text-align: center;">'
+                    . htmlspecialchars($h, ENT_QUOTES) . '</th>';
+            }
+            $theadHtml .= '</tr>';
+
+            $tbodyHtml = '';
+            foreach ($rows as $row) {
+                $weight = ($row[1] === 'TOTAL') ? 'font-weight: bold;' : '';
+                $tbodyHtml .= '<tr>';
+                foreach ($row as $i => $cell) {
+                    $align = ($i === 1) ? 'left' : 'center';
+                    $tbodyHtml .= '<td style="border: 1px solid #444; padding: 4px;'
+                        . $weight . ' text-align: ' . $align . ';">'
+                        . htmlspecialchars((string) $cell, ENT_QUOTES) . '</td>';
+                }
+                $tbodyHtml .= '</tr>';
+            }
+
+            $tableHtml = '<table cellpadding="0" cellspacing="0" width="100%"'
+                . ' style="border-collapse: collapse; font-size: 10px;">'
+                . '<thead>' . $theadHtml . '</thead><tbody>' . $tbodyHtml . '</tbody></table>';
+
+            $html = PdfHelper::buildTemplate($judul, $tableHtml, $meta);
+            PdfHelper::download($html, $fileBase);
+        }
+
+        if ($format === 'excel') {
+            ExcelHelper::download(
+                $headers,
+                $rows,
+                $fileBase,
+                $judul,
+                $meta,
+            );
+        }
+
+        // Format tidak dikenal atau data kosong: kembali ke halaman rekap
+        $this->redirect('/absensi/rekap');
     }
 
     /**

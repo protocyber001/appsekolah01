@@ -236,6 +236,21 @@ const JadwalModule = {
                 btnConfirm.addEventListener('click', () => this.confirmDuplikat());
             }
         }
+
+        // Klik kotak jadwal di grid -> popup detail
+        document.addEventListener('click', (e) => {
+            const item = e.target.closest('.jadwal-item-google');
+            if (item) {
+                this.showDetailPopup(item.dataset);
+                return;
+            }
+            // Klik overlay/tombol tutup -> hilangkan popup
+            if (e.target.closest('#jadwal-detail-close')
+                || e.target.id === 'jadwal-detail-overlay') {
+                const overlay = document.getElementById('jadwal-detail-overlay');
+                if (overlay) overlay.remove();
+            }
+        });
     },
 
     // ── VIEW SWITCHING ───────────────────────────────────────────────────────
@@ -861,6 +876,58 @@ const JadwalModule = {
         
         // Setup drag-and-drop untuk events
         this.setupGridDragListeners();
+    },
+
+    /**
+     * Tampilkan popup detail jadwal saat kotak mapel diklik.
+     * Data diambil dari attribute data-* elemen kotak.
+     */
+    showDetailPopup(data) {
+        // Hindari popup ganda
+        const existing = document.getElementById('jadwal-detail-overlay');
+        if (existing) existing.remove();
+
+        const jamMulai = String(data.jamMulai || data['jam-mulai'] || '').substring(0, 5);
+        const jamSelesai = String(data.jamSelesai || data['jam-selesai'] || '').substring(0, 5);
+        const esc = (s) => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const overlay = document.createElement('div');
+        overlay.id = 'jadwal-detail-overlay';
+        overlay.innerHTML = `
+            <div id="jadwal-detail-popup">
+                <div style="display: flex; justify-content: space-between;
+                     align-items: center; margin-bottom: 0.75rem;">
+                    <h5 style="margin: 0; font-size: 1.05rem; color: #1e88e5;">
+                        📅 Detail Jadwal
+                    </h5>
+                    <button type="button" id="jadwal-detail-close"
+                            style="background: none; border: none; font-size: 1.25rem;
+                             cursor: pointer; color: #64748b; line-height: 1;">&times;</button>
+                </div>
+                <div class="jd-row">
+                    <span class="jd-label">Hari</span>
+                    <span class="jd-value">${esc(data.hari)}</span>
+                </div>
+                <div class="jd-row">
+                    <span class="jd-label">Waktu</span>
+                    <span class="jd-value">${esc(jamMulai)} - ${esc(jamSelesai)}</span>
+                </div>
+                <div class="jd-row">
+                    <span class="jd-label">Kelas</span>
+                    <span class="jd-value">${esc(data.kelas)}</span>
+                </div>
+                <div class="jd-row">
+                    <span class="jd-label">Mata Pelajaran</span>
+                    <span class="jd-value">${esc(data.mapel)}</span>
+                </div>
+                <div class="jd-row">
+                    <span class="jd-label">Guru</span>
+                    <span class="jd-value">${esc(data.guru)}</span>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
     },
 
     /**
