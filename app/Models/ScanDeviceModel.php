@@ -231,6 +231,22 @@ class ScanDeviceModel extends Model
     }
 
     /**
+     * Set kategori perangkat ('piket' atau 'bk').
+     * Menentukan window waktu scan perangkat tersebut.
+     */
+    public function updateKategori(int $id, string $kategori): bool
+    {
+        if (!in_array($kategori, ['piket', 'bk'], true)) {
+            return false;
+        }
+        $stmt = $this->pdo->prepare(
+            'UPDATE scan_devices SET kategori = :kategori, updated_at = NOW()'
+            . ' WHERE id = :id AND deleted_at IS NULL'
+        );
+        return $stmt->execute([':kategori' => $kategori, ':id' => $id]);
+    }
+
+    /**
      * Set / hapus hash PIN perangkat (null = hapus PIN).
      */
     public function setPinHash(int $id, ?string $pinHash): bool

@@ -319,6 +319,41 @@ class ScanDeviceController extends Controller
         ], $ok ? 200 : 500);
     }
 
+    /**
+     * Set kategori perangkat ('piket' atau 'bk').
+     * POST /absensi/perangkat-scan/{id}/kategori
+     * Body: { kategori }
+     *
+     * Menentukan window waktu scan perangkat:
+     * - piket : dari jam mulai piket sampai jam pelajaran pertama + N menit
+     * - bk    : dari jam pelajaran pertama + N menit sampai jam pelajaran
+     *           terakhir + N menit (mencatat siswa terlambat)
+     */
+    public function setKategori(int $id): void
+    {
+        $this->validateCsrf();
+        $perangkat = $this->model->findById($id);
+        if (!$perangkat) {
+            $this->json(['success' => false, 'message' => 'Perangkat tidak ditemukan.'], 404);
+        }
+
+        $kategori = trim((string) $this->getPost('kategori', 'piket'));
+        if (!in_array($kategori, ['piket', 'bk'], true)) {
+            $this->json(
+                ['success' => false, 'message' => 'Kategori tidak valid.'],
+                422,
+            );
+        }
+
+        $ok = $this->model->updateKategori($id, $kategori);
+        $this->json([
+            'success' => $ok,
+            'message' => $ok
+                ? 'Kategori diubah menjadi ' . strtoupper($kategori) . '.'
+                : 'Gagal mengubah kategori.',
+        ], $ok ? 200 : 500);
+    }
+
     // ── API INDEX ─────────────────────────────────────────────────────────────
 
     /**

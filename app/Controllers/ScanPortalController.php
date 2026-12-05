@@ -39,6 +39,7 @@ class ScanPortalController extends Controller
     private SiswaModel $siswaModel;
     private TahunAjaranModel $taModel;
     private PengaturanModel $pengaturanModel;
+    private JadwalModel $jadwalModel;
 
     /**
      * Batas absen manual (nomor induk) per perangkat per hari.
@@ -66,6 +67,7 @@ class ScanPortalController extends Controller
         $this->siswaModel = new SiswaModel();
         $this->taModel = new TahunAjaranModel();
         $this->pengaturanModel = new PengaturanModel();
+        $this->jadwalModel = new JadwalModel();
     }
 
     // ── VIEWS ─────────────────────────────────────────────────────────────────
@@ -523,9 +525,14 @@ class ScanPortalController extends Controller
      *    (berlaku untuk scan QR maupun absen manual). Waktu percobaan
      *    dicatat sebelum diproses, termasuk percobaan yang gagal.
      *
-     * 2. Batas keterlambatan — scan ditolak jika melewati jam_selesai
-     *    piket hari ini + N menit (pengaturan scan_toleransi_menit,
-     *    default 15). Hari tanpa jadwal piket tidak dibatasi.
+     * 2. Window scan per kategori perangkat:
+     *    - piket : dari jam mulai piket sampai jam pelajaran pertama
+     *      + N menit. Setelah itu ditolak dengan arahan ke ruang BK.
+     *    - bk    : dari jam pelajaran pertama + N menit sampai jam
+     *      selesai pelajaran terakhir + N menit (mencatat siswa
+     *      terlambat).
+     *    N = pengaturan scan_toleransi_menit (default 15). Hari tanpa
+     *    jadwal pelajaran (mis. Minggu) scan ditolak.
      */
     private function enforceThrottleAndWindow(array $device): void
     {
@@ -541,36 +548,87 @@ class ScanPortalController extends Controller
         }
         $this->deviceModel->touchScanAttempt($deviceId);
 
-        // ── Batas keterlambatan (jam_selesai piket + N menit) ──
+        // ── Window scan per kategori perangkat ──
         $tahunAjaran = $this->taModel->getAktif();
         if (!$tahunAjaran) {
             return; // proses lanjut — penolakan tahun ajaran ditangani lain
         }
-        $piketHariIni = $this->piketModel->getPiketHariIni((int) $tahunAjaran['id']);
-        if ($piketHariIni === []) {
-            return; // tidak ada piket hari ini -> tidak dibatasi
+        $hari = JadwalPiketModel::getHariIndonesia();
+        $rentang = $this->jadwalModel->getRentangJamHari(
+            (int) $tahunAjaran['id'],
+            $hari,
+        );
+        if (empty($rentang['mulai']) || empty($rentang['selesai'])) {
+            $this->json([
+                'success' => false,
+                'code' => 'SCAN_CLOSED',
+                'message' => 'Tidak ada jadwal pelajaran hari ini ('
+                    . $hari . ') — scan ditolak.',
+            ], 403);
         }
-        $jamSelesai = '';
-        foreach ($piketHariIni as $piket) {
-            if (($piket['jam_selesai'] ?? '') > $jamSelesai) {
-                $jamSelesai = (string) $piket['jam_selesai'];
-            }
-        }
-        if ($jamSelesai === '') {
-            return;
-        }
+
         $menit = (int) (
             $this->pengaturanModel->getValue(self::KEY_TOLERANSI_MENIT, '15')
             ?? '15'
         );
-        $cutoff = strtotime(date('Y-m-d') . ' ' . $jamSelesai) + ($menit * 60);
-        if (time() > $cutoff) {
-            $this->json([
-                'success' => false,
-                'code' => 'SCAN_CLOSED',
-                'message' => 'Waktu absen piket telah berakhir (batas '
-                    . date('H:i', $cutoff) . '). Hubungi guru piket.',
-            ], 403);
+        $pelajaranMulai = strtotime(date('Y-m-d') . ' ' . $rentang['mulai']);
+        $pelajaranSelesai = strtotime(date('Y-m-d') . ' ' . $rentang['selesai']);
+        $batasPiket = $pelajaranMulai + ($menit * 60);
+        $batasBk = $pelajaranSelesai + ($menit * 60);
+
+        // Jam mulai piket hari ini (bila ada jadwal piket terdaftar)
+        $piketMulai = null;
+        $piketHariIni = $this->piketModel->getPiketHariIni(
+            (int) $tahunAjaran['id'],
+        );
+        foreach ($piketHariIni as $piket) {
+            $jam = strtotime(date('Y-m-d') . ' ' . ($piket['jam_mulai'] ?? ''));
+            if ($jam !== false && ($piketMulai === null || $jam < $piketMulai)) {
+                $piketMulai = $jam;
+            }
+        }
+
+        $kategori = ($device['kategori'] ?? 'piket') === 'bk' ? 'bk' : 'piket';
+        $now = time();
+
+        if ($kategori === 'piket') {
+            // Window piket: [jam mulai piket, jam pelajaran pertama + N]
+            if ($piketMulai !== null && $now < $piketMulai) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_NOT_OPEN',
+                    'message' => 'Scan piket dibuka pukul '
+                        . date('H:i', $piketMulai) . '.',
+                ], 403);
+            }
+            if ($now > $batasPiket) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_LATE',
+                    'message' => 'Anda terlambat (lewat '
+                        . date('H:i', $batasPiket) . ') — silakan lapor'
+                        . ' ke ruang BK.',
+                ], 403);
+            }
+        } else {
+            // Window BK: [jam pelajaran pertama + N, jam pelajaran
+            // terakhir + N] — khusus mencatat siswa terlambat.
+            if ($now < $batasPiket) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_NOT_OPEN',
+                    'message' => 'Scan BK dibuka pukul '
+                        . date('H:i', $batasPiket) . '.',
+                ], 403);
+            }
+            if ($now > $batasBk) {
+                $this->json([
+                    'success' => false,
+                    'code' => 'SCAN_CLOSED',
+                    'message' => 'Waktu scan BK telah berakhir (batas '
+                        . date('H:i', $batasBk) . ').',
+                ], 403);
+            }
         }
     }
 
@@ -633,6 +691,9 @@ class ScanPortalController extends Controller
         $piketHariIni = $this->piketModel->getPiketHariIni($tahunAjaranId);
         $piketGuruId = !empty($piketHariIni) ? (int) $piketHariIni[0]['guru_id'] : null;
         // ── Simpan check-in ────────────────────────────────────────────────────
+        $keterangan = ($device['kategori'] ?? 'piket') === 'bk'
+            ? 'Scan QR BK (terlambat)'
+            : 'Scan QR Piket';
         $checkInId = $this->absensiModel->checkInByQr([
             'siswa_id' => $siswaId,
             'kelas_id' => $kelasId,
@@ -640,6 +701,7 @@ class ScanPortalController extends Controller
             'tanggal' => $tanggal,
             'scan_device_id' => (int) $device['id'],
             'piket_guru_id' => $piketGuruId,
+            'keterangan' => $keterangan,
         ]);
         if (!$checkInId) {
             $this->json(
