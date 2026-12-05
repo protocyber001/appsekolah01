@@ -411,3 +411,26 @@
 <!-- html5-qrcode library (kamera login via scan kartu QR) -->
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="/assets/js/modules/login-qr-camera.js"></script>
+<script>
+    // Redirect kembali ke halaman ketika sesi habis: saat modal "Sesi Anda
+    // Telah Habis" muncul, URL halaman disimpan di sessionStorage. Saat form
+    // login disubmit, nilai itu disisipkan sebagai hidden input redirect_to
+    // yang dipakai AuthController::login() untuk mengarahkan kembali.
+    document.getElementById('manual-login-form').addEventListener('submit', function () {
+        try {
+            const target = sessionStorage.getItem('redirect_after_login');
+            if (target && target.startsWith('/') && !target.startsWith('//')) {
+                let inp = document.getElementById('redirect-after-login-input');
+                if (!inp) {
+                    inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.id = 'redirect-after-login-input';
+                    inp.name = 'redirect_to';
+                    this.appendChild(inp);
+                }
+                inp.value = target;
+                sessionStorage.removeItem('redirect_after_login');
+            }
+        } catch (e) { /* sessionStorage tidak tersedia */ }
+    });
+</script>
