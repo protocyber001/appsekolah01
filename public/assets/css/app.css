@@ -180,6 +180,10 @@ body.is-impersonating .sidebar-toggle {
     top: 0;
     width: var(--sidebar-width);
     height: 100vh;
+    /* dvh: tinggi viewport dinamis browser mobile (address bar bisa
+       muncul/hilang). Tanpa ini, bagian bawah sidebar (tombol Keluar)
+       terdorong di bawah area layar yang terlihat. */
+    height: 100dvh;
     background: var(--surface);
     border-right: 1px solid var(--border);
     display: flex;
@@ -557,12 +561,18 @@ body.is-impersonating .sidebar-toggle {
 
 .user-details {
     flex: 1;
+    min-width: 0;
 }
 
 .user-name {
     font-weight: 600;
     font-size: 14px;
     color: var(--text);
+    /* Nama panjang di-truncate agar footer sidebar tidak memanjang
+       dan tombol Keluar tetap terlihat */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .user-role {
