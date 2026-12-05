@@ -9,7 +9,7 @@
  */
 class SiswaOrtuModel extends Model
 {
-    private string $table = 'siswa_ortu';
+    protected string $table = 'siswa_ortu';
 
     /**
      * Daftar akun ortu yang terhubung ke satu siswa.

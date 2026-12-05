@@ -250,7 +250,7 @@ class AbsensiController extends Controller
                 foreach ($absensiList as $row) {
                     NotifikasiAbsensi::kirim(
                         (int) $row['siswa_id'],
-                        (string) ($row['status'] ?? 'HADIR'),
+                        (string) $row['status'],
                         $tanggal,
                         'Absensi Kelas',
                         '',
