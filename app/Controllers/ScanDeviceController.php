@@ -101,6 +101,9 @@ class ScanDeviceController extends Controller
             }
         }
 
+        // Riwayat siswa yang discan oleh perangkat ini (50 terbaru)
+        $riwayatScan = $this->model->getScanHistory($id, 50);
+
         $this->view('absensi/perangkat-scan/show', [
             'title' => 'Detail Perangkat: ' . htmlspecialchars(
                 $perangkat['nama_perangkat'],
@@ -109,6 +112,7 @@ class ScanDeviceController extends Controller
             'perangkat' => $perangkat,
             'isPaired' => $isPaired,
             'pairingUrl' => $pairingUrl,
+            'riwayatScan' => $riwayatScan,
             'breadcrumbs' => [
                 ['label' => 'Absensi', 'url' => url('/absensi')],
                 ['label' => 'Perangkat Scan', 'url' => url('/absensi/perangkat-scan')],

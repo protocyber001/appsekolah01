@@ -268,6 +268,32 @@ class ScanDeviceModel extends Model
     }
 
     /**
+     * Ambil riwayat siswa yang discan oleh perangkat ini (terbaru dulu).
+     *
+     * @param int $id    ID perangkat
+     * @param int $limit Batas jumlah baris (maks 500)
+     *
+     * @return array
+     */
+    public function getScanHistory(int $id, int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 500));
+        $sql = '
+            SELECT a.id, a.tanggal, a.waktu_check_in, a.status, a.keterangan,
+                   u.nama_lengkap, s.nis, s.nisn, k.nama_kelas
+            FROM absensi_siswa a
+            INNER JOIN siswa s ON s.id = a.siswa_id AND s.deleted_at IS NULL
+            LEFT JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL
+            LEFT JOIN kelas k ON k.id = a.kelas_id
+            WHERE a.scan_device_id = :id AND a.deleted_at IS NULL
+            ORDER BY a.tanggal DESC, a.waktu_check_in DESC, a.id DESC
+            LIMIT ' . $limit;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Catat penggunaan (last_used_at & last_used_ip) saat HP berhasil scan.
      */
     public function recordUsage(int $id, string $ip = ''): void
