@@ -1262,7 +1262,8 @@ class SiswaModel extends Model
                 u.email,
                 u.nama_lengkap,
                 u.role,
-                u.is_active
+                u.is_active,
+                s.status AS status_siswa
             FROM siswa s
             INNER JOIN users u ON s.user_id = u.id
             WHERE ' . $column . ' = :value

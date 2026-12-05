@@ -458,7 +458,8 @@ class AuthController extends Controller
      * - Format kartu permanen : qr_token mentah (kolom siswa.qr_token)
      * - Format QR absensi     : siswa_{siswa_id}_{tanggal}
      *
-     * Hanya untuk akun siswa — kartu QR adalah kartu identitas siswa.
+     * Hanya untuk akun siswa aktif (status = 'aktif') — kartu QR adalah
+     * kartu identitas siswa; siswa pindah/alumni/keluar ditolak.
      */
     public function loginScanQr(): void
     {
@@ -484,6 +485,17 @@ class AuthController extends Controller
 
         if (!(bool) $siswa['is_active']) {
             Response::error('Akun siswa ini tidak aktif. Hubungi admin.', 403);
+        }
+
+        // Hanya siswa berstatus aktif yang boleh login via kartu QR
+        // (alumni/pindah/keluar ditolak)
+        if (($siswa['status_siswa'] ?? 'aktif') !== 'aktif') {
+            Response::error(
+                'Siswa berstatus '
+                . strtoupper((string) ($siswa['status_siswa'] ?? '-'))
+                . ' tidak dapat login via QR. Hubungi admin.',
+                403,
+            );
         }
 
         // Regenerate session ID untuk keamanan
