@@ -187,7 +187,7 @@ class UserModel extends Model
                         :is_active,
                         :nomor_telp,
                         NOW(),
-                        NOW(),
+                        NOW()
                     )';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
