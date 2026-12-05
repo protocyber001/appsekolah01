@@ -249,6 +249,28 @@ class ScanDeviceModel extends Model
     // ── STATS ─────────────────────────────────────────────────────────────────
 
     /**
+     * Rekap jumlah perangkat scan untuk kartu dashboard admin.
+     *
+     * @return array { total: int, aktif: int } — total perangkat terdaftar
+     *                (belum soft-delete) dan berapa yang aktif
+     */
+    public function getStatusCounts(): array
+    {
+        $stmt = $this->pdo->query('
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS aktif
+            FROM scan_devices
+            WHERE deleted_at IS NULL
+        ');
+        $row = $stmt->fetch() ?: [];
+        return [
+            'total' => (int) ($row['total'] ?? 0),
+            'aktif' => (int) ($row['aktif'] ?? 0),
+        ];
+    }
+
+    /**
      * Hitung total scan per perangkat hari ini.
      */
     public function getCountScanHariIni(int $deviceId): int

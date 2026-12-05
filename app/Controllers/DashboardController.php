@@ -52,6 +52,11 @@ class DashboardController extends Controller
                 $basicStats = $dashboardModel->getAdminDashboard();
                 $data = array_merge($data, $basicStats);
 
+                // Rekap perangkat scan QR (untuk kartu dashboard admin)
+                require_once APP_PATH . '/Models/ScanDeviceModel.php';
+                $scanDeviceModel = new ScanDeviceModel();
+                $data['scanDevices'] = $scanDeviceModel->getStatusCounts();
+
                 // Get analytics data
                 $analytics = $dashboardModel->getAdminAnalytics();
 
