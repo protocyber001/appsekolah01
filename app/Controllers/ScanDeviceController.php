@@ -27,6 +27,8 @@ class ScanDeviceController extends Controller
      */
     private const KEY_TOLERANSI_MENIT = 'scan_toleransi_menit';
 
+    private const KEY_NOTIF_AKTIF = 'absensi_notifikasi_aktif';
+
     public function __construct()
     {
         $this->applyMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
@@ -47,10 +49,15 @@ class ScanDeviceController extends Controller
             $this->pengaturanModel->getValue(self::KEY_TOLERANSI_MENIT, '15')
             ?? '15'
         );
+        $notifAktif = (string) (
+            $this->pengaturanModel->getValue(self::KEY_NOTIF_AKTIF, '1')
+            ?? '1'
+        );
         $this->view('absensi/perangkat-scan/index', [
             'title' => 'Manajemen Perangkat Scan',
             'perangkat' => $perangkat,
             'toleransiMenit' => $toleransiMenit,
+            'notifAktif' => $notifAktif,
             'breadcrumbs' => [
                 ['label' => 'Absensi', 'url' => url('/absensi')],
                 ['label' => 'Perangkat Scan', 'url' => null],
@@ -302,19 +309,26 @@ class ScanDeviceController extends Controller
             );
         }
 
+        $notifAktif = ($this->getPost('notif_aktif', '0') === '1') ? '1' : '0';
+
         $ok = $this->pengaturanModel->setValue(
             self::KEY_TOLERANSI_MENIT,
             (string) $menit,
         );
-        if ($ok) {
+        $ok2 = $this->pengaturanModel->setValue(
+            self::KEY_NOTIF_AKTIF,
+            $notifAktif,
+        );
+        if ($ok || $ok2) {
             PengaturanModel::clearCache();
         }
 
+        $ok = $ok && $ok2;
         $this->json([
             'success' => $ok,
             'message' => $ok
-                ? 'Pengaturan disimpan — toleransi keterlambatan '
-                    . $menit . ' menit.'
+                ? 'Pengaturan disimpan — toleransi ' . $menit . ' menit, notifikasi '
+                    . ($notifAktif === '1' ? 'AKTIF' : 'MATI') . '.'
                 : 'Gagal menyimpan pengaturan.',
         ], $ok ? 200 : 500);
     }

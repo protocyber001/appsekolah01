@@ -169,6 +169,18 @@ class ScanPortalController extends Controller
         $totalScanHariIni = $this->deviceModel->getCountScanHariIni((int) $device['id']);
         // Catat akses terakhir
         $this->deviceModel->recordUsage((int) $device['id'], $_SERVER['REMOTE_ADDR'] ?? '');
+
+        // ── Notifikasi ortu & wali kelas ───────────────────────────────────
+        $katScan = ($device['kategori'] ?? 'piket') === 'bk' ? 'bk' : 'piket';
+        NotifikasiAbsensi::kirim(
+            $siswaId,
+            $katScan === 'bk' ? 'TERLAMBAT' : 'HADIR',
+            $tanggal,
+            $manual ? 'Absen Manual (Nomor Induk)' : 'Scan QR '
+                . ($katScan === 'bk' ? 'BK' : 'Piket'),
+            date('H:i:s'),
+        );
+
         $this->json([
             'success' => true,
             'data' => [

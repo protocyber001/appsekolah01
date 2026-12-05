@@ -31,6 +31,9 @@
             <button type="button" class="tab-btn" data-tab="orang-tua">
                 Data Orang Tua
             </button>
+            <button type="button" class="tab-btn" data-tab="akun-ortu">
+                Akun Ortu (Notifikasi)
+            </button>
             <button type="button" class="tab-btn" data-tab="foto">
                 Foto
             </button>
@@ -142,6 +145,62 @@
             </div>
         </div>
 
+        <!-- Tab: Akun Ortu Terhubung (notifikasi absensi) -->
+        <div class="tab-pane" data-tab="akun-ortu">
+            <p class="text-muted small">
+                Akun ortu yang terhubung akan menerima notifikasi in-app setiap
+                kali siswa ini absen (scan QR, absen manual portal, atau absensi kelas).
+            </p>
+            <div id="daftar-ortu-terhubung">
+                <?php if (empty($daftarOrtu)) : ?>
+                    <p class="text-muted small mb-2">Belum ada akun ortu terhubung.</p>
+                <?php else : ?>
+                    <?php foreach ($daftarOrtu as $ortu) : ?>
+                        <div class="ortu-item d-flex align-items-center justify-content-between border rounded p-2 mb-2" data-user-id="<?= (int) $ortu['user_id']; ?>">
+                            <div>
+                                <strong><?= htmlspecialchars($ortu['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                <small class="text-muted d-block"><?= htmlspecialchars($ortu['email'], ENT_QUOTES, 'UTF-8'); ?></small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-secondary"><?= htmlspecialchars($ortu['hubungan'] ?? 'ortu', ENT_QUOTES, 'UTF-8'); ?></span>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-putus-ortu">Putus</button>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+            <hr>
+            <div class="d-flex gap-2 flex-wrap align-items-end">
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Akun Ortu</label>
+                    <select class="form-select form-select-sm" id="sel-ortu-baru" style="min-width: 220px;">
+                        <option value="">— Pilih akun ortu —</option>
+                        <?php foreach (($kandidatOrtu ?? []) as $kandidat) : ?>
+                            <option value="<?= (int) $kandidat['id']; ?>">
+                                <?= htmlspecialchars($kandidat['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>
+                                (<?= htmlspecialchars($kandidat['email'], ENT_QUOTES, 'UTF-8'); ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Hubungan</label>
+                    <select class="form-select form-select-sm" id="sel-hubungan" style="min-width: 120px;">
+                        <option value="ortu">Ortu</option>
+                        <option value="ayah">Ayah</option>
+                        <option value="ibu">Ibu</option>
+                        <option value="wali">Wali</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-hubungkan-ortu">
+                    Hubungkan
+                </button>
+            </div>
+            <?php if (empty($kandidatOrtu ?? [])) : ?>
+                <p class="text-muted small mt-2 mb-0">Belum ada user dengan role ortu. Buat di menu Manajemen User.</p>
+            <?php endif; ?>
+        </div>
+
         <!-- Tab 4: Foto Siswa -->
         <div class="tab-pane" data-tab="foto">
             <div class="detail-photo-block">
@@ -209,6 +268,57 @@
                 if (targetPane) {
                     targetPane.classList.add('active');
                 }
+            });
+        });
+
+        // ── Hubungkan / putus akun ortu ─────────────────────────
+        const siswaId = <?= (int) $siswa['id']; ?>;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+        async function postOrtu(url, body) {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                },
+                body: JSON.stringify(body),
+            });
+            try {
+                return await resp.json();
+            } catch (e) {
+                return { success: false, message: 'Response tidak valid.' };
+            }
+        }
+
+        document.getElementById('btn-hubungkan-ortu')?.addEventListener('click', async function() {
+            const sel = document.getElementById('sel-ortu-baru');
+            const hub = document.getElementById('sel-hubungan');
+            if (!sel?.value) { alert('Pilih akun ortu terlebih dahulu.'); return; }
+            this.disabled = true;
+            const json = await postOrtu(`/siswa/${siswaId}/ortu`, {
+                user_id: sel.value,
+                hubungan: hub?.value || 'ortu',
+            });
+            this.disabled = false;
+            if (!json.success) { alert(json.message || 'Gagal.'); return; }
+            location.reload();
+        });
+
+        document.querySelectorAll('.btn-putus-ortu').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                if (!confirm('Putuskan hubungan akun ortu ini?')) return;
+                const item = this.closest('.ortu-item');
+                const userId = item?.dataset.userId;
+                if (!userId) return;
+                this.disabled = true;
+                const json = await postOrtu(`/siswa/${siswaId}/ortu/hapus`, { user_id: userId });
+                if (!json.success) {
+                    this.disabled = false;
+                    alert(json.message || 'Gagal.');
+                    return;
+                }
+                location.reload();
             });
         });
     });
