@@ -147,9 +147,9 @@ class NotifikasiAbsensi
         }
 
         return [
-            'nama'    => (string) $row['nama_lengkap'],
+            'nama' => (string) $row['nama_lengkap'],
             'kelas_id' => (int) ($row['kelas_id'] ?? 0),
-            'kelas'   => (string) ($row['nama_kelas'] ?? ''),
+            'kelas' => (string) ($row['nama_kelas'] ?? ''),
         ];
     }
 

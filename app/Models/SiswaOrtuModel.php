@@ -87,7 +87,7 @@ class SiswaOrtuModel extends Model
 
         return $stmt->execute([
             ':siswa_id' => $siswaId,
-            ':user_id'  => $userId,
+            ':user_id' => $userId,
             ':hubungan' => $hubungan,
         ]);
     }
