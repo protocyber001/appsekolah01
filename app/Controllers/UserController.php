@@ -132,6 +132,7 @@ class UserController extends Controller
             $_SESSION['flash_success'] = "User \"{$namaLengkap}\" berhasil ditambahkan.";
             $this->redirect('/manajemen-user');
         } catch (\Exception $e) {
+            error_log('[UserController::store] Gagal simpan user: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'Gagal menyimpan user. Silakan coba lagi.';
             $this->redirect('/manajemen-user/tambah');
         }
