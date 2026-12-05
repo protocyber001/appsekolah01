@@ -154,7 +154,7 @@ const LoginQrCamera = {
         this.hideStatus();
     },
 
-    onScanSuccess(decodedText) {
+    async onScanSuccess(decodedText) {
         // Stop scan agar tidak mengirim berkali-kali untuk QR yang sama
         if (this.scanner && this.isRunning) {
             this.isRunning = false;
@@ -162,38 +162,66 @@ const LoginQrCamera = {
         }
 
         this.hideStatus();
-        const csrfInput = document.querySelector('input[name="csrf_token"]');
-        const csrfToken = csrfInput ? csrfInput.value : '';
 
-        fetch('/api/auth/qr-scan-login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': csrfToken,
-            },
-            body: JSON.stringify({ qr_data: decodedText, csrf_token: csrfToken }),
-        })
-            .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
-            .then(({ ok, data }) => {
-                if (ok && data.success) {
-                    const redirect = (data.data && data.data.redirect) || data.redirect || '/dashboard';
-                    window.location.href = redirect;
-                } else {
-                    this.showStatus(data.message || 'QR tidak dikenali.');
-                    // Buka lagi scanner setelah error agar bisa coba ulang
-                    setTimeout(() => {
-                        const modal = document.getElementById('qr-camera-modal');
-                        if (modal && modal.style.display !== 'none') {
-                            this.open();
-                        }
-                    }, 1500);
-                }
-            })
-            .catch((err) => {
-                console.error('[LoginQrCamera] request error:', err);
-                this.showStatus('Gagal menghubungi server. Coba lagi.');
-                setTimeout(() => this.open(), 1500);
+        try {
+            // Ambil token CSRF segar dari server (token di halaman bisa basi
+            // bila halaman lama dibuka lama / session berubah).
+            const csrfToken = await this.refreshCsrfToken();
+
+            const response = await fetch('/api/auth/qr-scan-login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ qr_data: decodedText, csrf_token: csrfToken }),
             });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                const redirect = (data.data && data.data.redirect) || data.redirect || '/dashboard';
+                window.location.href = redirect;
+                return;
+            }
+
+            // Pesan gagal tampil di modal, tetap di halaman login.
+            this.showStatus(data.message || 'QR tidak dikenali.');
+            setTimeout(() => this.open(), 1500);
+        } catch (err) {
+            console.error('[LoginQrCamera] request error:', err);
+            this.showStatus('Gagal menghubungi server. Coba lagi.');
+            setTimeout(() => this.open(), 1500);
+        }
+    },
+
+    /**
+     * Ambil CSRF token terkini dari server dan sinkronkan input tersembunyi.
+     *
+     * @returns {Promise<string>}
+     */
+    async refreshCsrfToken() {
+        try {
+            const response = await fetch('/api/csrf-token', {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await response.json();
+            const token = data && data.token ? String(data.token) : '';
+            const csrfInput = document.querySelector('input[name="csrf_token"]');
+
+            if (token) {
+                if (csrfInput) {
+                    csrfInput.value = token;
+                }
+                return token;
+            }
+        } catch (e) {
+            console.error('[LoginQrCamera] refresh csrf token error:', e);
+        }
+
+        const csrfInput = document.querySelector('input[name="csrf_token"]');
+        return csrfInput ? csrfInput.value : '';
     },
 
     showStatus(message) {
