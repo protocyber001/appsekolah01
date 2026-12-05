@@ -230,6 +230,7 @@ const LoginQrCamera = {
 
         const input = document.createElement('input');
         input.type = 'password';
+        input.id = 'qr-pin-input';
         input.placeholder = 'PIN 4-8 digit';
         input.maxLength = 8;
         input.style.cssText = 'width:100%;padding:8px;border:1px solid #ced4da;'
@@ -250,6 +251,7 @@ const LoginQrCamera = {
             + 'border-radius:6px;background:#f8f9fa;cursor:pointer;';
 
         const errEl = document.createElement('div');
+        errEl.id = 'qr-pin-error';
         errEl.style.cssText = 'color:#b02a37;font-size:13px;margin-top:8px;display:none;';
 
         okBtn.addEventListener('click', () => this.submitPin());
@@ -281,9 +283,8 @@ const LoginQrCamera = {
     },
 
     async submitPin() {
-        const input = document.getElementById('qr-pin-panel input');
-        const panel = document.getElementById('qr-pin-panel');
-        const errEl = panel ? panel.lastChild : null;
+        const input = document.getElementById('qr-pin-input');
+        const errEl = document.getElementById('qr-pin-error');
         const pin = input ? input.value.trim() : '';
 
         const showErr = (text) => {
