@@ -191,7 +191,7 @@ const ScanPortalModule = {
         // Setup form absen manual (kartu QR hilang)
         this._setupAbsenManualForm();
 
-        // Setup form PIN (dipakai jika layar PIN aktif)
+        // Setup form PIN (cadangan: jika alur tidak lewat layar PIN)
         this._setupPinForm();
 
         // Badge perangkat terdaftar
@@ -449,6 +449,10 @@ const ScanPortalModule = {
             return;
         }
         screen.style.display = 'flex';
+        // Listener submit form PIN harus dipasang SEKARANG — _showScanner()
+        // tidak dipanggil saat perangkat ber-PIN, jadi tanpa ini form akan
+        // submit native (reload halaman) dan portal tak pernah terbuka.
+        this._setupPinForm();
 
         const dev = this.statusPayload?.device || {};
         const label = document.getElementById('pin-device-label');
@@ -459,7 +463,8 @@ const ScanPortalModule = {
 
     _setupPinForm() {
         const form = document.getElementById('form-pin');
-        if (!form) return;
+        if (!form || this._pinFormWired) return;
+        this._pinFormWired = true;
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();

@@ -82,32 +82,33 @@ class ActivityLogController extends Controller
         $where = ['1=1'];
         $params = [];
         if ($aksi) {
-            $where[] = 'aksi = :aksi';
+            $where[] = 'al.aksi = :aksi';
             $params[':aksi'] = $aksi;
         }
 
         if ($modul) {
-            $where[] = 'modul = :modul';
+            $where[] = 'al.modul = :modul';
             $params[':modul'] = $modul;
         }
 
         if ($userId > 0) {
-            $where[] = 'user_id = :user_id';
+            $where[] = 'al.user_id = :user_id';
             $params[':user_id'] = $userId;
         }
 
         if ($dateFrom) {
-            $where[] = 'DATE(created_at) >= :date_from';
+            $where[] = 'DATE(al.created_at) >= :date_from';
             $params[':date_from'] = $dateFrom;
         }
 
         if ($dateTo) {
-            $where[] = 'DATE(created_at) <= :date_to';
+            $where[] = 'DATE(al.created_at) <= :date_to';
             $params[':date_to'] = $dateTo;
         }
 
         if ($search) {
-            $where[] = '(keterangan LIKE :search_ket OR CAST(record_id AS CHAR) LIKE :search_rid)';
+            $where[] = '(al.keterangan LIKE :search_ket'
+                . ' OR CAST(al.record_id AS CHAR) LIKE :search_rid)';
             $params[':search_ket'] = "%{$search}%";
             $params[':search_rid'] = "%{$search}%";
         }
