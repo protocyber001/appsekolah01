@@ -275,5 +275,56 @@ $appData = [
     </div>
 </div>
 
+<style>
+    /* Hover kotak jadwal: inner-border putih + bayangan lebih dalam */
+    .jadwal-item-google {
+        transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+    .jadwal-item-google:hover {
+        box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+            0 4px 10px rgba(0, 0, 0, 0.28) !important;
+    }
+
+    /* Popup detail jadwal */
+    #jadwal-detail-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 10500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: jadwalDetailFade 0.15s ease-out;
+    }
+    @keyframes jadwalDetailFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    #jadwal-detail-popup {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        max-width: 360px;
+        width: calc(100% - 2rem);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        animation: jadwalDetailSlide 0.15s ease-out;
+    }
+    @keyframes jadwalDetailSlide {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    #jadwal-detail-popup .jd-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px dashed #e2e8f0;
+        font-size: 0.9rem;
+    }
+    #jadwal-detail-popup .jd-row:last-of-type { border-bottom: none; }
+    #jadwal-detail-popup .jd-label { color: #64748b; white-space: nowrap; }
+    #jadwal-detail-popup .jd-value { font-weight: 600; color: #1e293b; text-align: right; }
+</style>
+
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 
