@@ -348,29 +348,9 @@ const PerangkatScanModule = {
 
             if (!json.success) { alert(json.message); return; }
 
-            const { pairing_url, pairing_expires_at } = json.data;
-
-            // Ganti QR di halaman tanpa reload
-            const container = document.getElementById('qr-canvas-here');
-            if (container) {
-                container.innerHTML = '';
-                this._renderQr('qr-canvas-here', pairing_url, 220);
-            }
-
-            // Update URL text
-            const urlEl = document.getElementById('qr-url-display');
-            if (urlEl) urlEl.textContent = pairing_url;
-
-            // Reset countdown
-            if (this.countdownTimer) clearInterval(this.countdownTimer);
-            this._startCountdown('countdown-badge', pairing_expires_at);
-
-            // Ganti card header warna
-            const cardHeader = document.querySelector('#card-qr .card-header');
-            if (cardHeader) {
-                cardHeader.className = 'card-header bg-warning text-dark';
-                cardHeader.querySelector('h6').textContent = '⏳ Menunggu Pairing';
-            }
+            // Bangun ulang seluruh kartu (bekerja juga saat status
+            // "Sudah Terpasang" maupun "Token Kedaluwarsa")
+            this._renderPairingArea(json.data);
 
         } catch (_e) {
             alert('Koneksi gagal.');
@@ -434,6 +414,39 @@ const PerangkatScanModule = {
      * Render QR code ke container element menggunakan qrcodejs library.
      * Library dimuat dari CDN di footer halaman yang memuatnya.
      */
+    _renderPairingArea(data) {
+        const card = document.getElementById('card-qr');
+        if (!card || !data || !data.pairing_url) return;
+
+        const cardBody = card.querySelector('.card-body');
+        const header = card.querySelector('.card-header');
+        if (!cardBody || !header) return;
+
+        header.className = 'card-header bg-warning text-dark';
+        header.innerHTML = '<h6 class="mb-0">\u23f3 Menunggu Pairing</h6>';
+
+        cardBody.innerHTML =
+            '<p class="text-muted small mb-3">'
+            + 'Arahkan kamera HP petugas ke QR ini untuk mengaktifkan portal scan.<br>'
+            + 'QR berlaku sampai: <strong></strong>'
+            + '<span id="countdown-badge" class="badge bg-warning text-dark ms-1"></span>'
+            + '</p>'
+            + '<div id="qr-canvas-here" class="d-flex justify-content-center mb-3"></div>'
+            + '<div class="bg-light rounded p-2">'
+            + '<small class="font-monospace text-break" id="qr-url-display"></small>'
+            + '</div>';
+
+        // Isi teks via textContent agar aman dari XSS
+        const strong = cardBody.querySelector('p strong');
+        if (strong) strong.textContent = data.pairing_expires_at || '-';
+        const urlEl = cardBody.querySelector('#qr-url-display');
+        if (urlEl) urlEl.textContent = data.pairing_url;
+
+        this._renderQr('qr-canvas-here', data.pairing_url, 220);
+        if (this.countdownTimer) clearInterval(this.countdownTimer);
+        this._startCountdown('countdown-badge', data.pairing_expires_at);
+    },
+
     _renderQr(containerId, text, size) {
         const el = document.getElementById(containerId);
         if (!el) return;
