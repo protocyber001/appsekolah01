@@ -107,7 +107,8 @@ class ActivityLogController extends Controller
         }
 
         if ($search) {
-            $where[] = '(al.keterangan LIKE :search_ket OR CAST(al.record_id AS CHAR) LIKE :search_rid)';
+            $where[] = '(al.keterangan LIKE :search_ket'
+                . ' OR CAST(al.record_id AS CHAR) LIKE :search_rid)';
             $params[':search_ket'] = "%{$search}%";
             $params[':search_rid'] = "%{$search}%";
         }
