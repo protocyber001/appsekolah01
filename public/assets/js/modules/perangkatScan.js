@@ -48,6 +48,10 @@ const PerangkatScanModule = {
     // ══════════════════════════════════════════════════════════════════════════
 
     _initIndexPage() {
+        // Pengaturan toleransi keterlambatan
+        document.getElementById('btn-toleransi')
+            ?.addEventListener('click', () => this._simpanToleransi());
+
         // Tambah perangkat
         document.getElementById('btn-tambah')
             ?.addEventListener('click', () => {
@@ -78,6 +82,27 @@ const PerangkatScanModule = {
             ?.addEventListener('click', () => {
                 if (this._pendingHapusId) this._hapus(this._pendingHapusId);
             });
+    },
+
+    async _simpanToleransi() {
+        const raw = (document.getElementById('inp-toleransi')?.value || '').trim();
+        const val = Number(raw);
+        if (raw === '' || !Number.isInteger(val) || val < 0 || val > 480) {
+            alert('Nilai harus angka bulat 0-480 menit.');
+            return;
+        }
+        try {
+            const json = await Api.post('/absensi/perangkat-scan/pengaturan', {
+                toleransi_menit: val,
+            });
+            if (!json.success) {
+                alert('Gagal: ' + (json.message || 'Terjadi kesalahan.'));
+                return;
+            }
+            alert(json.message || 'Pengaturan disimpan.');
+        } catch (_e) {
+            alert('Koneksi gagal. Coba lagi.');
+        }
     },
 
     async _storeTambah() {

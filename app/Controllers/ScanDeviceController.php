@@ -20,10 +20,18 @@ require_once APP_PATH . '/Models/ScanDeviceModel.php';
 class ScanDeviceController extends Controller
 {
     private ScanDeviceModel $model;
+    private PengaturanModel $pengaturanModel;
+
+    /**
+     * Key pengaturan toleransi keterlambatan scan (menit).
+     */
+    private const KEY_TOLERANSI_MENIT = 'scan_toleransi_menit';
+
     public function __construct()
     {
         $this->applyMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
         $this->model = new ScanDeviceModel();
+        $this->pengaturanModel = new PengaturanModel();
     }
 
     // ── INDEX ─────────────────────────────────────────────────────────────────
@@ -35,9 +43,14 @@ class ScanDeviceController extends Controller
     public function index(): void
     {
         $perangkat = $this->model->getAllWithRegistrar();
+        $toleransiMenit = (int) (
+            $this->pengaturanModel->getValue(self::KEY_TOLERANSI_MENIT, '15')
+            ?? '15'
+        );
         $this->view('absensi/perangkat-scan/index', [
             'title' => 'Manajemen Perangkat Scan',
             'perangkat' => $perangkat,
+            'toleransiMenit' => $toleransiMenit,
             'breadcrumbs' => [
                 ['label' => 'Absensi', 'url' => url('/absensi')],
                 ['label' => 'Perangkat Scan', 'url' => null],
@@ -269,6 +282,40 @@ class ScanDeviceController extends Controller
             'message' => $ok
                 ? 'PIN tersimpan — petugas wajib PIN saat buka portal.'
                 : 'Gagal menyimpan PIN.',
+        ], $ok ? 200 : 500);
+    }
+
+    /**
+     * Simpan pengaturan portal scan: toleransi keterlambatan (menit).
+     * POST /absensi/perangkat-scan/pengaturan
+     * Body: { toleransi_menit } — 0-480; scan ditolak setelah
+     * jam_selesai piket + toleransi.
+     */
+    public function simpanPengaturan(): void
+    {
+        $this->validateCsrf();
+        $menit = (int) $this->getPost('toleransi_menit', 0);
+        if ($menit < 0 || $menit > 480) {
+            $this->json(
+                ['success' => false, 'message' => 'Nilai harus 0-480 menit.'],
+                422,
+            );
+        }
+
+        $ok = $this->pengaturanModel->setValue(
+            self::KEY_TOLERANSI_MENIT,
+            (string) $menit,
+        );
+        if ($ok) {
+            PengaturanModel::clearCache();
+        }
+
+        $this->json([
+            'success' => $ok,
+            'message' => $ok
+                ? 'Pengaturan disimpan — toleransi keterlambatan '
+                    . $menit . ' menit.'
+                : 'Gagal menyimpan pengaturan.',
         ], $ok ? 200 : 500);
     }
 
