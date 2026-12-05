@@ -292,10 +292,10 @@ class ScanDeviceModel extends Model
     public function getStatistik(int $id): array
     {
         $sql = 'SELECT'
-            . " COUNT(CASE WHEN a.tanggal >= CURDATE() THEN 1 END) AS hari_ini,"
-            . " COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)"
+            . ' COUNT(CASE WHEN a.tanggal >= CURDATE() THEN 1 END) AS hari_ini,'
+            . ' COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)'
             . ' THEN 1 END) AS minggu,'
-            . " COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)"
+            . ' COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)'
             . ' THEN 1 END) AS bulan,'
             . ' COUNT(*) AS total'
             . ' FROM absensi_siswa a'
@@ -305,10 +305,10 @@ class ScanDeviceModel extends Model
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         return [
-            'total'    => (int) ($row['total'] ?? 0),
+            'total' => (int) ($row['total'] ?? 0),
             'hari_ini' => (int) ($row['hari_ini'] ?? 0),
-            'minggu'   => (int) ($row['minggu'] ?? 0),
-            'bulan'    => (int) ($row['bulan'] ?? 0),
+            'minggu' => (int) ($row['minggu'] ?? 0),
+            'bulan' => (int) ($row['bulan'] ?? 0),
         ];
     }
 
