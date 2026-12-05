@@ -33,6 +33,7 @@ const ScanPortalModule = {
     clockTimer   : null,
     statusPayload: null,    // data dari /api/scan-portal/status
     cooldownMs   : 2500,    // jeda minimum antar scan (ms)
+    manualNomor  : null,    // nomor induk yang sedang diverifikasi (absen manual)
 
     // ── Init ──────────────────────────────────────────────────────────────────
 
@@ -177,8 +178,14 @@ const ScanPortalModule = {
         // Setup mode toggle buttons
         this._setupModeToggle();
 
-        // Setup manual input form
+        // Setup manual input form (pairing token)
         this._setupManualInputForm();
+
+        // Setup form absen manual (kartu QR hilang)
+        this._setupAbsenManualForm();
+
+        // Badge perangkat terdaftar
+        this._renderDeviceBadge();
 
         // Mulai scanner
         this._startScanner();
@@ -354,34 +361,56 @@ const ScanPortalModule = {
     // ── Scanner ───────────────────────────────────────────────────────────
     _setupModeToggle() {
         const btnQr = document.getElementById('btn-mode-qr');
+        const btnAbsen = document.getElementById('btn-mode-absen');
         const btnManual = document.getElementById('btn-mode-manual');
-        const containerQr = document.getElementById('container-qr');
-        const containerManual = document.getElementById('container-manual');
 
         if (!btnQr || !btnManual) return;
 
         btnQr.addEventListener('click', () => {
             if (this.scanner) this.scanner.resume();
-            containerQr.style.display = 'flex';
-            containerManual.style.display = 'none';
-            btnQr.style.background = 'var(--primary)';
-            btnQr.style.color = '#fff';
-            btnManual.style.background = 'var(--secondary)';
-            btnManual.style.color = '#ccc';
+            this._setModeVisual(btnQr, [btnAbsen, btnManual]);
+            this._showModeContainer('container-qr');
             this._toast('📱 Mode QR Scan aktif', 'info');
         });
 
+        if (btnAbsen) {
+            btnAbsen.addEventListener('click', () => {
+                if (this.scanner) this.scanner.pause();
+                this._setModeVisual(btnAbsen, [btnQr, btnManual]);
+                this._showModeContainer('container-absen-manual');
+                this._toast('🆘 Mode Kartu Hilang aktif', 'info');
+                document.getElementById('input-nomor-induk')?.focus();
+            });
+        }
+
         btnManual.addEventListener('click', () => {
             if (this.scanner) this.scanner.pause();
-            containerQr.style.display = 'none';
-            containerManual.style.display = 'flex';
-            btnQr.style.background = 'var(--secondary)';
-            btnQr.style.color = '#ccc';
-            btnManual.style.background = 'var(--primary)';
-            btnManual.style.color = '#fff';
-            this._toast('💻 Mode Input Manual aktif', 'info');
+            this._setModeVisual(btnManual, [btnQr, btnAbsen]);
+            this._showModeContainer('container-manual');
+            this._toast('💻 Mode Input Token aktif', 'info');
             document.getElementById('input-pairing-token')?.focus();
         });
+    },
+
+    _setModeVisual(activeBtn, inactiveBtns) {
+        activeBtn.style.background = 'var(--primary)';
+        activeBtn.style.color = '#fff';
+        inactiveBtns.forEach((b) => {
+            if (!b) return;
+            b.style.background = 'var(--secondary)';
+            b.style.color = '#ccc';
+        });
+    },
+
+    _showModeContainer(containerId) {
+        const ids = ['container-qr', 'container-manual', 'container-absen-manual'];
+        ids.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (id === containerId) ? 'flex' : 'none';
+        });
+        if (containerId !== 'container-absen-manual') {
+            this._resetManualVerify();
+        }
     },
 
     _setupManualInputForm() {
@@ -397,6 +426,175 @@ const ScanPortalModule = {
             }
             await this._submitManualPairing(token);
         });
+    },
+
+    // ── Absen Manual (kartu QR siswa hilang) ─────
+
+    _renderDeviceBadge() {
+        const badge = document.getElementById('device-badge');
+        const text  = document.getElementById('device-badge-text');
+        if (!badge || !text) return;
+
+        const dev = this.statusPayload?.device || {};
+        const nama = dev.nama_perangkat || 'Perangkat';
+        let detail = '✅ Perangkat Terdaftar & Aktif — ' + nama;
+        const lastUsed = dev.last_used_at;
+        if (lastUsed) {
+            detail += ' (terakhir aktif ' + String(lastUsed).substring(0, 16) + ')';
+        }
+        text.textContent = detail;
+        badge.style.display = 'block';
+    },
+
+    _setupAbsenManualForm() {
+        const form = document.getElementById('form-absen-manual');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('input-nomor-induk');
+            const nomor = (input?.value || '').trim();
+            if (!nomor) {
+                this._toast('⚠️ Nomor induk tidak boleh kosong', 'error');
+                return;
+            }
+            if (!/^[0-9]+$/.test(nomor)) {
+                this._toast('⚠️ Nomor induk hanya boleh berisi angka', 'error');
+                return;
+            }
+            await this._manualLookup(nomor);
+        });
+
+        const btnConfirm = document.getElementById('btn-manual-confirm');
+        if (btnConfirm) {
+            btnConfirm.addEventListener('click', () => {
+                if (this.manualNomor) {
+                    this._manualConfirm(this.manualNomor);
+                } else {
+                    this._toast('⚠️ Cek siswa terlebih dahulu', 'error');
+                }
+            });
+        }
+
+        const btnBatal = document.getElementById('btn-manual-batal');
+        if (btnBatal) {
+            btnBatal.addEventListener('click', () => this._resetManualVerify());
+        }
+    },
+
+    async _manualLookup(nomor) {
+        const btnCek = document.getElementById('btn-manual-cek');
+        if (btnCek) {
+            btnCek.disabled = true;
+            btnCek.textContent = '⏳ Mencari…';
+        }
+
+        try {
+            const res = await fetch(BASE_URL + '/api/scan-portal/check-in-manual', {
+                method : 'POST',
+                headers: {
+                    'Content-Type'  : 'application/json',
+                    'X-Device-Token': this.deviceToken,
+                },
+                body: JSON.stringify({
+                    device_token: this.deviceToken,
+                    nomor_induk : nomor,
+                    confirm     : false,
+                }),
+            });
+            const json = await res.json();
+
+            if (res.ok && json.success && json.data?.preview) {
+                this.manualNomor = nomor;
+                this._renderManualVerify(json.data.siswa);
+            } else {
+                this._toast('❌ ' + (json.message || 'Siswa tidak ditemukan.'), 'error');
+            }
+        } catch (_e) {
+            this._toast('❌ Koneksi terputus. Coba lagi.', 'error');
+        } finally {
+            if (btnCek) {
+                btnCek.disabled = false;
+                btnCek.textContent = '🔍 Cek Siswa';
+            }
+        }
+    },
+
+    _renderManualVerify(siswa) {
+        const box  = document.getElementById('manual-verify-box');
+        const foto = document.getElementById('manual-verify-foto');
+        const nama = document.getElementById('manual-verify-nama');
+        const meta = document.getElementById('manual-verify-meta');
+        if (!box || !foto || !nama || !meta) return;
+
+        if (siswa.foto) {
+            const src = BASE_URL + '/assets/uploads/foto-siswa/' + siswa.foto;
+            foto.innerHTML = `<img src="${src}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;" alt="">`;
+        } else {
+            foto.innerHTML = '<div style="width:56px;height:56px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>';
+        }
+
+        nama.textContent = siswa.nama_lengkap || '?';
+        meta.textContent = 'Kelas: ' + (siswa.kelas || '-')
+            + ' • NISN: ' + (siswa.nisn || '-')
+            + ' • NIS: ' + (siswa.nis || '-');
+        box.style.display = 'block';
+    },
+
+    async _manualConfirm(nomor) {
+        const btnConfirm = document.getElementById('btn-manual-confirm');
+        if (btnConfirm) {
+            btnConfirm.disabled = true;
+            btnConfirm.textContent = '⏳ Menyimpan…';
+        }
+
+        try {
+            const res = await fetch(BASE_URL + '/api/scan-portal/check-in-manual', {
+                method : 'POST',
+                headers: {
+                    'Content-Type'  : 'application/json',
+                    'X-Device-Token': this.deviceToken,
+                },
+                body: JSON.stringify({
+                    device_token: this.deviceToken,
+                    nomor_induk : nomor,
+                    confirm     : true,
+                }),
+            });
+            const json = await res.json();
+
+            if (res.status === 200 && json.success) {
+                this.scanCount++;
+                const counter = document.getElementById('counter');
+                if (counter) counter.textContent = this.scanCount;
+
+                this._renderLastCard(json.data, 'hadir');
+                this._addToRecent(json.data.siswa, 'hadir', json.data.waktu_check_in);
+                this._toast('✅ ' + json.data.siswa.nama_lengkap + ' — Hadir (manual)', 'hadir');
+                this._resetManualVerify();
+                const input = document.getElementById('input-nomor-induk');
+                if (input) input.value = '';
+            } else if (res.status === 409 && json.code === 'DUPLICATE') {
+                this._renderLastCard(json.data, 'duplikat');
+                this._toast('⚠️ ' + json.message, 'duplikat');
+                this._resetManualVerify();
+            } else {
+                this._toast('❌ ' + (json.message || 'Gagal absen manual.'), 'error');
+            }
+        } catch (_e) {
+            this._toast('❌ Koneksi terputus. Coba lagi.', 'error');
+        } finally {
+            if (btnConfirm) {
+                btnConfirm.disabled = false;
+                btnConfirm.textContent = '✅ Absen Sekarang';
+            }
+        }
+    },
+
+    _resetManualVerify() {
+        this.manualNomor = null;
+        const box = document.getElementById('manual-verify-box');
+        if (box) box.style.display = 'none';
     },
 
     async _submitManualPairing(pairingToken) {
