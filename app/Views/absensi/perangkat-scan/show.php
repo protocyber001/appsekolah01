@@ -95,6 +95,25 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <div class="card-header bg-dark text-white"><h6 class="mb-0">👤 Pemegang & 🔒 PIN</h6></div>
                 <div class="card-body">
                     <div class="mb-3">
+                        <label class="form-label fw-semibold small">Kategori Perangkat</label>
+                        <div class="input-group input-group-sm">
+                            <select class="form-select" id="sel-kategori">
+                                <option value="piket" <?= ($perangkat['kategori'] ?? 'piket') === 'piket' ? 'selected' : ''; ?>>
+                                    🏫 Piket (gerbang)
+                                </option>
+                                <option value="bk" <?= ($perangkat['kategori'] ?? 'piket') === 'bk' ? 'selected' : ''; ?>>
+                                    🏥 BK (siswa terlambat)
+                                </option>
+                            </select>
+                            <button class="btn btn-outline-secondary" id="btn-simpan-kategori">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                        <div class="form-text">Window scan — <strong>Piket</strong>: jam mulai piket s.d.
+                           jam pelajaran pertama + N menit; <strong>BK</strong>: jam pelajaran pertama + N menit s.d.
+                           jam pelajaran terakhir + N menit.</div>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label fw-semibold small">Pemegang (petugas piket)</label>
                         <div class="input-group input-group-sm">
                             <input type="text" class="form-control" id="inp-pemegang-show"

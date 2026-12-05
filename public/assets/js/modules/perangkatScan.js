@@ -240,6 +240,10 @@ const PerangkatScanModule = {
             ?.addEventListener('click', () => this._simpanPin(id, 'set'));
         document.getElementById('btn-hapus-pin')
             ?.addEventListener('click', () => this._simpanPin(id, 'hapus'));
+
+        // Kategori perangkat (piket / bk)
+        document.getElementById('btn-simpan-kategori')
+            ?.addEventListener('click', () => this._simpanKategori(id));
     },
 
     async _simpanPemegang(id) {
@@ -257,6 +261,29 @@ const PerangkatScanModule = {
                 return;
             }
             alert(json.message || 'Pemegang diperbarui.');
+            location.reload();
+        } catch (_e) {
+            alert('Koneksi gagal. Coba lagi.');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    },
+
+    async _simpanKategori(id) {
+        const sel = document.getElementById('sel-kategori');
+        const btn = document.getElementById('btn-simpan-kategori');
+        const kategori = sel?.value || 'piket';
+
+        if (btn) btn.disabled = true;
+        try {
+            const json = await Api.post(`/absensi/perangkat-scan/${id}/kategori`, {
+                kategori,
+            });
+            if (!json.success) {
+                alert('Gagal: ' + (json.message || 'Terjadi kesalahan.'));
+                return;
+            }
+            alert(json.message || 'Kategori diperbarui.');
             location.reload();
         } catch (_e) {
             alert('Koneksi gagal. Coba lagi.');

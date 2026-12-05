@@ -49,9 +49,10 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 </div>
                 <div class="col-sm-6 col-md-8">
                     <div class="form-text small mb-0">
-                        Scan (QR & manual) ditolak setelah <strong>jam selesai jadwal pelajaran hari ini + N menit</strong>.
-                        0 = langsung ditolak begitu pelajaran terakhir berakhir. Hari tanpa jadwal pelajaran
-                        (mis. Minggu) scan juga ditolak. Selain itu, maksimal <strong>1 scan per detik</strong> per perangkat.
+                        Jendela scan mengikuti jadwal pelajaran hari ini: <strong>🏫 Piket</strong> dibuka sejak jam
+                        mulai piket sampai pelajaran pertama + N menit; <strong>🏥 BK</strong> dibuka pelajaran pertama + N
+                        menit sampai pelajaran terakhir + N menit. Hari tanpa jadwal pelajaran scan ditolak.
+                        Maksimal <strong>1 scan per detik</strong> per perangkat.
                     </div>
                 </div>
             </div>
@@ -91,6 +92,12 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                                 <td><?= $i + 1; ?></td>
                                 <td>
                                     <strong><?= htmlspecialchars($p['nama_perangkat'], ENT_QUOTES); ?></strong>
+                                    <?php $kat = ($p['kategori'] ?? 'piket') === 'bk' ? 'bk' : 'piket'; ?>
+                                    <?php if ($kat === 'bk') : ?>
+                                        <br><span class="badge bg-info text-dark">🏥 BK</span>
+                                    <?php else : ?>
+                                        <br><span class="badge bg-primary">🏫 Piket</span>
+                                    <?php endif; ?>
                                     <?php if (!(bool) $p['is_active'] && !empty($p['pairing_token'])) : ?>
                                         <?php if (strtotime($p['pairing_expires_at']) > time()) : ?>
                                             <br><small class="text-warning">⏳ Menunggu pairing</small>

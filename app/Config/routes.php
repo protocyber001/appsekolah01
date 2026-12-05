@@ -125,6 +125,13 @@ Router::add(
 );
 Router::add(
     'POST',
+    '/absensi/perangkat-scan/{id}/kategori',
+    'ScanDeviceController',
+    'setKategori',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
     '/absensi/perangkat-scan/pengaturan',
     'ScanDeviceController',
     'simpanPengaturan',
