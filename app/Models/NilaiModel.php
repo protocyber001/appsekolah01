@@ -1009,13 +1009,13 @@ class NilaiModel extends Model
                                 COUNT(
                     DISTINCT CONCAT(ns.mapel_id,
                     '|',
-                    ns.jenis_nilai),
+                    ns.jenis_nilai)
                 )               AS total_terisi,
                 ((COUNT(DISTINCT jp.mapel_id) * 5)
                                         - COUNT(
                         DISTINCT CONCAT(ns.mapel_id,
                         '|',
-                        ns.jenis_nilai),
+                        ns.jenis_nilai)
                     ))        AS jumlah_kosong
             FROM siswa s
             JOIN users u  ON s.user_id = u.id
