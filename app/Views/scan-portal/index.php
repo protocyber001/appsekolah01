@@ -383,6 +383,20 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
         .ri-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ri-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+        /* Badge perangkat terdaftar */
+        .device-badge {
+            background: rgba(46,125,50,0.18);
+            border-bottom: 1px solid rgba(76,175,80,0.45);
+            padding: 5px 14px;
+            font-size: 0.74rem;
+            color: #a5d6a7;
+            font-weight: 600;
+            flex-shrink: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         /* ── Toast ───────────────────────────────────────────────────────── */
         #toast-box {
             position: fixed;
@@ -446,10 +460,16 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
     <!-- Baris piket -->
     <div class="piket-bar" id="piket-bar">📋 Memuat info piket…</div>
 
+    <!-- Badge status perangkat terdaftar (diisi oleh JS) -->
+    <div id="device-badge" class="device-badge" style="display:none;">
+        <span id="device-badge-text">✅ Perangkat Terdaftar</span>
+    </div>
+
     <!-- Mode toggle untuk mobile vs laptop -->
     <div style="display: flex; gap: 0; background: var(--secondary); border-bottom: 1px solid var(--border);">
         <button id="btn-mode-qr" class="mode-btn active" style="flex:1; padding:10px; background:var(--primary); color:#fff; border:none; font-size:0.85rem; font-weight:700; cursor:pointer; border-radius:0;">📱 Scan QR</button>
-        <button id="btn-mode-manual" class="mode-btn" style="flex:1; padding:10px; background:var(--secondary); color:#ccc; border:none; font-size:0.85rem; font-weight:700; cursor:pointer; border-radius:0;">💻 Input Manual</button>
+        <button id="btn-mode-absen" class="mode-btn" style="flex:1; padding:10px; background:var(--secondary); color:#ccc; border:none; font-size:0.85rem; font-weight:700; cursor:pointer; border-radius:0;">🆘 Kartu Hilang</button>
+        <button id="btn-mode-manual" class="mode-btn" style="flex:1; padding:10px; background:var(--secondary); color:#ccc; border:none; font-size:0.85rem; font-weight:700; cursor:pointer; border-radius:0;">💻 Input Token</button>
     </div>
 
     <!-- Area kamera (QR mode) -->
@@ -491,6 +511,37 @@ $namaSekolah = htmlspecialchars($settings['nama_sekolah'] ?? 'Portal Scan Absens
             </form>
         </div>
     </div><!-- #container-manual -->
+
+    <!-- Area absen manual via nomor induk (kasus kartu QR siswa hilang) -->
+    <div id="container-absen-manual" style="display:none; flex:1; overflow-y:auto; background:var(--bg); padding:16px; flex-direction:column;">
+        <div style="max-width:420px; margin:0 auto; width:100%; display:flex; flex-direction:column; gap:14px;">
+            <div style="background:rgba(230,81,0,0.12); border:1px solid rgba(230,81,0,0.45); border-radius:10px; padding:10px 12px; font-size:0.78rem; color:#ffcc80; line-height:1.5;">
+                ⚠️ <b>Untuk siswa yang KEHILANGAN kartu QR.</b><br>
+                Masukkan nomor induk (NISN/NIS), verifikasi nama &amp; foto,
+                lalu konfirmasi. Setiap absen manual tercatat di audit log
+                dan dibatasi maksimal 30x per hari per perangkat.
+            </div>
+            <form id="form-absen-manual" style="display:flex; flex-direction:column; gap:10px;">
+                <label for="input-nomor-induk" style="color:#fff; font-size:0.85rem; font-weight:600;">Nomor Induk Siswa (NISN / NIS)</label>
+                <input type="text" id="input-nomor-induk" inputmode="numeric" placeholder="Contoh: 0059123456" style="padding:12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:#fff; font-size:1.05rem; letter-spacing:1px;" autocomplete="off" spellcheck="false">
+                <button type="submit" id="btn-manual-cek" style="padding:12px; background:var(--info); color:#fff; border:none; border-radius:8px; font-size:0.95rem; font-weight:700; cursor:pointer;">🔍 Cek Siswa</button>
+            </form>
+            <div id="manual-verify-box" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px;">
+                <div style="font-size:0.75rem; color:var(--warning); font-weight:700; margin-bottom:10px;">⚠️ VERIFIKASI IDENTITAS — pastikan siswa di depan Anda benar:</div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div id="manual-verify-foto"></div>
+                    <div style="flex:1; min-width:0;">
+                        <div id="manual-verify-nama" style="font-weight:700; font-size:1rem; color:#fff;"></div>
+                        <div id="manual-verify-meta" style="font-size:0.78rem; color:var(--muted); margin-top:2px;"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:14px;">
+                    <button type="button" id="btn-manual-confirm" style="flex:1; padding:11px; background:var(--success); color:#fff; border:none; border-radius:8px; font-size:0.9rem; font-weight:700; cursor:pointer;">✅ Absen Sekarang</button>
+                    <button type="button" id="btn-manual-batal" style="flex:1; padding:11px; background:transparent; color:var(--muted); border:1px solid var(--border); border-radius:8px; font-size:0.9rem; font-weight:700; cursor:pointer;">❌ Batal</button>
+                </div>
+            </div>
+        </div>
+    </div><!-- #container-absen-manual -->
     <div class="result-panel">
         <div class="counter-row">
             <span>Scan hari ini</span>

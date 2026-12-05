@@ -47,6 +47,13 @@ Router::add('GET', '/api/scan-portal/status', 'ScanPortalController', 'apiStatus
 Router::add('POST', '/api/scan-portal/check-in', 'ScanPortalController', 'apiCheckIn', []);
 Router::add(
     'POST',
+    '/api/scan-portal/check-in-manual',
+    'ScanPortalController',
+    'apiCheckInManual',
+    [],
+);
+Router::add(
+    'POST',
     '/api/scan-portal/pairing-manual',
     'ScanPortalController',
     'apiPairingManual',
