@@ -159,6 +159,35 @@ class JadwalModel extends Model
     }
 
     /**
+     * Ambil rentang jam pelajaran pada satu hari tertentu.
+     *
+     * Dipakai portal scan untuk menentukan batas waktu absen:
+     * scan ditolak setelah jam selesai pelajaran terakhir + toleransi.
+     *
+     * @param int    $tahunAjaranId ID tahun ajaran aktif
+     * @param string $hari          Nama hari (contoh: 'Senin')
+     *
+     * @return array{mulai: string|null, selesai: string|null} Null jika
+     *         tidak ada jadwal pada hari tersebut.
+     */
+    public function getRentangJamHari(int $tahunAjaranId, string $hari): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT MIN(jam_mulai) AS mulai, MAX(jam_selesai) AS selesai'
+            . ' FROM jadwal_pelajaran'
+            . ' WHERE tahun_ajaran_id = :ta_id AND hari = :hari'
+            . ' AND deleted_at IS NULL'
+        );
+        $stmt->execute([':ta_id' => $tahunAjaranId, ':hari' => $hari]);
+        $row = $stmt->fetch();
+
+        return [
+            'mulai' => $row['mulai'] ?? null,
+            'selesai' => $row['selesai'] ?? null,
+        ];
+    }
+
+    /**
      * Ambil jadwal berdasarkan guru dan tahun ajaran
      *
      * @param int $guruId ID guru

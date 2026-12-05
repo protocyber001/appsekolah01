@@ -49,9 +49,9 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 </div>
                 <div class="col-sm-6 col-md-8">
                     <div class="form-text small mb-0">
-                        Scan (QR & manual) ditolak setelah <strong>jam selesai piket + N menit</strong>.
-                        0 = langsung ditolak begitu piket berakhir. Hari tanpa jadwal piket tidak dibatasi.
-                        Selain itu, maksimal <strong>1 scan per detik</strong> per perangkat.
+                        Scan (QR & manual) ditolak setelah <strong>jam selesai jadwal pelajaran hari ini + N menit</strong>.
+                        0 = langsung ditolak begitu pelajaran terakhir berakhir. Hari tanpa jadwal pelajaran
+                        (mis. Minggu) scan juga ditolak. Selain itu, maksimal <strong>1 scan per detik</strong> per perangkat.
                     </div>
                 </div>
             </div>
