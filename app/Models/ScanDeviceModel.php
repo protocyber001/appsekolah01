@@ -284,11 +284,90 @@ class ScanDeviceModel extends Model
     }
 
     /**
+     * Statistik pemakaian perangkat: total scan absensi yang tercatat
+     * (all-time, hari ini, 7 hari, dan 30 hari terakhir).
+     *
+     * @return array{total:int, hari_ini:int, minggu:int, bulan:int}
+     */
+    public function getStatistik(int $id): array
+    {
+        $sql = 'SELECT'
+            . " COUNT(CASE WHEN a.tanggal >= CURDATE() THEN 1 END) AS hari_ini,"
+            . " COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)"
+            . ' THEN 1 END) AS minggu,'
+            . " COUNT(CASE WHEN a.tanggal >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)"
+            . ' THEN 1 END) AS bulan,'
+            . ' COUNT(*) AS total'
+            . ' FROM absensi_siswa a'
+            . ' WHERE a.scan_device_id = :id AND a.deleted_at IS NULL';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        return [
+            'total'    => (int) ($row['total'] ?? 0),
+            'hari_ini' => (int) ($row['hari_ini'] ?? 0),
+            'minggu'   => (int) ($row['minggu'] ?? 0),
+            'bulan'    => (int) ($row['bulan'] ?? 0),
+        ];
+    }
+
+    /**
+     * Distribusi scan per jam (jam 0-23) dalam N hari terakhir.
+     * Dipakai untuk bar chart jam sibuk pemakaian perangkat.
+     *
+     * @return array<int, int> index = jam (0-23), value = jumlah scan
+     */
+    public function getStatistikPerJam(int $id, int $hari = 30): array
+    {
+        $hari = max(1, min($hari, 365));
+        $sql = 'SELECT HOUR(a.waktu_check_in) AS jam, COUNT(*) AS jumlah'
+            . ' FROM absensi_siswa a'
+            . ' WHERE a.scan_device_id = :id AND a.deleted_at IS NULL'
+            . ' AND a.tanggal >= DATE_SUB(CURDATE(), INTERVAL ' . $hari . ' DAY)'
+            . ' GROUP BY HOUR(a.waktu_check_in)';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $hasil = array_fill(0, 24, 0);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $jam = (int) $row['jam'];
+            if ($jam >= 0 && $jam <= 23) {
+                $hasil[$jam] = (int) $row['jumlah'];
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Siswa yang paling sering discan perangkat ini (N hari terakhir).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getTopSiswa(int $id, int $limit = 5, int $hari = 30): array
+    {
+        $limit = max(1, min($limit, 20));
+        $hari = max(1, min($hari, 365));
+        $sql = 'SELECT u.nama_lengkap, s.nis, k.nama_kelas, COUNT(*) AS jumlah'
+            . ' FROM absensi_siswa a'
+            . ' INNER JOIN siswa s ON s.id = a.siswa_id AND s.deleted_at IS NULL'
+            . ' LEFT JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL'
+            . ' LEFT JOIN kelas k ON k.id = a.kelas_id'
+            . ' WHERE a.scan_device_id = :id AND a.deleted_at IS NULL'
+            . ' AND a.tanggal >= DATE_SUB(CURDATE(), INTERVAL ' . $hari . ' DAY)'
+            . ' GROUP BY a.siswa_id, u.nama_lengkap, s.nis, k.nama_kelas'
+            . ' ORDER BY jumlah DESC LIMIT ' . $limit;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Ambil riwayat siswa yang discan oleh perangkat ini (terbaru dulu).
      *
      * @param int $id    ID perangkat
      * @param int $limit Batas jumlah baris (maks 500)
-     *
      * @return array
      */
     public function getScanHistory(int $id, int $limit = 50): array
