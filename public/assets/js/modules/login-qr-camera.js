@@ -13,6 +13,7 @@
 const LoginQrCamera = {
     scanner: null,
     isRunning: false,
+    pinChallenge: '',
 
     init() {
         const openBtn = document.getElementById('qr-camera-login-toggle');
@@ -147,6 +148,8 @@ const LoginQrCamera = {
                 })
                 .catch((err) => console.error('[LoginQrCamera] stop error:', err));
         }
+        this.hidePinPrompt();
+        this.pinChallenge = '';
         const modal = document.getElementById('qr-camera-modal');
         if (modal) {
             modal.style.display = 'none';
@@ -186,6 +189,12 @@ const LoginQrCamera = {
                 return;
             }
 
+            // Kartu staff terdeteksi: minta PIN faktor kedua.
+            if (data.code === 'PIN_REQUIRED') {
+                this.showPinPrompt(data);
+                return;
+            }
+
             // Pesan gagal tampil di modal, tetap di halaman login.
             this.showStatus(data.message || 'QR tidak dikenali.');
             setTimeout(() => this.open(), 1500);
@@ -194,6 +203,145 @@ const LoginQrCamera = {
             this.showStatus('Gagal menghubungi server. Coba lagi.');
             setTimeout(() => this.open(), 1500);
         }
+    },
+
+    showPinPrompt(data) {
+        const modal = document.getElementById('qr-camera-modal');
+        if (!modal) return;
+        this.hidePinPrompt();
+
+        const d = data.data || {};
+        this.pinChallenge = d.challenge_token ? String(d.challenge_token) : '';
+
+        const panel = document.createElement('div');
+        panel.id = 'qr-pin-panel';
+        panel.style.cssText = 'margin:12px auto;padding:14px;border:1px solid #d0d7de;'
+            + 'border-radius:10px;max-width:340px;text-align:center;background:#fff;';
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '600';
+        title.style.marginBottom = '4px';
+        title.textContent = '\ud83d\udd10 PIN Diperlukan';
+
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:13px;color:#57606a;margin-bottom:10px;';
+        sub.textContent = 'Kartu staff: ' + (d.nama || 'Staff')
+            + (d.role ? ' (' + d.role + ')' : '');
+
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.placeholder = 'PIN 4-8 digit';
+        input.maxLength = 8;
+        input.style.cssText = 'width:100%;padding:8px;border:1px solid #ced4da;'
+            + 'border-radius:6px;text-align:center;margin-bottom:10px;';
+
+        const btnRow = document.createElement('div');
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.textContent = 'Masuk';
+        okBtn.style.cssText = 'padding:7px 18px;border:0;border-radius:6px;'
+            + 'background:#198754;color:#fff;margin-right:8px;cursor:pointer;';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'Batal';
+        cancelBtn.style.cssText = 'padding:7px 18px;border:1px solid #ced4da;'
+            + 'border-radius:6px;background:#f8f9fa;cursor:pointer;';
+
+        const errEl = document.createElement('div');
+        errEl.style.cssText = 'color:#b02a37;font-size:13px;margin-top:8px;display:none;';
+
+        okBtn.addEventListener('click', () => this.submitPin());
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') this.submitPin();
+        });
+        cancelBtn.addEventListener('click', () => {
+            this.hidePinPrompt();
+            this.pinChallenge = '';
+            this.open();
+        });
+
+        btnRow.appendChild(okBtn);
+        btnRow.appendChild(cancelBtn);
+        panel.appendChild(title);
+        panel.appendChild(sub);
+        panel.appendChild(input);
+        panel.appendChild(btnRow);
+        panel.appendChild(errEl);
+
+        const status = document.getElementById('qr-camera-status');
+        if (status && status.parentNode) {
+            status.parentNode.insertBefore(panel, status.nextSibling);
+        } else {
+            modal.appendChild(panel);
+        }
+        this.hideStatus();
+        input.focus();
+    },
+
+    async submitPin() {
+        const input = document.getElementById('qr-pin-panel input');
+        const panel = document.getElementById('qr-pin-panel');
+        const errEl = panel ? panel.lastChild : null;
+        const pin = input ? input.value.trim() : '';
+
+        const showErr = (text) => {
+            if (errEl) {
+                errEl.textContent = text;
+                errEl.style.display = 'block';
+            }
+        };
+
+        if (!this.pinChallenge || pin === '') {
+            showErr('Masukkan PIN.');
+            return;
+        }
+        if (errEl) errEl.style.display = 'none';
+
+        try {
+            const csrfToken = await this.refreshCsrfToken();
+            const response = await fetch('/api/auth/qr-scan-verify-pin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    challenge_token: this.pinChallenge,
+                    pin: pin,
+                    csrf_token: csrfToken,
+                }),
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                const redirect = (data.data && data.data.redirect) || '/dashboard';
+                window.location.href = redirect;
+                return;
+            }
+
+            // Challenge habis / kedaluwarsa -> tutup panel, minta scan ulang.
+            const msg = String((data && data.message) || '');
+            if (response.status === 429 || msg.indexOf('Scan ulang') !== -1) {
+                this.hidePinPrompt();
+                this.pinChallenge = '';
+                this.showStatus(msg || 'Verifikasi PIN gagal. Scan ulang kartu.');
+                setTimeout(() => this.open(), 1500);
+                return;
+            }
+
+            showErr(msg || 'PIN salah.');
+        } catch (err) {
+            console.error('[LoginQrCamera] pin verify error:', err);
+            showErr('Gagal menghubungi server. Coba lagi.');
+        }
+    },
+
+    hidePinPrompt() {
+        const panel = document.getElementById('qr-pin-panel');
+        if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     },
 
     /**

@@ -31,6 +31,13 @@ Router::add('POST', '/api/qr-login/cancel/{token}', 'QrLoginController', 'cancel
 Router::add('POST', '/login/process-qr', 'AuthController', 'processQr', ['guest']);
 // Login langsung via scan QR kartu siswa dengan kamera di halaman login
 Router::add('POST', '/api/auth/qr-scan-login', 'AuthController', 'loginScanQr', ['guest']);
+Router::add(
+    'POST',
+    '/api/auth/qr-scan-verify-pin',
+    'AuthController',
+    'verifyQrPin',
+    ['guest'],
+);
 // ── QR CODE GENERATION & SERVING (Offline) ───────────────────────────────────
 Router::add('GET', '/qr-codes/{filename}', 'QrController', 'serveQr', []);
 Router::add('POST', '/api/qr/generate', 'QrController', 'generateQr', []);
@@ -221,6 +228,8 @@ Router::add('GET', '/profil', 'ProfilController', 'index', ['auth']);
 Router::add('GET', '/profil/edit', 'ProfilController', 'edit', ['auth']);
 Router::add('POST', '/profil/update', 'ProfilController', 'update', ['auth']);
 Router::add('POST', '/profil/upload-foto', 'ProfilController', 'uploadFoto', ['auth']);
+Router::add('POST', '/profil/qr-kartu', 'ProfilController', 'kartuQrGenerate', ['auth']);
+Router::add('POST', '/profil/qr-pin', 'ProfilController', 'kartuQrPin', ['auth']);
 Router::add(
     'GET',
     '/profil/ubah-email',

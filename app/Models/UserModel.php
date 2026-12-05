@@ -19,6 +19,80 @@ class UserModel extends Model
      *
      * @return array|false User data dengan kelas_id, atau false jika tidak ditemukan
      */
+    /**
+     * Cari user staff berdasarkan token kartu QR (kolom users.qr_token).
+     * Dipakai login via scan kartu QR staff — selalu lanjut ke
+     * verifikasi PIN faktor kedua.
+     *
+     * @param string $qrToken Token yang tercetak di kartu QR staff
+     *
+     * @return array|false ['user_id','email','nama_lengkap','role','is_active',
+     *                     'qr_pin_hash'] atau false
+     */
+    public function findByQrToken(string $qrToken): array|false
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id AS user_id, email, nama_lengkap, role, is_active,'
+            . ' qr_pin_hash'
+            . ' FROM users'
+            . ' WHERE qr_token = :token AND deleted_at IS NULL LIMIT 1'
+        );
+        $stmt->execute([':token' => $qrToken]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row !== false ? $row : false;
+    }
+
+    /**
+     * Set token kartu QR staff (null = regenerasi otomatis).
+     * Token acak 32 karakter alfanumerik, unik.
+     */
+    public function setQrToken(int $id, ?string $token = null): string
+    {
+        if ($token === null) {
+            $token = bin2hex(random_bytes(16));
+        }
+
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET qr_token = :token, updated_at = NOW()'
+            . ' WHERE id = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute([':token' => $token, ':id' => $id]);
+
+        return $token;
+    }
+
+    /**
+     * Set / hapus hash PIN kartu QR staff (null = hapus PIN,
+     * kartu QR otomatis nonaktif).
+     */
+    public function setQrPinHash(int $id, ?string $pinHash): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET qr_pin_hash = :hash, updated_at = NOW()'
+            . ' WHERE id = :id AND deleted_at IS NULL'
+        );
+
+        return $stmt->execute([':hash' => $pinHash, ':id' => $id]);
+    }
+
+    /**
+     * Ambil hash PIN kartu QR staff untuk verifikasi challenge.
+     *
+     * @return string|false Hash PIN atau false jika tidak ada
+     */
+    public function getQrPinHash(int $userId): string|false
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT qr_pin_hash FROM users'
+            . ' WHERE id = :id AND deleted_at IS NULL LIMIT 1'
+        );
+        $stmt->execute([':id' => $userId]);
+        $hash = $stmt->fetchColumn();
+
+        return $hash !== false ? (string) $hash : false;
+    }
+
     public function findById(int $id): array|false
     {
         $sql = 'SELECT u.*,

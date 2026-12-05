@@ -81,10 +81,26 @@ class ProfilController extends Controller
             }
         }
 
+        // Kartu QR login staff (hanya admin/guru)
+        $qrKartu = null;
+        if (in_array($user['role'], ['admin', 'guru'], true)) {
+            $fresh = $this->userModel->findById($user['id']);
+            $qrToken = $fresh['qr_token'] ?? null;
+            $qrKartu = ['token' => $qrToken, 'qr' => null, 'punya_pin' => false];
+            if ($qrToken) {
+                $qrKartu['qr'] = QrCodeGenerator::generate(
+                    $qrToken,
+                    'staff-' . $user['id'],
+                    220,
+                );
+            }
+        }
+
         $this->view('profil/index', [
             'title' => 'Profil Saya',
             'profile' => $profileData,
             'activeRole' => $user['role'],
+            'qrKartu' => $qrKartu,
             'breadcrumbs' => [
                 ['label' => 'Profil Saya', 'url' => null],
             ],
@@ -621,5 +637,72 @@ class ProfilController extends Controller
         } else {
             Response::json(['success' => false, 'message' => 'Gagal mengubah password']);
         }
+    }
+
+    /**
+     * Generate / regenerasi token kartu QR login staff.
+     * Route: POST /profil/qr-kartu | Middleware: auth
+     */
+    public function kartuQrGenerate(): void
+    {
+        $this->requireAuth();
+        $this->validateCsrf();
+        $user = $this->authUser();
+        if (!$user || !in_array($user['role'], ['admin', 'guru'], true)) {
+            Response::error('Hanya staff (admin/guru) yang dapat memiliki kartu QR.', 403);
+        }
+
+        $token = $this->userModel->setQrToken((int) $user['id']);
+        $qr = QrCodeGenerator::generate($token, 'staff-' . $user['id'], 220);
+
+        Response::success('Kartu QR berhasil dibuat.', [
+            'token' => $token,
+            'qr_image' => $qr['data_uri'] ?? ($qr['url'] ?? null),
+        ]);
+    }
+
+    /**
+     * Set / hapus PIN faktor kedua kartu QR staff.
+     * Route: POST /profil/qr-pin | Middleware: auth
+     * Body: { pin: "1234" } atau { hapus: 1 }
+     */
+    public function kartuQrPin(): void
+    {
+        $this->requireAuth();
+        $this->validateCsrf();
+        $user = $this->authUser();
+        if (!$user || !in_array($user['role'], ['admin', 'guru'], true)) {
+            Response::error('Hanya staff (admin/guru) yang dapat memiliki kartu QR.', 403);
+        }
+
+        $data = json_decode((string) file_get_contents('php://input'), true) ?? $_POST;
+
+        if (!empty($data['hapus'])) {
+            $this->userModel->setQrPinHash((int) $user['id'], null);
+            Response::success(
+                'PIN kartu QR dihapus. Kartu QR otomatis nonaktif '
+                . 'hingga PIN diatur kembali.',
+            );
+        }
+
+        $pin = trim((string) ($data['pin'] ?? ''));
+        if (!preg_match('/^\d{4,8}$/', $pin)) {
+            Response::error('PIN harus berupa 4 sampai 8 digit angka.', 422);
+        }
+
+        $fresh = $this->userModel->findById((int) $user['id']);
+        if (empty($fresh['qr_token'])) {
+            Response::error(
+                'Buat kartu QR terlebih dahulu sebelum mengatur PIN.',
+                400,
+            );
+        }
+
+        $this->userModel->setQrPinHash(
+            (int) $user['id'],
+            password_hash($pin, PASSWORD_DEFAULT),
+        );
+
+        Response::success('PIN kartu QR berhasil disimpan. Kartu QR siap dipakai login.');
     }
 }
