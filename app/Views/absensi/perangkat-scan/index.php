@@ -30,6 +30,34 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
         </ol>
     </div>
 
+    <!-- Pengaturan Portal Scan -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h6 class="mb-0">⚙️ Pengaturan Portal Scan</h6>
+        </div>
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-sm-6 col-md-4">
+                    <label for="inp-toleransi" class="form-label small fw-semibold mb-1">
+                        Toleransi keterlambatan (menit)
+                    </label>
+                    <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="480" id="inp-toleransi"
+                               class="form-control" value="<?= (int) $toleransiMenit; ?>">
+                        <button class="btn btn-primary" id="btn-toleransi">Simpan</button>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-8">
+                    <div class="form-text small mb-0">
+                        Scan (QR & manual) ditolak setelah <strong>jam selesai piket + N menit</strong>.
+                        0 = langsung ditolak begitu piket berakhir. Hari tanpa jadwal piket tidak dibatasi.
+                        Selain itu, maksimal <strong>1 scan per detik</strong> per perangkat.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Tabel perangkat -->
     <div class="card shadow">
         <div class="card-header bg-primary text-white">

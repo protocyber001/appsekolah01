@@ -38,12 +38,25 @@ class ScanPortalController extends Controller
     private AbsensiModel $absensiModel;
     private SiswaModel $siswaModel;
     private TahunAjaranModel $taModel;
+    private PengaturanModel $pengaturanModel;
 
     /**
      * Batas absen manual (nomor induk) per perangkat per hari.
      * Pengaman penyalahgunaan input manual saat kartu QR siswa hilang.
      */
     private const MANUAL_DAILY_LIMIT = 30;
+
+    /**
+     * Jarak minimal antar percobaan scan per perangkat (detik).
+     * Berlaku untuk scan QR maupun absen manual.
+     */
+    private const SCAN_MIN_INTERVAL_SEC = 1;
+
+    /**
+     * Key pengaturan toleransi keterlambatan scan (menit).
+     * Scan ditolak jika melewati jam_selesai piket + toleransi.
+     */
+    private const KEY_TOLERANSI_MENIT = 'scan_toleransi_menit';
 
     public function __construct()
     {
@@ -52,6 +65,7 @@ class ScanPortalController extends Controller
         $this->absensiModel = new AbsensiModel();
         $this->siswaModel = new SiswaModel();
         $this->taModel = new TahunAjaranModel();
+        $this->pengaturanModel = new PengaturanModel();
     }
 
     // ── VIEWS ─────────────────────────────────────────────────────────────────
@@ -307,6 +321,7 @@ class ScanPortalController extends Controller
 
         // ── Validasi perangkat ──────────────────────────────────────────────
         $device = $this->getValidDevice($deviceToken);
+        $this->enforceThrottleAndWindow($device);
 
         // ── Lookup siswa by QR token ──────────────────────────────────────
         $siswa = $this->siswaModel->findByQrToken($qrToken);
@@ -393,6 +408,7 @@ class ScanPortalController extends Controller
 
         // ── Validasi perangkat ───────────────────────────────────────────────
         $device = $this->getValidDevice($deviceToken);
+        $this->enforceThrottleAndWindow($device);
 
         // ── Limit harian per perangkat (hanya saat penegasan absen) ───────────
         if ($isConfirm) {
@@ -500,6 +516,64 @@ class ScanPortalController extends Controller
      * @param array $siswa  Data siswa (id, nama_lengkap, nisn, nis, foto)
      * @param bool  $manual True jika via input manual nomor induk
      */
+    /**
+     * Pengaman sebelum scan diproses: throttle + batas keterlambatan.
+     *
+     * 1. Throttle — maksimal 1 percobaan scan per detik per perangkat
+     *    (berlaku untuk scan QR maupun absen manual). Waktu percobaan
+     *    dicatat sebelum diproses, termasuk percobaan yang gagal.
+     *
+     * 2. Batas keterlambatan — scan ditolak jika melewati jam_selesai
+     *    piket hari ini + N menit (pengaturan scan_toleransi_menit,
+     *    default 15). Hari tanpa jadwal piket tidak dibatasi.
+     */
+    private function enforceThrottleAndWindow(array $device): void
+    {
+        $deviceId = (int) $device['id'];
+
+        // ── Throttle 1x per detik per perangkat ──
+        if ($this->deviceModel->isThrottled($deviceId, self::SCAN_MIN_INTERVAL_SEC)) {
+            $this->json([
+                'success' => false,
+                'code' => 'TOO_FAST',
+                'message' => 'Terlalu cepat. Tunggu 1 detik antar scan.',
+            ], 429);
+        }
+        $this->deviceModel->touchScanAttempt($deviceId);
+
+        // ── Batas keterlambatan (jam_selesai piket + N menit) ──
+        $tahunAjaran = $this->taModel->getAktif();
+        if (!$tahunAjaran) {
+            return; // proses lanjut — penolakan tahun ajaran ditangani lain
+        }
+        $piketHariIni = $this->piketModel->getPiketHariIni((int) $tahunAjaran['id']);
+        if ($piketHariIni === []) {
+            return; // tidak ada piket hari ini -> tidak dibatasi
+        }
+        $jamSelesai = '';
+        foreach ($piketHariIni as $piket) {
+            if (($piket['jam_selesai'] ?? '') > $jamSelesai) {
+                $jamSelesai = (string) $piket['jam_selesai'];
+            }
+        }
+        if ($jamSelesai === '') {
+            return;
+        }
+        $menit = (int) (
+            $this->pengaturanModel->getValue(self::KEY_TOLERANSI_MENIT, '15')
+            ?? '15'
+        );
+        $cutoff = strtotime(date('Y-m-d') . ' ' . $jamSelesai) + ($menit * 60);
+        if (time() > $cutoff) {
+            $this->json([
+                'success' => false,
+                'code' => 'SCAN_CLOSED',
+                'message' => 'Waktu absen piket telah berakhir (batas '
+                    . date('H:i', $cutoff) . '). Hubungi guru piket.',
+            ], 403);
+        }
+    }
+
     private function processCheckIn(array $device, array $siswa, bool $manual): void
     {
         // ── Tahun ajaran aktif ─────────────────────────────────────────────
