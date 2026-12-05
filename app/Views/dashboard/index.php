@@ -37,13 +37,17 @@
             </div>
         </div>
         
-        <div class="card">
-            <div class="card-icon" style="background: #ffc107;">
-                <span>🏫</span>
+        <div class="card" style="border-left: 4px solid <?= ($scanDevices['aktif'] ?? 0) > 0 ? '#28a745' : '#6c757d'; ?>;">
+            <div class="card-icon" style="background: <?= ($scanDevices['aktif'] ?? 0) > 0 ? '#d4edda' : '#e2e3e5'; ?>;">
+                <span>📱</span>
             </div>
             <div class="card-content">
-                <h3 data-stat="total_kelas"><?= $total_kelas ?? 0; ?></h3>
-                <p>Total Kelas</p>
+                <h3 data-stat="scan_devices_aktif"><?= $scanDevices['aktif'] ?? 0; ?> <small style="font-size: 0.55em; color: #6c757d;">/ <?= $scanDevices['total'] ?? 0; ?> terdaftar</small></h3>
+                <p>Perangkat Scan Aktif</p>
+                <div style="margin-top: 0.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    <a href="/absensi/perangkat-scan" style="font-size: 0.8rem; color: #007bff; text-decoration: none;">⚙️ Kelola Perangkat</a>
+                    <a href="/scan-portal" target="_blank" rel="noopener" style="font-size: 0.8rem; color: #28a745; text-decoration: none;">📷 Buka Portal Scan</a>
+                </div>
             </div>
         </div>
     </div>
