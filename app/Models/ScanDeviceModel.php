@@ -368,6 +368,7 @@ class ScanDeviceModel extends Model
      *
      * @param int $id    ID perangkat
      * @param int $limit Batas jumlah baris (maks 500)
+     *
      * @return array
      */
     public function getScanHistory(int $id, int $limit = 50): array
