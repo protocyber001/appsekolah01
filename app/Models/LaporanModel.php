@@ -296,7 +296,6 @@ class LaporanModel extends Model
                              SUM(
                                  CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END),
                                  0) * 100, 1) AS persen_hadir,
-                             )
             FROM absensi_siswa a
             JOIN siswa s ON s.id = a.siswa_id
             JOIN users u ON u.id = s.user_id
@@ -422,7 +421,6 @@ class LaporanModel extends Model
                              SUM(
                                  CASE WHEN a.status = 'Alpa'  THEN 1 ELSE 0 END),
                                  0) * 100, 1) AS persen_hadir_rata,
-                             )
             FROM absensi_siswa a
             JOIN siswa s ON s.id = a.siswa_id
             JOIN users u ON u.id = s.user_id

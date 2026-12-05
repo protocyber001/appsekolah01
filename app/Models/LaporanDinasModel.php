@@ -87,7 +87,7 @@ class LaporanDinasModel extends Model
                 MIN(n.nilai)           AS nilai_terendah,
                                 SUM(
                     CASE WHEN n.nilai >= COALESCE(km.nilai_kkm,
-                    70) THEN 1 ELSE 0 END,
+                    70) THEN 1 ELSE 0 END)
                 ) AS jumlah_lulus,
                 COUNT(DISTINCT n.siswa_id) AS total_siswa
             FROM nilai_siswa n
@@ -119,7 +119,7 @@ class LaporanDinasModel extends Model
                 ROUND(AVG(n.nilai), 2)       AS rata_rata_sekolah,
                                 SUM(
                     CASE WHEN n.nilai >= COALESCE(km.nilai_kkm,
-                    70) THEN 1 ELSE 0 END,
+                    70) THEN 1 ELSE 0 END)
                 ) AS jumlah_lulus,
                 COUNT(n.id)                  AS total_nilai
             FROM nilai_siswa n
