@@ -97,6 +97,8 @@ const AbsensiQrModule = {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': (App && App.CSRF_TOKEN) ||
+                    document.querySelector('meta[name="csrf-token"]')?.content || '',
             },
             body: JSON.stringify({ qr_data: qrData })
         })

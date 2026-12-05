@@ -70,6 +70,7 @@ class AbsensiQrController extends Controller
     public function apiCheckIn(): void
     {
         $this->requireAuth();
+        $this->validateCsrf();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'POST required'], 400);
         }

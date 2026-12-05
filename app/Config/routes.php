@@ -33,7 +33,7 @@ Router::add('POST', '/login/process-qr', 'AuthController', 'processQr', ['guest'
 Router::add('POST', '/api/auth/qr-scan-login', 'AuthController', 'loginScanQr', ['guest']);
 // ── QR CODE GENERATION & SERVING (Offline) ───────────────────────────────────
 Router::add('GET', '/qr-codes/{filename}', 'QrController', 'serveQr', []);
-Router::add('POST', '/api/qr/generate', 'QrController', 'generateQr', []);
+Router::add('POST', '/api/qr/generate', 'QrController', 'generateQr', ['auth']);
 Router::add(
     'GET',
     '/api/qr/storage-info',

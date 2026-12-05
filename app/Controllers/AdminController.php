@@ -1,6 +1,6 @@
 <?php
 
-class AdminController
+class AdminController extends Controller
 {
     private $userModel;
 
@@ -15,6 +15,8 @@ class AdminController
      */
     public function loginAs(): void
     {
+        $this->validateCsrf();
+
         // Pastikan hanya admin yang bisa menjalankan ini (double check selain middleware)
         if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
             Response::error('Akses ditolak', 403);

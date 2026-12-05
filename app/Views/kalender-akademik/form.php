@@ -139,7 +139,8 @@ $pageTitle = $isEdit ? 'Edit Event' : 'Event Baru';
             method: 'POST',
             body: formData,
             headers: {
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
             }
         })
         .then(r => {
@@ -169,7 +170,8 @@ $pageTitle = $isEdit ? 'Edit Event' : 'Event Baru';
             fetch(`/kalender-akademik/${id}/hapus`, {
                 method: 'POST',
                 headers: {
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
                 }
             })
                 .then(r => {

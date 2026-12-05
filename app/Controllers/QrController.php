@@ -71,6 +71,8 @@ class QrController extends Controller
      */
     public function generateQr(): void
     {
+        $this->validateCsrf();
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'POST required'], 400);
         }
@@ -131,6 +133,8 @@ class QrController extends Controller
      */
     public function cleanOld(): void
     {
+        $this->validateCsrf();
+
         // Only allow from admin/authenticated users
         if (!$this->authUser() || $this->authUser()['role'] !== 'admin') {
             $this->json(['success' => false, 'message' => 'Unauthorized'], 403);
