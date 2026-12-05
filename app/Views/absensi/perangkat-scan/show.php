@@ -225,6 +225,75 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                 <?php endif; ?>
             </div>
 
+            <!-- Statistik pemakaian (fase 2) -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">&#128202; Statistik Pemakaian</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center g-2 mb-3">
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <div class="fs-5 fw-bold"><?= (int) ($statistik['hari_ini'] ?? 0); ?></div>
+                                <small class="text-muted">Hari ini</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <div class="fs-5 fw-bold"><?= (int) ($statistik['minggu'] ?? 0); ?></div>
+                                <small class="text-muted">7 hari</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <div class="fs-5 fw-bold"><?= (int) ($statistik['bulan'] ?? 0); ?></div>
+                                <small class="text-muted">30 hari</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <div class="fs-5 fw-bold"><?= (int) ($statistik['total'] ?? 0); ?></div>
+                                <small class="text-muted">Total</small>
+                            </div>
+                        </div>
+                    </div>
+                    <label class="form-label small fw-semibold mb-1">
+                        Jam sibuk (30 hari terakhir)
+                    </label>
+                    <?php $maxJam = max($statPerJam ?: [0]); ?>
+                    <div class="d-flex align-items-end gap-1" style="height: 80px;">
+                        <?php for ($j = 5; $j <= 20; $j++) :
+                            $val = (int) ($statPerJam[$j] ?? 0);
+                            $pct = $maxJam > 0 ? (int) round($val / $maxJam * 100) : 0; ?>
+                            <div class="flex-fill text-center" title="Jam <?= $j; ?>: <?= $val; ?> scan">
+                                <div class="bg-primary rounded-top mx-auto"
+                                     style="height: <?= max($pct, 2); ?>px; width: 70%;
+                                            opacity: <?= $val > 0 ? '1' : '0.15'; ?>;"></div>
+                                <small class="text-muted" style="font-size: 9px;"><?= $j; ?></small>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+                    <hr>
+                    <label class="form-label small fw-semibold mb-1">
+                        Siswa terbanyak (30 hari terakhir)
+                    </label>
+                    <?php if (empty($topSiswa)) : ?>
+                        <p class="text-muted small mb-0">Belum ada data.</p>
+                    <?php else : ?>
+                        <ol class="small mb-0 ps-3">
+                            <?php foreach ($topSiswa as $ts) : ?>
+                                <li>
+                                    <?= htmlspecialchars((string) ($ts['nama_lengkap'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?>
+                                    <?= !empty($ts['nama_kelas']) ? '<span class="text-muted">('
+                                        . htmlspecialchars((string) $ts['nama_kelas'], ENT_QUOTES, 'UTF-8') . ')</span>' : ''; ?>
+                                    — <strong><?= (int) $ts['jumlah']; ?>x</strong>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                    <?php endif; ?>
+                </div>
+            </div>
+
             <!-- Riwayat siswa discan oleh perangkat ini -->
             <div class="card shadow mt-3">
                 <div class="card-header bg-info text-dark">
