@@ -94,7 +94,7 @@
                                                     <?php endif; ?>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="/absensi/kelas/{$k['id']}" 
+                                                    <a href="<?= url('/absensi/kelas/' . (int) $k['id']); ?>" 
                                                        class="btn btn-sm <?= $k['sudah_absen'] ? 'btn-warning' : 'btn-primary'; ?>">
                                                         <?= $k['sudah_absen'] ? '✏️ Edit Absensi' : '📝 Input Absensi'; ?>
                                                     </a>

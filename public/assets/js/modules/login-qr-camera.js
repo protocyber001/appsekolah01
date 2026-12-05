@@ -157,6 +157,19 @@ const LoginQrCamera = {
         this.hideStatus();
     },
 
+    // Bila user mengalami session expired lalu login via QR, prioritaskan
+    // URL yang disimpan di sessionStorage (sama seperti login manual).
+    resolveSavedRedirect(fallback) {
+        try {
+            const saved = sessionStorage.getItem('redirect_after_login');
+            if (saved && saved.startsWith('/') && !saved.startsWith('//')) {
+                sessionStorage.removeItem('redirect_after_login');
+                return saved;
+            }
+        } catch (e) { /* sessionStorage tidak tersedia */ }
+        return fallback;
+    },
+
     async onScanSuccess(decodedText) {
         // Stop scan agar tidak mengirim berkali-kali untuk QR yang sama
         if (this.scanner && this.isRunning) {
@@ -184,7 +197,8 @@ const LoginQrCamera = {
             const data = await response.json();
 
             if (response.ok && data.success) {
-                const redirect = (data.data && data.data.redirect) || data.redirect || '/dashboard';
+                let redirect = (data.data && data.data.redirect) || data.redirect || '/dashboard';
+                redirect = this.resolveSavedRedirect(redirect);
                 window.location.href = redirect;
                 return;
             }
@@ -318,7 +332,8 @@ const LoginQrCamera = {
             const data = await response.json();
 
             if (response.ok && data.success) {
-                const redirect = (data.data && data.data.redirect) || '/dashboard';
+                let redirect = (data.data && data.data.redirect) || '/dashboard';
+                redirect = this.resolveSavedRedirect(redirect);
                 window.location.href = redirect;
                 return;
             }

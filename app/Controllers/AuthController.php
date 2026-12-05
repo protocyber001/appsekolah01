@@ -222,9 +222,33 @@ class AuthController extends Controller
             . htmlspecialchars($user['nama_lengkap'])
             . '.';
 
+        // Prioritaskan redirect_to dari form login: halaman login menyisipkan
+        // hidden input redirect_to dari sessionStorage saat modal "Sesi Anda
+        // Telah Habis" muncul, agar user kembali ke halaman semula.
+        $redirectTo = $this->getPost('redirect_to');
+        $redirectUrl = null;
+        if (
+            is_string($redirectTo)
+            && $redirectTo !== ''
+            && $redirectTo[0] === '/'
+            && !str_starts_with($redirectTo, '//')
+            && !str_starts_with($redirectTo, '/login')
+            && !str_starts_with($redirectTo, '/logout')
+            && !str_starts_with($redirectTo, '/api/auth')
+        ) {
+            $redirectUrl = $redirectTo;
+        }
+
         // Redirect ke halaman yang diminta sebelum session habis (jika ada)
         // Fallback ke dashboard jika tidak ada
-        if (isset($_SESSION['redirect_after_login']) && !empty($_SESSION['redirect_after_login'])) {
+        if ($redirectUrl !== null) {
+            unset($_SESSION['redirect_after_login']);
+            error_log('[LOGIN REDIRECT] Redirecting to session-expired page: ' . $redirectUrl);
+            $this->redirect($redirectUrl);
+        } elseif (
+            isset($_SESSION['redirect_after_login'])
+            && !empty($_SESSION['redirect_after_login'])
+        ) {
             $redirectUrl = $_SESSION['redirect_after_login'];
             unset($_SESSION['redirect_after_login']);
             error_log('[LOGIN REDIRECT] Redirecting to saved URL: ' . $redirectUrl);

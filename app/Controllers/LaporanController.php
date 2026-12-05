@@ -1372,13 +1372,21 @@ class LaporanController extends Controller
             $tahunAjaranText = (int) $filter['tahun'] . '/' . ((int) $filter['tahun'] + 1);
         }
 
+        // Header laporan memakai nama & alamat sekolah dari Pengaturan.
+        // Fallback ke APP_NAME / alamat default bila pengaturan belum diisi.
+        $pengaturanModel = new PengaturanModel();
+        $appName = APP_NAME ?? 'Sekolah';
+        $namaSekolah = $pengaturanModel->getValue('nama_sekolah') ?: $appName;
+        $alamatSekolah = $pengaturanModel->getValue('alamat_sekolah')
+            ?: 'Jl. Pendidikan No. 123';
+
         return [
-            'sekolah' => APP_NAME ?? 'Sekolah',
+            'sekolah' => $namaSekolah,
             'judul' => $judulLaporan,
             'dicetak_oleh' => $this->authUser()['nama_lengkap'] ?? 'Admin',
             'tanggal_cetak' => date('d F Y H:i'),
             'tahun' => $tahunAjaranText,
-            'alamat' => 'Jl. Pendidikan No. 123',
+            'alamat' => $alamatSekolah,
         ];
     }
 

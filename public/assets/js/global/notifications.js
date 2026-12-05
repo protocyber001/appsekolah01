@@ -280,6 +280,15 @@ const NotificationSystem = {
         // Cek apakah modal sudah ada
         let modal = document.getElementById('session-expired-modal');
         if (modal) return; // Jangan show dua kali
+
+        // Simpan URL halaman saat ini agar user kembali ke halaman yang sama
+        // setelah login ulang (dikirim via hidden input redirect_to di form login).
+        try {
+            const currentUrl = window.location.pathname + window.location.search;
+            if (currentUrl && currentUrl !== '/' && !currentUrl.startsWith('/login')) {
+                sessionStorage.setItem('redirect_after_login', currentUrl);
+            }
+        } catch (e) { /* sessionStorage tidak tersedia */ }
         
         // Create modal HTML
         modal = document.createElement('div');
