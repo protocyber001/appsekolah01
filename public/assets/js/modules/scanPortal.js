@@ -77,6 +77,13 @@ const ScanPortalModule = {
 
             this.statusPayload = json.data;
             this.scanCount     = json.data.total_scan_hari_ini || 0;
+
+            // Perangkat terproteksi PIN → minta PIN dulu sebelum scanner
+            if (json.data.device?.pin_required) {
+                this._showPinScreen();
+                return;
+            }
+
             this._showScanner();
 
         } catch (_e) {
@@ -183,6 +190,9 @@ const ScanPortalModule = {
 
         // Setup form absen manual (kartu QR hilang)
         this._setupAbsenManualForm();
+
+        // Setup form PIN (dipakai jika layar PIN aktif)
+        this._setupPinForm();
 
         // Badge perangkat terdaftar
         this._renderDeviceBadge();
@@ -428,6 +438,101 @@ const ScanPortalModule = {
         });
     },
 
+    // ── PIN Verifikasi Perangkat ─────
+
+    _showPinScreen() {
+        document.getElementById('screen-loading').style.display = 'none';
+        const screen = document.getElementById('screen-pin');
+        if (!screen) {
+            // Elemen tidak ada → fallback tampilkan scanner biasa
+            this._showScanner();
+            return;
+        }
+        screen.style.display = 'flex';
+
+        const dev = this.statusPayload?.device || {};
+        const label = document.getElementById('pin-device-label');
+        if (label) label.textContent = dev.nama_perangkat || '';
+
+        document.getElementById('input-pin')?.focus();
+    },
+
+    _setupPinForm() {
+        const form = document.getElementById('form-pin');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pin = (document.getElementById('input-pin')?.value || '').trim();
+            if (!/^[0-9]{4,8}$/.test(pin)) {
+                this._showPinError('PIN harus 4-8 digit angka');
+                return;
+            }
+            await this._submitPin(pin);
+        });
+    },
+
+    _showPinError(msg) {
+        const el = document.getElementById('pin-error');
+        if (!el) {
+            this._toast('❌ ' + msg, 'error');
+            return;
+        }
+        el.textContent = '❌ ' + msg;
+        el.style.display = 'block';
+    },
+
+    async _submitPin(pin) {
+        const btn = document.getElementById('btn-pin-submit');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Memeriksa…';
+        }
+
+        try {
+            const res = await fetch(BASE_URL + '/api/scan-portal/verify-pin', {
+                method : 'POST',
+                headers: {
+                    'Content-Type'  : 'application/json',
+                    'X-Device-Token': this.deviceToken,
+                },
+                body: JSON.stringify({
+                    device_token: this.deviceToken,
+                    pin,
+                }),
+            });
+            const json = await res.json();
+
+            if (res.ok && json.success) {
+                // PIN benar → update pemegang lalu buka scanner
+                if (json.data?.device?.pemegang) {
+                    this.statusPayload.device.pemegang = json.data.device.pemegang;
+                }
+                const screen = document.getElementById('screen-pin');
+                if (screen) screen.style.display = 'none';
+                this._toast('🔓 PIN benar — portal aktif', 'hadir');
+                this._showScanner();
+            } else if (res.status === 403) {
+                localStorage.removeItem('scan_device_token');
+                this._showUnauthorized(json.message || 'Perangkat dinonaktifkan.');
+            } else {
+                this._showPinError(json.message || 'PIN salah. Coba lagi.');
+                const input = document.getElementById('input-pin');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        } catch (_e) {
+            this._showPinError('Koneksi terputus. Coba lagi.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🔓 Buka Portal';
+            }
+        }
+    },
+
     // ── Absen Manual (kartu QR siswa hilang) ─────
 
     _renderDeviceBadge() {
@@ -438,6 +543,9 @@ const ScanPortalModule = {
         const dev = this.statusPayload?.device || {};
         const nama = dev.nama_perangkat || 'Perangkat';
         let detail = '✅ Perangkat Terdaftar & Aktif — ' + nama;
+        if (dev.pemegang) {
+            detail += ' — Pemegang: ' + dev.pemegang;
+        }
         const lastUsed = dev.last_used_at;
         if (lastUsed) {
             detail += ' (terakhir aktif ' + String(lastUsed).substring(0, 16) + ')';

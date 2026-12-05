@@ -94,6 +94,7 @@ class ScanDeviceModel extends Model
         string $namaPerangkat,
         int $registeredBy,
         string $catatan = '',
+        string $pemegang = '',
     ): array {
         $pairingToken = QrTokenHelper::generatePairingToken();
         $pairingExpires = date('Y-m-d H:i:s', strtotime('+10 minutes'));
@@ -104,10 +105,10 @@ class ScanDeviceModel extends Model
         $stmt = $this->pdo->prepare('
             INSERT INTO scan_devices
                 (nama_perangkat, device_token, pairing_token, pairing_expires_at,
-                 registered_by, is_active, catatan, created_at, updated_at)
+                 registered_by, is_active, catatan, pemegang, created_at, updated_at)
             VALUES
                 (:nama, :device_token, :pairing_token, :pairing_expires,
-                 :registered_by, 0, :catatan, NOW(), NOW())
+                 :registered_by, 0, :catatan, :pemegang, NOW(), NOW())
         ');
         $stmt->execute([
             ':nama' => $namaPerangkat,
@@ -116,6 +117,7 @@ class ScanDeviceModel extends Model
             ':pairing_expires' => $pairingExpires,
             ':registered_by' => $registeredBy,
             ':catatan' => $catatan,
+            ':pemegang' => $pemegang,
         ]);
         $id = (int) $this->pdo->lastInsertId();
         return [
@@ -211,6 +213,58 @@ class ScanDeviceModel extends Model
             WHERE id = :id AND deleted_at IS NULL
         ');
         return $stmt->execute([':nama' => $namaPerangkat, ':catatan' => $catatan, ':id' => $id]);
+    }
+
+    /**
+     * Set / ubah / hapus nama pemegang perangkat.
+     * Pemegang kosong berarti perangkat tidak diikat ke petugas tertentu.
+     */
+    public function updatePemegang(int $id, string $pemegang): bool
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE scan_devices
+            SET pemegang   = :pemegang,
+                updated_at = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ');
+        return $stmt->execute([':pemegang' => $pemegang, ':id' => $id]);
+    }
+
+    /**
+     * Set / hapus hash PIN perangkat (null = hapus PIN).
+     */
+    public function setPinHash(int $id, ?string $pinHash): bool
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE scan_devices
+            SET pin_hash   = :pin,
+                updated_at = NOW()
+            WHERE id = :id AND deleted_at IS NULL
+        ');
+        return $stmt->execute([':pin' => $pinHash, ':id' => $id]);
+    }
+
+    /**
+     * Verifikasi PIN perangkat. Perangkat tanpa PIN selalu lolos (return true).
+     *
+     * @param int    $id  ID perangkat
+     * @param string $pin PIN yang dimasukkan petugas
+     */
+    public function verifyPin(int $id, string $pin): bool
+    {
+        $stmt = $this->pdo->prepare('
+            SELECT pin_hash FROM scan_devices
+            WHERE id = :id AND deleted_at IS NULL
+            LIMIT 1
+        ');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        $hash = $row['pin_hash'] ?? null;
+        if (!$hash) {
+            return true;
+        }
+
+        return password_verify($pin, (string) $hash);
     }
 
     /**

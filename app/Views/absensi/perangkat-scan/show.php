@@ -51,6 +51,26 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                             <td><?= htmlspecialchars($perangkat['registered_by_name'] ?? '—', ENT_QUOTES); ?></td>
                         </tr>
                         <tr>
+                            <td class="text-muted">Pemegang</td>
+                            <td>
+                                <?php if (!empty($perangkat['pemegang'])) : ?>
+                                    <span class="badge bg-light text-dark border">
+                                        👤 <?= htmlspecialchars($perangkat['pemegang'], ENT_QUOTES); ?>
+                                    </span>
+                                <?php else : ?>
+                                    <span class="text-muted">—</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Proteksi PIN</td>
+                            <td>
+                                <?= !empty($perangkat['pin_hash'])
+                                    ? '<span class="badge bg-success">🔒 Aktif</span>'
+                                    : '<span class="badge bg-secondary">Tidak ada</span>'; ?>
+                            </td>
+                        </tr>
+                        <tr>
                             <td class="text-muted">Terakhir dipakai</td>
                             <td>
                                 <?= $perangkat['last_used_at'] ? date('d/m/Y H:i', strtotime($perangkat['last_used_at'])) : '—'; ?>
@@ -67,6 +87,51 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
                         </tr>
                         <?php endif; ?>
                     </table>
+                </div>
+            </div>
+
+            <!-- Pemegang & PIN -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white"><h6 class="mb-0">👤 Pemegang & 🔒 PIN</h6></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Pemegang (petugas piket)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="inp-pemegang-show"
+                                   maxlength="100"
+                                   value="<?= htmlspecialchars($perangkat['pemegang'] ?? '', ENT_QUOTES); ?>"
+                                   placeholder="cth: Budi Santoso — Piket Gedung Depan">
+                            <button class="btn btn-primary" id="btn-simpan-pemegang">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                        </div>
+                        <div class="form-text">Nama ini tampil di banner portal scan —
+                           pemegang lain yang memegang HP langsung terlihat.</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold small">
+                            PIN Portal (4-8 digit angka)
+                            <?= !empty($perangkat['pin_hash'])
+                                ? '<span class="badge bg-success ms-1">terpasang</span>'
+                                : '<span class="badge bg-secondary ms-1">belum ada</span>'; ?>
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <input type="password" class="form-control" id="inp-pin-show"
+                                   inputmode="numeric" maxlength="8"
+                                   placeholder="<?= !empty($perangkat['pin_hash']) ? 'PIN baru (kosongkan jika tetap)' : 'cth: 4826'; ?>">
+                            <button class="btn btn-success" id="btn-set-pin">
+                                <i class="fas fa-lock"></i> Set PIN
+                            </button>
+                            <?php if (!empty($perangkat['pin_hash'])) : ?>
+                            <button class="btn btn-outline-danger" id="btn-hapus-pin">
+                                <i class="fas fa-unlock"></i> Hapus
+                            </button>
+                            <?php endif; ?>
+                        </div>
+                        <div class="form-text">PIN diminta setiap kali petugas membuka portal scan
+                           di HP ini. Kosongkan lalu klik Set PIN untuk mengganti.
+                           PIN disimpan sebagai hash, tidak bisa dilihat kembali.</div>
+                    </div>
                 </div>
             </div>
 
