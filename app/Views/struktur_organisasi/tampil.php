@@ -58,7 +58,9 @@ $renderKartu = static function (array $s) use ($namaPegawai, $inisial): void {
     $foto = fotoUrl(trim((string) ($s['foto_pegawai'] ?? '')), 'guru');
     $guruFoto = fotoUrl(trim((string) ($s['guru_foto'] ?? '')), 'guru');
     ?>
-    <div class="so-card <?= (int) $s['tingkat'] === 1 ? 'so-puncak' : ''; ?>">
+    <div class="so-card <?= (int) $s['tingkat'] === 1 ? 'so-puncak' : ''; ?>"
+         data-so-id="<?= (int) $s['id']; ?>"
+         data-so-parent="<?= (int) ($s['parent_id'] ?? 0); ?>">
         <?php if ($foto !== '') : ?>
             <img class="so-foto" src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8'); ?>"
                  alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
@@ -81,7 +83,7 @@ $renderKartu = static function (array $s) use ($namaPegawai, $inisial): void {
     <?php
 };
 
-// Render simpul + anak-anaknya (rekursif); garis koordinasi digambar CSS
+// Render simpul + anak-anaknya (rekursif); garis koordinasi digambar SVG via JS
 $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakDari): void {
     $renderKartu($s);
     $anak = $anakDari[(int) $s['id']] ?? [];
@@ -98,38 +100,23 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
 ?>
 
 <style>
-    .so-bagan { max-width: 1100px; margin: 0 auto; }
+    .so-bagan { max-width: 1100px; margin: 0 auto; position: relative; }
+    .so-lines {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: 0;
+    }
     .so-root-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
     .so-branch { display: flex; flex-direction: column; align-items: center; }
     .so-children {
         display: flex; flex-wrap: wrap; justify-content: center;
-        list-style: none; margin: 0; padding: 20px 0 0; position: relative;
-    }
-    /* garis koordinasi solid: stem dari kartu induk ke rel horizontal */
-    .so-children::before {
-        content: ''; position: absolute; top: 0; left: 50%;
-        width: 0; height: 20px; border-left: 2px solid #9db4d0;
+        list-style: none; margin: 0; padding: 26px 0 0; position: relative;
     }
     .so-node {
         display: flex; flex-direction: column; align-items: center;
-        position: relative; padding: 20px 10px 0; margin: 0;
+        position: relative; padding: 0 10px; margin: 0;
     }
-    /* rel horizontal + stem vertikal tiap anak */
-    .so-children > .so-node::before,
-    .so-children > .so-node::after {
-        content: ''; position: absolute; top: 0; height: 20px;
-        border-top: 2px solid #9db4d0;
-    }
-    .so-children > .so-node::before { right: 50%; width: 50%; }
-    .so-children > .so-node::after { left: 50%; width: 50%; border-left: 2px solid #9db4d0; }
-    .so-children > .so-node:first-child::before { border-top: none; }
-    .so-children > .so-node:last-child::after { border-top: none; }
-    .so-children > .so-node:last-child::before { border-right: 2px solid #9db4d0; border-radius: 0 8px 0 0; }
-    .so-children > .so-node:first-child::after { border-radius: 8px 0 0 0; }
-    /* anak tunggal: garis lurus saja dari induk */
-    .so-children > .so-node:only-child::before,
-    .so-children > .so-node:only-child::after { display: none; }
     .so-card {
+        position: relative; z-index: 1;
         background: #fff; border: 1px solid #d7e3f4; border-radius: 12px;
         padding: 14px 18px; min-width: 200px; max-width: 260px; text-align: center;
         box-shadow: 0 2px 6px rgba(30, 70, 140, .08);
@@ -168,6 +155,7 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
 
 <div class="card">
     <div class="card-body so-bagan">
+        <svg class="so-lines" id="so-lines" aria-hidden="true"></svg>
         <?php if ($struktur === []) : ?>
             <div class="text-center text-muted py-5">
                 <div style="font-size: 40px;">🏛️</div>
@@ -191,3 +179,90 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
 </div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+
+<script>
+(function () {
+    var bagan = document.querySelector('.so-bagan');
+    var svg = document.getElementById('so-lines');
+    if (!bagan || !svg) {
+        return;
+    }
+    var NS = 'http://www.w3.org/2000/svg';
+
+    function path(d) {
+        var el = document.createElementNS(NS, 'path');
+        el.setAttribute('d', d);
+        el.setAttribute('stroke', '#9db4d0');
+        el.setAttribute('stroke-width', '2');
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke-linecap', 'square');
+        svg.appendChild(el);
+    }
+
+    function gambar() {
+        var kartu = {};
+        bagan.querySelectorAll('.so-card[data-so-id]').forEach(function (el) {
+            kartu[el.getAttribute('data-so-id')] = el;
+        });
+        var bRect = bagan.getBoundingClientRect();
+        svg.setAttribute('viewBox', '0 0 ' + bagan.scrollWidth + ' ' + bagan.scrollHeight);
+        while (svg.firstChild) {
+            svg.removeChild(svg.firstChild);
+        }
+
+        var grup = {};
+        Object.keys(kartu).forEach(function (id) {
+            var p = kartu[id].getAttribute('data-so-parent');
+            if (!p || p === '0') {
+                return;
+            }
+            (grup[p] = grup[p] || []).push(kartu[id]);
+        });
+
+        Object.keys(grup).forEach(function (pid) {
+            var induk = kartu[pid];
+            if (!induk) {
+                return;
+            }
+            var iRect = induk.getBoundingClientRect();
+            var px = iRect.left - bRect.left + iRect.width / 2;
+            var py = iRect.top - bRect.top + iRect.height;
+            var anak = grup[pid];
+            var tops = anak.map(function (el) {
+                return el.getBoundingClientRect().top - bRect.top;
+            });
+            var xs = anak.map(function (el) {
+                var r = el.getBoundingClientRect();
+                return r.left - bRect.left + r.width / 2;
+            });
+
+            if (anak.length === 1 && Math.abs(xs[0] - px) < 2) {
+                path('M' + px + ' ' + py + ' V' + tops[0]);
+                return;
+            }
+
+            var railY = Math.min.apply(null, tops) - 14;
+            if (railY < py + 6) {
+                railY = py + 6;
+            }
+            var minX = Math.min.apply(null, xs.concat([px]));
+            var maxX = Math.max.apply(null, xs.concat([px]));
+
+            path('M' + px + ' ' + py + ' V' + railY);
+            if (maxX > minX) {
+                path('M' + minX + ' ' + railY + ' H' + maxX);
+            }
+            xs.forEach(function (cx, i) {
+                path('M' + cx + ' ' + railY + ' V' + tops[i]);
+            });
+        });
+    }
+
+    window.addEventListener('resize', gambar);
+    window.addEventListener('load', gambar);
+    if (window.ResizeObserver) {
+        new ResizeObserver(gambar).observe(bagan);
+    }
+    gambar();
+})();
+</script>
