@@ -3,7 +3,8 @@
 /**
  * ════════════════════════════════════════════════════════════════════════════
  * View: struktur_organisasi/tampil.php — Bagan Struktur Organisasi Sekolah
- * Ditampilkan per tingkat (Pimpinan → Wakil/Bidang → Koordinator → Staf).
+ * Hierarki parent-child: jabatan dengan parent sama tampil sejajar (wrap bila
+ * layar tidak muat), terhubung garis koordinasi solid dari jabatan induk.
  * ════════════════════════════════════════════════════════════════════════════
  */
 
@@ -12,10 +13,19 @@ require_once __DIR__ . '/../layouts/header.php';
 $struktur = $struktur ?? [];
 $tingkatLabel = $tingkatLabel ?? [];
 
-// Kelompokkan per tingkat
-$perTingkat = [];
+// Peta parent → daftar anak (urutan mengikuti tingkat, urutan, id)
+// Parent yang sudah terhapus (soft delete) diperlakukan sebagai puncak.
+$anakDari = [];
+$semuaId = [];
 foreach ($struktur as $s) {
-    $perTingkat[(int) $s['tingkat']][] = $s;
+    $semuaId[(int) $s['id']] = true;
+}
+foreach ($struktur as $s) {
+    $pid = (int) ($s['parent_id'] ?? 0);
+    if ($pid !== 0 && !isset($semuaId[$pid])) {
+        $pid = 0;
+    }
+    $anakDari[$pid][] = $s;
 }
 $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
 
@@ -41,12 +51,84 @@ $inisial = static function (string $nama): string {
 
     return $ini ?: '?';
 };
+
+// Kartu jabatan (dipakai ulang di seluruh tingkat)
+$renderKartu = static function (array $s) use ($namaPegawai, $inisial): void {
+    $nama = $namaPegawai($s);
+    $foto = fotoUrl(trim((string) ($s['foto_pegawai'] ?? '')), 'guru');
+    $guruFoto = fotoUrl(trim((string) ($s['guru_foto'] ?? '')), 'guru');
+    ?>
+    <div class="so-card <?= (int) $s['tingkat'] === 1 ? 'so-puncak' : ''; ?>">
+        <?php if ($foto !== '') : ?>
+            <img class="so-foto" src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8'); ?>"
+                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
+        <?php elseif ($guruFoto !== '') : ?>
+            <img class="so-foto" src="<?= htmlspecialchars($guruFoto, ENT_QUOTES, 'UTF-8'); ?>"
+                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
+        <?php else : ?>
+            <div class="so-ava"><?= htmlspecialchars($inisial($nama), ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php endif; ?>
+        <div class="so-jabatan">
+            <?= htmlspecialchars((string) $s['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+        <div class="so-nama"><?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php if (!empty($s['deskripsi'])) : ?>
+            <div class="so-desk">
+                <?= htmlspecialchars((string) $s['deskripsi'], ENT_QUOTES, 'UTF-8'); ?>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php
+};
+
+// Render simpul + anak-anaknya (rekursif); garis koordinasi digambar CSS
+$renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakDari): void {
+    $renderKartu($s);
+    $anak = $anakDari[(int) $s['id']] ?? [];
+    if ($anak !== []) {
+        echo '<ul class="so-children">';
+        foreach ($anak as $a) {
+            echo '<li class="so-node">';
+            $renderNode($a);
+            echo '</li>';
+        }
+        echo '</ul>';
+    }
+};
 ?>
 
 <style>
     .so-bagan { max-width: 1100px; margin: 0 auto; }
-    .so-level { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 8px; }
-    .so-connector { text-align: center; color: #9db4d0; font-size: 20px; line-height: 1; margin-bottom: 8px; }
+    .so-root-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
+    .so-branch { display: flex; flex-direction: column; align-items: center; }
+    .so-children {
+        display: flex; flex-wrap: wrap; justify-content: center;
+        list-style: none; margin: 0; padding: 20px 0 0; position: relative;
+    }
+    /* garis koordinasi solid: stem dari kartu induk ke rel horizontal */
+    .so-children::before {
+        content: ''; position: absolute; top: 0; left: 50%;
+        width: 0; height: 20px; border-left: 2px solid #9db4d0;
+    }
+    .so-node {
+        display: flex; flex-direction: column; align-items: center;
+        position: relative; padding: 20px 10px 0; margin: 0;
+    }
+    /* rel horizontal + stem vertikal tiap anak */
+    .so-children > .so-node::before,
+    .so-children > .so-node::after {
+        content: ''; position: absolute; top: 0; height: 20px;
+        border-top: 2px solid #9db4d0;
+    }
+    .so-children > .so-node::before { right: 50%; width: 50%; }
+    .so-children > .so-node::after { left: 50%; width: 50%; border-left: 2px solid #9db4d0; }
+    .so-children > .so-node:first-child::before { border-top: none; }
+    .so-children > .so-node:last-child::after { border-top: none; }
+    .so-children > .so-node:last-child::before { border-right: 2px solid #9db4d0; border-radius: 0 8px 0 0; }
+    .so-children > .so-node:first-child::after { border-radius: 8px 0 0 0; }
+    /* anak tunggal: garis lurus saja dari induk */
+    .so-children > .so-node:only-child::before,
+    .so-children > .so-node:only-child::after { display: none; }
     .so-card {
         background: #fff; border: 1px solid #d7e3f4; border-radius: 12px;
         padding: 14px 18px; min-width: 200px; max-width: 260px; text-align: center;
@@ -65,6 +147,10 @@ $inisial = static function (string $nama): string {
     .so-tingkat-title {
         text-align: center; font-size: 12px; letter-spacing: 1px;
         color: #7a8ba3; text-transform: uppercase; margin: 6px 0 10px;
+    }
+    @media (max-width: 576px) {
+        .so-card { min-width: 150px; max-width: 190px; padding: 10px 12px; }
+        .so-foto, .so-ava { width: 56px; height: 56px; font-size: 18px; }
     }
 </style>
 
@@ -93,44 +179,13 @@ $inisial = static function (string $nama): string {
                 <?php endif; ?>
             </div>
         <?php else : ?>
-            <?php $tingkatAktif = array_keys($perTingkat); ?>
-            <?php foreach ($tingkatAktif as $idx => $tingkat) : ?>
-                <?php if ($idx > 0) : ?>
-                    <div class="so-connector">│<br>▼</div>
-                <?php endif; ?>
-                <div class="so-tingkat-title">
-                    <?= htmlspecialchars((string) ($tingkatLabel[$tingkat] ?? 'Tingkat ' . $tingkat), ENT_QUOTES, 'UTF-8'); ?>
-                </div>
-                <div class="so-level">
-                    <?php foreach ($perTingkat[$tingkat] as $s) : ?>
-                        <?php
-                            $nama = $namaPegawai($s);
-                            $foto = fotoUrl(trim((string) ($s['foto_pegawai'] ?? '')), 'guru');
-                            $guruFoto = fotoUrl(trim((string) ($s['guru_foto'] ?? '')), 'guru');
-                        ?>
-                        <div class="so-card <?= $tingkat === 1 ? 'so-puncak' : ''; ?>">
-                            <?php if ($foto !== '') : ?>
-                                <img class="so-foto" src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8'); ?>"
-                                     alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php elseif ($guruFoto !== '') : ?>
-                                <img class="so-foto" src="<?= htmlspecialchars($guruFoto, ENT_QUOTES, 'UTF-8'); ?>"
-                                     alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php else : ?>
-                                <div class="so-ava"><?= htmlspecialchars($inisial($nama), ENT_QUOTES, 'UTF-8'); ?></div>
-                            <?php endif; ?>
-                            <div class="so-jabatan">
-                                <?= htmlspecialchars((string) $s['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?>
-                            </div>
-                            <div class="so-nama"><?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?></div>
-                            <?php if (!empty($s['deskripsi'])) : ?>
-                                <div class="so-desk">
-                                    <?= htmlspecialchars((string) $s['deskripsi'], ENT_QUOTES, 'UTF-8'); ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endforeach; ?>
+            <div class="so-root-row">
+                <?php foreach ($anakDari[0] ?? [] as $root) : ?>
+                    <div class="so-branch">
+                        <?php $renderNode($root); ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         <?php endif; ?>
     </div>
 </div>
