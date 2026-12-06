@@ -101,10 +101,16 @@ class StrukturOrganisasiController extends Controller
             $tingkat = 1;
         }
 
-        $fotoPath = $this->simpanFoto();
-        if ($fotoPath === false) {
-            $_SESSION['flash_error'] = 'Gagal mengunggah foto (format jpg/png/webp, maks 2MB).';
-            $this->redirect('/struktur-organisasi/kelola');
+        $fotoTerunggah = trim((string) $this->getPost('foto_terunggah', ''));
+        if ($fotoTerunggah !== '' && !str_contains($fotoTerunggah, '..')) {
+            $fotoPath = $fotoTerunggah;
+        } else {
+            $hasil = $this->prosesFoto();
+            if ($hasil === false) {
+                $_SESSION['flash_error'] = 'Gagal memproses foto (format jpg/png/webp).';
+                $this->redirect('/struktur-organisasi/kelola');
+            }
+            $fotoPath = $hasil['path'];
         }
 
         $data = [
@@ -128,6 +134,38 @@ class StrukturOrganisasiController extends Controller
 
         $_SESSION[$ok ? 'flash_success' : 'flash_error'] = $pesan;
         $this->redirect('/struktur-organisasi/kelola');
+    }
+
+    /**
+     * Upload foto instan (AJAX) dari form kelola; return path + url.
+     * Foto > 2MB otomatis dikompres (tanpa mengubah dimensi).
+     * Route: POST /struktur-organisasi/kelola/upload-foto
+     */
+    public function uploadFoto(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+        }
+
+        if (!$this->wajibAdmin()) {
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $hasil = $this->prosesFoto();
+        if ($hasil === false || $hasil['path'] === '') {
+            Response::error('Gagal mengunggah foto (format jpg/png/webp).', 400);
+        }
+
+        Response::success(
+            'Foto terunggah.',
+            [
+                'path' => $hasil['path'],
+                'url' => fotoUrl($hasil['path']),
+                'dikompres' => $hasil['dikompres'],
+            ],
+        );
     }
 
     /**
@@ -183,21 +221,23 @@ class StrukturOrganisasiController extends Controller
         return (string) ($lama['foto_pegawai'] ?? '');
     }
 
+    private const MAKS_FOTO = 2 * 1024 * 1024;
+
     /**
-     * Simpan foto pegawai yang diunggah; return path relatif atau ''.
-     * Return false bila upload gagal (format/ukuran tidak valid).
+     * Proses foto pegawai yang diunggah.
+     * Return ['path' => string, 'dikompres' => bool]; path '' bila tak ada file.
+     * Return false bila gagal (format tidak valid / kompresi gagal).
+     * Foto > 2MB dikompres via GD (kualitas diturunkan, dimensi tetap).
+     *
+     * @return array{path: string, dikompres: bool}|false
      */
-    private function simpanFoto(): string|false
+    private function prosesFoto(): array|false
     {
         if (!isset($_FILES['foto_pegawai']) || $_FILES['foto_pegawai']['error'] !== UPLOAD_ERR_OK) {
-            return '';
+            return ['path' => '', 'dikompres' => false];
         }
 
         $file = $_FILES['foto_pegawai'];
-        if ($file['size'] > 2 * 1024 * 1024) {
-            return false;
-        }
-
         $info = @getimagesize($file['tmp_name']);
         $mime = $info['mime'] ?? '';
         $extMap = [
@@ -209,17 +249,86 @@ class StrukturOrganisasiController extends Controller
             return false;
         }
 
+        $dikompres = false;
+        $sumber = $file['tmp_name'];
+        $ext = $extMap[$mime];
+        if ($file['size'] > self::MAKS_FOTO) {
+            $kompres = $this->kompresFoto($sumber, $mime);
+            if ($kompres === false) {
+                return false;
+            }
+            $sumber = $kompres['file'];
+            $ext = $kompres['ext'];
+            $dikompres = true;
+        }
+
         $dir = PUBLIC_PATH . '/uploads/struktur';
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
 
-        $ext = $extMap[$mime];
         $filename = 'so_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $filename)) {
+        $tujuan = $dir . '/' . $filename;
+        if (!@rename($sumber, $tujuan)) {
+            if (!@copy($sumber, $tujuan)) {
+                return false;
+            }
+            @unlink($sumber);
+        }
+
+        return ['path' => 'uploads/struktur/' . $filename, 'dikompres' => $dikompres];
+    }
+
+    /**
+     * Kompres foto besar menjadi <= 2MB tanpa mengubah dimensi.
+     * Kualitas diturunkan bertahap; PNG dikonversi ke webp bila perlu.
+     * Return path file sementara + ekstensi baru, atau false bila gagal.
+     *
+     * @return array{file: string, ext: string}|false
+     */
+    private function kompresFoto(string $tmpPath, string $mime): array|false
+    {
+        if (!function_exists('imagejpeg')) {
             return false;
         }
 
-        return 'uploads/struktur/' . $filename;
+        $img = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($tmpPath),
+            'image/png' => @imagecreatefrompng($tmpPath),
+            'image/webp' => function_exists('imagecreatefromwebp')
+                ? @imagecreatefromwebp($tmpPath)
+                : false,
+            default => false,
+        };
+        if ($img === false) {
+            return false;
+        }
+
+        $target = (string) tempnam(sys_get_temp_dir(), 'so_');
+        $webpOk = function_exists('imagewebp');
+        for ($quality = 85; $quality >= 25; $quality -= 15) {
+            if ($mime === 'image/jpeg') {
+                $ok = imagejpeg($img, $target, $quality);
+                $ext = 'jpg';
+            } elseif ($webpOk) {
+                $ok = imagewebp($img, $target, $quality);
+                $ext = 'webp';
+            } else {
+                $ok = imagepng($img, $target, 9);
+                $ext = 'png';
+            }
+            if ($ok && is_file($target) && filesize($target) <= self::MAKS_FOTO) {
+                imagedestroy($img);
+
+                return ['file' => $target, 'ext' => $ext];
+            }
+        }
+
+        imagedestroy($img);
+        if (is_file($target)) {
+            @unlink($target);
+        }
+
+        return false;
     }
 }

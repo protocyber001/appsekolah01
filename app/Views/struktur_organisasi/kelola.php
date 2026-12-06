@@ -90,10 +90,16 @@ $e = static function ($key) use ($editData): string {
                 <select name="user_id" class="form-select" id="so-user-select">
                     <option value="0">— Tanpa akun user (isi nama manual) —</option>
                     <?php foreach ($kandidatPegawai as $k) : ?>
+                        <?php
+                            $labelKandidat = (string) $k['nama_lengkap'] . ' (' . (string) $k['role'];
+                            if ((string) $k['role'] === 'guru' && !empty($k['mapel_diampu'])) {
+                                $labelKandidat .= ' ' . (string) $k['mapel_diampu'];
+                            }
+                            $labelKandidat .= ')';
+                        ?>
                         <option value="<?= (int) $k['id']; ?>"
                             <?= ((int) ($editData['user_id'] ?? 0) === (int) $k['id']) ? 'selected' : ''; ?>>
-                            <?= htmlspecialchars((string) $k['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>
-                            (<?= htmlspecialchars((string) $k['role'], ENT_QUOTES, 'UTF-8'); ?>)
+                            <?= htmlspecialchars($labelKandidat, ENT_QUOTES, 'UTF-8'); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -105,11 +111,20 @@ $e = static function ($key) use ($editData): string {
                        value="<?= $e('nama_pegawai'); ?>">
             </div>
             <div class="col-12 col-md-3">
-                <label class="form-label">Foto Pegawai <small class="text-muted">(jpg/png/webp, maks 2MB)</small></label>
-                <input type="file" name="foto_pegawai" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                <?php if (!empty($editData['foto_pegawai'])) : ?>
-                    <div class="form-text">Foto saat ini: <?= htmlspecialchars((string) $editData['foto_pegawai'], ENT_QUOTES, 'UTF-8'); ?></div>
-                <?php endif; ?>
+                <label class="form-label">Foto Pegawai
+                    <small class="text-muted">(jpg/png/webp — otomatis dikompres bila &gt;2MB)</small>
+                </label>
+                <input type="hidden" name="foto_terunggah" id="so-foto-path"
+                       value="<?= $e('foto_pegawai'); ?>">
+                <input type="file" name="foto_pegawai" id="so-foto-input" class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp">
+                <div id="so-foto-status" class="form-text"></div>
+                <div id="so-foto-preview" class="mt-2">
+                    <?php if (!empty($editData['foto_pegawai'])) : ?>
+                        <img src="<?= htmlspecialchars(fotoUrl((string) $editData['foto_pegawai']), ENT_QUOTES, 'UTF-8'); ?>"
+                             alt="Foto pegawai" style="max-width: 120px; max-height: 120px; border-radius: 8px;">
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="col-12">
                 <button type="submit" class="btn btn-primary">
@@ -188,3 +203,56 @@ $e = static function ($key) use ($editData): string {
 </div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+
+<script>
+(function () {
+    var input = document.getElementById('so-foto-input');
+    var pathInput = document.getElementById('so-foto-path');
+    var preview = document.getElementById('so-foto-preview');
+    var status = document.getElementById('so-foto-status');
+    var csrf = '<?= $csrf; ?>';
+    if (!input) {
+        return;
+    }
+    input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (!file) {
+            return;
+        }
+        status.textContent = '\u23f3 Mengunggah foto...';
+        status.className = 'form-text text-muted';
+        var fd = new FormData();
+        fd.append('foto_pegawai', file);
+        fd.append('csrf_token', csrf);
+        fetch('/struktur-organisasi/kelola/upload-foto', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': csrf },
+            body: fd
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            input.value = '';
+            if (res && res.success && res.data && res.data.path) {
+                pathInput.value = res.data.path;
+                preview.innerHTML = '';
+                var img = document.createElement('img');
+                img.src = res.data.url;
+                img.alt = 'Foto pegawai';
+                img.style.maxWidth = '120px';
+                img.style.maxHeight = '120px';
+                img.style.borderRadius = '8px';
+                preview.appendChild(img);
+                status.textContent = res.data.dikompres
+                    ? '\u2705 Foto terunggah (dikompres otomatis menjadi \u22642MB).'
+                    : '\u2705 Foto terunggah.';
+                status.className = 'form-text text-success';
+            } else {
+                status.textContent = '\u274c ' + ((res && res.message) || 'Gagal mengunggah foto.');
+                status.className = 'form-text text-danger';
+            }
+        }).catch(function () {
+            input.value = '';
+            status.textContent = '\u274c Gagal mengunggah foto (koneksi terputus).';
+            status.className = 'form-text text-danger';
+        });
+    });
+})();
+</script>
