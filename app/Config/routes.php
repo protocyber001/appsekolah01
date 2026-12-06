@@ -874,6 +874,11 @@ Router::add(
 Router::add('GET', '/api/jadwal', 'JadwalController', 'apiIndex', ['auth']);
 Router::add('GET', '/api/jadwal/{id}', 'JadwalController', 'apiShow', ['auth']);
 Router::add('POST', '/api/jadwal/check-benturan', 'JadwalController', 'apiBenturan', ['auth']);
+// ── API: Catat Mengajar & Jam Kerja ──
+Router::add('GET', '/api/mengajar/jadwal-sesi', 'JadwalController', 'apiJadwalSesi', ['auth']);
+Router::add('GET', '/api/mengajar/siswa-kelas', 'JadwalController', 'apiSiswaKelas', ['auth']);
+Router::add('POST', '/api/mengajar/sesi', 'JadwalController', 'simpanSesi', ['auth']);
+Router::add('POST', '/api/mengajar/izin', 'JadwalController', 'simpanIzin', ['auth']);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
 Router::add(

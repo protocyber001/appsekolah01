@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../layouts/header.php';
 $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
+$role = ($_SESSION['user']['role'] ?? '');
 $hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 // Prepare data untuk JavaScript
 $appData = [
@@ -69,8 +70,106 @@ $appData = [
             </a>
             <?php
         endif; ?>
+        <?php if ($role === 'guru') : ?>
+            <button type="button" class="btn btn-success" id="btn-catat-sesi">
+                ▶️ Catat Sesi Mengajar
+            </button>
+            <button type="button" class="btn btn-outline-danger" id="btn-catat-izin">
+                🚫 Jadwal Tidak Dilaksanakan
+            </button>
+        <?php endif; ?>
     </div>
 </div>
+
+<?php if (!empty($statJamKerja)) : ?>
+    <?php
+    $skj = $statJamKerja;
+    $hariUrut = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    $fmtJam = function (int $menit): string {
+        if ($menit <= 0) {
+            return '0 jam';
+        }
+        $j = intdiv($menit, 60);
+        $m = $menit % 60;
+        return $m > 0 ? "{$j} jam {$m} mnt" : "{$j} jam";
+    };
+    $scopeLabel = $skj['personal'] ? 'Anda' : 'Semua Guru (agregat)';
+    ?>
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+                <h5 class="card-title mb-0">📊 Statistik Jam Kerja Mengajar</h5>
+                <small class="text-muted">Cakupan: <?= htmlspecialchars($scopeLabel); ?></small>
+            </div>
+            <div class="row g-3">
+                <!-- Terjadwal per hari + minggu -->
+                <div class="col-12 col-lg-5">
+                    <div class="p-3 rounded h-100" style="background: #eef5ff; border: 1px solid #cfe0f7;">
+                        <div class="fw-bold mb-2" style="color: #0b5ed7;">📅 Terjadwal</div>
+                        <table class="table table-sm mb-2" style="font-size: 0.85rem;">
+                            <tbody>
+                                <?php foreach ($hariUrut as $h) : ?>
+                                    <?php if (isset($skj['terjadwal_per_hari'][$h])) : ?>
+                                        <tr>
+                                            <td class="py-1"><?= $h; ?></td>
+                                            <td class="py-1 text-end fw-semibold">
+                                                <?= $fmtJam((int) $skj['terjadwal_per_hari'][$h]); ?>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                                <tr class="table-light">
+                                    <td class="py-1 fw-bold">Total per minggu</td>
+                                    <td class="py-1 text-end fw-bold">
+                                        <?= $fmtJam((int) $skj['terjadwal_total_menit']); ?>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Sudah dilaksanakan -->
+                <div class="col-12 col-lg-4">
+                    <div class="p-3 rounded h-100" style="background: #eafaf0; border: 1px solid #bfe8cf;">
+                        <div class="fw-bold mb-2" style="color: #198754;">✅ Sudah Dilaksanakan</div>
+                        <table class="table table-sm mb-0" style="font-size: 0.85rem;">
+                            <tbody>
+                                <tr><td class="py-1">Hari ini</td>
+                                    <td class="py-1 text-end fw-semibold"><?= $fmtJam((int) $skj['dilaksanakan']['hari_ini']); ?></td></tr>
+                                <tr><td class="py-1">Minggu ini</td>
+                                    <td class="py-1 text-end fw-semibold"><?= $fmtJam((int) $skj['dilaksanakan']['minggu_ini']); ?></td></tr>
+                                <tr><td class="py-1">Bulan ini</td>
+                                    <td class="py-1 text-end fw-semibold"><?= $fmtJam((int) $skj['dilaksanakan']['bulan_ini']); ?></td></tr>
+                                <tr><td class="py-1">Tahun ini</td>
+                                    <td class="py-1 text-end fw-semibold"><?= $fmtJam((int) $skj['dilaksanakan']['tahun_ini']); ?></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Tidak diambil + pengganti -->
+                <div class="col-12 col-lg-3">
+                    <div class="p-3 rounded mb-3" style="background: #fdf0f0; border: 1px solid #f2c8c8;">
+                        <div class="fw-bold mb-2" style="color: #b02a37;">🚫 Tidak Diambil</div>
+                        <div style="font-size: 0.85rem;">
+                            <div class="d-flex justify-content-between"><span>🤒 Sakit</span>
+                                <strong><?= $fmtJam((int) $skj['izin']['sakit']); ?></strong></div>
+                            <div class="d-flex justify-content-between"><span>📄 Izin Resmi</span>
+                                <strong><?= $fmtJam((int) $skj['izin']['izin_resmi']); ?></strong></div>
+                            <div class="d-flex justify-content-between"><span>🗓️ Izin Pribadi</span>
+                                <strong><?= $fmtJam((int) $skj['izin']['izin_pribadi']); ?></strong></div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded" style="background: #fff8e6; border: 1px solid #f2e2b3;">
+                        <div class="fw-bold mb-1" style="color: #997404;">🔁 Menggantikan Guru Lain</div>
+                        <div style="font-size: 0.85rem;">(mapel sama)
+                            <strong class="d-block fs-5"><?= $fmtJam((int) $skj['pengganti_menit']); ?></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 
 <!-- Filter Controls -->
 <div class="card filter-card mb-4">
@@ -325,6 +424,145 @@ $appData = [
     #jadwal-detail-popup .jd-label { color: #64748b; white-space: nowrap; }
     #jadwal-detail-popup .jd-value { font-weight: 600; color: #1e293b; text-align: right; }
 </style>
+
+<?php $csrfToken = $_SESSION['csrf_token'] ?? ''; ?>
+
+<!-- MODAL: Catat Sesi Mengajar -->
+<div id="modal-sesi" class="modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">▶️ Catat Sesi Mengajar</h5>
+                <button type="button" class="btn-close" data-action="close-sesi"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="sesi-csrf" value="<?= htmlspecialchars($csrfToken); ?>">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Jadwal *</label>
+                        <select id="sesi-jadwal" class="form-select" required></select>
+                        <small class="text-muted" id="sesi-jadwal-info"></small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">Tanggal *</label>
+                        <input type="date" id="sesi-tanggal" class="form-control"
+                               value="<?= date('Y-m-d'); ?>" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">Jam (otomatis dari jadwal)</label>
+                        <div class="d-flex gap-1">
+                            <input type="time" id="sesi-jam-mulai" class="form-control">
+                            <input type="time" id="sesi-jam-selesai" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                <h6>👥 Kehadiran Siswa</h6>
+                <div id="sesi-siswa-loading" class="text-muted small">Memuat daftar siswa…</div>
+                <div id="sesi-siswa-list" style="max-height: 240px; overflow-y: auto;
+                     border: 1px solid #dee2e6; border-radius: 8px; padding: 8px;
+                     display: none;"></div>
+
+                <hr>
+                <h6>📖 Catatan Materi <small class="text-muted fw-normal">(opsional — boleh dikosongkan)</small></h6>
+                <div class="row g-2">
+                    <div class="col-6 col-md-3">
+                        <input type="text" id="sesi-bab" class="form-control form-control-sm"
+                               placeholder="Bab">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="text" id="sesi-subbab" class="form-control form-control-sm"
+                               placeholder="Sub Bab">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="text" id="sesi-topik" class="form-control form-control-sm"
+                               placeholder="Topik">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input type="text" id="sesi-ringkasan" class="form-control form-control-sm"
+                               placeholder="Ringkasan singkat">
+                    </div>
+                </div>
+
+                <hr>
+                <h6>📷 Foto Ruangan Kelas <small class="text-muted fw-normal">(opsional)</small></h6>
+                <div id="sesi-kamera-area">
+                    <video id="sesi-kamera-video" autoplay playsinline muted
+                           style="width: 100%; max-width: 420px; border-radius: 8px;
+                            background: #000; display: none;"></video>
+                    <canvas id="sesi-kamera-canvas" style="display: none;"></canvas>
+                    <img id="sesi-foto-preview" alt="Preview foto kelas"
+                         style="width: 100%; max-width: 420px; border-radius: 8px; display: none;">
+                    <div class="mt-2 d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-buka-kamera">
+                            📷 Buka Kamera
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" id="btn-ambil-foto"
+                                style="display: none;">📸 Ambil Foto</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-tutup-kamera"
+                                style="display: none;">✕ Tutup Kamera</button>
+                    </div>
+                    <div id="sesi-kamera-error" class="text-danger small mt-1" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="close-sesi">Batal</button>
+                <button type="button" class="btn btn-success" id="btn-simpan-sesi">💾 Simpan Sesi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Jadwal Tidak Dilaksanakan (izin) -->
+<div id="modal-izin" class="modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🚫 Jadwal Tidak Dilaksanakan</h5>
+                <button type="button" class="btn-close" data-action="close-izin"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="izin-csrf" value="<?= htmlspecialchars($csrfToken); ?>">
+                <div class="mb-3">
+                    <label class="form-label">Jadwal (opsional — durasi diambil otomatis)</label>
+                    <select id="izin-jadwal" class="form-select"></select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Tanggal *</label>
+                        <input type="date" id="izin-tanggal" class="form-control"
+                               value="<?= date('Y-m-d'); ?>" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Tipe *</label>
+                        <select id="izin-tipe" class="form-select" required>
+                            <option value="sakit">🤒 Sakit</option>
+                            <option value="izin_resmi">📄 Izin Resmi</option>
+                            <option value="izin_pribadi">🗓️ Izin Pribadi</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Keterangan</label>
+                        <input type="text" id="izin-keterangan" class="form-control"
+                               placeholder="Contoh: rapat dinas, undangan…">
+                    </div>
+                    <div class="col-6" id="izin-durasi-wrap" style="display: none;">
+                        <label class="form-label">Durasi (menit) *</label>
+                        <input type="number" id="izin-durasi" class="form-control" min="15"
+                               step="15" value="45">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="close-izin">Batal</button>
+                <button type="button" class="btn btn-danger" id="btn-simpan-izin">💾 Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/modules/mengajar.js"></script>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 
