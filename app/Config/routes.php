@@ -206,6 +206,13 @@ Router::add(
     'hapus',
     ['auth', 'role:admin'],
 );
+Router::add(
+    'POST',
+    '/struktur-organisasi/kelola/upload-foto',
+    'StrukturOrganisasiController',
+    'uploadFoto',
+    ['auth', 'role:admin'],
+);
 // ── DASHBOARD ────────────────────────────────────────────────────────────────
 Router::add('GET', '/dashboard', 'DashboardController', 'index', ['auth']);
 // ── MANAJEMEN USER (Admin Only) ───────────────────────────────────────────────
