@@ -23,7 +23,7 @@ class MengajarModel extends Model
      */
     public function createSesi(array $data): int
     {
-        $sql = "
+        $sql = '
             INSERT INTO mengajar_sesi
                 (jadwal_id, guru_id, guru_asli_id, kelas_id, mapel_id,
                  tahun_ajaran_id, tanggal, jam_mulai, jam_selesai,
@@ -34,25 +34,25 @@ class MengajarModel extends Model
                  :tahun_ajaran_id, :tanggal, :jam_mulai, :jam_selesai,
                  :durasi_menit, :sumber, :bab, :sub_bab, :topik, :ringkasan,
                  :foto_path)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':jadwal_id'       => $data['jadwal_id'] ?: null,
-            ':guru_id'         => $data['guru_id'],
-            ':guru_asli_id'    => $data['guru_asli_id'] ?: null,
-            ':kelas_id'        => $data['kelas_id'],
-            ':mapel_id'        => $data['mapel_id'],
+            ':jadwal_id' => $data['jadwal_id'] ?: null,
+            ':guru_id' => $data['guru_id'],
+            ':guru_asli_id' => $data['guru_asli_id'] ?: null,
+            ':kelas_id' => $data['kelas_id'],
+            ':mapel_id' => $data['mapel_id'],
             ':tahun_ajaran_id' => $data['tahun_ajaran_id'],
-            ':tanggal'         => $data['tanggal'],
-            ':jam_mulai'       => $data['jam_mulai'],
-            ':jam_selesai'     => $data['jam_selesai'],
-            ':durasi_menit'    => $data['durasi_menit'],
-            ':sumber'          => $data['sumber'],
-            ':bab'             => $data['bab'] ?: null,
-            ':sub_bab'         => $data['sub_bab'] ?: null,
-            ':topik'           => $data['topik'] ?: null,
-            ':ringkasan'       => $data['ringkasan'] ?: null,
-            ':foto_path'       => $data['foto_path'] ?: null,
+            ':tanggal' => $data['tanggal'],
+            ':jam_mulai' => $data['jam_mulai'],
+            ':jam_selesai' => $data['jam_selesai'],
+            ':durasi_menit' => $data['durasi_menit'],
+            ':sumber' => $data['sumber'],
+            ':bab' => $data['bab'] ?: null,
+            ':sub_bab' => $data['sub_bab'] ?: null,
+            ':topik' => $data['topik'] ?: null,
+            ':ringkasan' => $data['ringkasan'] ?: null,
+            ':foto_path' => $data['foto_path'] ?: null,
         ]);
 
         return (int) $this->pdo->lastInsertId();
@@ -67,7 +67,7 @@ class MengajarModel extends Model
         string $status,
         ?string $keterangan = null
     ): bool {
-        $sql = "
+        $sql = '
             INSERT INTO mengajar_sesi_siswa (sesi_id, siswa_id, status, keterangan)
             VALUES (:sesi_id, :siswa_id, :status, :keterangan)
             ON DUPLICATE KEY UPDATE
@@ -92,20 +92,20 @@ class MengajarModel extends Model
      */
     public function createIzin(array $data): int
     {
-        $sql = "
+        $sql = '
             INSERT INTO mengajar_izin
                 (guru_id, jadwal_id, tanggal, tipe, durasi_menit, keterangan)
             VALUES
                 (:guru_id, :jadwal_id, :tanggal, :tipe, :durasi_menit, :keterangan)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            ':guru_id'       => $data['guru_id'],
-            ':jadwal_id'     => $data['jadwal_id'] ?: null,
-            ':tanggal'       => $data['tanggal'],
-            ':tipe'          => $data['tipe'],
-            ':durasi_menit'  => $data['durasi_menit'],
-            ':keterangan'    => $data['keterangan'] ?: null,
+            ':guru_id' => $data['guru_id'],
+            ':jadwal_id' => $data['jadwal_id'] ?: null,
+            ':tanggal' => $data['tanggal'],
+            ':tipe' => $data['tipe'],
+            ':durasi_menit' => $data['durasi_menit'],
+            ':keterangan' => $data['keterangan'] ?: null,
         ]);
 
         return (int) $this->pdo->lastInsertId();
@@ -149,7 +149,7 @@ class MengajarModel extends Model
         $row = $stmt->fetch() ?: [];
 
         return [
-            'hari_ini'  => (int) ($row['hari_ini'] ?? 0),
+            'hari_ini' => (int) ($row['hari_ini'] ?? 0),
             'minggu_ini' => (int) ($row['minggu_ini'] ?? 0),
             'bulan_ini' => (int) ($row['bulan_ini'] ?? 0),
             'tahun_ini' => (int) ($row['tahun_ini'] ?? 0),
@@ -182,8 +182,8 @@ class MengajarModel extends Model
         $row = $stmt->fetch() ?: [];
 
         return [
-            'sakit'        => (int) ($row['sakit'] ?? 0),
-            'izin_resmi'   => (int) ($row['izin_resmi'] ?? 0),
+            'sakit' => (int) ($row['sakit'] ?? 0),
+            'izin_resmi' => (int) ($row['izin_resmi'] ?? 0),
             'izin_pribadi' => (int) ($row['izin_pribadi'] ?? 0),
         ];
     }
@@ -193,13 +193,13 @@ class MengajarModel extends Model
      */
     public function getStatistikPengganti(int $guruId): int
     {
-        $sql = "
+        $sql = '
             SELECT COALESCE(SUM(durasi_menit), 0)
             FROM mengajar_sesi
             WHERE deleted_at IS NULL
             AND sumber = 'pengganti'
             AND guru_id = :guru_id
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':guru_id' => $guruId]);
 
@@ -215,7 +215,7 @@ class MengajarModel extends Model
      */
     public function getKandidatPengganti(int $guruId, int $tahunAjaranId): array
     {
-        $sql = "
+        $sql = '
             SELECT
                 jp.id, jp.hari, jp.jam_mulai, jp.jam_selesai, jp.kelas_id,
                 jp.mapel_id, jp.guru_id, jp.tahun_ajaran_id,
@@ -232,7 +232,7 @@ class MengajarModel extends Model
                 SELECT mapel_id FROM jadwal_pelajaran
                 WHERE guru_id = :guru_id2 AND deleted_at IS NULL
             )
-        ";
+        ';
         $params = [':guru_id' => $guruId, ':guru_id2' => $guruId];
         if ($tahunAjaranId > 0) {
             $sql .= ' AND jp.tahun_ajaran_id = :ta_id';
@@ -251,12 +251,12 @@ class MengajarModel extends Model
      */
     public function sesiSudahAda(int $jadwalId, string $tanggal): bool
     {
-        $sql = "
+        $sql = '
             SELECT COUNT(*) FROM mengajar_sesi
             WHERE jadwal_id = :jadwal_id
             AND tanggal = :tanggal
             AND deleted_at IS NULL
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':jadwal_id' => $jadwalId, ':tanggal' => $tanggal]);
 

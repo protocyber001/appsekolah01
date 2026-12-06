@@ -1231,7 +1231,7 @@ class JadwalController extends Controller
         }
 
         $tanggal = (string) $this->getPost('tanggal', date('Y-m-d'));
-        if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
             Response::error('Format tanggal tidak valid.', 422);
         }
         if ($this->mengajarModel->sesiSudahAda($jadwalId, $tanggal)) {
@@ -1317,7 +1317,7 @@ class JadwalController extends Controller
         }
 
         $tanggal = (string) $this->getPost('tanggal', date('Y-m-d'));
-        if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
             Response::error('Format tanggal tidak valid.', 422);
         }
 
