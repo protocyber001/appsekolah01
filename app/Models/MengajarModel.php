@@ -262,4 +262,112 @@ class MengajarModel extends Model
 
         return (int) $stmt->fetchColumn() > 0;
     }
+
+    /**
+     * Daftar riwayat sesi mengajar dengan filter.
+     * Filter didukung: guru_id, kelas_id, tanggal_mulai, tanggal_akhir.
+     *
+     * @param array<string, mixed> $filter
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getRiwayat(array $filter, int $limit = 500): array
+    {
+        $params = [];
+        $where = [];
+        if (($filter['guru_id'] ?? 0) > 0) {
+            $where[] = 'ms.guru_id = :guru_id';
+            $params[':guru_id'] = (int) $filter['guru_id'];
+        }
+        if (($filter['kelas_id'] ?? 0) > 0) {
+            $where[] = 'ms.kelas_id = :kelas_id';
+            $params[':kelas_id'] = (int) $filter['kelas_id'];
+        }
+        if (!empty($filter['tanggal_mulai'])) {
+            $where[] = 'ms.tanggal >= :tanggal_mulai';
+            $params[':tanggal_mulai'] = (string) $filter['tanggal_mulai'];
+        }
+        if (!empty($filter['tanggal_akhir'])) {
+            $where[] = 'ms.tanggal <= :tanggal_akhir';
+            $params[':tanggal_akhir'] = (string) $filter['tanggal_akhir'];
+        }
+        $whereSql = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
+        $limit = max(1, min(1000, $limit));
+
+        $sql = '
+            SELECT
+                ms.id, ms.tanggal, ms.jam_mulai, ms.jam_selesai, ms.durasi_menit,
+                ms.sumber, ms.bab, ms.sub_bab, ms.topik, ms.ringkasan, ms.foto_path,
+                ms.guru_id, ms.guru_asli_id,
+                k.nama_kelas,
+                m.nama AS nama_mapel,
+                u.nama_lengkap AS nama_guru
+            FROM mengajar_sesi ms
+            JOIN kelas k ON ms.kelas_id = k.id
+            JOIN mapel m ON ms.mapel_id = m.id
+            JOIN guru g ON ms.guru_id = g.id
+            JOIN users u ON g.user_id = u.id
+            ' . $whereSql . '
+            ORDER BY ms.tanggal DESC, ms.jam_mulai DESC, ms.id DESC
+            LIMIT ' . $limit . '
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Detail satu sesi mengajar (termasuk nama guru pengganti bila ada).
+     *
+     * @return array<string, mixed>|false
+     */
+    public function getDetail(int $id): array|false
+    {
+        $sql = '
+            SELECT
+                ms.*,
+                k.nama_kelas,
+                m.nama AS nama_mapel,
+                u.nama_lengkap AS nama_guru,
+                ua.nama_lengkap AS nama_guru_asli
+            FROM mengajar_sesi ms
+            JOIN kelas k ON ms.kelas_id = k.id
+            JOIN mapel m ON ms.mapel_id = m.id
+            JOIN guru g ON ms.guru_id = g.id
+            JOIN users u ON g.user_id = u.id
+            LEFT JOIN guru ga ON ms.guru_asli_id = ga.id
+            LEFT JOIN users ua ON ga.user_id = ua.id
+            WHERE ms.id = :id
+            LIMIT 1
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->fetch();
+    }
+
+    /**
+     * Daftar kehadiran siswa pada satu sesi mengajar.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getSesiSiswa(int $sesiId): array
+    {
+        $sql = '
+            SELECT
+                mss.siswa_id, mss.status, mss.keterangan,
+                s.nis,
+                u.nama_lengkap
+            FROM mengajar_sesi_siswa mss
+            JOIN siswa s ON mss.siswa_id = s.id
+            JOIN users u ON s.user_id = u.id
+            WHERE mss.sesi_id = :sesi_id
+            ORDER BY u.nama_lengkap ASC
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':sesi_id' => $sesiId]);
+
+        return $stmt->fetchAll();
+    }
 }

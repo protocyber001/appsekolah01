@@ -18,6 +18,39 @@ require_once ROOT_PATH . '/app/Views/layouts/header.php';
     </div>
 </div>
 
+<!-- Kepala Sekolah (akses riwayat sesi mengajar) -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-user-tie"></i> Kepala Sekolah</h5>
+    </div>
+    <div class="card-body">
+        <form action="/pengaturan/kepala-sekolah" method="POST" class="row g-3 align-items-end">
+            <input type="hidden" name="csrf_token"
+                   value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <div class="col-12 col-md-8">
+                <label for="kepala_sekolah_user_id" class="form-label fw-semibold">User Kepala Sekolah</label>
+                <select class="form-select" id="kepala_sekolah_user_id" name="kepala_sekolah_user_id">
+                    <option value="0">— Tidak ada —</option>
+                    <?php foreach (($kandidatKepsek ?? []) as $kand) : ?>
+                        <option value="<?= (int) $kand['id']; ?>"
+                            <?= ((int) $kand['id'] === (int) ($kepalaSekolahUserId ?? 0)) ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars((string) $kand['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>
+                            (<?= htmlspecialchars((string) $kand['role'], ENT_QUOTES, 'UTF-8'); ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text">
+                    User yang dipilih dapat melihat riwayat sesi mengajar semua guru
+                    (menu Riwayat Mengajar) tanpa menjadi admin.
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <button type="submit" class="btn btn-primary">💾 Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
         <h5 class="card-title mb-0"><i class="fas fa-school"></i> Informasi Sekolah</h5>

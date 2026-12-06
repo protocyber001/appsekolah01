@@ -436,6 +436,8 @@ $appData = [
                 <button type="button" class="btn-close" data-action="close-sesi"></button>
             </div>
             <div class="modal-body">
+                <div id="sesi-error" class="alert alert-danger py-2"
+                     style="display: none; margin-bottom: 12px;"></div>
                 <input type="hidden" id="sesi-csrf" value="<?= htmlspecialchars($csrfToken); ?>">
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
@@ -523,6 +525,8 @@ $appData = [
                 <button type="button" class="btn-close" data-action="close-izin"></button>
             </div>
             <div class="modal-body">
+                <div id="izin-error" class="alert alert-danger py-2"
+                     style="display: none; margin-bottom: 12px;"></div>
                 <input type="hidden" id="izin-csrf" value="<?= htmlspecialchars($csrfToken); ?>">
                 <div class="mb-3">
                     <label class="form-label">Jadwal (opsional — durasi diambil otomatis)</label>

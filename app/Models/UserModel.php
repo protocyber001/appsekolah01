@@ -153,11 +153,11 @@ class UserModel extends Model
     }
 
     /**
-     * Kandidat pegawai struktur organisasi: user aktif role admin/guru.
+     * Kandidat kepala sekolah: user aktif dengan role admin/guru.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getKandidatPegawai(): array
+    public function getKandidatKepalaSekolah(): array
     {
         $sql = '
             SELECT id, nama_lengkap, role
@@ -171,6 +171,16 @@ class UserModel extends Model
         $stmt->execute([':role1' => 'admin', ':role2' => 'guru']);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Kandidat pegawai struktur organisasi (sama dengan kandidat kepala sekolah).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getKandidatPegawai(): array
+    {
+        return $this->getKandidatKepalaSekolah();
     }
 
     /**

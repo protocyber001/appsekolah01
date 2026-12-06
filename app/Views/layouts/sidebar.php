@@ -132,6 +132,10 @@ function isActive($path)
                     </a>
                 </li>
 
+                <li class="<?= isActive('/mengajar'); ?>">
+                    <a href="/mengajar">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Riwayat Mengajar</span>
                 <li class="<?= isActive('/struktur-organisasi'); ?>">
                     <a href="/struktur-organisasi">
                         <i class="fas fa-sitemap"></i>
@@ -364,6 +368,10 @@ function isActive($path)
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/mengajar'); ?>">
+                    <a href="/mengajar">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Riwayat Mengajar</span>
                 <li class="<?= isActive('/struktur-organisasi'); ?>">
                     <a href="/struktur-organisasi">
                         <i class="fas fa-sitemap"></i>

@@ -81,6 +81,7 @@ const MengajarModule = {
     // ── Modal Catat Sesi ────────────────────────────────────────────────────
     async bukaModalSesi() {
         this.tampilkanModal('modal-sesi');
+        this.sembunyikanError('sesi-error');
         const selJadwal = document.getElementById('sesi-jadwal');
         selJadwal.innerHTML = '<option value="">Memuat…</option>';
 
@@ -193,7 +194,7 @@ const MengajarModule = {
         const jadwalId = parseInt(document.getElementById('sesi-jadwal').value, 10);
         const tanggal = document.getElementById('sesi-tanggal').value;
         if (!jadwalId || !tanggal) {
-            UI.toast('error', 'Jadwal dan tanggal wajib diisi.');
+            this.tampilkanError('sesi-error', 'Jadwal dan tanggal wajib diisi.');
             return;
         }
 
@@ -226,7 +227,7 @@ const MengajarModule = {
             this.tutupModal('modal-sesi');
             setTimeout(() => window.location.reload(), 800);
         } catch (e) {
-            UI.toast('error', (e && e.message) || 'Gagal menyimpan sesi.');
+            this.tampilkanError('sesi-error', (e && e.message) || 'Gagal menyimpan sesi.');
         } finally {
             btn.disabled = false;
             btn.textContent = '💾 Simpan Sesi';
@@ -236,6 +237,7 @@ const MengajarModule = {
     // ── Modal Izin ──────────────────────────────────────────────────────────
     async bukaModalIzin() {
         this.tampilkanModal('modal-izin');
+        this.sembunyikanError('izin-error');
         const selJadwal = document.getElementById('izin-jadwal');
         selJadwal.innerHTML = '<option value="">-- Tanpa jadwal (durasi manual) --</option>';
 
@@ -266,12 +268,12 @@ const MengajarModule = {
         const tipe = document.getElementById('izin-tipe').value;
         const jadwalId = parseInt(document.getElementById('izin-jadwal').value, 10) || 0;
         if (!tanggal || !tipe) {
-            UI.toast('error', 'Tanggal dan tipe wajib diisi.');
+            this.tampilkanError('izin-error', 'Tanggal dan tipe wajib diisi.');
             return;
         }
         const durasi = parseInt(document.getElementById('izin-durasi').value, 10) || 0;
         if (jadwalId === 0 && durasi <= 0) {
-            UI.toast('error', 'Isi durasi menit bila tidak memilih jadwal.');
+            this.tampilkanError('izin-error', 'Isi durasi menit bila tidak memilih jadwal.');
             return;
         }
 
@@ -292,7 +294,7 @@ const MengajarModule = {
             this.tutupModal('modal-izin');
             setTimeout(() => window.location.reload(), 800);
         } catch (e) {
-            UI.toast('error', (e && e.message) || 'Gagal menyimpan izin.');
+            this.tampilkanError('izin-error', (e && e.message) || 'Gagal menyimpan izin.');
         } finally {
             btn.disabled = false;
             btn.textContent = '💾 Simpan';
@@ -371,6 +373,25 @@ const MengajarModule = {
     tampilkanModal(id) {
         const modal = document.getElementById(id);
         if (modal) modal.classList.add('active');
+    },
+
+    // Pesan validasi/error tampil DI PALING ATAS dialog (bukan toast)
+    tampilkanError(elId, msg) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = String(msg || '');
+        el.style.display = 'block';
+        const body = el.closest('.modal-body');
+        if (body) body.scrollTop = 0;
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+
+    sembunyikanError(elId) {
+        const el = document.getElementById(elId);
+        if (el) {
+            el.textContent = '';
+            el.style.display = 'none';
+        }
     },
 
     tutupModal(id) {

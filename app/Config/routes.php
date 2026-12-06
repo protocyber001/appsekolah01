@@ -902,6 +902,18 @@ Router::add('GET', '/api/mengajar/jadwal-sesi', 'JadwalController', 'apiJadwalSe
 Router::add('GET', '/api/mengajar/siswa-kelas', 'JadwalController', 'apiSiswaKelas', ['auth']);
 Router::add('POST', '/api/mengajar/sesi', 'JadwalController', 'simpanSesi', ['auth']);
 Router::add('POST', '/api/mengajar/izin', 'JadwalController', 'simpanIzin', ['auth']);
+
+// ── Riwayat Sesi Mengajar (admin, kepala sekolah, guru bersangkutan) ──
+Router::add('GET', '/mengajar', 'MengajarController', 'index', ['auth']);
+Router::add('GET', '/mengajar/export', 'MengajarController', 'export', ['auth']);
+Router::add('GET', '/mengajar/{id}', 'MengajarController', 'show', ['auth']);
+Router::add(
+    'POST',
+    '/pengaturan/kepala-sekolah',
+    'PengaturanController',
+    'simpanKepalaSekolah',
+    ['auth', 'role:admin'],
+);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
 Router::add(
