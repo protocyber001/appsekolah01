@@ -22,6 +22,9 @@
     --bg: #f8f9fa;
     --bg-light: #f1f3f4;
     --surface: #ffffff;
+    /* Background sidebar: cerah (biru muda lembut), dibedakan dari
+       background konten utama (#f8f9fa) dan surface putih */
+    --sidebar-bg: #eaf2fc;
     --border: #dee2e6;
     
     /* Text */
@@ -184,7 +187,7 @@ body.is-impersonating .sidebar-toggle {
        muncul/hilang). Tanpa ini, bagian bawah sidebar (tombol Keluar)
        terdorong di bawah area layar yang terlihat. */
     height: 100dvh;
-    background: var(--surface);
+    background: var(--sidebar-bg);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -478,7 +481,8 @@ body.is-impersonating .sidebar-toggle {
 }
 
 .nav-list li a:hover {
-    background: var(--bg);
+    /* putih agar kontras dengan background sidebar yang kini biru muda */
+    background: var(--surface);
 }
 
 .nav-list li.active a {
@@ -958,17 +962,15 @@ body.is-impersonating .sidebar-toggle {
         transform: translateX(0);
     }
     
-    /* Backdrop overlay when sidebar is open */
-    #sidebar.active::before {
-        content: '';
-        position: fixed;
-        left: 0;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: -1;
-    }
+    /* CATATAN: backdrop ::before dengan z-index:-1 DIHAPUS.
+       Pseudo-element ini adalah anak dari #sidebar (stacking context),
+       sehingga overlay hitam 50% justru tergambar DI ATAS background
+       sidebar sendiri -> sidebar tampak gelap & teks susah dibaca.
+       Dim konten di belakang sidebar sudah ditangani oleh
+       #content.with-sidebar.sidebar-open { filter: brightness(0.7) }.
+       Klik di luar sidebar tetap menutup sidebar via listener JS
+       (app.js: klik di luar -> remove class active).
+    */
     
     /* Content full width */
     #content.with-sidebar {
