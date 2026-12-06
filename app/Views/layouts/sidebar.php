@@ -136,6 +136,10 @@ function isActive($path)
                     <a href="/mengajar">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Riwayat Mengajar</span>
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
                     </a>
                 </li>
 
@@ -368,6 +372,10 @@ function isActive($path)
                     <a href="/mengajar">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Riwayat Mengajar</span>
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
                     </a>
                 </li>
                 
@@ -484,6 +492,12 @@ include APP_PATH . '/Views/partials/ppdb_access_state.php';
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
                 <li class="<?= isActive('/nilai'); ?>">
                     <a href="/nilai/saya">
                         <i class="fas fa-award"></i>
@@ -539,6 +553,12 @@ include APP_PATH . '/Views/partials/ppdb_access_state.php';
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
                 <li class="<?= isActive('/nilai'); ?>">
                     <a href="/nilai/saya">
                         <i class="fas fa-award"></i>

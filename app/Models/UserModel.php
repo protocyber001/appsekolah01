@@ -174,6 +174,16 @@ class UserModel extends Model
     }
 
     /**
+     * Kandidat pegawai struktur organisasi (sama dengan kandidat kepala sekolah).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getKandidatPegawai(): array
+    {
+        return $this->getKandidatKepalaSekolah();
+    }
+
+    /**
      * Ambil semua users (untuk admin) dengan filter + search + pagination
      *
      * @param string $search Kata kunci pencarian nama/email

@@ -183,6 +183,29 @@ Router::add(
     'apiIndex',
     ['auth', 'role:admin'],
 );
+// ── STRUKTUR ORGANISASI ──
+Router::add('GET', '/struktur-organisasi', 'StrukturOrganisasiController', 'tampil', ['auth']);
+Router::add(
+    'GET',
+    '/struktur-organisasi/kelola',
+    'StrukturOrganisasiController',
+    'kelola',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/struktur-organisasi/kelola/simpan',
+    'StrukturOrganisasiController',
+    'simpan',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/struktur-organisasi/kelola/hapus',
+    'StrukturOrganisasiController',
+    'hapus',
+    ['auth', 'role:admin'],
+);
 // ── DASHBOARD ────────────────────────────────────────────────────────────────
 Router::add('GET', '/dashboard', 'DashboardController', 'index', ['auth']);
 // ── MANAJEMEN USER (Admin Only) ───────────────────────────────────────────────
