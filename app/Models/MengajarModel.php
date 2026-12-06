@@ -73,13 +73,13 @@ class MengajarModel extends Model
             ON DUPLICATE KEY UPDATE
                 status = VALUES(status),
                 keterangan = VALUES(keterangan)
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([
-            ':sesi_id'     => $sesiId,
-            ':siswa_id'    => $siswaId,
-            ':status'      => $status === 'tidak_mengikuti' ? 'tidak_mengikuti' : 'mengikuti',
-            ':keterangan'  => $keterangan ?: null,
+            ':sesi_id' => $sesiId,
+            ':siswa_id' => $siswaId,
+            ':status' => $status === 'tidak_mengikuti' ? 'tidak_mengikuti' : 'mengikuti',
+            ':keterangan' => $keterangan ?: null,
         ]);
     }
 
