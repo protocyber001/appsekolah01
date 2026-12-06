@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Core/Controller.php';
 require_once __DIR__ . '/../Models/PengaturanModel.php';
+require_once __DIR__ . '/../Models/UserModel.php';
 require_once __DIR__ . '/../Middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../Helpers/Response.php';
 
@@ -17,10 +18,55 @@ class PengaturanController extends Controller
         $pengaturanModel = new PengaturanModel();
         $pengaturan = $pengaturanModel->getAllPengaturan();
 
+        $userModel = new UserModel();
+        $kandidatKepsek = $userModel->getKandidatKepalaSekolah();
+
+        $kepsekId = (int) ($pengaturanModel->getValue('kepala_sekolah_user_id') ?? 0);
+
         $this->view('pengaturan/index', [
             'title' => 'Pengaturan Website',
             'pengaturan' => $pengaturan,
+            'kandidatKepsek' => $kandidatKepsek,
+            'kepalaSekolahUserId' => $kepsekId,
         ], ['pengaturan']);
+    }
+
+    /**
+     * Simpan pilihan user kepala sekolah (kosong = hapus).
+     * Route: POST /pengaturan/kepala-sekolah
+     */
+    public function simpanKepalaSekolah(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+        }
+
+        $this->validateCsrf();
+
+        $userId = (int) ($_POST['kepala_sekolah_user_id'] ?? 0);
+        $pengaturanModel = new PengaturanModel();
+
+        if ($userId <= 0) {
+            $pengaturanModel->setValue('kepala_sekolah_user_id', '');
+            $_SESSION['flash_success'] = 'Kepala sekolah dikosongkan.';
+            $this->redirect('/pengaturan');
+        }
+
+        $userModel = new UserModel();
+        $user = $userModel->findById($userId);
+        if (
+            $user === false
+            || !in_array($user['role'], ['admin', 'guru'], true)
+            || (int) $user['is_active'] !== 1
+        ) {
+            $_SESSION['flash_error'] = 'User tidak valid (wajib role admin/guru aktif).';
+            $this->redirect('/pengaturan');
+        }
+
+        $pengaturanModel->setValue('kepala_sekolah_user_id', (string) $userId);
+        $_SESSION['flash_success'] = 'Kepala sekolah berhasil disimpan: '
+            . ($user['nama_lengkap'] ?? '');
+        $this->redirect('/pengaturan');
     }
 
     public function update(): void
