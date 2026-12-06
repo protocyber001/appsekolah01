@@ -110,6 +110,7 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     .so-children {
         display: flex; flex-wrap: wrap; justify-content: center;
         list-style: none; margin: 0; padding: 26px 0 0; position: relative;
+        row-gap: 46px;
     }
     .so-node {
         display: flex; flex-direction: column; align-items: center;
@@ -205,7 +206,11 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             kartu[el.getAttribute('data-so-id')] = el;
         });
         var bRect = bagan.getBoundingClientRect();
-        svg.setAttribute('viewBox', '0 0 ' + bagan.scrollWidth + ' ' + bagan.scrollHeight);
+        var W = Math.max(bagan.scrollWidth, bRect.width);
+        var H = Math.max(bagan.scrollHeight, bRect.height);
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('width', W);
+        svg.setAttribute('height', H);
         while (svg.firstChild) {
             svg.removeChild(svg.firstChild);
         }
@@ -227,33 +232,124 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             var iRect = induk.getBoundingClientRect();
             var px = iRect.left - bRect.left + iRect.width / 2;
             var py = iRect.top - bRect.top + iRect.height;
-            var anak = grup[pid];
-            var tops = anak.map(function (el) {
-                return el.getBoundingClientRect().top - bRect.top;
-            });
-            var xs = anak.map(function (el) {
-                var r = el.getBoundingClientRect();
-                return r.left - bRect.left + r.width / 2;
-            });
 
-            if (anak.length === 1 && Math.abs(xs[0] - px) < 2) {
-                path('M' + px + ' ' + py + ' V' + tops[0]);
+            var anak = grup[pid].map(function (el) {
+                var r = el.getBoundingClientRect();
+                return {
+                    el: el,
+                    cx: r.left - bRect.left + r.width / 2,
+                    top: r.top - bRect.top,
+                    bottom: r.bottom - bRect.top,
+                    left: r.left - bRect.left,
+                    right: r.right - bRect.left
+                };
+            });
+            anak.sort(function (a, b) { return a.top - b.top || a.cx - b.cx; });
+
+            if (anak.length === 1 && Math.abs(anak[0].cx - px) < 2) {
+                path('M' + px + ' ' + py + ' V' + anak[0].top);
                 return;
             }
 
-            var railY = Math.min.apply(null, tops) - 14;
+            // kelompokkan anak per baris (toleransi 4px)
+            var baris = [];
+            anak.forEach(function (c) {
+                var b = baris[baris.length - 1];
+                if (b && Math.abs(b[0].top - c.top) < 4) {
+                    b.push(c);
+                } else {
+                    baris.push([c]);
+                }
+            });
+
+            var railY = baris[0][0].top - 14;
             if (railY < py + 6) {
                 railY = py + 6;
             }
-            var minX = Math.min.apply(null, xs.concat([px]));
-            var maxX = Math.max.apply(null, xs.concat([px]));
 
+            // hitung rute tiap anak dulu, supaya rel (rail) mencakup koridor
+            var rute = [];
+            var semuaX = [px];
+            baris.forEach(function (row, ri) {
+                if (ri === 0) {
+                    row.forEach(function (c) {
+                        rute.push('M' + c.cx + ' ' + railY + ' V' + c.top);
+                        semuaX.push(c.cx);
+                    });
+                    return;
+                }
+                // area terlarang: gabungan kartu di SEMUA baris di atas
+                var atas = [];
+                for (var k = 0; k < ri; k++) {
+                    baris[k].forEach(function (c) {
+                        atas.push([c.left, c.right]);
+                    });
+                }
+                atas.sort(function (a, b) { return a[0] - b[0]; });
+                var gabung = [];
+                atas.forEach(function (iv) {
+                    var last = gabung[gabung.length - 1];
+                    if (last && iv[0] <= last[1] + 4) {
+                        last[1] = Math.max(last[1], iv[1]);
+                    } else {
+                        gabung.push([iv[0], iv[1]]);
+                    }
+                });
+                // koridor = celah bebas antar kartu di semua baris atas
+                var koridor = [];
+                for (var j = 1; j < gabung.length; j++) {
+                    var lo = gabung[j - 1][1];
+                    var hi = gabung[j][0];
+                    if (hi - lo > 10) {
+                        koridor.push((lo + hi) / 2);
+                    }
+                }
+                // saluran horizontal antara baris (ri-1) dan baris ri
+                var maxBottom = 0;
+                baris[ri - 1].forEach(function (c) {
+                    maxBottom = Math.max(maxBottom, c.bottom);
+                });
+                var channelY = (maxBottom + baris[ri][0].top) / 2;
+
+                row.forEach(function (c) {
+                    var bebas = gabung.every(function (iv) {
+                        return c.cx < iv[0] - 3 || c.cx > iv[1] + 3;
+                    });
+                    if (bebas) {
+                        rute.push('M' + c.cx + ' ' + railY + ' V' + c.top);
+                        semuaX.push(c.cx);
+                        return;
+                    }
+                    var kx = null;
+                    var terdekat = Infinity;
+                    koridor.forEach(function (k) {
+                        var d = Math.abs(k - c.cx);
+                        if (d < terdekat) {
+                            terdekat = d;
+                            kx = k;
+                        }
+                    });
+                    if (kx === null) {
+                        rute.push('M' + c.cx + ' ' + railY + ' V' + c.top);
+                        semuaX.push(c.cx);
+                        return;
+                    }
+                    rute.push('M' + kx + ' ' + railY + ' V' + channelY);
+                    rute.push('M' + kx + ' ' + channelY + ' H' + c.cx);
+                    rute.push('M' + c.cx + ' ' + channelY + ' V' + c.top);
+                    semuaX.push(kx);
+                    semuaX.push(c.cx);
+                });
+            });
+
+            var minX = Math.min.apply(null, semuaX);
+            var maxX = Math.max.apply(null, semuaX);
             path('M' + px + ' ' + py + ' V' + railY);
             if (maxX > minX) {
                 path('M' + minX + ' ' + railY + ' H' + maxX);
             }
-            xs.forEach(function (cx, i) {
-                path('M' + cx + ' ' + railY + ' V' + tops[i]);
+            rute.forEach(function (d) {
+                path(d);
             });
         });
     }
