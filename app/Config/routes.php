@@ -213,6 +213,13 @@ Router::add(
     'uploadFoto',
     ['auth', 'role:admin'],
 );
+Router::add(
+    'POST',
+    '/struktur-organisasi/kelola/duplikat',
+    'StrukturOrganisasiController',
+    'duplikat',
+    ['auth', 'role:admin'],
+);
 // ── DASHBOARD ────────────────────────────────────────────────────────────────
 Router::add('GET', '/dashboard', 'DashboardController', 'index', ['auth']);
 // ── MANAJEMEN USER (Admin Only) ───────────────────────────────────────────────

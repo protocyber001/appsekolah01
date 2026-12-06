@@ -137,6 +137,45 @@ class StrukturOrganisasiController extends Controller
     }
 
     /**
+     * Duplikat jabatan: salinan dengan urutan sejajar sumber,
+     * lalu diarahkan ke form Edit untuk disesuaikan.
+     * Route: POST /struktur-organisasi/kelola/duplikat
+     */
+    public function duplikat(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+        }
+
+        if (!$this->wajibAdmin()) {
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $id = (int) $this->getPost('id', 0);
+        $sumber = $id > 0 ? $this->model->findById($id) : false;
+        if ($sumber === false) {
+            $_SESSION['flash_error'] = 'Jabatan tidak ditemukan.';
+            $this->redirect('/struktur-organisasi/kelola');
+        }
+
+        $nama = trim((string) $sumber['nama_jabatan']) . ' (Salinan)';
+        $baruId = $this->model->create([
+            'nama_jabatan' => mb_substr($nama, 0, 150),
+            'tingkat' => (int) $sumber['tingkat'],
+            'urutan' => (int) $sumber['urutan'],
+            'deskripsi' => (string) ($sumber['deskripsi'] ?? ''),
+            'user_id' => (int) ($sumber['user_id'] ?? 0),
+            'nama_pegawai' => (string) ($sumber['nama_pegawai'] ?? ''),
+            'foto_pegawai' => (string) ($sumber['foto_pegawai'] ?? ''),
+        ]);
+
+        $_SESSION['flash_success'] = 'Jabatan diduplikat — sesuaikan datanya lalu simpan.';
+        $this->redirect('/struktur-organisasi/kelola?edit=' . $baruId);
+    }
+
+    /**
      * Upload foto instan (AJAX) dari form kelola; return path + url.
      * Foto > 2MB otomatis dikompres (tanpa mengubah dimensi).
      * Route: POST /struktur-organisasi/kelola/upload-foto
