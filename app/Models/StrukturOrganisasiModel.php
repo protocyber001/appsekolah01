@@ -5,7 +5,6 @@
  * StrukturOrganisasiModel — Jabatan & Pegawai dalam organisasi sekolah
  * ════════════════════════════════════════════════════════════════════════════
  */
-
 class StrukturOrganisasiModel extends Model
 {
     protected string $table = 'struktur_organisasi';
