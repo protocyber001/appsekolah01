@@ -197,11 +197,11 @@ class MengajarModel extends Model
             SELECT COALESCE(SUM(durasi_menit), 0)
             FROM mengajar_sesi
             WHERE deleted_at IS NULL
-            AND sumber = 'pengganti'
+            AND sumber = :sumber
             AND guru_id = :guru_id
         ';
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':guru_id' => $guruId]);
+        $stmt->execute([':sumber' => 'pengganti', ':guru_id' => $guruId]);
 
         return (int) $stmt->fetchColumn();
     }
