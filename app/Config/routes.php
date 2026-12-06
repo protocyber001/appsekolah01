@@ -884,7 +884,13 @@ Router::add('POST', '/api/mengajar/izin', 'JadwalController', 'simpanIzin', ['au
 Router::add('GET', '/mengajar', 'MengajarController', 'index', ['auth']);
 Router::add('GET', '/mengajar/export', 'MengajarController', 'export', ['auth']);
 Router::add('GET', '/mengajar/{id}', 'MengajarController', 'show', ['auth']);
-Router::add('POST', '/pengaturan/kepala-sekolah', 'PengaturanController', 'simpanKepalaSekolah', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/pengaturan/kepala-sekolah',
+    'PengaturanController',
+    'simpanKepalaSekolah',
+    ['auth', 'role:admin'],
+);
 // ── ACTIVITY LOG — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/activity-log', 'ActivityLogController', 'index', ['auth', 'role:admin']);
 Router::add(
