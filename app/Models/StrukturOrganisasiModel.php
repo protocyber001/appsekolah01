@@ -6,8 +6,6 @@
  * ════════════════════════════════════════════════════════════════════════════
  */
 
-require_once __DIR__ . '/Model.php';
-
 class StrukturOrganisasiModel extends Model
 {
     protected string $table = 'struktur_organisasi';
