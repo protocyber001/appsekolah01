@@ -160,7 +160,8 @@ class MengajarController extends Controller
             return null;
         }
 
-        $kepsekId = (int) (PengaturanModel::getValue('kepala_sekolah_user_id') ?? 0);
+        $pengaturanModel = new PengaturanModel();
+        $kepsekId = (int) ($pengaturanModel->getValue('kepala_sekolah_user_id') ?? 0);
         if ($role === 'admin' || ($kepsekId > 0 && $kepsekId === $userId)) {
             return ['can_see_all' => true, 'guru_id' => 0, 'user_id' => $userId];
         }
