@@ -101,6 +101,18 @@ class StrukturOrganisasiController extends Controller
             $tingkat = 1;
         }
 
+        $parentId = (int) $this->getPost('parent_id', 0);
+        if ($parentId < 0) {
+            $parentId = 0;
+        }
+        if ($parentId > 0) {
+            $pesanGagal = $this->validasiParent($parentId, $id);
+            if ($pesanGagal !== '') {
+                $_SESSION['flash_error'] = $pesanGagal;
+                $this->redirect('/struktur-organisasi/kelola');
+            }
+        }
+
         $fotoTerunggah = trim((string) $this->getPost('foto_terunggah', ''));
         if ($fotoTerunggah !== '' && !str_contains($fotoTerunggah, '..')) {
             $fotoPath = $fotoTerunggah;
@@ -116,6 +128,7 @@ class StrukturOrganisasiController extends Controller
         $data = [
             'nama_jabatan' => $namaJabatan,
             'tingkat' => $tingkat,
+            'parent_id' => $parentId,
             'urutan' => $urutan,
             'deskripsi' => $deskripsi,
             'user_id' => $userId,
@@ -164,6 +177,7 @@ class StrukturOrganisasiController extends Controller
         $baruId = $this->model->create([
             'nama_jabatan' => mb_substr($nama, 0, 150),
             'tingkat' => (int) $sumber['tingkat'],
+            'parent_id' => (int) ($sumber['parent_id'] ?? 0),
             'urutan' => (int) $sumber['urutan'],
             'deskripsi' => (string) ($sumber['deskripsi'] ?? ''),
             'user_id' => (int) ($sumber['user_id'] ?? 0),
@@ -245,6 +259,30 @@ class StrukturOrganisasiController extends Controller
         }
 
         return true;
+    }
+
+    /**
+     * Validasi parent jabatan: harus ada, bukan diri sendiri, dan tidak
+     * membentuk siklus (parent tidak boleh merupakan turunannya).
+     * Return pesan error, atau '' bila valid.
+     */
+    private function validasiParent(int $parentId, int $id): string
+    {
+        $p = $parentId;
+        $jagaJebol = 0;
+        while ($p > 0 && $jagaJebol < 50) {
+            if ($p === $id) {
+                return 'Parent tidak boleh membentuk lingkaran (siklus) hierarki.';
+            }
+            $row = $this->model->findById($p);
+            if ($row === false) {
+                return 'Jabatan atasan (parent) tidak ditemukan.';
+            }
+            $p = (int) $row['parent_id'];
+            $jagaJebol++;
+        }
+
+        return '';
     }
 
     /**

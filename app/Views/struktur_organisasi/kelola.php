@@ -85,6 +85,26 @@ $e = static function ($key) use ($editData): string {
                        placeholder="Contoh: Bidang Kurikulum"
                        value="<?= $e('deskripsi'); ?>">
             </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold">Jabatan Atasan (Parent)</label>
+                <select name="parent_id" class="form-select">
+                    <option value="0"
+                        <?= ((int) ($editData['parent_id'] ?? 0) === 0) ? 'selected' : ''; ?>>
+                        — Puncak (tanpa atasan, contoh: Kepala Sekolah) —
+                    </option>
+                    <?php $editIdAktif = (int) ($editData['id'] ?? 0); ?>
+                    <?php foreach ($struktur as $s) : ?>
+                        <?php if ($editIdAktif > 0 && (int) $s['id'] === $editIdAktif) {
+                            continue;
+                        } ?>
+                        <option value="<?= (int) $s['id']; ?>"
+                            <?= ((int) ($editData['parent_id'] ?? 0) === (int) $s['id']) ? 'selected' : ''; ?>>
+                            <?= htmlspecialchars((string) $s['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text">Jabatan dengan parent sama tampil sejajar di bagan</div>
+            </div>
             <div class="col-12 col-md-5">
                 <label class="form-label fw-semibold">Pegawai — dari akun user (guru/admin)</label>
                 <select name="user_id" class="form-select" id="so-user-select">

@@ -19,8 +19,8 @@ class StrukturOrganisasiModel extends Model
     {
         $sql = '
             SELECT
-                so.id, so.nama_jabatan, so.tingkat, so.urutan, so.deskripsi,
-                so.user_id, so.nama_pegawai, so.foto_pegawai,
+                so.id, so.nama_jabatan, so.tingkat, so.parent_id, so.urutan,
+                so.deskripsi, so.user_id, so.nama_pegawai, so.foto_pegawai,
                 u.nama_lengkap AS user_nama,
                 u.email AS user_email,
                 g.foto AS guru_foto,
@@ -66,16 +66,17 @@ class StrukturOrganisasiModel extends Model
     {
         $sql = '
             INSERT INTO struktur_organisasi
-                (nama_jabatan, tingkat, urutan, deskripsi, user_id,
+                (nama_jabatan, tingkat, parent_id, urutan, deskripsi, user_id,
                  nama_pegawai, foto_pegawai)
             VALUES
-                (:nama_jabatan, :tingkat, :urutan, :deskripsi, :user_id,
+                (:nama_jabatan, :tingkat, :parent_id, :urutan, :deskripsi, :user_id,
                  :nama_pegawai, :foto_pegawai)
         ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':nama_jabatan' => $data['nama_jabatan'],
             ':tingkat' => (int) $data['tingkat'],
+            ':parent_id' => (int) ($data['parent_id'] ?? 0),
             ':urutan' => (int) $data['urutan'],
             ':deskripsi' => $data['deskripsi'] ?: null,
             ':user_id' => $data['user_id'] > 0 ? (int) $data['user_id'] : null,
@@ -97,6 +98,7 @@ class StrukturOrganisasiModel extends Model
             UPDATE struktur_organisasi SET
                 nama_jabatan = :nama_jabatan,
                 tingkat = :tingkat,
+                parent_id = :parent_id,
                 urutan = :urutan,
                 deskripsi = :deskripsi,
                 user_id = :user_id,
@@ -109,6 +111,7 @@ class StrukturOrganisasiModel extends Model
         return $stmt->execute([
             ':nama_jabatan' => $data['nama_jabatan'],
             ':tingkat' => (int) $data['tingkat'],
+            ':parent_id' => (int) ($data['parent_id'] ?? 0),
             ':urutan' => (int) $data['urutan'],
             ':deskripsi' => $data['deskripsi'] ?: null,
             ':user_id' => $data['user_id'] > 0 ? (int) $data['user_id'] : null,
