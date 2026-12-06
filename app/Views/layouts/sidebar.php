@@ -132,6 +132,13 @@ function isActive($path)
                     </a>
                 </li>
 
+                <li class="<?= isActive('/mengajar'); ?>">
+                    <a href="/mengajar">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Riwayat Mengajar</span>
+                    </a>
+                </li>
+
                 <li class="<?= isActive('/backup'); ?>">
                     <a href="/backup">
                         <i class="fas fa-database"></i>
@@ -354,6 +361,13 @@ function isActive($path)
                     <a href="/jadwal">
                         <i class="fas fa-calendar-week"></i>
                         <span>Jadwal Mengajar</span>
+                    </a>
+                </li>
+                
+                <li class="<?= isActive('/mengajar'); ?>">
+                    <a href="/mengajar">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Riwayat Mengajar</span>
                     </a>
                 </li>
                 
