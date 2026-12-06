@@ -21,12 +21,16 @@ class JadwalController extends Controller
     private KelasModel $kelasModel;
     private GuruModel $guruModel;
     private SiswaModel $siswaModel;
+
+    private MengajarModel $mengajarModel;
+
     public function __construct()
     {
         $this->model = new JadwalModel();
         $this->kelasModel = new KelasModel();
         $this->guruModel = new GuruModel();
         $this->siswaModel = new SiswaModel();
+        $this->mengajarModel = new MengajarModel();
     }
 
     /**
@@ -111,6 +115,12 @@ class JadwalController extends Controller
         $jadwalList = $this->model->getAllWithDetail($filter);
         // Hitung statistik jadwal
         $statistik = $this->calculateJadwalStatistics($jadwalList);
+
+        // Statistik jam kerja mengajar (admin & guru; siswa/ortu tidak relevan)
+        $statJamKerja = null;
+        if ($role === 'admin' || $role === 'guru') {
+            $statJamKerja = $this->buildStatJamKerja($jadwalList);
+        }
         // Data untuk view
         $kelasList = $this->model->getKelasList();
         $tahunAjaranList = $this->model->getTahunAjaranList();
@@ -124,6 +134,7 @@ class JadwalController extends Controller
             'filter' => $filter,
             'lockedFilter' => $lockedFilter,
             'statistik' => $statistik,
+            'statJamKerja' => $statJamKerja,
             'flash' => $this->getFlash('success') ?? $this->getFlash('error'),
             'breadcrumbs' => [
                 ['label' => 'Jadwal Pelajaran', 'url' => null],
@@ -1048,6 +1059,348 @@ class JadwalController extends Controller
             error_log('Error check benturan: ' . $e->getMessage());
             Response::error('Gagal memeriksa benturan jadwal.', 500);
         }
+    }
+
+    /**
+     * ═══════════════════════════════════════════════════════════════════
+     * CATAT MENGAJAR & JAM KERJA
+     * ═══════════════════════════════════════════════════════════════════
+     */
+
+    /**
+     * Susun statistik jam kerja untuk user yang sedang login.
+     * Bila user terdaftar sebagai guru → statistik pribadi;
+     * bila tidak (mis. admin murni) → agregat semua guru.
+     * Terjadwal dihitung dari $jadwalList yang sudah terfilter.
+     *
+     * @param array<int, array<string, mixed>> $jadwalList
+     *
+     * @return array<string, mixed>
+     */
+    private function buildStatJamKerja(array $jadwalList): array
+    {
+        $myGuruId = $this->model->getGuruIdByUserId($_SESSION['user']['id']);
+        $guruScope = $myGuruId ? (int) $myGuruId : 0;
+
+        // Terjadwal: per hari + total per minggu (dari jadwal terfilter)
+        $perHari = [];
+        $totalTerjadwal = 0;
+        foreach ($jadwalList as $j) {
+            $menit = $this->hitungDurasiMenit(
+                (string) ($j['jam_mulai'] ?? ''),
+                (string) ($j['jam_selesai'] ?? ''),
+            );
+            $hari = (string) ($j['hari'] ?? '-');
+            $perHari[$hari] = ($perHari[$hari] ?? 0) + $menit;
+            $totalTerjadwal += $menit;
+        }
+
+        return [
+            'guru_id' => $guruScope,
+            'personal' => $guruScope > 0,
+            'terjadwal_per_hari' => $perHari,
+            'terjadwal_total_menit' => $totalTerjadwal,
+            'dilaksanakan' => $this->mengajarModel->getStatistikDilaksanakan($guruScope),
+            'izin' => $this->mengajarModel->getStatistikIzin($guruScope),
+            'pengganti_menit' => $this->mengajarModel->getStatistikPengganti($guruScope),
+        ];
+    }
+
+    /**
+     * Hitung durasi menit dari dua string jam "HH:MM[:SS]".
+     */
+    private function hitungDurasiMenit(string $jamMulai, string $jamSelesai): int
+    {
+        if (strlen($jamMulai) < 5 || strlen($jamSelesai) < 5) {
+            return 0;
+        }
+        $mulai = (int) substr($jamMulai, 0, 2) * 60 + (int) substr($jamMulai, 3, 2);
+        $selesai = (int) substr($jamSelesai, 0, 2) * 60 + (int) substr($jamSelesai, 3, 2);
+
+        return max(0, $selesai - $mulai);
+    }
+
+    /**
+     * GET /api/mengajar/jadwal-sesi — daftar jadwal untuk modal catat sesi.
+     * Guru: jadwal sendiri + kandidat penggantian (mapel sama, guru lain).
+     * Admin: semua jadwal.
+     */
+    public function apiJadwalSesi(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin', 'guru');
+        $role = $_SESSION['user']['role'] ?? '';
+        $taId = (int) $this->getQuery('tahun_ajaran_id', 0);
+        if ($taId <= 0) {
+            $taAktif = $this->model->getTahunAjaranAktif();
+            $taId = (int) ($taAktif['id'] ?? 0);
+        }
+
+        $milikSaya = [];
+        $kandidatPengganti = [];
+        if ($role === 'guru') {
+            $myGuruId = $this->model->getGuruIdByUserId($_SESSION['user']['id']);
+            if (!$myGuruId) {
+                Response::error('Data guru tidak ditemukan.', 404);
+            }
+            $milikSaya = $this->model->getAllWithDetail([
+                'guru_id' => (int) $myGuruId,
+                'tahun_ajaran_id' => $taId,
+            ]);
+            $kandidatPengganti = $this->mengajarModel
+                ->getKandidatPengganti((int) $myGuruId, $taId);
+        } else {
+            $milikSaya = $this->model->getAllWithDetail(['tahun_ajaran_id' => $taId]);
+        }
+
+        Response::success('OK', [
+            'jadwal_saya' => $milikSaya,
+            'kandidat_pengganti' => $kandidatPengganti,
+        ]);
+    }
+
+    /**
+     * GET /api/mengajar/siswa-kelas — daftar siswa aktif satu kelas
+     * untuk daftar kehadiran sesi mengajar.
+     */
+    public function apiSiswaKelas(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin', 'guru');
+        $kelasId = (int) $this->getQuery('kelas_id', 0);
+        $taId = (int) $this->getQuery('tahun_ajaran_id', 0);
+        if ($kelasId <= 0) {
+            Response::error('Parameter kelas_id wajib.', 422);
+        }
+
+        $semua = $this->siswaModel->getByKelas($kelasId, $taId);
+        $aktif = array_values(array_filter(
+            $semua,
+            fn ($s): bool => ($s['status'] ?? '') === 'aktif',
+        ));
+
+        Response::success('OK', ['siswa' => $aktif]);
+    }
+
+    /**
+     * POST /api/mengajar/sesi — catat satu pertemuan mengajar:
+     * kehadiran siswa, catatan materi (opsional), foto kelas (opsional).
+     */
+    public function simpanSesi(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin', 'guru');
+        $this->validateCsrf();
+
+        $role = $_SESSION['user']['role'] ?? '';
+        $myGuruId = $this->model->getGuruIdByUserId($_SESSION['user']['id']);
+        if (!$myGuruId) {
+            Response::error('Data guru tidak ditemukan.', 404);
+        }
+        $myGuruId = (int) $myGuruId;
+
+        $jadwalId = (int) $this->getPost('jadwal_id', 0);
+        if ($jadwalId <= 0) {
+            Response::error('Jadwal wajib dipilih.', 422);
+        }
+        $jadwal = $this->model->findByIdWithDetail($jadwalId);
+        if (!$jadwal) {
+            Response::error('Jadwal tidak ditemukan.', 404);
+        }
+
+        // Guru hanya boleh mencatat jadwalnya sendiri (rutin) atau jadwal
+        // guru lain dengan mapel yang sama (penggantian).
+        $sumber = 'rutin';
+        $pelaksanaId = $myGuruId;
+        $guruAsliId = null;
+        if ((int) $jadwal['guru_id'] !== $myGuruId) {
+            if ($role !== 'admin') {
+                $mapelJadwal = (int) $jadwal['mapel_id'];
+                if ($mapelJadwal !== $this->mapelGuruSama($myGuruId, $mapelJadwal)) {
+                    Response::error(
+                        'Anda hanya dapat menggantikan jadwal dengan mapel yang sama.',
+                        403,
+                    );
+                }
+                $sumber = 'pengganti';
+                $guruAsliId = (int) $jadwal['guru_id'];
+            } else {
+                // Admin mencatat atas nama guru pemilik jadwal
+                $pelaksanaId = (int) $jadwal['guru_id'];
+            }
+        }
+
+        $tanggal = (string) $this->getPost('tanggal', date('Y-m-d'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            Response::error('Format tanggal tidak valid.', 422);
+        }
+        if ($this->mengajarModel->sesiSudahAda($jadwalId, $tanggal)) {
+            Response::error(
+                'Sesi untuk jadwal & tanggal ini sudah dicatat sebelumnya.',
+                409,
+            );
+        }
+
+        $jamMulai = (string) $this->getPost('jam_mulai', $jadwal['jam_mulai']);
+        $jamSelesai = (string) $this->getPost('jam_selesai', $jadwal['jam_selesai']);
+        $durasi = $this->hitungDurasiMenit($jamMulai, $jamSelesai);
+        if ($durasi <= 0) {
+            Response::error('Durasi sesi tidak valid.', 422);
+        }
+
+        // Foto kelas (opsional) — dataURL base64 dari kamera web
+        $fotoPath = $this->simpanFotoBase64((string) $this->getPost('foto', ''));
+        if ($fotoPath === false) {
+            Response::error('Gagal menyimpan foto kelas.', 422);
+        }
+
+        $sesiId = $this->mengajarModel->createSesi([
+            'jadwal_id' => $jadwalId,
+            'guru_id' => $pelaksanaId,
+            'guru_asli_id' => $guruAsliId,
+            'kelas_id' => (int) $jadwal['kelas_id'],
+            'mapel_id' => (int) $jadwal['mapel_id'],
+            'tahun_ajaran_id' => (int) $jadwal['tahun_ajaran_id'],
+            'tanggal' => $tanggal,
+            'jam_mulai' => substr($jamMulai, 0, 5) . ':00',
+            'jam_selesai' => substr($jamSelesai, 0, 5) . ':00',
+            'durasi_menit' => $durasi,
+            'sumber' => $sumber,
+            'bab' => (string) $this->getPost('bab', ''),
+            'sub_bab' => (string) $this->getPost('sub_bab', ''),
+            'topik' => (string) $this->getPost('topik', ''),
+            'ringkasan' => (string) $this->getPost('ringkasan', ''),
+            'foto_path' => $fotoPath,
+        ]);
+
+        // Kehadiran siswa: [{siswa_id, status, keterangan}]
+        $hadir = $this->getPost('hadir', []);
+        if (is_array($hadir)) {
+            foreach ($hadir as $row) {
+                $siswaId = (int) ($row['siswa_id'] ?? 0);
+                if ($siswaId <= 0) {
+                    continue;
+                }
+                $this->mengajarModel->setSesiSiswa(
+                    $sesiId,
+                    $siswaId,
+                    (string) ($row['status'] ?? 'mengikuti'),
+                    isset($row['keterangan']) ? (string) $row['keterangan'] : null,
+                );
+            }
+        }
+
+        Response::success('Sesi mengajar berhasil dicatat.', ['sesi_id' => $sesiId]);
+    }
+
+    /**
+     * POST /api/mengajar/izin — catat jam kerja tidak diambil
+     * (sakit / izin resmi / izin pribadi).
+     */
+    public function simpanIzin(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin', 'guru');
+        $this->validateCsrf();
+
+        $role = $_SESSION['user']['role'] ?? '';
+        $myGuruId = $this->model->getGuruIdByUserId($_SESSION['user']['id']);
+        if (!$myGuruId) {
+            Response::error('Data guru tidak ditemukan.', 404);
+        }
+        $guruId = (int) $myGuruId;
+
+        $tipe = (string) $this->getPost('tipe', '');
+        $tipeValid = ['sakit', 'izin_resmi', 'izin_pribadi'];
+        if (!in_array($tipe, $tipeValid, true)) {
+            Response::error('Tipe izin tidak valid.', 422);
+        }
+
+        $tanggal = (string) $this->getPost('tanggal', date('Y-m-d'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            Response::error('Format tanggal tidak valid.', 422);
+        }
+
+        $jadwalId = (int) $this->getPost('jadwal_id', 0);
+        $durasi = (int) $this->getPost('durasi_menit', 0);
+        if ($jadwalId > 0) {
+            $jadwal = $this->model->findByIdWithDetail($jadwalId);
+            if (!$jadwal) {
+                Response::error('Jadwal tidak ditemukan.', 404);
+            }
+            if ($role !== 'admin' && (int) $jadwal['guru_id'] !== $guruId) {
+                Response::error('Anda hanya dapat mengajukan izin untuk jadwal sendiri.', 403);
+            }
+            if ($durasi <= 0) {
+                $durasi = $this->hitungDurasiMenit(
+                    (string) $jadwal['jam_mulai'],
+                    (string) $jadwal['jam_selesai'],
+                );
+            }
+        }
+        if ($durasi <= 0) {
+            Response::error('Durasi (menit) wajib diisi bila tidak memilih jadwal.', 422);
+        }
+
+        $izinId = $this->mengajarModel->createIzin([
+            'guru_id' => $guruId,
+            'jadwal_id' => $jadwalId,
+            'tanggal' => $tanggal,
+            'tipe' => $tipe,
+            'durasi_menit' => $durasi,
+            'keterangan' => (string) $this->getPost('keterangan', ''),
+        ]);
+
+        Response::success('Izin berhasil dicatat.', ['izin_id' => $izinId]);
+    }
+
+    /**
+     * Validasi bahwa mapel termasuk mapel yang diajar guru (untuk penggantian).
+     * Mengembalikan mapel_id bila cocok, 0 bila tidak.
+     */
+    private function mapelGuruSama(int $guruId, int $mapelId): int
+    {
+        $kandidat = $this->mengajarModel->getKandidatPengganti($guruId, 0);
+        foreach ($kandidat as $k) {
+            if ((int) $k['mapel_id'] === $mapelId) {
+                return $mapelId;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * Simpan foto kelas dari dataURL base64 (hasil kamera web).
+     * Mengembalikan path relatif ('' bila tidak ada foto), atau false bila tidak valid.
+     */
+    private function simpanFotoBase64(string $dataUrl): string|false
+    {
+        if ($dataUrl === '') {
+            return '';
+        }
+        if (!preg_match('/^data:image\/(jpeg|png);base64,/', $dataUrl, $m)) {
+            return false;
+        }
+        $bin = base64_decode(substr($dataUrl, strpos($dataUrl, ',') + 1), true);
+        if ($bin === false || strlen($bin) > 3 * 1024 * 1024) {
+            return false;
+        }
+
+        $relDir = 'uploads/mengajar/' . date('Y-m');
+        $absDir = PUBLIC_PATH . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, $relDir);
+        if (!is_dir($absDir) && !mkdir($absDir, 0755, true)) {
+            return false;
+        }
+
+        $filename = 'sesi_' . date('Ymd_His') . '_'
+            . bin2hex(random_bytes(4)) . '.' . ($m[1] === 'png' ? 'png' : 'jpg');
+        if (file_put_contents($absDir . DIRECTORY_SEPARATOR . $filename, $bin) === false) {
+            return false;
+        }
+
+        return $relDir . '/' . $filename;
     }
 
     /**
