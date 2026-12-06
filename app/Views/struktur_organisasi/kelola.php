@@ -160,7 +160,7 @@ $e = static function ($key) use ($editData): string {
                             <th>Jabatan</th>
                             <th>Pegawai</th>
                             <th>Deskripsi</th>
-                            <th style="width: 170px;">Aksi</th>
+                            <th style="width: 240px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -186,6 +186,12 @@ $e = static function ($key) use ($editData): string {
                                 <td>
                                     <a class="btn btn-sm btn-outline-primary"
                                        href="/struktur-organisasi/kelola?edit=<?= (int) $s['id']; ?>">✏️ Edit</a>
+                                    <form action="/struktur-organisasi/kelola/duplikat" method="POST" class="d-inline"
+                                          onsubmit="return confirm('Duplikat jabatan ini? Salinan akan dibuat dengan urutan sejajar.');">
+                                        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>">
+                                        <input type="hidden" name="id" value="<?= (int) $s['id']; ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">⧉ Duplikat</button>
+                                    </form>
                                     <form action="/struktur-organisasi/kelola/hapus" method="POST" class="d-inline"
                                           onsubmit="return confirm('Hapus jabatan ini?');">
                                         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>">
