@@ -16,7 +16,7 @@ class StrukturOrganisasiModel extends Model
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getAll(): array
+    public function getAllStruktur(): array
     {
         $sql = '
             SELECT

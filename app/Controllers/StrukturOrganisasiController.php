@@ -41,7 +41,7 @@ class StrukturOrganisasiController extends Controller
     {
         $this->view('struktur_organisasi/tampil', [
             'title' => 'Struktur Organisasi',
-            'struktur' => $this->model->getAll(),
+            'struktur' => $this->model->getAllStruktur(),
             'tingkatLabel' => self::TINGKAT_LABEL,
         ]);
     }
@@ -61,7 +61,7 @@ class StrukturOrganisasiController extends Controller
 
         $this->view('struktur_organisasi/kelola', [
             'title' => 'Kelola Struktur Organisasi',
-            'struktur' => $this->model->getAll(),
+            'struktur' => $this->model->getAllStruktur(),
             'editData' => $editData ?: null,
             'kandidatPegawai' => (new UserModel())->getKandidatPegawai(),
             'tingkatLabel' => self::TINGKAT_LABEL,
@@ -165,8 +165,6 @@ class StrukturOrganisasiController extends Controller
         if (($this->authUserRole() ?? '') !== 'admin') {
             $_SESSION['flash_error'] = 'Menu ini hanya untuk admin.';
             $this->redirect('/struktur-organisasi');
-
-            return false;
         }
 
         return true;
