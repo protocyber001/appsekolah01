@@ -153,6 +153,27 @@ class UserModel extends Model
     }
 
     /**
+     * Kandidat pegawai struktur organisasi: user aktif role admin/guru.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getKandidatPegawai(): array
+    {
+        $sql = '
+            SELECT id, nama_lengkap, role
+            FROM users
+            WHERE role IN (:role1, :role2)
+            AND is_active = 1
+            AND deleted_at IS NULL
+            ORDER BY nama_lengkap ASC
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':role1' => 'admin', ':role2' => 'guru']);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Ambil semua users (untuk admin) dengan filter + search + pagination
      *
      * @param string $search Kata kunci pencarian nama/email

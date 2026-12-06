@@ -132,6 +132,13 @@ function isActive($path)
                     </a>
                 </li>
 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
+
                 <li class="<?= isActive('/backup'); ?>">
                     <a href="/backup">
                         <i class="fas fa-database"></i>
@@ -357,6 +364,13 @@ function isActive($path)
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
+                
                 <li class="<?= isActive('/absensi'); ?>">
                     <a href="/absensi">
                         <i class="fas fa-clipboard-check"></i>
@@ -470,6 +484,12 @@ include APP_PATH . '/Views/partials/ppdb_access_state.php';
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
                 <li class="<?= isActive('/nilai'); ?>">
                     <a href="/nilai/saya">
                         <i class="fas fa-award"></i>
@@ -525,6 +545,12 @@ include APP_PATH . '/Views/partials/ppdb_access_state.php';
                     </a>
                 </li>
                 
+                <li class="<?= isActive('/struktur-organisasi'); ?>">
+                    <a href="/struktur-organisasi">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Struktur Organisasi</span>
+                    </a>
+                </li>
                 <li class="<?= isActive('/nilai'); ?>">
                     <a href="/nilai/saya">
                         <i class="fas fa-award"></i>
