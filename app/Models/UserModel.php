@@ -174,13 +174,31 @@ class UserModel extends Model
     }
 
     /**
-     * Kandidat pegawai struktur organisasi (sama dengan kandidat kepala sekolah).
+     * Kandidat pegawai struktur organisasi: user aktif role admin/guru,
+     * lengkap dengan mata pelajaran yang diampu (untuk role guru).
      *
      * @return array<int, array<string, mixed>>
      */
     public function getKandidatPegawai(): array
     {
-        return $this->getKandidatKepalaSekolah();
+        $sql = '
+            SELECT u.id, u.nama_lengkap, u.role,
+                GROUP_CONCAT(DISTINCT m.nama ORDER BY m.nama SEPARATOR ", ")
+                AS mapel_diampu
+            FROM users u
+            LEFT JOIN guru g ON g.user_id = u.id AND g.deleted_at IS NULL
+            LEFT JOIN guru_mapel gm ON gm.guru_id = g.id
+            LEFT JOIN mapel m ON m.id = gm.mapel_id AND m.deleted_at IS NULL
+            WHERE u.role IN (:role1, :role2)
+            AND u.is_active = 1
+            AND u.deleted_at IS NULL
+            GROUP BY u.id, u.nama_lengkap, u.role
+            ORDER BY u.nama_lengkap ASC
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':role1' => 'admin', ':role2' => 'guru']);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**
