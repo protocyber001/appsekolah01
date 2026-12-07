@@ -113,13 +113,15 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     .so-bagan { max-width: 1100px; margin: 0 auto; position: relative; }
     .so-lines {
         position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        pointer-events: none; z-index: 0;
+        pointer-events: none; z-index: 0; overflow: visible;
     }
     /* mode kanvas (mindmap): kartu bebas digeser */
     .so-canvas { position: relative; min-height: 420px; }
     .so-node-abs { position: absolute; width: max-content; }
     /* kanvas memenuhi seluruh lebar kartu putih — bukan cuma 1100px tengah */
     .so-bagan.so-mode-flat { max-width: none; }
+    /* kartu putih wadah tidak memotong kartu yang digeser keluar areanya */
+    .card.so-card-flat { overflow: visible; }
     .so-mode-flat .so-card { touch-action: none; }
     .so-mode-flat .so-foto { -webkit-user-drag: none; }
     .so-mode-drag .so-card { cursor: move; user-select: none; }
@@ -366,8 +368,8 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                 var oy = parseFloat(w.style.top) || 0;
                 function geser(ev) {
                     ev.preventDefault();
-                    w.style.left = Math.max(0, ox + ev.clientX - startX) + 'px';
-                    w.style.top = Math.max(0, oy + ev.clientY - startY) + 'px';
+                    w.style.left = (ox + ev.clientX - startX) + 'px';
+                    w.style.top = (oy + ev.clientY - startY) + 'px';
                     gambarFlat();
                 }
                 function selesai() {
@@ -392,8 +394,8 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                     }
                     ev.preventDefault();
                     var p = ev.touches[0];
-                    w.style.left = Math.max(0, ox + p.clientX - startX) + 'px';
-                    w.style.top = Math.max(0, oy + p.clientY - startY) + 'px';
+                    w.style.left = (ox + p.clientX - startX) + 'px';
+                    w.style.top = (oy + p.clientY - startY) + 'px';
                     gambarFlat();
                 }
                 function selesai() {
@@ -422,6 +424,10 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
 
     function mulaiModeKanvas() {
         bagan.classList.add('so-mode-flat');
+        var cardEl = bagan.closest('.card');
+        if (cardEl) {
+            cardEl.classList.add('so-card-flat');
+        }
         posisiAwalKanvas();
         aktifkanDrag();
         var btnSusun = document.getElementById('btn-susun');
@@ -438,6 +444,10 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     function konversiKeKanvas() {
         // lebarkan kanvas dulu agar posisi terukur dalam geometri akhir
         bagan.classList.add('so-mode-flat');
+        var cardEl = bagan.closest('.card');
+        if (cardEl) {
+            cardEl.classList.add('so-card-flat');
+        }
         var tinggiAwal = bagan.offsetHeight;
         var bRect = bagan.getBoundingClientRect();
         var rootRow = bagan.querySelector('.so-root-row');
