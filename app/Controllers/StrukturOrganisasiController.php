@@ -184,7 +184,8 @@ class StrukturOrganisasiController extends Controller
             $id = (int) $p['id'];
             $x = (int) $p['x'];
             $y = (int) $p['y'];
-            if ($id <= 0 || $x < 0 || $y < 0 || $x > 20000 || $y > 20000) {
+            // posisi negatif diizinkan — kartu boleh keluar area putih ke kiri/atas
+            if ($id <= 0 || $x < -5000 || $y < -5000 || $x > 20000 || $y > 20000) {
                 continue;
             }
             $list[] = ['id' => $id, 'x' => $x, 'y' => $y];
