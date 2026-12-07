@@ -73,10 +73,10 @@ $renderKartu = static function (array $s) use ($namaPegawai, $inisial): void {
          data-so-parent="<?= (int) ($s['parent_id'] ?? 0); ?>">
         <?php if ($foto !== '') : ?>
             <img class="so-foto" src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8'); ?>"
-                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
+                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>" draggable="false">
         <?php elseif ($guruFoto !== '') : ?>
             <img class="so-foto" src="<?= htmlspecialchars($guruFoto, ENT_QUOTES, 'UTF-8'); ?>"
-                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>">
+                 alt="<?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'); ?>" draggable="false">
         <?php else : ?>
             <div class="so-ava"><?= htmlspecialchars($inisial($nama), ENT_QUOTES, 'UTF-8'); ?></div>
         <?php endif; ?>
@@ -341,6 +341,11 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             });
             card.addEventListener('pointerdown', function (e) {
                 e.preventDefault();
+                if (card.setPointerCapture) {
+                    try {
+                        card.setPointerCapture(e.pointerId);
+                    } catch (err) {}
+                }
                 var startX = e.clientX;
                 var startY = e.clientY;
                 var ox = parseFloat(w.style.left) || 0;
@@ -350,9 +355,10 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                     w.style.top = Math.max(0, oy + ev.clientY - startY) + 'px';
                     gambarFlat();
                 }
-                function up() {
+                function selesai() {
                     window.removeEventListener('pointermove', mv);
-                    window.removeEventListener('pointerup', up);
+                    window.removeEventListener('pointerup', selesai);
+                    window.removeEventListener('pointercancel', selesai);
                     var id = card.getAttribute('data-so-id');
                     antreSimpan[id] = {
                         id: parseInt(id, 10),
@@ -363,7 +369,8 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                     simpanTimer = setTimeout(kirimPosisi, 250);
                 }
                 window.addEventListener('pointermove', mv);
-                window.addEventListener('pointerup', up);
+                window.addEventListener('pointerup', selesai);
+                window.addEventListener('pointercancel', selesai);
             });
         });
     }
