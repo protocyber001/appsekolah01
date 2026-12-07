@@ -321,7 +321,23 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             method: 'POST',
             headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
             body: JSON.stringify({ posisi: list })
-        }).catch(function () {});
+        }).then(function (r) {
+            if (!r.ok) {
+                throw new Error('HTTP ' + r.status);
+            }
+            return r.json();
+        }).then(function (res) {
+            if (!res || !res.success) {
+                throw new Error((res && res.message) || 'gagal');
+            }
+        }).catch(function (err) {
+            console.error('[SO] Gagal simpan posisi:', err);
+            if (window.UI && UI.toast) {
+                UI.toast('Gagal menyimpan posisi kartu — coba muat ulang halaman.', 'error');
+            } else {
+                alert('Gagal menyimpan posisi kartu. Coba muat ulang halaman.');
+            }
+        });
     }
 
     function aktifkanDrag() {
@@ -335,44 +351,73 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                 return;
             }
             card.dataset.dragInit = '1';
-            // cegah drag gambar bawaan browser yang membatalkan pointermove
             card.addEventListener('dragstart', function (e) {
                 e.preventDefault();
             });
-            card.addEventListener('pointerdown', function (e) {
-                e.preventDefault();
-                if (card.setPointerCapture) {
-                    try {
-                        card.setPointerCapture(e.pointerId);
-                    } catch (err) {}
+            // ── drag mouse (desktop) ──
+            card.addEventListener('mousedown', function (e) {
+                if (e.button !== 0) {
+                    return;
                 }
+                e.preventDefault();
                 var startX = e.clientX;
                 var startY = e.clientY;
                 var ox = parseFloat(w.style.left) || 0;
                 var oy = parseFloat(w.style.top) || 0;
-                function mv(ev) {
+                function geser(ev) {
+                    ev.preventDefault();
                     w.style.left = Math.max(0, ox + ev.clientX - startX) + 'px';
                     w.style.top = Math.max(0, oy + ev.clientY - startY) + 'px';
                     gambarFlat();
                 }
                 function selesai() {
-                    window.removeEventListener('pointermove', mv);
-                    window.removeEventListener('pointerup', selesai);
-                    window.removeEventListener('pointercancel', selesai);
-                    var id = card.getAttribute('data-so-id');
-                    antreSimpan[id] = {
-                        id: parseInt(id, 10),
-                        x: Math.round(parseFloat(w.style.left) || 0),
-                        y: Math.round(parseFloat(w.style.top) || 0)
-                    };
-                    clearTimeout(simpanTimer);
-                    simpanTimer = setTimeout(kirimPosisi, 250);
+                    document.removeEventListener('mousemove', geser);
+                    document.removeEventListener('mouseup', selesai);
+                    simpan(w, card);
                 }
-                window.addEventListener('pointermove', mv);
-                window.addEventListener('pointerup', selesai);
-                window.addEventListener('pointercancel', selesai);
+                document.addEventListener('mousemove', geser);
+                document.addEventListener('mouseup', selesai);
             });
+            // ── drag sentuhan (HP/tablet) ──
+            card.addEventListener('touchstart', function (e) {
+                e.preventDefault();
+                var t = e.touches[0];
+                var startX = t.clientX;
+                var startY = t.clientY;
+                var ox = parseFloat(w.style.left) || 0;
+                var oy = parseFloat(w.style.top) || 0;
+                function geserSentuh(ev) {
+                    if (!ev.touches.length) {
+                        return;
+                    }
+                    ev.preventDefault();
+                    var p = ev.touches[0];
+                    w.style.left = Math.max(0, ox + p.clientX - startX) + 'px';
+                    w.style.top = Math.max(0, oy + p.clientY - startY) + 'px';
+                    gambarFlat();
+                }
+                function selesai() {
+                    card.removeEventListener('touchmove', geserSentuh);
+                    card.removeEventListener('touchend', selesai);
+                    card.removeEventListener('touchcancel', selesai);
+                    simpan(w, card);
+                }
+                card.addEventListener('touchmove', geserSentuh, { passive: false });
+                card.addEventListener('touchend', selesai);
+                card.addEventListener('touchcancel', selesai);
+            }, { passive: false });
         });
+    }
+
+    function simpan(w, card) {
+        var id = card.getAttribute('data-so-id');
+        antreSimpan[id] = {
+            id: parseInt(id, 10),
+            x: Math.round(parseFloat(w.style.left) || 0),
+            y: Math.round(parseFloat(w.style.top) || 0)
+        };
+        clearTimeout(simpanTimer);
+        simpanTimer = setTimeout(kirimPosisi, 250);
     }
 
     function mulaiModeKanvas() {
