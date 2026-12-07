@@ -20,6 +20,7 @@ class StrukturOrganisasiModel extends Model
         $sql = '
             SELECT
                 so.id, so.nama_jabatan, so.tingkat, so.parent_id, so.urutan,
+                so.pos_x, so.pos_y,
                 so.deskripsi, so.user_id, so.nama_pegawai, so.foto_pegawai,
                 u.nama_lengkap AS user_nama,
                 u.email AS user_email,
@@ -134,5 +135,51 @@ class StrukturOrganisasiModel extends Model
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([':id' => $id]);
+    }
+
+    /**
+     * Simpan posisi kartu (mode mindmap) untuk banyak jabatan sekaligus.
+     *
+     * @param array<int, array{id: int, x: int, y: int}> $list
+     */
+    public function updatePosisi(array $list): bool
+    {
+        $sql = '
+            UPDATE struktur_organisasi
+            SET pos_x = :x, pos_y = :y
+            WHERE id = :id AND deleted_at IS NULL
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $this->pdo->beginTransaction();
+        try {
+            foreach ($list as $item) {
+                $stmt->execute([
+                    ':x' => (int) $item['x'],
+                    ':y' => (int) $item['y'],
+                    ':id' => (int) $item['id'],
+                ]);
+            }
+            $this->pdo->commit();
+
+            return true;
+        } catch (PDOException $e) {
+            $this->pdo->rollBack();
+
+            return false;
+        }
+    }
+
+    /**
+     * Hapus semua posisi manual (kembali ke bagan otomatis).
+     */
+    public function resetPosisi(): bool
+    {
+        $sql = '
+            UPDATE struktur_organisasi
+            SET pos_x = NULL, pos_y = NULL
+            WHERE deleted_at IS NULL
+        ';
+
+        return $this->pdo->exec($sql) !== false;
     }
 }

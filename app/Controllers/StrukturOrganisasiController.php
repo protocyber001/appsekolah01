@@ -150,6 +150,79 @@ class StrukturOrganisasiController extends Controller
     }
 
     /**
+     * Simpan posisi kartu (mode mindmap) dari AJAX drag.
+     * Body JSON: {posisi: [{id, x, y}, ...]} atau {id, x, y} tunggal.
+     * Route: POST /struktur-organisasi/posisi
+     */
+    public function simpanPosisi(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+        }
+
+        if (!$this->wajibAdmin()) {
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $raw = file_get_contents('php://input');
+        $data = json_decode($raw !== false ? $raw : '', true);
+        if (!is_array($data)) {
+            Response::error('Data tidak valid.', 400);
+        }
+
+        $posisi = isset($data['posisi']) && is_array($data['posisi'])
+            ? $data['posisi']
+            : [$data];
+
+        $list = [];
+        foreach ($posisi as $p) {
+            if (!is_array($p) || !isset($p['id'], $p['x'], $p['y'])) {
+                continue;
+            }
+            $id = (int) $p['id'];
+            $x = (int) $p['x'];
+            $y = (int) $p['y'];
+            if ($id <= 0 || $x < 0 || $y < 0 || $x > 20000 || $y > 20000) {
+                continue;
+            }
+            $list[] = ['id' => $id, 'x' => $x, 'y' => $y];
+        }
+
+        if ($list === []) {
+            Response::error('Tidak ada posisi yang valid untuk disimpan.', 400);
+        }
+
+        if (!$this->model->updatePosisi($list)) {
+            Response::error('Gagal menyimpan tata letak.', 500);
+        }
+
+        Response::success('Tata letak tersimpan.');
+    }
+
+    /**
+     * Reset tata letak mindmap — kembali ke bagan otomatis.
+     * Route: POST /struktur-organisasi/posisi/reset
+     */
+    public function resetPosisi(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Response::error('Metode tidak diizinkan', 405);
+        }
+
+        if (!$this->wajibAdmin()) {
+            return;
+        }
+
+        $this->validateCsrf();
+
+        $this->model->resetPosisi();
+        $_SESSION['flash_success'] = 'Tata letak direset — bagan kembali otomatis.';
+        $this->redirect('/struktur-organisasi');
+    }
+
+    /**
      * Duplikat jabatan: salinan dengan urutan sejajar sumber,
      * lalu diarahkan ke form Edit untuk disesuaikan.
      * Route: POST /struktur-organisasi/kelola/duplikat

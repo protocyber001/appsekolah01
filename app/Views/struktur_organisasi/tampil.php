@@ -29,6 +29,16 @@ foreach ($struktur as $s) {
 }
 $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
 
+// Mode mindmap aktif bila ada kartu dengan posisi manual tersimpan
+$pakaiPosisi = false;
+foreach ($struktur as $s) {
+    if (($s['pos_x'] ?? null) !== null && ($s['pos_x'] ?? '') !== '') {
+        $pakaiPosisi = true;
+        break;
+    }
+}
+$csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
+
 // Nama pegawai: gelar+nama (user) → nama manual → '-'
 $namaPegawai = static function (array $s): string {
     $gelar = trim((string) ($s['nama_gelar'] ?? ''));
@@ -105,6 +115,11 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         position: absolute; top: 0; left: 0; width: 100%; height: 100%;
         pointer-events: none; z-index: 0;
     }
+    /* mode kanvas (mindmap): kartu bebas digeser */
+    .so-canvas { position: relative; min-height: 420px; }
+    .so-node-abs { position: absolute; width: max-content; }
+    .so-mode-flat .so-card { touch-action: none; }
+    .so-mode-drag .so-card { cursor: move; user-select: none; }
     .so-root-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
     .so-branch { display: flex; flex-direction: column; align-items: center; }
     .so-children {
@@ -150,6 +165,12 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     <div class="page-header-right">
         <?php if ($isAdmin) : ?>
             <a class="btn btn-primary" href="/struktur-organisasi/kelola">⚙️ Kelola Struktur</a>
+            <button type="button" class="btn btn-outline-primary" id="btn-susun">🖱️ Mode Susun (Drag)</button>
+            <form action="/struktur-organisasi/posisi/reset" method="POST" id="form-reset-posisi" class="d-inline"
+                  style="display:none" onsubmit="return confirm('Kembalikan tata letak ke bagan otomatis?');">
+                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>">
+                <button type="submit" class="btn btn-outline-danger">↺ Reset Tata Letak</button>
+            </form>
         <?php endif; ?>
     </div>
 </div>
@@ -168,13 +189,26 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                 <?php endif; ?>
             </div>
         <?php else : ?>
-            <div class="so-root-row">
-                <?php foreach ($anakDari[0] ?? [] as $root) : ?>
-                    <div class="so-branch">
-                        <?php $renderNode($root); ?>
-                    </div>
-                <?php endforeach; ?>
-            </div>
+            <?php if ($pakaiPosisi) : ?>
+                <div class="so-canvas" id="so-canvas">
+                    <?php foreach ($struktur as $s) : ?>
+                        <div class="so-node-abs"
+                            <?php if (($s['pos_x'] ?? null) !== null && ($s['pos_x'] ?? '') !== '') : ?>
+                                style="left: <?= (int) $s['pos_x']; ?>px; top: <?= (int) $s['pos_y']; ?>px;"
+                            <?php endif; ?>>
+                            <?php $renderKartu($s); ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <div class="so-root-row">
+                    <?php foreach ($anakDari[0] ?? [] as $root) : ?>
+                        <div class="so-branch">
+                            <?php $renderNode($root); ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
@@ -189,6 +223,9 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         return;
     }
     var NS = 'http://www.w3.org/2000/svg';
+    var isAdmin = <?= $isAdmin ? 'true' : 'false'; ?>;
+    var csrf = '<?= $csrf; ?>';
+    var canvas = document.getElementById('so-canvas');
 
     function path(d) {
         var el = document.createElementNS(NS, 'path');
@@ -198,6 +235,182 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         el.setAttribute('fill', 'none');
         el.setAttribute('stroke-linecap', 'square');
         svg.appendChild(el);
+    }
+
+    // ══ MODE KANVAS (MINDMAP): kartu bebas digeser, garis bezier ══
+    var simpanTimer = null;
+    var antreSimpan = {};
+
+    function posisiKartu(el, bRect) {
+        var r = el.getBoundingClientRect();
+        return {
+            cx: r.left - bRect.left + r.width / 2,
+            top: r.top - bRect.top,
+            bottom: r.bottom - bRect.top
+        };
+    }
+
+    function gambarFlat() {
+        while (svg.firstChild) {
+            svg.removeChild(svg.firstChild);
+        }
+        var bRect = bagan.getBoundingClientRect();
+        var W = Math.max(bagan.scrollWidth, bRect.width);
+        var H = Math.max(bagan.scrollHeight, bRect.height);
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('width', W);
+        svg.setAttribute('height', H);
+
+        var kartu = {};
+        bagan.querySelectorAll('.so-card[data-so-id]').forEach(function (el) {
+            kartu[el.getAttribute('data-so-id')] = el;
+        });
+        var grup = {};
+        Object.keys(kartu).forEach(function (id) {
+            var p = kartu[id].getAttribute('data-so-parent');
+            if (!p || p === '0') {
+                return;
+            }
+            (grup[p] = grup[p] || []).push(kartu[id]);
+        });
+
+        Object.keys(grup).forEach(function (pid) {
+            var induk = kartu[pid];
+            if (!induk) {
+                return;
+            }
+            var a = posisiKartu(induk, bRect);
+            grup[pid].forEach(function (anakEl) {
+                var c = posisiKartu(anakEl, bRect);
+                var bantuk = Math.min(Math.max((c.top - a.bottom) / 2, 26), 90);
+                path('M' + a.cx + ' ' + a.bottom
+                    + ' C' + a.cx + ' ' + (a.bottom + bantuk)
+                    + ', ' + c.cx + ' ' + (c.top - bantuk)
+                    + ', ' + c.cx + ' ' + c.top);
+            });
+        });
+
+        var maks = 0;
+        bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
+            maks = Math.max(maks, w.offsetTop + w.offsetHeight);
+        });
+        canvas.style.minHeight = (maks + 40) + 'px';
+    }
+
+    function posisiAwalKanvas() {
+        var i = 0;
+        bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
+            if (!w.style.left) {
+                w.style.left = (30 + (i % 3) * 290) + 'px';
+                w.style.top = (30 + Math.floor(i / 3) * 240) + 'px';
+                i++;
+            }
+        });
+    }
+
+    function kirimPosisi() {
+        var list = Object.values(antreSimpan);
+        antreSimpan = {};
+        if (!list.length) {
+            return;
+        }
+        fetch('/struktur-organisasi/posisi', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ posisi: list })
+        }).catch(function () {});
+    }
+
+    function aktifkanDrag() {
+        if (!isAdmin) {
+            return;
+        }
+        bagan.classList.add('so-mode-drag');
+        bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
+            var card = w.querySelector('.so-card');
+            if (!card || card.dataset.dragInit) {
+                return;
+            }
+            card.dataset.dragInit = '1';
+            card.addEventListener('pointerdown', function (e) {
+                e.preventDefault();
+                var startX = e.clientX;
+                var startY = e.clientY;
+                var ox = parseFloat(w.style.left) || 0;
+                var oy = parseFloat(w.style.top) || 0;
+                function mv(ev) {
+                    w.style.left = Math.max(0, ox + ev.clientX - startX) + 'px';
+                    w.style.top = Math.max(0, oy + ev.clientY - startY) + 'px';
+                    gambarFlat();
+                }
+                function up() {
+                    window.removeEventListener('pointermove', mv);
+                    window.removeEventListener('pointerup', up);
+                    var id = card.getAttribute('data-so-id');
+                    antreSimpan[id] = {
+                        id: parseInt(id, 10),
+                        x: Math.round(parseFloat(w.style.left) || 0),
+                        y: Math.round(parseFloat(w.style.top) || 0)
+                    };
+                    clearTimeout(simpanTimer);
+                    simpanTimer = setTimeout(kirimPosisi, 250);
+                }
+                window.addEventListener('pointermove', mv);
+                window.addEventListener('pointerup', up);
+            });
+        });
+    }
+
+    function mulaiModeKanvas() {
+        bagan.classList.add('so-mode-flat');
+        posisiAwalKanvas();
+        aktifkanDrag();
+        var btnSusun = document.getElementById('btn-susun');
+        if (btnSusun) {
+            btnSusun.style.display = 'none';
+        }
+        var formReset = document.getElementById('form-reset-posisi');
+        if (formReset) {
+            formReset.style.display = '';
+        }
+        gambarFlat();
+    }
+
+    function konversiKeKanvas() {
+        var tinggiAwal = bagan.offsetHeight;
+        var bRect = bagan.getBoundingClientRect();
+        var rootRow = bagan.querySelector('.so-root-row');
+        var kartu = Array.prototype.slice.call(
+            bagan.querySelectorAll('.so-card[data-so-id]')
+        );
+        var data = kartu.map(function (el) {
+            var r = el.getBoundingClientRect();
+            return { el: el, x: r.left - bRect.left, y: r.top - bRect.top };
+        });
+        if (rootRow) {
+            rootRow.style.display = 'none';
+        }
+        var cv = document.createElement('div');
+        cv.id = 'so-canvas';
+        cv.className = 'so-canvas';
+        cv.style.minHeight = tinggiAwal + 'px';
+        bagan.appendChild(cv);
+        data.forEach(function (d) {
+            var w = document.createElement('div');
+            w.className = 'so-node-abs';
+            w.style.left = Math.round(d.x) + 'px';
+            w.style.top = Math.round(d.y) + 'px';
+            d.el.remove();
+            w.appendChild(d.el);
+            cv.appendChild(w);
+        });
+        canvas = cv;
+        mulaiModeKanvas();
+    }
+
+    var btnSusun = document.getElementById('btn-susun');
+    if (btnSusun) {
+        btnSusun.addEventListener('click', konversiKeKanvas);
     }
 
     function gambar() {
@@ -354,11 +567,23 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         });
     }
 
-    window.addEventListener('resize', gambar);
-    window.addEventListener('load', gambar);
-    if (window.ResizeObserver) {
-        new ResizeObserver(gambar).observe(bagan);
+    function gambarSesuaiMode() {
+        if (canvas) {
+            gambarFlat();
+        } else {
+            gambar();
+        }
     }
-    gambar();
+
+    window.addEventListener('resize', gambarSesuaiMode);
+    window.addEventListener('load', gambarSesuaiMode);
+    if (window.ResizeObserver) {
+        new ResizeObserver(gambarSesuaiMode).observe(bagan);
+    }
+    if (canvas) {
+        mulaiModeKanvas();
+    } else {
+        gambar();
+    }
 })();
 </script>

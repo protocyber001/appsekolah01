@@ -220,6 +220,20 @@ Router::add(
     'duplikat',
     ['auth', 'role:admin'],
 );
+Router::add(
+    'POST',
+    '/struktur-organisasi/posisi',
+    'StrukturOrganisasiController',
+    'simpanPosisi',
+    ['auth', 'role:admin'],
+);
+Router::add(
+    'POST',
+    '/struktur-organisasi/posisi/reset',
+    'StrukturOrganisasiController',
+    'resetPosisi',
+    ['auth', 'role:admin'],
+);
 // ── DASHBOARD ────────────────────────────────────────────────────────────────
 Router::add('GET', '/dashboard', 'DashboardController', 'index', ['auth']);
 // ── MANAJEMEN USER (Admin Only) ───────────────────────────────────────────────
