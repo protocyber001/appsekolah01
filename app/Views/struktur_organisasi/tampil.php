@@ -118,7 +118,10 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     /* mode kanvas (mindmap): kartu bebas digeser */
     .so-canvas { position: relative; min-height: 420px; }
     .so-node-abs { position: absolute; width: max-content; }
+    /* kanvas memenuhi seluruh lebar kartu putih — bukan cuma 1100px tengah */
+    .so-bagan.so-mode-flat { max-width: none; }
     .so-mode-flat .so-card { touch-action: none; }
+    .so-mode-flat .so-foto { -webkit-user-drag: none; }
     .so-mode-drag .so-card { cursor: move; user-select: none; }
     .so-root-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
     .so-branch { display: flex; flex-direction: column; align-items: center; }
@@ -332,6 +335,10 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                 return;
             }
             card.dataset.dragInit = '1';
+            // cegah drag gambar bawaan browser yang membatalkan pointermove
+            card.addEventListener('dragstart', function (e) {
+                e.preventDefault();
+            });
             card.addEventListener('pointerdown', function (e) {
                 e.preventDefault();
                 var startX = e.clientX;
@@ -377,6 +384,8 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     }
 
     function konversiKeKanvas() {
+        // lebarkan kanvas dulu agar posisi terukur dalam geometri akhir
+        bagan.classList.add('so-mode-flat');
         var tinggiAwal = bagan.offsetHeight;
         var bRect = bagan.getBoundingClientRect();
         var rootRow = bagan.querySelector('.so-root-row');
