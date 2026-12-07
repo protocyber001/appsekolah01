@@ -250,9 +250,47 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         var r = el.getBoundingClientRect();
         return {
             cx: r.left - bRect.left + r.width / 2,
+            cy: r.top - bRect.top + r.height / 2,
             top: r.top - bRect.top,
-            bottom: r.bottom - bRect.top
+            bottom: r.bottom - bRect.top,
+            left: r.left - bRect.left,
+            right: r.right - bRect.left
         };
+    }
+
+    // garis menempel sisi kartu terdekat (kanan/kiri/atas/bawah) ala mindmap
+    function sisiTerdekat(a, c) {
+        var dx = c.cx - a.cx;
+        var dy = c.cy - a.cy;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            return dx >= 0 ? 'kanan' : 'kiri';
+        }
+        return dy >= 0 ? 'bawah' : 'atas';
+    }
+
+    function pathSisi(a, c) {
+        var sisi = sisiTerdekat(a, c);
+        if (sisi === 'kanan' || sisi === 'kiri') {
+            var arah = sisi === 'kanan' ? 1 : -1;
+            var sx = sisi === 'kanan' ? a.right : a.left;
+            var ex = sisi === 'kanan' ? c.left : c.right;
+            var tekuk = Math.min(Math.max(Math.abs(ex - sx) / 2, 26), 90);
+            return 'M' + sx + ' ' + a.cy
+                + ' C' + (sx + tekuk * arah) + ' ' + a.cy
+                + ', ' + (ex - tekuk * arah) + ' ' + c.cy
+                + ', ' + ex + ' ' + c.cy;
+        }
+        var bantuk = Math.min(Math.max(Math.abs(c.cy - a.cy) / 2, 26), 90);
+        if (sisi === 'bawah') {
+            return 'M' + a.cx + ' ' + a.bottom
+                + ' C' + a.cx + ' ' + (a.bottom + bantuk)
+                + ', ' + c.cx + ' ' + (c.top - bantuk)
+                + ', ' + c.cx + ' ' + c.top;
+        }
+        return 'M' + a.cx + ' ' + a.top
+            + ' C' + a.cx + ' ' + (a.top - bantuk)
+            + ', ' + c.cx + ' ' + (c.bottom + bantuk)
+            + ', ' + c.cx + ' ' + c.bottom;
     }
 
     function gambarFlat() {
@@ -308,11 +346,7 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             var a = posisiKartu(induk, bRect);
             grup[pid].forEach(function (anakEl) {
                 var c = posisiKartu(anakEl, bRect);
-                var bantuk = Math.min(Math.max((c.top - a.bottom) / 2, 26), 90);
-                path('M' + a.cx + ' ' + a.bottom
-                    + ' C' + a.cx + ' ' + (a.bottom + bantuk)
-                    + ', ' + c.cx + ' ' + (c.top - bantuk)
-                    + ', ' + c.cx + ' ' + c.top);
+                path(pathSisi(a, c));
             });
         });
 
