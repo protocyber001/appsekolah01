@@ -260,11 +260,32 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             svg.removeChild(svg.firstChild);
         }
         var bRect = bagan.getBoundingClientRect();
-        var W = Math.max(bagan.scrollWidth, bRect.width);
-        var H = Math.max(bagan.scrollHeight, bRect.height);
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        svg.setAttribute('width', W);
-        svg.setAttribute('height', H);
+        // extent gabungan: area bagan + semua kartu (bisa negatif saat keluar area putih)
+        var minX = 0;
+        var minY = 0;
+        var maxX = bRect.width;
+        var maxY = bRect.height;
+        bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
+            var r = w.getBoundingClientRect();
+            minX = Math.min(minX, r.left - bRect.left);
+            minY = Math.min(minY, r.top - bRect.top);
+            maxX = Math.max(maxX, r.right - bRect.left);
+            maxY = Math.max(maxY, r.bottom - bRect.top);
+        });
+        minX -= 10;
+        minY -= 10;
+        maxX += 10;
+        maxY += 10;
+        var lebar = maxX - minX;
+        var tinggi = maxY - minY;
+        // svg digeser & diukur pas extent, viewBox 1:1 agar garis tidak melar/susut
+        svg.style.left = minX + 'px';
+        svg.style.top = minY + 'px';
+        svg.style.width = lebar + 'px';
+        svg.style.height = tinggi + 'px';
+        svg.setAttribute('viewBox', minX + ' ' + minY + ' ' + lebar + ' ' + tinggi);
+        svg.removeAttribute('width');
+        svg.removeAttribute('height');
 
         var kartu = {};
         bagan.querySelectorAll('.so-card[data-so-id]').forEach(function (el) {
