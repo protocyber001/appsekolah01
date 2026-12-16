@@ -2,15 +2,16 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Zoom Global — tombol cepat mengatur ukuran seluruh halaman.
  * ═══════════════════════════════════════════════════════════════════════════
- * - Menerapkan CSS `zoom` pada <body> — perilakunya persis zoom browser:
- *   seluruh layout (sidebar, menu, konten, footer) mengalir ulang dan ISI
- *   SELALU MEMENUHI LAYAR pada semua tingkat zoom (tidak ada ruang kosong
-   * di sisi kanan), tanpa kompensasi manual apa pun.
- * - Bilah kontrol diberi counter-zoom (1/skala) agar ukurannya tetap stabil
- *   di pojok kanan bawah pada semua tingkat zoom.
+ * - Menerapkan CSS `zoom` pada <body> (sidebar, menu, konten, footer ikut).
+ * - KOREKSI OTOMATIS: beberapa implementasi zoom tidak me-reflow lebar isi
+ *   (ruang kosong di kanan saat zoom-out). Setelah zoom dipasang, lebar
+ *   ter-paint body DIUKUR lalu direntangkan bertahap hingga tepat sama
+ *   dengan lebar layar — bekerja pada implementasi zoom lama & baru.
+ * - Pada implementasi lama, tinggi sidebar (100vh/100dvh) dan klem
+ *   max-width konten ikut dikompensasi via class .gz-lama.
+ * - Bilah kontrol diberi counter-zoom (1/skala) agar ukurannya tetap stabil.
  * - Rentang 50%–150%, langkah 10%; preset cepat: Normal (100%) & Luas (70%).
- * - Pilihan tersimpan di localStorage (kunci: global_zoom) dan dipakai lagi
- *   otomatis saat halaman dibuka.
+ * - Pilihan tersimpan di localStorage (kunci: global_zoom).
  * - Disembunyikan otomatis bila browser tidak mendukung CSS `zoom`.
  */
 (function () {
@@ -32,6 +33,11 @@
 
     var css = document.createElement('style');
     css.textContent = [
+        /* kompensasi khusus implementasi zoom lama (lebar perlu dikoreksi) */
+        '.gz-lama .sidebar{',
+        'height:calc(100vh / var(--gz,1));',
+        'height:calc(100dvh / var(--gz,1))}',
+        '.gz-lama #content.with-sidebar{max-width:none}',
         '.gz-bar{position:fixed;right:16px;bottom:16px;z-index:1030;display:flex;',
         'align-items:center;gap:6px;background:#fff;border:1px solid #d7e3f4;',
         'border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(20,50,100,.15)}',
@@ -57,9 +63,41 @@
 
     var label = document.getElementById('gz-label');
 
+    function lebarTarget() {
+        /* lebar viewport tanpa scrollbar */
+        return document.documentElement.clientWidth || window.innerWidth;
+    }
+
     function pasang() {
         var skala = zoom / 100;
         document.body.style.zoom = skala;
+        document.body.style.width = 'auto';
+        document.body.classList.remove('gz-lama');
+        document.body.style.removeProperty('--gz');
+
+        /* koreksi lebar: ukur lebar ter-paint body, direntangkan hingga
+           tepat sama dengan lebar layar (linear, konvergen \u2264 3 iterasi) */
+        var perluKoreksi = false;
+        for (var i = 0; i < 3; i++) {
+            var terpampang = document.body.getBoundingClientRect().width;
+            if (!isFinite(terpampang) || terpampang <= 0) {
+                break;
+            }
+            var selisih = lebarTarget() - terpampang;
+            if (Math.abs(selisih) < 2) {
+                break;
+            }
+            perluKoreksi = true;
+            var persen = parseFloat(document.body.style.width) || 100;
+            document.body.style.width = (persen * lebarTarget() / terpampang) + '%';
+        }
+
+        if (perluKoreksi) {
+            /* implementasi zoom lama: kompensasi tinggi sidebar & klem konten */
+            document.body.classList.add('gz-lama');
+            document.body.style.setProperty('--gz', skala);
+        }
+
         /* counter-zoom: bilah kontrol tetap berukuran normal di layar */
         bar.style.zoom = skala !== 0 ? 1 / skala : 1;
         if (label) {
