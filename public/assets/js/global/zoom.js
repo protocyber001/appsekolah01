@@ -1,9 +1,11 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * Zoom Global — tombol cepat mengatur ukuran seluruh konten halaman.
+ * Zoom Global — tombol cepat mengatur ukuran seluruh halaman.
  * ═══════════════════════════════════════════════════════════════════════════
- * - Menerapkan CSS `zoom` pada <main id="content"> (sidebar & elemen tetap
- *   tidak ikut, agar navigasi tetap stabil).
+ * - Menerapkan CSS `zoom` pada div#wrapper (menu/sidebar + konten ikut
+ *   ter-zoom) serta footer — persis seperti zoom browser, tapi terkendali.
+ * - Tinggi sidebar (100vh/100dvh) dikompensasi via calc(/faktor zoom)
+ *   agar tetap memenuhi layar pada zoom < 100%.
  * - Rentang 50%–150%, langkah 10%; preset cepat: Normal (100%) & Luas (70%).
  * - Pilihan tersimpan di localStorage (kunci: global_zoom) dan dipakai lagi
  *   otomatis saat halaman dibuka.
@@ -13,8 +15,8 @@
 (function () {
     'use strict';
 
-    var target = document.getElementById('content');
-    if (!target || !('zoom' in target.style)) {
+    var wrapper = document.getElementById('wrapper');
+    if (!wrapper || !('zoom' in wrapper.style)) {
         return;
     }
 
@@ -30,6 +32,10 @@
 
     var css = document.createElement('style');
     css.textContent = [
+        /* sidebar fixed (100vh/100dvh) dikompensasi agar tetap memenuhi layar */
+        '.gz-zoom-aktif .sidebar{',
+        'height:calc(100vh / var(--gz,1));',
+        'height:calc(100dvh / var(--gz,1))}',
         '.gz-bar{position:fixed;right:16px;bottom:16px;z-index:1030;display:flex;',
         'align-items:center;gap:6px;background:#fff;border:1px solid #d7e3f4;',
         'border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(20,50,100,.15)}',
@@ -56,7 +62,15 @@
     var label = document.getElementById('gz-label');
 
     function pasang() {
-        target.style.zoom = zoom / 100;
+        var skala = zoom / 100;
+        wrapper.style.zoom = skala;
+        wrapper.classList.add('gz-zoom-aktif');
+        wrapper.style.setProperty('--gz', skala);
+        var footer = document.querySelector('.app-footer');
+        if (footer) {
+            footer.style.zoom = skala;
+            footer.style.setProperty('--gz', skala);
+        }
         if (label) {
             label.textContent = zoom + '%';
         }
