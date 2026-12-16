@@ -80,6 +80,9 @@
         var skala = zoom / 100;
         document.body.style.zoom = skala;
         document.body.style.width = 'auto';
+        /* app.css menclamps body dengan max-width:100vw — saat zoom aktif
+           klem ini HARUS dilepas, kalau tidak isi tak bisa memenuhi layar */
+        document.body.style.maxWidth = skala !== 1 ? 'none' : '';
         document.body.classList.remove('gz-lama');
         document.body.style.removeProperty('--gz');
 
