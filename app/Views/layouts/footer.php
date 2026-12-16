@@ -33,6 +33,7 @@
     <script src="<?= asset('js/global/ui.js'); ?>"></script>
     <script src="<?= asset('js/global/utils.js'); ?>"></script>
     <script src="<?= asset('js/global/notifications.js'); ?>"></script>
+    <script src="<?= asset('js/global/zoom.js'); ?>"></script>
     
     <!-- Module JavaScript (dimuat HANYA jika Controller set $scripts) -->
     <?php if (!empty($scripts)) : ?>
