@@ -47,9 +47,17 @@
         '.gz-bar button:hover{background:#e8f0fc}',
         '.gz-label{min-width:42px;text-align:center;font-size:12px;font-weight:700;',
         'color:#44526b}',
-        '@media (max-width:576px){.gz-bar{right:10px;bottom:10px;padding:4px 8px}}'
+        '@media (max-width:576px){.gz-bar{right:10px;bottom:10px;padding:4px 8px}}',
+        /* [SEMENTARA] overlay diagnostik \u2014 dihapus setelah masalah zoom selesai */
+        '.gz-debug{position:fixed;left:8px;bottom:8px;z-index:9999;background:#111;',
+        'color:#7fff7f;font:11px/1.5 monospace;padding:6px 9px;border-radius:6px;',
+        'white-space:pre;pointer-events:none}'
     ].join('');
     document.head.appendChild(css);
+
+    var debug = document.createElement('div');
+    debug.className = 'gz-debug';
+    document.body.appendChild(debug);
 
     var bar = document.createElement('div');
     bar.className = 'gz-bar';
@@ -103,6 +111,15 @@
         if (label) {
             label.textContent = zoom + '%';
         }
+
+        /* [SEMENTARA] tampilkan angka diagnostik di layar */
+        var info = 'GZ zoom=' + (document.body.style.zoom || '1')
+            + ' body=' + Math.round(document.body.getBoundingClientRect().width)
+            + ' target=' + lebarTarget()
+            + ' w=' + document.body.style.width
+            + ' kelas=[' + document.body.className + ']';
+        debug.textContent = info;
+        console.log(info);
     }
 
     function ubah(nilaiBaru) {
@@ -114,6 +131,9 @@
         }
         pasang();
     }
+
+    /* re-pasang saat ukuran jendela berubah (koreksi lebar ikut menyesuaikan) */
+    window.addEventListener('resize', pasang);
 
     bar.addEventListener('click', function (e) {
         var tombol = e.target.closest('button[data-gz]');
