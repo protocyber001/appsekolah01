@@ -429,13 +429,13 @@ const SppModule = {
             return;
         }
 
-        const pemasukan = parseInt(statistik.total_pemasukan_bulan_ini || 0);
-        const pemasukanHariIni = parseInt(statistik.total_pemasukan_hari_ini || 0);
-        const pemasukanMingguIni = parseInt(statistik.total_pemasukan_minggu_ini || 0);
+        const pemasukan = Number(statistik.total_pemasukan_bulan_ini || 0);
+        const pemasukanHariIni = Number(statistik.total_pemasukan_hari_ini || 0);
+        const pemasukanMingguIni = Number(statistik.total_pemasukan_minggu_ini || 0);
         const totalTagihan = statistik.total_tagihan_bulan_ini || 0;
         const jumlahLunas = statistik.total_lunas_bulan_ini || 0;
         const jumlahBelum = statistik.total_belum_bulan_ini || 0;
-        const tunggakan = parseInt(statistik.total_tunggakan || 0);
+        const tunggakan = Number(statistik.total_tunggakan || 0);
         const persentaseKepatuhan = totalTagihan > 0 ? Math.round((jumlahLunas / totalTagihan) * 100) : 0;
 
         const elPemasukan = document.getElementById('stat-pemasukan');
