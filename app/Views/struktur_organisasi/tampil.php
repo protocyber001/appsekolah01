@@ -156,6 +156,15 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         text-align: center; font-size: 12px; letter-spacing: 1px;
         color: #7a8ba3; text-transform: uppercase; margin: 6px 0 10px;
     }
+    /* bilah kontrol zoom — tombol cepat ukuran normal & tampilan luas */
+    .so-zoom-bar {
+        display: flex; gap: 6px; justify-content: flex-end;
+        align-items: center; margin-bottom: 8px;
+    }
+    .so-zoom-label {
+        min-width: 44px; text-align: center;
+        font-size: 13px; font-weight: 600; color: #44526b;
+    }
     @media (max-width: 576px) {
         .so-card { min-width: 150px; max-width: 190px; padding: 10px 12px; }
         .so-foto, .so-ava { width: 56px; height: 56px; font-size: 18px; }
@@ -179,6 +188,20 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($struktur !== []) : ?>
+    <div class="so-zoom-bar">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="so-zoom-out"
+                title="Perkecil (50%–150%)">−</button>
+        <span class="so-zoom-label" id="so-zoom-label">100%</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="so-zoom-in"
+                title="Perbesar (50%–150%)">+</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="so-zoom-normal"
+                title="Ukuran normal">🖼️ Normal</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="so-zoom-luas"
+                title="Tampilan lebih luas">🗺️ Luas</button>
+    </div>
+<?php endif; ?>
 
 <div class="card">
     <div class="card-body so-bagan">
@@ -232,6 +255,38 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     var csrf = '<?= $csrf; ?>';
     var canvas = document.getElementById('so-canvas');
 
+    // ══ ZOOM: atur ukuran seluruh bagan (kartu + garis) ══
+    var ZOOM_MIN = 50;
+    var ZOOM_MAX = 150;
+    var LANGKAH_ZOOM = 10;
+    var zoom = parseInt(localStorage.getItem('so_zoom'), 10);
+    if (isNaN(zoom)) {
+        zoom = 100;
+    }
+    function skalaZoom() {
+        return zoom / 100;
+    }
+    function pasangZoom() {
+        if (!('zoom' in bagan.style)) {
+            return;
+        }
+        bagan.style.zoom = zoom / 100;
+        var label = document.getElementById('so-zoom-label');
+        if (label) {
+            label.textContent = zoom + '%';
+        }
+    }
+    function ubahZoom(nilaiBaru) {
+        zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nilaiBaru));
+        try {
+            localStorage.setItem('so_zoom', String(zoom));
+        } catch (e) {
+            // abaikan — localStorage mungkin diblokir browser
+        }
+        pasangZoom();
+        gambarSesuaiMode();
+    }
+
     function path(d) {
         var el = document.createElementNS(NS, 'path');
         el.setAttribute('d', d);
@@ -247,14 +302,15 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
     var antreSimpan = {};
 
     function posisiKartu(el, bRect) {
+        var z = skalaZoom();
         var r = el.getBoundingClientRect();
         return {
-            cx: r.left - bRect.left + r.width / 2,
-            cy: r.top - bRect.top + r.height / 2,
-            top: r.top - bRect.top,
-            bottom: r.bottom - bRect.top,
-            left: r.left - bRect.left,
-            right: r.right - bRect.left
+            cx: (r.left - bRect.left + r.width / 2) / z,
+            cy: (r.top - bRect.top + r.height / 2) / z,
+            top: (r.top - bRect.top) / z,
+            bottom: (r.bottom - bRect.top) / z,
+            left: (r.left - bRect.left) / z,
+            right: (r.right - bRect.left) / z
         };
     }
 
@@ -298,17 +354,18 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             svg.removeChild(svg.firstChild);
         }
         var bRect = bagan.getBoundingClientRect();
+        var z = skalaZoom();
         // extent gabungan: area bagan + semua kartu (bisa negatif saat keluar area putih)
         var minX = 0;
         var minY = 0;
-        var maxX = bRect.width;
-        var maxY = bRect.height;
+        var maxX = bRect.width / z;
+        var maxY = bRect.height / z;
         bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
             var r = w.getBoundingClientRect();
-            minX = Math.min(minX, r.left - bRect.left);
-            minY = Math.min(minY, r.top - bRect.top);
-            maxX = Math.max(maxX, r.right - bRect.left);
-            maxY = Math.max(maxY, r.bottom - bRect.top);
+            minX = Math.min(minX, (r.left - bRect.left) / z);
+            minY = Math.min(minY, (r.top - bRect.top) / z);
+            maxX = Math.max(maxX, (r.right - bRect.left) / z);
+            maxY = Math.max(maxY, (r.bottom - bRect.top) / z);
         });
         minX -= 10;
         minY -= 10;
@@ -352,7 +409,7 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
 
         var maks = 0;
         bagan.querySelectorAll('.so-node-abs').forEach(function (w) {
-            maks = Math.max(maks, w.offsetTop + w.offsetHeight);
+            maks = Math.max(maks, (w.offsetTop + w.offsetHeight) / z);
         });
         canvas.style.minHeight = (maks + 40) + 'px';
     }
@@ -423,8 +480,9 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                 var oy = parseFloat(w.style.top) || 0;
                 function geser(ev) {
                     ev.preventDefault();
-                    w.style.left = (ox + ev.clientX - startX) + 'px';
-                    w.style.top = (oy + ev.clientY - startY) + 'px';
+                    var z = skalaZoom();
+                    w.style.left = (ox + (ev.clientX - startX) / z) + 'px';
+                    w.style.top = (oy + (ev.clientY - startY) / z) + 'px';
                     gambarFlat();
                 }
                 function selesai() {
@@ -449,8 +507,9 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
                     }
                     ev.preventDefault();
                     var p = ev.touches[0];
-                    w.style.left = (ox + p.clientX - startX) + 'px';
-                    w.style.top = (oy + p.clientY - startY) + 'px';
+                    var z = skalaZoom();
+                    w.style.left = (ox + (p.clientX - startX) / z) + 'px';
+                    w.style.top = (oy + (p.clientY - startY) / z) + 'px';
                     gambarFlat();
                 }
                 function selesai() {
@@ -511,7 +570,12 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
         );
         var data = kartu.map(function (el) {
             var r = el.getBoundingClientRect();
-            return { el: el, x: r.left - bRect.left, y: r.top - bRect.top };
+            var z = skalaZoom();
+            return {
+                el: el,
+                x: (r.left - bRect.left) / z,
+                y: (r.top - bRect.top) / z
+            };
         });
         if (rootRow) {
             rootRow.style.display = 'none';
@@ -545,11 +609,32 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             kartu[el.getAttribute('data-so-id')] = el;
         });
         var bRect = bagan.getBoundingClientRect();
-        var W = Math.max(bagan.scrollWidth, bRect.width);
-        var H = Math.max(bagan.scrollHeight, bRect.height);
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        svg.setAttribute('width', W);
-        svg.setAttribute('height', H);
+        var z = skalaZoom();
+        // extent gabungan kartu (mode pohon) — svg diukur pas, viewBox 1:1
+        var minX = 0;
+        var minY = 0;
+        var maxX = bRect.width / z;
+        var maxY = bRect.height / z;
+        bagan.querySelectorAll('.so-card').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            minX = Math.min(minX, (r.left - bRect.left) / z);
+            minY = Math.min(minY, (r.top - bRect.top) / z);
+            maxX = Math.max(maxX, (r.right - bRect.left) / z);
+            maxY = Math.max(maxY, (r.bottom - bRect.top) / z);
+        });
+        minX -= 10;
+        minY -= 10;
+        maxX += 10;
+        maxY += 10;
+        var lebar = maxX - minX;
+        var tinggi = maxY - minY;
+        svg.style.left = minX + 'px';
+        svg.style.top = minY + 'px';
+        svg.style.width = lebar + 'px';
+        svg.style.height = tinggi + 'px';
+        svg.setAttribute('viewBox', minX + ' ' + minY + ' ' + lebar + ' ' + tinggi);
+        svg.removeAttribute('width');
+        svg.removeAttribute('height');
         while (svg.firstChild) {
             svg.removeChild(svg.firstChild);
         }
@@ -568,20 +653,13 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             if (!induk) {
                 return;
             }
-            var iRect = induk.getBoundingClientRect();
-            var px = iRect.left - bRect.left + iRect.width / 2;
-            var py = iRect.top - bRect.top + iRect.height;
+            var px = posisiKartu(induk, bRect).cx;
+            var py = posisiKartu(induk, bRect).bottom;
 
             var anak = grup[pid].map(function (el) {
-                var r = el.getBoundingClientRect();
-                return {
-                    el: el,
-                    cx: r.left - bRect.left + r.width / 2,
-                    top: r.top - bRect.top,
-                    bottom: r.bottom - bRect.top,
-                    left: r.left - bRect.left,
-                    right: r.right - bRect.left
-                };
+                var m = posisiKartu(el, bRect);
+                m.el = el;
+                return m;
             });
             anak.sort(function (a, b) { return a.top - b.top || a.cx - b.cx; });
 
@@ -700,6 +778,37 @@ $renderNode = static function (array $s) use (&$renderNode, $renderKartu, $anakD
             gambar();
         }
     }
+
+    // ══ wiring tombol zoom ══
+    var zoomBar = document.querySelector('.so-zoom-bar');
+    if (zoomBar && !('zoom' in bagan.style)) {
+        zoomBar.style.display = 'none';
+    }
+    var btnZoomIn = document.getElementById('so-zoom-in');
+    if (btnZoomIn) {
+        btnZoomIn.addEventListener('click', function () {
+            ubahZoom(zoom + LANGKAH_ZOOM);
+        });
+    }
+    var btnZoomOut = document.getElementById('so-zoom-out');
+    if (btnZoomOut) {
+        btnZoomOut.addEventListener('click', function () {
+            ubahZoom(zoom - LANGKAH_ZOOM);
+        });
+    }
+    var btnZoomNormal = document.getElementById('so-zoom-normal');
+    if (btnZoomNormal) {
+        btnZoomNormal.addEventListener('click', function () {
+            ubahZoom(100);
+        });
+    }
+    var btnZoomLuas = document.getElementById('so-zoom-luas');
+    if (btnZoomLuas) {
+        btnZoomLuas.addEventListener('click', function () {
+            ubahZoom(70);
+        });
+    }
+    pasangZoom();
 
     window.addEventListener('resize', gambarSesuaiMode);
     window.addEventListener('load', gambarSesuaiMode);
