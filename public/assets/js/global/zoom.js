@@ -2,23 +2,21 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * Zoom Global — tombol cepat mengatur ukuran seluruh halaman.
  * ═══════════════════════════════════════════════════════════════════════════
- * - Menerapkan CSS `zoom` pada div#wrapper (menu/sidebar + konten ikut
- *   ter-zoom) serta footer — persis seperti zoom browser, tapi terkendali.
- * - Lebar wrapper/footer dikompensasi (100% / faktor zoom) supaya isi
- *   tetap memenuhi layar saat zoom-out (tidak ada ruang kosong di kanan).
- * - Tinggi sidebar (100vh/100dvh) dikompensasi via calc(/faktor zoom)
- *   agar tetap memenuhi layar pada zoom < 100%.
+ * - Menerapkan CSS `zoom` pada <body> — perilakunya persis zoom browser:
+ *   seluruh layout (sidebar, menu, konten, footer) mengalir ulang dan ISI
+ *   SELALU MEMENUHI LAYAR pada semua tingkat zoom (tidak ada ruang kosong
+   * di sisi kanan), tanpa kompensasi manual apa pun.
+ * - Bilah kontrol diberi counter-zoom (1/skala) agar ukurannya tetap stabil
+ *   di pojok kanan bawah pada semua tingkat zoom.
  * - Rentang 50%–150%, langkah 10%; preset cepat: Normal (100%) & Luas (70%).
  * - Pilihan tersimpan di localStorage (kunci: global_zoom) dan dipakai lagi
  *   otomatis saat halaman dibuka.
- * - Bilah kontrol mengambang di pojok kanan bawah, tidak ikut ter-zoom.
  * - Disembunyikan otomatis bila browser tidak mendukung CSS `zoom`.
  */
 (function () {
     'use strict';
 
-    var wrapper = document.getElementById('wrapper');
-    if (!wrapper || !('zoom' in wrapper.style)) {
+    if (!document.body || !('zoom' in document.body.style)) {
         return;
     }
 
@@ -34,12 +32,6 @@
 
     var css = document.createElement('style');
     css.textContent = [
-        /* sidebar fixed (100vh/100dvh) dikompensasi agar tetap memenuhi layar */
-        '.gz-zoom-aktif .sidebar{',
-        'height:calc(100vh / var(--gz,1));',
-        'height:calc(100dvh / var(--gz,1))}',
-        /* lepas klem max-width konten agar memenuhi layar saat zoom-out */
-        '.gz-zoom-aktif #content.with-sidebar{max-width:none}',
         '.gz-bar{position:fixed;right:16px;bottom:16px;z-index:1030;display:flex;',
         'align-items:center;gap:6px;background:#fff;border:1px solid #d7e3f4;',
         'border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(20,50,100,.15)}',
@@ -67,18 +59,9 @@
 
     function pasang() {
         var skala = zoom / 100;
-        wrapper.style.zoom = skala;
-        /* kompensasi lebar: CSS zoom tidak membagi lebar kontaining block,
-           jadi wrapper direntangkan 100%/zoom agar isi tetap memenuhi layar */
-        wrapper.style.width = (100 / skala) + '%';
-        wrapper.classList.add('gz-zoom-aktif');
-        wrapper.style.setProperty('--gz', skala);
-        var footer = document.querySelector('.app-footer');
-        if (footer) {
-            footer.style.zoom = skala;
-            footer.style.width = (100 / skala) + '%';
-            footer.style.setProperty('--gz', skala);
-        }
+        document.body.style.zoom = skala;
+        /* counter-zoom: bilah kontrol tetap berukuran normal di layar */
+        bar.style.zoom = skala !== 0 ? 1 / skala : 1;
         if (label) {
             label.textContent = zoom + '%';
         }
