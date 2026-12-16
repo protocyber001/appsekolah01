@@ -33,11 +33,11 @@
 
     var css = document.createElement('style');
     css.textContent = [
-        /* kompensasi khusus implementasi zoom lama (lebar perlu dikoreksi) */
-        '.gz-lama .sidebar{',
+        /* kompensasi tinggi sidebar — hanya aktif bila satuan vh ikut
+           ter-zoom (dideteksi via probe), agar menu selalu tinggi penuh */
+        '.gz-vh .sidebar{',
         'height:calc(100vh / var(--gz,1));',
         'height:calc(100dvh / var(--gz,1))}',
-        '.gz-lama #content.with-sidebar{max-width:none}',
         /* klem max-width dilepas saat zoom aktif (app.css mengunci wrapper &
            konten dengan max-width:100vw / calc(100vw - sidebar)) */
         '.gz-zoom-aktif #wrapper{max-width:none}',
@@ -80,6 +80,19 @@
         return document.documentElement.clientWidth || window.innerWidth;
     }
 
+    /* deteksi terukur: apakah satuan vh ikut ter-zoom di browser ini?
+       probe setinggi 100vh diukur — bila ter-paint lebih pendek dari layar,
+       berarti vh terskala dan tinggi sidebar perlu dikompensasi */
+    function vhTerskala() {
+        var probe = document.createElement('div');
+        probe.style.cssText = 'position:absolute;left:0;top:0;height:100vh;'
+            + 'width:1px;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(probe);
+        var tinggi = probe.getBoundingClientRect().height;
+        probe.parentNode.removeChild(probe);
+        return tinggi < document.documentElement.clientHeight * 0.98;
+    }
+
     function pasang() {
         var skala = zoom / 100;
         document.body.style.zoom = skala;
@@ -88,7 +101,7 @@
            klem ini HARUS dilepas, kalau tidak isi tak bisa memenuhi layar */
         document.body.style.maxWidth = skala !== 1 ? 'none' : '';
         document.body.classList.toggle('gz-zoom-aktif', skala !== 1);
-        document.body.classList.remove('gz-lama');
+        document.body.classList.remove('gz-lama', 'gz-vh');
         document.body.style.removeProperty('--gz');
 
         /* koreksi lebar: ukur lebar ter-paint body, direntangkan hingga
@@ -108,10 +121,12 @@
             document.body.style.width = (persen * lebarTarget() / terpampang) + '%';
         }
 
-        if (perluKoreksi) {
-            /* implementasi zoom lama: kompensasi tinggi sidebar & klem konten */
-            document.body.classList.add('gz-lama');
+        if (skala !== 1) {
             document.body.style.setProperty('--gz', skala);
+            if (vhTerskala()) {
+                /* satuan vh ikut ter-zoom: sidebar perlu dikompensasi */
+                document.body.classList.add('gz-vh');
+            }
         }
 
         /* counter-zoom: bilah kontrol tetap berukuran normal di layar */
@@ -122,11 +137,14 @@
 
         /* [SEMENTARA] tampilkan angka diagnostik di layar */
         var wrap = document.getElementById('wrapper');
+        var sdb = document.querySelector('.sidebar');
         var info = 'GZ zoom=' + (document.body.style.zoom || '1')
             + ' body=' + Math.round(document.body.getBoundingClientRect().width)
             + ' wrap=' + (wrap ? Math.round(wrap.getBoundingClientRect().width) : '-')
             + ' target=' + lebarTarget()
             + ' w=' + document.body.style.width
+            + ' sdb=' + (sdb ? Math.round(sdb.getBoundingClientRect().height) : '-')
+            + '/' + document.documentElement.clientHeight
             + ' kelas=[' + document.body.className + ']';
         debug.textContent = info;
         console.log(info);
