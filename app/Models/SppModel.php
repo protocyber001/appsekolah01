@@ -449,10 +449,10 @@ class SppModel extends Model
             $params[':tahun_ajaran_id'] = $tahunAjaranId;
         }
 
-        $sql .= "
+        $sql .= '
             GROUP BY sp.tahun_ajaran_id, ta.tahun, ta.semester, sp.tahun, sp.bulan
             ORDER BY sp.tahun DESC, sp.bulan DESC
-        ";
+        ';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
