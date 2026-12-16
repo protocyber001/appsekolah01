@@ -38,6 +38,10 @@
         'height:calc(100vh / var(--gz,1));',
         'height:calc(100dvh / var(--gz,1))}',
         '.gz-lama #content.with-sidebar{max-width:none}',
+        /* klem max-width dilepas saat zoom aktif (app.css mengunci wrapper &
+           konten dengan max-width:100vw / calc(100vw - sidebar)) */
+        '.gz-zoom-aktif #wrapper{max-width:none}',
+        '.gz-zoom-aktif #content.with-sidebar{max-width:none}',
         '.gz-bar{position:fixed;right:16px;bottom:16px;z-index:1030;display:flex;',
         'align-items:center;gap:6px;background:#fff;border:1px solid #d7e3f4;',
         'border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(20,50,100,.15)}',
@@ -83,6 +87,7 @@
         /* app.css menclamps body dengan max-width:100vw — saat zoom aktif
            klem ini HARUS dilepas, kalau tidak isi tak bisa memenuhi layar */
         document.body.style.maxWidth = skala !== 1 ? 'none' : '';
+        document.body.classList.toggle('gz-zoom-aktif', skala !== 1);
         document.body.classList.remove('gz-lama');
         document.body.style.removeProperty('--gz');
 
@@ -116,8 +121,10 @@
         }
 
         /* [SEMENTARA] tampilkan angka diagnostik di layar */
+        var wrap = document.getElementById('wrapper');
         var info = 'GZ zoom=' + (document.body.style.zoom || '1')
             + ' body=' + Math.round(document.body.getBoundingClientRect().width)
+            + ' wrap=' + (wrap ? Math.round(wrap.getBoundingClientRect().width) : '-')
             + ' target=' + lebarTarget()
             + ' w=' + document.body.style.width
             + ' kelas=[' + document.body.className + ']';
