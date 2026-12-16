@@ -4,6 +4,8 @@
  * ═══════════════════════════════════════════════════════════════════════════
  * - Menerapkan CSS `zoom` pada div#wrapper (menu/sidebar + konten ikut
  *   ter-zoom) serta footer — persis seperti zoom browser, tapi terkendali.
+ * - Lebar wrapper/footer dikompensasi (100% / faktor zoom) supaya isi
+ *   tetap memenuhi layar saat zoom-out (tidak ada ruang kosong di kanan).
  * - Tinggi sidebar (100vh/100dvh) dikompensasi via calc(/faktor zoom)
  *   agar tetap memenuhi layar pada zoom < 100%.
  * - Rentang 50%–150%, langkah 10%; preset cepat: Normal (100%) & Luas (70%).
@@ -36,6 +38,8 @@
         '.gz-zoom-aktif .sidebar{',
         'height:calc(100vh / var(--gz,1));',
         'height:calc(100dvh / var(--gz,1))}',
+        /* lepas klem max-width konten agar memenuhi layar saat zoom-out */
+        '.gz-zoom-aktif #content.with-sidebar{max-width:none}',
         '.gz-bar{position:fixed;right:16px;bottom:16px;z-index:1030;display:flex;',
         'align-items:center;gap:6px;background:#fff;border:1px solid #d7e3f4;',
         'border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(20,50,100,.15)}',
@@ -64,11 +68,15 @@
     function pasang() {
         var skala = zoom / 100;
         wrapper.style.zoom = skala;
+        /* kompensasi lebar: CSS zoom tidak membagi lebar kontaining block,
+           jadi wrapper direntangkan 100%/zoom agar isi tetap memenuhi layar */
+        wrapper.style.width = (100 / skala) + '%';
         wrapper.classList.add('gz-zoom-aktif');
         wrapper.style.setProperty('--gz', skala);
         var footer = document.querySelector('.app-footer');
         if (footer) {
             footer.style.zoom = skala;
+            footer.style.width = (100 / skala) + '%';
             footer.style.setProperty('--gz', skala);
         }
         if (label) {
