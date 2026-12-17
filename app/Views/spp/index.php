@@ -63,7 +63,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <div class="stat-card bg-dark text-white">
+            <div class="stat-card bg-danger text-white">
                 <div class="stat-value" id="stat-tunggakan-all">Rp 0</div>
                 <div class="stat-label">Total Tunggakan (Rp) — semua bulan</div>
             </div>
