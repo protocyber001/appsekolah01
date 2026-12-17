@@ -343,6 +343,7 @@ class SppModel extends Model
     {
         $sql = "
             SELECT COUNT(*) as total_tagihan,
+                   COUNT(CASE WHEN sp.status = 'belum' THEN 1 END) as belum_all,
                    COUNT(CASE WHEN sp.status IN ('lunas', 'terlambat') THEN 1 END)
                        as lunas_all,
                    COALESCE(SUM(CASE WHEN sp.status = 'belum'
@@ -377,6 +378,9 @@ class SppModel extends Model
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         return [
             'total_tagihan_all' => (int) ($row['total_tagihan'] ?? 0),
+            // Sisa tagihan yang masih belum dibayar (semua bulan) —
+            // berkurang seiring transaksi pembayaran
+            'total_belum_all' => (int) ($row['belum_all'] ?? 0),
             'total_lunas_all' => (int) ($row['lunas_all'] ?? 0),
             'total_tunggakan_all' => (float) ($row['total_tunggakan'] ?? 0),
             'total_tagihan_belum_all' => (float) ($row['total_tagihan_belum'] ?? 0),
