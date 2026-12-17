@@ -25,8 +25,8 @@
         </div>
         <div class="col-md-3">
             <div class="stat-card bg-info text-white">
-                <div class="stat-value" id="stat-total-tagihan"><?= $statistik['total_tagihan_bulan_ini'] ?? 0; ?></div>
-                <div class="stat-label">Total Tagihan</div>
+                <div class="stat-value" id="stat-total-tagihan"><?= $statistik['total_belum_all'] ?? $statistik['total_tagihan_bulan_ini'] ?? 0; ?></div>
+                <div class="stat-label">Total Tagihan (belum dibayar)</div>
             </div>
         </div>
         <div class="col-md-3">

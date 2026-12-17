@@ -522,11 +522,14 @@ const SppModule = {
             elTunggakan.textContent = 'Rp ' + this.formatNumber(tagihanBelum);
         }
 
-        // Total tagihan = gabungan semua bulan (fallback: bulan terpilih)
+        // Total tagihan = sisa tagihan yang masih belum dibayar
+        // (semua bulan, TA aktif) — berkurang seiring transaksi
         const elTotalTagihan = document.getElementById('stat-total-tagihan');
         if (elTotalTagihan) {
-            const totalAll = statistik.total_tagihan_all ?? statistik.total_tagihan_bulan_ini ?? totalTagihan;
-            elTotalTagihan.textContent = totalAll;
+            const sisaAll = statistik.total_belum_all
+                ?? statistik.total_tagihan_bulan_ini
+                ?? totalTagihan;
+            elTotalTagihan.textContent = sisaAll;
         }
 
         // Total tunggakan = tagihan bulan-bulan lewat yang belum dibayar
