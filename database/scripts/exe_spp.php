@@ -142,10 +142,11 @@ $sql = "SELECT sp.id, sp.bulan, sp.tahun, sp.nominal, sp.tahun_ajaran_id,
         FROM spp_payments sp
         INNER JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
         INNER JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL
-        LEFT JOIN siswa_kelas sk
-               ON sk.siswa_id = s.id
-              AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
-              AND sk.deleted_at IS NULL
+        LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id
+               AND sk.id = (
+                   SELECT MAX(sk2.id) FROM siswa_kelas sk2
+                   WHERE sk2.siswa_id = s.id
+               )
         LEFT JOIN kelas k ON k.id = sk.kelas_id
         WHERE sp.status = 'belum'
           AND sp.deleted_at IS NULL
