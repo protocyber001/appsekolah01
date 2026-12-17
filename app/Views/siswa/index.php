@@ -171,6 +171,17 @@ endif; ?>
                     endforeach; ?>
                 </select>
             </div>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="modal-naik-kelas">
+                    <span><strong>Naik kelas</strong> (tingkat + 1, mis. 7A → 8A)</span>
+                </label>
+                <small class="text-muted" style="display: block; margin-top: 4px;">
+                    Kelas tujuan dicari otomatis dari nama kelas: angka tingkat +1 dengan
+                    akhiran sama. Siswa di kelas tertinggi / tanpa kelas cocok akan
+                    dilewati dan dilaporkan.
+                </small>
+            </div>
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-outline" data-action="close">Batal</button>

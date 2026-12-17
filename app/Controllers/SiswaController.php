@@ -703,9 +703,71 @@ class SiswaController extends Controller
     }
 
     /**
+     * Cari kelas tujuan naik kelas: tingkat + 1 dengan akhiran nama
+     * kelas yang sama (mis. "7A" -> "8A", "10 IPA 1" -> "11 IPA 1").
+     *
+     * @param array $kelasAsal Baris kelas (nama_kelas, tingkat)
+     * @param array $daftarKelas Semua kelas (id, nama_kelas, tingkat)
+     *
+     * @return array{kelas: array|null, alasan: string|null}
+     */
+    private function cariKelasNaik(array $kelasAsal, array $daftarKelas): array
+    {
+        $namaAsal = trim((string) $kelasAsal['nama_kelas']);
+        if (!preg_match('/^(\d+)(.*)$/', $namaAsal, $m)) {
+            return [
+                'kelas' => null,
+                'alasan' => 'Nama kelas "' . $namaAsal . '" tidak diawali angka tingkat',
+            ];
+        }
+
+        $tingkatBaru = (int) $m[1] + 1;
+        $akhiran = trim($m[2]);
+        $targetNama = $tingkatBaru . ($akhiran !== '' ? ' ' . $akhiran : '');
+
+        foreach ($daftarKelas as $k) {
+            $cocokPersis = ((int) $k['tingkat'] === $tingkatBaru)
+                && (strcasecmp(trim((string) $k['nama_kelas']), $targetNama) === 0);
+            if ($cocokPersis) {
+                return ['kelas' => $k, 'alasan' => null];
+            }
+        }
+
+        // Fallback: kelas tingkat+1 dengan akhiran sama tanpa spasi
+        foreach ($daftarKelas as $k) {
+            $namaK = strtolower(trim((string) $k['nama_kelas']));
+            $cocokAkhiran = ((int) $k['tingkat'] === $tingkatBaru)
+                && ($akhiran !== '')
+                && str_ends_with($namaK, strtolower($akhiran));
+            if ($cocokAkhiran) {
+                return ['kelas' => $k, 'alasan' => null];
+            }
+        }
+
+        $adaTingkat = false;
+        foreach ($daftarKelas as $k) {
+            if (trim((string) $k['tingkat']) === (string) $tingkatBaru) {
+                $adaTingkat = true;
+                break;
+            }
+        }
+
+        $alasan = $adaTingkat
+            ? 'Kelas "' . $targetNama . '" tidak ditemukan'
+              . ' (tingkat ' . $tingkatBaru . ' ada, nama tidak cocok)'
+            : 'Kelas tingkat ' . $tingkatBaru . ' belum dibuat (kelas tertinggi)';
+
+        return [
+            'kelas' => null,
+            'alasan' => $alasan,
+        ];
+    }
+
+    /**
      * API: Update tahun ajaran untuk siswa (single atau bulk)
      * POST: /api/siswa/tahun-ajaran
-     * Body: { siswa_id: [array atau single], tahun_ajaran_id: int }
+     * Body: { siswa_id: [array atau single], tahun_ajaran_id: int,
+     *         naik_kelas: 0|1 (opsional) }
      */
     public function apiUpdateTahunAjaran(): void
     {
@@ -731,8 +793,12 @@ class SiswaController extends Controller
                 Response::error('Data tidak valid', 422);
             }
 
+            $naikKelas = !empty($data['naik_kelas']);
+            $daftarKelas = $naikKelas ? $this->model->getSemuaKelas() : [];
+
             // Update siswa_kelas : hapus record lama dan insert baru (per siswa per tahun ajaran)
             $updated = 0;
+            $dilewati = [];
             foreach ($siswaIds as $siswaId) {
                 // Cek apakah siswa dapat kelas
                 $siswaDetail = $this->model->findById($siswaId);
@@ -740,12 +806,24 @@ class SiswaController extends Controller
                     continue;
                     // Skip jika siswa tidak ditemukan
                 }
+                $namaSiswa = (string) ($siswaDetail['nama_lengkap'] ?? '');
 
                 // Cari kelas siswa dari siswa_kelas (tahun ajaran manapun)
                 $kelasDetail = $this->model->getKelasBySiswaId($siswaId);
                 if (!$kelasDetail) {
+                    $dilewati[] = $namaSiswa . ' (belum punya kelas)';
                     continue;
-                    // Skip jika siswa belum punya kelas
+                }
+
+                $kelasTujuanId = (int) $kelasDetail['kelas_id'];
+                if ($naikKelas) {
+                    $target = $this->cariKelasNaik($kelasDetail, $daftarKelas);
+                    if ($target['kelas'] === null) {
+                        $dilewati[] = $namaSiswa . ' — '
+                            . $target['alasan'];
+                        continue;
+                    }
+                    $kelasTujuanId = (int) $target['kelas']['id'];
                 }
 
                 // Hapus record siswa_kelas lama untuk tahun ajaran ini
@@ -753,7 +831,7 @@ class SiswaController extends Controller
                 // Insert baru
                 $result = $this->model->insertSiswaKelas(
                     $siswaId,
-                    $kelasDetail['kelas_id'],
+                    $kelasTujuanId,
                     $tahunAjaranId,
                 );
                 if ($result) {
@@ -764,6 +842,8 @@ class SiswaController extends Controller
             Response::success("Berhasil update {$updated} siswa ke tahun ajaran baru", [
                 'updated' => $updated,
                 'total' => count($siswaIds),
+                'naik_kelas' => $naikKelas,
+                'dilewati' => $dilewati,
             ]);
         } catch (\Exception $e) {
             error_log('SiswaController::apiUpdateTahunAjaran error: ' . $e->getMessage());

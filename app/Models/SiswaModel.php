@@ -848,6 +848,23 @@ class SiswaModel extends Model
     }
 
     /**
+     * Ambil semua kelas (id, nama_kelas, tingkat) untuk pemetaan naik kelas
+     *
+     * @return array
+     */
+    public function getSemuaKelas(): array
+    {
+        $sql = '
+            SELECT id, nama_kelas, tingkat
+            FROM kelas
+            ORDER BY tingkat ASC, nama_kelas ASC
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Ambil kelas siswa dari siswa_kelas (tahun ajaran manapun - ambil record pertama)
      *
      * @param int $siswaId
