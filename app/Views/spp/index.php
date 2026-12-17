@@ -77,6 +77,20 @@
     </div>
     <?php endif; ?>
 
+    <!-- Rekap Tunggakan per Bulan (bulan lewat yang masih belum dibayar) -->
+    <?php if (!($isSiswa ?? false)) : ?>
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">🗓️ Bulan dengan Tunggakan
+                <small class="text-muted fw-normal fs-6">(klik bulan untuk melihat penunggaknya di tabel bawah)</small>
+            </h5>
+            <div id="rekap-bulan-tunggakan" class="d-flex flex-wrap gap-2">
+                <span class="text-muted">Memuat data...</span>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Daftar SPP Belum Diterima (Tunggakan) -->
     <?php if (!($isSiswa ?? false)) : ?>
     <div class="card">
