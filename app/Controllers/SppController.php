@@ -490,6 +490,27 @@ class SppController extends Controller
     }
 
     /**
+     * API: Daftar hasil generate tagihan (untuk tabel di /spp/tagihan)
+     */
+    public function apiDaftarGenerate(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
+        if (!$tahunAjaranId) {
+            $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
+            $tahunAjaranId = (int) ($tahunAjaranAktif['id'] ?? 0);
+        }
+
+        try {
+            $data = $this->model->getDaftarGenerate($tahunAjaranId);
+            Response::success('Daftar generate berhasil diambil', $data);
+        } catch (\Exception $e) {
+            Response::error('Gagal mengambil daftar generate: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
      * API: Daftar tunggakan SPP per siswa beserta rincian bulan belum bayar
      */
     public function apiTunggakan(): void
