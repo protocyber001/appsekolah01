@@ -88,11 +88,14 @@ class SppController extends Controller
         $this->model->initNominalSppIfNotExists();
         $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
         $nominalDefault = $this->model->getNominalDefault();
+        // Daftar hasil generate tagihan (per bulan, tahun ajaran aktif)
+        $daftarGenerate = $this->model->getDaftarGenerate((int) ($tahunAjaranAktif['id'] ?? 0));
         $this->view('spp/tagihan', [
             'activePage' => 'spp',
             'pageTitle' => 'Generate Tagihan SPP',
             'tahunAjaranAktif' => $tahunAjaranAktif,
             'nominalDefault' => $nominalDefault,
+            'daftarGenerate' => $daftarGenerate,
             'scripts' => ['spp'],
             'breadcrumbs' => [
                 ['label' => 'SPP', 'url' => url('/spp')],
@@ -485,7 +488,7 @@ class SppController extends Controller
         $this->requireAuth();
         $this->requireRole('admin');
         $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
-        $bulan = (int) $this->getQuery('bulan', 1);
+        $bulan = (int) $this->getQuery('bulan', date('n'));
         $tahun = (int) $this->getQuery('tahun', date('Y'));
         $kelasId = (int) $this->getQuery('kelas_id', 0);
         if (!$tahunAjaranId) {

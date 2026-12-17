@@ -158,7 +158,8 @@ class SppModel extends Model
                    SUM(CASE WHEN sp.status = 'lunas' THEN 1 ELSE 0 END) as lunas,
                    SUM(CASE WHEN sp.status = 'belum' THEN 1 ELSE 0 END) as belum,
                    SUM(CASE WHEN sp.status = 'terlambat' THEN 1 ELSE 0 END) as terlambat,
-                   SUM(CASE WHEN sp.status = 'lunas' THEN sp.nominal ELSE 0 END) as total_pemasukan
+                   SUM(CASE WHEN sp.status IN ('lunas', 'terlambat')
+                       THEN sp.nominal ELSE 0 END) as total_pemasukan
             FROM spp_payments sp
             WHERE sp.tahun = :tahun
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
@@ -220,7 +221,7 @@ class SppModel extends Model
                            AND sp.tanggal_bayar IS NOT NULL
                            THEN sp.nominal ELSE 0 END) as total_pemasukan
             FROM spp_payments sp
-            LEFT JOIN siswa s ON s.id = sp.siswa_id
+            JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
                 sp.tahun_ajaran_id
             WHERE {$where}
@@ -228,17 +229,18 @@ class SppModel extends Model
         $stmt = $this->pdo->prepare($sqlBulanIni);
         $stmt->execute($params);
         $bulanData = $stmt->fetch(\PDO::FETCH_ASSOC);
-        // Total tunggakan (bulan yang sama, semua status belum/terlambat)
+        // Total tunggakan (bulan yang sama, hanya status belum — status terlambat
+        // berarti sudah dibayar, hanya melewati batas tanggal 10)
         $sqlTunggakan = "
-            SELECT SUM(sp.nominal) as total_tunggakan
+            SELECT COALESCE(SUM(sp.nominal), 0) as total_tunggakan
             FROM spp_payments sp
-            LEFT JOIN siswa s ON s.id = sp.siswa_id
+            JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
                 sp.tahun_ajaran_id
             WHERE sp.bulan = :bulan
             AND sp.tahun = :tahun
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
-            AND sp.status IN ('belum', 'terlambat')
+            AND sp.status = 'belum'
             AND sp.deleted_at IS NULL
         ";
         $paramsT = [
@@ -291,7 +293,7 @@ class SppModel extends Model
     }
 
     /**
-     * Hitung pemasukan minggu ini (Senin - Sabtu minggu ini)
+     * Hitung pemasukan minggu ini (Senin - Minggu minggu berjalan)
      */
     public function getStatistikMingguIni(): array
     {
@@ -299,14 +301,14 @@ class SppModel extends Model
         $hariIni = date('N');
         // 1 = Senin, 7 = Minggu
         if ($hariIni == 7) {
-            // Jika hari ini Minggu, gunakan minggu lalu
-            $tanggalSenin = date('Y-m-d', strtotime('last monday'));
-            $tanggalSabtu = date('Y-m-d', strtotime('last saturday'));
+            // Jika hari ini Minggu, minggu berjalan tetap Senin s.d. hari ini
+            $tanggalSenin = date('Y-m-d', strtotime('-6 days'));
+            $tanggalSelesai = date('Y-m-d');
         } else {
             // Senin minggu ini
             $tanggalSenin = date('Y-m-d', strtotime('this monday'));
             // Sabtu minggu ini
-            $tanggalSabtu = date('Y-m-d', strtotime('this saturday'));
+            $tanggalSelesai = date('Y-m-d', strtotime('this saturday'));
         }
 
         $sql = "
@@ -321,7 +323,7 @@ class SppModel extends Model
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':tanggal_mulai' => $tanggalSenin,
-            ':tanggal_selesai' => $tanggalSabtu,
+            ':tanggal_selesai' => $tanggalSelesai,
         ]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
         return [
@@ -413,6 +415,47 @@ class SppModel extends Model
             }
             throw $e;
         }
+    }
+
+    /**
+     * Ambil daftar hasil generate tagihan per bulan + tahun ajaran
+     * Untuk tabel riwayat generate di halaman /spp/tagihan
+     *
+     * @param int $tahunAjaranId Batasi pada tahun ajaran tertentu (0 = semua)
+     *
+     * @return array
+     */
+    public function getDaftarGenerate(int $tahunAjaranId = 0): array
+    {
+        $sql = "
+            SELECT sp.tahun_ajaran_id, sp.tahun, sp.bulan,
+                   ta.tahun as tahun_ajaran_nama, ta.semester,
+                   COUNT(*) as total_tagihan,
+                   COALESCE(SUM(sp.nominal), 0) as total_nominal,
+                   COALESCE(AVG(sp.nominal), 0) as nominal_per_siswa,
+                   SUM(CASE WHEN sp.status IN ('lunas', 'terlambat')
+                       THEN 1 ELSE 0 END) as lunas,
+                   SUM(CASE WHEN sp.status = 'belum' THEN 1 ELSE 0 END) as belum,
+                   SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END)
+                       as tunggakan,
+                   MIN(sp.created_at) as waktu_generate
+            FROM spp_payments sp
+            LEFT JOIN tahun_ajaran ta ON ta.id = sp.tahun_ajaran_id
+            WHERE sp.deleted_at IS NULL
+        ";
+        $params = [];
+        if ($tahunAjaranId > 0) {
+            $sql .= ' AND sp.tahun_ajaran_id = :tahun_ajaran_id';
+            $params[':tahun_ajaran_id'] = $tahunAjaranId;
+        }
+
+        $sql .= '
+            GROUP BY sp.tahun_ajaran_id, ta.tahun, ta.semester, sp.tahun, sp.bulan
+            ORDER BY sp.tahun DESC, sp.bulan DESC
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
@@ -509,10 +552,12 @@ class SppModel extends Model
                 ta.semester,
                 ta.is_active,
                 COUNT(DISTINCT sp.siswa_id) as total_siswa,
-                SUM(CASE WHEN sp.status = 'lunas' THEN sp.nominal ELSE 0 END) as total_bayar,
+                SUM(CASE WHEN sp.status IN ('lunas', 'terlambat')
+                    THEN sp.nominal ELSE 0 END) as total_bayar,
                 SUM(sp.nominal) as total_tagihan,
                 SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END) as tunggakan,
-                COUNT(DISTINCT CASE WHEN sp.status = 'lunas' THEN sp.siswa_id END) as jumlah_lunas,
+                COUNT(DISTINCT CASE WHEN sp.status IN ('lunas', 'terlambat')
+                    THEN sp.siswa_id END) as jumlah_lunas,
                 COUNT(DISTINCT CASE WHEN sp.status = 'belum' THEN sp.siswa_id END) as jumlah_belum
             FROM tahun_ajaran ta
             LEFT JOIN spp_payments sp ON ta.id = sp.tahun_ajaran_id AND sp.deleted_at IS NULL
@@ -536,11 +581,14 @@ class SppModel extends Model
         $sql = "
             SELECT 
                 k.nama_kelas,
-                COUNT(DISTINCT CASE WHEN sp.status = 'lunas' THEN sp.siswa_id END) AS lunas,
+                COUNT(DISTINCT CASE WHEN sp.status IN ('lunas', 'terlambat')
+                    THEN sp.siswa_id END) AS lunas,
                 COUNT(DISTINCT CASE WHEN sp.status = 'belum' THEN sp.siswa_id END) AS belum,
-                ROUND(COUNT(DISTINCT CASE WHEN sp.status = 'lunas' THEN sp.siswa_id END) * 100.0 / 
+                ROUND(COUNT(DISTINCT CASE WHEN sp.status IN ('lunas', 'terlambat')
+                    THEN sp.siswa_id END) * 100.0 /
                     NULLIF(COUNT(DISTINCT sp.siswa_id), 0), 2) AS persentase_lunas,
-                SUM(CASE WHEN sp.status = 'lunas' THEN sp.nominal ELSE 0 END) AS total_terbayar,
+                SUM(CASE WHEN sp.status IN ('lunas', 'terlambat')
+                    THEN sp.nominal ELSE 0 END) AS total_terbayar,
                 SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END) AS total_tunggakan
             FROM kelas k
             LEFT JOIN siswa_kelas sk ON k.id = sk.kelas_id AND sk.tahun_ajaran_id = ?
