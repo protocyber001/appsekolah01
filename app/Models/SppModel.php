@@ -332,6 +332,164 @@ class SppModel extends Model
     }
 
     /**
+     * Statistik gabungan SEMUA bulan pada satu tahun ajaran
+     * Untuk kartu Total Tagihan & Total Tunggakan (semua bulan)
+     *
+     * @param int $tahunAjaranId
+     * @param int $kelasId
+     *
+     * @return array
+     */
+    public function getStatistikTotalTahunAjaran(int $tahunAjaranId, int $kelasId = 0): array
+    {
+        $sql = "
+            SELECT COUNT(*) as total_tagihan,
+                   COALESCE(SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END), 0)
+                       as total_tunggakan
+            FROM spp_payments sp
+            JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
+                sp.tahun_ajaran_id
+            WHERE sp.tahun_ajaran_id = :tahun_ajaran_id
+            AND sp.deleted_at IS NULL
+        ";
+        $params = [':tahun_ajaran_id' => $tahunAjaranId];
+        if ($kelasId > 0) {
+            $sql .= ' AND sk.kelas_id = :kelas_id';
+            $params[':kelas_id'] = $kelasId;
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return [
+            'total_tagihan_all' => (int) ($row['total_tagihan'] ?? 0),
+            'total_tunggakan_all' => (float) ($row['total_tunggakan'] ?? 0),
+        ];
+    }
+
+    /**
+     * Ambil daftar tunggakan (status belum) per siswa beserta rincian bulan
+     * Untuk tabel Daftar SPP belum diterima di halaman /spp
+     *
+     * @param int $tahunAjaranId
+     * @param int $kelasId
+     *
+     * @return array Satu baris per tagihan belum dibayar
+     */
+    public function getTunggakanDetail(int $tahunAjaranId, int $kelasId = 0): array
+    {
+        $sql = "
+            SELECT sp.id, sp.siswa_id, sp.bulan, sp.tahun, sp.nominal,
+                   u.nama_lengkap, k.id as kelas_id, k.nama_kelas
+            FROM spp_payments sp
+            JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
+            JOIN users u ON u.id = s.user_id
+            LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id
+                AND sk.tahun_ajaran_id = sp.tahun_ajaran_id
+            LEFT JOIN kelas k ON sk.kelas_id = k.id
+            WHERE sp.tahun_ajaran_id = :tahun_ajaran_id
+            AND sp.status = 'belum'
+            AND sp.deleted_at IS NULL
+        ";
+        $params = [':tahun_ajaran_id' => $tahunAjaranId];
+        if ($kelasId > 0) {
+            $sql .= ' AND k.id = :kelas_id';
+            $params[':kelas_id'] = $kelasId;
+        }
+
+        $sql .= ' ORDER BY u.nama_lengkap ASC, sp.tahun ASC, sp.bulan ASC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Ambil beberapa tagihan berdasarkan id (untuk validasi pembayaran massal)
+     *
+     * @param array $ids
+     *
+     * @return array
+     */
+    public function getByIds(array $ids): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids), fn ($i) => $i > 0));
+        if ($ids === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $sql = '
+            SELECT id, siswa_id, bulan, tahun, nominal, status
+            FROM spp_payments
+            WHERE id IN (' . $placeholders . ')
+            AND deleted_at IS NULL
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($ids);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Bayar beberapa tagihan tunggakan sekaligus dalam satu transaksi
+     *
+     * @param array $ids Daftar id spp_payments yang dibayar
+     * @param string $tanggalBayar Y-m-d
+     * @param string $metode tunai|transfer
+     * @param string $keterangan Catatan transaksi (masuk kolom keterangan)
+     *
+     * @return int Jumlah tagihan yang berhasil dibayar
+     */
+    public function bayarTunggakan(
+        array $ids,
+        string $tanggalBayar,
+        string $metode,
+        string $keterangan,
+    ): int {
+        if ($ids === []) {
+            return 0;
+        }
+
+        $hari = (int) date('d', strtotime($tanggalBayar));
+        $status = $hari <= 10 ? 'lunas' : 'terlambat';
+        $this->pdo->beginTransaction();
+        try {
+            $sql = '
+                UPDATE spp_payments
+                SET status = :status,
+                    tanggal_bayar = :tanggal_bayar,
+                    metode_bayar = :metode,
+                    keterangan = :keterangan,
+                    updated_at = NOW()
+                WHERE id = :id
+                AND status = :status_lama
+                AND deleted_at IS NULL
+            ';
+            $stmt = $this->pdo->prepare($sql);
+            $jumlah = 0;
+            foreach ($ids as $id) {
+                $stmt->execute([
+                    ':status' => $status,
+                    ':tanggal_bayar' => $tanggalBayar,
+                    ':metode' => $metode,
+                    ':keterangan' => $keterangan,
+                    ':id' => (int) $id,
+                    ':status_lama' => 'belum',
+                ]);
+                $jumlah += $stmt->rowCount();
+            }
+
+            $this->pdo->commit();
+            return $jumlah;
+        } catch (\Exception $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Cek apakah tagihan bulan ini sudah di-generate
      */
     public function sudahGenerateTagihan(int $bulan, int $tahun, int $tahunAjaranId): bool

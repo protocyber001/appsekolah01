@@ -16,6 +16,8 @@ const SppModule = {
     currentTahun: null,
     currentKelasId: null,
     currentTahunAjaranId: null,
+    tunggakanData: [],
+    bayarTarget: null,
 
     // ── INITIALIZATION ───────────────────────────────────────────────────────
     init() {
@@ -64,6 +66,8 @@ const SppModule = {
                 this.loadSpp();
                 // Load riwayat SPP
                 this.loadRiwayatSpp();
+                // Load daftar tunggakan (Daftar SPP belum diterima)
+                this.initTunggakan();
             }
         } else {
             // Untuk siswa, tampilkan langsung
@@ -90,6 +94,8 @@ const SppModule = {
         }
 
         this.loadSpp();
+        // Tunggakan mengikuti tahun ajaran terpilih
+        this.loadTunggakan();
     },
 
     async loadSpp() {
@@ -449,6 +455,236 @@ const SppModule = {
         if (elPemasukanMingguIni) elPemasukanMingguIni.textContent = 'Rp ' + this.formatNumber(pemasukanMingguIni);
         if (elTunggakan) elTunggakan.textContent = 'Rp ' + this.formatNumber(tunggakan);
         if (elPersentase) elPersentase.textContent = persentaseKepatuhan + '%';
+
+        // Total tagihan = gabungan semua bulan (fallback: bulan terpilih)
+        const elTotalTagihan = document.getElementById('stat-total-tagihan');
+        if (elTotalTagihan) {
+            const totalAll = statistik.total_tagihan_all ?? statistik.total_tagihan_bulan_ini ?? totalTagihan;
+            elTotalTagihan.textContent = totalAll;
+        }
+
+        const elTunggakanAll = document.getElementById('stat-tunggakan-all');
+        if (elTunggakanAll) {
+            const tunggakanAll = Number(statistik.total_tunggakan_all || 0);
+            elTunggakanAll.textContent = 'Rp ' + this.formatNumber(tunggakanAll);
+        }
+    },
+
+    // ─── DAFTAR SPP BELUM DITERIMA (TUNGGAKAN) ───
+
+    initTunggakan() {
+        const selectKelas = document.getElementById('filter-tunggakan-kelas');
+        const inputNama = document.getElementById('filter-tunggakan-nama');
+        if (selectKelas) {
+            selectKelas.addEventListener('change', () => this.loadTunggakan());
+        }
+        if (inputNama) {
+            inputNama.addEventListener('input', () => this.renderTunggakan());
+        }
+
+        // Event modal (delegasi karena isi dialog dirender dinamis)
+        const elSemua = document.getElementById('bt-semua');
+        if (elSemua) {
+            elSemua.addEventListener('change', () => {
+                document.querySelectorAll('#bt-daftar-bulan input[type=checkbox]')
+                    .forEach((cb) => { cb.checked = elSemua.checked; });
+                this.updateTotalDialog();
+            });
+        }
+
+        const daftar = document.getElementById('bt-daftar-bulan');
+        if (daftar) {
+            daftar.addEventListener('change', (ev) => {
+                if (ev.target && ev.target.type === 'checkbox') {
+                    this.updateTotalDialog();
+                }
+            });
+        }
+
+        const btnSimpan = document.getElementById('btn-bt-simpan');
+        if (btnSimpan) {
+            btnSimpan.addEventListener('click', () => this.simpanBayarTunggakan());
+        }
+
+        this.loadTunggakan();
+    },
+
+    async loadTunggakan() {
+        const tbody = document.getElementById('tbody-tunggakan');
+        if (!tbody) return;
+
+        try {
+            const params = {};
+            if (this.currentTahunAjaranId > 0) {
+                params.tahun_ajaran_id = this.currentTahunAjaranId;
+            }
+            const kelasEl = document.getElementById('filter-tunggakan-kelas');
+            if (kelasEl && kelasEl.value) {
+                params.kelas_id = parseInt(kelasEl.value);
+            }
+
+            const response = await Api.get('/api/spp/tunggakan', params);
+            if (response.success) {
+                this.tunggakanData = response.data || [];
+            } else {
+                this.tunggakanData = [];
+                UI.toast('error', response.message || 'Gagal memuat tunggakan');
+            }
+        } catch (error) {
+            console.error('Gagal memuat tunggakan:', error);
+            this.tunggakanData = [];
+            UI.toast('error', 'Gagal memuat daftar tunggakan');
+        }
+
+        this.renderTunggakan();
+    },
+
+    renderTunggakan() {
+        const tbody = document.getElementById('tbody-tunggakan');
+        if (!tbody) return;
+
+        const inputNama = document.getElementById('filter-tunggakan-nama');
+        const cari = (inputNama?.value || '').trim().toLowerCase();
+
+        // Isi autosuggestion nama (datalist) dari seluruh data
+        const datalist = document.getElementById('daftar-nama-siswa');
+        if (datalist) {
+            datalist.innerHTML = this.tunggakanData
+                .map((row) => `<option value="${row.nama.replace(/"/g, '&quot;')}"></option>`)
+                .join('');
+        }
+
+        const data = this.tunggakanData.filter((row) => {
+            return !cari || row.nama.toLowerCase().includes(cari);
+        });
+
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">'
+                + (this.tunggakanData.length === 0
+                    ? 'Tidak ada tunggakan — semua SPP sudah diterima 🎉'
+                    : 'Tidak ada nama yang cocok')
+                + '</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map((row, idx) => {
+            const keterangan = row.rincian
+                .map((b) => `${this.getNamaBulan(b.bulan)} ${b.tahun}`)
+                .join(', ');
+            return `<tr>
+                <td>${idx + 1}</td>
+                <td><strong>${row.nama}</strong></td>
+                <td>${row.kelas || '-'}</td>
+                <td class="text-end" style="color: red;"><strong>Rp ${this.formatNumber(row.total_tunggakan)}</strong></td>
+                <td>${keterangan}</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-warning" data-bayar="${idx}">
+                        💵 Bayar
+                    </button>
+                </td>
+            </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('button[data-bayar]').forEach((btn) => {
+            btn.addEventListener('click', () => this.bukaDialogBayar(parseInt(btn.dataset.bayar)));
+        });
+    },
+
+    bukaDialogBayar(idx) {
+        const row = this.tunggakanData[idx];
+        if (!row) return;
+
+        this.bayarTarget = row;
+        const modalEl = document.getElementById('modal-bayar-tunggakan');
+        if (!modalEl) return;
+
+        document.getElementById('bt-nama').textContent = row.nama;
+        document.getElementById('bt-kelas').textContent = row.kelas || '-';
+
+        const daftar = document.getElementById('bt-daftar-bulan');
+        daftar.innerHTML = row.rincian.map((b, i) => {
+            const idCb = `bt-cb-${i}`;
+            return `<div class="form-check">
+                <input class="form-check-input bt-cb-bulan" type="checkbox" id="${idCb}"
+                       data-idx="${i}" checked>
+                <label class="form-check-label" for="${idCb}">
+                    Bayar ${this.getNamaBulan(b.bulan)} ${b.tahun}
+                    — Rp ${this.formatNumber(b.nominal)}
+                </label>
+            </div>`;
+        }).join('');
+
+        document.getElementById('bt-semua').checked = true;
+        document.getElementById('bt-tanggal').value = new Date().toISOString().slice(0, 10);
+        this.updateTotalDialog();
+
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    },
+
+    updateTotalDialog() {
+        const total = this.pilihIdsDialog()
+            .reduce((acc, id) => {
+                const item = this.bayarTarget?.rincian.find((b) => b.id === id);
+                return acc + (item ? item.nominal : 0);
+            }, 0);
+        const elTotal = document.getElementById('bt-total');
+        if (elTotal) elTotal.textContent = 'Rp ' + this.formatNumber(total);
+    },
+
+    pilihIdsDialog() {
+        const ids = [];
+        document.querySelectorAll('#bt-daftar-bulan input[type=checkbox]:checked')
+            .forEach((cb) => {
+                const item = this.bayarTarget?.rincian[parseInt(cb.dataset.idx)];
+                if (item) ids.push(item.id);
+            });
+        return ids;
+    },
+
+    async simpanBayarTunggakan() {
+        if (!this.bayarTarget) return;
+
+        const ids = this.pilihIdsDialog();
+        if (ids.length === 0) {
+            UI.toast('warning', 'Pilih minimal satu bulan untuk dibayar');
+            return;
+        }
+
+        const tanggal = document.getElementById('bt-tanggal')?.value || '';
+        const metode = document.getElementById('bt-metode')?.value || 'tunai';
+        if (!tanggal) {
+            UI.toast('warning', 'Tanggal bayar harus diisi');
+            return;
+        }
+
+        const btn = document.getElementById('btn-bt-simpan');
+        if (btn) btn.disabled = true;
+
+        try {
+            const response = await Api.post('/spp/bayar-tunggakan', {
+                ids: ids,
+                tanggal_bayar: tanggal,
+                metode_bayar: metode
+            });
+
+            if (response.success) {
+                UI.toast('success', response.message || 'Pembayaran berhasil dicatat');
+                const modalEl = document.getElementById('modal-bayar-tunggakan');
+                if (modalEl) {
+                    bootstrap.Modal.getInstance(modalEl)?.hide();
+                }
+                // Muat ulang daftar tunggakan + statistik
+                this.loadTunggakan();
+                this.loadSpp();
+            } else {
+                UI.toast('error', response.message || 'Gagal mencatat pembayaran');
+            }
+        } catch (error) {
+            console.error('Gagal simpan pembayaran tunggakan:', error);
+            UI.toast('error', 'Gagal mencatat pembayaran');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     },
 
     /**

@@ -34,8 +34,8 @@ class SppController extends Controller
         $this->requireRole('admin', 'guru');
         // Init nominal SPP jika belum ada
         $this->model->initNominalSppIfNotExists();
-        $bulan = (int) $this->getQuery('bulan', 1);
-        // Default bulan 1 (first month with data)
+        // Default: bulan sekarang agar kartu "Bulan Ini" sesuai kenyataan
+        $bulan = (int) $this->getQuery('bulan', date('n'));
         $tahun = (int) $this->getQuery('tahun', date('Y'));
         $kelasId = (int) $this->getQuery('kelas_id', 0);
         $tahunAjaranIdQuery = (int) $this->getQuery('tahun_ajaran_id', 0);
@@ -54,7 +54,14 @@ class SppController extends Controller
         // Ambil statistik pemasukan hari ini dan minggu ini
         $statistikHariIni = $this->model->getStatistikHariIni();
         $statistikMingguIni = $this->model->getStatistikMingguIni();
-        $statistik = array_merge($statistik, $statistikHariIni, $statistikMingguIni);
+        // Statistik gabungan semua bulan pada tahun ajaran aktif
+        $statistikTotal = $this->model->getStatistikTotalTahunAjaran($tahunAjaranId, $kelasId);
+        $statistik = array_merge(
+            $statistik,
+            $statistikHariIni,
+            $statistikMingguIni,
+            $statistikTotal
+        );
         // Ambil riwayat SPP dari tahun ajaran lain (tunggakan)
         $riwayatSpp = $this->model->getRiwayatSppByTahunAjaran();
         $this->view('spp/index', [
@@ -471,12 +478,124 @@ class SppController extends Controller
                 $tahun,
                 $kelasId,
             );
+            $statistikTotal = $this->model->getStatistikTotalTahunAjaran($tahunAjaranId, $kelasId);
+            $statistik = array_merge($statistik, $statistikTotal);
             Response::success('Data SPP berhasil diambil', [
                 'spp' => $data,
                 'statistik' => $statistik,
             ]);
         } catch (\Exception $e) {
             Response::error('Gagal mengambil data: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * API: Daftar tunggakan SPP per siswa beserta rincian bulan belum bayar
+     */
+    public function apiTunggakan(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $tahunAjaranId = (int) $this->getQuery('tahun_ajaran_id', 0);
+        $kelasId = (int) $this->getQuery('kelas_id', 0);
+        if (!$tahunAjaranId) {
+            $tahunAjaranAktif = $this->model->getTahunAjaranAktif();
+            $tahunAjaranId = (int) ($tahunAjaranAktif['id'] ?? 0);
+        }
+
+        try {
+            $rows = $this->model->getTunggakanDetail($tahunAjaranId, $kelasId);
+            // Kelompokkan per siswa
+            $list = [];
+            foreach ($rows as $r) {
+                $sid = (int) $r['siswa_id'];
+                if (!isset($list[$sid])) {
+                    $list[$sid] = [
+                        'siswa_id' => $sid,
+                        'nama' => $r['nama_lengkap'],
+                        'kelas' => $r['nama_kelas'] ?? '-',
+                        'total_tunggakan' => 0.0,
+                        'rincian' => [],
+                        'items' => [],
+                    ];
+                }
+
+                $list[$sid]['total_tunggakan'] += (float) $r['nominal'];
+                $list[$sid]['rincian'][] = [
+                    'id' => (int) $r['id'],
+                    'bulan' => (int) $r['bulan'],
+                    'tahun' => (int) $r['tahun'],
+                    'nominal' => (float) $r['nominal'],
+                ];
+                $list[$sid]['items'][] = [
+                    'id' => (int) $r['id'],
+                    'bulan' => (int) $r['bulan'],
+                    'tahun' => (int) $r['tahun'],
+                    'nominal' => (float) $r['nominal'],
+                ];
+            }
+
+            Response::success('Daftar tunggakan berhasil diambil', array_values($list));
+        } catch (\Exception $e) {
+            Response::error('Gagal mengambil tunggakan: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * API: Bayar beberapa tagihan tunggakan sekaligus (dari dialog di /spp)
+     */
+    public function apiBayarTunggakan(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+        $this->validateCsrf();
+        $input = $this->getJsonBody();
+        $ids = array_map('intval', (array) ($input['ids'] ?? []));
+        $ids = array_values(array_filter($ids, fn ($i) => $i > 0));
+        $tanggalBayar = trim((string) ($input['tanggal_bayar'] ?? ''));
+        $metode = (string) ($input['metode_bayar'] ?? '');
+        if ($ids === []) {
+            Response::error('Pilih minimal satu tagihan untuk dibayar', 422);
+        }
+
+        if ($tanggalBayar === '' || strtotime($tanggalBayar) === false) {
+            Response::error('Tanggal bayar tidak valid', 422);
+        }
+
+        if (!in_array($metode, ['tunai', 'transfer'], true)) {
+            Response::error('Metode bayar tidak valid', 422);
+        }
+
+        try {
+            // Validasi tagihan: harus ada & masih berstatus belum
+            $rows = $this->model->getByIds($ids);
+            if (count($rows) !== count($ids)) {
+                Response::error('Ada tagihan yang tidak ditemukan', 404);
+            }
+
+            foreach ($rows as $r) {
+                if ($r['status'] !== 'belum') {
+                    Response::error('Ada tagihan yang sudah dibayar sebelumnya', 422);
+                }
+            }
+
+            // Bangun keterangan dari rincian tagihan yang dibayar
+            $bulanNama = [
+                1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des',
+            ];
+            $rincian = [];
+            foreach ($rows as $r) {
+                $b = (int) $r['bulan'];
+                $rincian[] = ($bulanNama[$b] ?? $b) . ' ' . $r['tahun'];
+            }
+
+            $keterangan = 'Bayar tunggakan ' . count($rincian) . ' bulan: '
+                . implode(', ', $rincian);
+            $jumlah = $this->model->bayarTunggakan($ids, $tanggalBayar, $metode, $keterangan);
+            Response::success("Pembayaran {$jumlah} tagihan berhasil dicatat");
+        } catch (\Exception $e) {
+            Response::error('Gagal mencatat pembayaran: ' . $e->getMessage(), 500);
         }
     }
 

@@ -580,6 +580,14 @@ Router::add('GET', '/spp/payment-pending', 'SppController', 'paymentPending', ['
 Router::add('GET', '/api/spp', 'SppController', 'apiIndex', ['auth', 'role:admin']);
 Router::add('GET', '/api/spp/statistik', 'SppController', 'apiStatistik', ['auth', 'role:admin']);
 Router::add('GET', '/api/spp/riwayat', 'SppController', 'apiRiwayatSpp', ['auth', 'role:admin']);
+Router::add('GET', '/api/spp/tunggakan', 'SppController', 'apiTunggakan', ['auth', 'role:admin']);
+Router::add(
+    'POST',
+    '/spp/bayar-tunggakan',
+    'SppController',
+    'apiBayarTunggakan',
+    ['auth', 'role:admin']
+);
 // ── KALENDER AKADEMIK — Admin Only ──────────────────────────────────────────
 Router::add(
     'GET',
