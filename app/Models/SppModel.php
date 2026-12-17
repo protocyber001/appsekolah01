@@ -217,6 +217,8 @@ class SppModel extends Model
             SELECT COUNT(*) as total_tagihan,
                    COUNT(CASE WHEN sp.status IN ('lunas', 'terlambat') THEN 1 END) as lunas,
                    COUNT(CASE WHEN sp.status = 'belum' THEN 1 END) as belum,
+                   SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END)
+                       as total_belum_rp,
                    SUM(CASE WHEN sp.status IN ('lunas', 'terlambat')
                            AND sp.tanggal_bayar IS NOT NULL
                            THEN sp.nominal ELSE 0 END) as total_pemasukan
@@ -229,16 +231,15 @@ class SppModel extends Model
         $stmt = $this->pdo->prepare($sqlBulanIni);
         $stmt->execute($params);
         $bulanData = $stmt->fetch(\PDO::FETCH_ASSOC);
-        // Total tunggakan (bulan yang sama, hanya status belum — status terlambat
-        // berarti sudah dibayar, hanya melewati batas tanggal 10)
+        // Tunggakan = tagihan bulan-bulan SEBELUM bulan terpilih yang belum dibayar
+        // (status terlambat berarti sudah dibayar, hanya melewati batas tanggal 10)
         $sqlTunggakan = "
             SELECT COALESCE(SUM(sp.nominal), 0) as total_tunggakan
             FROM spp_payments sp
             JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
                 sp.tahun_ajaran_id
-            WHERE sp.bulan = :bulan
-            AND sp.tahun = :tahun
+            WHERE (sp.tahun < :tahun OR (sp.tahun = :tahun AND sp.bulan < :bulan))
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
             AND sp.status = 'belum'
             AND sp.deleted_at IS NULL
@@ -264,6 +265,7 @@ class SppModel extends Model
             'total_tagihan_bulan_ini' => $totalTagihan,
             'total_lunas_bulan_ini' => $totalLunas,
             'total_belum_bulan_ini' => $bulanData['belum'] ?? 0,
+            'total_tagihan_belum' => (float) ($bulanData['total_belum_rp'] ?? 0),
             'total_pemasukan_bulan_ini' => (float) ($bulanData['total_pemasukan'] ?? 0),
             'total_tunggakan' => (float) ($tunggakan['total_tunggakan'] ?? 0),
             'persentase_lunas' => round($persentaseLunas, 2),
@@ -344,8 +346,13 @@ class SppModel extends Model
     {
         $sql = "
             SELECT COUNT(*) as total_tagihan,
-                   COALESCE(SUM(CASE WHEN sp.status = 'belum' THEN sp.nominal ELSE 0 END), 0)
-                       as total_tunggakan
+                   COALESCE(SUM(CASE WHEN sp.status = 'belum'
+                           AND (sp.tahun < :tahun_kini
+                               OR (sp.tahun = :tahun_kini AND sp.bulan < :bulan_kini))
+                           THEN sp.nominal ELSE 0 END), 0) as total_tunggakan,
+                   COALESCE(SUM(CASE WHEN sp.status = 'belum'
+                           AND sp.bulan = :bulan_kini AND sp.tahun = :tahun_kini
+                           THEN sp.nominal ELSE 0 END), 0) as total_tagihan_belum
             FROM spp_payments sp
             JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
@@ -353,7 +360,11 @@ class SppModel extends Model
             WHERE sp.tahun_ajaran_id = :tahun_ajaran_id
             AND sp.deleted_at IS NULL
         ";
-        $params = [':tahun_ajaran_id' => $tahunAjaranId];
+        $params = [
+            ':tahun_ajaran_id' => $tahunAjaranId,
+            ':tahun_kini' => (int) date('Y'),
+            ':bulan_kini' => (int) date('n'),
+        ];
         if ($kelasId > 0) {
             $sql .= ' AND sk.kelas_id = :kelas_id';
             $params[':kelas_id'] = $kelasId;
@@ -365,6 +376,7 @@ class SppModel extends Model
         return [
             'total_tagihan_all' => (int) ($row['total_tagihan'] ?? 0),
             'total_tunggakan_all' => (float) ($row['total_tunggakan'] ?? 0),
+            'total_tagihan_belum_all' => (float) ($row['total_tagihan_belum'] ?? 0),
         ];
     }
 

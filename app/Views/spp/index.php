@@ -59,13 +59,13 @@
         <div class="col-md-4">
             <div class="stat-card bg-danger text-white">
                 <div class="stat-value" id="stat-tunggakan">Rp 0</div>
-                <div class="stat-label">Total Tunggakan bulan ini (Rp)</div>
+                <div class="stat-label">Tagihan Belum Dibayar Bulan Ini (Rp)</div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="stat-card bg-danger text-white">
                 <div class="stat-value" id="stat-tunggakan-all">Rp 0</div>
-                <div class="stat-label">Total Tunggakan (Rp) — semua bulan</div>
+                <div class="stat-label">Total Tunggakan (Rp) — bulan lewat</div>
             </div>
         </div>
         <div class="col-md-4">
@@ -163,14 +163,16 @@
                             <th width="50">No</th>
                             <th>Nama</th>
                             <th>Kelas</th>
-                            <th width="150" class="text-end">Total Tunggakan</th>
+                            <th width="130" class="text-end">Tunggakan</th>
+                            <th width="130" class="text-end">Tagihan Bulan Ini</th>
+                            <th width="140" class="text-end">Total</th>
                             <th>Keterangan</th>
                             <th width="120" class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tbody-tunggakan">
                         <tr>
-                            <td colspan="6" class="text-center text-muted">Memuat data...</td>
+                            <td colspan="8" class="text-center text-muted">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
