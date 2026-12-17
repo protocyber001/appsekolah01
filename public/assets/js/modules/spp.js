@@ -343,6 +343,65 @@ const SppModule = {
             e.preventDefault();
             this.submitGenerate(form);
         });
+
+        // Muat daftar hasil generate via AJAX (halaman tidak pernah ditinggalkan)
+        this.loadDaftarGenerate();
+    },
+
+    async loadDaftarGenerate() {
+        const tbody = document.getElementById('tbody-daftar-generate');
+        if (!tbody) return;
+
+        try {
+            const response = await Api.get('/api/spp/daftar-generate', {});
+            if (response.success) {
+                this.renderDaftarGenerate(response.data || []);
+            } else {
+                UI.toast('error', response.message || 'Gagal memuat daftar generate');
+            }
+        } catch (error) {
+            console.error('Gagal memuat daftar generate:', error);
+            tbody.innerHTML = '<tr><td colspan="11" class="text-center text-danger">'
+                + 'Gagal memuat daftar generate</td></tr>';
+        }
+    },
+
+    renderDaftarGenerate(data) {
+        const tbody = document.getElementById('tbody-daftar-generate');
+        if (!tbody) return;
+
+        if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted">'
+                + 'Belum ada tagihan yang di-generate.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map((dg) => {
+            const ts = dg.waktu_generate ? Date.parse(dg.waktu_generate.replace(' ', 'T')) : NaN;
+            const waktu = isNaN(ts) ? '-'
+                : new Date(ts).toLocaleString('id-ID', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            const taNama = `${dg.tahun_ajaran_nama || '-'} — Semester ${dg.semester || '-'}`;
+            const link = `${App.BASE_URL}/spp?bulan=${dg.bulan}&tahun=${dg.tahun}`
+                + `&tahun_ajaran_id=${dg.tahun_ajaran_id}`;
+            return `<tr>
+                <td>${this.getNamaBulan(dg.bulan)}</td>
+                <td>${dg.tahun}</td>
+                <td>${taNama}</td>
+                <td class="text-center"><strong>${dg.total_tagihan}</strong></td>
+                <td class="text-end">Rp ${this.formatNumber(dg.nominal_per_siswa)}</td>
+                <td class="text-end">Rp ${this.formatNumber(dg.total_nominal)}</td>
+                <td class="text-center"><span class="badge bg-success">${dg.lunas}</span></td>
+                <td class="text-center"><span class="badge bg-warning text-dark">${dg.belum}</span></td>
+                <td class="text-end">Rp ${this.formatNumber(dg.tunggakan)}</td>
+                <td>${waktu}</td>
+                <td>
+                    <a href="${link}" class="btn btn-sm btn-outline-primary">👁 Lihat</a>
+                </td>
+            </tr>`;
+        }).join('');
     },
 
     async submitGenerate(form) {
@@ -358,6 +417,9 @@ const SppModule = {
             return;
         }
 
+        const btn = form.querySelector('#btn-generate');
+        if (btn) btn.disabled = true;
+
         try {
             UI.toast('loading', 'Generate tagihan...');
 
@@ -368,15 +430,22 @@ const SppModule = {
 
             if (response.success) {
                 UI.toast('success', response.message || 'Tagihan berhasil di-generate');
-                setTimeout(() => {
-                    window.location.href = App.BASE_URL + '/spp';
-                }, 1500);
+                // Tetap di halaman ini — cukup refresh daftar hasil generate
+                this.loadDaftarGenerate();
             } else {
                 UI.toast('error', response.message || 'Gagal generate tagihan');
+                // Tampilkan info bila tagihan bulan itu sudah pernah di-generate
+                const pesan = (response.message || '').toLowerCase();
+                if (pesan.includes('sudah')) {
+                    const alertEl = document.getElementById('alert-sudah-generate');
+                    if (alertEl) alertEl.classList.remove('d-none');
+                }
             }
         } catch (error) {
             console.error('Error generating tagihan:', error);
             UI.toast('error', 'Gagal generate tagihan');
+        } finally {
+            if (btn) btn.disabled = false;
         }
     },
 

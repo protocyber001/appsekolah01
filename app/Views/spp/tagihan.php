@@ -1,12 +1,5 @@
 <?php require_once ROOT_PATH . '/app/Views/layouts/header.php'; ?>
 
-<?php
-$bulanNama = [
-    1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-?>
-
 <div class="container-fluid">
     <!-- Header -->
     <div class="page-header d-flex justify-content-between align-items-center">
@@ -112,37 +105,10 @@ $bulanNama = [
                                 <th>Aksi</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <?php foreach ($daftarGenerate as $dg) :
-                                $ts = strtotime($dg['waktu_generate'] ?? '');
-                                $waktu = $ts ? date('d/m/Y H:i', $ts) : '-';
-                                $link = '/spp?bulan=' . (int) $dg['bulan']
-                                    . '&tahun=' . (int) $dg['tahun']
-                                    . '&tahun_ajaran_id=' . (int) $dg['tahun_ajaran_id'];
-                            ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($bulanNama[(int) $dg['bulan']] ?? $dg['bulan']); ?></td>
-                                    <td><?= (int) $dg['tahun']; ?></td>
-                                    <td><?= htmlspecialchars(($dg['tahun_ajaran_nama'] ?? '-')
-                                        . ' — Semester ' . ($dg['semester'] ?? '-')); ?></td>
-                                    <td class="text-center"><strong><?= (int) $dg['total_tagihan']; ?></strong></td>
-                                    <td class="text-end">Rp <?= number_format((float) $dg['nominal_per_siswa'], 0, ',', '.'); ?></td>
-                                    <td class="text-end">Rp <?= number_format((float) $dg['total_nominal'], 0, ',', '.'); ?></td>
-                                    <td class="text-center">
-                                        <span class="badge bg-success"><?= (int) $dg['lunas']; ?></span>
-                                    </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-warning text-dark"><?= (int) $dg['belum']; ?></span>
-                                    </td>
-                                    <td class="text-end">Rp <?= number_format((float) $dg['tunggakan'], 0, ',', '.'); ?></td>
-                                    <td><?= $waktu; ?></td>
-                                    <td>
-                                        <a href="<?= $link; ?>" class="btn btn-sm btn-outline-primary">
-                                            👁 Lihat
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
+                        <tbody id="tbody-daftar-generate">
+                            <tr>
+                                <td colspan="11" class="text-center text-muted">Memuat data...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

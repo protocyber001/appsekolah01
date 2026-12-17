@@ -582,6 +582,13 @@ Router::add('GET', '/api/spp/statistik', 'SppController', 'apiStatistik', ['auth
 Router::add('GET', '/api/spp/riwayat', 'SppController', 'apiRiwayatSpp', ['auth', 'role:admin']);
 Router::add('GET', '/api/spp/tunggakan', 'SppController', 'apiTunggakan', ['auth', 'role:admin']);
 Router::add(
+    'GET',
+    '/api/spp/daftar-generate',
+    'SppController',
+    'apiDaftarGenerate',
+    ['auth', 'role:admin']
+);
+Router::add(
     'POST',
     '/spp/bayar-tunggakan',
     'SppController',

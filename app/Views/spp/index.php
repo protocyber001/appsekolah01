@@ -74,12 +74,6 @@
                 <div class="stat-label">% Kepatuhan Bayar</div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="stat-card bg-dark text-white">
-                <div class="stat-value" id="stat-rekap">→</div>
-                <div class="stat-label"><a href="/spp/rekap" class="text-white text-decoration-none">Lihat Rekap Bulanan</a></div>
-            </div>
-        </div>
     </div>
     <?php endif; ?>
 
