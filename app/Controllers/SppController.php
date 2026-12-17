@@ -526,7 +526,10 @@ class SppController extends Controller
 
         try {
             $rows = $this->model->getTunggakanDetail($tahunAjaranId, $kelasId);
-            // Kelompokkan per siswa
+            // Kelompokkan per siswa, pisahkan tunggakan (bulan lewat) dan
+            // tagihan (bulan berjalan)
+            $bulanKini = (int) date('n');
+            $tahunKini = (int) date('Y');
             $list = [];
             foreach ($rows as $r) {
                 $sid = (int) $r['siswa_id'];
@@ -536,24 +539,27 @@ class SppController extends Controller
                         'nama' => $r['nama_lengkap'],
                         'kelas' => $r['nama_kelas'] ?? '-',
                         'total_tunggakan' => 0.0,
-                        'rincian' => [],
-                        'items' => [],
+                        'total_tagihan' => 0.0,
+                        'tunggakan' => [],
+                        'tagihan' => [],
                     ];
                 }
 
-                $list[$sid]['total_tunggakan'] += (float) $r['nominal'];
-                $list[$sid]['rincian'][] = [
+                $item = [
                     'id' => (int) $r['id'],
                     'bulan' => (int) $r['bulan'],
                     'tahun' => (int) $r['tahun'],
                     'nominal' => (float) $r['nominal'],
                 ];
-                $list[$sid]['items'][] = [
-                    'id' => (int) $r['id'],
-                    'bulan' => (int) $r['bulan'],
-                    'tahun' => (int) $r['tahun'],
-                    'nominal' => (float) $r['nominal'],
-                ];
+                $sudahLewat = ((int) $r['tahun'] < $tahunKini)
+                    || ((int) $r['tahun'] === $tahunKini && (int) $r['bulan'] < $bulanKini);
+                if ($sudahLewat) {
+                    $list[$sid]['total_tunggakan'] += (float) $r['nominal'];
+                    $list[$sid]['tunggakan'][] = $item;
+                } else {
+                    $list[$sid]['total_tagihan'] += (float) $r['nominal'];
+                    $list[$sid]['tagihan'][] = $item;
+                }
             }
 
             Response::success('Daftar tunggakan berhasil diambil', array_values($list));

@@ -533,8 +533,13 @@ const SppModule = {
         if (elPemasukan) elPemasukan.textContent = 'Rp ' + this.formatNumber(pemasukan);
         if (elPemasukanHariIni) elPemasukanHariIni.textContent = 'Rp ' + this.formatNumber(pemasukanHariIni);
         if (elPemasukanMingguIni) elPemasukanMingguIni.textContent = 'Rp ' + this.formatNumber(pemasukanMingguIni);
-        if (elTunggakan) elTunggakan.textContent = 'Rp ' + this.formatNumber(tunggakan);
         if (elPersentase) elPersentase.textContent = persentaseKepatuhan + '%';
+
+        // Tagihan belum dibayar bulan ini (tagihan = harus dibayar bulan ini)
+        if (elTunggakan) {
+            const tagihanBelum = Number(statistik.total_tagihan_belum ?? statistik.total_tunggakan ?? 0);
+            elTunggakan.textContent = 'Rp ' + this.formatNumber(tagihanBelum);
+        }
 
         // Total tagihan = gabungan semua bulan (fallback: bulan terpilih)
         const elTotalTagihan = document.getElementById('stat-total-tagihan');
@@ -543,6 +548,7 @@ const SppModule = {
             elTotalTagihan.textContent = totalAll;
         }
 
+        // Total tunggakan = tagihan bulan-bulan lewat yang belum dibayar
         const elTunggakanAll = document.getElementById('stat-tunggakan-all');
         if (elTunggakanAll) {
             const tunggakanAll = Number(statistik.total_tunggakan_all || 0);
@@ -648,15 +654,25 @@ const SppModule = {
         }
 
         tbody.innerHTML = data.map((row, idx) => {
-            const keterangan = row.rincian
+            const ketTunggakan = (row.tunggakan || [])
                 .map((b) => `${this.getNamaBulan(b.bulan)} ${b.tahun}`)
                 .join(', ');
+            const ketTagihan = (row.tagihan || [])
+                .map((b) => `${this.getNamaBulan(b.bulan)} ${b.tahun}`)
+                .join(', ');
+            const keterangan = [
+                ketTunggakan ? 'Tunggakan: ' + ketTunggakan : '',
+                ketTagihan ? 'Tagihan bulan ini: ' + ketTagihan : ''
+            ].filter(Boolean).join('<br>');
+            const total = Number(row.total_tunggakan || 0) + Number(row.total_tagihan || 0);
             return `<tr>
                 <td>${idx + 1}</td>
                 <td><strong>${row.nama}</strong></td>
                 <td>${row.kelas || '-'}</td>
-                <td class="text-end" style="color: red;"><strong>Rp ${this.formatNumber(row.total_tunggakan)}</strong></td>
-                <td>${keterangan}</td>
+                <td class="text-end" style="color: red;">${row.total_tunggakan ? '<strong>Rp ' + this.formatNumber(row.total_tunggakan) + '</strong>' : '-'}</td>
+                <td class="text-end" style="color: darkorange;">${row.total_tagihan ? '<strong>Rp ' + this.formatNumber(row.total_tagihan) + '</strong>' : '-'}</td>
+                <td class="text-end"><strong>Rp ${this.formatNumber(total)}</strong></td>
+                <td>${keterangan || '-'}</td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-warning" data-bayar="${idx}">
                         💵 Bayar
@@ -682,17 +698,38 @@ const SppModule = {
         document.getElementById('bt-kelas').textContent = row.kelas || '-';
 
         const daftar = document.getElementById('bt-daftar-bulan');
-        daftar.innerHTML = row.rincian.map((b, i) => {
-            const idCb = `bt-cb-${i}`;
-            return `<div class="form-check">
+        const tunggakan = row.tunggakan || [];
+        const tagihan = row.tagihan || [];
+        const totalBulan = tunggakan.length + tagihan.length;
+        // Jika jumlah bulan lebih dari 10, tampilkan dalam 2 kolom
+        const pakaiKolom = totalBulan > 10;
+        const buatCb = (item, grp, i) => {
+            const idCb = `bt-cb-${grp}-${i}`;
+            const kelasWrap = pakaiKolom ? 'form-check col-md-6' : 'form-check';
+            return `<div class="${kelasWrap}">
                 <input class="form-check-input bt-cb-bulan" type="checkbox" id="${idCb}"
-                       data-idx="${i}" checked>
+                       data-grp="${grp}" data-idx="${i}" checked>
                 <label class="form-check-label" for="${idCb}">
-                    Bayar ${this.getNamaBulan(b.bulan)} ${b.tahun}
-                    — Rp ${this.formatNumber(b.nominal)}
+                    Bayar ${this.getNamaBulan(item.bulan)} ${item.tahun}
+                    — Rp ${this.formatNumber(item.nominal)}
                 </label>
             </div>`;
-        }).join('');
+        };
+
+        let html = '';
+        if (tunggakan.length > 0) {
+            html += '<div class="fw-bold mb-1">🕐 Tunggakan (bulan lewat)</div>';
+            html += pakaiKolom ? '<div class="row">' : '';
+            html += tunggakan.map((b, i) => buatCb(b, 't', i)).join('');
+            html += pakaiKolom ? '</div>' : '';
+        }
+        if (tagihan.length > 0) {
+            html += '<div class="fw-bold mt-2 mb-1">📅 Tagihan bulan ini</div>';
+            html += pakaiKolom ? '<div class="row">' : '';
+            html += tagihan.map((b, i) => buatCb(b, 'g', i)).join('');
+            html += pakaiKolom ? '</div>' : '';
+        }
+        daftar.innerHTML = html;
 
         document.getElementById('bt-semua').checked = true;
         document.getElementById('bt-tanggal').value = new Date().toISOString().slice(0, 10);
@@ -722,10 +759,21 @@ const SppModule = {
         }
     },
 
+    ambilItemDialog(cb) {
+        const grp = cb.dataset.grp;
+        const idx = parseInt(cb.dataset.idx);
+        if (grp === 't') {
+            return this.bayarTarget?.tunggakan?.[idx];
+        }
+        return this.bayarTarget?.tagihan?.[idx];
+    },
+
     updateTotalDialog() {
         const total = this.pilihIdsDialog()
             .reduce((acc, id) => {
-                const item = this.bayarTarget?.rincian.find((b) => b.id === id);
+                const item = (this.bayarTarget?.tunggakan || [])
+                    .concat(this.bayarTarget?.tagihan || [])
+                    .find((b) => b.id === id);
                 return acc + (item ? item.nominal : 0);
             }, 0);
         const elTotal = document.getElementById('bt-total');
@@ -736,7 +784,7 @@ const SppModule = {
         const ids = [];
         document.querySelectorAll('#bt-daftar-bulan input[type=checkbox]:checked')
             .forEach((cb) => {
-                const item = this.bayarTarget?.rincian[parseInt(cb.dataset.idx)];
+                const item = this.ambilItemDialog(cb);
                 if (item) ids.push(item.id);
             });
         return ids;
