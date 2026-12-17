@@ -17,6 +17,7 @@ const SppModule = {
     currentKelasId: null,
     currentTahunAjaranId: null,
     tunggakanData: [],
+    filterBulanTunggakan: null,
     bayarTarget: null,
 
     // ── INITIALIZATION ───────────────────────────────────────────────────────
@@ -562,6 +563,26 @@ const SppModule = {
             inputNama.addEventListener('input', () => this.renderTunggakan());
         }
 
+        // Klik bulan pada kartu rekap -> filter tabel penunggak bulan itu
+        // (klik bulan yang aktif lagi untuk menampilkan semua)
+        const rekapEl = document.getElementById('rekap-bulan-tunggakan');
+        if (rekapEl) {
+            rekapEl.addEventListener('click', (ev) => {
+                const btn = ev.target.closest('.badge-rekap-bulan');
+                if (!btn) return;
+                const tahun = parseInt(btn.dataset.tahun, 10);
+                const bulan = parseInt(btn.dataset.bulan, 10);
+                if (this.filterBulanTunggakan
+                    && this.filterBulanTunggakan.tahun === tahun
+                    && this.filterBulanTunggakan.bulan === bulan) {
+                    this.filterBulanTunggakan = null;
+                } else {
+                    this.filterBulanTunggakan = { tahun, bulan };
+                }
+                this.renderTunggakan();
+            });
+        }
+
         // Event modal (delegasi karena isi dialog dirender dinamis)
         const elSemua = document.getElementById('bt-semua');
         if (elSemua) {
@@ -619,12 +640,59 @@ const SppModule = {
         this.renderTunggakan();
     },
 
+    // Rekap bulan-bulan yang masih memiliki tunggakan (bulan lewat,
+    // bukan bulan aktif). Dihitung dari tunggakanData sehingga ikut
+    // filter kelas dan otomatis diperbarui setelah pembayaran.
+    renderRekapBulanTunggakan() {
+        const container = document.getElementById('rekap-bulan-tunggakan');
+        if (!container) return;
+
+        const rekap = {};
+        this.tunggakanData.forEach((row) => {
+            (row.tunggakan || []).forEach((b) => {
+                const key = b.tahun + '-' + b.bulan;
+                if (!rekap[key]) {
+                    rekap[key] = { tahun: b.tahun, bulan: b.bulan, total: 0, siswa: 0 };
+                }
+                rekap[key].total += Number(b.nominal || 0);
+                rekap[key].siswa += 1;
+            });
+        });
+
+        const daftar = Object.values(rekap).sort((a, b) =>
+            (a.tahun - b.tahun) || (a.bulan - b.bulan));
+
+        if (daftar.length === 0) {
+            container.innerHTML = '<span class="text-muted">'
+                + 'Tidak ada tunggakan \u2014 semua SPP bulan lewat sudah diterima \ud83c\udf89'
+                + '</span>';
+            return;
+        }
+
+        const fb = this.filterBulanTunggakan;
+        container.innerHTML = daftar.map((r) => {
+            const aktif = fb && fb.tahun === r.tahun && fb.bulan === r.bulan;
+            const kelas = aktif ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline-danger';
+            return '<button type="button" class="' + kelas + ' badge-rekap-bulan"'
+                + ' data-tahun="' + r.tahun + '" data-bulan="' + r.bulan + '"'
+                + ' title="' + (aktif ? 'Klik lagi untuk menampilkan semua'
+                    : 'Tampilkan penunggak bulan ini') + '">'
+                + this.getNamaBulan(r.bulan) + ' ' + r.tahun
+                + ' \u2014 Rp ' + this.formatNumber(r.total)
+                + ' \u2014 ' + r.siswa + ' siswa'
+                + '</button>';
+        }).join('');
+    },
+
     renderTunggakan() {
         const tbody = document.getElementById('tbody-tunggakan');
         if (!tbody) return;
 
+        this.renderRekapBulanTunggakan();
+
         const inputNama = document.getElementById('filter-tunggakan-nama');
         const cari = (inputNama?.value || '').trim().toLowerCase();
+        const fb = this.filterBulanTunggakan;
 
         // Isi autosuggestion nama (datalist) dari seluruh data
         const datalist = document.getElementById('daftar-nama-siswa');
@@ -635,14 +703,24 @@ const SppModule = {
         }
 
         const data = this.tunggakanData.filter((row) => {
-            return !cari || row.nama.toLowerCase().includes(cari);
+            if (cari && !row.nama.toLowerCase().includes(cari)) {
+                return false;
+            }
+            if (fb && !(row.tunggakan || []).some((b) =>
+                b.tahun === fb.tahun && b.bulan === fb.bulan)) {
+                return false;
+            }
+            return true;
         });
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">'
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">'
                 + (this.tunggakanData.length === 0
                     ? 'Tidak ada tunggakan — semua SPP sudah diterima 🎉'
-                    : 'Tidak ada nama yang cocok')
+                    : (fb
+                        ? 'Tidak ada penunggak pada bulan '
+                            + this.getNamaBulan(fb.bulan) + ' ' + fb.tahun
+                        : 'Tidak ada nama yang cocok'))
                 + '</td></tr>';
             return;
         }
