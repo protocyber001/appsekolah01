@@ -297,23 +297,18 @@ class SppModel extends Model
     }
 
     /**
-     * Hitung pemasukan minggu ini (Senin - Minggu minggu berjalan)
+     * Hitung pemasukan minggu berjalan (Senin s.d. hari ini)
      */
     public function getStatistikMingguIni(): array
     {
-        // Tentukan hari Senin minggu ini
-        $hariIni = date('N');
-        // 1 = Senin, 7 = Minggu
-        if ($hariIni == 7) {
-            // Jika hari ini Minggu, minggu berjalan tetap Senin s.d. hari ini
-            $tanggalSenin = date('Y-m-d', strtotime('-6 days'));
-            $tanggalSelesai = date('Y-m-d');
-        } else {
-            // Senin minggu ini
-            $tanggalSenin = date('Y-m-d', strtotime('this monday'));
-            // Sabtu minggu ini
-            $tanggalSelesai = date('Y-m-d', strtotime('this saturday'));
-        }
+        // Minggu berjalan = Senin s.d. HARI INI (dihitung deterministik
+        // tanpa keyword relatif seperti 'this monday' yang resolusinya
+        // bisa ambigu di beberapa versi/konfigurasi PHP, sehingga range
+        // tidak pernah melewatkan hari ini: Hari Ini > 0 pasti ikut
+        // terhitung di Minggu Ini)
+        $selisih = (int) date('N') - 1; // 0 = Senin, 6 = Minggu
+        $tanggalSenin = date('Y-m-d', strtotime("-{$selisih} days"));
+        $tanggalSelesai = date('Y-m-d');
 
         $sql = "
             SELECT 

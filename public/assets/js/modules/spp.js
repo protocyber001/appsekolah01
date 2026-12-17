@@ -41,34 +41,22 @@ const SppModule = {
     initIndexPage() {
         console.log('💰 SppModule: Index page init');
 
-        const btnFilter = document.getElementById('btn-filter-spp');
-        if (btnFilter) {
-            btnFilter.addEventListener('click', () => this.applyFilter());
-        }
-
-        // Event listener untuk filter tahun ajaran
-        const filterTahunAjaran = document.getElementById('filter-tahun-ajaran');
-        if (filterTahunAjaran) {
-            filterTahunAjaran.addEventListener('change', () => this.applyFilter());
-        }
+        // Kartu filter sudah dihapus — state diambil langsung dari tanggal
+        // berjalan; API memakai Tahun Ajaran aktif bila id = 0
+        const sekarang = new Date();
+        this.currentBulan = sekarang.getMonth() + 1;
+        this.currentTahun = sekarang.getFullYear();
+        this.currentKelasId = 0;
+        this.currentTahunAjaranId = 0;
 
         // Load initial data jika bukan halaman siswa
         const isSiswa = document.body.dataset.isSiswa === 'true';
         if (!isSiswa) {
-            const bulanEl = document.getElementById('filter-bulan');
-            const tahunEl = document.getElementById('filter-tahun');
-            const tahunAjaranEl = document.getElementById('filter-tahun-ajaran');
-            if (bulanEl && tahunEl) {
-                this.currentBulan = parseInt(bulanEl.value);
-                this.currentTahun = parseInt(tahunEl.value);
-                this.currentTahunAjaranId = tahunAjaranEl ? parseInt(tahunAjaranEl.value || 0) : 0;
-                // Load data immediately
-                this.loadSpp();
-                // Load riwayat SPP
-                this.loadRiwayatSpp();
-                // Load daftar tunggakan (Daftar SPP belum diterima)
-                this.initTunggakan();
-            }
+            this.loadSpp();
+            // Load riwayat SPP
+            this.loadRiwayatSpp();
+            // Load daftar tunggakan (Daftar SPP belum diterima)
+            this.initTunggakan();
         } else {
             // Untuk siswa, tampilkan langsung
             this.renderTabelIndex();
@@ -76,25 +64,12 @@ const SppModule = {
     },
 
     applyFilter() {
-        console.log('💰 applyFilter called');
-
-        const bulanEl = document.getElementById('filter-bulan');
-        const tahunEl = document.getElementById('filter-tahun');
-        const kelasEl = document.getElementById('filter-kelas');
-        const tahunAjaranEl = document.getElementById('filter-tahun-ajaran');
-
-        this.currentBulan = parseInt(bulanEl?.value || 0);
-        this.currentTahun = parseInt(tahunEl?.value || 0);
-        this.currentKelasId = parseInt(kelasEl?.value || 0);
-        this.currentTahunAjaranId = parseInt(tahunAjaranEl?.value || 0);
-
+        // Dipertahankan untuk reload statistik + tunggakan
+        // (state sudah diatur tanpa kartu filter)
         if (!this.currentBulan || !this.currentTahun) {
-            UI.toast('warning', 'Pilih bulan dan tahun terlebih dahulu');
             return;
         }
-
         this.loadSpp();
-        // Tunggakan mengikuti tahun ajaran terpilih
         this.loadTunggakan();
     },
 
@@ -530,9 +505,14 @@ const SppModule = {
         const elTunggakan = document.getElementById('stat-tunggakan');
         const elPersentase = document.getElementById('stat-persentase');
 
+        const elLunas = document.getElementById('stat-lunas');
+        const elBelum = document.getElementById('stat-belum');
+
         if (elPemasukan) elPemasukan.textContent = 'Rp ' + this.formatNumber(pemasukan);
         if (elPemasukanHariIni) elPemasukanHariIni.textContent = 'Rp ' + this.formatNumber(pemasukanHariIni);
         if (elPemasukanMingguIni) elPemasukanMingguIni.textContent = 'Rp ' + this.formatNumber(pemasukanMingguIni);
+        if (elLunas) elLunas.textContent = jumlahLunas;
+        if (elBelum) elBelum.textContent = jumlahBelum;
         if (elPersentase) elPersentase.textContent = persentaseKepatuhan + '%';
 
         // Tagihan belum dibayar bulan ini (tagihan = harus dibayar bulan ini)
