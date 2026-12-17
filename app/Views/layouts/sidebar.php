@@ -357,6 +357,13 @@ function isActive($path)
                             <span>Wali Kelas</span>
                         </a>
                     </li>
+
+                    <li class="<?= isActive('/wali-kelas/kenaikan'); ?>">
+                        <a href="/wali-kelas/kenaikan">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>Kenaikan Kelas</span>
+                        </a>
+                    </li>
                 <?php endif; ?>
                 
                 <li class="nav-divider">Akademik</li>

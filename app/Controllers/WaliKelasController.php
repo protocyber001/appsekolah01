@@ -309,4 +309,255 @@ class WaliKelasController extends Controller
             ],
         ], ['wali-kelas']);
     }
+
+    /**
+     * Halaman Kenaikan Kelas — wali kelas menentukan keputusan per siswa:
+     * naik kelas, tidak naik, pindah sekolah, atau dikeluarkan
+     * Route: GET /wali-kelas/kenaikan
+     */
+    public function kenaikan(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('guru');
+        $waliKelas = $this->getCurrentWaliKelas();
+        if (!$waliKelas) {
+            http_response_code(403);
+            return;
+        }
+
+        $daftarTa = $this->tahunAjaranModel->getAllTahunAjaran();
+        $taAktif = $this->tahunAjaranModel->getAktif();
+        $taTujuanId = (int) $this->getQuery('ta_tujuan', 0);
+        if ($taTujuanId <= 0) {
+            $taTujuanId = (int) ($taAktif['id'] ?? 0);
+        }
+        $taTujuan = null;
+        foreach ($daftarTa as $ta) {
+            if ((int) $ta['id'] === $taTujuanId) {
+                $taTujuan = $ta;
+                break;
+            }
+        }
+
+        $siswaList = $this->siswaModel->getByKelas(
+            (int) $waliKelas['kelas_id'],
+            (int) $waliKelas['tahun_ajaran_id'],
+        );
+
+        $selesai = (string) $this->getQuery('selesai', '');
+        $laporan = null;
+        if ($selesai === '1') {
+            $laporan = $_SESSION['laporan_kenaikan'] ?? null;
+        } else {
+            unset($_SESSION['laporan_kenaikan']);
+        }
+
+        $this->view('wali-kelas/kenaikan', [
+            'title' => '🎓 Kenaikan Kelas ' . htmlspecialchars(
+                $waliKelas['nama_kelas'],
+                ENT_QUOTES,
+            ),
+            'waliKelas' => $waliKelas,
+            'siswaList' => $siswaList,
+            'daftarTa' => $daftarTa,
+            'taTujuanId' => $taTujuanId,
+            'taTujuan' => $taTujuan,
+            'laporan' => $laporan,
+            'breadcrumbs' => [
+                ['label' => 'Wali Kelas', 'url' => url('/wali-kelas/dashboard')],
+                ['label' => 'Kenaikan Kelas', 'url' => null],
+            ],
+        ], ['wali-kelas']);
+    }
+
+    /**
+     * Eksekusi keputusan kenaikan kelas dari form wali kelas
+     * Route: POST /wali-kelas/kenaikan/eksekusi
+     */
+    public function eksekusiKenaikan(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('guru');
+        $this->validateCsrf();
+        $waliKelas = $this->getCurrentWaliKelas();
+        if (!$waliKelas) {
+            http_response_code(403);
+            return;
+        }
+
+        $data = $this->getAllPost();
+        $taTujuanId = (int) ($data['ta_tujuan'] ?? 0);
+        if ($taTujuanId <= 0) {
+            $_SESSION['flash_error'] = 'Pilih tahun ajaran tujuan terlebih dahulu.';
+            $this->redirect('/wali-kelas/kenaikan');
+        }
+
+        // Kunci roster: hanya siswa di kelas wali kelas ini
+        $roster = $this->siswaModel->getByKelas(
+            (int) $waliKelas['kelas_id'],
+            (int) $waliKelas['tahun_ajaran_id'],
+        );
+        $rosterById = [];
+        foreach ($roster as $s) {
+            $rosterById[(int) $s['id']] = $s;
+        }
+
+        $keputusan = (array) ($data['keputusan'] ?? []);
+        $daftarKelas = $this->siswaModel->getSemuaKelas();
+        $kelasAsal = [
+            'nama_kelas' => $waliKelas['nama_kelas'],
+            'tingkat' => $waliKelas['tingkat'],
+        ];
+
+        $label = [
+            'naik' => 'Naik kelas',
+            'tinggal' => 'Tidak naik (tinggal kelas)',
+            'pindah' => 'Pindah sekolah',
+            'keluar' => 'Dikeluarkan',
+        ];
+
+        $rows = [];
+        $ringkas = ['naik' => 0, 'tinggal' => 0, 'pindah' => 0, 'keluar' => 0, 'gagal' => 0];
+        foreach ($keputusan as $sid => $kep) {
+            $sid = (int) $sid;
+            $kep = (string) $kep;
+            if (!isset($rosterById[$sid]) || !isset($label[$kep])) {
+                continue;
+            }
+            $s = $rosterById[$sid];
+            $nama = (string) ($s['nama_lengkap'] ?? '-');
+            $nisn = (string) ($s['nisn'] ?? '-');
+
+            if ($kep === 'naik' || $kep === 'tinggal') {
+                $kelasTujuanId = (int) $waliKelas['kelas_id'];
+                $hasil = 'Tetap di kelas ' . $waliKelas['nama_kelas'];
+                if ($kep === 'naik') {
+                    $target = $this->siswaModel->cariKelasNaik(
+                        $kelasAsal,
+                        $daftarKelas,
+                    );
+                    if ($target['kelas'] === null) {
+                        $rows[] = [$nisn, $nama, $waliKelas['nama_kelas'],
+                            $label[$kep], 'DILEWATI — ' . $target['alasan']];
+                        $ringkas['gagal']++;
+                        continue;
+                    }
+                    $kelasTujuanId = (int) $target['kelas']['id'];
+                    $hasil = 'Naik ke kelas ' . $target['kelas']['nama_kelas'];
+                }
+                $this->siswaModel->deleteSiswaKelas($sid, $taTujuanId);
+                $ok = $this->siswaModel->insertSiswaKelas(
+                    $sid,
+                    $kelasTujuanId,
+                    $taTujuanId,
+                );
+                if (!$ok) {
+                    $rows[] = [$nisn, $nama, $waliKelas['nama_kelas'],
+                        $label[$kep], 'GAGAL — gagal menyimpan penempatan'];
+                    $ringkas['gagal']++;
+                    continue;
+                }
+                $rows[] = [$nisn, $nama, $waliKelas['nama_kelas'],
+                    $label[$kep], $hasil];
+                $ringkas[$kep]++;
+            } else {
+                $statusBaru = $kep === 'pindah' ? 'pindah' : 'keluar';
+                $ok = $this->siswaModel->updateStatusSiswa($sid, $statusBaru);
+                $rows[] = [$nisn, $nama, $waliKelas['nama_kelas'],
+                    $label[$kep], $ok ? 'Status diubah menjadi ' . $statusBaru
+                        : 'GAGAL — gagal mengubah status'];
+                if ($ok) {
+                    $ringkas[$kep]++;
+                } else {
+                    $ringkas['gagal']++;
+                }
+            }
+        }
+
+        $taTujuanText = '';
+        foreach ($this->tahunAjaranModel->getAllTahunAjaran() as $ta) {
+            if ((int) $ta['id'] === $taTujuanId) {
+                $taTujuanText = $ta['tahun'] . ' - Semester ' . $ta['semester'];
+                break;
+            }
+        }
+
+        $_SESSION['laporan_kenaikan'] = [
+            'judul' => 'Laporan Kenaikan Kelas ' . $waliKelas['nama_kelas'],
+            'kelas' => $waliKelas['nama_kelas'],
+            'ta_asal' => $waliKelas['tahun_ajaran'],
+            'ta_tujuan' => $taTujuanText,
+            'waktu' => date('d F Y H:i'),
+            'rows' => $rows,
+            'ringkas' => $ringkas,
+        ];
+
+        $_SESSION['flash_success'] = 'Eksekusi selesai: '
+            . ($ringkas['naik'] + $ringkas['tinggal'] + $ringkas['pindah']
+                + $ringkas['keluar']) . ' siswa diproses, '
+            . $ringkas['gagal'] . ' dilewati/gagal.';
+        $this->redirect('/wali-kelas/kenaikan?selesai=1');
+    }
+
+    /**
+     * Export laporan kenaikan kelas ke Excel / PDF
+     * Route: GET /wali-kelas/kenaikan/export?format=xlsx|pdf
+     */
+    public function exportKenaikan(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('guru');
+        $laporan = $_SESSION['laporan_kenaikan'] ?? null;
+        if (!$laporan) {
+            $_SESSION['flash_error'] = 'Tidak ada laporan. Eksekusi dulu.';
+            $this->redirect('/wali-kelas/kenaikan');
+        }
+
+        $format = (string) $this->getQuery('format', 'xlsx');
+        $user = $this->authUser();
+        $meta = [
+            'tahun' => $laporan['ta_asal'] . ' → ' . $laporan['ta_tujuan'],
+            'dicetak_oleh' => $user['nama_lengkap'] ?? 'Wali Kelas',
+            'tanggal_cetak' => $laporan['waktu'],
+        ];
+        $judul = $laporan['judul'];
+        $filename = 'Kenaikan_Kelas_' . preg_replace('/[^A-Za-z0-9]+/', '_', $laporan['kelas']);
+
+        $headers = ['No', 'NISN', 'Nama Siswa', 'Kelas Asal', 'Keputusan', 'Hasil'];
+        if ($format === 'pdf') {
+            $content = '<p class="meta-info">Kelas: ' . htmlspecialchars($laporan['kelas'])
+                . ' | Tahun Ajaran: ' . htmlspecialchars($laporan['ta_asal'])
+                . ' → ' . htmlspecialchars($laporan['ta_tujuan'])
+                . ' | Waktu eksekusi: ' . htmlspecialchars($laporan['waktu']) . '</p>';
+            $content .= '<table width="100%" cellpadding="4" cellspacing="0" '
+                . 'style="border-collapse:collapse;font-size:10px">';
+            $content .= '<tr style="background:#2c3e50;color:#fff">';
+            foreach ($headers as $h) {
+                $content .= '<th style="border:1px solid #999">' . $h . '</th>';
+            }
+            $content .= '</tr>';
+            foreach ($laporan['rows'] as $i => $r) {
+                $content .= '<tr>';
+                foreach ($r as $j => $sel) {
+                    $content .= '<td style="border:1px solid #999'
+                        . ($j >= 3 ? ';text-align:left' : '') . '">'
+                        . htmlspecialchars((string) ($j === 0 ? $i + 1 : $sel))
+                        . '</td>';
+                }
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+            $ringkas = $laporan['ringkas'];
+            $content .= '<p style="margin-top:10px;font-size:10px">'
+                . 'Ringkasan — Naik: ' . (int) $ringkas['naik']
+                . ' | Tinggal: ' . (int) $ringkas['tinggal']
+                . ' | Pindah: ' . (int) $ringkas['pindah']
+                . ' | Dikeluarkan: ' . (int) $ringkas['keluar']
+                . ' | Dilewati/Gagal: ' . (int) $ringkas['gagal'] . '</p>';
+            $html = PdfHelper::buildTemplate($judul, $content, $meta, 'landscape');
+            PdfHelper::download($html, $filename, 'landscape');
+        }
+
+        ExcelHelper::download($headers, $laporan['rows'], $filename, $judul, $meta);
+    }
 }
