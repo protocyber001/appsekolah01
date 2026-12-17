@@ -32,13 +32,13 @@
         <div class="col-md-3">
             <div class="stat-card bg-success text-white">
                 <div class="stat-value" id="stat-lunas"><?= $statistik['total_lunas_bulan_ini'] ?? 0; ?></div>
-                <div class="stat-label">Sudah Lunas</div>
+                <div class="stat-label">Sudah Lunas Bulan Ini</div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stat-card bg-warning text-white">
                 <div class="stat-value" id="stat-belum"><?= $statistik['total_belum_bulan_ini'] ?? 0; ?></div>
-                <div class="stat-label">Belum Bayar</div>
+                <div class="stat-label">Belum Bayar Bulan Ini</div>
             </div>
         </div>
     </div>
@@ -59,7 +59,13 @@
         <div class="col-md-4">
             <div class="stat-card bg-danger text-white">
                 <div class="stat-value" id="stat-tunggakan">Rp 0</div>
-                <div class="stat-label">Total Tunggakan</div>
+                <div class="stat-label">Total Tunggakan bulan ini (Rp)</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card bg-dark text-white">
+                <div class="stat-value" id="stat-tunggakan-all">Rp 0</div>
+                <div class="stat-label">Total Tunggakan (Rp) — semua bulan</div>
             </div>
         </div>
         <div class="col-md-4">
@@ -131,42 +137,53 @@
     </div>
     <?php endif; ?>
 
-    <!-- SPP Table -->
+    <!-- Daftar SPP Belum Diterima (Tunggakan) -->
+    <?php if (!($isSiswa ?? false)) : ?>
     <div class="card">
         <div class="card-body">
-            <h5 class="card-title mb-3">Daftar SPP</h5>
+            <h5 class="card-title mb-3">Daftar SPP belum diterima</h5>
+            <!-- Filter tunggakan -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label for="filter-tunggakan-kelas" class="form-label">Kelas</label>
+                    <select class="form-select" id="filter-tunggakan-kelas">
+                        <option value="">Semua Kelas</option>
+                        <?php foreach ($kelas ?? [] as $k) : ?>
+                            <option value="<?= $k['id']; ?>">
+                                <?= htmlspecialchars($k['nama_kelas']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="filter-tunggakan-nama" class="form-label">Cari Nama</label>
+                    <input type="text" class="form-control" id="filter-tunggakan-nama"
+                           list="daftar-nama-siswa" placeholder="Ketik nama siswa..." autocomplete="off">
+                    <datalist id="daftar-nama-siswa"></datalist>
+                </div>
+            </div>
             <div class="table-responsive">
-                <table class="table table-hover" id="tabel-spp">
+                <table class="table table-hover" id="tabel-tunggakan">
                     <thead class="table-light">
                         <tr>
                             <th width="50">No</th>
-                            <th>Nama Siswa</th>
-                            <?php if (!($isSiswa ?? false)) : ?>
-                                <th>Kelas</th>
-                                <th>Bulan/Tahun</th>
-                            <?php endif; ?>
-                            <th width="120" class="text-end">Nominal</th>
-                            <th>Tgl Bayar</th>
-                            <th>Metode</th>
-                            <th class="text-center">Status</th>
-                            <th width="150" class="text-center">Aksi</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th width="150" class="text-end">Total Tunggakan</th>
+                            <th>Keterangan</th>
+                            <th width="120" class="text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tbody-spp">
+                    <tbody id="tbody-tunggakan">
                         <tr>
-                            <td colspan="<?= ($isSiswa ?? false) ? '7' : '9'; ?>" class="text-center text-muted">
-                                <?php if ($isSiswa ?? false) : ?>
-                                    Tidak ada data SPP
-                                <?php else : ?>
-                                    Pilih filter bulan dan tahun untuk melihat data
-                                <?php endif; ?>
-                            </td>
+                            <td colspan="6" class="text-center text-muted">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Riwayat SPP per Tahun Ajaran (untuk lihat tunggakan dari tahun sebelumnya) -->
     <?php if (!($isSiswa ?? false)) : ?>
@@ -199,6 +216,61 @@
     </div>
     <?php endif; ?>
 </div>
+
+<!-- Modal Bayar Tunggakan -->
+<?php if (!($isSiswa ?? false)) : ?>
+<div class="modal fade" id="modal-bayar-tunggakan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">💵 Bayar Tunggakan SPP</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Siswa: <strong id="bt-nama">-</strong>
+                    <span class="text-muted">(<span id="bt-kelas">-</span>)</span>
+                </p>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="bt-semua">
+                    <label class="form-check-label fw-bold" for="bt-semua">
+                        Bayar semua tunggakan
+                    </label>
+                </div>
+                <hr>
+                <div id="bt-daftar-bulan"></div>
+                <hr>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="bt-tanggal" class="form-label">Tanggal Bayar</label>
+                        <input type="date" class="form-control" id="bt-tanggal" value="<?= date('Y-m-d'); ?>">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="bt-metode" class="form-label">Metode Bayar</label>
+                        <select class="form-select" id="bt-metode">
+                            <option value="tunai">Tunai</option>
+                            <option value="transfer">Transfer</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    Jumlah akan dibayar:
+                    <strong id="bt-total" class="fs-5">Rp 0</strong>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="btn-bt-simpan">
+                        ✅ Simpan Pembayaran
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <style>
 .stat-card {
