@@ -285,8 +285,21 @@ const SiswaModule = {
                     return;
                 }
 
+                // Prioritaskan ID yang tersimpan saat modal dibuka
+                // (akurat untuk mode per-baris, terpilih, dan "semua")
+                let ids = this.selectedSiswaIds;
+                try {
+                    const stored = JSON.parse(modal?.dataset.siswaIds || 'null');
+                    if (Array.isArray(stored) && stored.length > 0) {
+                        ids = stored;
+                    }
+                } catch (err) {
+                    // fallback ke selectedSiswaIds
+                }
+
                 const tahunAjaranId = parseInt(selectTahun.value);
-                await this.updateTahunAjaran(this.selectedSiswaIds, tahunAjaranId);
+                const naikKelas = !!(document.getElementById('modal-naik-kelas')?.checked);
+                await this.updateTahunAjaran(ids, tahunAjaranId, naikKelas);
             });
         }
     },
@@ -303,9 +316,13 @@ const SiswaModule = {
 
         const selectTahun = document.getElementById('modal-tahun-ajaran-select');
         const namaLabel = document.getElementById('modal-update-tahun-ajaran-nama');
+        const chkNaik = document.getElementById('modal-naik-kelas');
 
         if (selectTahun) {
             selectTahun.value = '';
+        }
+        if (chkNaik) {
+            chkNaik.checked = false;
         }
 
         if (namaLabel && siswaName) {
@@ -333,9 +350,13 @@ const SiswaModule = {
 
         const selectTahun = document.getElementById('modal-tahun-ajaran-select');
         const namaLabel = document.getElementById('modal-update-tahun-ajaran-nama');
+        const chkNaik = document.getElementById('modal-naik-kelas');
 
         if (selectTahun) {
             selectTahun.value = '';
+        }
+        if (chkNaik) {
+            chkNaik.checked = false;
         }
 
         if (namaLabel) {
@@ -451,8 +472,12 @@ const SiswaModule = {
 
     /**
      * Update tahun ajaran untuk siswa
+     *
+     * @param array|int[]  siswaIds      ID siswa
+     * @param int          tahunAjaranId TA tujuan
+     * @param boolean      naikKelas     true = kelas ikut naik 1 tingkat
      */
-    async updateTahunAjaran(siswaIds, tahunAjaranId) {
+    async updateTahunAjaran(siswaIds, tahunAjaranId, naikKelas = false) {
         if (!siswaIds || siswaIds.length === 0) {
             UI.toast('Tidak ada siswa yang dipilih', 'warning');
             return;
@@ -463,11 +488,26 @@ const SiswaModule = {
         try {
             const response = await Api.post('/api/siswa/tahun-ajaran', {
                 siswa_id: siswaIds,
-                tahun_ajaran_id: tahunAjaranId
+                tahun_ajaran_id: tahunAjaranId,
+                naik_kelas: naikKelas ? 1 : 0
             });
 
             if (response.success) {
                 UI.toast(response.message || `${response.updated} siswa berhasil diupdate`, 'success');
+
+                const dilewati = (response.data && response.data.dilewati) || [];
+                if (dilewati.length > 0) {
+                    const rincian = dilewati.slice(0, 8).join('<br>');
+                    const sisa = dilewati.length > 8
+                        ? `<br>... dan ${dilewati.length - 8} lainnya`
+                        : '';
+                    UI.modal({
+                        title: 'Sebagian siswa dilewati',
+                        message: `${dilewati.length} siswa dilewati:<br><br>${rincian}${sisa}`,
+                        confirmText: 'Mengerti',
+                        cancelText: 'Tutup'
+                    });
+                }
                 
                 const modal = document.getElementById('modal-update-tahun-ajaran');
                 if (modal) {
