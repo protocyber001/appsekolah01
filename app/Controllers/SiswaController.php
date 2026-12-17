@@ -726,10 +726,9 @@ class SiswaController extends Controller
         $targetNama = $tingkatBaru . ($akhiran !== '' ? ' ' . $akhiran : '');
 
         foreach ($daftarKelas as $k) {
-            $namaK = trim((string) $k['nama_kelas']);
-            $tingkatK = trim((string) $k['tingkat']);
-            if ((int) $k['tingkat'] === $tingkatBaru
-                && strcasecmp($namaK, $targetNama) === 0) {
+            $cocokPersis = ((int) $k['tingkat'] === $tingkatBaru)
+                && (strcasecmp(trim((string) $k['nama_kelas']), $targetNama) === 0);
+            if ($cocokPersis) {
                 return ['kelas' => $k, 'alasan' => null];
             }
         }
@@ -737,8 +736,10 @@ class SiswaController extends Controller
         // Fallback: kelas tingkat+1 dengan akhiran sama tanpa spasi
         foreach ($daftarKelas as $k) {
             $namaK = strtolower(trim((string) $k['nama_kelas']));
-            if ((int) $k['tingkat'] === $tingkatBaru
-                && $akhiran !== '' && str_ends_with($namaK, strtolower($akhiran))) {
+            $cocokAkhiran = ((int) $k['tingkat'] === $tingkatBaru)
+                && ($akhiran !== '')
+                && str_ends_with($namaK, strtolower($akhiran));
+            if ($cocokAkhiran) {
                 return ['kelas' => $k, 'alasan' => null];
             }
         }
