@@ -865,6 +865,91 @@ class SiswaModel extends Model
     }
 
     /**
+     * Cari kelas tujuan naik kelas: tingkat + 1 dengan akhiran nama
+     * kelas yang sama (mis. "7A" -> "8A", "10 IPA 1" -> "11 IPA 1").
+     *
+     * @param array $kelasAsal Baris kelas (nama_kelas, tingkat)
+     * @param array $daftarKelas Semua kelas (id, nama_kelas, tingkat)
+     *
+     * @return array{kelas: array|null, alasan: string|null}
+     */
+    public function cariKelasNaik(array $kelasAsal, array $daftarKelas): array
+    {
+        $namaAsal = trim((string) $kelasAsal['nama_kelas']);
+        if (!preg_match('/^(\d+)(.*)$/', $namaAsal, $m)) {
+            return [
+                'kelas' => null,
+                'alasan' => 'Nama kelas "' . $namaAsal . '" tidak diawali angka tingkat',
+            ];
+        }
+
+        $tingkatBaru = (int) $m[1] + 1;
+        $akhiran = trim($m[2]);
+        $targetNama = $tingkatBaru . ($akhiran !== '' ? ' ' . $akhiran : '');
+
+        foreach ($daftarKelas as $k) {
+            $cocokPersis = ((int) $k['tingkat'] === $tingkatBaru)
+                && (strcasecmp(trim((string) $k['nama_kelas']), $targetNama) === 0);
+            if ($cocokPersis) {
+                return ['kelas' => $k, 'alasan' => null];
+            }
+        }
+
+        // Fallback: kelas tingkat+1 dengan akhiran sama tanpa spasi
+        foreach ($daftarKelas as $k) {
+            $namaK = strtolower(trim((string) $k['nama_kelas']));
+            $cocokAkhiran = ((int) $k['tingkat'] === $tingkatBaru)
+                && ($akhiran !== '')
+                && str_ends_with($namaK, strtolower($akhiran));
+            if ($cocokAkhiran) {
+                return ['kelas' => $k, 'alasan' => null];
+            }
+        }
+
+        $adaTingkat = false;
+        foreach ($daftarKelas as $k) {
+            if (trim((string) $k['tingkat']) === (string) $tingkatBaru) {
+                $adaTingkat = true;
+                break;
+            }
+        }
+
+        $alasan = $adaTingkat
+            ? 'Kelas "' . $targetNama . '" tidak ditemukan'
+              . ' (tingkat ' . $tingkatBaru . ' ada, nama tidak cocok)'
+            : 'Kelas tingkat ' . $tingkatBaru . ' belum dibuat (kelas tertinggi)';
+
+        return [
+            'kelas' => null,
+            'alasan' => $alasan,
+        ];
+    }
+
+    /**
+     * Ubah status siswa (mis. 'pindah', 'keluar') — dipakai alat kenaikan
+     * kelas oleh wali kelas
+     *
+     * @param int $siswaId
+     * @param string $status
+     *
+     * @return bool
+     */
+    public function updateStatusSiswa(int $siswaId, string $status): bool
+    {
+        $sql = '
+            UPDATE siswa
+            SET status = :status, updated_at = NOW()
+            WHERE id = :id
+            AND deleted_at IS NULL
+        ';
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([
+            ':status' => $status,
+            ':id' => (int) $siswaId,
+        ]);
+    }
+
+    /**
      * Ambil kelas siswa dari siswa_kelas (tahun ajaran manapun - ambil record pertama)
      *
      * @param int $siswaId

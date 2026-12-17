@@ -412,6 +412,27 @@ Router::add(
 );
 Router::add('GET', '/wali-kelas/absensi', 'WaliKelasController', 'absensi', ['auth', 'role:guru']);
 Router::add('GET', '/wali-kelas/nilai', 'WaliKelasController', 'nilai', ['auth', 'role:guru']);
+Router::add(
+    'GET',
+    '/wali-kelas/kenaikan',
+    'WaliKelasController',
+    'kenaikan',
+    ['auth', 'role:guru'],
+);
+Router::add(
+    'POST',
+    '/wali-kelas/kenaikan/eksekusi',
+    'WaliKelasController',
+    'eksekusiKenaikan',
+    ['auth', 'role:guru'],
+);
+Router::add(
+    'GET',
+    '/wali-kelas/kenaikan/export',
+    'WaliKelasController',
+    'exportKenaikan',
+    ['auth', 'role:guru'],
+);
 // ── MAPEL (CRUD) — Admin & TU Only ───────────────────────────────────────────
 Router::add('GET', '/mapel', 'MapelController', 'index', ['auth', 'role:admin']);
 Router::add('GET', '/mapel/tambah', 'MapelController', 'create', ['auth', 'role:admin']);
