@@ -77,60 +77,6 @@
     </div>
     <?php endif; ?>
 
-    <!-- Filter Card -->
-    <?php if (!($isSiswa ?? false)) : ?>
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title mb-3">Filter Pencarian</h5>
-            <div class="row g-3">
-                <div class="col-md-2">
-                    <label for="filter-tahun-ajaran" class="form-label">Tahun Ajaran</label>
-                    <select class="form-select" id="filter-tahun-ajaran">
-                        <option value="">-- Semua --</option>
-                        <?php foreach ($tahunAjaran ?? [] as $ta) : ?>
-                            <option value="<?= (int) $ta['id']; ?>" <?= ($tahunAjaranId ?? 0) == $ta['id'] ? 'selected' : ''; ?>>
-                                <?= htmlspecialchars($ta['tahun'], ENT_QUOTES, 'UTF-8'); ?> - Sem <?= (int) $ta['semester']; ?>
-                                <?= $ta['is_active'] ? ' (Aktif)' : ''; ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label for="filter-bulan" class="form-label">Bulan</label>
-                    <select class="form-select" id="filter-bulan">
-                        <?php for ($b = 1; $b <= 12; $b++) : ?>
-                            <option value="<?= $b; ?>" <?= $b == ($bulan ?? 1) ? 'selected' : ''; ?>>
-                                <?= date('F', mktime(0, 0, 0, $b, 1)); ?>
-                            </option>
-                        <?php endfor; ?>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label for="filter-tahun" class="form-label">Tahun</label>
-                    <input type="number" class="form-control" id="filter-tahun" value="<?= $tahun ?? date('Y'); ?>" min="2000">
-                </div>
-                <div class="col-md-3">
-                    <label for="filter-kelas" class="form-label">Kelas</label>
-                    <select class="form-select" id="filter-kelas">
-                        <option value="">-- Semua Kelas --</option>
-                        <?php foreach ($kelas ?? [] as $k) : ?>
-                            <option value="<?= $k['id']; ?>" <?= $k['id'] == ($kelasId ?? 0) ? 'selected' : ''; ?>>
-                                <?= htmlspecialchars($k['nama_kelas']); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label><br>
-                    <button type="button" class="btn btn-primary" id="btn-filter-spp">
-                        🔍 Filter
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
-
     <!-- Daftar SPP Belum Diterima (Tunggakan) -->
     <?php if (!($isSiswa ?? false)) : ?>
     <div class="card">
