@@ -344,6 +344,14 @@ const SppModule = {
             this.submitGenerate(form);
         });
 
+        // Alert "sudah di-generate" hilang begitu input diubah,
+        // tidak menunggu submit berikutnya
+        const alertInfo = document.getElementById('alert-sudah-generate');
+        if (alertInfo) {
+            form.addEventListener('input', () => alertInfo.classList.add('d-none'));
+            form.addEventListener('change', () => alertInfo.classList.add('d-none'));
+        }
+
         // Muat daftar hasil generate via AJAX (halaman tidak pernah ditinggalkan)
         this.loadDaftarGenerate();
     },
@@ -690,7 +698,28 @@ const SppModule = {
         document.getElementById('bt-tanggal').value = new Date().toISOString().slice(0, 10);
         this.updateTotalDialog();
 
+        // Pindahkan modal ke <body> agar bebas dari konteks induk (overflow, zoom)
+        if (modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+
+        // Hapus backdrop lama yang menempel — mencegah background ganda
+        document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+        // Saat zoom global aktif (body di-zoom), backdrop ikut ter-zoom dan
+        // jadi tidak memenuhi layar — kembalikan ke 1:1 ukuran layar
+        const bodyZoom = parseFloat(document.body.style.zoom);
+        if (bodyZoom && bodyZoom !== 1) {
+            const kebalikan = String(1 / bodyZoom);
+            modalEl.style.zoom = kebalikan;
+            document.querySelectorAll('.modal-backdrop').forEach((el) => {
+                el.style.zoom = kebalikan;
+            });
+        } else {
+            modalEl.style.zoom = '';
+        }
     },
 
     updateTotalDialog() {
