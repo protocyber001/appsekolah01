@@ -239,14 +239,16 @@ class SppModel extends Model
             JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
             LEFT JOIN siswa_kelas sk ON s.id = sk.siswa_id AND sk.tahun_ajaran_id =
                 sp.tahun_ajaran_id
-            WHERE (sp.tahun < :tahun OR (sp.tahun = :tahun AND sp.bulan < :bulan))
+            WHERE (sp.tahun < :tahun_batas
+                OR (sp.tahun = :tahun_sama AND sp.bulan < :bulan_batas))
             AND sp.tahun_ajaran_id = :tahun_ajaran_id
             AND sp.status = 'belum'
             AND sp.deleted_at IS NULL
         ";
         $paramsT = [
-            ':bulan' => $bulan,
-            ':tahun' => $tahun,
+            ':bulan_batas' => $bulan,
+            ':tahun_batas' => $tahun,
+            ':tahun_sama' => $tahun,
             ':tahun_ajaran_id' => $tahunAjaranId,
         ];
         if ($kelasId > 0) {
@@ -347,11 +349,11 @@ class SppModel extends Model
         $sql = "
             SELECT COUNT(*) as total_tagihan,
                    COALESCE(SUM(CASE WHEN sp.status = 'belum'
-                           AND (sp.tahun < :tahun_kini
-                               OR (sp.tahun = :tahun_kini AND sp.bulan < :bulan_kini))
+                           AND (sp.tahun < :tahun_min
+                               OR (sp.tahun = :tahun_eq AND sp.bulan < :bulan_lt))
                            THEN sp.nominal ELSE 0 END), 0) as total_tunggakan,
                    COALESCE(SUM(CASE WHEN sp.status = 'belum'
-                           AND sp.bulan = :bulan_kini AND sp.tahun = :tahun_kini
+                           AND sp.bulan = :bulan_eq AND sp.tahun = :tahun_now
                            THEN sp.nominal ELSE 0 END), 0) as total_tagihan_belum
             FROM spp_payments sp
             JOIN siswa s ON s.id = sp.siswa_id AND s.deleted_at IS NULL
@@ -362,8 +364,11 @@ class SppModel extends Model
         ";
         $params = [
             ':tahun_ajaran_id' => $tahunAjaranId,
-            ':tahun_kini' => (int) date('Y'),
-            ':bulan_kini' => (int) date('n'),
+            ':tahun_min' => (int) date('Y'),
+            ':tahun_eq' => (int) date('Y'),
+            ':tahun_now' => (int) date('Y'),
+            ':bulan_lt' => (int) date('n'),
+            ':bulan_eq' => (int) date('n'),
         ];
         if ($kelasId > 0) {
             $sql .= ' AND sk.kelas_id = :kelas_id';
