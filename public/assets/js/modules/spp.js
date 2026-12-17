@@ -420,6 +420,10 @@ const SppModule = {
         const btn = form.querySelector('#btn-generate');
         if (btn) btn.disabled = true;
 
+        // Sembunyikan alert lama — hanya tampil lagi bila memang diperlukan
+        const alertEl = document.getElementById('alert-sudah-generate');
+        if (alertEl) alertEl.classList.add('d-none');
+
         try {
             UI.toast('loading', 'Generate tagihan...');
 
@@ -434,11 +438,10 @@ const SppModule = {
                 this.loadDaftarGenerate();
             } else {
                 UI.toast('error', response.message || 'Gagal generate tagihan');
-                // Tampilkan info bila tagihan bulan itu sudah pernah di-generate
+                // Tampilkan info HANYA bila tagihan bulan itu sudah pernah di-generate
                 const pesan = (response.message || '').toLowerCase();
-                if (pesan.includes('sudah')) {
-                    const alertEl = document.getElementById('alert-sudah-generate');
-                    if (alertEl) alertEl.classList.remove('d-none');
+                if (pesan.includes('sudah') && alertEl) {
+                    alertEl.classList.remove('d-none');
                 }
             }
         } catch (error) {
