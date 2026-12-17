@@ -95,7 +95,7 @@ $searchQuery = $cari ?? '';
                                 </td>
                                 <td>
                                     <a 
-                                        href="/wali-kelas/siswa/{$siswa['id']}" 
+                                        href="/wali-kelas/siswa/<?php echo (int) $siswa['id']; ?>" 
                                         class="btn btn-sm btn-primary"
                                         title="Lihat Detail"
                                     >
