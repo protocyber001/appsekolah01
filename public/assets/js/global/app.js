@@ -440,3 +440,63 @@ window.App = App;
         setup();
     }
 })();
+
+// ─── MODAL DRAGGABLE ─── Semua modal dialog bisa dipindah/geser via header ───
+(function () {
+    'use strict';
+
+    function pasangDraggable() {
+        document.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            const header = e.target.closest('.modal-header');
+            if (!header) return;
+            // Jangan ganggu elemen interaktif di dalam header (tombol close, dll)
+            if (e.target.closest('button, a, input, select, textarea')) return;
+
+            const modal = header.closest('.modal');
+            const dialog = modal ? modal.querySelector('.modal-dialog') : null;
+            if (!dialog || !modal.classList.contains('show')) return;
+
+            e.preventDefault();
+
+            // Kompensasi zoom global: getBoundingClientRect = px visual,
+            // style.left/top = px layout — konversi pakai rasio nyata
+            const rect = dialog.getBoundingClientRect();
+            const zoom = dialog.offsetWidth > 0
+                ? rect.width / dialog.offsetWidth : 1;
+            const baseX = rect.left;
+            const baseY = rect.top;
+            const startX = e.clientX;
+            const startY = e.clientY;
+
+            dialog.style.margin = '0';
+            dialog.style.position = 'fixed';
+            dialog.style.transform = 'none';
+            dialog.style.left = (baseX / zoom) + 'px';
+            dialog.style.top = (baseY / zoom) + 'px';
+
+            function geser(ev) {
+                const kiri = (baseX + ev.clientX - startX) / zoom;
+                const atas = (baseY + ev.clientY - startY) / zoom;
+                dialog.style.left = kiri + 'px';
+                dialog.style.top = Math.max(0, atas) + 'px';
+            }
+
+            function selesai() {
+                document.removeEventListener('pointermove', geser);
+                document.removeEventListener('pointerup', selesai);
+                document.removeEventListener('pointercancel', selesai);
+            }
+
+            document.addEventListener('pointermove', geser);
+            document.addEventListener('pointerup', selesai);
+            document.addEventListener('pointercancel', selesai);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', pasangDraggable);
+    } else {
+        pasangDraggable();
+    }
+})();

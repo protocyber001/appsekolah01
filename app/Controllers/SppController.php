@@ -479,7 +479,14 @@ class SppController extends Controller
                 $kelasId,
             );
             $statistikTotal = $this->model->getStatistikTotalTahunAjaran($tahunAjaranId, $kelasId);
-            $statistik = array_merge($statistik, $statistikTotal);
+            $statistikHariIni = $this->model->getStatistikHariIni();
+            $statistikMingguIni = $this->model->getStatistikMingguIni();
+            $statistik = array_merge(
+                $statistik,
+                $statistikTotal,
+                $statistikHariIni,
+                $statistikMingguIni
+            );
             Response::success('Data SPP berhasil diambil', [
                 'spp' => $data,
                 'statistik' => $statistik,

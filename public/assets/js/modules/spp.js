@@ -554,6 +554,20 @@ const SppModule = {
             const tunggakanAll = Number(statistik.total_tunggakan_all || 0);
             elTunggakanAll.textContent = 'Rp ' + this.formatNumber(tunggakanAll);
         }
+
+        // % Kepatuhan Bayar = se-TAHUN AJARAN (konsisten dengan kartu Total Tagihan)
+        if (elPersentase) {
+            let persen;
+            if (statistik.total_lunas_all !== undefined
+                && statistik.total_tagihan_all !== undefined) {
+                persen = statistik.total_tagihan_all > 0
+                    ? Math.round((statistik.total_lunas_all / statistik.total_tagihan_all) * 100)
+                    : 0;
+            } else {
+                persen = persentaseKepatuhan;
+            }
+            elPersentase.textContent = persen + '%';
+        }
     },
 
     // ─── DAFTAR SPP BELUM DITERIMA (TUNGGAKAN) ───
@@ -674,20 +688,23 @@ const SppModule = {
                 <td class="text-end"><strong>Rp ${this.formatNumber(total)}</strong></td>
                 <td>${keterangan || '-'}</td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-warning" data-bayar="${idx}">
+                    <button type="button" class="btn btn-sm btn-warning"
+                            data-bayar-sid="${row.siswa_id}">
                         💵 Bayar
                     </button>
                 </td>
             </tr>`;
         }).join('');
 
-        tbody.querySelectorAll('button[data-bayar]').forEach((btn) => {
-            btn.addEventListener('click', () => this.bukaDialogBayar(parseInt(btn.dataset.bayar)));
+        tbody.querySelectorAll('button[data-bayar-sid]').forEach((btn) => {
+            btn.addEventListener('click', () =>
+                this.bukaDialogBayar(parseInt(btn.dataset.bayarSid)));
         });
     },
 
-    bukaDialogBayar(idx) {
-        const row = this.tunggakanData[idx];
+    bukaDialogBayar(siswaId) {
+        // Cari berdasarkan siswa_id — aman saat filter nama/kelas aktif
+        const row = this.tunggakanData.find((r) => r.siswa_id === siswaId);
         if (!row) return;
 
         this.bayarTarget = row;
