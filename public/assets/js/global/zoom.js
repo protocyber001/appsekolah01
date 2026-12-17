@@ -51,17 +51,9 @@
         '.gz-bar button:hover{background:#e8f0fc}',
         '.gz-label{min-width:42px;text-align:center;font-size:12px;font-weight:700;',
         'color:#44526b}',
-        '@media (max-width:576px){.gz-bar{right:10px;bottom:10px;padding:4px 8px}}',
-        /* [SEMENTARA] overlay diagnostik \u2014 dihapus setelah masalah zoom selesai */
-        '.gz-debug{position:fixed;left:8px;bottom:8px;z-index:9999;background:#111;',
-        'color:#7fff7f;font:11px/1.5 monospace;padding:6px 9px;border-radius:6px;',
-        'white-space:pre;pointer-events:none}'
+        '@media (max-width:576px){.gz-bar{right:10px;bottom:10px;padding:4px 8px}}'
     ].join('');
     document.head.appendChild(css);
-
-    var debug = document.createElement('div');
-    debug.className = 'gz-debug';
-    document.body.appendChild(debug);
 
     var bar = document.createElement('div');
     bar.className = 'gz-bar';
@@ -134,20 +126,6 @@
         if (label) {
             label.textContent = zoom + '%';
         }
-
-        /* [SEMENTARA] tampilkan angka diagnostik di layar */
-        var wrap = document.getElementById('wrapper');
-        var sdb = document.querySelector('.sidebar');
-        var info = 'GZ zoom=' + (document.body.style.zoom || '1')
-            + ' body=' + Math.round(document.body.getBoundingClientRect().width)
-            + ' wrap=' + (wrap ? Math.round(wrap.getBoundingClientRect().width) : '-')
-            + ' target=' + lebarTarget()
-            + ' w=' + document.body.style.width
-            + ' sdb=' + (sdb ? Math.round(sdb.getBoundingClientRect().height) : '-')
-            + '/' + document.documentElement.clientHeight
-            + ' kelas=[' + document.body.className + ']';
-        debug.textContent = info;
-        console.log(info);
     }
 
     function ubah(nilaiBaru) {
